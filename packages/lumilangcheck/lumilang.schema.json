@@ -170,9 +170,11 @@
           "maximum": 512
         },
         "pad": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 256
+          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
+          "oneOf": [
+            { "type": "integer", "minimum": 0, "maximum": 256 },
+            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
+          ]
         },
         "font": {
           "$ref": "#/$defs/font"
@@ -262,14 +264,18 @@
           "maximum": 16
         },
         "gap": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 256
+          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
+          "oneOf": [
+            { "type": "integer", "minimum": 0, "maximum": 256 },
+            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
+          ]
         },
         "pad": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 256
+          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
+          "oneOf": [
+            { "type": "integer", "minimum": 0, "maximum": 256 },
+            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
+          ]
         },
         "align": {
           "enum": [
@@ -288,6 +294,16 @@
         },
         "wrap": {
           "type": "boolean"
+        },
+        "note": {
+          "description": "Why this node breaks a rule in lumilang/TOUCH.md, in the author's own words. Rule 17's only sanctioned exemption: a checker demotes or excuses a finding on a node that carries one, and reports it even when it passes, so the trade is visible in a diff rather than worked around silently. Prose for a person - nothing parses it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "gesture": {
+          "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
+          "enum": ["exclude"]
         },
         "scroll": {
           "description": "Opt in to scrolling on this container, on the named axis. Absent means pinned, which is the default and what every other node is.",
@@ -405,14 +421,18 @@
           "maximum": 16
         },
         "gap": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 256
+          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
+          "oneOf": [
+            { "type": "integer", "minimum": 0, "maximum": 256 },
+            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
+          ]
         },
         "pad": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 256
+          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
+          "oneOf": [
+            { "type": "integer", "minimum": 0, "maximum": 256 },
+            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
+          ]
         },
         "align": {
           "enum": [
