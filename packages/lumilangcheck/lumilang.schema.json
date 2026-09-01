@@ -289,6 +289,15 @@
         "wrap": {
           "type": "boolean"
         },
+        "scroll": {
+          "description": "Opt in to scrolling on this container, on the named axis. Absent means pinned, which is the default and what every other node is.",
+          "enum": [
+            "x",
+            "y",
+            "xy",
+            "none"
+          ]
+        },
         "text": {
           "$ref": "#/$defs/text"
         },
@@ -422,6 +431,15 @@
         },
         "wrap": {
           "type": "boolean"
+        },
+        "scroll": {
+          "description": "Opt in to scrolling on this container, on the named axis. Absent means pinned, which is the default and what every other node is.",
+          "enum": [
+            "x",
+            "y",
+            "xy",
+            "none"
+          ]
         },
         "hidden": {
           "$ref": "#/$defs/flag"
