@@ -3,159 +3,455 @@
   "$id": "https://github.com/OWNER/display-fleet/lumilang.schema.json",
   "title": "LumiLang panel document",
   "type": "object",
-  "required": ["lumilang", "id", "root"],
+  "required": [
+    "lumilang",
+    "id",
+    "root"
+  ],
   "additionalProperties": false,
   "properties": {
-    "lumilang": {"const": 1},
-    "id": {"$ref": "#/$defs/name"},
+    "lumilang": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/name"
+    },
     "styles": {
       "type": "object",
-      "additionalProperties": {"$ref": "#/$defs/style"},
-      "propertyNames": {"$ref": "#/$defs/name"}
-    },
-    "root": {"$ref": "#/$defs/node"}
-  },
-  "$defs": {
-    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_.]{0,31}$"},
-
-    "size": {
-      "oneOf": [
-        {"type": "integer", "minimum": 0, "maximum": 4096},
-        {"enum": ["fill", "hug"]},
-        {"type": "string", "pattern": "^(100|[1-9][0-9]?)%$"}
-      ]
-    },
-
-    "colour": {
-      "oneOf": [
-        {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
-        {"enum": ["bg", "surface", "fg", "muted", "accent", "warn", "danger"]}
-      ]
-    },
-
-    "font": {"enum": ["xs", "sm", "md", "lg", "xl"]},
-
-    "binding": {
-      "type": "object",
-      "required": ["$"],
-      "additionalProperties": false,
-      "properties": {
-        "$": {"$ref": "#/$defs/name"},
-        "min": {"type": "number"},
-        "max": {"type": "number"},
-        "eq": {"type": "number"}, "ne": {"type": "number"},
-        "gt": {"type": "number"}, "lt": {"type": "number"}
+      "additionalProperties": {
+        "$ref": "#/$defs/style"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/name"
       }
     },
-
-    "text": {"oneOf": [{"type": "string", "maxLength": 128}, {"$ref": "#/$defs/binding"}]},
-    "number": {"oneOf": [{"type": "number"}, {"$ref": "#/$defs/binding"}]},
-    "flag": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/binding"}]},
-
+    "root": {
+      "$ref": "#/$defs/node"
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.]{0,31}$"
+    },
+    "size": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "enum": [
+            "fill",
+            "hug"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^(100|[1-9][0-9]?)%$"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+        }
+      ]
+    },
+    "colour": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        {
+          "enum": [
+            "bg",
+            "surface",
+            "fg",
+            "muted",
+            "accent",
+            "warn",
+            "danger"
+          ]
+        }
+      ]
+    },
+    "font": {
+      "enum": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "$"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "$": {
+          "$ref": "#/$defs/name"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "eq": {
+          "type": "number"
+        },
+        "ne": {
+          "type": "number"
+        },
+        "gt": {
+          "type": "number"
+        },
+        "lt": {
+          "type": "number"
+        }
+      }
+    },
+    "text": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 128
+        },
+        {
+          "$ref": "#/$defs/binding"
+        }
+      ]
+    },
+    "number": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/binding"
+        }
+      ]
+    },
+    "flag": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/binding"
+        }
+      ]
+    },
     "style": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "bg": {"$ref": "#/$defs/colour"},
-        "color": {"$ref": "#/$defs/colour"},
-        "border": {"$ref": "#/$defs/colour"},
-        "border_w": {"type": "integer", "minimum": 0, "maximum": 32},
-        "radius": {"type": "integer", "minimum": 0, "maximum": 512},
-        "pad": {"type": "integer", "minimum": 0, "maximum": 256},
-        "font": {"$ref": "#/$defs/font"},
-        "opa": {"type": "integer", "minimum": 0, "maximum": 255}
-      }
-    },
-
-    "action": {
-      "type": "object",
-      "minProperties": 1, "maxProperties": 1,
-      "additionalProperties": false,
-      "properties": {
-        "emit": {"type": "string", "maxLength": 48},
-        "nav": {"$ref": "#/$defs/name"},
-        "set": {
-          "type": "object",
-          "additionalProperties": {"type": ["number", "string", "boolean"]},
-          "propertyNames": {"$ref": "#/$defs/name"}
+        "bg": {
+          "$ref": "#/$defs/colour"
+        },
+        "color": {
+          "$ref": "#/$defs/colour"
+        },
+        "border": {
+          "$ref": "#/$defs/colour"
+        },
+        "border_w": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "pad": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "font": {
+          "$ref": "#/$defs/font"
+        },
+        "opa": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
         }
       }
     },
-
-    "node": {
+    "action": {
       "type": "object",
-      "required": ["t"],
+      "minProperties": 1,
+      "maxProperties": 1,
       "additionalProperties": false,
       "properties": {
-        "t": {"enum": ["box", "row", "col", "spacer", "label",
-                       "button", "arc", "bar", "slider", "toggle"]},
-        "id": {"$ref": "#/$defs/name"},
-        "s": {
-          "oneOf": [
-            {"$ref": "#/$defs/name"},
-            {"type": "array", "items": {"$ref": "#/$defs/name"}, "maxItems": 8}
+        "emit": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "nav": {
+          "$ref": "#/$defs/name"
+        },
+        "set": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "enum": [
+            "box",
+            "row",
+            "col",
+            "spacer",
+            "label",
+            "button",
+            "arc",
+            "bar",
+            "slider",
+            "toggle"
           ]
         },
-        "w": {"$ref": "#/$defs/size"},
-        "h": {"$ref": "#/$defs/size"},
-        "grow": {"type": "integer", "minimum": 0, "maximum": 16},
-        "gap": {"type": "integer", "minimum": 0, "maximum": 256},
-        "pad": {"type": "integer", "minimum": 0, "maximum": 256},
-        "align": {"enum": ["start", "center", "end"]},
-        "justify": {"enum": ["start", "center", "end", "between"]},
-        "wrap": {"type": "boolean"},
-
-        "text": {"$ref": "#/$defs/text"},
-        "value": {"$ref": "#/$defs/number"},
-        "min": {"type": "number"},
-        "max": {"type": "number"},
-
-        "hidden": {"$ref": "#/$defs/flag"},
-        "disabled": {"$ref": "#/$defs/flag"},
-
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "s": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/name"
+              },
+              "maxItems": 8
+            }
+          ]
+        },
+        "w": {
+          "$ref": "#/$defs/size"
+        },
+        "h": {
+          "$ref": "#/$defs/size"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "pad": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ]
+        },
+        "wrap": {
+          "type": "boolean"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "value": {
+          "$ref": "#/$defs/number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "disabled": {
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "tap": {"$ref": "#/$defs/action"},
-            "hold": {"$ref": "#/$defs/action"},
-            "change": {"$ref": "#/$defs/action"}
+            "tap": {
+              "$ref": "#/$defs/action"
+            },
+            "hold": {
+              "$ref": "#/$defs/action"
+            },
+            "change": {
+              "$ref": "#/$defs/action"
+            }
           }
         },
-
         "when": {
           "type": "object",
-          "additionalProperties": {"$ref": "#/$defs/patch"},
+          "additionalProperties": {
+            "$ref": "#/$defs/patch"
+          },
           "propertyNames": {
-            "enum": ["round", "compact", "regular", "wide", "portrait", "landscape"]
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
-
         "children": {
           "type": "array",
-          "items": {"$ref": "#/$defs/node"},
+          "items": {
+            "$ref": "#/$defs/node"
+          },
           "maxItems": 64
+        },
+        "min_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_h": {
+          "$ref": "#/$defs/bound"
         }
       }
     },
-
     "patch": {
-      "description": "A node property override applied for one size class. Structure is not patchable — only presentation.",
+      "description": "A node property override applied for one size class. Structure is not patchable \u2014 only presentation.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "t": {"enum": ["row", "col"]},
-        "s": {"oneOf": [{"$ref": "#/$defs/name"},
-                        {"type": "array", "items": {"$ref": "#/$defs/name"}, "maxItems": 8}]},
-        "w": {"$ref": "#/$defs/size"}, "h": {"$ref": "#/$defs/size"},
-        "grow": {"type": "integer", "minimum": 0, "maximum": 16},
-        "gap": {"type": "integer", "minimum": 0, "maximum": 256},
-        "pad": {"type": "integer", "minimum": 0, "maximum": 256},
-        "align": {"enum": ["start", "center", "end"]},
-        "justify": {"enum": ["start", "center", "end", "between"]},
-        "wrap": {"type": "boolean"},
-        "hidden": {"$ref": "#/$defs/flag"}
+        "t": {
+          "enum": [
+            "row",
+            "col"
+          ]
+        },
+        "s": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/name"
+              },
+              "maxItems": 8
+            }
+          ]
+        },
+        "w": {
+          "$ref": "#/$defs/size"
+        },
+        "h": {
+          "$ref": "#/$defs/size"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "pad": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ]
+        },
+        "wrap": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "min_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_h": {
+          "$ref": "#/$defs/bound"
+        }
       }
+    },
+    "bound": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+        }
+      ]
     }
   }
 }
