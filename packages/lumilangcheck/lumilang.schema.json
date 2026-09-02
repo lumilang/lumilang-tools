@@ -123,18 +123,41 @@
         {
           "enum": [
             "bg",
-            "surface",
-            "fg",
+            "surface1",
+            "surface2",
+            "surface3",
+            "outline",
             "muted",
+            "fg",
             "accent",
+            "on_accent",
+            "accent_container",
+            "on_accent_container",
+            "ok",
             "warn",
-            "danger"
+            "danger",
+            "heat",
+            "cool",
+            "surface",
+            "state_on",
+            "state_off",
+            "state_unavailable",
+            "state_heating",
+            "state_cooling"
           ]
         }
       ]
     },
     "font": {
       "enum": [
+        "caption",
+        "label",
+        "body",
+        "title",
+        "numeral",
+        "display",
+        "icon",
+        "icon_fill",
         "xs",
         "sm",
         "md",
