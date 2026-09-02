@@ -491,7 +491,7 @@
           ]
         },
         "each": {
-          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`. `max` is the document's bound and the checker's budget: items past it are dropped and counted, never silently.",
+          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `max` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `margin` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
           "type": "object",
           "required": [
             "$"
@@ -505,6 +505,20 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 64
+            },
+            "overflow": {
+              "description": "What the container does with the items its viewport cannot show: `scroll` slides, `page` jumps. An author does not normally write this - it is defaulted from the display class, because the same collection is a scroller on an LCD and a set of pages on e-paper, where every scroll is a full refresh. The precedent is `nav`, which a round panel refuses `buttons` for and falls back to `edge`, logged rather than silent. #41 owns the policy; this is the property it sets. Note that a node's own `overflow` is about text in a label and is a different thing at a different level - this one is the collection's.",
+              "enum": [
+                "scroll",
+                "page"
+              ]
+            },
+            "margin": {
+              "description": "How many items either side of the viewport are realised ahead of being shown, so that a row is built before it is needed rather than during the frame that reveals it. Building a row while the finger is moving is the moment the panel can least afford it. The default is one row for a scroller and 0 for a pager, because a page turn is a full refresh the panel is already paying for and there is no frame to protect. `lumilang/uicheck.py`'s LAZY_MARGIN_ROWS is asserted equal to this default, so the measurement has one home.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8,
+              "default": 1
             }
           }
         },
