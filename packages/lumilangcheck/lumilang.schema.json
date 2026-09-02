@@ -380,6 +380,18 @@
           "description": "Let a row or column break into a second line when its children do not fit, instead of pushing the last one off the glass. `justify` places the lines as it places the children.",
           "type": "boolean"
         },
+        "cols": {
+          "description": "Lay this `row` out as a grid of exactly this many equal columns, filled left to right and then down. The count is the point: a wrapping row's column count is whatever `usable width / child width` comes to, so one keypad document is four across on the panel it was drawn for, three across in six rows on a denser one and six across on a wider one. \"A calculator keypad is four columns\" is a fact about the calculator and not about the glass, and this is how a document says it. Columns divide the content box evenly after `gap` is taken out, which is the arithmetic `%` cannot do. Honoured on `row` only, and `wrap` beside it is refused because `cols` IS the wrap point. Patchable in `when`, so four on a compact panel and eight on a wide one is still one document. SPEC.md section 3.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "span": {
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
         "note": {
           "description": "Why this node breaks a rule in lumilang/TOUCH.md, in the author's own words. Rule 17's only sanctioned exemption: a checker demotes or excuses a finding on a node that carries one, and reports it even when it passes, so the trade is visible in a diff rather than worked around silently. Prose for a person - nothing parses it.",
           "type": "string",
@@ -578,6 +590,16 @@
         },
         "wrap": {
           "type": "boolean"
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
         },
         "scroll": {
           "description": "Opt in to scrolling on this container, on the named axis. Absent means pinned, which is the default and what every other node is.",
