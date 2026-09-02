@@ -27,6 +27,62 @@
     },
     "root": {
       "$ref": "#/$defs/node"
+    },
+    "bleed": {
+      "description": "Draw under the system gesture strips: no safe-area inset is applied to the root. The navigation bar, when the device shows one, still comes off the bottom - it is opaque, and permission to draw under a transparent strip is not permission to draw under a button.",
+      "type": "boolean"
+    },
+    "layers": {
+      "description": "Overlays drawn above the root on the display's top layer, in order - the last is on top. Each is modal: a scrim covers what is under it, and a touch on the scrim goes nowhere but to the layer's own dismiss. No coordinates: `anchor` says which edge the sheet hugs. Visibility is state, bound through `hidden`; dismissal is a verb the app answers by changing that state. System gestures keep working over a layer (TOUCH.md).",
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "root"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/name"
+          },
+          "anchor": {
+            "description": "top and bottom: full width, hug height. center: 80% wide, hug height. fill: the whole viewport above the bar.",
+            "enum": [
+              "top",
+              "bottom",
+              "center",
+              "fill"
+            ],
+            "default": "center"
+          },
+          "dismiss": {
+            "description": "tap-outside: a tap on the scrim emits `on.dismiss`. button: only a control inside the sheet dismisses it, and the checker insists there is one. none: nothing on the glass dismisses it - the app does, from its own state - but the system back gesture still reaches the runtime.",
+            "enum": [
+              "tap-outside",
+              "button",
+              "none"
+            ],
+            "default": "tap-outside"
+          },
+          "hidden": {
+            "$ref": "#/$defs/flag"
+          },
+          "on": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "dismiss": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          },
+          "root": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -55,7 +111,8 @@
           "type": "string",
           "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
         }
-      ]
+      ],
+      "description": "A size: pixels, \"fill\" (share the main axis with siblings; stretch on the cross axis), \"hug\", a percentage of the parent's content box, or millimetres. Prefer millimetres for anything a finger has to hit."
     },
     "colour": {
       "oneOf": [
@@ -93,7 +150,7 @@
       "additionalProperties": false,
       "properties": {
         "$": {
-          "$ref": "#/$defs/name"
+          "$ref": "#/$defs/scoped_name"
         },
         "min": {
           "type": "number"
@@ -160,21 +217,35 @@
           "$ref": "#/$defs/colour"
         },
         "border_w": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 32
+          "description": "Border width, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
         },
         "radius": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 512
+          "description": "Corner radius, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
         },
         "pad": {
-          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
-          "oneOf": [
-            { "type": "integer", "minimum": 0, "maximum": 256 },
-            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
-          ]
+          "$ref": "#/$defs/length"
         },
         "font": {
           "$ref": "#/$defs/font"
@@ -193,11 +264,19 @@
       "additionalProperties": false,
       "properties": {
         "emit": {
-          "type": "string",
-          "maxLength": 48
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 48
+            },
+            {
+              "$ref": "#/$defs/binding"
+            }
+          ]
         },
         "nav": {
-          "$ref": "#/$defs/name"
+          "$ref": "#/$defs/name",
+          "description": "Delivered to the app as the verb `nav.<target>`; the app answers with the document it names. The runtime does not switch documents by itself (SPEC.md section 7)."
         },
         "set": {
           "type": "object",
@@ -210,7 +289,8 @@
           },
           "propertyNames": {
             "$ref": "#/$defs/name"
-          }
+          },
+          "description": "Not implemented by this renderer: counted as an ignored property and logged. Keep state changes in the app that owns the state."
         }
       }
     },
@@ -239,18 +319,7 @@
           "$ref": "#/$defs/name"
         },
         "s": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/name"
-            },
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/name"
-              },
-              "maxItems": 8
-            }
-          ]
+          "$ref": "#/$defs/style_ref"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -264,18 +333,10 @@
           "maximum": 16
         },
         "gap": {
-          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
-          "oneOf": [
-            { "type": "integer", "minimum": 0, "maximum": 256 },
-            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
-          ]
+          "$ref": "#/$defs/length"
         },
         "pad": {
-          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
-          "oneOf": [
-            { "type": "integer", "minimum": 0, "maximum": 256 },
-            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
-          ]
+          "$ref": "#/$defs/length"
         },
         "align": {
           "enum": [
@@ -293,6 +354,7 @@
           ]
         },
         "wrap": {
+          "description": "Let a row or column break into a second line when its children do not fit, instead of pushing the last one off the glass. `justify` places the lines as it places the children.",
           "type": "boolean"
         },
         "note": {
@@ -303,7 +365,9 @@
         },
         "gesture": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
-          "enum": ["exclude"]
+          "enum": [
+            "exclude"
+          ]
         },
         "scroll": {
           "description": "Opt in to scrolling on this container, on the named axis. Absent means pinned, which is the default and what every other node is.",
@@ -319,12 +383,6 @@
         },
         "value": {
           "$ref": "#/$defs/number"
-        },
-        "min": {
-          "type": "number"
-        },
-        "max": {
-          "type": "number"
         },
         "hidden": {
           "$ref": "#/$defs/flag"
@@ -381,11 +439,62 @@
         },
         "max_h": {
           "$ref": "#/$defs/bound"
+        },
+        "snap": {
+          "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
+          "enum": [
+            "child"
+          ]
+        },
+        "overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+          "enum": [
+            "clip",
+            "ellipsis",
+            "wrap"
+          ]
+        },
+        "lines": {
+          "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "text_align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "each": {
+          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`. `max` is the document's bound and the checker's budget: items past it are dropped and counted, never silently.",
+          "type": "object",
+          "required": [
+            "$"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/name"
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          }
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
         }
       }
     },
     "patch": {
-      "description": "A node property override applied for one size class. Structure is not patchable \u2014 only presentation.",
+      "description": "A node property override applied for one size class. Structure is not patchable — only presentation.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -396,18 +505,7 @@
           ]
         },
         "s": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/name"
-            },
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/name"
-              },
-              "maxItems": 8
-            }
-          ]
+          "$ref": "#/$defs/style_ref"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -421,18 +519,10 @@
           "maximum": 16
         },
         "gap": {
-          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
-          "oneOf": [
-            { "type": "integer", "minimum": 0, "maximum": 256 },
-            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
-          ]
+          "$ref": "#/$defs/length"
         },
         "pad": {
-          "description": "A gap or padding, in device pixels or in millimetres (\"2mm\"). lumilang/TOUCH.md rule 3 states the one gap that matters - 2 mm between adjacent tappable edges - as a physical distance, and a bare number still means pixels so nothing written before this changes.",
-          "oneOf": [
-            { "type": "integer", "minimum": 0, "maximum": 256 },
-            { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
-          ]
+          "$ref": "#/$defs/length"
         },
         "align": {
           "enum": [
@@ -475,10 +565,41 @@
         },
         "max_h": {
           "$ref": "#/$defs/bound"
+        },
+        "snap": {
+          "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
+          "enum": [
+            "child"
+          ]
+        },
+        "overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+          "enum": [
+            "clip",
+            "ellipsis",
+            "wrap"
+          ]
+        },
+        "lines": {
+          "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "text_align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
         }
       }
     },
     "bound": {
+      "$ref": "#/$defs/length"
+    },
+    "length": {
+      "description": "A length. Millimetres (\"7mm\") are the unit to reach for wherever a finger or an eye measures the result - touch targets, gaps, padding, radii - because 44 px is 6.7 mm on one panel in this fleet and 2.4 mm on another; a bare number is device pixels, kept as the escape hatch for the one-pixel hairline and for documents written before this. SPEC.md section 3.",
       "oneOf": [
         {
           "type": "integer",
@@ -489,6 +610,103 @@
           "type": "string",
           "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
         }
+      ]
+    },
+    "style_ref": {
+      "description": "A style by name; a list applied in order; or a condition on the state - `{\"$\": key, \"eq\": 1, \"then\": \"lit\", \"else\": \"dim\"}` - so a control can change its look when a value changes without a second node hidden behind it. The comparators are the binding's (eq/ne/gt/lt); without one the key is tested for truth. Either branch may be omitted, and a branch or a list entry may itself be a list or a condition, so `[\"key\", {\"$\": \"on\", \"then\": \"lit\"}]` keeps the base look and swaps one part of it.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/name"
+              },
+              {
+                "$ref": "#/$defs/style_if"
+              }
+            ]
+          },
+          "maxItems": 8
+        },
+        {
+          "$ref": "#/$defs/style_if"
+        }
+      ]
+    },
+    "scoped_name": {
+      "description": "A state key, or - inside an `each` template - `.field` of the current item.",
+      "type": "string",
+      "pattern": "^\\.?[a-z][a-z0-9_.]{0,31}$"
+    },
+    "style_if": {
+      "type": "object",
+      "required": [
+        "$"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "$": {
+          "$ref": "#/$defs/scoped_name"
+        },
+        "eq": {
+          "type": "number"
+        },
+        "ne": {
+          "type": "number"
+        },
+        "gt": {
+          "type": "number"
+        },
+        "lt": {
+          "type": "number"
+        },
+        "then": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "else": {
+          "$ref": "#/$defs/style_ref"
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "description": "SPEC 9, the finite class of motion: one style property eases to its new value over `ms` and is then settled. `prop` is bg | color | opa | border. A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
+      "properties": {
+        "prop": {
+          "enum": [
+            "bg",
+            "color",
+            "opa",
+            "border"
+          ]
+        },
+        "ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "prop",
+        "ms"
+      ],
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "description": "SPEC 9, the ambient class of motion: continuous, never settles (rain on a weather face). Declared by kind, budgeted by the device's manifest, and drawn only from the renderer's seeded PRNG so a frame at tick N is reproducible. No kind is rendered yet; a document that declares one is reported (`motion_declared`), not refused.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,23}$"
+        }
+      },
+      "required": [
+        "kind"
       ]
     }
   }
