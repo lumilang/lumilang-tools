@@ -227,6 +227,7 @@
       ]
     },
     "style": {
+      "description": "A named class: what several nodes have in common, both look and shape. Paint can reach a node no other way - no node property is a colour, a radius, a border or a font - and the layout subset of a `when` patch is admitted so a repeated geometry block is written once. `t`, `hidden`, `s` and `pad` are deliberately not admitted; SPEC.md section 5 says why.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -277,6 +278,266 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 255
+        },
+        "w": {
+          "$ref": "#/$defs/size"
+        },
+        "h": {
+          "$ref": "#/$defs/size"
+        },
+        "min_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "gap": {
+          "$ref": "#/$defs/length"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ]
+        },
+        "wrap": {
+          "type": "boolean"
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "lines": {
+          "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "text_align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+          "enum": [
+            "clip",
+            "ellipsis",
+            "wrap"
+          ]
+        },
+        "scroll": {
+          "description": "Opt in to scrolling on this container, on the named axis. Absent means pinned, which is the default and what every other node is.",
+          "enum": [
+            "x",
+            "y",
+            "xy",
+            "none"
+          ]
+        },
+        "snap": {
+          "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
+          "enum": [
+            "child"
+          ]
+        },
+        "when": {
+          "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, “Which value wins”.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "round": {
+              "$ref": "#/$defs/style_patch"
+            },
+            "compact": {
+              "$ref": "#/$defs/style_patch"
+            },
+            "regular": {
+              "$ref": "#/$defs/style_patch"
+            },
+            "wide": {
+              "$ref": "#/$defs/style_patch"
+            },
+            "portrait": {
+              "$ref": "#/$defs/style_patch"
+            },
+            "landscape": {
+              "$ref": "#/$defs/style_patch"
+            }
+          }
+        }
+      }
+    },
+    "style_patch": {
+      "description": "One size class's override inside a class: every key a class takes except `when`, which does not nest.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bg": {
+          "$ref": "#/$defs/colour"
+        },
+        "color": {
+          "$ref": "#/$defs/colour"
+        },
+        "border": {
+          "$ref": "#/$defs/colour"
+        },
+        "border_w": {
+          "description": "Border width, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "radius": {
+          "description": "Corner radius, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "pad": {
+          "$ref": "#/$defs/length"
+        },
+        "font": {
+          "$ref": "#/$defs/font"
+        },
+        "opa": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "w": {
+          "$ref": "#/$defs/size"
+        },
+        "h": {
+          "$ref": "#/$defs/size"
+        },
+        "min_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "gap": {
+          "$ref": "#/$defs/length"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ]
+        },
+        "wrap": {
+          "type": "boolean"
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "lines": {
+          "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "text_align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+          "enum": [
+            "clip",
+            "ellipsis",
+            "wrap"
+          ]
+        },
+        "scroll": {
+          "description": "Opt in to scrolling on this container, on the named axis. Absent means pinned, which is the default and what every other node is.",
+          "enum": [
+            "x",
+            "y",
+            "xy",
+            "none"
+          ]
+        },
+        "snap": {
+          "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
+          "enum": [
+            "child"
+          ]
         }
       }
     },
