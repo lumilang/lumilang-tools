@@ -279,6 +279,52 @@
           "minimum": 0,
           "maximum": 255
         },
+        "arc_color": {
+          "description": "An arc's LIT stroke - the part its `value` has swept. Read on an `arc` and ignored on every other node, which the report names. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "arc_bg": {
+          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `bg`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "arc_w": {
+          "description": "The stroke weight of both an arc's track and its indicator, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "arc_from": {
+          "description": "Where an arc's sweep begins: degrees clockwise, 0 at three o'clock. Written with `arc_to`; equal values are the full circle starting there. Default 135 with `arc_to` 45, which is the 270-degree gauge with a gap at the bottom.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "arc_to": {
+          "description": "Where an arc's sweep ends: degrees clockwise, 0 at three o'clock. Equal to `arc_from` means the full circle. A value below `arc_from` wraps past 360, so 315 to 45 is the 90 degrees across the top.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "arc_knob": {
+          "description": "Whether an arc draws the knob at the leading end of its indicator. Default true, which is what every arc does today; false is how a document draws a ring rather than a dial.",
+          "type": "boolean"
+        },
+        "arc_mode": {
+          "description": "How an arc's `value` fills its sweep: `normal` from `arc_from` clockwise (the default), `reverse` from `arc_to` back, `symmetrical` outward from the midpoint.",
+          "enum": [
+            "normal",
+            "reverse",
+            "symmetrical"
+          ]
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -448,6 +494,52 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 255
+        },
+        "arc_color": {
+          "description": "An arc's LIT stroke - the part its `value` has swept. Read on an `arc` and ignored on every other node, which the report names. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "arc_bg": {
+          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `bg`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "arc_w": {
+          "description": "The stroke weight of both an arc's track and its indicator, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "arc_from": {
+          "description": "Where an arc's sweep begins: degrees clockwise, 0 at three o'clock. Written with `arc_to`; equal values are the full circle starting there. Default 135 with `arc_to` 45, which is the 270-degree gauge with a gap at the bottom.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "arc_to": {
+          "description": "Where an arc's sweep ends: degrees clockwise, 0 at three o'clock. Equal to `arc_from` means the full circle. A value below `arc_from` wraps past 360, so 315 to 45 is the 90 degrees across the top.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "arc_knob": {
+          "description": "Whether an arc draws the knob at the leading end of its indicator. Default true, which is what every arc does today; false is how a document draws a ring rather than a dial.",
+          "type": "boolean"
+        },
+        "arc_mode": {
+          "description": "How an arc's `value` fills its sweep: `normal` from `arc_from` clockwise (the default), `reverse` from `arc_to` back, `symmetrical` outward from the midpoint.",
+          "enum": [
+            "normal",
+            "reverse",
+            "symmetrical"
+          ]
         },
         "w": {
           "$ref": "#/$defs/size"
