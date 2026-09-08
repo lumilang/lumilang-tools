@@ -325,6 +325,24 @@
             "symmetrical"
           ]
         },
+        "line_color": {
+          "description": "A line's stroke colour. Read on a `line` and ignored on every other node, which the report names. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "line_w": {
+          "description": "The stroke weight of a line, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -541,6 +559,24 @@
             "symmetrical"
           ]
         },
+        "line_color": {
+          "description": "A line's stroke colour. Read on a `line` and ignored on every other node, which the report names. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "line_w": {
+          "description": "The stroke weight of a line, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -688,7 +724,8 @@
             "arc",
             "bar",
             "slider",
-            "toggle"
+            "toggle",
+            "line"
           ]
         },
         "id": {
@@ -771,6 +808,116 @@
         },
         "value": {
           "$ref": "#/$defs/number"
+        },
+        "points": {
+          "description": "A line's vertices, relative to its own box: each point's x and y are a percentage of the node's own resolved width and height - never raw screen pixels, so the document still never states a device coordinate (SPEC.md, \"the device owns layout\"). Connected in order; 2 to 8 points. Read on a `line` and nowhere else.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "needle": {
+          "description": "A line's two points computed from a bound value, not written directly - the same closed shape LVGL's own lv_scale_set_line_needle_value() computes: pivot is the node's own box centre, the value (its own `min`/`max`, the same $defs/binding shape arc's/bar's own `value` already carries) maps onto `from`..`to` (degrees clockwise from three o'clock, arc's own convention), and the far point is pivot plus `length` (percent of the box's own shorter side) at that angle. Sweeps continuously between bound values, UI-28's retarget-not-restart animation bridge. A `line` node states either `points` or `needle`, never both.",
+          "type": "object",
+          "required": [
+            "value",
+            "length"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/number"
+            },
+            "length": {
+              "description": "The needle's own length, a percentage of half the box's shorter side - lv_scale's own actual_needle_length convention.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "from": {
+              "description": "Where the value range starts, degrees clockwise from three o'clock - arc's own `arc_from` convention. Default 0.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "to": {
+              "description": "Where the value range ends. Default 360 - a value sweeping the full circle, a clock's second hand.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "nudge": {
+              "description": "Shift a sibling `ticks` line's nearby marks inward as this needle sweeps past them - the classical second hand's proximity effect. Recomputed fresh every frame from the ticks' own `from`/`to`/`count`, so nothing drifts. Read only when a sibling under the same parent (SPEC.md's `box` overlay, sharing this needle's own pivot) carries `ticks` with the stated `id`; silently unused otherwise, the same as an unmatched `on.tap` target.",
+              "type": "object",
+              "required": ["ticks", "within", "shift"],
+              "additionalProperties": false,
+              "properties": {
+                "ticks": {
+                  "description": "The `id` of the sibling `line` node carrying `ticks`.",
+                  "type": "string"
+                },
+                "within": {
+                  "description": "How close (degrees, the shorter way round) a tick must be to this needle's own current angle to be nudged.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "shift": {
+                  "description": "How far inward a nudged tick moves - a percentage subtracted from BOTH its `inner` and `outer`, translating the whole mark toward the centre rather than shrinking it from one end.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          }
+        },
+        "ticks": {
+          "description": "A ring of independent radial segments, computed rather than written as `points` - the classical dial's tick marks. `count` segments, evenly spaced across `from`..`to` (arc's own wraparound convention: equal values are the full circle starting there, `to` below `from` wraps past 360); each one drawn from `inner` to `outer` (percent of half the box's own shorter side, from its centre - `needle`'s own `length` convention). A `line` node states `points`, `needle` or `ticks` - never more than one; `points` wins if more than one is stated, then `needle`.",
+          "type": "object",
+          "required": ["count", "inner", "outer"],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "description": "How many independent segments. 2 to 16 - lumilang_style.inc's LUMILANG_LINE_MAX_POINTS bounds the point array at 2 per tick.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 16
+            },
+            "from": {
+              "description": "Where the first tick sits, degrees clockwise from three o'clock. Default 0.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "to": {
+              "description": "Where the ring ends. Default 360 - a full ring, ticks evenly spaced with no seam.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "inner": {
+              "description": "Each tick's near end, a percentage of half the box's shorter side.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "outer": {
+              "description": "Each tick's far end, same convention as `inner`.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
         },
         "hidden": {
           "$ref": "#/$defs/flag"
