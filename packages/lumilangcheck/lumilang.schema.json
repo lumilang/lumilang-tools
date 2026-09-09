@@ -434,7 +434,7 @@
           ]
         },
         "when": {
-          "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, “Which value wins”.",
+          "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, \u201cWhich value wins\u201d.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -457,6 +457,38 @@
               "$ref": "#/$defs/style_patch"
             }
           }
+        },
+        "scale_color": {
+          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
+          "$ref": "#/$defs/colour"
+        },
+        "scale_w": {
+          "description": "Stroke weight of the ring and every tick, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "scale_tick_len": {
+          "description": "Major tick length, pixels or millimetres; minor ticks draw at three fifths of this length (fixed ratio, not a second property - the closed parameter set stays closed).",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
         }
       }
     },
@@ -666,6 +698,38 @@
           "enum": [
             "child"
           ]
+        },
+        "scale_color": {
+          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
+          "$ref": "#/$defs/colour"
+        },
+        "scale_w": {
+          "description": "Stroke weight of the ring and every tick, pixels or millimetres.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "scale_tick_len": {
+          "description": "Major tick length, pixels or millimetres; minor ticks draw at three fifths of this length (fixed ratio, not a second property - the closed parameter set stays closed).",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
         }
       }
     },
@@ -725,6 +789,7 @@
             "bar",
             "slider",
             "toggle",
+            "scale",
             "line"
           ]
         },
@@ -1039,11 +1104,93 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "scale_mode": {
+          "description": "Which of LVGL's six scale layouts this widget draws: the two round/polar ones (a dial) and four linear ones (a graduated bar, ticks on the named edge). Default round_inner.",
+          "enum": [
+            "round_inner",
+            "round_outer",
+            "horizontal_top",
+            "horizontal_bottom",
+            "vertical_left",
+            "vertical_right"
+          ]
+        },
+        "scale_labels": {
+          "description": "Draw LVGL's own auto-numbered label at every major tick, `lv_scale_set_label_show()`. LVGL's own default is `true`; a round dial usually wants `false` (a clock face names hours with markers, not digits around the rim) and a linear gauge usually wants the default left alone (a 0/50/100 axis is the point of one).",
+          "type": "boolean"
+        },
+        "scale_min": {
+          "description": "The low end of every tick position and every needle's value, matching `lv_scale_set_range()`. Default 0.",
+          "type": "integer"
+        },
+        "scale_max": {
+          "description": "The high end of the scale's range. Default 100.",
+          "type": "integer"
+        },
+        "scale_ticks": {
+          "description": "Total tick count, `lv_scale_set_total_tick_count()`. Ticks cost no extra widgets - the whole ring is one object regardless of this number, computed in the widget's own draw event (lumilang-dial-primitive-investigation.md). Default 6.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 121
+        },
+        "scale_major_every": {
+          "description": "Every Nth tick is drawn major instead of minor, `lv_scale_set_major_tick_every()`. Default 1 (every tick major). `scale_ticks: 61, scale_major_every: 5` is hour-and-5-minute marks on a clock face in one call - N ticks span N-1 intervals, so a scale whose value range is 60 wide needs 61 ticks for a tick to land exactly on every needle position, the same off-by-one lv_example_scale_6.c's own total_tick_count already gets right.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 121
+        },
+        "scale_angle": {
+          "description": "How many degrees of arc a round scale's ticks span, `lv_scale_set_angle_range()`. Read on round_inner/round_outer only. Default 360 (a full dial).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "scale_rotation": {
+          "description": "Where a round scale's zero tick sits, degrees clockwise from three o'clock, `lv_scale_set_rotation()`. Read on round_inner/round_outer only. Default 270 (twelve o'clock).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "scale_needles": {
+          "description": "Flat sibling needles, each a plain `lv_line_create(scale)` positioned by `lv_scale_set_line_needle_value()` - one widget per needle, never one per tick. A needle's `value` is read the same way `value` is everywhere else in LumiLang (a literal or a `$` binding); a bound needle sweeps continuously between patches the same lv_anim_t bridge UI-28 built for an arc's value (lumilang.c). `min`/`max` on a needle's own binding are not read - the scale's own `scale_min`/`scale_max` is every needle's range, so every needle on one dial stays on one scale. Read on `round_inner`/`round_outer` only: LVGL's own `lv_scale_set_line_needle_value()` is a no-op on a linear scale (its own source, unconditionally, not a LumiLang restriction) - `lumilangcheck` warns rather than drawing nothing silently. A linear scale's own value is a `bar` composed beside it (SPEC.md's scale section).",
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/number"
+              },
+              "length": {
+                "description": "Needle length in pixels from the scale's centre; negative counts inward from the tick radius (`lv_scale_set_line_needle_value()`'s own convention). Default -20.",
+                "type": "integer",
+                "minimum": -256,
+                "maximum": 256
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              },
+              "color": {
+                "$ref": "#/$defs/colour"
+              },
+              "rounded": {
+                "description": "Round the needle's line cap. Default true.",
+                "type": "boolean"
+              }
+            }
+          }
         }
       }
     },
     "patch": {
-      "description": "A node property override applied for one size class. Structure is not patchable — only presentation.",
+      "description": "A node property override applied for one size class. Structure is not patchable \u2014 only presentation.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
