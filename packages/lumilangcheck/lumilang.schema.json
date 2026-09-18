@@ -984,23 +984,6 @@
             }
           }
         },
-        "cap": {
-          "description": "An arrowhead at the line's own overall start and/or end point - `points`' first/last vertex, or `needle`'s pivot/tip. Never drawn on an internal vertex of a multi-segment `points` line, and has no effect on `ticks` (a ring of independent segments has no single start or end - lumilangcheck.py warns). A percentage of half the box's own shorter side, `needle.length`'s own convention; a side left unstated draws nothing there.",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "start": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "end": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            }
-          }
-        },
         "hidden": {
           "$ref": "#/$defs/flag"
         },
