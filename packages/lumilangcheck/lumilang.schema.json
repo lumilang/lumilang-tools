@@ -83,6 +83,10 @@
           }
         }
       }
+    },
+    "still": {
+      "type": "boolean",
+      "description": "A goal, not an inventory: this document conveys its information without relying on motion, so it reads on a screenshot, during a slow refresh, under a reduced-motion preference and on an e-paper class alike. lumilangcheck then holds it to that: every state key an ambient kind carries must also reach a still element. Anyone may adopt it; nothing about the displays a document runs on is ever declared."
     }
   },
   "$defs": {
@@ -923,7 +927,11 @@
             "nudge": {
               "description": "Shift a sibling `ticks` line's nearby marks inward as this needle sweeps past them - the classical second hand's proximity effect. Recomputed fresh every frame from the ticks' own `from`/`to`/`count`, so nothing drifts. Read only when a sibling under the same parent (SPEC.md's `box` overlay, sharing this needle's own pivot) carries `ticks` with the stated `id`; silently unused otherwise, the same as an unmatched `on.tap` target.",
               "type": "object",
-              "required": ["ticks", "within", "shift"],
+              "required": [
+                "ticks",
+                "within",
+                "shift"
+              ],
               "additionalProperties": false,
               "properties": {
                 "ticks": {
@@ -949,7 +957,11 @@
         "ticks": {
           "description": "A ring of independent radial segments, computed rather than written as `points` - the classical dial's tick marks. `count` segments, evenly spaced across `from`..`to` (arc's own wraparound convention: equal values are the full circle starting there, `to` below `from` wraps past 360); each one drawn from `inner` to `outer` (percent of half the box's own shorter side, from its centre - `needle`'s own `length` convention). A `line` node states `points`, `needle` or `ticks` - never more than one; `points` wins if more than one is stated, then `needle`.",
           "type": "object",
-          "required": ["count", "inner", "outer"],
+          "required": [
+            "count",
+            "inner",
+            "outer"
+          ],
           "additionalProperties": false,
           "properties": {
             "count": {
@@ -1380,14 +1392,17 @@
     },
     "transition": {
       "type": "object",
-      "description": "SPEC 9, the finite class of motion: one style property eases to its new value over `ms` and is then settled. `prop` is bg | color | opa | border. A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
+      "description": "SPEC 9, the finite class of motion: one paint property eases to its new value and is then settled. `prop` is any of the properties LVGL repaints without a layout pass (lumilang/motion.json transition_props); `ms` is optional and only shortens the state role's duration, capped. A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
       "properties": {
         "prop": {
           "enum": [
             "bg",
             "color",
             "opa",
-            "border"
+            "border",
+            "radius",
+            "line_color",
+            "line_w"
           ]
         },
         "ms": {
@@ -1397,14 +1412,13 @@
         }
       },
       "required": [
-        "prop",
-        "ms"
+        "prop"
       ],
       "additionalProperties": false
     },
     "motion": {
       "type": "object",
-      "description": "SPEC 9, the ambient class of motion: continuous, never settles (rain on a weather face). Declared by kind, budgeted by the device's manifest, and drawn only from the renderer's seeded PRNG so a frame at tick N is reproducible. No kind is rendered yet; a document that declares one is reported (`motion_declared`), not refused.",
+      "description": "SPEC 9. `none` opts a bound value out of the value role (a control being dragged). `reveal` is the element's first appearance, staggered by its place among its siblings. Any other kind is ambient - continuous, never settles (`flow`: dots along a line) - drawn only on a display class that animates, advertised by the device (`motion_kinds`), and drawn only from the renderer's seeded PRNG so a frame at tick N is reproducible.",
       "properties": {
         "kind": {
           "type": "string",
