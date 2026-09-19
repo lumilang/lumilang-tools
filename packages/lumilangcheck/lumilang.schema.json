@@ -438,7 +438,7 @@
           ]
         },
         "when": {
-          "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, \u201cWhich value wins\u201d.",
+          "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, “Which value wins”.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -493,6 +493,10 @@
               "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
             }
           ]
+        },
+        "route_gap": {
+          "$ref": "#/$defs/length",
+          "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (lumilang/route.json)."
         }
       }
     },
@@ -734,6 +738,10 @@
               "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
             }
           ]
+        },
+        "route_gap": {
+          "$ref": "#/$defs/length",
+          "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (lumilang/route.json)."
         }
       }
     },
@@ -1198,11 +1206,39 @@
               }
             }
           }
+        },
+        "route": {
+          "type": "object",
+          "description": "SPEC 5. A line whose points come from the layout, not the document: it connects two elements by id and the renderer routes it live, on every display size, re-routing only when an anchor moved. `shape`: `curve` (default; a cubic leaving each side perpendicular to it), `ortho` (at most two bends; parallel routes in one channel get lanes `route_gap` apart), `straight`. Several routes meeting one side are spread along it. The connector is a child of the two elements' nearest common ancestor, listed BEFORE them (it paints under them), and fills that container outside its flow. `points` beside `route` wins.",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.]{0,31}$",
+              "description": "An element's `id`, optionally with a compass port: `house.n`. Without a port the router picks the side pair with the shortest straight distance."
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.]{0,31}$",
+              "description": "An element's `id`, optionally with a compass port: `house.n`. Without a port the router picks the side pair with the shortest straight distance."
+            },
+            "shape": {
+              "enum": [
+                "curve",
+                "ortho",
+                "straight"
+              ]
+            }
+          }
         }
       }
     },
     "patch": {
-      "description": "A node property override applied for one size class. Structure is not patchable \u2014 only presentation.",
+      "description": "A node property override applied for one size class. Structure is not patchable — only presentation.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
