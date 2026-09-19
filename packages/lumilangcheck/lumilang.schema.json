@@ -118,6 +118,16 @@
       ],
       "description": "A size: pixels, \"fill\" (share the main axis with siblings; stretch on the cross axis), \"hug\", a percentage of the parent's content box, or millimetres. Prefer millimetres for anything a finger has to hit."
     },
+    "bound_size": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/size"
+        },
+        {
+          "$ref": "#/$defs/binding"
+        }
+      ]
+    },
     "colour": {
       "oneOf": [
         {
@@ -865,7 +875,7 @@
           "$ref": "#/$defs/size"
         },
         "h": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "min_w": {
           "$ref": "#/$defs/bound"
