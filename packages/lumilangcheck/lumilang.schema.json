@@ -1423,6 +1423,16 @@
         "kind": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]{0,23}$"
+        },
+        "value": {
+          "$ref": "#/$defs/binding",
+          "description": "flow: the magnitude the dots' speed follows - one loop 2.4 s at min, 0.6 s at max (lumilang/motion.json)"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "flow: how many dots share the path, spaced evenly by length"
         }
       },
       "required": [
