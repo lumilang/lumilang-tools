@@ -19,8 +19,8 @@
     "total_ms": 600
   },
   "ambient": {
-    "_": "Kinds that never settle. flow: dots along a line path; loop_ms is one full loop at the bound magnitude's min and at its max - slower means less.",
-    "flow": {"loop_ms": [2400, 600]}
+    "_": "Kinds that never settle. flow: dots along a line path; loop_ms is one full loop at the bound magnitude's min and at its max - slower means less, and a magnitude of exactly zero draws a still track with nothing on it. The pair is the one Home Assistant's energy-distribution card and power-flow-card-plus both settle on (6 s at rest, 1 s at full); a loop short enough to read as a strobe is the thing it avoids.",
+    "flow": {"loop_ms": [6000, 1000]}
   },
   "transition_props": {
     "_": "What `transition.prop` may name: the style properties LVGL repaints without a layout pass (lv_style_properties.c: no LAYOUT_UPDATE flag). w, h, pad, gap and border_w relayout every frame and are out; arc_color and arc_w live on the indicator part and are out; the rest are one descriptor on the main part.",
