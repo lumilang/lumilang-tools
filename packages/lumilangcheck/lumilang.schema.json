@@ -238,6 +238,17 @@
         "bg": {
           "$ref": "#/$defs/colour"
         },
+        "bg_to": {
+          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `bg` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `bg_axis`; alone it runs across the fill. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "bg_axis": {
+          "description": "Which way a two-stop fill gradient runs: `h` across the fill (the default) or `v` down it. Read only beside `bg_to`, and ignored without it, which the report names. SPEC.md section 5.",
+          "enum": [
+            "h",
+            "v"
+          ]
+        },
         "color": {
           "$ref": "#/$defs/colour"
         },
@@ -507,6 +518,17 @@
       "properties": {
         "bg": {
           "$ref": "#/$defs/colour"
+        },
+        "bg_to": {
+          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `bg` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `bg_axis`; alone it runs across the fill. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "bg_axis": {
+          "description": "Which way a two-stop fill gradient runs: `h` across the fill (the default) or `v` down it. Read only beside `bg_to`, and ignored without it, which the report names. SPEC.md section 5.",
+          "enum": [
+            "h",
+            "v"
+          ]
         },
         "color": {
           "$ref": "#/$defs/colour"
