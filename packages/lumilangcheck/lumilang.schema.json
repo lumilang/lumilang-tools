@@ -2373,41 +2373,6 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 360
-        },
-        "scale_needles": {
-          "description": "Flat sibling needles, each a plain `lv_line_create(scale)` positioned by `lv_scale_set_line_needle_value()` - one widget per needle, never one per tick. A needle's `value` is read the same way `value` is everywhere else in LumiLang (a literal or a `$` binding); a bound needle sweeps continuously between patches the same lv_anim_t bridge UI-28 built for an arc's value (lumilang.c). `min`/`max` on a needle's own binding are not read - the scale's own `scale_min`/`scale_max` is every needle's range, so every needle on one dial stays on one scale. Read on `round_inner`/`round_outer` only: LVGL's own `lv_scale_set_line_needle_value()` is a no-op on a linear scale (its own source, unconditionally, not a LumiLang restriction) - `lumilangcheck` warns rather than drawing nothing silently. A linear scale's own value is a `bar` composed beside it (SPEC.md's scale section).",
-          "type": "array",
-          "maxItems": 4,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "value"
-            ],
-            "properties": {
-              "value": {
-                "$ref": "#/$defs/number"
-              },
-              "length": {
-                "description": "Needle length in pixels from the scale's centre; negative counts inward from the tick radius (`lv_scale_set_line_needle_value()`'s own convention). Default -20.",
-                "type": "integer",
-                "minimum": -256,
-                "maximum": 256
-              },
-              "width": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 16
-              },
-              "color": {
-                "$ref": "#/$defs/colour"
-              },
-              "rounded": {
-                "description": "Round the needle's line cap. Default true.",
-                "type": "boolean"
-              }
-            }
-          }
         }
       }
     },
@@ -2556,34 +2521,6 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 360
-            },
-            "nudge": {
-              "description": "Shift a sibling `ticks` line's nearby marks inward as this needle sweeps past them - the classical second hand's proximity effect. Recomputed fresh every frame from the ticks' own `from`/`to`/`count`, so nothing drifts. Read only when a sibling under the same parent (SPEC.md's `box` overlay, sharing this needle's own pivot) carries `ticks` with the stated `id`; silently unused otherwise, the same as an unmatched `on.tap` target.",
-              "type": "object",
-              "required": [
-                "ticks",
-                "within",
-                "shift"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "ticks": {
-                  "description": "The `id` of the sibling `line` node carrying `ticks`.",
-                  "type": "string"
-                },
-                "within": {
-                  "description": "How close (degrees, the shorter way round) a tick must be to this needle's own current angle to be nudged.",
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 180
-                },
-                "shift": {
-                  "description": "How far inward a nudged tick moves - a percentage subtracted from BOTH its `inner` and `outer`, translating the whole mark toward the centre rather than shrinking it from one end.",
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100
-                }
-              }
             }
           }
         },
