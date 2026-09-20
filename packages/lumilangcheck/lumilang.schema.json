@@ -28,10 +28,6 @@
     "root": {
       "$ref": "#/$defs/node"
     },
-    "bleed": {
-      "description": "Draw under the system gesture strips: no safe-area inset is applied to the root. The navigation bar, when the device shows one, still comes off the bottom - it is opaque, and permission to draw under a transparent strip is not permission to draw under a button.",
-      "type": "boolean"
-    },
     "layers": {
       "description": "Overlays drawn above the root on the display's top layer, in order - the last is on top. Each is modal: a scrim covers what is under it, and a touch on the scrim goes nowhere but to the layer's own dismiss. No coordinates: `anchor` says which edge the sheet hugs. Visibility is state, bound through `hidden`; dismissal is a verb the app answers by changing that state. System gestures keep working over a layer (TOUCH.md).",
       "type": "array",
