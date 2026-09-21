@@ -2473,7 +2473,7 @@
           "$ref": "#/$defs/motion"
         },
         "points": {
-          "description": "A line's vertices, relative to its own box: each point's x and y are a percentage of the node's own resolved width and height - never raw screen pixels, so the document still never states a device coordinate (SPEC.md, \"the device owns layout\"). Connected in order; 2 to 8 points. Read on a `line` and nowhere else.",
+          "description": "A line's vertices, relative to its own box: each point's x and y are a percentage of the node's own resolved width and height - never raw screen pixels, so the document still never states a device coordinate (SPEC.md, \"the device owns layout\"). Connected in order; 2 to 8 points. Read on a `line` and nowhere else. A coordinate may instead be `{\"expr\": \"...\"}`, a lumilang_expr grammar string evaluated to that same 0-100 percentage - `i`/`total` bind the point's own index/count, `tick` the render clock, any other identifier a named state binding (POC, requirements/UI-43.md - espresso's animated tank gauge is this capability's only real caller).",
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
@@ -2482,11 +2482,33 @@
             "minItems": 2,
             "maxItems": 2,
             "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "expr"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "expr": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                }
+              ]
             }
           }
+        },
+        "poc_fill": {
+          "description": "Fill the closed polygon below a `points` line - this node's own two bottom corners plus its own points, in order - instead of only stroking the polyline (issue #774). POC (lumilang/CLAUDE.md's FMT-3): espresso's animated tank gauge is this property's only real caller. Uses the same `line_color` the stroke does. Read on a `line` carrying `points` and nowhere else.",
+          "type": "boolean"
         },
         "needle": {
           "description": "A line's two points computed from a bound value, not written directly - the same closed shape LVGL's own lv_scale_set_line_needle_value() computes: pivot is the node's own box centre, the value (its own `min`/`max`, the same $defs/binding shape arc's/bar's own `value` already carries) maps onto `from`..`to` (degrees clockwise from three o'clock, arc's own convention), and the far point is pivot plus `length` (percent of the box's own shorter side) at that angle. Sweeps continuously between bound values, UI-28's retarget-not-restart animation bridge. A `line` node states either `points` or `needle`, never both.",
