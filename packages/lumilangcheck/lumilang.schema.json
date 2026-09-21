@@ -2567,6 +2567,11 @@
                             "maxLength": 200
                           }
                         }
+                      },
+                      "period": {
+                        "description": "Milliseconds; binds `progress` (0-1, `(tick % period) / period`) in this block's own `x`/`y` expressions - shared by both, not per-axis. Optional: only needed when `x` or `y` references `progress` (UI-44, POC); `lumilangcheck.py` refuses that reference with no `period` stated, since the runtime default (0) would otherwise render silently frozen at `progress=0`.",
+                        "type": "integer",
+                        "minimum": 1
                       }
                     }
                   }
