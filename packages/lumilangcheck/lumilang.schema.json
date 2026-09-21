@@ -350,6 +350,10 @@
           "description": "A line's stroke colour. Read on a `line` and ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
+        "fill_color": {
+          "description": "Fill the closed polygon a `points` line's own vertices describe - the array's last point connects back to its first, whatever shape results (POC - lumilang/CLAUDE.md's FMT-3: espresso's animated tank gauge and `lumilang/examples/tank-fill/` are this property's only real callers). Presence is the fill toggle: absent, a line only strokes; present, this colour fills, drawn separately from `line_color`'s own stroke - a document may give each a different colour. Read on a `line` carrying `points` and nowhere else.",
+          "$ref": "#/$defs/colour"
+        },
         "line_w": {
           "description": "The stroke weight of a line, pixels or millimetres.",
           "oneOf": [
@@ -629,6 +633,10 @@
         },
         "line_color": {
           "description": "A line's stroke colour. Read on a `line` and ignored on every other node, which the report names. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "fill_color": {
+          "description": "Fill the closed polygon a `points` line's own vertices describe - the array's last point connects back to its first, whatever shape results (POC - lumilang/CLAUDE.md's FMT-3: espresso's animated tank gauge and `lumilang/examples/tank-fill/` are this property's only real callers). Presence is the fill toggle: absent, a line only strokes; present, this colour fills, drawn separately from `line_color`'s own stroke - a document may give each a different colour. Read on a `line` carrying `points` and nowhere else.",
           "$ref": "#/$defs/colour"
         },
         "line_w": {
@@ -2473,42 +2481,96 @@
           "$ref": "#/$defs/motion"
         },
         "points": {
-          "description": "A line's vertices, relative to its own box: each point's x and y are a percentage of the node's own resolved width and height - never raw screen pixels, so the document still never states a device coordinate (SPEC.md, \"the device owns layout\"). Connected in order; 2 to 8 points. Read on a `line` and nowhere else. A coordinate may instead be `{\"expr\": \"...\"}`, a lumilang_expr grammar string evaluated to that same 0-100 percentage - `i`/`total` bind the point's own index/count, `tick` the render clock, any other identifier a named state binding (POC, requirements/UI-43.md - espresso's animated tank gauge is this capability's only real caller).",
+          "description": "A line's vertices, relative to its own box: each point's x and y are a percentage of the node's own resolved width and height - never raw screen pixels, so the document still never states a device coordinate (SPEC.md, \"the device owns layout\"). Connected in order, closing the LAST point back to the FIRST when `fill_color` is set (UI-43) - whatever polygon results, not an assumed tank shape. 2 to 16 points once every `each` block below is expanded, up from a flat 8, so that authored anchor points and a generated run can coexist inside one budget; `lumilangcheck.py` enforces both the expanded minimum and maximum, since the array of literal/each ITEMS this schema bounds is not the same count (one `each` item alone can expand past 2). Read on a `line` and nowhere else. An `[x, y]` pair's own x or y may instead be `{\"expr\": \"...\"}`, a lumilang_expr grammar string evaluated to that same 0-100 percentage - `i`/`total` bind the point's own index/count (of the full expanded array), `tick` the render clock, any other identifier a named state binding, and (POC, requirements/UI-43.md) a numeric literal inside the expression may carry a `%`/`mm`/`vw`/`vh` unit suffix, box-aware against this line's own resolved width/height - see UI-43's own `need` for the desugaring architecture. A bare, unsuffixed number inside an expression has no unit meaning - plain arithmetic, never implicit percent.",
           "type": "array",
-          "minItems": 2,
-          "maxItems": 8,
+          "minItems": 1,
+          "maxItems": 16,
           "items": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
-            "items": {
-              "oneOf": [
-                {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                {
-                  "type": "object",
-                  "required": [
-                    "expr"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "expr": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 200
+            "oneOf": [
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "expr"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "expr": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "object",
+                "description": "Expands to `count` points at this position in the array (UI-43, POC - lumilang/CLAUDE.md's FMT-3): `x`/`y` are each compiled to exactly ONE lumilang_expr, evaluated `count` times with `i` in [0, count) and `total` = `count` bound per point - the shared-formula case a document with N generated vertices needs, without N separately-compiled, byte-identical expressions.",
+                "required": [
+                  "each"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "each": {
+                    "type": "object",
+                    "required": [
+                      "count",
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 16
+                      },
+                      "x": {
+                        "type": "object",
+                        "required": [
+                          "expr"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expr": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        }
+                      },
+                      "y": {
+                        "type": "object",
+                        "required": [
+                          "expr"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expr": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        }
+                      }
                     }
                   }
                 }
-              ]
-            }
+              }
+            ]
           }
-        },
-        "poc_fill": {
-          "description": "Fill the closed polygon below a `points` line - this node's own two bottom corners plus its own points, in order - instead of only stroking the polyline (issue #774). POC (lumilang/CLAUDE.md's FMT-3): espresso's animated tank gauge is this property's only real caller. Uses the same `line_color` the stroke does. Read on a `line` carrying `points` and nowhere else.",
-          "type": "boolean"
         },
         "needle": {
           "description": "A line's two points computed from a bound value, not written directly - the same closed shape LVGL's own lv_scale_set_line_needle_value() computes: pivot is the node's own box centre, the value (its own `min`/`max`, the same $defs/binding shape arc's/bar's own `value` already carries) maps onto `from`..`to` (degrees clockwise from three o'clock, arc's own convention), and the far point is pivot plus `length` (percent of the box's own shorter side) at that angle. Sweeps continuously between bound values, UI-28's retarget-not-restart animation bridge. A `line` node states either `points` or `needle`, never both.",
