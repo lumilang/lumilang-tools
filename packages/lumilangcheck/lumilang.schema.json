@@ -121,6 +121,9 @@
         },
         {
           "$ref": "#/$defs/binding"
+        },
+        {
+          "$ref": "#/$defs/expr_binding"
         }
       ]
     },
@@ -187,6 +190,39 @@
       "properties": {
         "$": {
           "$ref": "#/$defs/scoped_name"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "eq": {
+          "type": "number"
+        },
+        "ne": {
+          "type": "number"
+        },
+        "gt": {
+          "type": "number"
+        },
+        "lt": {
+          "type": "number"
+        }
+      }
+    },
+    "expr_binding": {
+      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`i`/`total`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.py: `tick`/`i`/`total` resolve internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have.",
+      "type": "object",
+      "required": [
+        "expr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "expr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         },
         "min": {
           "type": "number"
