@@ -212,7 +212,7 @@
       }
     },
     "expr_binding": {
-      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`i`/`total`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.py: `tick`/`i`/`total` resolve internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have.",
+      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.py, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` template's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-47), bound to the repeated instance being built rather than fixed at 0.",
       "type": "object",
       "required": [
         "expr"
@@ -241,6 +241,21 @@
         },
         "lt": {
           "type": "number"
+        }
+      }
+    },
+    "repeat": {
+      "description": "Expands this `children` array entry to `count` sibling instances of this same node (UI-47): the object this sits on is a template, built `count` times in place of the one array entry it occupies. `i` (0-indexed) and `total` (== `count`) are bound to every $defs/expr_binding expression anywhere in the template's own subtree for the duration of building that one instance - not just this node's own properties, so a literal child several levels down may still reference them. `count` is a literal integer, not itself a binding: a document's node budget has to be countable without evaluating anything, the same reason points.each's own `count` (UI-43) is literal. 0..16, the same magnitude as points.each's own cap - lumilangcheck.py enforces the same budget discipline `each_max`/EXPR_MAX_NODES already do, and refuses `repeat` nested inside another `repeat` template (a flat N-of-a-kind, not nested generation).",
+      "type": "object",
+      "required": [
+        "count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
         }
       }
     },
@@ -911,6 +926,9 @@
         "id": {
           "$ref": "#/$defs/name"
         },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
         "s": {
           "$ref": "#/$defs/style_ref"
         },
@@ -1091,6 +1109,9 @@
         },
         "id": {
           "$ref": "#/$defs/name"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1279,6 +1300,9 @@
         "id": {
           "$ref": "#/$defs/name"
         },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
         "s": {
           "$ref": "#/$defs/style_ref"
         },
@@ -1460,6 +1484,9 @@
         "id": {
           "$ref": "#/$defs/name"
         },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
         "s": {
           "$ref": "#/$defs/style_ref"
         },
@@ -1561,6 +1588,9 @@
         },
         "id": {
           "$ref": "#/$defs/name"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1687,6 +1717,9 @@
         },
         "id": {
           "$ref": "#/$defs/name"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1853,6 +1886,9 @@
         "id": {
           "$ref": "#/$defs/name"
         },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
         "s": {
           "$ref": "#/$defs/style_ref"
         },
@@ -1968,6 +2004,9 @@
         "id": {
           "$ref": "#/$defs/name"
         },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
         "s": {
           "$ref": "#/$defs/style_ref"
         },
@@ -2072,6 +2111,9 @@
         },
         "id": {
           "$ref": "#/$defs/name"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2178,6 +2220,9 @@
         "id": {
           "$ref": "#/$defs/name"
         },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
         "s": {
           "$ref": "#/$defs/style_ref"
         },
@@ -2282,6 +2327,9 @@
         },
         "id": {
           "$ref": "#/$defs/name"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2431,6 +2479,9 @@
         },
         "id": {
           "$ref": "#/$defs/name"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
