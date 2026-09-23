@@ -874,42 +874,208 @@
     },
     "node": {
       "description": "A node is exactly one kind, named by t, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes cols (build() honours it only when flow is FLOW_ROW, and lumilangcheck.py refuses it elsewhere too).",
-      "oneOf": [
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "properties": {
+        "t": {
+          "enum": [
+            "box",
+            "row",
+            "col",
+            "spacer",
+            "label",
+            "button",
+            "arc",
+            "bar",
+            "slider",
+            "toggle",
+            "scale",
+            "line"
+          ]
+        }
+      },
+      "allOf": [
         {
-          "$ref": "#/$defs/node_box"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "box"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_box"
+          }
         },
         {
-          "$ref": "#/$defs/node_row"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "row"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_row"
+          }
         },
         {
-          "$ref": "#/$defs/node_col"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "col"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_col"
+          }
         },
         {
-          "$ref": "#/$defs/node_spacer"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "spacer"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_spacer"
+          }
         },
         {
-          "$ref": "#/$defs/node_label"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "label"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_label"
+          }
         },
         {
-          "$ref": "#/$defs/node_button"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "button"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_button"
+          }
         },
         {
-          "$ref": "#/$defs/node_arc"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "arc"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_arc"
+          }
         },
         {
-          "$ref": "#/$defs/node_bar"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "bar"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_bar"
+          }
         },
         {
-          "$ref": "#/$defs/node_slider"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "slider"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_slider"
+          }
         },
         {
-          "$ref": "#/$defs/node_toggle"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "toggle"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_toggle"
+          }
         },
         {
-          "$ref": "#/$defs/node_scale"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "scale"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_scale"
+          }
         },
         {
-          "$ref": "#/$defs/node_line"
+          "if": {
+            "properties": {
+              "t": {
+                "const": "line"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_line"
+          }
         }
       ]
     },
@@ -2576,13 +2742,13 @@
           "minItems": 1,
           "maxItems": 16,
           "items": {
-            "oneOf": [
+            "anyOf": [
               {
                 "type": "array",
                 "minItems": 2,
                 "maxItems": 2,
                 "items": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "type": "integer",
                       "minimum": 0,
@@ -2930,14 +3096,14 @@
     },
     "style_ref": {
       "description": "A style by name; a list applied in order; or a condition on the state - `{\"$\": key, \"eq\": 1, \"then\": \"lit\", \"else\": \"dim\"}` - so a control can change its look when a value changes without a second node hidden behind it. The comparators are the binding's (eq/ne/gt/lt); without one the key is tested for truth. Either branch may be omitted, and a branch or a list entry may itself be a list or a condition, so `[\"key\", {\"$\": \"on\", \"then\": \"lit\"}]` keeps the base look and swaps one part of it.",
-      "oneOf": [
+      "anyOf": [
         {
           "$ref": "#/$defs/name"
         },
         {
           "type": "array",
           "items": {
-            "oneOf": [
+            "anyOf": [
               {
                 "$ref": "#/$defs/name"
               },
