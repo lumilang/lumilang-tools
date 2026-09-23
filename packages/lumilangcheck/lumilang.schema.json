@@ -343,6 +343,11 @@
             }
           ]
         },
+        "clip": {
+          "description": "Clip this box's own `line`-kind children's scanline fill/stroke to this box's own resolved `radius`, using LVGL's per-scanline rounded-rect mask - the same cheap mechanism LVGL's own rounded borders already draw with, not a new hand-rolled one. Off by default (like CSS's border-radius/overflow split) so an existing radius'd box that deliberately lets a child overlap its edge is not silently cut. Scope is deliberately narrow: only a box's own custom-drawn `line` children (a `points`/wave fill, any future filled line) - NOT ordinary LVGL widget children (`label`, `button`, ...) positioned near the corner, which is what the much costlier `LV_STYLE_CLIP_CORNER` (a transient ARGB8888 layer per redraw) exists for and is not what this property does.",
+          "type": "boolean",
+          "default": false
+        },
         "pad": {
           "$ref": "#/$defs/length"
         },
@@ -627,6 +632,11 @@
               "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
             }
           ]
+        },
+        "clip": {
+          "description": "Clip this box's own `line`-kind children's scanline fill/stroke to this box's own resolved `radius`, using LVGL's per-scanline rounded-rect mask - the same cheap mechanism LVGL's own rounded borders already draw with, not a new hand-rolled one. Off by default (like CSS's border-radius/overflow split) so an existing radius'd box that deliberately lets a child overlap its edge is not silently cut. Scope is deliberately narrow: only a box's own custom-drawn `line` children (a `points`/wave fill, any future filled line) - NOT ordinary LVGL widget children (`label`, `button`, ...) positioned near the corner, which is what the much costlier `LV_STYLE_CLIP_CORNER` (a transient ARGB8888 layer per redraw) exists for and is not what this property does.",
+          "type": "boolean",
+          "default": false
         },
         "pad": {
           "$ref": "#/$defs/length"
