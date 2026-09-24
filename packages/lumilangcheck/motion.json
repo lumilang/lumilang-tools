@@ -1,7 +1,7 @@
 {
-  "_": "The design language's motion data. One file, two readers: lumilang/motion.py answers motion_for() on a host, and `python3 lumilang/motion.py header` turns the same numbers into panel/main/theme/lumilang_motion_data.h so panel/main/theme/lumilang_motion.c answers the same on the panel. Nothing here is a number a document may write: a document says what a node is (a bound value, a conditional style, a flow, a first appearance) and the role's timing follows, per display class. lumilang/SPEC.md section 9.",
+  "_": "The design language's motion data. One file, two readers: lumilang/motion.py answers motion_for() on a host, and `python3 lumilang/motion.py header` turns the same numbers into panel/main/theme/lumilang_motion_data.h so panel/main/theme/lumilang_motion.c answers the same on the panel. A document says what a node is (a bound value, a conditional style, a flow, a first appearance) and the role's timing follows, per display class; the one number it may write is a binding's own `ease` (UI-49), a curve from `curves` and at most `ease_cap_ms`. lumilang/SPEC.md section 9.",
   "version": 1,
-  "curves": ["linear", "ease_in", "ease_out", "ease_in_out", "step"],
+  "curves": ["linear", "ease_in", "ease_out", "ease_in_out", "step", "overshoot", "bounce"],
   "roles": {
     "_": "Derived from the node and the property that changed, never authored. value: a bound scalar moved (arc, scale needle, line needle, bar, slider, band). follow: value, once retargets arrive at a steady period (a seconds ring) - the sweep then lasts exactly one period so it never lags or overshoots. state: a conditional style flipping a paint property; transition's default when a document states no ms. press_down / press_up: the pressed state, TOUCH.md 6's 100 ms floor is the grade. reveal: an element's first appearance - opacity in and a small slide along the layout axis, staggered by its index among its siblings. history: a trend line steps, never eases.",
     "value":      {"ms": 300, "curve": "ease_out"},
@@ -33,5 +33,6 @@
     "mono":    {"animate": false},
     "palette": {"animate": false}
   },
-  "transition_cap_ms": 1000
+  "transition_cap_ms": 1000,
+  "ease_cap_ms": 2000
 }

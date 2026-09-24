@@ -208,6 +208,9 @@
         },
         "lt": {
           "type": "number"
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
         }
       }
     },
@@ -241,8 +244,43 @@
         },
         "lt": {
           "type": "number"
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
         }
       }
+    },
+    "ease": {
+      "description": "A binding's own easing (UI-49, SPEC.md section 9): `\"follow\"` sweeps for one observed update interval (motion.json's follow role), an object sweeps with its own `curve` (default ease_out) for its own `ms` (default 300). The value snaps without it, and on a display class that does not animate.",
+      "oneOf": [
+        {
+          "enum": [
+            "follow"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "curve": {
+              "enum": [
+                "linear",
+                "ease_in",
+                "ease_out",
+                "ease_in_out",
+                "step",
+                "overshoot",
+                "bounce"
+              ]
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            }
+          }
+        }
+      ]
     },
     "repeat": {
       "description": "Expands this `children` array entry to `count` sibling instances of this same node (UI-47): the object this sits on is a template, built `count` times in place of the one array entry it occupies. `i` (0-indexed) and `total` (== `count`) are bound to every $defs/expr_binding expression anywhere in the template's own subtree for the duration of building that one instance - not just this node's own properties, so a literal child several levels down may still reference them. `count` is a literal integer, not itself a binding: a document's node budget has to be countable without evaluating anything, the same reason points.each's own `count` (UI-43) is literal. 0..16, the same magnitude as points.each's own cap - lumilangcheck.py enforces the same budget discipline `each_max`/EXPR_MAX_NODES already do, and refuses `repeat` nested inside another `repeat` template (a flat N-of-a-kind, not nested generation).",
