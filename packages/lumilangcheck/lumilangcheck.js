@@ -28,7 +28,7 @@
 // the same route, then init() - schemacheck.js takes it as a parameter for
 // exactly that reason.
 import { readFileSync } from "node:fs";
-import { exprNodeCount, ExprError } from "./lumiexpr.js";
+import { exprNodeCount, ExprError, EXPR_MAX_NODES } from "./lumiexpr.js";
 import { init, schemaErrors } from "./schemacheck.js";
 
 const motionData = JSON.parse(readFileSync(new URL("./motion.json", import.meta.url)));
@@ -560,7 +560,7 @@ export function checkBudget(doc, man, problems) {
 function checkCountedExpr(src, where, problems, counter) {
   try {
     const n = counter(src);
-    if (n > 24) problems.push(["budget", `${where}: expression is ${n} nodes, over the 24-node budget`]);
+    if (n > EXPR_MAX_NODES) problems.push(["budget", `${where}: expression is ${n} nodes, over the ${EXPR_MAX_NODES}-node budget`]);
   } catch (e) {
     if (e instanceof ExprError) problems.push(["schema", `${where}: ${e.message}`]);
     else throw e;
