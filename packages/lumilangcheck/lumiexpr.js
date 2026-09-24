@@ -22,9 +22,10 @@
 
 // Mirrors panel/main/lumilang_expr.h's LUMIEXPR_MAX_INSTR/LUMIEXPR_MAX_NAMES, restated
 // here for the same reason lumilangcheck.py's EXPR_MAX_NODES/EXPR_MAX_NAMES
-// restate them - this file cannot read that header. Keep all three in sync.
-export const EXPR_MAX_NODES = 24;
-export const EXPR_MAX_NAMES = 4;
+// restate them - this file cannot read that header. test_lumilangcheck_expr.py's
+// test_caps_match_c_and_js() holds all three equal.
+export const EXPR_MAX_NODES = 64;
+export const EXPR_MAX_NAMES = 8;
 export const EXPR_NAME_LEN = 16;
 
 // lumilang_expr.inc's LUMIEXPR_FUNCS table, arity included.
