@@ -52,7 +52,7 @@ function ambientKinds(display) {
 // tuple (its own header comment: "never LVGL... lumilang_prop.inc's
 // LUMILANG_CURVES() is where a curve becomes an lv_anim_path_*"), so this is
 // the real, later-wins value, not DATA["curves"] itself.
-const MOTION_CURVES = ["linear", "ease_in", "ease_out", "ease_in_out", "step"];
+const MOTION_CURVES = motionData.curves;
 const MOTION_ROLES = Object.keys(motionData.roles).filter((k) => k !== "_");
 const MOTION_CLASSES = Object.keys(motionData.classes).filter((k) => k !== "_");
 const FOLLOW = motionData.roles.follow;
@@ -1580,6 +1580,74 @@ export function checkHExpr(doc, problems) {
   }
 }
 
+// --- ease (UI-49) ------------------------------------------------------------
+
+const EASE_SLOTS = 16;
+const EASE_PROPS = lumilangSchema.$defs.ease.oneOf[1].properties;
+
+/* schemacheck.js validates a node's own properties, not inside a binding. */
+function easeShapeOk(e) {
+  if (e === "follow") return true;
+  if (typeof e !== "object" || e === null || Array.isArray(e)) return false;
+  return Object.entries(e).every(([k, v]) => (k === "curve" ? EASE_PROPS.curve.enum.includes(v)
+    : k === "ms" && Number.isInteger(v) && v >= EASE_PROPS.ms.minimum && v <= EASE_PROPS.ms.maximum));
+}
+
+function eased(v, keys, parent, mult, out) {
+  if (Array.isArray(v)) {
+    v.forEach((x, i) => eased(x, [...keys, i], parent, mult, out));
+    return;
+  }
+  if (typeof v !== "object" || v === null) return;
+  if ("ease" in v && ("$" in v || "expr" in v)) {
+    out.push([keys, parent, mult, v]);
+    return;
+  }
+  if ("t" in v) mult *= nodeRepeatCount(v) || 1;
+  for (const [k, x] of Object.entries(v)) eased(x, [...keys, k], v, mult, out);
+}
+
+function easeSlots(keys, parent, mult) {
+  const key = keys[keys.length - 1];
+  if ((keys[keys.length - 3] === "repeat" && keys[keys.length - 2] === "binding") || key === "h") return mult;
+  if (key === "value" && ("t" in parent || keys[keys.length - 2] === "needle")) return 1;
+  return null;
+}
+
+// lumilangcheck.py's check_ease(), the same verdicts. @req UI-49
+export function checkEase(doc, problems) {
+  const found = [];
+  let slots = 0;
+  for (const [path, root] of roots(doc)) eased(root, [path], {}, 1, found);
+  for (const [keys, parent, mult, binding] of found) {
+    const where = keys.join("/");
+    const key = keys[keys.length - 1];
+    const n = easeSlots(keys, parent, mult);
+    if (!easeShapeOk(binding.ease)) {
+      problems.push(["schema", `${where}: \`ease\` is "follow" or {curve, ms}, the curve one of `
+        + `${EASE_PROPS.curve.enum.join(", ")} and ms 0..${EASE_PROPS.ms.maximum}`]);
+      continue;
+    }
+    if (n === null) {
+      problems.push(["ease", `${where}: \`ease\` on \`${key}\` - only a \`value\`, `
+        + "an `h` or a `repeat.binding` entry sweeps (UI-49)"]);
+      continue;
+    }
+    slots += n;
+    if (key === "h") {
+      problems.push(["warn", `${where}: an eased \`h\` relayouts its parent on every `
+        + "frame of the sweep; ease a `value` or a line's points "
+        + "where the design allows (UI-49)"]);
+    }
+  }
+  if (slots > EASE_SLOTS) {
+    problems.push(["warn", `${slots} eased binding slots, and the renderer eases `
+      + `${EASE_SLOTS} - the rest snap (UI-49)`]);
+  } else if (slots) {
+    problems.push(["info", `${slots} eased binding slot(s) of ${EASE_SLOTS}`]);
+  }
+}
+
 // --- layers -----------------------------------------------------------------
 
 export function checkLayers(doc, problems) {
@@ -1614,6 +1682,7 @@ export function check(doc, opts = {}) {
   checkArc(doc, problems);
   checkLine(doc, problems);
   checkHExpr(doc, problems);
+  checkEase(doc, problems);
   checkRepeat(doc, problems);
   checkGrad(doc, problems);
   checkRoute(doc, problems);
