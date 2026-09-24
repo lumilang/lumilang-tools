@@ -256,6 +256,29 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 16
+        },
+        "poc_radial": {
+          "description": "POC only (not a decided capability - lumilang/CLAUDE.md's POC discipline): places each repeat instance on a circle of radius `r` millimetres around this repeat's own parent box's centre, via LV_OBJ_FLAG_IGNORE_LAYOUT + lv_obj_align rather than the parent's normal flex/grid flow. Position only - a per-instance rotation to make a bar point away from centre (like a real spoke) was tried and dropped: `lv_obj_set_style_transform_rotation` compiles, validates and sets the style value, but this LVGL build's own base-object draw path (`lv_obj.c`'s `LV_EVENT_DRAW_MAIN` handler) calls `lv_draw_rect()` on the object's unrotated `coords` directly - transform_rotation only widens the invalidation area (`lv_refr.c`), never reaches the rect fill. Prototypes the general 'N independently-positioned instances around a circle' gap - LumiLang has no position/anchor primitive today, POC or otherwise.",
+          "type": "object",
+          "required": [
+            "r"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "r": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "binding": {
+          "description": "POC only (not a decided capability - lumilang/CLAUDE.md's POC discipline). A dict of named $defs/binding entries, each one's `$` naming a state key holding an array. Every key becomes a reserved-in-scope identifier, usable in any lumilang_expr string anywhere in that repeat instance's own subtree, resolved once per instance to that array's element at this instance's own `repeat_i` - the same ambient instance identity `resolve_h()`'s own expr-binding arm already reads (UI-47), not a new reserved name and no per-entry index key: everything declared here is inherently per-instance, so saying so on each entry would be pure duplication. No special-cased name at the mechanism level - `value`/`offset`/anything else are just what the author called them, resolved identically. Resolved by `ctx_or_binding_lookup()` (lumilang_internal.h), the one shared body every lumilang_expr caller's own lookup wraps, so it reaches a box's own `h` and a `line`'s own `points.each` alike with no separate resolution logic per property.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
         }
       }
     },
