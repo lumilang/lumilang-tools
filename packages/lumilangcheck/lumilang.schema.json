@@ -215,7 +215,7 @@
       }
     },
     "expr_binding": {
-      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.py, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` node's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-51), bound to the repeated instance being built rather than fixed at 0.",
+      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.js, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` node's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-51), bound to the repeated instance being built rather than fixed at 0.",
       "type": "object",
       "required": [
         "expr"
@@ -906,7 +906,7 @@
       }
     },
     "node": {
-      "description": "A node is exactly one kind, named by t, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes cols (build() honours it only when flow is FLOW_ROW, and lumilangcheck.py refuses it elsewhere too).",
+      "description": "A node is exactly one kind, named by t, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes cols (build() honours it only when flow is FLOW_ROW, and lumilangcheck.js refuses it elsewhere too).",
       "type": "object",
       "required": [
         "t"
@@ -2909,9 +2909,9 @@
             }
           }
         },
-        "trend": {
+        "poc_trend": {
           "type": "object",
-          "description": "SPEC 5. A line's points are the recent history of ONE bound number: the document names the newest reading and the renderer keeps the rest. `count` samples are held; a state change appends one and drops the oldest, so the trace steps rather than eases (SPEC 9's `history` role). Oldest at the left edge, newest at the right, `min`..`max` mapped onto the box's full height. No geometry is stated and none is cached: the points are recomputed from the live box on every paint, so the same trend fills a `grow` container on any panel.",
+          "description": "POC (UI-38). SPEC 5. A line's points are the recent history of ONE bound number: the document names the newest reading and the renderer keeps the rest. `count` samples are held; a state change appends one and drops the oldest, so the trace steps rather than eases (SPEC 9's `history` role). Oldest at the left edge, newest at the right, `min`..`max` mapped onto the box's full height. No geometry is stated and none is cached: the points are recomputed from the live box on every paint, so the same trend fills a `grow` container on any panel.",
           "required": [
             "value"
           ],
@@ -3496,7 +3496,7 @@
                     }
                   },
                   "period": {
-                    "description": "Milliseconds; binds `progress` (0-1, `(tick % period) / period`) in this block's own `x`/`y` expressions - shared by both, not per-axis. Optional: only needed when `x` or `y` references `progress` (UI-44, POC); `lumilangcheck.py` refuses that reference with no `period` stated, since the runtime default (0) would otherwise render silently frozen at `progress=0`.",
+                    "description": "Milliseconds; binds `progress` (0-1, `(tick % period) / period`) in this block's own `x`/`y` expressions - shared by both, not per-axis. Optional: only needed when `x` or `y` references `progress` (UI-44, POC); `lumilangcheck.js` refuses that reference with no `period` stated, since the runtime default (0) would otherwise render silently frozen at `progress=0`.",
                     "type": "integer",
                     "minimum": 1
                   }

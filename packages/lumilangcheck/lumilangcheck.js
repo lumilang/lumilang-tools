@@ -1,32 +1,8 @@
-/* POC: a Node.js port of lumilangcheck.py's checks (a remark of the owner that is not kept). Not wired into CI or the docs
- * site - a standalone module to evaluate, but a genuinely standalone one:
- * every import below resolves from lumilang/ alone (its own package.json,
- * its own node_modules - `npm ci --prefix lumilang`), no docs/ dependency at
- * runtime (a remark of the owner that is not kept). `node lumilangcheck.js <doc>`
- * from a bare checkout is the real test of that, not just the import
- * graph - see the file's own `main()`/CLI entry point at the bottom.
- *
- * check_schema is now ported: schemacheck.js is the same incremental,
- * resolveAllOf-based walker WEB-8's own freeze fix proved fast
- * (951ms -> 127ms on heatpump.lumi.json, measured, not assumed) - embedded
- * here, not borrowed from the docs editor's separate instance of it, which
- * is what made leaving it out defensible in the first place. It is not a
- * second schema validator: it is the one already fixed, used a second time.
- *
- * Also ported: checkMotionModel()/checkRouteModel(), motion.py's and
- * route.py's own `check()` - motion.json's/route.json's data invariants,
- * not a document check (lumilangcheck.py's own main() does not call them
- * either; see test_model_checks.mjs, not check()/this file's own CLI).
- *
- * Every error message string below is copied verbatim from lumilangcheck.py -
- * those are load-bearing, user-facing text, not narration, and are not
- * "prose" in the sense this port was asked to drop.
- */
-// readFileSync, not an import assertion: no single assertion keyword is
-// valid on both node 18.19 (CI's pool, `assert` only) and node 24 (`with`
-// only) - see schemacheck.js's own header. lumilang.schema.json goes through
-// the same route, then init() - schemacheck.js takes it as a parameter for
-// exactly that reason.
+/* lumilangcheck: refuses a LumiLang document the panel would refuse or draw wrong,
+ * before it is sent. The CI gate every caller shells out to, and the module
+ * tools/lumilang-lsp imports (`check`). Runs from lumilang/ alone after `npm ci
+ * --prefix lumilang`; test_lumilangcheck.mjs holds each rule. */
+// readFileSync, not a JSON import: no import-attribute keyword works on both node 18 and 24.
 import { readFileSync } from "node:fs";
 import { exprNodeCount, ExprError, EXPR_MAX_NODES } from "./lumiexpr.js";
 import { init, schemaErrors } from "./schemacheck.js";
@@ -36,7 +12,7 @@ const routeData = JSON.parse(readFileSync(new URL("./route.json", import.meta.ur
 const lumilangSchema = JSON.parse(readFileSync(new URL("./lumilang.schema.json", import.meta.url)));
 init(lumilangSchema);
 
-// lumilang_internal.h/panel/main/luminode.h - restated, cannot be read from here.
+// panel/main/luminode.h's, restated; test_lumilang.py holds the two equal.
 export const LUMINODE_MAX_DEPTH = 32;
 export const MAX_ROUTES = routeData.max_routes;
 
@@ -48,10 +24,6 @@ function ambientKinds(display) {
   return animates(display) ? Object.keys(motionData.ambient).filter((k) => k !== "_") : [];
 }
 
-// motion.py's own CURVES: reassigned past DATA["curves"] to this fixed
-// tuple (its own header comment: "never LVGL... lumilang_prop.inc's
-// LUMILANG_CURVES() is where a curve becomes an lv_anim_path_*"), so this is
-// the real, later-wins value, not DATA["curves"] itself.
 const MOTION_CURVES = motionData.curves;
 const MOTION_ROLES = Object.keys(motionData.roles).filter((k) => k !== "_");
 const MOTION_CLASSES = Object.keys(motionData.classes).filter((k) => k !== "_");
@@ -110,9 +82,7 @@ function checkMotionStillClasses() {
   return bad;
 }
 
-/** motion.json's own invariants - mirrors `python3 motion.py check`. Not a
- * document check: `check()`/main() below does not call this, the same way
- * `python3 lumilangcheck.py <doc>` does not run `motion.py check` either. */
+/** motion.json's own invariants - mirrors `python3 motion.py check`; not a document check. */
 export function checkMotionModel() {
   return [...checkMotionRoles(), ...checkMotionStillClasses()];
 }
@@ -245,9 +215,9 @@ function* bindingsOf(node) {
     }
   }
   yield* whenBindings(node);
-  const trend = node.trend;
+  const trend = node.poc_trend;
   if (trend && typeof trend === "object" && trend.value && typeof trend.value === "object") {
-    yield ["trend.value", trend.value.$];
+    yield ["poc_trend.value", trend.value.$];
   }
 }
 
@@ -272,7 +242,7 @@ function styleConditions(node) {
   return out;
 }
 
-const FEATURES = {
+export const FEATURES = {
   wrap: (n) => "wrap" in n,
   snap: (n) => "snap" in n,
   overflow: (n) => ["overflow", "lines", "text_align"].some((k) => k in n),
@@ -288,12 +258,7 @@ const FEATURES = {
 
 // --- schema ------------------------------------------------------------
 
-/** schemacheck.js's own incremental walker (WEB-8: resolveAllOf, 951ms ->
- * 127ms on heatpump.lumi.json, measured) - not a second schema validator,
- * the one already fixed, embedded here so this file needs no docs/
- * dependency to run. main()/check() below refuses on any finding here
- * before running anything downstream, matching lumilangcheck.py's own
- * main(): a document that fails schema shape is not walked further. */
+/** check() refuses on any finding here before running anything downstream. */
 export function checkSchema(doc, problems) {
   for (const { pointer, message } of schemaErrors(doc)) {
     const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
@@ -302,7 +267,7 @@ export function checkSchema(doc, problems) {
   }
 }
 
-function jsonDepth(value) {
+export function jsonDepth(value) {
   if (Array.isArray(value)) return 1 + value.reduce((m, v) => Math.max(m, jsonDepth(v)), 0);
   if (value && typeof value === "object") {
     return 1 + Object.values(value).reduce((m, v) => Math.max(m, jsonDepth(v)), 0);
@@ -525,7 +490,7 @@ function eachWindow(node) {
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
-function countNodes(node) {
+export function countNodes(node) {
   const kids = node.children || [];
   const c = nodeRepeatCount(node);
   if (c !== null) return c * kids.reduce((sum, k) => sum + countNodes(k), 0);
@@ -564,7 +529,7 @@ export function checkExpr(src, where, problems) {
   checkCountedExpr(src, where, problems, exprNodeCount);
 }
 
-const RESERVED_EXPR_NAMES = new Set(["vw", "vh", "mm", "pct", "progress"]);
+export const RESERVED_EXPR_NAMES = new Set(["vw", "vh", "mm", "pct", "progress"]);
 
 function isDigit(c) { return c >= "0" && c <= "9"; }
 function isAlpha(c) { return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_"; }
@@ -584,7 +549,7 @@ function desugarNumber(src, i, n) {
   return [i, text];
 }
 
-function pointsExprDesugar(src) {
+export function pointsExprDesugar(src) {
   const chunks = [];
   let pos = 0;
   const slen = src.length;
@@ -606,7 +571,7 @@ function pointsExprDesugar(src) {
   return chunks.join("");
 }
 
-function pointsExprNodeCount(src) { return exprNodeCount(pointsExprDesugar(src)); }
+export function pointsExprNodeCount(src) { return exprNodeCount(pointsExprDesugar(src)); }
 
 export function checkPointsExpr(src, where, problems) {
   checkCountedExpr(src, where, problems, pointsExprNodeCount);
@@ -934,7 +899,7 @@ export function checkGrid(doc, problems) {
 
 // --- style dup ----------------------------------------------------------
 
-const PAINT_KEYS = new Set([
+export const PAINT_KEYS = new Set([
   "bg", "bg_to", "bg_axis", "border", "border_w", "color", "font", "opa", "pad", "radius",
   "arc_color", "arc_bg", "arc_w", "arc_from", "arc_to", "arc_knob", "arc_mode",
   "scale_color", "scale_w", "scale_tick_len", "line_color", "line_w", "fill_color",
@@ -944,12 +909,12 @@ const LV_DESC = 12;
 const LV_PROP = 5;
 const LV_UNRECOVERED = 8;
 
-function poolDelta(p, n) {
+export function poolDelta(p, n) {
   if (p === 0) return 0;
   return n * (LV_PROP * p - LV_UNRECOVERED) - LV_DESC - LV_PROP * (p + 1);
 }
 
-function breakEven(p) {
+export function breakEven(p) {
   if (LV_PROP * p <= LV_UNRECOVERED) return "no number of";
   return Math.floor((LV_DESC + LV_PROP * (p + 1)) / (LV_PROP * p - LV_UNRECOVERED)) + 1;
 }
@@ -957,10 +922,7 @@ function breakEven(p) {
 /* A canonical JSON string with every level's keys sorted, not just the top
  * one - JSON.stringify(v, arrayReplacer) filters/reorders recursively, which
  * silently empties a nested object (`when`) whose own keys are not in that
- * array. Found comparing this port's output against lumilangcheck.py's own on
- * heatpump.lumi.json: a real {w, when} style-dup pair went unreported
- * because the corrupted grouping key changed the reconstructed bundle's
- * value count. */
+ * array (heatpump.lumi.json's {w, when} pair went unreported that way). */
 function stableStringify(v) {
   if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
   if (v && typeof v === "object") {
@@ -994,7 +956,7 @@ function effective(styles, refs, key) {
 }
 
 // lumilang.schema.json's own $defs/style property list.
-const STYLE_KEYS = new Set(Object.keys(lumilangSchema.$defs.style.properties));
+export const STYLE_KEYS = new Set(Object.keys(lumilangSchema.$defs.style.properties));
 
 export function checkStyleDup(doc, problems) {
   const keys = STYLE_KEYS;
@@ -1100,7 +1062,7 @@ function countStrings(x, out = []) {
   return out;
 }
 
-function docCost(docText, stateText = null) {
+export function docCost(docText, stateText = null) {
   function price(text) {
     const v = JSON.parse(text);
     const nodes = countValues(v);
@@ -1146,7 +1108,7 @@ export function checkDocCost(doc, problems, docText, stateText = null, man = nul
 
 // --- fastpath -------------------------------------------------------------
 
-const FAST_ENTRIES = 32;
+export const FAST_ENTRIES = 32;
 const PATCH_IR = 30218;
 const REBUILD_IR = 7332335;
 
@@ -1466,7 +1428,7 @@ export function checkRepeat(doc, problems) {
 
 // --- at (UI-51) ----------------------------------------------------------------
 
-// lumilangcheck.py's _hugs(): stated `hug`, or unstated where the default is content.
+// Stated `hug`, or unstated where the default is content.
 function hugs(node, parent, axis) {
   if (axis in node) return node[axis] === "hug";
   const kind = parent ? parent.t : null;
@@ -1491,7 +1453,7 @@ function checkAtOne(path, n, parent, inRepeat, problems) {
   }
 }
 
-// lumilangcheck.py's check_at(), the same verdicts. @req UI-51
+// @req UI-51
 export function checkAt(doc, problems) {
   const seen = new Map(), kids = new Map();
   function walkA(node, path, parent, inRepeat) {
@@ -1657,7 +1619,7 @@ function checkLinePointsExpr(doc, problems) {
   }
 }
 
-// lumilangcheck.py's _check_shape_size(). @req UI-50
+// @req UI-50
 function checkShapeSize(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
     if (!SHAPES.includes(n.t)) continue;
@@ -1698,9 +1660,9 @@ export function checkGrad(doc, problems) {
 
 // --- h and rotate expr (UI-41/UI-50/UI-51) ---------------------------------
 
-const H_EXPR_REFUSED_NAMES = new Set([...RESERVED_EXPR_NAMES, "tick", "i", "total"]);
+export const H_EXPR_REFUSED_NAMES = new Set([...RESERVED_EXPR_NAMES, "tick", "i", "total"]);
 
-function checkHExprOne(path, h, problems, inRepeat = false, prop = "h") {
+export function checkHExprOne(path, h, problems, inRepeat = false, prop = "h") {
   checkExpr(h.expr, path, problems);
   const refused = inRepeat
     ? new Set([...H_EXPR_REFUSED_NAMES].filter((n) => n !== "i" && n !== "total"))
@@ -1759,7 +1721,7 @@ function easeSlots(keys, parent, mult) {
   return null;
 }
 
-// lumilangcheck.py's check_ease(), the same verdicts. @req UI-49
+// @req UI-49
 export function checkEase(doc, problems) {
   const found = [];
   let slots = 0;
@@ -1814,10 +1776,8 @@ export function checkLayers(doc, problems) {
 
 // --- entry point ------------------------------------------------------------
 
-/** Runs every ported check against `doc` (parsed) in lumilangcheck.py's own
- * main() order, except check_schema (see the file header). `opts`:
- * `manifest`, `state` (parsed), `docText`, `stateText`, `still`, `schema`
- * (lumilang.schema.json, parsed - needed by checkStyleDup's class_keys()). */
+/** Every check, schema first. `opts`: `manifest`, `state` (parsed), `docText`,
+ * `stateText`, `still`. */
 export function check(doc, opts = {}) {
   const problems = [];
   checkSchema(doc, problems);
@@ -1871,10 +1831,13 @@ function report(problems) {
   return 0;
 }
 
-/** `node lumilang/lumilangcheck.js <document> [--manifest <path>] [--state
- * <path>] [--still]` - the real standalone entry point (a remark of the owner that is not kept). Mirrors
- * lumilangcheck.py's own main()/report(): schema failure refuses before
- * anything else runs. */
+const USAGE = `usage: node lumilang/lumilangcheck.js <document> [--manifest <path>] [--state <path>] [--still]
+
+Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepted, 1 refused, 2 usage.
+  --manifest  the target device's capability manifest (capability and budget checks)
+  --state     JSON object of declared state keys and defaults
+  --still     hold the document to the \`still\` goal without editing it`;
+
 async function main(argv) {
   const args = { manifest: null, state: null, still: false, document: null };
   for (let i = 0; i < argv.length; i++) {
@@ -1882,10 +1845,11 @@ async function main(argv) {
     if (a === "--manifest") args.manifest = argv[++i];
     else if (a === "--state") args.state = argv[++i];
     else if (a === "--still") args.still = true;
+    else if (a === "-h" || a === "--help") { console.log(USAGE); return 0; }
     else if (!args.document) args.document = a;
     else { console.error(`lumilangcheck: unrecognized argument '${a}'`); return 2; }
   }
-  if (!args.document) { console.error("lumilangcheck: a document path is required"); return 2; }
+  if (!args.document) { console.error(USAGE); return 2; }
 
   const fs = await import("node:fs");
   const docText = fs.readFileSync(args.document, "utf8");

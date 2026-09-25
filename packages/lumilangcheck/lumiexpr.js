@@ -1,29 +1,8 @@
-/* Does an `{"expr": "..."}` string compile? A direct, line-for-line port of
- * `lumilangcheck.py`'s `_ExprParser`/`expr_node_count()`, which is itself
- * documented there as "a counting-only mirror of lumilang_expr.inc's
- * recursive-descent compiler" - same grammar, same precedence chain, same
- * adjacency rule for a unit suffix. This is a THIRD implementation of that
- * grammar (C compiler, Python mirror, this one), which is a real, deliberate
- * cost - not one this file should also be the first to get wrong. Every
- * departure from lumilangcheck.py's own parser is a bug in this port, not a
- * design choice; keep them in lockstep by hand, the same way theme.js keeps
- * pace with theme.py/theme.c.
- *
- * This does not evaluate anything. It only asks "would lumiexpr_compile()
- * accept this", the same question lumilangcheck.py's own checker answers
- * before a document ever reaches a device.
- *
- * Lives in lumilang/, not docs/: lumilangcheck.js (this directory) and
- * docs/src/lib/schema.js both need it, and lumilang/ is the format's own
- * home - the upstream side of that relationship, not the docs site's.
- *
- * @req WEB-8
- */
-
-// Mirrors panel/main/lumilang_expr.h's LUMIEXPR_MAX_INSTR/LUMIEXPR_MAX_NAMES, restated
-// here for the same reason lumilangcheck.py's EXPR_MAX_NODES/EXPR_MAX_NAMES
-// restate them - this file cannot read that header. test_lumilangcheck_expr.py's
-// test_caps_match_c_and_js() holds all three equal.
+/* Does an `{"expr": "..."}` string compile? A counting-only mirror of
+ * lumilang_expr.inc's recursive-descent compiler: same grammar, precedence and
+ * unit-suffix adjacency; it evaluates nothing. A departure from the C is a
+ * bug here. The caps are lumilang_expr.h's, restated; test_lumiexpr.mjs holds both
+ * to the C. @req WEB-8 */
 export const EXPR_MAX_NODES = 64;
 export const EXPR_MAX_NAMES = 8;
 export const EXPR_NAME_LEN = 16;
