@@ -4,10 +4,7 @@
  * source: a property this file says nothing about is one the schema says
  * nothing about.
  *
- * Lives in lumilang/, not docs/: docs/src/lib/schema.js and lumilangcheck.js
- * both need it - lumilangcheck.js standalone, with no docs/ dependency at
- * all (a remark of the owner that is not kept) - and lumilang/ is the format's own
- * home, the upstream side of that relationship.
+ * Used by lumilangcheck.js, tools/lumilang-lsp and docs/verify_validation.mjs.
  *
  * @req WEB-8
  */
@@ -161,11 +158,13 @@ function step(parentSchema, parentNode, seg, childValue) {
   }
 }
 
+// Node-valued keys: walkNodes() validates what they hold, each against its own branch.
+const WALKED = new Set(["root", "layers", "children", "each"]);
+
 /** One node's own schema errors against its already-resolved schema `s`:
- * required keys missing, a present property's type/enum/pattern violated, or a
- * property the schema does not name at all where `additionalProperties` is
- * `false` - the single most common real mistake (a typo'd property name). */
+ * required keys, and every property value to any depth except WALKED. */
 function nodeErrors(pointer, node, s) {
+  if (typeOf(node) !== "object") return [{ pointer, message: `expected an object, got ${typeOf(node)}` }];
   if (!s) return [];
   const out = [];
   for (const req of s.required || []) {
@@ -173,22 +172,102 @@ function nodeErrors(pointer, node, s) {
   }
   const props = s.properties || {};
   for (const [key, val] of Object.entries(node)) {
-    const p = props[key] && props[key].$ref ? draft.resolveRef(props[key]) : props[key];
-    const message = p ? valueError(val, p)
-      : s.additionalProperties === false ? `"${key}" is not a property of this node` : null;
-    if (message) out.push({ pointer: `${pointer}/${key}`, message });
+    const found = props[key] ? valueError(val, props[key], !WALKED.has(key))
+      : s.additionalProperties === false ? ["", `"${key}" is not a property of this node`] : null;
+    if (found) out.push({ pointer: `${pointer}/${key}${found[0]}`, message: found[1] });
   }
   return out;
 }
 
-/** What is wrong with one present value against its property schema, or null. */
-function valueError(val, p) {
-  if (p.enum && !p.enum.includes(val)) return `"${val}" is not one of ${JSON.stringify(p.enum)}`;
-  if (p.type && !typeOk(val, p.type)) return `expected ${[].concat(p.type).join(" | ")}, got ${typeOf(val)}`;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** [relative pointer, message] for what is wrong with `val` against `p`, or
+ * null: the draft 2020-12 subset lumilang.schema.json uses. `deep` false stops
+ * at the value's own type. */
+function valueError(val, p, deep = true) {
+  p = p && p.$ref ? draft.resolveRef(p) : p;
+  if (!p || typeof p !== "object") return null;
+  const own = ownError(val, p);
+  if (own || !deep) return own;
+  const alt = p.anyOf ? altError(val, p.anyOf, true) : p.oneOf ? altError(val, p.oneOf, false) : null;
+  return composedError(val, p) || alt || scalarError(val, p) || arrayError(val, p) || objectError(val, p);
+}
+
+/** const, enum, type and pattern: what a value is, without looking inside it. */
+function ownError(val, p) {
+  if ("const" in p && !same(val, p.const)) return ["", `expected ${JSON.stringify(p.const)}`];
+  if (p.enum && !p.enum.some((e) => same(e, val))) return ["", `"${val}" is not one of ${JSON.stringify(p.enum)}`];
+  if (p.type && !typeOk(val, p.type)) return ["", `expected ${[].concat(p.type).join(" | ")}, got ${typeOf(val)}`];
   if (p.pattern && typeof val === "string" && !new RegExp(p.pattern, "u").test(val)) {
-    return `"${val}" does not match ${p.pattern}`;
+    return ["", `"${val}" does not match ${p.pattern}`];
   }
   return null;
+}
+
+function composedError(val, p) {
+  for (const sub of p.allOf || []) {
+    const e = valueError(val, sub);
+    if (e) return e;
+  }
+  const branch = p.if ? (valueError(val, p.if) ? p.else : p.then) : null;
+  return branch ? valueError(val, branch) : null;
+}
+
+/** anyOf (one or more matches) or oneOf (exactly one) over `alts`. */
+function altError(val, alts, anyOf) {
+  const errs = alts.map((b) => valueError(val, b));
+  const ok = errs.filter((e) => !e).length;
+  if (ok === 1 || (anyOf && ok > 1)) return null;
+  if (ok > 1) return ["", `matches ${ok} alternatives, where exactly one is allowed`];
+  const typed = errs.find((e, i) => e[0] || !valueError(val, alts[i], false));
+  return typed || ["", "matches none of the allowed shapes"];
+}
+
+function scalarError(val, p) {
+  if (typeof val === "number") {
+    if (p.minimum !== undefined && val < p.minimum) return ["", `${val} is below the minimum of ${p.minimum}`];
+    if (p.maximum !== undefined && val > p.maximum) return ["", `${val} is above the maximum of ${p.maximum}`];
+  }
+  if (typeof val === "string") {
+    const n = [...val].length;
+    if (p.minLength !== undefined && n < p.minLength) return ["", `"${val}" is shorter than ${p.minLength}`];
+    if (p.maxLength !== undefined && n > p.maxLength) return ["", `"${val}" is longer than ${p.maxLength}`];
+  }
+  return null;
+}
+
+function arrayError(val, p) {
+  if (!Array.isArray(val)) return null;
+  if (p.minItems !== undefined && val.length < p.minItems) return ["", `has ${val.length} items, fewer than ${p.minItems}`];
+  if (p.maxItems !== undefined && val.length > p.maxItems) return ["", `has ${val.length} items, more than ${p.maxItems}`];
+  for (let i = 0; p.items && i < val.length; i++) {
+    const e = valueError(val[i], p.items);
+    if (e) return [`/${i}${e[0]}`, e[1]];
+  }
+  return null;
+}
+
+function objectError(val, p) {
+  if (!val || typeof val !== "object" || Array.isArray(val)) return null;
+  const keys = Object.keys(val);
+  const req = (p.required || []).find((k) => !(k in val));
+  if (req) return ["", `missing required property "${req}"`];
+  if (p.minProperties !== undefined && keys.length < p.minProperties) return ["", `has fewer than ${p.minProperties} properties`];
+  if (p.maxProperties !== undefined && keys.length > p.maxProperties) return ["", `has more than ${p.maxProperties} properties`];
+  for (const key of keys) {
+    const e = propertyError(key, val[key], p);
+    if (e) return [`/${key}${e[0]}`, e[1]];
+  }
+  return null;
+}
+
+function propertyError(key, v, p) {
+  const name = p.propertyNames && valueError(key, p.propertyNames);
+  if (name) return ["", `property name ${name[1]}`];
+  const sub = p.properties && p.properties[key];
+  if (sub) return valueError(v, sub);
+  if (p.additionalProperties === false) return ["", `"${key}" is not a property here`];
+  return p.additionalProperties ? valueError(v, p.additionalProperties) : null;
 }
 
 /* Every {pointer, node, schema} in the document's own node tree - root, each
@@ -200,8 +279,8 @@ function valueError(val, p) {
 function walkNodes(data) {
   const out = [];
   const visit = (node, pointer, s) => {
-    if (!node || typeof node !== "object" || Array.isArray(node)) return;
     out.push({ pointer, node, schema: s });
+    if (typeOf(node) !== "object") return;
     if (Array.isArray(node.children)) {
       node.children.forEach((c, i) => visit(c, `${pointer}/children/${i}`, step(s, node, `children/${i}`, c)));
     }
@@ -210,17 +289,20 @@ function walkNodes(data) {
   if (data && typeof data === "object") {
     out.push({ pointer: "#", node: data, schema: draft.rootSchema });
     if (data.root) visit(data.root, "#/root", at(data, "#/root"));
-    if (Array.isArray(data.layers)) data.layers.forEach((l, i) => visit(l, `#/layers/${i}`, at(data, `#/layers/${i}`)));
+    if (Array.isArray(data.layers)) {
+      data.layers.forEach((l, i) => {
+        out.push({ pointer: `#/layers/${i}`, node: l, schema: at(data, `#/layers/${i}`) });
+        if (typeOf(l) === "object" && "root" in l) visit(l.root, `#/layers/${i}/root`, at(data, `#/layers/${i}/root`));
+      });
+    }
   }
   return out;
 }
 
 /** Schema errors as [{pointer, message}] - required keys missing, a present
  * property's type/enum/pattern violated, an unknown property where the
- * schema closes it - for the document's own keys and every node. A document being typed is usually invalid, so this is what a
- * caller marks, not necessarily what it refuses on - lumilangcheck.js treats
- * it as a refusal (matching lumilangcheck.py's own check_schema), the docs
- * editor's lint does not. */
+ * schema closes it - for the document's own keys and every node. lumilangcheck.js
+ * refuses on any; an editor marks them while the document is being typed. */
 export function schemaErrors(data) {
   const out = [];
   try {
