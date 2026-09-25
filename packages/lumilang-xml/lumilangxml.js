@@ -524,9 +524,9 @@ export function printJson(v) {
 /* ------------------------------------------------------- diagnostics --- */
 
 // An end offset belongs to the span it closes, a start offset to the one it opens.
-function nearest(conv, off, atEnd) {
+function nearest(from, off, atEnd) {
   let best = null;
-  for (const [ptr, e] of conv.jsonMap) {
+  for (const [ptr, e] of from) {
     for (const which of ["key", "value"]) {
       const sp = e[which];
       if (!sp || off < sp[0] || off > sp[1]) continue;
@@ -537,11 +537,12 @@ function nearest(conv, off, atEnd) {
   return best;
 }
 
-function point(conv, off, atEnd) {
-  const best = nearest(conv, off, atEnd);
+// A JSON key span includes its quotes, an XML one does not: `quotes` is [from, to].
+function project(from, to, off, atEnd, quotes) {
+  const best = nearest(from, off, atEnd);
   if (!best) return 0;
   const { ptr, which, sp, e } = best;
-  const x = conv.map.get(ptr);
+  const x = to.get(ptr);
   const xs = which === "key" ? x.key ?? x.value : x.value;
   if (off <= sp[0]) return xs[0];
   if (off >= sp[1]) return xs[1];
@@ -550,12 +551,15 @@ function point(conv, off, atEnd) {
     while (n + 1 < e.chars.length && e.chars[n + 1] <= off) n++;
     return x.chars[Math.min(n, x.chars.length - 1)];
   }
-  return which === "key" ? Math.min(xs[0] + off - sp[0] - 1, xs[1]) : xs[atEnd ? 1 : 0];
+  return which === "key" ? Math.min(xs[0] + quotes[1] + off - sp[0] - quotes[0], xs[1]) : xs[atEnd ? 1 : 0];
 }
+
+export const toXmlOffset = (conv, off, atEnd = false) => project(conv.jsonMap, conv.map, off, atEnd, [1, 0]);
+export const toJsonOffset = (conv, off, atEnd = false) => project(conv.map, conv.jsonMap, off, atEnd, [0, 1]);
 
 export function mapDiagnostics(conv, diagnostics) {
   return diagnostics.map((d) => {
-    const start = point(conv, d.range.start, false);
-    return { ...d, range: { start, end: Math.max(start, point(conv, d.range.end, true)) } };
+    const start = toXmlOffset(conv, d.range.start);
+    return { ...d, range: { start, end: Math.max(start, toXmlOffset(conv, d.range.end, true)) } };
   });
 }

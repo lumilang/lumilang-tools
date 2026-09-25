@@ -13,9 +13,11 @@ import { diagnostic } from "./locate.js";
 import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
+import { elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js";
 
 const STRICT = { disallowComments: true, allowTrailingComma: false };
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
+const LUMILANG = /\.lumilang\.(json|xml)$/;
 const sameRange = (a, b) => JSON.stringify(a.range) === JSON.stringify(b.range);
 
 export function diagnose(doc, c = {}) {
@@ -163,11 +165,20 @@ export function symbols(doc) {
     .map((n) => nodeSymbol(doc, n)).filter(Boolean);
 }
 
+function xmlHover(doc, position, c) {
+  return elementHover(doc, position) || viaJson(doc, position, (j, p, back) => {
+    const h = hover(j, p, c);
+    return h && { ...h, range: h.range && back(h.range) };
+  });
+}
+
+const mapSymbol = (s, back) => ({ ...s, range: back(s.range), selectionRange: back(s.selectionRange), children: s.children.map((k) => mapSymbol(k, back)) });
+
 // Read from disk on every diagnosis, so an edit saved elsewhere is seen.
 function siblingState(uri) {
-  if (!uri.startsWith("file:") || !uri.endsWith(".lumi.json")) return null;
+  if (!uri.startsWith("file:") || !LUMILANG.test(uri)) return null;
   try {
-    return JSON.parse(readFileSync(new URL(uri.replace(/\.lumilang\.json$/, ".state.json"))));
+    return JSON.parse(readFileSync(new URL(uri.replace(LUMILANG, ".state.json"))));
   } catch {
     return null;
   }
@@ -178,7 +189,7 @@ export function serve(connection) {
   const given = new Map();
   const ctx = (uri) => {
     const g = given.get(uri) || {};
-    const open = docs.get(uri.replace(/\.lumilang\.json$/, ".state.json"));
+    const open = docs.get(uri.replace(LUMILANG, ".state.json"));
     if (g.state !== undefined) return g;
     if (!open) return { ...g, state: siblingState(uri) };
     try {
@@ -187,7 +198,8 @@ export function serve(connection) {
       return { ...g, state: null };
     }
   };
-  const publish = (doc) => connection.sendDiagnostics({ uri: doc.uri, version: doc.version, diagnostics: diagnose(doc, ctx(doc.uri)) });
+  const check = (doc) => (isXml(doc) ? xmlDiagnose(doc, ctx(doc.uri), diagnose) : diagnose(doc, ctx(doc.uri)));
+  const publish = (doc) => connection.sendDiagnostics({ uri: doc.uri, version: doc.version, diagnostics: check(doc) });
   const on = (fn) => (p) => {
     const doc = docs.get(p.textDocument.uri);
     return doc ? fn(doc, p, ctx(doc.uri)) : null;
@@ -195,15 +207,17 @@ export function serve(connection) {
   connection.onInitialize(() => ({
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
-      completionProvider: { triggerCharacters: ['"'] },
+      completionProvider: { triggerCharacters: ['"', "<", "."] },
       hoverProvider: true, documentSymbolProvider: true, colorProvider: true,
       codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
     },
   }));
   docs.onDidChangeContent(({ document }) => {
     if (!document.uri.endsWith(".state.json")) return publish(document);
-    const lumilang = docs.get(document.uri.replace(/\.state\.json$/, ".lumi.json"));
-    if (lumilang) publish(lumilang);
+    for (const ext of [".lumi.json", ".lumi.xml"]) {
+      const lumilang = docs.get(document.uri.replace(/\.state\.json$/, ext));
+      if (lumilang) publish(lumilang);
+    }
   });
   docs.onDidClose(({ document }) => connection.sendDiagnostics({ uri: document.uri, diagnostics: [] }));
   /* The docs page's state, board and theme for one document; any omitted key keeps its last value. */
@@ -212,11 +226,15 @@ export function serve(connection) {
     const doc = docs.get(uri);
     if (doc) publish(doc);
   });
-  connection.onCompletion(on((doc, p, c) => complete(doc, p.position, c)));
-  connection.onHover(on((doc, p, c) => hover(doc, p.position, c)));
-  connection.onDocumentSymbol(on((doc) => symbols(doc)));
+  // "<" and "." are XML's triggers; in JSON they would pop the list up inside "1.5mm".
+  connection.onCompletion(on((doc, p, c) => (isXml(doc) ? xmlComplete(doc, p.position)
+    : ['"', undefined].includes(p.context?.triggerCharacter) ? complete(doc, p.position, c) : null)));
+  connection.onHover(on((doc, p, c) => (isXml(doc) ? xmlHover(doc, p.position, c) : hover(doc, p.position, c))));
+  connection.onDocumentSymbol(on((doc) => (isXml(doc) ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => symbols(j).map((s) => mapSymbol(s, back))) : symbols(doc))));
   connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics)));
-  connection.onDocumentColor(on((doc, p, c) => colours(doc, c)));
+  connection.onDocumentColor(on((doc, p, c) => (isXml(doc)
+    ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => colours(j, c).map((x) => ({ ...x, range: back(x.range) })))
+    : colours(doc, c))));
   connection.onColorPresentation(({ color }) => [{ label: `#${[color.red, color.green, color.blue].map(hex2).join("")}` }]);
   docs.listen(connection);
   connection.listen();
