@@ -5,8 +5,9 @@ import { serve } from "./lsp.js";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log("usage: node tools/lumilang-lsp/server.js --stdio\n"
-    + "LumiLang language server: lumilangcheck.js diagnostics, lumilang.schema.json completion and hover,\n"
-    + "node-tree symbols. Needs `npm ci --prefix tools/lumilang-lsp` and `npm ci --prefix lumilang`.");
+    + "LumiLang language server: lumilangcheck.js and reference diagnostics with quick fixes, completion,\n"
+    + "hover, colours and node-tree symbols; state from <name>.state.json beside the document.\n"
+    + "Needs `npm ci --prefix tools/lumilang-lsp` and `npm ci --prefix lumilang`.");
   process.exit(0);
 }
 serve(createConnection(ProposedFeatures.all));

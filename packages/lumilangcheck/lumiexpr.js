@@ -8,12 +8,19 @@ export const EXPR_MAX_NAMES = 8;
 export const EXPR_NAME_LEN = 16;
 
 // lumilang_expr.inc's LUMIEXPR_FUNCS table, arity included.
-const EXPR_FUNCS = {
+export const EXPR_FUNCS = {
   cos: 1, sin: 1, min: 2, max: 2, clamp: 3,
   floor: 1, ceil: 1, round: 1, abs: 1, pow: 2, rand: 1,
 };
 
-export class ExprError extends Error {}
+/** `at`..`end`: the offending characters of the source, for an editor's range. */
+export class ExprError extends Error {
+  constructor(message, at = 0, end = at + 1) {
+    super(message);
+    this.at = at;
+    this.end = end;
+  }
+}
 
 function isDigit(c) { return c >= "0" && c <= "9"; }
 function isAlpha(c) { return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_"; }
@@ -26,7 +33,16 @@ class ExprParser {
     this.i = 0;
     this.count = 0;
     this.names = new Set();
+    this.refs = [];
   }
+
+  tokenEnd(at) {
+    let j = at;
+    while (j < this.n && isAlnum(this.s[j])) j++;
+    if (j > at) return j;
+    return j + (/^(&&|\|\||\*\*|<<|>>|=>|!=|==)/.test(this.s.slice(at, at + 2)) ? 2 : 1);
+  }
+  fail(message, at = this.i, end = this.tokenEnd(at)) { throw new ExprError(message, at, Math.min(end, Math.max(this.n, at))); }
 
   skipWs() { while (this.i < this.n && " \t\r\n".includes(this.s[this.i])) this.i++; }
   peek() { this.skipWs(); return this.i < this.n ? this.s[this.i] : ""; }
@@ -37,7 +53,7 @@ class ExprParser {
     while (this.i < this.n && isDigit(this.s[this.i])) this.i++;
     if (this.i < this.n && this.s[this.i] === ".") {
       this.i++;
-      if (!(this.i < this.n && isDigit(this.s[this.i]))) throw new ExprError("a '.' with no digit after it");
+      if (!(this.i < this.n && isDigit(this.s[this.i]))) this.fail("a '.' with no digit after it", start, this.i);
       while (this.i < this.n && isDigit(this.s[this.i])) this.i++;
     }
     // Adjacency, not peek(): no whitespace skip between the digits and a unit
@@ -45,7 +61,7 @@ class ExprParser {
     if (this.s.slice(this.i, this.i + 2) === "mm") this.i += 2;
     else if (this.i < this.n && this.s[this.i] === "%") this.i += 1;
     else if (this.i < this.n && isAlpha(this.s[this.i])) {
-      throw new ExprError(`unknown unit suffix at position ${start} - this schema only has "mm" and "%", no "px"`);
+      this.fail(`unknown unit suffix at position ${start} - this schema only has "mm" and "%", no "px"`);
     }
     this.node();
   }
@@ -54,9 +70,11 @@ class ExprParser {
     const start = this.i;
     while (this.i < this.n && isAlnum(this.s[this.i])) this.i++;
     const name = this.s.slice(start, this.i);
+    const end = this.i;
     if (this.peek() === "(") {
-      if (!(name in EXPR_FUNCS)) throw new ExprError(`unknown function '${name}'`);
-      this.i++;
+      this.refs.push({ name, at: start, end, call: true });
+      if (!(name in EXPR_FUNCS)) this.fail(`unknown function '${name}'`, start, end);
+      const open = this.i++;
       let nargs = 0;
       if (this.peek() !== ")") {
         for (;;) {
@@ -66,22 +84,23 @@ class ExprParser {
           break;
         }
       }
-      if (this.peek() !== ")") throw new ExprError(`unbalanced '(' in a call to '${name}'`);
+      if (this.peek() !== ")") this.fail(`unbalanced '(' in a call to '${name}'`, open, open + 1);
       this.i++;
       if (nargs !== EXPR_FUNCS[name]) {
-        throw new ExprError(`'${name}' takes ${EXPR_FUNCS[name]} argument(s), got ${nargs}`);
+        this.fail(`'${name}' takes ${EXPR_FUNCS[name]} argument(s), got ${nargs}`, start, this.i);
       }
       this.node();
       return;
     }
+    this.refs.push({ name, at: start, end, call: false });
     // `i`/`total`/`tick` bind by rule, never a distinct named binding.
     if (!["i", "total", "tick"].includes(name)) {
       if (name.length > EXPR_NAME_LEN - 1) {
-        throw new ExprError(`named binding '${name}' is longer than ${EXPR_NAME_LEN - 1} characters`);
+        this.fail(`named binding '${name}' is longer than ${EXPR_NAME_LEN - 1} characters`, start, end);
       }
       this.names.add(name);
       if (this.names.size > EXPR_MAX_NAMES) {
-        throw new ExprError(`expression references more than ${EXPR_MAX_NAMES} distinct named bindings`);
+        this.fail(`expression references more than ${EXPR_MAX_NAMES} distinct named bindings`, start, end);
       }
     }
     this.node();
@@ -90,15 +109,16 @@ class ExprParser {
   primary() {
     const c = this.peek();
     if (c === "(") {
-      this.i++;
+      const open = this.i++;
       this.ternary();
-      if (this.peek() !== ")") throw new ExprError("unbalanced '('");
+      if (this.peek() !== ")") this.fail("unbalanced '('", open, open + 1);
       this.i++;
       return;
     }
     if (isDigit(c)) return this.number();
     if (isAlpha(c)) return this.ident();
-    throw new ExprError(c ? `unexpected character ${JSON.stringify(c)}` : "unexpected end of expression");
+    if (c) this.fail(`unexpected character ${JSON.stringify(c)}`, this.i, this.i + 1);
+    this.fail("unexpected end of expression", this.n, this.n);
   }
 
   unary() {
@@ -147,7 +167,7 @@ class ExprParser {
     if (this.peek() === "?") {
       this.i++;
       this.ternary();
-      if (this.peek() !== ":") throw new ExprError("ternary is missing its ':'");
+      if (this.peek() !== ":") this.fail("ternary is missing its ':'");
       this.i++;
       this.ternary();
       this.node();
@@ -155,9 +175,9 @@ class ExprParser {
   }
 
   parse() {
-    if (this.peek() === "") throw new ExprError("expression is empty");
+    if (this.peek() === "") this.fail("expression is empty", 0, this.n);
     this.ternary();
-    if (this.peek() !== "") throw new ExprError("trailing input after a complete expression");
+    if (this.peek() !== "") this.fail("trailing input after a complete expression");
     return this.count;
   }
 }
@@ -168,17 +188,17 @@ export function exprNodeCount(src) {
   return new ExprParser(src).parse();
 }
 
-/** `{message}` if `src` is not valid lumiexpr syntax or exceeds the node/name
- * budget, `null` if it is fine - the one call an editor's linter needs. */
-export function checkExpr(src) {
+/** `{count, refs, error}`: names and calls `{name, at, end, call}` read up to the first error `{message, at, end}`. */
+export function scanExpr(src) {
+  const p = new ExprParser(src);
   try {
-    const n = exprNodeCount(src);
-    if (n > EXPR_MAX_NODES) {
-      return { message: `expression is ${n} nodes, over the ${EXPR_MAX_NODES}-node budget` };
-    }
-    return null;
+    const count = p.parse();
+    const error = count > EXPR_MAX_NODES
+      ? { message: `expression is ${count} nodes, over the ${EXPR_MAX_NODES}-node budget`, at: 0, end: src.length }
+      : null;
+    return { count, refs: p.refs, error };
   } catch (e) {
-    if (e instanceof ExprError) return { message: e.message };
-    throw e;
+    if (!(e instanceof ExprError)) throw e;
+    return { count: p.count, refs: p.refs, error: { message: e.message, at: e.at, end: e.end } };
   }
 }
