@@ -467,15 +467,15 @@
           ]
         },
         "line_color": {
-          "description": "A line's stroke colour. Read on a `line` and ignored on every other node, which the report names. SPEC.md section 5.",
+          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `line_color` or `line_w`. Ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
         "fill_color": {
-          "description": "Fill the closed polygon a `points` line's own vertices describe - the array's last point connects back to its first, whatever shape results (POC - lumilang/CLAUDE.md's FMT-3: espresso's animated tank gauge and `lumilang/examples/tank-fill/` are this property's only real callers). Presence is the fill toggle: absent, a line only strokes; present, this colour fills, drawn separately from `line_color`'s own stroke - a document may give each a different colour. Read on a `line` carrying `points` and nowhere else.",
+          "description": "A polygon's fill colour (UI-50; default `outline`). A line is an open stroke and never fills - `lumilangcheck` warns when this resolves on one.",
           "$ref": "#/$defs/colour"
         },
         "line_w": {
-          "description": "The stroke weight of a line, pixels or millimetres.",
+          "description": "The stroke weight of a line or of a polygon's outline, pixels or millimetres.",
           "oneOf": [
             {
               "type": "integer",
@@ -757,15 +757,15 @@
           ]
         },
         "line_color": {
-          "description": "A line's stroke colour. Read on a `line` and ignored on every other node, which the report names. SPEC.md section 5.",
+          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `line_color` or `line_w`. Ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
         "fill_color": {
-          "description": "Fill the closed polygon a `points` line's own vertices describe - the array's last point connects back to its first, whatever shape results (POC - lumilang/CLAUDE.md's FMT-3: espresso's animated tank gauge and `lumilang/examples/tank-fill/` are this property's only real callers). Presence is the fill toggle: absent, a line only strokes; present, this colour fills, drawn separately from `line_color`'s own stroke - a document may give each a different colour. Read on a `line` carrying `points` and nowhere else.",
+          "description": "A polygon's fill colour (UI-50; default `outline`). A line is an open stroke and never fills - `lumilangcheck` warns when this resolves on one.",
           "$ref": "#/$defs/colour"
         },
         "line_w": {
-          "description": "The stroke weight of a line, pixels or millimetres.",
+          "description": "The stroke weight of a line or of a polygon's outline, pixels or millimetres.",
           "oneOf": [
             {
               "type": "integer",
@@ -963,7 +963,8 @@
             "slider",
             "toggle",
             "scale",
-            "line"
+            "line",
+            "polygon"
           ]
         }
       },
@@ -1146,6 +1147,21 @@
           },
           "then": {
             "$ref": "#/$defs/node_line"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "polygon"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_polygon"
           }
         }
       ]
@@ -2808,101 +2824,10 @@
           "$ref": "#/$defs/motion"
         },
         "points": {
-          "description": "A line's vertices, relative to its own box: each point's x and y are a percentage of the node's own resolved width and height - never raw screen pixels, so the document still never states a device coordinate (SPEC.md, \"the device owns layout\"). Connected in order, closing the LAST point back to the FIRST when `fill_color` is set (UI-43) - whatever polygon results, not an assumed tank shape. 2 to 16 points once every `each` block below is expanded, up from a flat 8, so that authored anchor points and a generated run can coexist inside one budget; `lumilangcheck.py` enforces both the expanded minimum and maximum, since the array of literal/each ITEMS this schema bounds is not the same count (one `each` item alone can expand past 2). Read on a `line` and nowhere else. An `[x, y]` pair's own x or y may instead be `{\"expr\": \"...\"}`, a lumilang_expr grammar string evaluated to that same 0-100 percentage - `i`/`total` bind the point's own index/count (of the full expanded array), `tick` the render clock, any other identifier a named state binding, and (POC, requirements/UI-43.md) a numeric literal inside the expression may carry a `%`/`mm`/`vw`/`vh` unit suffix, box-aware against this line's own resolved width/height - see UI-43's own `need` for the desugaring architecture. A bare, unsuffixed number inside an expression has no unit meaning - plain arithmetic, never implicit percent.",
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 16,
-          "items": {
-            "anyOf": [
-              {
-                "type": "array",
-                "minItems": 2,
-                "maxItems": 2,
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100
-                    },
-                    {
-                      "type": "object",
-                      "required": [
-                        "expr"
-                      ],
-                      "additionalProperties": false,
-                      "properties": {
-                        "expr": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "type": "object",
-                "description": "Expands to `count` points at this position in the array (UI-43, POC - lumilang/CLAUDE.md's FMT-3): `x`/`y` are each compiled to exactly ONE lumilang_expr, evaluated `count` times with `i` in [0, count) and `total` = `count` bound per point - the shared-formula case a document with N generated vertices needs, without N separately-compiled, byte-identical expressions.",
-                "required": [
-                  "each"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "each": {
-                    "type": "object",
-                    "required": [
-                      "count",
-                      "x",
-                      "y"
-                    ],
-                    "additionalProperties": false,
-                    "properties": {
-                      "count": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 16
-                      },
-                      "x": {
-                        "type": "object",
-                        "required": [
-                          "expr"
-                        ],
-                        "additionalProperties": false,
-                        "properties": {
-                          "expr": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
-                          }
-                        }
-                      },
-                      "y": {
-                        "type": "object",
-                        "required": [
-                          "expr"
-                        ],
-                        "additionalProperties": false,
-                        "properties": {
-                          "expr": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
-                          }
-                        }
-                      },
-                      "period": {
-                        "description": "Milliseconds; binds `progress` (0-1, `(tick % period) / period`) in this block's own `x`/`y` expressions - shared by both, not per-axis. Optional: only needed when `x` or `y` references `progress` (UI-44, POC); `lumilangcheck.py` refuses that reference with no `period` stated, since the runtime default (0) would otherwise render silently frozen at `progress=0`.",
-                        "type": "integer",
-                        "minimum": 1
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
+          "$ref": "#/$defs/points"
+        },
+        "rotate": {
+          "$ref": "#/$defs/rotate"
         },
         "needle": {
           "description": "A line's two points computed from a bound value, not written directly - the same closed shape LVGL's own lv_scale_set_line_needle_value() computes: pivot is the node's own box centre, the value (its own `min`/`max`, the same $defs/binding shape arc's/bar's own `value` already carries) maps onto `from`..`to` (degrees clockwise from three o'clock, arc's own convention), and the far point is pivot plus `length` (percent of the box's own shorter side) at that angle. Sweeps continuously between bound values, UI-28's retarget-not-restart animation bridge. A `line` node states either `points` or `needle`, never both.",
@@ -3033,6 +2958,118 @@
               "description": "The value at the top. Default 100."
             }
           }
+        }
+      }
+    },
+    "node_polygon": {
+      "type": "object",
+      "required": [
+        "t",
+        "points"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "const": "polygon"
+        },
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        },
+        "s": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "w": {
+          "$ref": "#/$defs/size"
+        },
+        "h": {
+          "$ref": "#/$defs/size"
+        },
+        "min_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_w": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_h": {
+          "$ref": "#/$defs/bound"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tap": {
+              "$ref": "#/$defs/action"
+            },
+            "hold": {
+              "$ref": "#/$defs/action"
+            },
+            "change": {
+              "$ref": "#/$defs/action"
+            }
+          }
+        },
+        "when": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/patch"
+          },
+          "propertyNames": {
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
+          }
+        },
+        "note": {
+          "description": "Why this node breaks a rule in lumilang/TOUCH.md, in the author's own words. Rule 17's only sanctioned exemption: a checker demotes or excuses a finding on a node that carries one, and reports it even when it passes, so the trade is visible in a diff rather than worked around silently. Prose for a person - nothing parses it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "gesture": {
+          "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
+          "enum": [
+            "exclude"
+          ]
+        },
+        "span": {
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        },
+        "points": {
+          "$ref": "#/$defs/points"
+        },
+        "rotate": {
+          "$ref": "#/$defs/rotate"
         }
       }
     },
@@ -3272,6 +3309,200 @@
       },
       "required": [
         "kind"
+      ]
+    },
+    "coord": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "object",
+          "required": [
+            "expr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      ]
+    },
+    "position": {
+      "description": "A position in a box, SPEC.md's Coordinates section: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner, or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `scale_rotation`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `tick`, unit suffixes, named state).",
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/coord"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/coord"
+            },
+            "y": {
+              "$ref": "#/$defs/coord"
+            },
+            "radius": {
+              "description": "From the box centre, 0-100 units of the box: 50 reaches its edge.",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "expr"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "expr": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                }
+              ]
+            },
+            "angle": {
+              "description": "Degrees clockwise from three o'clock.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "expr"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "expr": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "x",
+                "y"
+              ]
+            },
+            {
+              "required": [
+                "radius",
+                "angle"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "points": {
+      "description": "A shape's vertices, each a $defs/position relative to the node's own box - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `each` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `tick` the render clock, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/position"
+          },
+          {
+            "type": "object",
+            "description": "Expands to `count` points at this position in the array (UI-43, POC - lumilang/CLAUDE.md's FMT-3): `x`/`y` are each compiled to exactly ONE lumilang_expr, evaluated `count` times with `i` in [0, count) and `total` = `count` bound per point - the shared-formula case a document with N generated vertices needs, without N separately-compiled, byte-identical expressions.",
+            "required": [
+              "each"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "each": {
+                "type": "object",
+                "required": [
+                  "count",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16
+                  },
+                  "x": {
+                    "type": "object",
+                    "required": [
+                      "expr"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "expr": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  },
+                  "y": {
+                    "type": "object",
+                    "required": [
+                      "expr"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "expr": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  },
+                  "period": {
+                    "description": "Milliseconds; binds `progress` (0-1, `(tick % period) / period`) in this block's own `x`/`y` expressions - shared by both, not per-axis. Optional: only needed when `x` or `y` references `progress` (UI-44, POC); `lumilangcheck.py` refuses that reference with no `period` stated, since the runtime default (0) would otherwise render silently frozen at `progress=0`.",
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rotate": {
+      "description": "Turns every point clockwise about the centre of the node's own box, in degrees (UI-50): a number, computed once at build; a `$` binding; or an `expr` (the bound-`h` grammar and rules, `i`/`total` inside a repeat). Either binding arm may carry `ease`. Read on a `line` carrying `points` and on a `polygon`.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/binding"
+        },
+        {
+          "$ref": "#/$defs/expr_binding"
+        }
       ]
     }
   }
