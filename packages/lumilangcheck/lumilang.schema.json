@@ -3059,7 +3059,7 @@
         "children"
       ],
       "additionalProperties": false,
-      "description": "Draws nothing: its children are built `count` times in its place, as siblings of one another in its parent (UI-51). `i` (0-indexed) and `total` (== `count`) and every `binding` name are in scope for every expression in the subtree. `count` is a literal 0-16, so the node budget is countable without evaluating anything. A repeat does not nest, in itself or in an `each` row.",
+      "description": "Draws nothing: its children are built `count` times in its place, as siblings of one another in its parent (UI-51). `i` (0-indexed) and `total` (== `count`) are in scope for every expression in the subtree, and every `binding` name for every expression and `$` in it. `count` is a literal 0-16, so the node budget is countable without evaluating anything. A repeat does not nest, in itself or in an `each` row.",
       "properties": {
         "t": {
           "const": "repeat"
@@ -3070,7 +3070,7 @@
           "maximum": 16
         },
         "binding": {
-          "description": "A dict of named $defs/binding entries, each `$` naming a state array. Each name is in scope for every expression in the repeat's subtree, resolving to that array's element at this instance's `i`.",
+          "description": "A dict of named $defs/binding entries, each `$` naming a state array of any type, one element per instance. In the repeat's subtree a `$` naming an entry - a `text`, an `on.*.emit`, a `hidden` - reads that array's element at this instance's `i`, and an expression reads it as a number.",
           "type": "object",
           "minProperties": 1,
           "additionalProperties": {
