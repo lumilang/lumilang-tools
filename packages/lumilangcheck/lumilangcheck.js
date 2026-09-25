@@ -1426,15 +1426,16 @@ export function checkRepeat(doc, problems) {
 
 // --- at (UI-51) ----------------------------------------------------------------
 
-function sized(v) { return (Number.isInteger(v)) || (typeof v === "string" && v.endsWith("mm")); }
+// lumilangcheck.py's _hugs(): stated `hug`, or unstated where the default is content.
+function hugs(node, parent, axis) {
+  if (axis in node) return node[axis] === "hug";
+  const kind = parent ? parent.t : null;
+  return kind === "row" ? axis === "w" : kind === "col" ? axis === "h" : kind === "box";
+}
 
 function checkAtOne(path, n, parent, inRepeat, problems) {
   if (!parent || parent.t !== "box") {
     problems.push(["schema", `${path}: \`at\` places a widget inside a box, and this one sits in ${parent ? parent.t : "no parent"}`]);
-    return;
-  }
-  if (!(sized(parent.w) && sized(parent.h))) {
-    problems.push(["schema", `${path}: \`at\` needs its box's \`w\` and \`h\` in pixels or millimetres`]);
     return;
   }
   const allowed = new Set(inRepeat ? ["i", "total"] : []);
@@ -1444,7 +1445,7 @@ function checkAtOne(path, n, parent, inRepeat, problems) {
     const names = [...new Set([...coord.expr.matchAll(_EXPR_IDENT_RE)].map((m) => m[0]))]
       .filter((x) => !_EXPR_FUNCS.has(x) && !allowed.has(x)).sort();
     for (const name of names) {
-      problems.push(["schema", `${path}: \`at.${axis}\` reads '${name}' - \`at\` is placed once, `
+      problems.push(["schema", `${path}: \`at.${axis}\` reads '${name}' - \`at\` is evaluated once, `
         + "at build, from `i`/`total` and arithmetic"]);
     }
   }
@@ -1452,12 +1453,22 @@ function checkAtOne(path, n, parent, inRepeat, problems) {
 
 // lumilangcheck.py's check_at(), the same verdicts. @req UI-51
 export function checkAt(doc, problems) {
+  const seen = new Map(), kids = new Map();
   function walkA(node, path, parent, inRepeat) {
+    seen.set(node, [path, parent]);
     if ("at" in node) checkAtOne(path, node, parent, inRepeat, problems);
     const isRepeat = nodeRepeatCount(node) !== null;
+    if (parent && !isRepeat) kids.set(parent, [...(kids.get(parent) || []), "at" in node]);
     (node.children || []).forEach((child, i) => walkA(child, `${path}/${i}`, isRepeat ? parent : node, inRepeat || isRepeat));
   }
   for (const [path, root] of roots(doc)) walkA(root, path, null, false);
+  for (const [box, flags] of kids) {
+    const [path, parent] = seen.get(box);
+    if (box.t === "box" && flags.every(Boolean) && (hugs(box, parent, "w") || hugs(box, parent, "h"))) {
+      problems.push(["warn", `${path}: this box hugs and holds only \`at\` children, which take `
+        + "no space - it is as small as its padding and they all sit at its centre"]);
+    }
+  }
 }
 
 // --- lines --------------------------------------------------------------
@@ -1606,7 +1617,21 @@ function checkLinePointsExpr(doc, problems) {
   }
 }
 
+// lumilangcheck.py's _check_shape_size(). @req UI-50
+function checkShapeSize(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    if (!SHAPES.includes(n.t)) continue;
+    for (const axis of ["w", "h"]) {
+      if (n[axis] === "hug") {
+        problems.push(["schema", `${path}: a ${n.t} has no content to hug - `
+          + `\`${axis}\` is pixels, millimetres, \`fill\` or a percentage`]);
+      }
+    }
+  }
+}
+
 export function checkLine(doc, problems) {
+  checkShapeSize(doc, problems);
   checkLineShapes(doc, problems);
   checkLineStyleRefs(doc, problems);
   checkLinePointsExpr(doc, problems);
