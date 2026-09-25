@@ -1,0 +1,140 @@
+# LumiLang XML
+
+An HTML-like spelling of a LumiLang document (`lumilang/SPEC.md`). `lumilangxml.js`
+converts it to LumiLang JSON and back without loss; only the spelling differs,
+and what a document may contain is still LumiLang's.
+
+## Example
+
+The same document in both forms:
+
+```json
+{
+  "lumilang": 1,
+  "id": "blinds",
+  "styles": {
+    "card": { "bg": "surface2", "radius": "1.5mm", "pad": "1mm" },
+    "lit": { "bg": "accent" }
+  },
+  "root": {
+    "t": "col",
+    "s": ["card", { "$": "drive", "eq": 1, "then": "lit" }],
+    "children": [
+      { "t": "label", "id": "title", "text": "Blinds" },
+      { "t": "label", "text": { "$": "temp_txt" } },
+      { "t": "repeat", "count": 3,
+        "binding": { "value": { "$": "levels", "ease": "follow" } },
+        "children": [ { "t": "box", "h": { "expr": "value * 2" } } ] },
+      { "t": "line", "points": [[0, 20], [50, 80], [100, 20]] },
+      { "t": "button", "id": "up", "text": "Up", "on": { "tap": { "emit": "blind.up" } } }
+    ]
+  }
+}
+```
+
+```xml
+<lumilang version="1" id="blinds">
+  <styles>
+    <style name="card" bg="surface2" radius="1.5mm" pad="1mm"/>
+    <style name="lit" bg="accent"/>
+  </styles>
+  <col class="card {drive eq=1 then=lit}">
+    <label id="title">Blinds</label>
+    <label text="{temp_txt}"/>
+    <repeat count="3" binding.value="{levels ease=follow}">
+      <box h="{= value * 2}"/>
+    </repeat>
+    <line points="[0,20 50,80 100,20]"/>
+    <button id="up" text="Up" on.tap.emit="blind.up"/>
+  </col>
+</lumilang>
+```
+
+## Elements
+
+- `<lumilang version="1" id="…">` is the document. `version` is the `lumilang`
+  key; without it there is no `lumilang` key, which lumilangcheck refuses. Any
+  other attribute is another top-level key (`still="true"`).
+- `<styles>` holds one `<style name="…">` per class; its other attributes
+  are the class.
+- `<layer>` is one entry of `layers`; its one child element is its `root`.
+- Any other child of `<lumilang>` is `root`. A node is an element named by its
+  `t`; its child elements are its `children`, in order.
+- A `<label>`'s text content is its `text`, verbatim, entities and CDATA
+  decoded; whitespace-only text between elements is ignored.
+
+## Attributes
+
+- An attribute is a property: `w="fill"`. `class` is `s`.
+- A dotted name is a path into an object: `on.tap.emit="blind.up"` is
+  `"on": {"tap": {"emit": "blind.up"}}`, and `binding.value`, `when.wide.h`
+  and `route.from` read the same way.
+
+## Values
+
+An attribute value is plain unless it starts with `{`, `[` or `'`:
+
+- Plain: a JSON number, `true`, `false` or `null` is that literal; anything
+  else is the string as written (`text="Hello world"`).
+- `'…'` is a string, `''` a quote in it: `text="'42'"` is the string "42".
+- `{key}` binds a state key, `{"$": "key"}`. Further members follow as
+  `name=value`: `{setpoint min=5 max=30}`, `{heating eq=0}`,
+  `{levels ease=follow}`, `{v ease={curve=linear ms=400}}`,
+  `{mode eq=1 then=c_heat else={mode eq=3 then=c_cool}}`.
+- `{= expr}` is `{"expr": "expr"}`: the expression verbatim up to `;` or
+  `}`, trimmed. Members follow a `;`: `{= rail - tilt; min=10 max=180}`.
+- `{name=value …}` is any other object (`{from=solar.s to=house.n}`); `{}`
+  is empty.
+- `[a b c]` is a list. Inside braces or brackets `x,y` is the pair `[x, y]`,
+  so points read as in SVG: `points="[0,100 {radius=26 angle=-9.5}]"`.
+- Inside braces and brackets an unquoted word is read as a plain value;
+  a string holding a space or one of `{}[]'=;` is quoted.
+- `class` is a space-separated run of those values: `class="card"` is
+  `"card"`, `class="card {drive eq=1 then=lit}"` a two-entry list,
+  `class="[card]"` a one-entry list.
+
+Why braces: a binding is the one thing an attribute holds that is not a
+literal. `{…}` marks one in JSX, Vue and Svelte templates, so it reads as
+"from state" to anyone who has written a template, and no LumiLang literal
+starts with `{`, so ordinary values need no escaping. The `=` separates an
+expression, which holds spaces and operators, from a bare state key, as
+`{"expr": …}` is the other binding form.
+
+## Canonical form
+
+`jsonToXml` writes two-space indentation and each element's attributes on
+one line, in the JSON's key order. An object without `$` or `expr` becomes
+dotted attributes; a label's text becomes content unless it is empty or
+starts or ends with whitespace. `children` whose entries are not all nodes
+with XML-name keys (no `class`) stay one attribute in the value syntax.
+
+JSON to XML to JSON gives the same value. Elements follow attributes, so
+`children`, `styles`, `root` and `layers` may move within their object;
+JSON member order carries no meaning. XML to JSON to XML is stable after
+one pass.
+
+## Source map
+
+`xmlToJson(xml)` returns `{json, map, text, jsonMap}`. `map` takes a JSON
+pointer to the XML spans of its `key` and `value`, and for a string to
+`chars`, one XML offset per character, so an offset inside an expression
+survives `&lt;`. `text` is `JSON.stringify(json, null, 2)` and `jsonMap`
+its spans. `mapDiagnostics(conv, diags)` moves each `range: {start, end}`
+from offsets in `text` to offsets in the XML. A malformed document throws
+`XmlError` with `offset`, `line` and `column`; `parseXml(xml)` returns the
+element tree recovery kept and every error.
+
+## Parser
+
+`@xml-tools/parser` (SAP's, pinned 1.0.11, the last release, June 2021):
+its CST gives every element, attribute name and attribute value token's
+offsets and recovers from half-typed input, which an editor needs. The
+five XML entities and character references are decoded here, one offset per
+character; a DOCTYPE is accepted and its entities are not. `@xml-tools/ast`
+is not used: it drops entity references and CDATA from element text and adds
+lodash. `saxes` reports an attribute only at its closing quote, so a value's
+start and per-character offsets would need a second scan. HTML parsers
+(parse5, htmlparser2) imply and auto-close tags a strict dialect must refuse.
+
+`node tools/lumilang-xml/test_lumilangxml.js` tests it (`--help`); `npm ci --prefix
+tools/lumilang-xml` first.

@@ -1,0 +1,561 @@
+/* LumiLang's XML form, as SPEC.md beside this file defines it. @req WEB-13 */
+import { parse } from "@xml-tools/parser";
+
+const NUMBER = new RegExp("^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?$");
+const NAME = new RegExp("^[A-Za-z_][A-Za-z0-9_-]*$");
+const TYPE = new RegExp("^[a-z][a-z0-9_-]*$");
+const STOP = " \t\r\n{}[]'=;";
+const SPACE = " \t\r\n";
+const RESERVED = new Set(["lumilang", "styles", "style", "layer"]);
+const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
+const CHAR_REF = new RegExp("^#([0-9]+|x[0-9A-Fa-f]+)$");
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const esc = (k) => String(k).replaceAll("~", "~0").replaceAll("/", "~1");
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
+// Assignment would treat a "__proto__" key as the prototype.
+const define = (o, k, v) => Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
+// A plain lookup would find "constructor" or "toString" on the prototype.
+const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
+
+export class XmlError extends Error {
+  constructor(reason, text, offset) {
+    const before = text.slice(0, offset).split("\n");
+    const line = before.length;
+    const column = before[line - 1].length + 1;
+    super(`line ${line}, column ${column}: ${reason}`);
+    Object.assign(this, { reason, offset, line, column });
+  }
+}
+
+/* ------------------------------------------------------------ parser --- */
+
+const live = (list) => (list || []).filter((t) => Number.isFinite(t.startOffset));
+const first = (node, key) => live(node.children[key])[0];
+const WS_RUN = new RegExp("\\s+", "g");
+
+// @xml-tools/parser's CST, down to one offset per decoded character; a recovered node may lack any token.
+class Walker {
+  constructor(text, errors) { Object.assign(this, { text, errors }); }
+  error(reason, at) { this.errors.push(new XmlError(reason, this.text, at)); }
+
+  decode(from, to, into = { value: "", chars: [] }) {
+    for (let i = from; i < to;) {
+      const { ch, next } = this.text[i] === "&" ? this.entity(i) : { ch: this.text[i], next: i + 1 };
+      for (let u = 0; u < ch.length; u++) into.chars.push(i);
+      into.value += ch;
+      i = next;
+    }
+    return into;
+  }
+
+  entity(at) {
+    const semi = this.text.indexOf(";", at);
+    const ref = semi < 0 || semi - at > 12 ? "" : this.text.slice(at + 1, semi);
+    const m = CHAR_REF.exec(ref);
+    const hex = m && m[1][0] === "x";
+    const code = m ? parseInt(hex ? m[1].slice(1) : m[1], hex ? 16 : 10) : -1;
+    const ch = own(ENTITIES, ref) ?? (code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : null);
+    if (ch !== null) return { ch, next: semi + 1 };
+    this.error(ref ? `unknown entity &${ref};` : "a bare & (write &amp;)", at);
+    return { ch: "&", next: at + 1 };
+  }
+
+  attribute(node, attrs) {
+    const key = first(node, "Name"), str = first(node, "STRING");
+    if (!key || !str) return;
+    if (attrs.some((b) => b.name === key.image)) this.error(`attribute ${key.image} is given twice`, key.startOffset);
+    const v = this.decode(str.startOffset + 1, str.endOffset);
+    v.chars.push(str.endOffset);
+    attrs.push({ name: key.image, nameSpan: [key.startOffset, key.endOffset + 1], ...v, span: [str.startOffset + 1, str.endOffset] });
+  }
+
+  content(node, el) {
+    const c = node.children;
+    const pieces = [
+      ...(c.chardata || []).flatMap((d) => [...live(d.children.TEXT), ...live(d.children.SEA_WS)]),
+      ...(c.reference || []).flatMap((r) => [...live(r.children.EntityRef), ...live(r.children.CharRef)]),
+      ...live(c.CData),
+    ].sort((a, b) => a.startOffset - b.startOffset);
+    if (pieces.length) {
+      const run = { value: "", chars: [], start: pieces[0].startOffset, end: pieces[pieces.length - 1].endOffset + 1 };
+      for (const p of pieces) {
+        if (p.image.startsWith("<![CDATA[")) this.decodeLiteral(p.startOffset + 9, p.endOffset - 2, run);
+        else this.decode(p.startOffset, p.endOffset + 1, run);
+      }
+      el.texts.push(run);
+    }
+    el.kids = (c.element || []).map((e) => this.element(e)).filter(Boolean);
+  }
+
+  decodeLiteral(from, to, into) {
+    into.value += this.text.slice(from, to);
+    into.chars.push(...range(from, to - 1));
+  }
+
+  element(node) {
+    const open = first(node, "OPEN"), name = first(node, "Name");
+    if (!open || !name) return null;
+    const el = { tag: name.image, nameSpan: [name.startOffset, name.endOffset + 1], attrs: [], kids: [], texts: [], start: open.startOffset };
+    (node.children.attribute || []).forEach((a) => this.attribute(a, el.attrs));
+    const selfClose = first(node, "SLASH_CLOSE");
+    if (selfClose) {
+      el.end = selfClose.endOffset + 1;
+      el.inner = [el.end, el.end];
+      return el;
+    }
+    const startClose = first(node, "START_CLOSE"), slashOpen = first(node, "SLASH_OPEN");
+    const endName = first(node, "END_NAME"), end = first(node, "END");
+    if (node.children.content) this.content(node.children.content[0], el);
+    if (endName && endName.image !== el.tag) {
+      this.error(`</${endName.image}> does not close <${el.tag}>, opened on line ${new XmlError("", this.text, el.start).line}`, (slashOpen ?? endName).startOffset);
+    }
+    el.inner = [startClose ? startClose.endOffset + 1 : el.nameSpan[1], slashOpen ? slashOpen.startOffset : this.text.length];
+    el.end = end ? end.endOffset + 1 : el.inner[1];
+    return el;
+  }
+}
+
+/* The element tree (or what recovery kept of it) and every error, earliest first. */
+export function parseXml(text) {
+  const { cst, lexErrors, parseErrors } = parse(text);
+  const errors = [
+    ...lexErrors.map((e) => new XmlError(e.message, text, e.offset)),
+    ...parseErrors.map((e) => new XmlError(e.message.replace(WS_RUN, " "), text, Number.isFinite(e.token.startOffset) ? e.token.startOffset : text.length)),
+  ];
+  const top = cst.children.element?.[0];
+  const root = top ? new Walker(text, errors).element(top) : null;
+  errors.sort((a, b) => a.offset - b.offset);
+  return { root, errors };
+}
+
+/* ------------------------------------------------- attribute values --- */
+
+class Values {
+  constructor(ctx, src, ptr) {
+    Object.assign(this, { ctx, s: src.value, c: src.chars, i: 0, ptr });
+  }
+
+  fail(reason, at = this.i) { throw new XmlError(reason, this.ctx.xml, this.c[Math.min(at, this.s.length)]); }
+  span(a, b) { return [this.c[a], this.c[b]]; }
+  spaces() { while (this.i < this.s.length && SPACE.includes(this.s[this.i])) this.i++; }
+  record(ptr, key, a, b, value, chars) {
+    this.ctx.map.set(ptr, { key, value: this.span(a, b), ...(typeof value === "string" ? { chars } : {}) });
+    return value;
+  }
+
+  item(ptr, key) {
+    const ch = this.s[this.i];
+    if (ch === "{") return this.object(ptr, key);
+    if (ch === "[") return this.list(ptr, key);
+    if (ch === "'") return this.quoted(ptr, key);
+    if (this.i >= this.s.length || STOP.includes(ch)) this.fail(ch ? `unexpected ${ch}` : "expected a value");
+    const a = this.i;
+    while (this.i < this.s.length && !STOP.includes(this.s[this.i])) this.i++;
+    const tok = this.s.slice(a, this.i);
+    const comma = tok.indexOf(",");
+    if (comma > 0 && NUMBER.test(tok.slice(0, comma)) && NUMBER.test(tok.slice(comma + 1))) {
+      this.record(`${ptr}/0`, null, a, a + comma, Number(tok.slice(0, comma)));
+      this.record(`${ptr}/1`, null, a + comma + 1, this.i, Number(tok.slice(comma + 1)));
+      return this.record(ptr, key, a, this.i, [Number(tok.slice(0, comma)), Number(tok.slice(comma + 1))]);
+    }
+    return this.record(ptr, key, a, this.i, literal(tok), this.c.slice(a, this.i + 1));
+  }
+
+  // Leaves i on the closing quote.
+  raw() {
+    const a = this.i++;
+    let value = "";
+    const chars = [];
+    for (;;) {
+      if (this.i >= this.s.length) this.fail("unterminated '", a);
+      if (this.s[this.i] === "'" && this.s[this.i + 1] !== "'") break;
+      chars.push(this.c[this.i]);
+      value += this.s[this.i];
+      this.i += this.s[this.i] === "'" ? 2 : 1;
+    }
+    chars.push(this.c[this.i]);
+    return { value, chars, a };
+  }
+
+  quoted(ptr, key) {
+    const { value, chars, a } = this.raw();
+    this.record(ptr, key, a + 1, this.i, value, chars);
+    this.i++;
+    return value;
+  }
+
+  word() {
+    if (this.s[this.i] === "'") {
+      const { value } = this.raw();
+      this.i++;
+      return value;
+    }
+    const a = this.i;
+    while (this.i < this.s.length && !STOP.includes(this.s[this.i])) this.i++;
+    if (a === this.i) this.fail("expected a name");
+    return this.s.slice(a, this.i);
+  }
+
+  separated(close) {
+    if (this.i < this.s.length && !SPACE.includes(this.s[this.i]) && this.s[this.i] !== close) this.fail("expected a space");
+    this.spaces();
+  }
+
+  expression(out, ptr) {
+    const key = this.span(this.i, this.i + 1);
+    this.i++;
+    this.spaces();
+    const a = this.i;
+    while (this.i < this.s.length && this.s[this.i] !== ";" && this.s[this.i] !== "}") this.i++;
+    let b = this.i;
+    while (b > a && SPACE.includes(this.s[b - 1])) b--;
+    if (a === b) this.fail("an expression follows {=", a);
+    out.expr = this.record(`${ptr}/expr`, key, a, b, this.s.slice(a, b), this.c.slice(a, b + 1));
+    if (this.s[this.i] === ";") this.i++;
+  }
+
+  object(ptr, key) {
+    const open = this.i++;
+    const out = {};
+    this.spaces();
+    if (this.s[this.i] === "=") this.expression(out, ptr);
+    else if (this.i < this.s.length && this.s[this.i] !== "}") {
+      const back = this.i;
+      if (this.s[this.i] !== "{" && this.s[this.i] !== "[") this.word();
+      this.spaces();
+      const keyed = this.s[this.i] === "=";
+      this.i = back;
+      if (!keyed) {
+        out.$ = this.item(`${ptr}/$`, null);
+        this.ctx.map.get(`${ptr}/$`).key = this.ctx.map.get(`${ptr}/$`).value;
+        this.separated("}");
+      }
+    }
+    for (this.spaces(); this.s[this.i] !== "}"; this.separated("}")) {
+      if (this.i >= this.s.length) this.fail("unterminated {", open);
+      const a = this.i;
+      const name = this.word();
+      const nameSpan = this.span(a, this.i);
+      this.spaces();
+      if (this.s[this.i] !== "=") this.fail(`expected = after ${name}`);
+      this.i++;
+      this.spaces();
+      if (Object.hasOwn(out, name)) this.fail(`${name} is given twice`, a);
+      define(out, name, this.item(`${ptr}/${esc(name)}`, nameSpan));
+    }
+    this.i++;
+    return this.record(ptr, key, open, this.i, out);
+  }
+
+  list(ptr, key) {
+    const open = this.i++;
+    const out = [];
+    for (this.spaces(); this.s[this.i] !== "]"; this.separated("]")) {
+      if (this.i >= this.s.length) this.fail("unterminated [", open);
+      out.push(this.item(`${ptr}/${out.length}`, null));
+    }
+    this.i++;
+    return this.record(ptr, key, open, this.i, out);
+  }
+
+  top(key, tokens) {
+    if (tokens) {
+      this.spaces();
+      const items = [];
+      for (; this.i < this.s.length; this.separated()) items.push(this.item(`${this.ptr}/${items.length}`, null));
+      if (items.length !== 1) return this.record(this.ptr, key, 0, this.s.length, items.length ? items : "", this.c);
+      for (const p of this.ctx.map.keys()) if (p === `${this.ptr}/0` || p.startsWith(`${this.ptr}/0/`)) this.ctx.map.delete(p);
+      this.i = 0;
+      this.spaces();
+    } else if (!"{['".includes(this.s[0] || " ")) {
+      return this.record(this.ptr, key, 0, this.s.length, literal(this.s), this.c);
+    }
+    const v = this.item(this.ptr, key);
+    this.spaces();
+    if (this.i < this.s.length) this.fail("text after the value");
+    return v;
+  }
+}
+
+function literal(tok) {
+  if (NUMBER.test(tok)) return Number(tok);
+  return own({ true: true, false: false, null: null }, tok) ?? tok;
+}
+
+/* -------------------------------------------------------- XML -> JSON --- */
+
+function put(ctx, obj, key, value, ptr, keySpan, valueSpan, chars) {
+  if (Object.hasOwn(obj, key)) throw new XmlError(`${key} is given twice`, ctx.xml, keySpan[0]);
+  define(obj, key, value);
+  if (valueSpan) ctx.map.set(ptr, { key: keySpan, value: valueSpan, ...(chars ? { chars } : {}) });
+}
+
+function readAttrs(ctx, el, obj, ptr, rename = {}, skip = "") {
+  for (const a of el.attrs.filter((x) => x.name !== skip)) {
+    const segs = a.name.split(".");
+    if (segs.includes("")) throw new XmlError(`${a.name} has an empty name part`, ctx.xml, a.nameSpan[0]);
+    let target = obj, p = ptr, off = a.nameSpan[0];
+    for (const seg of segs.slice(0, -1)) {
+      p += `/${esc(seg)}`;
+      if (!Object.hasOwn(target, seg)) {
+        define(target, seg, {});
+        ctx.dotted.add(target[seg]);
+        ctx.map.set(p, { key: [off, off + seg.length], value: [a.nameSpan[0], a.span[1] + 1] });
+      } else if (!ctx.dotted.has(target[seg])) {
+        throw new XmlError(`${seg} is given twice`, ctx.xml, off);
+      }
+      ctx.map.get(p).value[1] = a.span[1] + 1;
+      target = target[seg];
+      off += seg.length + 1;
+    }
+    const renamed = segs.length === 1 ? own(rename, a.name) : undefined;
+    const last = renamed ?? segs[segs.length - 1];
+    const leaf = `${p}/${esc(last)}`;
+    const keySpan = [off, a.nameSpan[1]];
+    if (Object.hasOwn(target, last)) throw new XmlError(`${last} is given twice`, ctx.xml, off);
+    define(target, last, new Values(ctx, a, leaf).top(keySpan, renamed === "s"));
+  }
+}
+
+function text(ctx, el, allowed) {
+  const t = el.texts.filter((r) => r.value.trim());
+  if (!t.length) return null;
+  if (!allowed) throw new XmlError(`text belongs in a <label>, not in <${el.tag}>`, ctx.xml, t[0].chars[0]);
+  const run = { value: "", chars: [], start: el.texts[0].start };
+  for (const r of el.texts) { run.value += r.value; run.chars.push(...r.chars); }
+  run.chars.push(el.texts[el.texts.length - 1].end);
+  return run;
+}
+
+function readNode(ctx, el, ptr, keySpan) {
+  if (RESERVED.has(el.tag) || !TYPE.test(el.tag)) {
+    throw new XmlError(`<${el.tag}> is not a node element`, ctx.xml, el.nameSpan[0]);
+  }
+  const node = {};
+  put(ctx, node, "t", el.tag, `${ptr}/t`, el.nameSpan, el.nameSpan, range(...el.nameSpan));
+  readAttrs(ctx, el, node, ptr, { class: "s" });
+  const body = text(ctx, el, el.tag === "label");
+  if (body) put(ctx, node, "text", body.value, `${ptr}/text`, el.inner, [body.start, body.chars[body.chars.length - 1]], body.chars);
+  if (el.kids.length) {
+    put(ctx, node, "children", [], `${ptr}/children`, el.inner, el.inner);
+    el.kids.forEach((k, n) => node.children.push(readNode(ctx, k, `${ptr}/children/${n}`, null)));
+  }
+  ctx.map.set(ptr, { key: keySpan, value: [el.start, el.end] });
+  return node;
+}
+
+function readStyles(ctx, el, doc) {
+  const styles = {};
+  put(ctx, doc, "styles", styles, "/styles", el.nameSpan, [el.start, el.end]);
+  if (el.attrs.length) throw new XmlError("<styles> takes no attributes", ctx.xml, el.attrs[0].nameSpan[0]);
+  text(ctx, el, false);
+  for (const s of el.kids) {
+    const nameAttr = s.attrs.find((a) => a.name === "name");
+    if (s.tag !== "style" || !nameAttr) throw new XmlError("<styles> holds <style name=\"…\"> elements", ctx.xml, s.start);
+    text(ctx, s, false);
+    const body = {};
+    const ptr = `/styles/${esc(nameAttr.value)}`;
+    put(ctx, styles, nameAttr.value, body, ptr, nameAttr.span, [s.start, s.end]);
+    readAttrs(ctx, s, body, ptr, {}, "name");
+    if (s.kids.length) throw new XmlError("<style> holds no elements", ctx.xml, s.kids[0].start);
+  }
+}
+
+function readLayer(ctx, el, doc) {
+  if (!ctx.layers) put(ctx, doc, "layers", ctx.layers = [], "/layers", el.nameSpan, [el.start, el.end]);
+  ctx.map.get("/layers").value[1] = el.end;
+  const ptr = `/layers/${doc.layers.length}`;
+  const layer = {};
+  doc.layers.push(layer);
+  ctx.map.set(ptr, { key: null, value: [el.start, el.end] });
+  readAttrs(ctx, el, layer, ptr);
+  text(ctx, el, false);
+  if (el.kids.length > 1) throw new XmlError("a <layer> holds one root element", ctx.xml, el.kids[1].start);
+  if (el.kids.length) put(ctx, layer, "root", readNode(ctx, el.kids[0], `${ptr}/root`, el.kids[0].nameSpan), `${ptr}/root`, el.kids[0].nameSpan);
+}
+
+export function xmlToJson(xml) {
+  const { root, errors } = parseXml(xml);
+  if (errors.length) throw errors[0];
+  if (!root) throw new XmlError("expected the <lumilang> element", xml, 0);
+  const ctx = { xml, map: new Map(), dotted: new WeakSet() };
+  if (root.tag !== "lumilang") throw new XmlError("the document element is <lumilang>", xml, root.nameSpan[0]);
+  const doc = {};
+  ctx.map.set("", { key: null, value: [root.start, root.end] });
+  readAttrs(ctx, root, doc, "", { version: "lumilang" });
+  text(ctx, root, false);
+  for (const el of root.kids) {
+    if (el.tag === "styles") readStyles(ctx, el, doc);
+    else if (el.tag === "layer") readLayer(ctx, el, doc);
+    else put(ctx, doc, "root", readNode(ctx, el, "/root", el.nameSpan), "/root", el.nameSpan);
+  }
+  const printed = printJson(doc);
+  return { json: doc, map: ctx.map, text: printed.text, jsonMap: printed.map };
+}
+
+/* -------------------------------------------------------- JSON -> XML --- */
+
+const numPair = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number");
+const quote = (s) => `'${s.replaceAll("'", "''")}'`;
+const bare = (s) => s !== "" && ![...s].some((ch) => STOP.includes(ch));
+
+function item(v) {
+  if (typeof v === "string") return bare(v) && literal(v) === v && !numPair(v.split(",").map(literal)) ? v : quote(v);
+  if (Array.isArray(v)) return numPair(v) ? v.join(",") : `[${v.map(item).join(" ")}]`;
+  if (!isObj(v)) return JSON.stringify(v);
+  const keys = Object.keys(v);
+  const pairs = (ks) => ks.map((k) => `${bare(k) ? k : quote(k)}=${item(v[k])}`).join(" ");
+  const e = v.expr;
+  if (keys[0] === "expr" && typeof e === "string" && e && e.trim() === e && !e.includes(";") && !e.includes("}")) {
+    return `{= ${e}${keys.length > 1 ? `; ${pairs(keys.slice(1))}` : ""}}`;
+  }
+  if (keys[0] === "$") return `{${[item(v.$), pairs(keys.slice(1))].filter(Boolean).join(" ")}}`;
+  return `{${pairs(keys)}}`;
+}
+
+function topValue(v) {
+  if (typeof v === "string") return !"{['".includes(v[0] || " ") && literal(v) === v ? v : quote(v);
+  return Array.isArray(v) ? `[${v.map(item).join(" ")}]` : item(v);
+}
+
+const classValue = (v) => (Array.isArray(v) && v.length > 1 ? v.map(item).join(" ") : item(v));
+const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
+const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
+const flat = (v) => isObj(v) && Object.keys(v).length > 0 && !("$" in v) && !("expr" in v) && Object.keys(v).every((k) => NAME.test(k));
+
+function attrs(obj, out, rename = {}, prefix = "") {
+  for (const [k, v] of Object.entries(obj)) {
+    const renamed = prefix ? undefined : own(rename, k);
+    if (renamed === "class") out.push(`class="${escAttr(classValue(v))}"`);
+    else if (renamed) out.push(`${renamed}="${escAttr(topValue(v))}"`);
+    else if (flat(v)) attrs(v, out, {}, `${prefix}${k}.`);
+    else out.push(`${prefix}${k}="${escAttr(topValue(v))}"`);
+  }
+  return out;
+}
+
+const simpleKeys = (o, banned) => isObj(o) && Object.keys(o).every((k) => NAME.test(k) && k !== banned);
+const isNode = (v) => simpleKeys(v, "class") && typeof v.t === "string" && TYPE.test(v.t) && !RESERVED.has(v.t);
+const nodeList = (v) => Array.isArray(v) && v.length > 0 && v.every(isNode);
+const stylesOk = (v) => isObj(v) && Object.values(v).every((b) => simpleKeys(b, "name"));
+const layersOk = (v) => Array.isArray(v) && v.length > 0 && v.every((l) => simpleKeys(l));
+
+function element(tag, list, kids, depth, body) {
+  const pad = "  ".repeat(depth);
+  const open = `${pad}<${tag}${list.map((a) => ` ${a}`).join("")}`;
+  if (body !== undefined) return `${open}>${escText(body)}</${tag}>`;
+  if (!kids.length) return `${open}/>`;
+  return `${open}>\n${kids.join("\n")}\n${pad}</${tag}>`;
+}
+
+function nodeXml(n, depth) {
+  const kids = nodeList(n.children) ? n.children.map((c) => nodeXml(c, depth + 1)) : [];
+  const inline = n.t === "label" && !kids.length && typeof n.text === "string" && n.text !== "" && n.text.trim() === n.text;
+  const own = Object.fromEntries(Object.entries(n).filter(([k]) => k !== "t" && !(k === "children" && kids.length) && !(k === "text" && inline)));
+  return element(n.t, attrs(own, [], { s: "class" }), kids, depth, inline ? n.text : undefined);
+}
+
+function layerXml(l) {
+  const { root, ...rest } = l;
+  const own = isNode(root) ? rest : l;
+  return element("layer", attrs(own, []), isNode(root) ? [nodeXml(root, 2)] : [], 1);
+}
+
+export function jsonToXml(doc) {
+  if (!isObj(doc)) throw new TypeError("a LumiLang document is a JSON object");
+  const own = {}, kids = [];
+  for (const [k, v] of Object.entries(doc)) {
+    if (k === "version" || !NAME.test(k)) throw new TypeError(`the top-level key ${JSON.stringify(k)} has no XML form`);
+    if (k === "styles" && stylesOk(v)) {
+      kids.push(element("styles", [], Object.entries(v).map(([name, b]) => element("style", [`name="${escAttr(name)}"`, ...attrs(b, [])], [], 2)), 1));
+    } else if (k === "root" && isNode(v)) kids.push(nodeXml(v, 1));
+    else if (k === "layers" && layersOk(v)) kids.push(...v.map(layerXml));
+    else own[k] = v;
+  }
+  return `${element("lumilang", attrs(own, [], { lumilang: "version" }), kids, 0)}\n`;
+}
+
+/* ------------------------------------------------- JSON text and map --- */
+
+export function printJson(v) {
+  let out = "";
+  const map = new Map();
+  const str = (s) => {
+    const chars = [];
+    out += '"';
+    for (const ch of s) {
+      for (let u = 0; u < ch.length; u++) chars.push(out.length);
+      out += JSON.stringify(ch).slice(1, -1);
+    }
+    chars.push(out.length);
+    out += '"';
+    return chars;
+  };
+  const val = (x, ptr, key, pad) => {
+    const start = out.length;
+    let chars;
+    const entries = Array.isArray(x) ? x.map((y, n) => [n, y]) : isObj(x) ? Object.entries(x) : null;
+    if (typeof x === "string") chars = str(x);
+    else if (!entries) out += JSON.stringify(x);
+    else if (!entries.length) out += Array.isArray(x) ? "[]" : "{}";
+    else {
+      out += Array.isArray(x) ? "[\n" : "{\n";
+      entries.forEach(([k, y], n) => {
+        out += `${pad}  `;
+        let keySpan = null;
+        if (!Array.isArray(x)) {
+          const ks = out.length;
+          str(k);
+          keySpan = [ks, out.length];
+          out += ": ";
+        }
+        val(y, `${ptr}/${esc(k)}`, keySpan, `${pad}  `);
+        out += n < entries.length - 1 ? ",\n" : "\n";
+      });
+      out += `${pad}${Array.isArray(x) ? "]" : "}"}`;
+    }
+    map.set(ptr, { key, value: [start, out.length], ...(chars ? { chars } : {}) });
+  };
+  val(v, "", null, "");
+  return { text: out, map };
+}
+
+/* ------------------------------------------------------- diagnostics --- */
+
+// An end offset belongs to the span it closes, a start offset to the one it opens.
+function nearest(conv, off, atEnd) {
+  let best = null;
+  for (const [ptr, e] of conv.jsonMap) {
+    for (const which of ["key", "value"]) {
+      const sp = e[which];
+      if (!sp || off < sp[0] || off > sp[1]) continue;
+      if (sp[1] > sp[0] && off === (atEnd ? sp[0] : sp[1])) continue;
+      if (!best || sp[1] - sp[0] < best.sp[1] - best.sp[0]) best = { ptr, which, sp, e };
+    }
+  }
+  return best;
+}
+
+function point(conv, off, atEnd) {
+  const best = nearest(conv, off, atEnd);
+  if (!best) return 0;
+  const { ptr, which, sp, e } = best;
+  const x = conv.map.get(ptr);
+  const xs = which === "key" ? x.key ?? x.value : x.value;
+  if (off <= sp[0]) return xs[0];
+  if (off >= sp[1]) return xs[1];
+  if (which === "value" && e.chars && x.chars) {
+    let n = 0;
+    while (n + 1 < e.chars.length && e.chars[n + 1] <= off) n++;
+    return x.chars[Math.min(n, x.chars.length - 1)];
+  }
+  return which === "key" ? Math.min(xs[0] + off - sp[0] - 1, xs[1]) : xs[atEnd ? 1 : 0];
+}
+
+export function mapDiagnostics(conv, diagnostics) {
+  return diagnostics.map((d) => {
+    const start = point(conv, d.range.start, false);
+    return { ...d, range: { start, end: Math.max(start, point(conv, d.range.end, true)) } };
+  });
+}
