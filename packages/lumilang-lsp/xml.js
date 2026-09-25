@@ -1,0 +1,158 @@
+/* LumiLang XML documents (tools/lumilang-xml) answered by the JSON server's own functions, ranges mapped back. @req WEB-13 */
+import { CompletionItemKind, DiagnosticSeverity, MarkupKind } from "vscode-languageserver";
+import { TextDocument } from "vscode-languageserver-textdocument";
+import { lumilangSchema } from "../../lumilang/lumilangcheck.js";
+import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
+import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "../lumilang-xml/lumilangxml.js";
+
+export const isXml = (doc) => doc.languageId === "xml" || doc.uri.endsWith(".lumi.xml");
+const NODE_TYPES = lumilangSchema.$defs.node.properties.t.enum;
+const NAME_CHAR = new RegExp("[A-Za-z0-9_.:-]");
+const cache = new WeakMap();
+
+// TextDocuments updates a document in place, so the cache is keyed on its version too.
+export function convert(doc) {
+  const hit = cache.get(doc);
+  if (hit && hit.version === doc.version) return hit;
+  let out;
+  try {
+    const conv = xmlToJson(doc.getText());
+    out = { conv, json: TextDocument.create(doc.uri, "json", doc.version, conv.text) };
+  } catch (e) {
+    if (!(e instanceof XmlError)) throw e;
+    out = { error: e };
+  }
+  cache.set(doc, { ...out, version: doc.version });
+  return out;
+}
+
+function backRange(doc, { conv, json }, r) {
+  const start = toXmlOffset(conv, json.offsetAt(r.start));
+  const end = Math.max(start, toXmlOffset(conv, json.offsetAt(r.end), true));
+  return { start: doc.positionAt(start), end: doc.positionAt(end) };
+}
+
+const unquote = (t) => (t.startsWith('"') ? JSON.parse(t) : t);
+const TOKEN = new RegExp('^("[^"\\\\]*"|[\\w.]+)$');
+// Only a fix that swaps one token carries over: a JSON-structure edit (add or remove a member) would corrupt the XML.
+const tokenFix = (json, f) => f.edits.every((e) => TOKEN.test(json.getText(e.range)) && TOKEN.test(e.newText));
+
+export function xmlDiagnose(doc, c, diagnose) {
+  const x = convert(doc);
+  if (x.error) {
+    const at = doc.positionAt(x.error.offset);
+    return [{ range: { start: at, end: doc.positionAt(x.error.offset + 1) }, severity: DiagnosticSeverity.Error, source: "xml", message: x.error.reason }];
+  }
+  const back = (r) => backRange(doc, x, r);
+  return diagnose(x.json, c).map((d) => ({
+    ...d, range: back(d.range),
+    relatedInformation: d.relatedInformation?.map((r) => ({ ...r, location: { ...r.location, range: back(r.location.range) } })),
+    data: d.data?.fixes ? { fixes: d.data.fixes.filter((f) => tokenFix(x.json, f))
+      .map((f) => ({ ...f, edits: f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) })) })) } : d.data,
+  }));
+}
+
+/* Hover and ranges ask the JSON server at the mapped offset; `fn(json, position)` is its answer. */
+export function viaJson(doc, position, fn) {
+  const x = convert(doc);
+  if (x.error) return null;
+  return fn(x.json, x.json.positionAt(toJsonOffset(x.conv, doc.offsetAt(position))), (r) => backRange(doc, x, r));
+}
+
+export function elementHover(doc, position) {
+  const off = doc.offsetAt(position);
+  const text = doc.getText();
+  let a = off;
+  while (a > 0 && NAME_CHAR.test(text[a - 1])) a--;
+  if (text[a - 1] !== "<" && text.slice(a - 2, a) !== "</") return null;
+  let b = off;
+  while (b < text.length && NAME_CHAR.test(text[b])) b++;
+  const tag = text.slice(a, b);
+  if (!NODE_TYPES.includes(tag)) return null;
+  const { data, base } = schemaSpot(tag, []);
+  const names = propertiesAt(data, base).map((p) => (p.name === "s" ? "class" : p.name)).filter((n) => n !== "t" && n !== "children");
+  const words = lumilangSchema.$defs[`node_${tag}`]?.description;
+  const value = [`**<${tag}>**`, words, `attributes: ${names.map((n) => `\`${n}\``).join(", ")}`].filter(Boolean).join("\n\n");
+  return { contents: { kind: MarkupKind.Markdown, value }, range: { start: doc.positionAt(a), end: doc.positionAt(b) } };
+}
+
+/* The start tag the cursor is in, from the text: `<` cannot occur inside an attribute value. */
+function tagAt(text, off) {
+  const lt = text.lastIndexOf("<", off - 1);
+  if (lt < 0 || "/!?".includes(text[lt + 1])) return null;
+  let i = lt + 1;
+  while (i < off && NAME_CHAR.test(text[i])) i++;
+  if (i === off) return { lt, tag: text.slice(lt + 1, off), kind: "tag", from: lt + 1 };
+  const tag = text.slice(lt + 1, i);
+  let quote = null, from = 0;
+  for (; i < off; i++) {
+    const ch = text[i];
+    if (quote) { if (ch === quote) quote = null; } else if (ch === ">") return null;
+    else if (ch === '"' || ch === "'") { quote = ch; from = i + 1; }
+  }
+  if (quote) return { lt, tag, kind: "value", from, name: attrBefore(text, from - 1) };
+  let a = off;
+  while (a > lt && NAME_CHAR.test(text[a - 1])) a--;
+  return { lt, tag, kind: "attr", from: a };
+}
+
+function attrBefore(text, quoteAt) {
+  let e = quoteAt - 1;
+  while (e > 0 && text[e] !== "=") e--;
+  let s = e;
+  while (s > 0 && NAME_CHAR.test(text[s - 1])) s--;
+  return text.slice(s, e).trim();
+}
+
+function parentTag(root, lt) {
+  let best = null;
+  const walk = (el) => {
+    if (el.inner && el.inner[0] <= lt && lt <= el.inner[1]) { best = el; el.kids.forEach(walk); }
+  };
+  if (root) walk(root);
+  return best?.tag;
+}
+
+// Where the schema answers for an element: the node itself, a style, a layer or the document.
+function schemaSpot(tag, dotted) {
+  const nest = (obj, segs) => { let o = obj; for (const s of segs) o = o[s] = {}; return obj; };
+  if (tag === "lumilang") return { data: nest({ lumilang: 1 }, dotted), base: "#" };
+  if (tag === "style") return { data: { styles: { s: nest({}, dotted) } }, base: "#/styles/s" };
+  if (tag === "layer") return { data: { layers: [nest({}, dotted)] }, base: "#/layers/0" };
+  return { data: { lumilang: 1, root: nest({ t: tag }, dotted) }, base: "#/root" };
+}
+
+const ptr = (base, segs) => [base, ...segs].join("/");
+
+export function xmlComplete(doc, position) {
+  const text = doc.getText();
+  const off = doc.offsetAt(position);
+  const t = tagAt(text, off);
+  if (!t) return [];
+  const edit = (label, kind, extra = {}) => ({ label, kind, textEdit: { range: { start: doc.positionAt(t.from), end: position }, newText: label }, ...extra });
+  if (t.kind === "tag") {
+    const parent = parentTag(parseXml(text).root, t.lt);
+    const names = parent === "styles" ? ["style"] : [...NODE_TYPES, ...(parent === "lumilang" ? ["styles", "layer"] : [])];
+    return names.map((n) => edit(n, CompletionItemKind.Class));
+  }
+  if (t.kind === "value") {
+    const segs = t.name === "class" ? ["s"] : t.name.split(".");
+    if (segs[0] === "s") {
+      t.from = Math.max(t.from, text.lastIndexOf(" ", off - 1) + 1);
+      return (parseXml(text).root?.kids.find((k) => k.tag === "styles")?.kids || [])
+        .map((s) => s.attrs.find((a) => a.name === "name")?.value).filter(Boolean)
+        .map((n) => edit(n, CompletionItemKind.Reference));
+    }
+    const { data, base } = schemaSpot(t.tag, segs.slice(0, -1));
+    const found = describe(data, ptr(base, segs.slice(0, -1)), segs[segs.length - 1]);
+    return (found?.values || []).map((v) => edit(String(v), CompletionItemKind.EnumMember));
+  }
+  const typed = text.slice(t.from, off).split(".");
+  const { data, base } = schemaSpot(t.tag, typed.slice(0, -1));
+  const prefix = typed.slice(0, -1).map((s) => `${s}.`).join("");
+  return propertiesAt(data, ptr(base, typed.slice(0, -1)))
+    .filter((p) => p.name !== "t" && p.name !== "children")
+    .map((p) => edit(`${prefix}${p.name === "s" && !prefix ? "class" : p.name}`, CompletionItemKind.Property, {
+      detail: p.type || undefined, documentation: p.description || undefined,
+    }));
+}

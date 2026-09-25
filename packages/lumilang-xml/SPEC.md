@@ -120,7 +120,8 @@ pointer to the XML spans of its `key` and `value`, and for a string to
 `chars`, one XML offset per character, so an offset inside an expression
 survives `&lt;`. `text` is `JSON.stringify(json, null, 2)` and `jsonMap`
 its spans. `mapDiagnostics(conv, diags)` moves each `range: {start, end}`
-from offsets in `text` to offsets in the XML. A malformed document throws
+from offsets in `text` to offsets in the XML; `toXmlOffset` and
+`toJsonOffset` move one offset either way. A malformed document throws
 `XmlError` with `offset`, `line` and `column`; `parseXml(xml)` returns the
 element tree recovery kept and every error.
 

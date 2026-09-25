@@ -1,9 +1,10 @@
 # lumilang-lsp
 
-1. Install: `npm ci --prefix lumilang && npm ci --prefix tools/lumilang-lsp`; the server is `node <repo>/tools/lumilang-lsp/server.js --stdio`.
+1. Install: `npm ci --prefix lumilang && npm ci --prefix tools/lumilang-lsp && npm ci --prefix tools/lumilang-xml`; the server is `node <repo>/tools/lumilang-lsp/server.js --stdio`.
 2. Neovim 0.11+: `vim.filetype.add({ pattern = { [".*%.lumilang%.json"] = "json.lumilang" } })`, then
 3. `vim.lsp.config("lumilang", { cmd = { "node", "<repo>/tools/lumilang-lsp/server.js", "--stdio" }, filetypes = { "json.lumilang" } })` and `vim.lsp.enable("lumilang")`.
 4. VS Code: a `vscode-languageclient` extension, or any generic LSP-client extension, running that command for `**/*.lumi.json`.
 5. It checks with `lumilang/lumilangcheck.js` and documents from `lumilang/lumilang.schema.json`; `node tools/lumilang-lsp/test_lsp.mjs` tests it.
 6. State names are checked, completed and shown on hover from `<name>.state.json` beside the document; the docs page sends its state, board and theme as a `lumilang/context` notification instead.
 7. Colour values come from `tokens.js`, `lumilang/theme.py json`'s table; `node tools/lumilang-lsp/test_lsp.mjs --write-tokens` regenerates it after a theme change.
+8. LumiLang XML (`tools/lumilang-xml/SPEC.md`): a document with languageId `xml` or a `.lumi.xml` name gets the same diagnostics, fixes, hover, colours and symbols at XML ranges, and element and attribute completion; give Neovim `[".*%.lumilang%.xml"] = "xml.lumilang"` and VS Code `**/*.lumi.xml` the same command.
