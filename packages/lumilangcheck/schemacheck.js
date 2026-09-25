@@ -65,7 +65,7 @@ export function init(schema) {
  * whose `properties.radius.description` is the sentence a reader wants. */
 
 function valueAt(data, pointer) {
-  const segs = pointer.replace(/^#\/?/, "").split("/").filter(Boolean);
+  const segs = (pointer.startsWith("#") ? pointer.slice(1) : pointer).split("/").filter(Boolean);
   let v = data;
   for (const seg of segs) {
     if (v == null) return undefined;
@@ -162,7 +162,7 @@ function step(parentSchema, parentNode, seg, childValue) {
 }
 
 /** One node's own schema errors against its already-resolved schema `s`:
- * required keys missing, a present property's type/enum violated, or a
+ * required keys missing, a present property's type/enum/pattern violated, or a
  * property the schema does not name at all where `additionalProperties` is
  * `false` - the single most common real mistake (a typo'd property name). */
 function nodeErrors(pointer, node, s) {
@@ -173,20 +173,22 @@ function nodeErrors(pointer, node, s) {
   }
   const props = s.properties || {};
   for (const [key, val] of Object.entries(node)) {
-    const p = props[key];
-    if (!p) {
-      if (s.additionalProperties === false) {
-        out.push({ pointer: `${pointer}/${key}`, message: `"${key}" is not a property of this node` });
-      }
-      continue;
-    }
-    if (p.enum && !p.enum.includes(val)) {
-      out.push({ pointer: `${pointer}/${key}`, message: `"${val}" is not one of ${JSON.stringify(p.enum)}` });
-    } else if (p.type && !typeOk(val, p.type)) {
-      out.push({ pointer: `${pointer}/${key}`, message: `expected ${[].concat(p.type).join(" | ")}, got ${typeOf(val)}` });
-    }
+    const p = props[key] && props[key].$ref ? draft.resolveRef(props[key]) : props[key];
+    const message = p ? valueError(val, p)
+      : s.additionalProperties === false ? `"${key}" is not a property of this node` : null;
+    if (message) out.push({ pointer: `${pointer}/${key}`, message });
   }
   return out;
+}
+
+/** What is wrong with one present value against its property schema, or null. */
+function valueError(val, p) {
+  if (p.enum && !p.enum.includes(val)) return `"${val}" is not one of ${JSON.stringify(p.enum)}`;
+  if (p.type && !typeOk(val, p.type)) return `expected ${[].concat(p.type).join(" | ")}, got ${typeOf(val)}`;
+  if (p.pattern && typeof val === "string" && !new RegExp(p.pattern, "u").test(val)) {
+    return `"${val}" does not match ${p.pattern}`;
+  }
+  return null;
 }
 
 /* Every {pointer, node, schema} in the document's own node tree - root, each
@@ -206,6 +208,7 @@ function walkNodes(data) {
     if (node.each && typeof node.each === "object") visit(node.each, `${pointer}/each`, step(s, node, "each", node.each));
   };
   if (data && typeof data === "object") {
+    out.push({ pointer: "#", node: data, schema: draft.rootSchema });
     if (data.root) visit(data.root, "#/root", at(data, "#/root"));
     if (Array.isArray(data.layers)) data.layers.forEach((l, i) => visit(l, `#/layers/${i}`, at(data, `#/layers/${i}`)));
   }
@@ -213,8 +216,8 @@ function walkNodes(data) {
 }
 
 /** Schema errors as [{pointer, message}] - required keys missing, a present
- * property's type/enum violated, an unknown property where the schema
- * closes it. A document being typed is usually invalid, so this is what a
+ * property's type/enum/pattern violated, an unknown property where the
+ * schema closes it - for the document's own keys and every node. A document being typed is usually invalid, so this is what a
  * caller marks, not necessarily what it refuses on - lumilangcheck.js treats
  * it as a refusal (matching lumilangcheck.py's own check_schema), the docs
  * editor's lint does not. */

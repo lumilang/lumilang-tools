@@ -296,7 +296,8 @@ const FEATURES = {
  * main(): a document that fails schema shape is not walked further. */
 export function checkSchema(doc, problems) {
   for (const { pointer, message } of schemaErrors(doc)) {
-    const where = pointer.replace(/^#\/?/, "") || "root";
+    const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
+    const where = (p.startsWith("/") ? p.slice(1) : p) || "root";
     problems.push(["schema", `${where}: ${message}`]);
   }
 }
@@ -628,22 +629,38 @@ function checkReservedNameCollisions(state, problems) {
   return declared;
 }
 
-/** A repeat's `binding` names are in scope for its subtree, not state keys (UI-51). */
+/** A repeat's `binding` names are in scope for its subtree, not state keys:
+ * name -> its state array, or null (UI-51). */
 function repeatBindingNames(path, node, declared, state, problems) {
   const b = node.t === "repeat" ? node.binding : null;
-  if (typeof b !== "object" || b === null || Array.isArray(b)) return new Set();
+  const arrays = new Map();
+  if (typeof b !== "object" || b === null || Array.isArray(b)) return arrays;
   for (const [name, entry] of Object.entries(b)) {
     const key = entry && typeof entry === "object" ? entry.$ : null;
+    const arr = state != null && typeof key === "string" ? state[key] : null;
+    arrays.set(name, Array.isArray(arr) ? arr : null);
     if (state != null && typeof key === "string") {
-      if (!declared.has(key)) problems.push(["binding", `${path}: repeat.binding.${name} binds undeclared state '${key}'`]);
-      else if (!Array.isArray(state[key])) problems.push(["binding", `${path}: repeat.binding.${name} over '${key}', which is not an array in the state`]);
+      checkBindingArray(`${path}: repeat.binding.${name}`, key, node.count, declared, state, problems);
     }
   }
-  return new Set(Object.keys(b));
+  return arrays;
+}
+
+/** One entry's `$` target: declared, an array, one element per instance. */
+function checkBindingArray(where, key, count, declared, state, problems) {
+  const arr = state[key];
+  if (!declared.has(key)) {
+    problems.push(["binding", `${where} binds undeclared state '${key}'`]);
+  } else if (!Array.isArray(arr)) {
+    problems.push(["binding", `${where} over '${key}', which is not an array in the state`]);
+  } else if (Number.isInteger(count) && arr.length < count) {
+    problems.push(["binding", `${where} over '${key}' has ${arr.length} element(s) `
+      + `for count ${count} - instance ${arr.length} reads nothing`]);
+  }
 }
 
 function* walkNames(node, path, repeatNames, declared, state, problems) {
-  const active = new Set([...repeatNames, ...repeatBindingNames(path, node, declared, state, problems)]);
+  const active = new Map([...repeatNames, ...repeatBindingNames(path, node, declared, state, problems)]);
   yield [path, node, active];
   const children = node.children || [];
   for (let i = 0; i < children.length; i++) {
@@ -662,7 +679,30 @@ function checkEach(path, n, declared, state, problems) {
   }
 }
 
+/** Every name an `expr` anywhere in one node's own properties reads. */
+function nodeExprNames(v, out = new Set()) {
+  if (Array.isArray(v)) {
+    v.forEach((x) => nodeExprNames(x, out));
+  } else if (v && typeof v === "object") {
+    if (typeof v.expr === "string") exprNames(v.expr).forEach((n) => out.add(n));
+    Object.entries(v).filter(([k]) => k !== "children").forEach(([, x]) => nodeExprNames(x, out));
+  }
+  return out;
+}
+
+/** An expression reads a binding entry as a number; a non-number element
+ * resolves to nothing on the device (UI-51). */
+function checkExprNumbers(path, n, repeatNames, problems) {
+  for (const name of [...nodeExprNames(n)].sort()) {
+    const arr = repeatNames.get(name);
+    if (arr && arr.some((x) => typeof x !== "number")) {
+      problems.push(["binding", `${path}: an expression reads repeat.binding.${name}, whose array holds non-numbers`]);
+    }
+  }
+}
+
 function checkNodeBindings(path, n, inside, repeatNames, declared, state, problems) {
+  checkExprNumbers(path, n, repeatNames, problems);
   for (const [prop, key] of bindingsOf(n)) {
     if (typeof key === "string" && key.startsWith(".")) {
       if (!inside) problems.push(["binding", `${path}: '${prop}' reads item field '${key}' outside an each`]);
@@ -677,7 +717,7 @@ export function checkBindings(doc, state, problems) {
   const declared = checkReservedNameCollisions(state, problems);
   const scoped = new Set();
   for (const [rootPath, root] of roots(doc)) {
-    for (const [path, n, repeatNames] of walkNames(root, rootPath, new Set(), declared, state, problems)) {
+    for (const [path, n, repeatNames] of walkNames(root, rootPath, new Map(), declared, state, problems)) {
       const inside = [...scoped].some((s) => path.startsWith(s + "/"));
       if ("each" in n) {
         scoped.add(path);
@@ -922,9 +962,9 @@ function breakEven(p) {
  * because the corrupted grouping key changed the reconstructed bundle's
  * value count. */
 function stableStringify(v) {
-  if (Array.isArray(v)) return `[${v.map(stableStringify).join(",")}]`;
+  if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
   if (v && typeof v === "object") {
-    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(v[k])}`).join(",")}}`;
+    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stableStringify(v[k])).join(",") + "}";
   }
   return JSON.stringify(v);
 }
