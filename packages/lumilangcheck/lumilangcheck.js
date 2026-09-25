@@ -1408,6 +1408,7 @@ export function checkArc(doc, problems) {
 // --- lines --------------------------------------------------------------
 
 const LINE_KEYS = ["line_color", "line_w", "fill_color"];
+const SHAPES = ["line", "polygon"];
 const LINE_SHAPES = ["points", "needle", "ticks"];
 
 function checkLineShapes(doc, problems) {
@@ -1430,7 +1431,7 @@ function checkLineShapes(doc, problems) {
 function checkLineStyleRefs(doc, problems) {
   const lineClasses = new Set();
   for (const [, n] of walkDoc(doc)) {
-    if (n.t !== "line") continue;
+    if (!SHAPES.includes(n.t)) continue;
     styleNames(n.s).forEach((x) => lineClasses.add(x));
     for (const patch of Object.values(n.when || {})) {
       if (patch && typeof patch === "object") styleNames(patch.s).forEach((x) => lineClasses.add(x));
@@ -1445,8 +1446,17 @@ function checkLineStyleRefs(doc, problems) {
 
 const LUMILANG_POINTS_MAX_EXPANDED = 16;
 
+// A position's coordinates by name: [x, y], {x, y} or {radius, angle}. @req UI-50
+function positionCoords(item) {
+  if (Array.isArray(item)) return Object.fromEntries(item.slice(0, 2).map((c, j) => [["x", "y"][j], c]));
+  if (item && typeof item === "object" && !("each" in item)) {
+    return Object.fromEntries(["x", "y", "radius", "angle"].filter((k) => k in item).map((k) => [k, item[k]]));
+  }
+  return {};
+}
+
 function linePtItemCount(item) {
-  if (Array.isArray(item)) return 1;
+  if (Object.keys(positionCoords(item)).length) return 1;
   if (item && typeof item === "object" && item.each && typeof item.each === "object") {
     const count = item.each.count ?? 1;
     return (Number.isInteger(count) && count >= 1) ? count : 1;
@@ -1460,14 +1470,26 @@ function lineStyleHas(doc, n, key) {
   return [...names].some((nm) => styles[nm] && typeof styles[nm] === "object" && key in styles[nm]);
 }
 
+// schemacheck.js checks a node's own properties only; $defs/position, restated. @req UI-50
+function checkPositionShape(path, i, item, problems) {
+  const c = positionCoords(item);
+  const cart = "x" in c && "y" in c, polar = "radius" in c && "angle" in c;
+  if (!Array.isArray(item) && cart === polar) {
+    problems.push(["schema", `${path}.points[${i}]: a position is {x, y} or {radius, angle}, exactly one`]);
+  } else if (typeof c.radius === "number" && !(c.radius >= 0 && c.radius <= 50)) {
+    problems.push(["schema", `${path}.points[${i}].radius: ${c.radius} is outside 0..50`]);
+  }
+}
+
 function checkPointsItemExpr(path, i, item, problems) {
-  if (Array.isArray(item)) {
-    item.forEach((coord, j) => {
-      if (coord && typeof coord === "object" && "expr" in coord) {
-        checkPointsExpr(coord.expr, `${path}.points[${i}][${j}]`, problems);
-      }
-    });
-  } else if (item && typeof item === "object" && item.each && typeof item.each === "object") {
+  if (Object.keys(positionCoords(item)).length) checkPositionShape(path, i, item, problems);
+  const coords = Object.entries(positionCoords(item));
+  for (const [j, coord] of coords) {
+    if (coord && typeof coord === "object" && "expr" in coord) {
+      checkPointsExpr(coord.expr, `${path}.points[${i}].${j}`, problems);
+    }
+  }
+  if (!coords.length && item && typeof item === "object" && item.each && typeof item.each === "object") {
     for (const axis of ["x", "y"]) {
       const coord = item.each[axis];
       if (coord && typeof coord === "object" && "expr" in coord) {
@@ -1502,7 +1524,7 @@ function checkEachProgressPeriod(path, i, each, problems) {
 
 function checkLinePointsExpr(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    if (n.t !== "line") continue;
+    if (!SHAPES.includes(n.t)) continue;
     const pts = n.points;
     if (!Array.isArray(pts)) continue;
     let total = 0;
@@ -1513,16 +1535,18 @@ function checkLinePointsExpr(doc, problems) {
         checkEachProgressPeriod(path, i, item.each, problems);
       }
     });
-    if (total < 2) {
-      problems.push(["schema", `${path}: points expands to ${total} vertex(es) - a line needs at least 2`]);
+    const least = n.t === "polygon" ? 3 : 2;
+    if (total < least) {
+      problems.push(["schema", `${path}: points expands to ${total} vertex(es) - a ${n.t} needs at least ${least}`]);
     }
     if (total > LUMILANG_POINTS_MAX_EXPANDED) {
       problems.push(["budget", `${path}: points expands to ${total} vertices, exceeds the cap of ${LUMILANG_POINTS_MAX_EXPANDED}`]);
     }
-    if (total < 3 && lineStyleHas(doc, n, "fill_color")) {
+    if (n.t === "line" && lineStyleHas(doc, n, "fill_color")) {
       problems.push(["warn", `${path}: \`fill_color\` resolves on this `
-        + `line but it has too few points to close `
-        + `into a polygon - nothing is filled`]);
+        + `line, which is an open stroke and never `
+        + `fills - a closed, filled shape is a `
+        + `\`polygon\` (UI-50)`]);
     }
   }
 }
@@ -1552,30 +1576,32 @@ export function checkGrad(doc, problems) {
   }
 }
 
-// --- h expr (UI-41/UI-47) -------------------------------------------------
+// --- h and rotate expr (UI-41/UI-47/UI-50) ---------------------------------
 
 const H_EXPR_REFUSED_NAMES = new Set([...RESERVED_EXPR_NAMES, "tick", "i", "total"]);
 
-function checkHExprOne(path, h, problems, inRepeat = false) {
+function checkHExprOne(path, h, problems, inRepeat = false, prop = "h") {
   checkExpr(h.expr, path, problems);
   const refused = inRepeat
     ? new Set([...H_EXPR_REFUSED_NAMES].filter((n) => n !== "i" && n !== "total"))
     : H_EXPR_REFUSED_NAMES;
   const found = new Set([...h.expr.matchAll(_EXPR_IDENT_RE)].map((m) => m[0]));
   for (const name of [...found].filter((n) => refused.has(n)).sort()) {
-    problems.push(["schema", `${path}: bound 'h' expression references `
+    problems.push(["schema", `${path}: bound '${prop}' expression references `
       + `'${name}', which has no per-frame or `
-      + `resize trigger on a box - it would render `
+      + `resize trigger there - it would render `
       + `frozen between state changes`]);
   }
 }
 
 export function checkHExpr(doc, problems) {
   for (const [path, n, inRepeat] of walkDocRepeatAware(doc)) {
-    const h = n.h;
-    if (h && typeof h === "object" && typeof h.expr === "string") {
-      const selfRepeat = inRepeat || nodeRepeatCount(n) !== null;
-      checkHExprOne(path, h, problems, selfRepeat);
+    const selfRepeat = inRepeat || nodeRepeatCount(n) !== null;
+    for (const prop of ["h", "rotate"]) {
+      const v = n[prop];
+      if (v && typeof v === "object" && typeof v.expr === "string") {
+        checkHExprOne(path, v, problems, selfRepeat, prop);
+      }
     }
   }
 }
@@ -1609,7 +1635,7 @@ function eased(v, keys, parent, mult, out) {
 
 function easeSlots(keys, parent, mult) {
   const key = keys[keys.length - 1];
-  if ((keys[keys.length - 3] === "repeat" && keys[keys.length - 2] === "binding") || key === "h") return mult;
+  if ((keys[keys.length - 3] === "repeat" && keys[keys.length - 2] === "binding") || key === "h" || key === "rotate") return mult;
   if (key === "value" && ("t" in parent || keys[keys.length - 2] === "needle")) return 1;
   return null;
 }
@@ -1630,7 +1656,7 @@ export function checkEase(doc, problems) {
     }
     if (n === null) {
       problems.push(["ease", `${where}: \`ease\` on \`${key}\` - only a \`value\`, `
-        + "an `h` or a `repeat.binding` entry sweeps (UI-49)"]);
+        + "an `h`, a `rotate` or a `repeat.binding` entry sweeps (UI-49)"]);
       continue;
     }
     slots += n;
