@@ -215,7 +215,7 @@
       }
     },
     "expr_binding": {
-      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.py, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` template's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-47), bound to the repeated instance being built rather than fixed at 0.",
+      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.py, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` node's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-51), bound to the repeated instance being built rather than fixed at 0.",
       "type": "object",
       "required": [
         "expr"
@@ -281,44 +281,6 @@
           }
         }
       ]
-    },
-    "repeat": {
-      "description": "Expands this `children` array entry to `count` sibling instances of this same node (UI-47): the object this sits on is a template, built `count` times in place of the one array entry it occupies. `i` (0-indexed) and `total` (== `count`) are bound to every $defs/expr_binding expression anywhere in the template's own subtree for the duration of building that one instance - not just this node's own properties, so a literal child several levels down may still reference them. `count` is a literal integer, not itself a binding: a document's node budget has to be countable without evaluating anything, the same reason points.each's own `count` (UI-43) is literal. 0..16, the same magnitude as points.each's own cap - lumilangcheck.py enforces the same budget discipline `each_max`/EXPR_MAX_NODES already do, and refuses `repeat` nested inside another `repeat` template (a flat N-of-a-kind, not nested generation).",
-      "type": "object",
-      "required": [
-        "count"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 16
-        },
-        "poc_radial": {
-          "description": "POC only (not a decided capability - lumilang/CLAUDE.md's POC discipline): places each repeat instance on a circle of radius `r` millimetres around this repeat's own parent box's centre, via LV_OBJ_FLAG_IGNORE_LAYOUT + lv_obj_align rather than the parent's normal flex/grid flow. Position only - a per-instance rotation to make a bar point away from centre (like a real spoke) was tried and dropped: `lv_obj_set_style_transform_rotation` compiles, validates and sets the style value, but this LVGL build's own base-object draw path (`lv_obj.c`'s `LV_EVENT_DRAW_MAIN` handler) calls `lv_draw_rect()` on the object's unrotated `coords` directly - transform_rotation only widens the invalidation area (`lv_refr.c`), never reaches the rect fill. Prototypes the general 'N independently-positioned instances around a circle' gap - LumiLang has no position/anchor primitive today, POC or otherwise.",
-          "type": "object",
-          "required": [
-            "r"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "r": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "maximum": 100
-            }
-          }
-        },
-        "binding": {
-          "description": "POC only (not a decided capability - lumilang/CLAUDE.md's POC discipline). A dict of named $defs/binding entries, each one's `$` naming a state key holding an array. Every key becomes a reserved-in-scope identifier, usable in any lumilang_expr string anywhere in that repeat instance's own subtree, resolved once per instance to that array's element at this instance's own `repeat_i` - the same ambient instance identity `resolve_h()`'s own expr-binding arm already reads (UI-47), not a new reserved name and no per-entry index key: everything declared here is inherently per-instance, so saying so on each entry would be pure duplication. No special-cased name at the mechanism level - `value`/`offset`/anything else are just what the author called them, resolved identically. Resolved by `ctx_or_binding_lookup()` (lumilang_internal.h), the one shared body every lumilang_expr caller's own lookup wraps, so it reaches a box's own `h` and a `line`'s own `points.each` alike with no separate resolution logic per property.",
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "$ref": "#/$defs/binding"
-          }
-        }
-      }
     },
     "text": {
       "oneOf": [
@@ -964,7 +926,8 @@
             "toggle",
             "scale",
             "line",
-            "polygon"
+            "polygon",
+            "repeat"
           ]
         }
       },
@@ -1163,6 +1126,21 @@
           "then": {
             "$ref": "#/$defs/node_polygon"
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": "repeat"
+              }
+            },
+            "required": [
+              "t"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_repeat"
+          }
         }
       ]
     },
@@ -1179,8 +1157,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1363,8 +1341,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1553,8 +1531,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1737,8 +1715,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1842,8 +1820,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -1971,8 +1949,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2139,8 +2117,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2257,8 +2235,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2365,8 +2343,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2473,8 +2451,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2581,8 +2559,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2733,8 +2711,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -2975,8 +2953,8 @@
         "id": {
           "$ref": "#/$defs/name"
         },
-        "repeat": {
-          "$ref": "#/$defs/repeat"
+        "at": {
+          "$ref": "#/$defs/at"
         },
         "s": {
           "$ref": "#/$defs/style_ref"
@@ -3070,6 +3048,40 @@
         },
         "rotate": {
           "$ref": "#/$defs/rotate"
+        }
+      }
+    },
+    "node_repeat": {
+      "type": "object",
+      "required": [
+        "t",
+        "count",
+        "children"
+      ],
+      "additionalProperties": false,
+      "description": "Draws nothing: its children are built `count` times in its place, as siblings of one another in its parent (UI-51). `i` (0-indexed) and `total` (== `count`) and every `binding` name are in scope for every expression in the subtree. `count` is a literal 0-16, so the node budget is countable without evaluating anything. A repeat does not nest, in itself or in an `each` row.",
+      "properties": {
+        "t": {
+          "const": "repeat"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "binding": {
+          "description": "A dict of named $defs/binding entries, each `$` naming a state array. Each name is in scope for every expression in the repeat's subtree, resolving to that array's element at this instance's `i`.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
         }
       }
     },
@@ -3335,7 +3347,7 @@
       ]
     },
     "position": {
-      "description": "A position in a box, SPEC.md's Coordinates section: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner, or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `scale_rotation`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `tick`, unit suffixes, named state).",
+      "description": "A position in a box, SPEC.md's Coordinates section - a shape's own box for `points`, the parent box for `at`: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner, or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `scale_rotation`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `tick`, unit suffixes, named state).",
       "anyOf": [
         {
           "type": "array",
@@ -3419,6 +3431,10 @@
         }
       ]
     },
+    "at": {
+      "description": "Places this widget's centre at a $defs/position of its parent box (UI-51): `[x, y]`/`{x, y}` from the box's top-left, `{radius, angle}` from its centre. Always upright. Read inside a `box` whose `w` and `h` are pixels or millimetres; refused inside a row or col. A coordinate `expr` is evaluated once, at build: `i`/`total` and arithmetic.",
+      "$ref": "#/$defs/position"
+    },
     "points": {
       "description": "A shape's vertices, each a $defs/position relative to the node's own box - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `each` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `tick` the render clock, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
       "type": "array",
@@ -3492,7 +3508,7 @@
       }
     },
     "rotate": {
-      "description": "Turns every point clockwise about the centre of the node's own box, in degrees (UI-50): a number, computed once at build; a `$` binding; or an `expr` (the bound-`h` grammar and rules, `i`/`total` inside a repeat). Either binding arm may carry `ease`. Read on a `line` carrying `points` and on a `polygon`.",
+      "description": "Turns every point clockwise about the centre of the node's own box, in degrees (UI-50): a number, computed once at build; a `$` binding; or an `expr` (the bound-`h` grammar and rules, `i`/`total` inside a `repeat` node). Either binding arm may carry `ease`. Read on a `line` carrying `points` and on a `polygon`.",
       "oneOf": [
         {
           "type": "number"

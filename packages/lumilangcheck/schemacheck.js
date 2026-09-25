@@ -149,7 +149,7 @@ function typeOk(v, want) {
  * one relative segment rather than re-walked from the document root - then
  * resolved the same second step `at()` takes, against `childValue` (this
  * node's own value, needed to pick its `if/then` branch). `seg` is
- * `children/0`, `each` or `repeat`. */
+ * `children/0` or `each`. */
 function step(parentSchema, parentNode, seg, childValue) {
   if (!parentSchema) return null;
   try {
@@ -190,7 +190,7 @@ function nodeErrors(pointer, node, s) {
 }
 
 /* Every {pointer, node, schema} in the document's own node tree - root, each
- * layer, and every descendant reached through `children`/`each`/`repeat`'s
+ * layer, and every descendant reached through `children`/`each`'s
  * single template child - each carrying its OWN already-resolved schema
  * (see the comment above `step()`). Walked rather than recursed through the
  * schema, so a half-typed document (a node with no `t` yet) still gets
@@ -204,7 +204,6 @@ function walkNodes(data) {
       node.children.forEach((c, i) => visit(c, `${pointer}/children/${i}`, step(s, node, `children/${i}`, c)));
     }
     if (node.each && typeof node.each === "object") visit(node.each, `${pointer}/each`, step(s, node, "each", node.each));
-    if (node.repeat && typeof node.repeat === "object") visit(node.repeat, `${pointer}/repeat`, step(s, node, "repeat", node.repeat));
   };
   if (data && typeof data === "object") {
     if (data.root) visit(data.root, "#/root", at(data, "#/root"));

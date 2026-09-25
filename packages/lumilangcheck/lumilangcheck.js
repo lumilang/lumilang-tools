@@ -147,11 +147,22 @@ function* walkDoc(doc) {
   for (const [path, root] of roots(doc)) yield* walk(root, path);
 }
 
+// A `repeat` node's literal count (UI-51), or null for any other node.
 function nodeRepeatCount(node) {
-  const r = node.repeat;
-  if (typeof r !== "object" || r === null) return null;
-  const c = r.count;
+  if (node.t !== "repeat") return null;
+  const c = node.count;
   return (Number.isInteger(c) && c >= 0) ? c : null;
+}
+
+// The siblings a parent lays out: a repeat node is its children, count times.
+function laidOut(kids) {
+  const out = [];
+  for (const k of kids || []) {
+    const c = nodeRepeatCount(k);
+    if (c === null) out.push(k);
+    else for (let n = 0; n < c; n++) out.push(...laidOut(k.children));
+  }
+  return out;
 }
 
 function* walkRepeatAware(node, path = "root", inRepeat = false) {
@@ -305,22 +316,6 @@ export function checkDepth(doc, problems) {
       + `device's LUMINODE_MAX_DEPTH of ${LUMINODE_MAX_DEPTH} — the panel `
       + `refuses this outright with 'nested deeper than LUMINODE_MAX_DEPTH'`]);
   }
-}
-
-// --- repeat (UI-47) -----------------------------------------------------
-
-export function checkRepeat(doc, problems) {
-  function walkR(node, path, inRepeat, inEach) {
-    const hasRepeat = nodeRepeatCount(node) !== null;
-    if (hasRepeat && (inRepeat || inEach)) {
-      const where = inRepeat ? "another repeat's template" : "an each container's row template";
-      problems.push(["schema", `${path}: 'repeat' nested inside ${where} is refused`]);
-    }
-    const childInRepeat = inRepeat || hasRepeat;
-    const childInEach = inEach || (node.each && typeof node.each === "object");
-    (node.children || []).forEach((child, i) => walkR(child, `${path}/${i}`, childInRepeat, childInEach));
-  }
-  for (const [path, root] of roots(doc)) walkR(root, path, false, false);
 }
 
 // --- capability -------------------------------------------------------------
@@ -530,16 +525,13 @@ function eachWindow(node) {
 }
 
 function countNodes(node) {
+  const kids = node.children || [];
+  const c = nodeRepeatCount(node);
+  if (c !== null) return c * kids.reduce((sum, k) => sum + countNodes(k), 0);
   let own = 1;
   if (["button", "arc"].includes(node.t) && "text" in node) own += 1;
-  const kids = node.children || [];
   if ("each" in node && kids.length) return own + eachWindow(node) * countNodes(kids[0]);
-  let total = own;
-  for (const k of kids) {
-    const c = nodeRepeatCount(k);
-    total += c !== null ? countNodes(k) * c : countNodes(k);
-  }
-  return total;
+  return own + kids.reduce((sum, k) => sum + countNodes(k), 0);
 }
 
 export function checkBudget(doc, man, problems) {
@@ -636,13 +628,9 @@ function checkReservedNameCollisions(state, problems) {
   return declared;
 }
 
-/** A `repeat.binding` dict's own key names (UI-47, POC - lumilang/CLAUDE.md's
- * POC discipline) are reserved-in-scope for every lumilang_expr in that
- * template's own subtree, resolved per-instance by ctx_expr_lookup()
- * (lumilang_internal.h) - not real state keys, so tracked separately from
- * `declared` rather than added to it. */
+/** A repeat's `binding` names are in scope for its subtree, not state keys (UI-51). */
 function repeatBindingNames(path, node, declared, state, problems) {
-  const b = node.repeat && node.repeat.binding;
+  const b = node.t === "repeat" ? node.binding : null;
   if (typeof b !== "object" || b === null || Array.isArray(b)) return new Set();
   for (const [name, entry] of Object.entries(b)) {
     const key = entry && typeof entry === "object" ? entry.$ : null;
@@ -732,7 +720,7 @@ function pct(v) { return (typeof v === "string" && v.endsWith("%")) ? parseInt(v
 
 export function checkPercent(doc, problems) {
   for (const [path, raw] of walkDoc(doc)) {
-    const kids = raw.children || [];
+    const kids = laidOut(raw.children);
     const n = patched(doc, raw, null);
     if (!["row", "col"].includes(n.t) || kids.length < 2 || n.scroll) continue;
     if ("cols" in n) continue;
@@ -751,12 +739,12 @@ export function checkPercent(doc, problems) {
 
 export function checkGrowAxis(doc, problems) {
   for (const [path, raw] of walkDoc(doc)) {
-    const kids = raw.children || [];
+    const kids = laidOut(raw.children);
     for (const [i, kid] of kids.entries()) {
       const k = patched(doc, kid, null);
       const kt = k.t;
       if (!["row", "col"].includes(kt) || "cols" in k) continue;
-      const grandkids = kid.children || [];
+      const grandkids = laidOut(kid.children);
       if (!grandkids.some((gk) => patched(doc, gk, null).grow != null)) continue;
       const axis = kt === "row" ? "w" : "h";
       const size = k[axis];
@@ -801,7 +789,7 @@ function allClassBodies(doc, node) {
 function gridRows(doc, node, cls, cols) {
   let row = 0;
   let col = 0;
-  const kids = node.children || [];
+  const kids = laidOut(node.children);
   const n = ("each" in node && kids.length) ? (node.each.max ?? 16) : null;
   const seq = n !== null ? Array(n).fill(kids[0]) : kids;
   for (const k of seq) {
@@ -815,7 +803,7 @@ function gridRows(doc, node, cls, cols) {
 
 function gridFindings(doc, n, cls, path) {
   const out = [];
-  const kids = n.children || [];
+  const kids = laidOut(n.children);
   const e = patched(doc, n, cls);
   const cols = e.cols;
 
@@ -886,8 +874,8 @@ export function checkGrid(doc, problems) {
     const base = gridFindings(doc, n, null, path);
     problems.push(...base);
     const seen = new Set(base.map(([, text]) => text));
-    let whens = [n.when || {}, ...(n.children || []).map((k) => k.when || {})];
-    for (const node of [n, ...(n.children || [])]) {
+    let whens = [n.when || {}, ...laidOut(n.children).map((k) => k.when || {})];
+    for (const node of [n, ...laidOut(n.children)]) {
       whens.push(...allClassBodies(doc, node).map((b) => b.when || {}));
       whens.push(Object.fromEntries(Object.entries(node.when || {})
         .filter(([, patch]) => patch && typeof patch === "object" && "s" in patch)));
@@ -1127,6 +1115,15 @@ function bound(v) {
   return !!(v && typeof v === "object" && typeof v.expr === "string");
 }
 
+// An `expr` naming no state: a `rotate` of this kind is computed at build and records nothing.
+function constantExpr(v) { return typeof v.expr === "string" && exprNames(v.expr).size === 0; }
+
+// Bound properties one node records.
+function patchableOf(n) {
+  return ["text", "value", "disabled", "h", "rotate"]
+    .filter((k) => bound(n[k]) && !(k === "rotate" && constantExpr(n[k]))).length;
+}
+
 export function fastpathVerdict(doc) {
   const blockers = [];
   let patchable = 0;
@@ -1150,7 +1147,7 @@ export function fastpathVerdict(doc) {
           + `the state, and a patch adopts a new one`);
       }
     }
-    for (const k of ["text", "value", "disabled", "h"]) if (bound(n[k])) patchable += mult;
+    patchable += mult * patchableOf(n);
     if (bound(n.hidden)) { conditions.push(`${path}: a bound \`hidden\``); conditionWeight += mult; }
     for (const cond of styleConditions(n)) { conditions.push(`${path}: a conditional style on \`${cond.$}\``); conditionWeight += mult; }
   }
@@ -1405,6 +1402,64 @@ export function checkArc(doc, problems) {
   }
 }
 
+// --- repeat (UI-51) -----------------------------------------------------
+
+export function checkRepeat(doc, problems) {
+  function walkR(node, path, inRepeat, inEach) {
+    const hasRepeat = nodeRepeatCount(node) !== null;
+    // schemacheck.js checks types, not ranges: $defs/node_repeat's count, restated.
+    if (node.t === "repeat" && !(hasRepeat && node.count <= 16)) {
+      problems.push(["schema", `${path}: a repeat's count is a literal 0..16`]);
+    }
+    if (hasRepeat && (inRepeat || inEach)) {
+      const where = inRepeat ? "another repeat" : "an each container's row template";
+      problems.push(["schema", `${path}: a repeat nested inside ${where} is refused`]);
+    }
+    const childInEach = inEach || (node.each && typeof node.each === "object");
+    (node.children || []).forEach((child, i) => walkR(child, `${path}/${i}`, inRepeat || hasRepeat, childInEach));
+  }
+  for (const [path, root] of roots(doc)) {
+    if (root.t === "repeat") problems.push(["schema", `${path}: a repeat has no parent to expand into`]);
+    walkR(root, path, false, false);
+  }
+}
+
+// --- at (UI-51) ----------------------------------------------------------------
+
+function sized(v) { return (Number.isInteger(v)) || (typeof v === "string" && v.endsWith("mm")); }
+
+function checkAtOne(path, n, parent, inRepeat, problems) {
+  if (!parent || parent.t !== "box") {
+    problems.push(["schema", `${path}: \`at\` places a widget inside a box, and this one sits in ${parent ? parent.t : "no parent"}`]);
+    return;
+  }
+  if (!(sized(parent.w) && sized(parent.h))) {
+    problems.push(["schema", `${path}: \`at\` needs its box's \`w\` and \`h\` in pixels or millimetres`]);
+    return;
+  }
+  const allowed = new Set(inRepeat ? ["i", "total"] : []);
+  for (const [axis, coord] of Object.entries(positionCoords(n.at))) {
+    if (!(coord && typeof coord === "object" && typeof coord.expr === "string")) continue;
+    checkExpr(coord.expr, `${path}.at.${axis}`, problems);
+    const names = [...new Set([...coord.expr.matchAll(_EXPR_IDENT_RE)].map((m) => m[0]))]
+      .filter((x) => !_EXPR_FUNCS.has(x) && !allowed.has(x)).sort();
+    for (const name of names) {
+      problems.push(["schema", `${path}: \`at.${axis}\` reads '${name}' - \`at\` is placed once, `
+        + "at build, from `i`/`total` and arithmetic"]);
+    }
+  }
+}
+
+// lumilangcheck.py's check_at(), the same verdicts. @req UI-51
+export function checkAt(doc, problems) {
+  function walkA(node, path, parent, inRepeat) {
+    if ("at" in node) checkAtOne(path, node, parent, inRepeat, problems);
+    const isRepeat = nodeRepeatCount(node) !== null;
+    (node.children || []).forEach((child, i) => walkA(child, `${path}/${i}`, isRepeat ? parent : node, inRepeat || isRepeat));
+  }
+  for (const [path, root] of roots(doc)) walkA(root, path, null, false);
+}
+
 // --- lines --------------------------------------------------------------
 
 const LINE_KEYS = ["line_color", "line_w", "fill_color"];
@@ -1576,7 +1631,7 @@ export function checkGrad(doc, problems) {
   }
 }
 
-// --- h and rotate expr (UI-41/UI-47/UI-50) ---------------------------------
+// --- h and rotate expr (UI-41/UI-50/UI-51) ---------------------------------
 
 const H_EXPR_REFUSED_NAMES = new Set([...RESERVED_EXPR_NAMES, "tick", "i", "total"]);
 
@@ -1596,11 +1651,10 @@ function checkHExprOne(path, h, problems, inRepeat = false, prop = "h") {
 
 export function checkHExpr(doc, problems) {
   for (const [path, n, inRepeat] of walkDocRepeatAware(doc)) {
-    const selfRepeat = inRepeat || nodeRepeatCount(n) !== null;
     for (const prop of ["h", "rotate"]) {
       const v = n[prop];
       if (v && typeof v === "object" && typeof v.expr === "string") {
-        checkHExprOne(path, v, problems, selfRepeat, prop);
+        checkHExprOne(path, v, problems, inRepeat, prop);
       }
     }
   }
@@ -1635,7 +1689,7 @@ function eased(v, keys, parent, mult, out) {
 
 function easeSlots(keys, parent, mult) {
   const key = keys[keys.length - 1];
-  if ((keys[keys.length - 3] === "repeat" && keys[keys.length - 2] === "binding") || key === "h" || key === "rotate") return mult;
+  if (keys[keys.length - 2] === "binding" || key === "h" || key === "rotate") return mult;
   if (key === "value" && ("t" in parent || keys[keys.length - 2] === "needle")) return 1;
   return null;
 }
@@ -1656,7 +1710,7 @@ export function checkEase(doc, problems) {
     }
     if (n === null) {
       problems.push(["ease", `${where}: \`ease\` on \`${key}\` - only a \`value\`, `
-        + "an `h`, a `rotate` or a `repeat.binding` entry sweeps (UI-49)"]);
+        + "an `h`, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"]);
       continue;
     }
     slots += n;
@@ -1710,6 +1764,7 @@ export function check(doc, opts = {}) {
   checkHExpr(doc, problems);
   checkEase(doc, problems);
   checkRepeat(doc, problems);
+  checkAt(doc, problems);
   checkGrad(doc, problems);
   checkRoute(doc, problems);
   checkLayers(doc, problems);
