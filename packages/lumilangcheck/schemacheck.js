@@ -90,12 +90,16 @@ export function propertiesAt(data, pointer) {
   const s = at(data, pointer);
   const props = s && s.properties;
   if (!props) return [];
-  return Object.entries(props).map(([name, p]) => ({
-    name,
-    description: p.description || "",
-    type: Array.isArray(p.type) ? p.type.join(" | ") : p.type || "",
-    values: p.enum || [],
-  }));
+  return Object.entries(props).map(([name, own]) => {
+    // A $ref property keeps its words in the $defs entry it names.
+    const p = own.$ref ? { ...draft.resolveRef(own), ...own } : own;
+    return {
+      name,
+      description: p.description || "",
+      type: Array.isArray(p.type) ? p.type.join(" | ") : p.type || "",
+      values: p.enum || [],
+    };
+  });
 }
 
 /** One property's documentation, or null. `pointer` is its parent. */

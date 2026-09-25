@@ -7,9 +7,9 @@ import { readFileSync } from "node:fs";
 import { exprNodeCount, ExprError, EXPR_MAX_NODES } from "./lumiexpr.js";
 import { init, schemaErrors } from "./schemacheck.js";
 
-const motionData = JSON.parse(readFileSync(new URL("./motion.json", import.meta.url)));
+export const motionData = JSON.parse(readFileSync(new URL("./motion.json", import.meta.url)));
 const routeData = JSON.parse(readFileSync(new URL("./route.json", import.meta.url)));
-const lumilangSchema = JSON.parse(readFileSync(new URL("./lumilang.schema.json", import.meta.url)));
+export const lumilangSchema = JSON.parse(readFileSync(new URL("./lumilang.schema.json", import.meta.url)));
 init(lumilangSchema);
 
 // panel/main/luminode.h's, restated; test_lumilang.py holds the two equal.
@@ -549,27 +549,37 @@ function desugarNumber(src, i, n) {
   return [i, text];
 }
 
-export function pointsExprDesugar(src) {
-  const chunks = [];
+/** The desugared text, and the source span `from[k]`..`to[k]` of each of its characters and of its end. */
+export function pointsExprDesugarMap(src) {
+  let text = "";
+  const from = [], to = [];
+  const emit = (t, a, b) => {
+    const same = t.length === b - a;
+    for (let k = 0; k < t.length; k++) { from.push(same ? a + k : a); to.push(same ? a + k + 1 : b); }
+    text += t;
+  };
   let pos = 0;
   const slen = src.length;
   while (pos < slen) {
-    const ch = src[pos];
-    if (isAlpha(ch)) {
-      const start = pos;
+    const start = pos;
+    if (isAlpha(src[pos])) {
       while (pos < slen && isAlnum(src[pos])) pos++;
-      chunks.push(src.slice(start, pos));
-    } else if (isDigit(ch)) {
-      const [next, text] = desugarNumber(src, pos, slen);
+      emit(src.slice(start, pos), start, pos);
+    } else if (isDigit(src[pos])) {
+      const [next, t] = desugarNumber(src, pos, slen);
       pos = next;
-      chunks.push(text);
+      emit(t, start, pos);
     } else {
-      chunks.push(ch);
       pos++;
+      emit(src[start], start, pos);
     }
   }
-  return chunks.join("");
+  from.push(slen);
+  to.push(slen);
+  return { text, from, to };
 }
+
+export function pointsExprDesugar(src) { return pointsExprDesugarMap(src).text; }
 
 export function pointsExprNodeCount(src) { return exprNodeCount(pointsExprDesugar(src)); }
 

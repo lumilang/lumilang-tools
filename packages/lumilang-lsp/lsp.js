@@ -1,48 +1,24 @@
-/* The LumiLang language server's protocol-neutral half: lumilangcheck.js's verdict
- * as diagnostics, lumilang.schema.json as completion and hover, the node tree
- * as symbols. server.js (stdio) and worker.js (browser) only pick the pipe.
- * @req WEB-12 */
+/* The language server's protocol-neutral half; server.js (stdio) and worker.js (browser) pick the pipe. @req WEB-12 */
 import {
-  CompletionItemKind, DiagnosticSeverity, MarkupKind, SymbolKind,
+  CodeActionKind, CompletionItemKind, DiagnosticSeverity, MarkupKind, SymbolKind,
   TextDocuments, TextDocumentSyncKind,
 } from "vscode-languageserver";
 import { TextDocument } from "vscode-languageserver-textdocument";
+import { readFileSync } from "node:fs";
 import { getLocation, parse, parseTree, printParseErrorCode } from "jsonc-parser";
 import { check } from "../../lumilang/lumilangcheck.js";
 import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
+import { COLOUR_KEYS, resolve, rgb, themeOf } from "./colour.js";
+import { diagnostic } from "./locate.js";
+import { CURVES, curveDoc, richHover } from "./hover.js";
+import { references } from "./refs.js";
+import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 
 const STRICT = { disallowComments: true, allowTrailingComma: false };
-
-const range = (doc, from, to) => ({ start: doc.positionAt(from), end: doc.positionAt(to) });
-const span = (doc, node) => range(doc, node.offset, node.offset + node.length);
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
+const sameRange = (a, b) => JSON.stringify(a.range) === JSON.stringify(b.range);
 
-/* lumilangcheck's messages open with where they are: a schema pointer
- * (`root/children/0/bogus`) or a walker path that skips `children`
- * (`root/1`), both resolved here against the text's own tree. */
-function locate(tree, segs) {
-  let value = tree, at = null;
-  for (const seg of segs) {
-    let next = null;
-    if (value.type === "object") {
-      const prop = value.children.find((p) => p.children[0].value === seg);
-      if (prop) { at = prop; next = prop.children[1]; }
-      else if (/^\d+$/.test(seg)) {
-        const kids = value.children.find((p) => p.children[0].value === "children");
-        next = kids && kids.children[1] && kids.children[1].children?.[Number(seg)];
-        if (next) at = next;
-      }
-    } else if (value.type === "array" && /^\d+$/.test(seg)) {
-      next = value.children[Number(seg)];
-      if (next) at = next;
-    }
-    if (!next) break;
-    value = next;
-  }
-  return at;
-}
-
-export function diagnose(doc) {
+export function diagnose(doc, c = {}) {
   const text = doc.getText();
   const errors = [];
   const tree = parseTree(text, errors, STRICT);
@@ -53,33 +29,46 @@ export function diagnose(doc) {
       message: `JSON: ${printParseErrorCode(e.error)}`,
     }));
   }
+  const data = JSON.parse(text);
   let problems;
   try {
-    problems = check(JSON.parse(text), { docText: text });
+    problems = check(data, { docText: text });
   } catch (e) {
     problems = [["lumilangcheck", `could not check this document: ${e.message}`]];
   }
-  return problems.filter(([kind]) => kind !== "info").map(([kind, message]) => {
-    const where = /^([A-Za-z_][\w-]*(?:\/[\w-]+)*)(?:\.\.\d+)?(?=[:\s])/.exec(message);
-    const node = where && locate(tree, where[1].split("/"));
-    return {
-      range: node ? span(doc, node) : range(doc, 0, 1),
-      severity: kind === "warn" ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
-      source: "lumilangcheck", code: kind, message,
-    };
-  });
+  const found = problems.filter(([kind]) => kind !== "info").map((p) => diagnostic(doc, tree, data, p));
+  let own;
+  try {
+    own = references({ ...c, doc, tree, data, styles: Object.keys(data.styles || {}) });
+  } catch (e) {
+    own = [{ range: range(doc, 0, 1), severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `could not check references: ${e.message}` }];
+  }
+  return [...found, ...own.filter((d) => !found.some((f) => sameRange(f, d)))];
 }
 
-/* What the cursor is on, answered off a tolerant parse: a document being
- * typed is rarely valid JSON. */
+/* What the cursor is on, answered off a tolerant parse: a document being typed is rarely valid JSON. */
 function context(doc, position) {
   const text = doc.getText();
   const loc = getLocation(text, doc.offsetAt(position));
-  return { loc, data: parse(text, [], { allowTrailingComma: true }) ?? {} };
+  const tree = parseTree(text, [], { allowTrailingComma: true });
+  return { loc, text, tree, data: parse(text, [], { allowTrailingComma: true }) ?? {} };
 }
 
-export function complete(doc, position) {
-  const { loc, data } = context(doc, position);
+function documentNames(path, tree, data, c) {
+  const key = path[path.length - 1];
+  if (key === "$") {
+    const bindings = [...nodes(tree)].flatMap(([n]) => (val(n, "binding")?.children || []).map((p) => p.children[0].value));
+    return [...Object.keys(c.state || {}), ...bindings];
+  }
+  if (isStyleRef(path)) return Object.keys(data.styles || {});
+  if (path[path.length - 2] === "route" && (key === "from" || key === "to")) {
+    return [...nodes(tree)].map(([n]) => val(n, "id")?.value).filter((v) => typeof v === "string");
+  }
+  return null;
+}
+
+export function complete(doc, position, c = {}) {
+  const { loc, tree, data } = context(doc, position);
   const at = doc.offsetAt(position);
   const typed = loc.previousNode;
   const edit = (newText) => ({ range: typed ? span(doc, typed) : range(doc, at, at), newText });
@@ -91,35 +80,78 @@ export function complete(doc, position) {
     }));
   }
   const key = loc.path[loc.path.length - 1];
+  const named = documentNames(loc.path, tree, data, c);
+  if (named) {
+    return [...new Set(named)].map((v) => ({ label: JSON.stringify(v), kind: CompletionItemKind.Reference, textEdit: edit(JSON.stringify(v)) }));
+  }
+  if (key === "curve") {
+    return Object.keys(CURVES).map((v) => ({
+      label: JSON.stringify(v), kind: CompletionItemKind.EnumMember, textEdit: edit(JSON.stringify(v)),
+      documentation: { kind: MarkupKind.Markdown, value: curveDoc(v, 300) },
+    }));
+  }
   const found = typeof key === "string" ? describe(data, parent, key) : null;
   return (found ? found.values : []).map((v) => ({
     label: JSON.stringify(v), kind: CompletionItemKind.EnumMember, textEdit: edit(JSON.stringify(v)),
   }));
 }
 
-export function hover(doc, position) {
-  const { loc, data } = context(doc, position);
+function schemaHover(loc, data) {
   const key = loc.path[loc.path.length - 1];
-  if (!loc.isAtPropertyKey || typeof key !== "string" || !loc.previousNode) return null;
+  if (!loc.isAtPropertyKey || typeof key !== "string") return null;
   const found = describe(data, pointer(loc.path.slice(0, -1)), key);
   if (!found) return null;
   const lines = [`**${key}**${found.type ? ` · ${found.type}` : ""}`];
   if (found.description) lines.push(found.description);
   if (found.values.length) lines.push(`one of ${found.values.map((v) => JSON.stringify(v)).join(" | ")}`);
-  return { contents: { kind: MarkupKind.Markdown, value: lines.join("\n\n") }, range: span(doc, loc.previousNode) };
+  return lines.join("\n\n");
 }
+
+export function hover(doc, position, c = {}) {
+  const { loc, text, tree, data } = context(doc, position);
+  if (!loc.previousNode) return null;
+  const rich = richHover({ ...c, doc, text, tree, data }, doc.offsetAt(position));
+  const parts = [schemaHover(loc, data), rich?.markdown].filter(Boolean);
+  if (!parts.length) return null;
+  return { contents: { kind: MarkupKind.Markdown, value: parts.join("\n\n---\n\n") }, range: span(doc, loc.previousNode) };
+}
+
+export function codeActions(doc, diagnostics) {
+  return diagnostics.flatMap((d) => (d.data?.fixes || []).map((f) => ({
+    title: f.title, kind: CodeActionKind.QuickFix, diagnostics: [d], edit: { changes: { [doc.uri]: f.edits } },
+  })));
+}
+
+export function colours(doc, c = {}) {
+  const tree = parseTree(doc.getText(), [], { allowTrailingComma: true });
+  const { dir, mode } = themeOf(c.theme);
+  const out = [];
+  const visit = (n) => {
+    if (!n) return;
+    if (n.type === "property" && COLOUR_KEYS.has(n.children[0].value) && n.children[1]?.type === "string") {
+      const hex = resolve(n.children[1].value, dir, mode);
+      if (hex) {
+        const [red, green, blue] = rgb(hex).map((v) => v / 255);
+        out.push({ range: span(doc, n.children[1]), color: { red, green, blue, alpha: 1 } });
+      }
+    }
+    (n.children || []).forEach(visit);
+  };
+  visit(tree);
+  return out;
+}
+
+const hex2 = (v) => Math.round(v * 255).toString(16).padStart(2, "0");
 
 function nodeSymbol(doc, node) {
   if (!node || node.type !== "object") return null;
-  const prop = (name) => node.children.find((p) => p.children[0].value === name);
-  const value = (name) => prop(name)?.children[1];
-  const t = value("t")?.value;
+  const t = val(node, "t")?.value;
   if (typeof t !== "string") return null;
-  const id = value("id")?.value;
-  const kids = [...(value("children")?.children || []), value("each")];
+  const id = val(node, "id")?.value;
+  const kids = [...(val(node, "children")?.children || []), val(node, "each")];
   return {
     name: typeof id === "string" && id ? id : t, detail: t, kind: SymbolKind.Object,
-    range: span(doc, node), selectionRange: span(doc, prop("t")),
+    range: span(doc, node), selectionRange: span(doc, prop(node, "t")),
     children: kids.map((k) => nodeSymbol(doc, k)).filter(Boolean),
   };
 }
@@ -127,32 +159,65 @@ function nodeSymbol(doc, node) {
 export function symbols(doc) {
   const tree = parseTree(doc.getText(), [], { allowTrailingComma: true });
   if (!tree || tree.type !== "object") return [];
-  const top = (name) => tree.children.find((p) => p.children[0].value === name)?.children[1];
-  return [top("root"), ...(top("layers")?.children || [])]
+  return [val(tree, "root"), ...(val(tree, "layers")?.children || []).map((l) => val(l, "root"))]
     .map((n) => nodeSymbol(doc, n)).filter(Boolean);
+}
+
+// Read from disk on every diagnosis, so an edit saved elsewhere is seen.
+function siblingState(uri) {
+  if (!uri.startsWith("file:") || !uri.endsWith(".lumi.json")) return null;
+  try {
+    return JSON.parse(readFileSync(new URL(uri.replace(/\.lumilang\.json$/, ".state.json"))));
+  } catch {
+    return null;
+  }
 }
 
 export function serve(connection) {
   const docs = new TextDocuments(TextDocument);
+  const given = new Map();
+  const ctx = (uri) => {
+    const g = given.get(uri) || {};
+    const open = docs.get(uri.replace(/\.lumilang\.json$/, ".state.json"));
+    if (g.state !== undefined) return g;
+    if (!open) return { ...g, state: siblingState(uri) };
+    try {
+      return { ...g, state: JSON.parse(open.getText()) };
+    } catch {
+      return { ...g, state: null };
+    }
+  };
+  const publish = (doc) => connection.sendDiagnostics({ uri: doc.uri, version: doc.version, diagnostics: diagnose(doc, ctx(doc.uri)) });
   const on = (fn) => (p) => {
     const doc = docs.get(p.textDocument.uri);
-    return doc ? fn(doc, p.position) : null;
+    return doc ? fn(doc, p, ctx(doc.uri)) : null;
   };
   connection.onInitialize(() => ({
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
       completionProvider: { triggerCharacters: ['"'] },
-      hoverProvider: true,
-      documentSymbolProvider: true,
+      hoverProvider: true, documentSymbolProvider: true, colorProvider: true,
+      codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
     },
   }));
-  docs.onDidChangeContent(({ document }) => connection.sendDiagnostics({
-    uri: document.uri, version: document.version, diagnostics: diagnose(document),
-  }));
+  docs.onDidChangeContent(({ document }) => {
+    if (!document.uri.endsWith(".state.json")) return publish(document);
+    const lumilang = docs.get(document.uri.replace(/\.state\.json$/, ".lumi.json"));
+    if (lumilang) publish(lumilang);
+  });
   docs.onDidClose(({ document }) => connection.sendDiagnostics({ uri: document.uri, diagnostics: [] }));
-  connection.onCompletion(on(complete));
-  connection.onHover(on(hover));
-  connection.onDocumentSymbol(on(symbols));
+  /* The docs page's state, board and theme for one document; any omitted key keeps its last value. */
+  connection.onNotification("lumilang/context", ({ uri, ...rest }) => {
+    given.set(uri, { ...given.get(uri), ...rest });
+    const doc = docs.get(uri);
+    if (doc) publish(doc);
+  });
+  connection.onCompletion(on((doc, p, c) => complete(doc, p.position, c)));
+  connection.onHover(on((doc, p, c) => hover(doc, p.position, c)));
+  connection.onDocumentSymbol(on((doc) => symbols(doc)));
+  connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics)));
+  connection.onDocumentColor(on((doc, p, c) => colours(doc, c)));
+  connection.onColorPresentation(({ color }) => [{ label: `#${[color.red, color.green, color.blue].map(hex2).join("")}` }]);
   docs.listen(connection);
   connection.listen();
 }

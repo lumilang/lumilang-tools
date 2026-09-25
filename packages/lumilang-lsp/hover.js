@@ -1,0 +1,172 @@
+/* Hovers past the schema's words; pictures are SVG data URIs, which lsp-client and VS Code render. @req WEB-12 */
+import { findNodeAtLocation, getLocation } from "jsonc-parser";
+import { EXPR_FUNCS } from "../../lumilang/lumiexpr.js";
+import { motionData } from "../../lumilang/lumilangcheck.js";
+import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
+import { readExpr } from "./expr.js";
+import { isStyleRef, plain, strOffset } from "./tree.js";
+
+const cubic = (u, p1, p2) => 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3;
+/* LVGL's lv_cubic_bezier: y at the u where x(u) = t. */
+const bezier = (x1, y1, x2, y2) => (t) => {
+  let lo = 0, hi = 1, u = t;
+  for (let k = 0; k < 32; k++) {
+    u = (lo + hi) / 2;
+    if (cubic(u, x1, x2) < t) lo = u; else hi = u;
+  }
+  return cubic(u, y1, y2);
+};
+
+/* lv_anim_path_bounce, in floats: [end, start, rate, falling, height] per part, in 1024ths of the time. */
+const BOUNCE = [[408, 0, 2500 / 1024, true, 1], [614, 408, 5, false, 1 / 20], [819, 614, 5, true, 1 / 20],
+  [921, 819, 10, false, 1 / 40], [Infinity, 921, 10, true, 1 / 40]];
+function bounce(t) {
+  const x = t * 1024;
+  const [, start, rate, falling, height] = BOUNCE.find(([end]) => x < end);
+  const u = Math.min(1, Math.max(0, ((x - start) * rate) / 1024));
+  const v = falling ? 1 - u : u;
+  return 1 - (3 * (1 - v) ** 2 * v * (500 / 1024) + 3 * (1 - v) * v * v * (800 / 1024) + v ** 3) * height;
+}
+
+/** motion.json's curves as panel/main/lumilang_prop.inc maps them onto LVGL's paths. */
+export const CURVES = {
+  linear: (t) => t, ease_in: bezier(0.42, 0, 1, 1), ease_out: bezier(0, 0, 0.58, 1),
+  ease_in_out: bezier(0.42, 0, 0.58, 1), step: (t) => (t >= 1 ? 1 : 0),
+  overshoot: bezier(341 / 1024, 0, 683 / 1024, 1300 / 1024), bounce,
+};
+const WORDS = {
+  linear: "constant speed", ease_in: "starts slow, arrives at full speed", ease_out: "starts fast, settles gently",
+  ease_in_out: "slow at both ends", step: "holds, then jumps at the end", overshoot: "runs past the target and settles back",
+  bounce: "lands and bounces twice",
+};
+
+const image = (alt, svg) => `![${alt}](data:image/svg+xml;base64,${btoa(svg)})`;
+const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+const INK = "#e8a060", RULE = "#8a8a8a";
+
+export function plot(name) {
+  const f = CURVES[name];
+  const pts = Array.from({ length: 97 }, (_, k) => k / 96)
+    .map((t) => `${(8 + t * 104).toFixed(1)},${(66 - f(t) * 50).toFixed(1)}`).join(" ");
+  return image(`${name} curve`, svg(120, 80, `<path d="M8 66H112M8 16H112" stroke="${RULE}" stroke-dasharray="2 3"/>`
+    + `<polyline points="${pts}" fill="none" stroke="${INK}" stroke-width="2"/>`));
+}
+
+export const curveDoc = (name, ms, note = "") => `**${name}** · ${ms} ms${note}\n\n${plot(name)}\n\n${WORDS[name]}`;
+
+function roleDoc(role, ms = motionData.roles[role].ms) {
+  const r = motionData.roles[role];
+  if (role === "follow") return curveDoc(r.curve, `one update interval, at most ${r.cap_ms}`, " · the `follow` role");
+  return curveDoc(r.curve, ms, ` · the \`${role}\` role`);
+}
+
+const swatch = (hex) => image(hex, svg(14, 14, `<rect x="0.5" y="0.5" width="13" height="13" rx="2" fill="${hex}" stroke="${RULE}"/>`));
+
+function colourDoc(value, theme) {
+  if (value.startsWith("#")) return `${swatch(value)} \`${value}\` in every theme`;
+  const rows = MODES.map((m) => {
+    const hex = resolve(value, theme.dir, m);
+    return `${swatch(hex)} ${m === theme.mode ? `**${m}**` : m} \`${hex}\``;
+  });
+  return `**${value}** in ${theme.dir}\n\n${rows.join("  \n")}`;
+}
+
+function styleDoc(name, body, theme) {
+  if (!body || typeof body !== "object") return null;
+  const line = ([k, v]) => {
+    const hex = COLOUR_KEYS.has(k) && resolve(v, theme.dir, theme.mode);
+    return hex ? `- \`${k}\`: ${v} ${swatch(hex)} \`${hex}\`` : `- \`${k}\`: ${JSON.stringify(v)}`;
+  };
+  const own = Object.entries(body).filter(([k]) => k !== "when").map(line);
+  const when = Object.entries(body.when || {}).map(([cls, p]) => `- when \`${cls}\`: ${Object.entries(p).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(", ")}`);
+  return [`**style \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...when].join("\n");
+}
+
+const polar = (deg, r) => [40 + r * Math.cos((deg * Math.PI) / 180), 40 + r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(1));
+
+function angleDoc(deg) {
+  const [x, y] = polar(deg, 30);
+  const large = ((deg % 360) + 360) % 360 > 180 ? 1 : 0;
+  return `**${deg}°**, clockwise from three o'clock\n\n${image(`${deg} degrees`, svg(80, 80,
+    `<circle cx="40" cy="40" r="30" fill="none" stroke="${RULE}"/><path d="M40 40H70" stroke="${RULE}" stroke-dasharray="2 3"/>`
+    + `<path d="M70 40A30 30 0 ${large} 1 ${x} ${y}" fill="none" stroke="${INK}" stroke-width="1.5"/>`
+    + `<path d="M40 40L${x} ${y}" stroke="${INK}" stroke-width="2"/>`))}`;
+}
+
+function radiusDoc(r) {
+  return `**${r}** of 50: ${Math.round(r * 2)}% of the way from the box's centre to its edge\n\n${image(`radius ${r}`, svg(80, 80,
+    `<rect x="4" y="4" width="72" height="72" fill="none" stroke="${RULE}"/>`
+    + `<circle cx="40" cy="40" r="${(r * 0.72).toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.5"/><circle cx="40" cy="40" r="1.5" fill="${RULE}"/>`))}`;
+}
+
+function rotateDoc(deg) {
+  return `**${deg}°**, turned clockwise about the centre of the shape's box\n\n${image(`turned ${deg} degrees`, svg(80, 80,
+    `<rect x="4" y="4" width="72" height="72" fill="none" stroke="${RULE}"/><path d="M16 40H64" stroke="${RULE}" stroke-dasharray="2 3"/>`
+    + `<path d="M16 40H64M54 32L64 40L54 48" fill="none" stroke="${INK}" stroke-width="2" transform="rotate(${deg} 40 40)"/>`))}`;
+}
+
+function bindingOf(data, name) {
+  let found;
+  JSON.stringify(data, (k, v) => {
+    if (k === "binding" && v && typeof v === "object" && v[name]?.$) found ??= v[name].$;
+    return v;
+  });
+  return found;
+}
+
+function valueDoc(c, name) {
+  if (name === "i") return "`i`: this instance's index, from 0";
+  if (name === "total") return "`total`: the repeat's `count`";
+  if (EXPR_FUNCS[name] !== undefined) return `\`${name}\`: a function of ${EXPR_FUNCS[name]} argument(s)${["cos", "sin"].includes(name) ? ", in degrees" : ""}`;
+  const shown = (v) => { const s = JSON.stringify(v); return s.length > 120 ? `${s.slice(0, 117)}...` : s; };
+  const over = bindingOf(c.data, name);
+  if (over) return `**${name}**: a repeat binding over \`${over}\`${c.state && over in c.state ? ` = \`${shown(c.state[over])}\`` : ""}`;
+  if (!c.state) return `**${name}**: no state is known for this document`;
+  return name in c.state ? `**${name}** = \`${shown(c.state[name])}\`` : `**${name}** is not in the state`;
+}
+
+function exprName(c, str, offset, points) {
+  let k = 0;
+  while (k < str.value.length && strOffset(c.text, str, k + 1) <= offset) k++;
+  return readExpr(str.value, points).refs.find((r) => r.at <= k && k < r.end)?.name;
+}
+
+const ANGLES = new Set(["angle", "arc_from", "arc_to", "scale_rotation"]);
+
+const VALUE_HOVERS = [
+  [(h) => h.key === "curve" && CURVES[h.value], (h) => curveDoc(h.value, h.parent?.ms ?? 300)],
+  [(h) => h.key === "ease" && h.value === "follow", () => roleDoc("follow")],
+  [(h) => h.key === "kind" && h.value === "reveal", () => roleDoc("reveal")],
+  [(h) => h.key === "$" && typeof h.value === "string" && !h.value.startsWith("."), (h) => valueDoc(h.c, h.value)],
+  [(h) => h.key === "expr" && typeof h.value === "string", (h) => {
+    const name = exprName(h.c, h.node, h.offset, h.path.includes("points"));
+    return name && valueDoc(h.c, name);
+  }],
+  [(h) => COLOUR_KEYS.has(h.key) && isColour(h.value), (h) => colourDoc(h.value, themeOf(h.c.theme))],
+  [(h) => isStyleRef(h.path) && typeof h.value === "string", (h) => styleDoc(h.value, h.c.data?.styles?.[h.value], themeOf(h.c.theme))],
+  [(h) => ANGLES.has(h.key) && typeof h.value === "number", (h) => angleDoc(h.value)],
+  [(h) => h.key === "radius" && typeof h.value === "number", (h) => radiusDoc(h.value)],
+  [(h) => h.key === "rotate" && typeof h.value === "number", (h) => rotateDoc(h.value)],
+  [(h) => h.c.board?.dpi && /^\d+(\.\d+)?mm$/.test(h.value), (h) => {
+    const mm = parseFloat(h.value);
+    return `**${mm} mm** = ${Math.round((mm * h.c.board.dpi) / 25.4)} px on this board (${h.c.board.dpi} dpi)`;
+  }],
+];
+
+const KEY_HOVERS = [
+  [(h) => h.key === "transition", (h) => roleDoc("state", h.parent?.transition?.ms)],
+  [(h) => h.path.length === 2 && h.path[0] === "styles", (h) => styleDoc(h.key, h.c.data?.styles?.[h.key], themeOf(h.c.theme))],
+];
+
+export function richHover(c, offset) {
+  const loc = getLocation(c.text, offset);
+  if (!loc.previousNode) return null;
+  const path = loc.path;
+  const parentNode = c.tree && findNodeAtLocation(c.tree, path.slice(0, -1));
+  const h = { c, path, offset, key: path[path.length - 1], node: loc.previousNode, value: loc.previousNode.value, parent: plain(parentNode) };
+  for (const [test, doc] of loc.isAtPropertyKey ? KEY_HOVERS : VALUE_HOVERS) {
+    const md = test(h) && doc(h);
+    if (md) return { markdown: md, node: loc.previousNode };
+  }
+  return null;
+}
