@@ -80,6 +80,29 @@
         }
       }
     },
+    "on": {
+      "description": "Document-level actions. `swipe` maps a system edge swipe, named by the finger's travel, to an emit the app receives instead of back (`left`, `right`) or home (`up`). A direction left out keeps its system meaning; there is no `down`: the pull-down is always the panel's settings (SPEC.md section 12).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "swipe": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/swipe_action"
+            },
+            "right": {
+              "$ref": "#/$defs/swipe_action"
+            },
+            "up": {
+              "$ref": "#/$defs/swipe_action"
+            }
+          }
+        }
+      }
+    },
     "still": {
       "type": "boolean",
       "description": "A goal, not an inventory: this document conveys its information without relying on motion, so it reads on a screenshot, during a slow refresh, under a reduced-motion preference and on an e-paper class alike. lumilangcheck then holds it to that: every state key an ambient kind carries must also reach a still element. Anyone may adopt it; nothing about the displays a document runs on is ever declared."
@@ -3520,6 +3543,21 @@
           "$ref": "#/$defs/expr_binding"
         }
       ]
+    },
+    "swipe_action": {
+      "description": "A literal emit: a swipe has no node, so there is no item to bind a verb from.",
+      "type": "object",
+      "required": [
+        "emit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "emit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        }
+      }
     }
   }
 }
