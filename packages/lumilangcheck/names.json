@@ -3,7 +3,7 @@
   "keys": [
     "lumilang", "id", "classes", "root", "layers", "on", "still", "anchor",
     "dismiss", "hidden", "swipe", "left", "right", "up", "$", "min", "max",
-    "eq", "ne", "gt", "lt", "ease", "expr", "timing_function", "duration",
+    "eq", "ne", "gt", "lt", "ge", "le", "ease", "expr", "timing_function", "duration",
     "background_color", "gradient_to", "gradient_direction", "color",
     "border_color", "border_width", "border_radius", "clip", "padding",
     "font", "opacity", "arc_color", "track_color", "arc_width", "from", "to",

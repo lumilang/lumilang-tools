@@ -221,6 +221,12 @@
         "lt": {
           "type": "number"
         },
+        "ge": {
+          "type": "number"
+        },
+        "le": {
+          "type": "number"
+        },
         "ease": {
           "$ref": "#/$defs/ease"
         }
@@ -255,6 +261,12 @@
           "type": "number"
         },
         "lt": {
+          "type": "number"
+        },
+        "ge": {
+          "type": "number"
+        },
+        "le": {
           "type": "number"
         },
         "ease": {
@@ -322,6 +334,9 @@
         },
         {
           "$ref": "#/$defs/binding"
+        },
+        {
+          "$ref": "#/$defs/expr_binding"
         }
       ]
     },
@@ -887,41 +902,51 @@
       "$ref": "#/$defs/style"
     },
     "action": {
-      "type": "object",
-      "minProperties": 1,
-      "maxProperties": 1,
-      "additionalProperties": false,
-      "properties": {
-        "emit": {
-          "oneOf": [
-            {
-              "type": "string",
-              "maxLength": 48
-            },
-            {
-              "$ref": "#/$defs/binding"
-            }
-          ]
+      "description": "What a trigger does. A string is the shorthand for `{\"emit\": string}`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
         },
-        "nav": {
-          "$ref": "#/$defs/name",
-          "description": "Delivered to the app as the verb `nav.<target>`; the app answers with the document it names. The runtime does not switch documents by itself (SPEC.md section 7)."
-        },
-        "set": {
+        {
           "type": "object",
-          "additionalProperties": {
-            "type": [
-              "number",
-              "string",
-              "boolean"
-            ]
-          },
-          "propertyNames": {
-            "$ref": "#/$defs/name"
-          },
-          "description": "Not implemented by this renderer: counted as an ignored property and logged. Keep state changes in the app that owns the state."
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "emit": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 48
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "nav": {
+              "$ref": "#/$defs/name",
+              "description": "Delivered to the app as the verb `nav.<target>`; the app answers with the document it names. The runtime does not switch documents by itself (SPEC.md section 7)."
+            },
+            "set": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean"
+                ]
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "description": "Not implemented by this renderer: counted as an ignored property and logged. Keep state changes in the app that owns the state."
+            }
+          }
         }
-      }
+      ]
     },
     "node": {
       "description": "A node is exactly one kind, named by `type`, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes `columns` (build() honours it only when flow is FLOW_ROW, and lumilangcheck.js refuses it elsewhere too).",
@@ -3360,6 +3385,12 @@
           "type": "number"
         },
         "lt": {
+          "type": "number"
+        },
+        "ge": {
+          "type": "number"
+        },
+        "le": {
           "type": "number"
         },
         "then": {
