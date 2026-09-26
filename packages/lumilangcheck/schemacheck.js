@@ -178,17 +178,17 @@ function nodeErrors(pointer, node, s) {
   const props = s.properties || {};
   for (const [key, val] of Object.entries(node)) {
     const found = props[key] ? valueError(val, props[key], !WALKED.has(key))
-      : s.additionalProperties === false ? ["", `"${key}" is not a property of this node`] : null;
-    if (found) out.push({ pointer: `${pointer}/${key}${found[0]}`, message: found[1] });
+      : s.additionalProperties === false ? ["", `"${key}" is not a property of this node`, { code: "unknown-property", name: key }] : null;
+    if (found) out.push({ pointer: `${pointer}/${key}${found[0]}`, message: found[1], ...(found[2] ? { data: found[2] } : {}) });
   }
   return out;
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** [relative pointer, message] for what is wrong with `val` against `p`, or
- * null: the draft 2020-12 subset lumilang.schema.json uses. `deep` false stops
- * at the value's own type. */
+/** [relative pointer, message, data?] for what is wrong with `val` against `p`,
+ * or null: the draft 2020-12 subset lumilang.schema.json uses. `deep` false stops
+ * at the value's own type; `data` ({code, ...}) is what a fix needs. */
 function valueError(val, p, deep = true) {
   p = p && p.$ref ? draft.resolveRef(p) : p;
   if (!p || typeof p !== "object") return null;
@@ -201,7 +201,9 @@ function valueError(val, p, deep = true) {
 /** const, enum, type and pattern: what a value is, without looking inside it. */
 function ownError(val, p) {
   if ("const" in p && !same(val, p.const)) return ["", `expected ${JSON.stringify(p.const)}`];
-  if (p.enum && !p.enum.some((e) => same(e, val))) return ["", `"${val}" is not one of ${JSON.stringify(p.enum)}`];
+  if (p.enum && !p.enum.some((e) => same(e, val))) {
+    return ["", `"${val}" is not one of ${JSON.stringify(p.enum)}`, { code: "enum", value: val, options: p.enum }];
+  }
   if (p.type && !typeOk(val, p.type)) return ["", `expected ${[].concat(p.type).join(" | ")}, got ${typeOf(val)}`];
   if (p.pattern && typeof val === "string" && !new RegExp(p.pattern, "u").test(val)) {
     return ["", `"${val}" does not match ${p.pattern}`];
@@ -247,7 +249,7 @@ function arrayError(val, p) {
   if (p.maxItems !== undefined && val.length > p.maxItems) return ["", `has ${val.length} items, more than ${p.maxItems}`];
   for (let i = 0; p.items && i < val.length; i++) {
     const e = valueError(val[i], p.items);
-    if (e) return [`/${i}${e[0]}`, e[1]];
+    if (e) return [`/${i}${e[0]}`, ...e.slice(1)];
   }
   return null;
 }
@@ -261,7 +263,7 @@ function objectError(val, p) {
   if (p.maxProperties !== undefined && keys.length > p.maxProperties) return ["", `has more than ${p.maxProperties} properties`];
   for (const key of keys) {
     const e = propertyError(key, val[key], p);
-    if (e) return [`/${key}${e[0]}`, e[1]];
+    if (e) return [`/${key}${e[0]}`, ...e.slice(1)];
   }
   return null;
 }
@@ -271,7 +273,7 @@ function propertyError(key, v, p) {
   if (name) return ["", `property name ${name[1]}`];
   const sub = p.properties && p.properties[key];
   if (sub) return valueError(v, sub);
-  if (p.additionalProperties === false) return ["", `"${key}" is not a property here`];
+  if (p.additionalProperties === false) return ["", `"${key}" is not a property here`, { code: "unknown-property", name: key }];
   return p.additionalProperties ? valueError(v, p.additionalProperties) : null;
 }
 
@@ -304,7 +306,7 @@ function walkNodes(data) {
   return out;
 }
 
-/** Schema errors as [{pointer, message}] - required keys missing, a present
+/** Schema errors as [{pointer, message, data?}] - required keys missing, a present
  * property's type/enum/pattern violated, an unknown property where the
  * schema closes it - for the document's own keys and every node. lumilangcheck.js
  * refuses on any; an editor marks them while the document is being typed. */

@@ -1,9 +1,8 @@
 /* Hovers past the schema's words; pictures are SVG data URIs, which lsp-client and VS Code render. @req WEB-12 */
 import { findNodeAtLocation, getLocation } from "jsonc-parser";
-import { EXPR_FUNCS } from "../../lumilang/lumiexpr.js";
+import { EXPR_FUNCS, EXPR_RULE_NAMES, isExprFunc, isRuleName, scanExpr } from "../../lumilang/lumiexpr.js";
 import { motionData } from "../../lumilang/lumilangcheck.js";
 import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
-import { readExpr } from "./expr.js";
 import { isStyleRef, plain, strOffset } from "./tree.js";
 
 const cubic = (u, p1, p2) => 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3;
@@ -115,9 +114,8 @@ function bindingOf(data, name) {
 }
 
 function valueDoc(c, name) {
-  if (name === "i") return "`i`: this instance's index, from 0";
-  if (name === "total") return "`total`: the repeat's `count`";
-  if (EXPR_FUNCS[name] !== undefined) return `\`${name}\`: a function of ${EXPR_FUNCS[name]} argument(s)${["cos", "sin"].includes(name) ? ", in degrees" : ""}`;
+  if (isRuleName(name)) return `\`${name}\`: ${EXPR_RULE_NAMES[name]}`;
+  if (isExprFunc(name)) return `\`${name}\`: a function of ${EXPR_FUNCS[name]} argument(s)${["cos", "sin"].includes(name) ? ", in degrees" : ""}`;
   const shown = (v) => { const s = JSON.stringify(v); return s.length > 120 ? `${s.slice(0, 117)}...` : s; };
   const over = bindingOf(c.data, name);
   if (over) return `**${name}**: a repeat binding over \`${over}\`${c.state && over in c.state ? ` = \`${shown(c.state[over])}\`` : ""}`;
@@ -128,7 +126,7 @@ function valueDoc(c, name) {
 function exprName(c, str, offset, points) {
   let k = 0;
   while (k < str.value.length && strOffset(c.text, str, k + 1) <= offset) k++;
-  return readExpr(str.value, points).refs.find((r) => r.at <= k && k < r.end)?.name;
+  return scanExpr(str.value, points).refs.find((r) => r.at <= k && k < r.end)?.name;
 }
 
 const ANGLES = new Set(["angle", "from", "to"]);

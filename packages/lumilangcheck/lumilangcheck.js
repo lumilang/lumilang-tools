@@ -4,7 +4,9 @@
  * --prefix lumilang`; test_lumilangcheck.mjs holds each rule. */
 // readFileSync, not a JSON import: no import-attribute keyword works on both node 18 and 24.
 import { readFileSync } from "node:fs";
-import { exprNodeCount, ExprError, EXPR_MAX_NODES } from "./lumiexpr.js";
+import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
+import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
+import { docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { init, schemaErrors } from "./schemacheck.js";
 
 export const motionData = JSON.parse(readFileSync(new URL("./motion.json", import.meta.url)));
@@ -15,6 +17,44 @@ init(lumilangSchema);
 // panel/main/luminode.h's, restated; test_lumilang.py holds the two equal.
 export const LUMINODE_MAX_DEPTH = 32;
 export const MAX_ROUTES = routeData.max_routes;
+
+// --- findings ---------------------------------------------------------------
+
+/* A finding: `severity` error, warning or info; `rule` the check; `message`;
+ * `where` what the CLI prints before it, or null. For an editor: `path` (a
+ * node path or a JSON pointer), `property` (JSON segments below it) and
+ * `token` ({at, end} inside that property's `expr`), or the `style` or
+ * `state` key it names; `related` a second place, `data` what a fix needs. */
+function finding(severity, rule, loc, message, extra = {}) {
+  const f = { severity, rule, where: loc.where ?? null, message };
+  for (const k of ["path", "property", "token", "style", "state"]) if (loc[k] !== undefined) f[k] = loc[k];
+  return Object.assign(f, extra);
+}
+const err = (rule, loc, message, extra) => finding("error", rule, loc, message, extra);
+const warn = (rule, loc, message, extra) => finding("warning", rule, loc, message, extra);
+const info = (rule, loc, message, extra) => finding("info", rule, loc, message, extra);
+
+/** A node path (or pointer), printed as the CLI's location. */
+const here = (path, more = {}) => ({ path, where: path, ...more });
+
+/* A class by name; an inline `style` is the class `<node path>/style` (UI-52),
+ * named in a finding by its node, the way every other finding names a place. */
+function styleLoc(name, rest) {
+  if (name.endsWith("/style")) {
+    const node = name.slice(0, -"/style".length);
+    return [{ path: node, property: ["style"], where: `${node}.style` }, rest.replace(/^:? */, "")];
+  }
+  return [{ style: name }, `style '${name}'${rest}`];
+}
+function styleFinding(make, rule, name, rest) {
+  const [loc, message] = styleLoc(name, rest);
+  return make(rule, loc, message);
+}
+
+/** The CLI's word for a finding: its rule when it refuses, else warn or info. */
+export const label = (f) => (f.severity === "error" ? f.rule : f.severity === "warning" ? "warn" : "info");
+/** The CLI's line for a finding. */
+export const line = (f) => (f.where ? `${f.where}: ${f.message}` : f.message);
 
 // --- motion (lumilang/motion.py) --------------------------------------------
 
@@ -103,20 +143,6 @@ export function checkRouteModel() {
 
 // --- walkers -----------------------------------------------------------------
 
-function* walk(node, path = "root") {
-  yield [path, node];
-  for (const [i, child] of (node.children || []).entries()) yield* walk(child, `${path}/${i}`);
-}
-
-function* roots(doc) {
-  yield ["root", doc.root];
-  for (const [i, layer] of (doc.layers || []).entries()) yield [`layers/${i}/root`, layer.root];
-}
-
-function* walkDoc(doc) {
-  for (const [path, root] of roots(doc)) yield* walk(root, path);
-}
-
 // A `repeat` node's literal count (UI-51), or null for any other node.
 function nodeRepeatCount(node) {
   if (node.type !== "repeat") return null;
@@ -135,31 +161,21 @@ function laidOut(kids) {
   return out;
 }
 
-function* walkRepeatAware(node, path = "root", inRepeat = false) {
-  yield [path, node, inRepeat];
-  const childInRepeat = inRepeat || nodeRepeatCount(node) !== null;
-  for (const [i, child] of (node.children || []).entries()) {
-    yield* walkRepeatAware(child, `${path}/${i}`, childInRepeat);
-  }
-}
-
-function* walkDocRepeatAware(doc) {
-  for (const [path, root] of roots(doc)) yield* walkRepeatAware(root, path, false);
-}
-
 // --- bindings ------------------------------------------------------------
 
-const _EXPR_IDENT_RE = /(?<![0-9.])[A-Za-z_][A-Za-z0-9_]*/g;
-const _EXPR_NON_BINDING = new Set(["i", "total", "tick"]);
-const _EXPR_FUNCS = new Set(["cos", "sin", "min", "max", "clamp", "floor", "ceil", "round", "abs", "pow", "rand"]);
-
-function exprNames(src) {
-  const out = new Set();
-  for (const m of src.matchAll(_EXPR_IDENT_RE)) {
-    if (!_EXPR_NON_BINDING.has(m[0]) && !_EXPR_FUNCS.has(m[0])) out.add(m[0]);
+/** Each name an expression reads, not calls, with its first token {at, end}, those `keep` passes. */
+function readNames(src, keep) {
+  const out = new Map();
+  for (const t of lexExpr(src)) {
+    const name = src.slice(t.at, t.end);
+    if (t.type === "name" && !out.has(name) && keep(name)) out.set(name, { at: t.at, end: t.end });
   }
   return out;
 }
+
+/** The state names an expression reads: rule names the compiler binds and functions are not state. */
+const exprNameTokens = (src) => readNames(src, (n) => !EXPR_BUILTINS.includes(n) && !isExprFunc(n));
+const exprNames = (src) => new Set(exprNameTokens(src).keys());
 
 function keysRead(v, out) {
   if (Array.isArray(v)) { v.forEach((x) => keysRead(x, out)); return; }
@@ -171,32 +187,37 @@ function keysRead(v, out) {
   }
 }
 
+/* A binding: `prop` how a message names the property, `key` the state key or
+ * name it reads, `property` the JSON segments to the object holding its `$`
+ * or `expr`, `token` the name inside that `expr`. */
 function* whenBindings(node) {
   for (const [cls, patch] of Object.entries(node.when || {})) {
     if (patch && typeof patch === "object") {
       const rest = Object.fromEntries(Object.entries(patch).filter(([k]) => k !== "when"));
-      for (const [prop, key] of bindingsOf(rest)) yield [`when.${cls}.${prop}`, key];
+      for (const b of bindingsOf(rest)) yield { ...b, prop: `when.${cls}.${b.prop}`, property: ["when", cls, ...b.property] };
     }
   }
 }
 
 function* propBindings(k, v) {
   if (!v || typeof v !== "object") return;
-  if ("$" in v) { yield [k, v.$]; return; }
-  if (typeof v.expr === "string") for (const name of exprNames(v.expr)) yield [k, name];
+  if ("$" in v) { yield { prop: k, key: v.$, property: [k] }; return; }
+  if (typeof v.expr === "string") {
+    for (const [key, token] of exprNameTokens(v.expr)) yield { prop: k, key, property: [k], token };
+  }
 }
 
 function* bindingsOf(node) {
   for (const [k, v] of Object.entries(node)) {
     if (k === "class") {
-      for (const cond of styleConditions(node)) yield ["class", cond.$];
+      for (const [cond, segs] of styleConditions(node)) yield { prop: "class", key: cond.$, property: ["class", ...segs] };
       continue;
     }
     yield* propBindings(k, v);
     if (k === "on" && v && typeof v === "object") {
       for (const [trig, act] of Object.entries(v)) {
         if (act && typeof act === "object" && act.emit && typeof act.emit === "object") {
-          yield [`on.${trig}`, act.emit.$];
+          yield { prop: `on.${trig}`, key: act.emit.$, property: ["on", trig, "emit"] };
         }
       }
     }
@@ -204,7 +225,7 @@ function* bindingsOf(node) {
   yield* whenBindings(node);
   const trend = node.poc_trend;
   if (trend && typeof trend === "object" && trend.value && typeof trend.value === "object") {
-    yield ["poc_trend.value", trend.value.$];
+    yield { prop: "poc_trend.value", key: trend.value.$, property: ["poc_trend", "value"] };
   }
 }
 
@@ -218,8 +239,6 @@ function styleRefs(node) {
   flat(node.class);
   return out;
 }
-
-const INLINE_NAME = /style '([^']+)\/style':? */g;
 
 // UI-52: every rule reads a node's `style` as the class it is, named by its path.
 function inlineAsClasses(doc) {
@@ -237,13 +256,18 @@ function inlineAsClasses(doc) {
   return out;
 }
 
+/** Every condition object in a node's `class`, with its JSON segments below `class`. */
 function styleConditions(node) {
   const out = [];
-  const find = (s) => {
-    if (Array.isArray(s)) s.forEach(find);
-    else if (s && typeof s === "object") { out.push(s); find(s.then); find(s.else); }
+  const find = (s, segs) => {
+    if (Array.isArray(s)) s.forEach((x, i) => find(x, [...segs, i]));
+    else if (s && typeof s === "object") {
+      out.push([s, segs]);
+      find(s.then, [...segs, "then"]);
+      find(s.else, [...segs, "else"]);
+    }
   };
-  find(node.class);
+  find(node.class, []);
   return out;
 }
 
@@ -263,10 +287,10 @@ export const FEATURES = {
 
 /** check() refuses on any finding here before running anything downstream. */
 export function checkSchema(doc, problems) {
-  for (const { pointer, message } of schemaErrors(doc)) {
+  for (const { pointer, message, data } of schemaErrors(doc)) {
     const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
     const where = (p.startsWith("/") ? p.slice(1) : p) || "root";
-    problems.push(["schema", `${where}: ${message}`]);
+    problems.push(err("schema", here(where), message, data ? { data } : {}));
   }
 }
 
@@ -289,9 +313,9 @@ function deepestPath(value) {
 export function checkDepth(doc, problems) {
   const depth = jsonDepth(doc);
   if (depth > LUMINODE_MAX_DEPTH) {
-    problems.push(["depth", `${deepestPath(doc).join("/")}: the document nests ${depth} JSON levels deep here, over the `
+    problems.push(err("depth", here(deepestPath(doc).join("/")), `the document nests ${depth} JSON levels deep here, over the `
       + `device's LUMINODE_MAX_DEPTH of ${LUMINODE_MAX_DEPTH} — the panel `
-      + `refuses this outright with 'nested deeper than LUMINODE_MAX_DEPTH'`]);
+      + `refuses this outright with 'nested deeper than LUMINODE_MAX_DEPTH'`));
   }
 }
 
@@ -312,77 +336,81 @@ function patched(doc, node, cls) {
 
 function swipeCapability(doc, features, actions, problems) {
   const swipes = Object.values(doc.on?.swipe || {});
+  const at = here("on", { where: "on.swipe", property: ["swipe"] });
   if (swipes.length && features && !features.has("swipe")) {
-    problems.push(["capability", "on.swipe: device has no swipe; the document's on.swipe would be ignored"]);
+    problems.push(err("capability", at, "device has no swipe; the document's on.swipe would be ignored"));
   }
   for (const verb of swipes.flatMap((act) => Object.keys(act))) {
-    if (!actions.has(verb)) problems.push(["capability", `on.swipe: device has no action '${verb}'`]);
+    if (!actions.has(verb)) problems.push(err("capability", at, `device has no action '${verb}'`));
   }
 }
 
 // A string trigger is the emit shorthand.
 const actionNames = (act) => (typeof act === "string" ? ["emit"] : Object.keys(act));
 
-export function checkCapability(doc, man, problems) {
-  const types = new Set(man.types || []);
-  const actions = new Set(man.actions || []);
+function capabilityStyles(doc, man, problems) {
   const fonts = new Set(man.fonts || []);
   const tokens = new Set(man.tokens || []);
   const styleKeys = new Set(man.style_keys || []);
   const classes = new Set(man.classes || []);
-  const styles = doc.classes || {};
-
   function styleBody(name, body) {
     for (const [k, v] of Object.entries(body)) {
       if (k === "when") {
         for (const [cls, patch] of Object.entries(v)) {
-          if (!classes.has(cls)) problems.push(["info", `style '${name}': class '${cls}' does not apply to this device`]);
+          if (!classes.has(cls)) problems.push(styleFinding(info, "capability", name, `: class '${cls}' does not apply to this device`));
           if (patch && typeof patch === "object") styleBody(name, patch);
         }
         continue;
       }
-      if (!styleKeys.has(k)) problems.push(["capability", `style '${name}': device has no style key '${k}'`]);
-      if (k === "font" && !fonts.has(v)) problems.push(["capability", `style '${name}': device has no font role '${v}'`]);
+      if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `: device has no style key '${k}'`));
+      if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `: device has no font role '${v}'`));
       if (["background_color", "color", "border_color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
-        problems.push(["capability", `style '${name}': unknown colour token '${v}'`]);
+        problems.push(styleFinding(err, "capability", name, `: unknown colour token '${v}'`));
       }
     }
   }
-  for (const [name, style] of Object.entries(styles)) styleBody(name, style);
+  for (const [name, style] of Object.entries(doc.classes || {})) styleBody(name, style);
+}
 
+function capabilityRefs(doc, man, path, n, problems) {
+  const actions = new Set(man.actions || []);
+  const styles = doc.classes || {};
+  if (!new Set(man.types || []).has(n.type)) problems.push(err("capability", here(path), `device cannot render type '${n.type}'`));
+  for (const ref of styleRefs(n).filter((r) => !(r in styles))) {
+    problems.push(err("capability", here(path), `style '${ref}' is not defined`));
+  }
+  for (const verb of Object.values(n.on || {}).flatMap(actionNames).filter((v) => !actions.has(v))) {
+    problems.push(err("capability", here(path), `device has no action '${verb}'`));
+  }
+}
+
+function capabilityNode(doc, man, path, n, features, problems) {
+  capabilityRefs(doc, man, path, n, problems);
+  const classes = new Set(man.classes || []);
+  for (const cls of Object.keys(n.when || {}).filter((c) => !classes.has(c))) {
+    problems.push(info("capability", here(path), `class '${cls}' does not apply to this device`));
+  }
+  const eff = features && patched(doc, n, null);
+  for (const [name, uses] of features ? Object.entries(FEATURES) : []) {
+    if (uses(eff) && !features.has(name)) problems.push(err("capability", here(path), `device has no '${name}'`));
+  }
+  if ("each" in n && (n.each.limit ?? 16) > (man.each_max ?? 64)) {
+    problems.push(err("capability", here(path), `each.limit ${n.each.limit} exceeds the device's ${man.each_max ?? 64}`));
+  }
+}
+
+export function checkCapability(doc, man, problems) {
+  capabilityStyles(doc, man, problems);
   const features = man.features == null ? null : new Set(man.features);
   if (doc.layers && doc.layers.length && features && !features.has("layers")) {
-    problems.push(["capability", "layers: device has no layers; the document's overlays would not render"]);
+    problems.push(err("capability", here("layers"), "device has no layers; the document's overlays would not render"));
   }
-  swipeCapability(doc, features, actions, problems);
+  swipeCapability(doc, features, new Set(man.actions || []), problems);
   const maxLayers = man.max_layers;
   if (maxLayers && (doc.layers || []).length > maxLayers) {
-    problems.push(["capability", `layers: ${doc.layers.length} layers exceeds the device's ${maxLayers}`]);
+    problems.push(err("capability", here("layers"), `${doc.layers.length} layers exceeds the device's ${maxLayers}`));
   }
-
-  for (const [path, n] of walkDoc(doc)) {
-    if (!types.has(n.type)) problems.push(["capability", `${path}: device cannot render type '${n.type}'`]);
-    for (const ref of styleRefs(n)) {
-      if (!(ref in styles)) problems.push(["capability", `${path}: style '${ref}' is not defined`]);
-    }
-    for (const act of Object.values(n.on || {})) {
-      for (const verb of actionNames(act)) {
-        if (!actions.has(verb)) problems.push(["capability", `${path}: device has no action '${verb}'`]);
-      }
-    }
-    for (const cls of Object.keys(n.when || {})) {
-      if (!classes.has(cls)) problems.push(["info", `${path}: class '${cls}' does not apply to this device`]);
-    }
-    if (features) {
-      const eff = patched(doc, n, null);
-      for (const [name, uses] of Object.entries(FEATURES)) {
-        if (uses(eff) && !features.has(name)) problems.push(["capability", `${path}: device has no '${name}'`]);
-      }
-    }
-    if ("each" in n && (n.each.limit ?? 16) > (man.each_max ?? 64)) {
-      problems.push(["capability", `${path}: each.limit ${n.each.limit} exceeds the device's ${man.each_max ?? 64}`]);
-    }
-  }
+  for (const [path, n] of walkDoc(doc)) capabilityNode(doc, man, path, n, features, problems);
 }
 
 // --- route --------------------------------------------------------------
@@ -400,33 +428,34 @@ function routeIndex(path, parent) {
 
 function routeNodeRefused(path, n, problems) {
   if (n.type !== "line") {
-    problems.push(["route", `${path}: \`route\` is a line's, not a ${n.type}'s`]);
+    problems.push(err("route", here(path), `\`route\` is a line's, not a ${n.type}'s`));
     return true;
   }
   if ("points" in n) {
-    problems.push(["info", `${path}: \`points\` beside \`route\` wins; the route is not drawn`]);
+    problems.push(info("route", here(path), "`points` beside `route` wins; the route is not drawn"));
     return true;
   }
   if (!("id" in n)) {
-    problems.push(["route", `${path}: a routed line needs an id - routes are ordered by it`]);
+    problems.push(err("route", here(path), "a routed line needs an id - routes are ordered by it"));
   }
   return false;
 }
 
 function checkRouteEnd(path, parent, k, target, ids, virtualSet, problems) {
   const at = ids.get(target);
+  const end = here(path, { property: ["route", k] });
   if (at == null) {
-    problems.push(["route", `${path}: route ${k} '${target}' names no id in this document`]);
+    problems.push(err("route", end, `route ${k} '${target}' names no id in this document`));
   } else if (!at.startsWith(parent + "/")) {
-    problems.push(["route", `${path}: route ${k} '${target}' (${at}) is outside the `
+    problems.push(err("route", end, `route ${k} '${target}' (${at}) is outside the `
       + `connector's parent ${parent} - a connector is a child of `
-      + `the two elements' common ancestor`]);
+      + `the two elements' common ancestor`));
   } else if ([...virtualSet].some((v) => at === v || at.startsWith(v + "/"))) {
-    problems.push(["route", `${path}: route ${k} '${target}' is inside an \`each\` - a `
-      + `virtualised item has no stable element to anchor`]);
+    problems.push(err("route", end, `route ${k} '${target}' is inside an \`each\` - a `
+      + `virtualised item has no stable element to anchor`));
   } else if (routeIndex(at, parent) < routeIndex(path, parent)) {
-    problems.push(["route", `${path}: '${target}' is listed before its connector, so the `
-      + `line paints over it; list the connector first`]);
+    problems.push(err("route", here(path), `'${target}' is listed before its connector, so the `
+      + `line paints over it; list the connector first`));
   }
 }
 
@@ -444,15 +473,15 @@ export function checkRoute(doc, problems) {
     const parent = path.slice(0, path.lastIndexOf("/"));
     if (routeNodeRefused(path, n, problems)) continue;
     const ends = ["from", "to"].map((k) => routeEnd(n.route[k])[0]);
-    if (ends[0] === ends[1]) problems.push(["route", `${path}: a route from '${ends[0]}' to itself`]);
+    if (ends[0] === ends[1]) problems.push(err("route", here(path), `a route from '${ends[0]}' to itself`));
     ["from", "to"].forEach((k, i) => checkRouteEnd(path, parent, k, ends[i], ids, virtualSet, problems));
     if ([...virtualSet].some((v) => path === v || path.startsWith(v + "/"))) {
-      problems.push(["route", `${path}: a connector inside an \`each\` is built per item`]);
+      problems.push(err("route", here(path), "a connector inside an `each` is built per item"));
     }
   }
   if (routes.length > MAX_ROUTES) {
-    problems.push(["route", `${routes[MAX_ROUTES]}: route ${MAX_ROUTES + 1} of ${routes.length} on one screen; the renderer routes `
-      + `${MAX_ROUTES} (lumilang/route.json)`]);
+    problems.push(err("route", here(routes[MAX_ROUTES]), `route ${MAX_ROUTES + 1} of ${routes.length} on one screen; the renderer routes `
+      + `${MAX_ROUTES} (lumilang/route.json)`));
   }
 }
 
@@ -467,7 +496,7 @@ function motionWalk(doc, man, problems) {
     const kind = (n.motion && typeof n.motion === "object") ? (n.motion.kind || "none") : "none";
     const ambient = kind !== "none" && kind !== "reveal";
     if (ambient && (!animates(display) || !drawn.includes(kind))) {
-      problems.push(["info", `${path}: motion '${kind}' is not drawn on this device's ${display} class (it renders still)`]);
+      problems.push(info("motion", here(path), `motion '${kind}' is not drawn on this device's ${display} class (it renders still)`));
     }
     if (ambient) {
       const keys = new Set();
@@ -478,7 +507,7 @@ function motionWalk(doc, man, problems) {
     }
     const ms = n.transition_duration;
     if (Number.isInteger(ms) && ms > CAP_MS) {
-      problems.push(["capability", `${path}: transition_duration ${ms} is past the model's ${CAP_MS} ms cap (UI-35)`]);
+      problems.push(err("capability", here(path), `transition_duration ${ms} is past the model's ${CAP_MS} ms cap (UI-35)`));
     }
   }
   return [stillKeys, moving];
@@ -490,10 +519,10 @@ export function checkMotion(doc, man, problems, strict = false) {
   for (const [path, kind, keys] of moving) {
     const lost = [...keys].filter((k) => !stillKeys.has(k)).sort();
     if (!lost.length) continue;
-    const msg = `${path}: motion '${kind}' is the only thing on screen that reads `
+    const msg = `motion '${kind}' is the only thing on screen that reads `
       + `${lost.map((k) => `$${k}`).join(", ")} - with nothing moving, that value is lost`;
-    if (strict) problems.push(["motion", msg]);
-    else problems.push(["info", `${msg} (informational; set "still": true or pass --still to hold the document to it)`]);
+    if (strict) problems.push(err("motion", here(path), msg));
+    else problems.push(info("motion", here(path), `${msg} (informational; set "still": true or pass --still to hold the document to it)`));
   }
 }
 
@@ -525,84 +554,35 @@ export function checkBudget(doc, man, problems) {
   nodes += 3 * (doc.layers || []).length;
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
-    problems.push(["budget", `root: ${nodes} nodes exceeds the device's limit of ${limit} — `
-      + `the device refuses it (CAP-1)`]);
+    problems.push(err("budget", here("root"), `${nodes} nodes exceeds the device's limit of ${limit} — `
+      + `the device refuses it (CAP-1)`));
   }
 }
 
 // --- expr (UI-42/UI-43) -------------------------------------------------
 
-function checkCountedExpr(src, where, problems, counter) {
-  try {
-    const n = counter(src);
-    if (n > EXPR_MAX_NODES) problems.push(["budget", `${where}: expression is ${n} nodes, over the ${EXPR_MAX_NODES}-node budget`]);
-  } catch (e) {
-    if (e instanceof ExprError) problems.push(["schema", `${where}: ${e.message}`]);
-    else throw e;
-  }
+const tokenOf = (x) => ({ at: x.at, end: x.end });
+
+/* Whether `src` compiles, and within the node budget; `loc` names its place,
+ * the finding's token the offending characters as typed. */
+function exprFindings(src, loc, problems, points = false) {
+  const e = scanExpr(src, points).error;
+  if (!e) return;
+  const at = { ...loc, token: tokenOf(e) };
+  if (e.code === "budget") problems.push(err("budget", at, e.message));
+  else problems.push(err("schema", at, e.message, { data: { code: e.code, name: e.name, detail: e.detail } }));
 }
 
 export function checkExpr(src, where, problems) {
-  checkCountedExpr(src, where, problems, exprNodeCount);
+  exprFindings(src, here(where), problems);
 }
 
-export const RESERVED_EXPR_NAMES = new Set(["vw", "vh", "mm", "pct", "progress"]);
+// vw/vh/mm/pct/progress: resolved before the state, so a state key by that name is never read.
+const SHADOWING = EXPR_CONTEXTS.each.names.filter((n) => !EXPR_BUILTINS.includes(n));
 
-function isDigit(c) { return c >= "0" && c <= "9"; }
-function isAlpha(c) { return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_"; }
-function isAlnum(c) { return isDigit(c) || isAlpha(c); }
-
-function desugarNumber(src, i, n) {
-  const nstart = i;
-  while (i < n && isDigit(src[i])) i++;
-  if (i < n && src[i] === ".") { i++; while (i < n && isDigit(src[i])) i++; }
-  const nend = i;
-  let ident = null;
-  if (src.slice(i, i + 2) === "mm") { ident = "mm"; i += 2; }
-  else if (src.slice(i, i + 2) === "vw") { ident = "vw"; i += 2; }
-  else if (src.slice(i, i + 2) === "vh") { ident = "vh"; i += 2; }
-  else if (i < n && src[i] === "%") { ident = "pct"; i += 1; }
-  const text = ident ? `(${src.slice(nstart, nend)}*${ident})` : src.slice(nstart, nend);
-  return [i, text];
-}
-
-/** The desugared text, and the source span `from[k]`..`to[k]` of each of its characters and of its end. */
-export function pointsExprDesugarMap(src) {
-  let text = "";
-  const from = [], to = [];
-  const emit = (t, a, b) => {
-    const same = t.length === b - a;
-    for (let k = 0; k < t.length; k++) { from.push(same ? a + k : a); to.push(same ? a + k + 1 : b); }
-    text += t;
-  };
-  let pos = 0;
-  const slen = src.length;
-  while (pos < slen) {
-    const start = pos;
-    if (isAlpha(src[pos])) {
-      while (pos < slen && isAlnum(src[pos])) pos++;
-      emit(src.slice(start, pos), start, pos);
-    } else if (isDigit(src[pos])) {
-      const [next, t] = desugarNumber(src, pos, slen);
-      pos = next;
-      emit(t, start, pos);
-    } else {
-      pos++;
-      emit(src[start], start, pos);
-    }
-  }
-  from.push(slen);
-  to.push(slen);
-  return { text, from, to };
-}
-
-export function pointsExprDesugar(src) { return pointsExprDesugarMap(src).text; }
-
-export function pointsExprNodeCount(src) { return exprNodeCount(pointsExprDesugar(src)); }
-
-export function checkPointsExpr(src, where, problems) {
-  checkCountedExpr(src, where, problems, pointsExprNodeCount);
-}
+/** The rule names an expression reads that its context does not bind, each with its first token. */
+const unboundRuleNames = (src, names) => readNames(src, (n) => isRuleName(n) && !names.has(n));
+const byName = (m) => [...m].sort(([a], [b]) => a.localeCompare(b));
 
 // --- bindings ---------------------------------------------------------------
 
@@ -614,9 +594,9 @@ function boundKeys(doc) {
 
 function checkReservedNameCollisions(state, problems) {
   const declared = new Set(Object.keys(state || {}));
-  for (const name of [...declared].filter((n) => RESERVED_EXPR_NAMES.has(n)).sort()) {
-    problems.push(["warn", `state '${name}' collides with a reserved points-expr identifier `
-      + `(${[...RESERVED_EXPR_NAMES].sort().join(", ")}) - a points-expr can never read it by that name`]);
+  for (const name of [...declared].filter((n) => SHADOWING.includes(n)).sort()) {
+    problems.push(warn("binding", { state: name }, `state '${name}' collides with a reserved points-expr identifier `
+      + `(${[...SHADOWING].sort().join(", ")}) - a points-expr can never read it by that name`));
   }
   return declared;
 }
@@ -632,22 +612,22 @@ function repeatBindingNames(path, node, declared, state, problems) {
     const arr = state != null && typeof key === "string" ? state[key] : null;
     arrays.set(name, Array.isArray(arr) ? arr : null);
     if (state != null && typeof key === "string") {
-      checkBindingArray(`${path}: repeat.binding.${name}`, key, node.count, declared, state, problems);
+      checkBindingArray(here(path, { property: ["binding", name] }), `repeat.binding.${name}`, key, node.count, declared, state, problems);
     }
   }
   return arrays;
 }
 
 /** One entry's `$` target: declared, an array, one element per instance. */
-function checkBindingArray(where, key, count, declared, state, problems) {
+function checkBindingArray(loc, what, key, count, declared, state, problems) {
   const arr = state[key];
   if (!declared.has(key)) {
-    problems.push(["binding", `${where} binds undeclared state '${key}'`]);
+    problems.push(err("binding", loc, `${what} binds undeclared state '${key}'`));
   } else if (!Array.isArray(arr)) {
-    problems.push(["binding", `${where} over '${key}', which is not an array in the state`]);
+    problems.push(err("binding", loc, `${what} over '${key}', which is not an array in the state`));
   } else if (Number.isInteger(count) && arr.length < count) {
-    problems.push(["binding", `${where} over '${key}' has ${arr.length} element(s) `
-      + `for count ${count} - instance ${arr.length} reads nothing`]);
+    problems.push(err("binding", loc, `${what} over '${key}' has ${arr.length} element(s) `
+      + `for count ${count} - instance ${arr.length} reads nothing`));
   }
 }
 
@@ -662,12 +642,13 @@ function* walkNames(node, path, repeatNames, declared, state, problems) {
 
 function checkEach(path, n, declared, state, problems) {
   if ((n.children || []).length !== 1) {
-    problems.push(["schema", `${path}: an each container has exactly one child, the template`]);
+    problems.push(err("schema", here(path), "an each container has exactly one child, the template"));
   }
   const key = n.each.$;
+  const at = here(path, { property: ["each"] });
   if (state != null) {
-    if (!declared.has(key)) problems.push(["binding", `${path}: each binds undeclared state '${key}'`]);
-    else if (!Array.isArray(state[key])) problems.push(["binding", `${path}: each over '${key}', which is not an array in the state`]);
+    if (!declared.has(key)) problems.push(err("binding", at, `each binds undeclared state '${key}'`));
+    else if (!Array.isArray(state[key])) problems.push(err("binding", at, `each over '${key}', which is not an array in the state`));
   }
 }
 
@@ -688,20 +669,21 @@ function checkExprNumbers(path, n, repeatNames, problems) {
   for (const name of [...nodeExprNames(n)].sort()) {
     const arr = repeatNames.get(name);
     if (arr && arr.some((x) => typeof x !== "number")) {
-      problems.push(["binding", `${path}: an expression reads repeat.binding.${name}, whose array holds non-numbers`]);
+      problems.push(err("binding", here(path), `an expression reads repeat.binding.${name}, whose array holds non-numbers`));
     }
   }
 }
 
 function checkNodeBindings(path, n, inside, repeatNames, declared, state, problems) {
   checkExprNumbers(path, n, repeatNames, problems);
-  for (const [prop, key] of bindingsOf(n)) {
+  for (const { prop, key, property, token } of bindingsOf(n)) {
+    const at = here(path, token ? { property, token } : { property });
     if (typeof key === "string" && key.startsWith(".")) {
-      if (!inside) problems.push(["binding", `${path}: '${prop}' reads item field '${key}' outside an each`]);
+      if (!inside) problems.push(err("binding", at, `'${prop}' reads item field '${key}' outside an each`));
       continue;
     }
     if (repeatNames.has(key)) continue;
-    if (state != null && !declared.has(key)) problems.push(["binding", `${path}: '${prop}' binds undeclared state '${key}'`]);
+    if (state != null && !declared.has(key)) problems.push(err("binding", at, `'${prop}' binds undeclared state '${key}'`));
   }
 }
 
@@ -720,13 +702,15 @@ export function checkBindings(doc, state, problems) {
   }
   (doc.layers || []).forEach((layer, i) => {
     const rest = Object.fromEntries(Object.entries(layer).filter(([k]) => k !== "root"));
-    for (const [prop, key] of bindingsOf(rest)) {
-      if (state != null && !declared.has(key)) problems.push(["binding", `layers/${i}: '${prop}' binds undeclared state '${key}'`]);
+    for (const { prop, key, property, token } of bindingsOf(rest)) {
+      if (state != null && !declared.has(key)) {
+        problems.push(err("binding", here(`layers/${i}`, token ? { property, token } : { property }), `'${prop}' binds undeclared state '${key}'`));
+      }
     }
   });
   if (state != null) {
     for (const unused of [...declared].filter((k) => !boundKeys(doc).has(k)).sort()) {
-      problems.push(["info", `state '${unused}' is declared but never bound`]);
+      problems.push(info("binding", { state: unused }, `state '${unused}' is declared but never bound`));
     }
   }
 }
@@ -738,10 +722,13 @@ export function checkIds(doc, problems) {
   (doc.layers || []).forEach((layer, i) => seen.set(layer.id, `layers/${i}`));
   for (const [path, n] of walkDoc(doc)) {
     if (!("id" in n)) {
-      if (n.on) problems.push(["schema", `${path}: interactive node has no id — its events cannot be attributed`]);
+      if (n.on) problems.push(err("schema", here(path), "interactive node has no id — its events cannot be attributed"));
       continue;
     }
-    if (seen.has(n.id)) problems.push(["schema", `${path}: id '${n.id}' already used at ${seen.get(n.id)}`]);
+    if (seen.has(n.id)) {
+      problems.push(err("schema", here(path, { property: ["id"] }), `id '${n.id}' already used at ${seen.get(n.id)}`,
+        { related: { path: seen.get(n.id), property: ["id"] }, data: { code: "duplicate-id", id: n.id } }));
+    }
     seen.set(n.id, path);
   }
 }
@@ -762,9 +749,9 @@ export function checkPercent(doc, problems) {
     const total = shares.reduce((a, b) => a + b, 0);
     const gap = n.gap ?? 0;
     if (total > 100 || (total === 100 && gap)) {
-      problems.push(["warn", `${path}: children ask for ${total}% of the ${axis} `
+      problems.push(warn("percent", here(path), `children ask for ${total}% of the ${axis} `
         + `plus gap ${JSON.stringify(gap)} between them - the last one `
-        + `overflows; use \`fill\` for shares`]);
+        + `overflows; use \`fill\` for shares`));
     }
   }
 }
@@ -784,24 +771,18 @@ export function checkGrowAxis(doc, problems) {
       const pt = patched(doc, raw, null).type;
       if (pt === kt && k.grow != null) continue;
       if (pt === "box" || (["row", "col"].includes(pt) && pt !== kt)) continue;
-      problems.push(["warn", `${path}/${i}: a child states \`grow\` but this ${kt} `
+      problems.push(warn("grow", here(`${path}/${i}`), `a child states \`grow\` but this ${kt} `
         + `states no ${axis} of its own and nothing sizes it - `
         + `\`grow\` divides space this ${kt} does not have; `
-        + `give it \`${axis}: "fill"\` (or a length/percent)`]);
+        + `give it \`${axis}: "fill"\` (or a length/percent)`));
     }
   }
 }
 
 // --- grid -------------------------------------------------------------------
 
-const GRID_MAX_COLS = 12;
 const GRID_MAX_ROWS = 16;
-const CLASSES = ["round", "compact", "regular", "wide", "portrait", "landscape"];
-const CLASS_LAYOUT_KEYS = new Set([
-  "width", "height", "min_width", "min_height", "max_width", "max_height", "grow", "span",
-  "gap", "align", "justify", "wrap", "columns",
-  "max_lines", "text_align", "text_overflow", "scroll", "scroll_snap",
-]);
+const CLASS_LAYOUT_KEYS = new Set(LAYOUT_KEYS);
 
 function classBodies(doc, node, cls = null) {
   const styles = doc.classes || {};
@@ -812,7 +793,7 @@ function classBodies(doc, node, cls = null) {
 
 function allClassBodies(doc, node) {
   const out = [...classBodies(doc, node)];
-  for (const cls of CLASSES) {
+  for (const cls of DEVICE_CLASSES) {
     for (const body of classBodies(doc, node, cls)) if (!out.includes(body)) out.push(body);
   }
   return out;
@@ -833,6 +814,23 @@ function gridRows(doc, node, cls, cols) {
   return Math.max(row + (col ? 1 : 0), 1);
 }
 
+function gridShape(e, path, out) {
+  if (e.type !== "row") {
+    out.push(err("grid", here(path), `\`columns\` on a \`${e.type}\`. It is honoured `
+      + `on a \`row\` and nowhere else — on a \`col\` it would `
+      + `have to mean a second fill order (SPEC.md section 3)`));
+    return false;
+  }
+  if (e.wrap) {
+    out.push(err("grid", here(path), "`wrap` beside `columns`. `columns` IS the wrap point; delete the `wrap`"));
+  }
+  if (e.justify === "space_between") {
+    out.push(err("grid", here(path), "`justify: space_between` on a grid — its columns "
+      + "are already even, so there is nothing to distribute"));
+  }
+  return true;
+}
+
 function gridFindings(doc, n, cls, path) {
   const out = [];
   const kids = laidOut(n.children);
@@ -841,50 +839,36 @@ function gridFindings(doc, n, cls, path) {
 
   if (cols == null) {
     if (kids.some((k) => "span" in patched(doc, k, cls))) {
-      out.push(["grid", `${path}: a child says \`span\` and this container `
-        + `has no \`columns\` — only a grid has cells to span`]);
+      out.push(err("grid", here(path), "a child says `span` and this container "
+        + "has no `columns` — only a grid has cells to span"));
     }
     return out;
   }
-
-  if (e.type !== "row") {
-    out.push(["grid", `${path}: \`columns\` on a \`${e.type}\`. It is honoured `
-      + `on a \`row\` and nowhere else — on a \`col\` it would `
-      + `have to mean a second fill order (SPEC.md section 3)`]);
-    return out;
-  }
-  if (e.wrap) {
-    out.push(["grid", `${path}: \`wrap\` beside \`columns\`. \`columns\` IS the wrap `
-      + `point; delete the \`wrap\``]);
-  }
-  if (e.justify === "space_between") {
-    out.push(["grid", `${path}: \`justify: space_between\` on a grid — its columns `
-      + `are already even, so there is nothing to distribute`]);
-  }
+  if (!gridShape(e, path, out)) return out;
 
   kids.forEach((k, i) => {
     const span = patched(doc, k, cls).span;
     if (span != null && span > cols) {
-      out.push(["grid", `${path}/${i}: \`span\` ${span} in a grid ${cols} columns wide`]);
+      out.push(err("grid", here(`${path}/${i}`), `\`span\` ${span} in a grid ${cols} columns wide`));
     }
   });
 
   const rows = gridRows(doc, e, cls, cols);
   if (rows > GRID_MAX_ROWS) {
-    out.push(["grid", `${path}: ${kids.length} children in ${cols} columns is `
+    out.push(err("grid", here(path), `${kids.length} children in ${cols} columns is `
       + `${rows} rows and ${GRID_MAX_ROWS} is the bound — `
       + `sixteen rows on the shortest panel in TOUCH.md section 13 are 11 px each `
       + `against a 46 px target. The renderer falls back to a flow, which is not `
-      + `what this document asked for`]);
+      + `what this document asked for`));
   }
 
   let col = 0;
   kids.forEach((k, i) => {
     const span = Math.min(Math.max(parseInt(patched(doc, k, cls).span ?? 1, 10), 1), cols);
     if (col + span > cols) {
-      out.push(["warn", `${path}/${i}: a \`span\` of ${span} does not fit `
+      out.push(warn("grid", here(`${path}/${i}`), `a \`span\` of ${span} does not fit `
         + `the ${cols - col} column(s) left on its line, so it starts the next one `
-        + `and leaves them empty`]);
+        + `and leaves them empty`));
       col = 0;
     }
     col = (col + span) % cols;
@@ -893,33 +877,34 @@ function gridFindings(doc, n, cls, path) {
   kids.forEach((k, i) => {
     for (const axis of ["width", "height"]) {
       if (pct(patched(doc, k, cls)[axis]) !== null) {
-        out.push(["warn", `${path}/${i}: \`${axis}\` in percent inside a `
-          + `grid is a share of the whole grid, not of the cell — \`fill\` is the cell`]);
+        out.push(warn("grid", here(`${path}/${i}`), `\`${axis}\` in percent inside a `
+          + "grid is a share of the whole grid, not of the cell — `fill` is the cell"));
       }
     }
   });
   return out;
 }
 
+function patchedClasses(doc, n) {
+  const whens = [n.when || {}, ...laidOut(n.children).map((k) => k.when || {})];
+  for (const node of [n, ...laidOut(n.children)]) {
+    whens.push(...allClassBodies(doc, node).map((b) => b.when || {}));
+    whens.push(Object.fromEntries(Object.entries(node.when || {})
+      .filter(([, patch]) => patch && typeof patch === "object" && "class" in patch)));
+  }
+  return DEVICE_CLASSES.filter((c) => whens.some((w) => c in w));
+}
+
 export function checkGrid(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
     const base = gridFindings(doc, n, null, path);
     problems.push(...base);
-    const seen = new Set(base.map(([, text]) => text));
-    let whens = [n.when || {}, ...laidOut(n.children).map((k) => k.when || {})];
-    for (const node of [n, ...laidOut(n.children)]) {
-      whens.push(...allClassBodies(doc, node).map((b) => b.when || {}));
-      whens.push(Object.fromEntries(Object.entries(node.when || {})
-        .filter(([, patch]) => patch && typeof patch === "object" && "class" in patch)));
-    }
-    const patchedClasses = new Set(CLASSES.filter((c) => whens.some((w) => c in w)));
-    for (const cls of CLASSES) {
-      if (!patchedClasses.has(cls)) continue;
-      for (const [kind, text] of gridFindings(doc, n, cls, path)) {
-        if (seen.has(text)) continue;
-        seen.add(text);
-        const at = text.indexOf(": ");
-        problems.push([kind, `${text.slice(0, at)}: on \`${cls}\`, ${text.slice(at + 2)}`]);
+    const seen = new Set(base.map(line));
+    for (const cls of patchedClasses(doc, n)) {
+      for (const f of gridFindings(doc, n, cls, path)) {
+        if (seen.has(line(f))) continue;
+        seen.add(line(f));
+        problems.push({ ...f, message: `on \`${cls}\`, ${f.message}` });
       }
     }
   }
@@ -954,8 +939,8 @@ export function checkStyleDup(doc, problems) {
     const refs = plainRefs(n);
     for (const k of refs ? [...STYLE_KEYS].sort() : []) {
       if (!(k in n) || effective(styles, refs, k) !== n[k]) continue;
-      problems.push(["warn", `${path}: \`${k}: ${JSON.stringify(n[k])}\` is already what `
-        + `'${refs.join(" ")}' applies, so this copy decides nothing`]);
+      problems.push(warn("style-dup", here(path), `\`${k}: ${JSON.stringify(n[k])}\` is already what `
+        + `'${refs.join(" ")}' applies, so this copy decides nothing`));
     }
   }
 }
@@ -979,20 +964,18 @@ export function checkFontRoles(doc, problems) {
       const bad = [...new Set(n.text.split(""))].filter((c) => !DIGIT_GLYPHS.has(c)).sort();
       if (bad.length) {
         const face = DIGIT_ONLY_ROLES[role];
-        problems.push(["warn",
-          `${path}: \`${bad.join("")}\` in text drawn at role '${role}'. `
+        problems.push(warn("font", here(path),
+          `\`${bad.join("")}\` in text drawn at role '${role}'. `
           + `${face} carries 20 glyphs — digits and punctuation — and `
           + `nothing else, so every one of those characters falls back `
           + `to montserrat_14 and renders at 14 px inside the role's `
-          + `own line [esp32s3, from the face's cmap]`]);
+          + `own line [esp32s3, from the face's cmap]`));
       }
     }
   }
 }
 
 // --- arcs -----------------------------------------------------------------
-
-const ARC_KEYS = ["arc_color", "track_color", "arc_width", "from", "to", "arc_knob", "arc_mode"];
 
 function styleNames(ref, depth = 0) {
   const out = [];
@@ -1033,11 +1016,11 @@ function checkArcSweep(name, body, problems) {
     if (hasFrom === hasTo) continue;
     const one = hasFrom ? "from" : "to";
     const other = hasFrom ? "to" : "from";
-    problems.push(["warn", `style '${name}'${where}: \`${one}\` `
+    problems.push(styleFinding(warn, "arc", name, `${where}: \`${one}\` `
       + `without \`${other}\` leaves the other end of `
-      + `the sweep at the device default, which is `
-      + `LVGL's 135-to-45 gauge. Write both; equal `
-      + `values are the full circle`]);
+      + "the sweep at the device default, which is "
+      + "LVGL's 135-to-45 gauge. Write both; equal "
+      + "values are the full circle"));
   }
 }
 
@@ -1046,7 +1029,7 @@ export function checkArc(doc, problems) {
   for (const [name, body] of Object.entries(doc.classes || {})) {
     checkArcSweep(name, body, problems);
     if (ARC_KEYS.some((k) => k in body) && !arcClasses.has(name)) {
-      problems.push(["info", `style '${name}' carries arc keys and no arc references it`]);
+      problems.push(styleFinding(info, "arc", name, " carries arc keys and no arc references it"));
     }
   }
 }
@@ -1058,17 +1041,17 @@ export function checkRepeat(doc, problems) {
     const hasRepeat = nodeRepeatCount(node) !== null;
     // schemacheck.js checks types, not ranges: $defs/node_repeat's count, restated.
     if (node.type === "repeat" && !(hasRepeat && node.count <= 16)) {
-      problems.push(["schema", `${path}: a repeat's count is a literal 0..16`]);
+      problems.push(err("schema", here(path), "a repeat's count is a literal 0..16"));
     }
     if (hasRepeat && (inRepeat || inEach)) {
       const where = inRepeat ? "another repeat" : "an each container's row template";
-      problems.push(["schema", `${path}: a repeat nested inside ${where} is refused`]);
+      problems.push(err("schema", here(path), `a repeat nested inside ${where} is refused`));
     }
     const childInEach = inEach || (node.each && typeof node.each === "object");
     (node.children || []).forEach((child, i) => walkR(child, `${path}/${i}`, inRepeat || hasRepeat, childInEach));
   }
   for (const [path, root] of roots(doc)) {
-    if (root.type === "repeat") problems.push(["schema", `${path}: a repeat has no parent to expand into`]);
+    if (root.type === "repeat") problems.push(err("schema", here(path), "a repeat has no parent to expand into"));
     walkR(root, path, false, false);
   }
 }
@@ -1082,30 +1065,14 @@ function hugs(node, parent, axis) {
   return kind === "row" ? axis === "width" : kind === "col" ? axis === "height" : kind === "box";
 }
 
-function checkAtOne(path, n, parent, inRepeat, problems) {
-  if (!parent || parent.type !== "box") {
-    problems.push(["schema", `${path}: \`at\` places a widget inside a box, and this one sits in ${parent ? parent.type : "no parent"}`]);
-    return;
-  }
-  const allowed = new Set(inRepeat ? ["i", "total"] : []);
-  for (const [axis, coord] of Object.entries(positionCoords(n.at))) {
-    if (!(coord && typeof coord === "object" && typeof coord.expr === "string")) continue;
-    checkExpr(coord.expr, `${path}.at.${axis}`, problems);
-    const names = [...new Set([...coord.expr.matchAll(_EXPR_IDENT_RE)].map((m) => m[0]))]
-      .filter((x) => !_EXPR_FUNCS.has(x) && !allowed.has(x)).sort();
-    for (const name of names) {
-      problems.push(["schema", `${path}: \`at.${axis}\` reads '${name}' - \`at\` is evaluated once, `
-        + "at build, from `i`/`total` and arithmetic"]);
-    }
-  }
-}
-
 // @req UI-51
 export function checkAt(doc, problems) {
   const seen = new Map(), kids = new Map();
   function walkA(node, path, parent, inRepeat) {
     seen.set(node, [path, parent]);
-    if ("at" in node) checkAtOne(path, node, parent, inRepeat, problems);
+    if ("at" in node && (!parent || parent.type !== "box")) {
+      problems.push(err("schema", here(path), `\`at\` places a widget inside a box, and this one sits in ${parent ? parent.type : "no parent"}`));
+    }
     const isRepeat = nodeRepeatCount(node) !== null;
     if (parent && !isRepeat) kids.set(parent, [...(kids.get(parent) || []), "at" in node]);
     (node.children || []).forEach((child, i) => walkA(child, `${path}/${i}`, isRepeat ? parent : node, inRepeat || isRepeat));
@@ -1114,15 +1081,63 @@ export function checkAt(doc, problems) {
   for (const [box, flags] of kids) {
     const [path, parent] = seen.get(box);
     if (box.type === "box" && flags.every(Boolean) && (hugs(box, parent, "width") || hugs(box, parent, "height"))) {
-      problems.push(["warn", `${path}: this box hugs and holds only \`at\` children, which take `
-        + "no space - it is as small as its padding and they all sit at its centre"]);
+      problems.push(warn("at", here(path), "this box hugs and holds only `at` children, which take "
+        + "no space - it is as small as its padding and they all sit at its centre"));
     }
+  }
+}
+
+// --- expressions, each where it sits (UI-41/UI-43/UI-44/UI-50/UI-51) --------
+
+/* A bound `height`/`rotate`/`hidden`/`disabled`: no per-frame or resize trigger. */
+export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop]) {
+  exprFindings(h.expr, here(path, { property }), problems);
+  const refused = unboundRuleNames(h.expr, new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
+  for (const [name, token] of byName(refused)) {
+    problems.push(err("schema", here(path, { property, token }), `bound '${prop}' expression references `
+      + `'${name}', which has no per-frame or `
+      + "resize trigger there - it would render "
+      + "frozen between state changes"));
+  }
+}
+
+/* `at` is evaluated once, at build: `i`/`total` and arithmetic, nothing else. */
+function checkAtExpr(site, problems) {
+  exprFindings(site.src, here(site.path, { where: site.path + site.suffix, property: site.property }), problems);
+  const read = readNames(site.src, (n) => !isExprFunc(n) && !site.names.has(n));
+  const axis = site.suffix.slice(".at.".length);
+  for (const [name, token] of byName(read)) {
+    problems.push(err("schema", here(site.path, { property: site.property, token }), `\`at.${axis}\` reads '${name}' - \`at\` is evaluated once, `
+      + "at build, from `i`/`total` and arithmetic"));
+  }
+}
+
+/* A points coordinate: desugared units; `progress` only in an `each` block, bound by its `period`. */
+function checkPointsExpr(site, problems) {
+  const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
+  exprFindings(site.src, loc, problems, true);
+  if (scanExpr(site.src, true).error) return;
+  for (const [name, token] of unboundRuleNames(site.src, site.names)) {
+    problems.push(err("schema", { ...loc, token }, `references '${name}', which only an \`each\` block's `
+      + "`period` binds - here it is always 0"));
+  }
+  const progress = readNames(site.src, (n) => n === "progress").get("progress");
+  if (progress && site.names.has("progress") && !site.node.points[site.property[1]].each.period) {
+    problems.push(err("schema", { ...loc, token: progress }, "references 'progress' but this "
+      + "'each' block states no 'period' - renders frozen at progress=0"));
+  }
+}
+
+export function checkExprs(doc, problems) {
+  for (const site of docExprs(doc)) {
+    if (site.kind === "bound") checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.property[0]);
+    else if (site.kind === "at") checkAtExpr(site, problems);
+    else checkPointsExpr(site, problems);
   }
 }
 
 // --- lines --------------------------------------------------------------
 
-const LINE_KEYS = ["stroke_color", "stroke_width", "fill_color"];
 const SHAPES = ["line", "polygon"];
 const LINE_SHAPES = ["points", "needle", "ticks"];
 
@@ -1137,8 +1152,8 @@ function checkLineShapes(doc, problems) {
         : `${stated.slice(0, -1).map((k) => `\`${k}\``).join(", ")} and \`${stated[stated.length - 1]}\``;
       const verb = losers.length === 1 ? "is" : "are";
       const losersNamed = losers.map((k) => `\`${k}\``).join(" and ");
-      problems.push(["warn", `${path}: a line carries ${named} - `
-        + `\`${winner}\` wins, ${losersNamed} ${verb} silently unused`]);
+      problems.push(warn("line", here(path), `a line carries ${named} - `
+        + `\`${winner}\` wins, ${losersNamed} ${verb} silently unused`));
     }
   }
 }
@@ -1154,21 +1169,12 @@ function checkLineStyleRefs(doc, problems) {
   }
   for (const [name, body] of Object.entries(doc.classes || {})) {
     if (LINE_KEYS.some((k) => k in body) && !lineClasses.has(name)) {
-      problems.push(["info", `style '${name}' carries line keys and no line references it`]);
+      problems.push(styleFinding(info, "line", name, " carries line keys and no line references it"));
     }
   }
 }
 
 const LUMILANG_POINTS_MAX_EXPANDED = 16;
-
-// A position's coordinates by name: [x, y], {x, y} or {radius, angle}. @req UI-50
-function positionCoords(item) {
-  if (Array.isArray(item)) return Object.fromEntries(item.slice(0, 2).map((c, j) => [["x", "y"][j], c]));
-  if (item && typeof item === "object" && !("each" in item)) {
-    return Object.fromEntries(["x", "y", "radius", "angle"].filter((k) => k in item).map((k) => [k, item[k]]));
-  }
-  return {};
-}
 
 function linePtItemCount(item) {
   if (Object.keys(positionCoords(item)).length) return 1;
@@ -1190,54 +1196,15 @@ function checkPositionShape(path, i, item, problems) {
   const c = positionCoords(item);
   const cart = "x" in c && "y" in c, polar = "radius" in c && "angle" in c;
   if (!Array.isArray(item) && cart === polar) {
-    problems.push(["schema", `${path}.points[${i}]: a position is {x, y} or {radius, angle}, exactly one`]);
+    problems.push(err("schema", here(path, { where: `${path}.points[${i}]`, property: ["points", i] }),
+      "a position is {x, y} or {radius, angle}, exactly one"));
   } else if (typeof c.radius === "number" && !(c.radius >= 0 && c.radius <= 50)) {
-    problems.push(["schema", `${path}.points[${i}].radius: ${c.radius} is outside 0..50`]);
+    problems.push(err("schema", here(path, { where: `${path}.points[${i}].radius`, property: ["points", i, "radius"] }),
+      `${c.radius} is outside 0..50`));
   }
 }
 
-function checkPointsItemExpr(path, i, item, problems) {
-  if (Object.keys(positionCoords(item)).length) checkPositionShape(path, i, item, problems);
-  const coords = Object.entries(positionCoords(item));
-  for (const [j, coord] of coords) {
-    if (coord && typeof coord === "object" && "expr" in coord) {
-      checkPointsExpr(coord.expr, `${path}.points[${i}].${j}`, problems);
-    }
-  }
-  if (!coords.length && item && typeof item === "object" && item.each && typeof item.each === "object") {
-    for (const axis of ["x", "y"]) {
-      const coord = item.each[axis];
-      if (coord && typeof coord === "object" && "expr" in coord) {
-        checkPointsExpr(coord.expr, `${path}.points[${i}].each.${axis}`, problems);
-      }
-    }
-  }
-}
-
-function checkEachProgressPeriod(path, i, each, problems) {
-  const period = each.period;
-  for (const axis of ["x", "y"]) {
-    const coord = each[axis];
-    if (!(coord && typeof coord === "object" && typeof coord.expr === "string")) continue;
-    let names;
-    try {
-      const p = pointsExprDesugar(coord.expr);
-      names = exprNames(p);
-      exprNodeCount(p); // must parse cleanly, same as points_expr_names()'s own p.parse()
-    } catch (e) {
-      if (e instanceof ExprError) continue;
-      throw e;
-    }
-    if (names.has("progress") && !period) {
-      problems.push(["schema", `${path}.points[${i}].each.${axis}: `
-        + `references 'progress' but this `
-        + `'each' block states no 'period' - `
-        + `renders frozen at progress=0`]);
-    }
-  }
-}
-
-function checkLinePointsExpr(doc, problems) {
+function checkLinePoints(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
     if (!SHAPES.includes(n.type)) continue;
     const pts = n.points;
@@ -1245,23 +1212,20 @@ function checkLinePointsExpr(doc, problems) {
     let total = 0;
     pts.forEach((item, i) => {
       total += linePtItemCount(item);
-      checkPointsItemExpr(path, i, item, problems);
-      if (item && typeof item === "object" && item.each && typeof item.each === "object") {
-        checkEachProgressPeriod(path, i, item.each, problems);
-      }
+      if (Object.keys(positionCoords(item)).length) checkPositionShape(path, i, item, problems);
     });
     const least = n.type === "polygon" ? 3 : 2;
     if (total < least) {
-      problems.push(["schema", `${path}: points expands to ${total} vertex(es) - a ${n.type} needs at least ${least}`]);
+      problems.push(err("schema", here(path), `points expands to ${total} vertex(es) - a ${n.type} needs at least ${least}`));
     }
     if (total > LUMILANG_POINTS_MAX_EXPANDED) {
-      problems.push(["budget", `${path}: points expands to ${total} vertices, exceeds the cap of ${LUMILANG_POINTS_MAX_EXPANDED}`]);
+      problems.push(err("budget", here(path), `points expands to ${total} vertices, exceeds the cap of ${LUMILANG_POINTS_MAX_EXPANDED}`));
     }
     if (n.type === "line" && lineStyleHas(doc, n, "fill_color")) {
-      problems.push(["warn", `${path}: \`fill_color\` resolves on this `
-        + `line, which is an open stroke and never `
-        + `fills - a closed, filled shape is a `
-        + `\`polygon\` (UI-50)`]);
+      problems.push(warn("line", here(path), "`fill_color` resolves on this "
+        + "line, which is an open stroke and never "
+        + "fills - a closed, filled shape is a "
+        + "`polygon` (UI-50)"));
     }
   }
 }
@@ -1272,8 +1236,8 @@ function checkShapeSize(doc, problems) {
     if (!SHAPES.includes(n.type)) continue;
     for (const axis of ["width", "height"]) {
       if (n[axis] === "hug") {
-        problems.push(["schema", `${path}: a ${n.type} has no content to hug - `
-          + `\`${axis}\` is pixels, millimetres, \`fill\` or a percentage`]);
+        problems.push(err("schema", here(path), `a ${n.type} has no content to hug - `
+          + `\`${axis}\` is pixels, millimetres, \`fill\` or a percentage`));
       }
     }
   }
@@ -1283,7 +1247,7 @@ export function checkLine(doc, problems) {
   checkShapeSize(doc, problems);
   checkLineShapes(doc, problems);
   checkLineStyleRefs(doc, problems);
-  checkLinePointsExpr(doc, problems);
+  checkLinePoints(doc, problems);
 }
 
 // --- gradients --------------------------------------------------------------
@@ -1292,44 +1256,15 @@ export function checkGrad(doc, problems) {
   const fillClasses = classesOf(doc, "bar", "slider");
   for (const [name, body] of Object.entries(doc.classes || {})) {
     if ("gradient_direction" in body && !("gradient_to" in body)) {
-      problems.push(["warn", `style '${name}' sets \`gradient_direction\` and no `
-        + `\`gradient_to\`: a direction with no far stop is `
-        + `not a gradient and nothing is drawn`]);
+      problems.push(styleFinding(warn, "gradient", name, " sets `gradient_direction` and no "
+        + "`gradient_to`: a direction with no far stop is "
+        + "not a gradient and nothing is drawn"));
     }
     if ("gradient_to" in body && !("background_color" in body) && !fillClasses.has(name)) {
-      problems.push(["warn", `style '${name}' sets \`gradient_to\` and no `
-        + `\`background_color\`: outside a \`bar\` or \`slider\` the `
-        + `near stop is \`background_color\`, so this ramp has `
-        + `only one end`]);
-    }
-  }
-}
-
-// --- h and rotate expr (UI-41/UI-50/UI-51) ---------------------------------
-
-export const H_EXPR_REFUSED_NAMES = new Set([...RESERVED_EXPR_NAMES, "tick", "i", "total"]);
-
-export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height") {
-  checkExpr(h.expr, path, problems);
-  const refused = inRepeat
-    ? new Set([...H_EXPR_REFUSED_NAMES].filter((n) => n !== "i" && n !== "total"))
-    : H_EXPR_REFUSED_NAMES;
-  const found = new Set([...h.expr.matchAll(_EXPR_IDENT_RE)].map((m) => m[0]));
-  for (const name of [...found].filter((n) => refused.has(n)).sort()) {
-    problems.push(["schema", `${path}: bound '${prop}' expression references `
-      + `'${name}', which has no per-frame or `
-      + `resize trigger there - it would render `
-      + `frozen between state changes`]);
-  }
-}
-
-export function checkHExpr(doc, problems) {
-  for (const [path, n, inRepeat] of walkDocRepeatAware(doc)) {
-    for (const prop of ["height", "rotate", "hidden", "disabled"]) {
-      const v = n[prop];
-      if (v && typeof v === "object" && typeof v.expr === "string") {
-        checkHExprOne(path, v, problems, inRepeat, prop);
-      }
+      problems.push(styleFinding(warn, "gradient", name, " sets `gradient_to` and no "
+        + "`background_color`: outside a `bar` or `slider` the "
+        + "near stop is `background_color`, so this ramp has "
+        + "only one end"));
     }
   }
 }
@@ -1376,28 +1311,28 @@ export function checkEase(doc, problems) {
   let slots = 0;
   for (const [path, root] of roots(doc)) eased(root, [path], {}, 1, found);
   for (const [keys, parent, mult, binding] of found) {
-    const where = keys.join("/");
+    const at = here(keys.join("/"));
     const key = keys[keys.length - 1];
     const n = easeSlots(keys, parent, mult);
     if (!easeShapeOk(binding.ease)) {
-      problems.push(["schema", `${where}: \`ease\` is "follow" or {timing_function, duration}, the timing_function one of `
-        + `${EASE_PROPS.timing_function.enum.join(", ")} and duration 0..${EASE_PROPS.duration.maximum}`]);
+      problems.push(err("schema", at, `\`ease\` is "follow" or {timing_function, duration}, the timing_function one of `
+        + `${EASE_PROPS.timing_function.enum.join(", ")} and duration 0..${EASE_PROPS.duration.maximum}`));
       continue;
     }
     if (n === null) {
-      problems.push(["ease", `${where}: \`ease\` on \`${key}\` - only a \`value\`, `
-        + "a `height`, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"]);
+      problems.push(err("ease", at, `\`ease\` on \`${key}\` - only a \`value\`, `
+        + "a `height`, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"));
       continue;
     }
     if (slots <= EASE_SLOTS && slots + n > EASE_SLOTS) {
-      problems.push(["ease", `${where}: this binding takes eased slots ${slots + 1}..${slots + n}, and the renderer eases `
-        + `${EASE_SLOTS} - past that it snaps (UI-49)`]);
+      problems.push(err("ease", at, `this binding takes eased slots ${slots + 1}..${slots + n}, and the renderer eases `
+        + `${EASE_SLOTS} - past that it snaps (UI-49)`));
     }
     slots += n;
     if (key === "height") {
-      problems.push(["warn", `${where}: an eased \`height\` relayouts its parent on every `
+      problems.push(warn("ease", at, "an eased `height` relayouts its parent on every "
         + "frame of the sweep; ease a `value` or a line's points "
-        + "where the design allows (UI-49)"]);
+        + "where the design allows (UI-49)"));
     }
   }
 }
@@ -1406,17 +1341,17 @@ export function checkEase(doc, problems) {
 
 export function checkLayers(doc, problems) {
   (doc.layers || []).forEach((layer, i) => {
-    const where = `layers/${i}`;
+    const at = here(`layers/${i}`);
     const dismiss = layer.dismiss ?? "tap_outside";
     const hasTap = [...walk(layer.root)].some(([, n]) => "tap" in (n.on || {}));
     if (dismiss === "button" && !hasTap) {
-      problems.push(["layer", `${where}: dismiss is 'button' and nothing inside emits on tap`]);
+      problems.push(err("layer", at, "dismiss is 'button' and nothing inside emits on tap"));
     }
     if (dismiss === "tap_outside" && !("dismiss" in (layer.on || {}))) {
-      problems.push(["layer", `${where}: dismiss is 'tap_outside' and there is no on.dismiss to emit`]);
+      problems.push(err("layer", at, "dismiss is 'tap_outside' and there is no on.dismiss to emit"));
     }
     if (!(layer.hidden && typeof layer.hidden === "object")) {
-      problems.push(["info", `${where}: 'hidden' is not bound, so this layer is always ${layer.hidden ? "hidden" : "shown"}`]);
+      problems.push(info("layer", at, `'hidden' is not bound, so this layer is always ${layer.hidden ? "hidden" : "shown"}`));
     }
   });
 }
@@ -1430,29 +1365,30 @@ const SYSTEM_VERBS = new Set(["home", "exit", "quit"]);
  * (TOUCH.md 18); the schema already refuses `down` and a bound verb. */
 export function checkSwipe(doc, problems) {
   for (const [dir, act] of Object.entries(doc.on?.swipe || {})) {
+    const at = here("on", { where: `on.swipe.${dir}`, property: ["swipe", dir] });
     const verb = act.emit;
     if (verb.startsWith("sys.")) {
-      problems.push(["swipe", `on.swipe.${dir}: '${verb}' - the sys. prefix is the runtime's`]);
+      problems.push(err("swipe", at, `'${verb}' - the sys. prefix is the runtime's`));
     } else if (verb.split(".").some((p) => SYSTEM_VERBS.has(p))) {
-      problems.push(["swipe", `on.swipe.${dir}: '${verb}' - the way out is the system's (TOUCH.md 18)`]);
+      problems.push(err("swipe", at, `'${verb}' - the way out is the system's (TOUCH.md 18)`));
     }
-    problems.push(["info", `on.swipe.${dir} takes system ${SWIPE_SHADOWS[dir]}; the settings sheet's Home is the way out`]);
+    problems.push(info("swipe", at, `takes system ${SWIPE_SHADOWS[dir]}; the settings sheet's Home is the way out`));
   }
 }
 
 // --- entry point ------------------------------------------------------------
 
-/** Every check, schema first. `opts`: `manifest`, `state` (parsed), `still`. */
+/** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`. */
 export function check(written, opts = {}) {
   const problems = [];
   checkSchema(written, problems);
-  if (problems.some(([kind]) => kind === "schema")) return problems;
+  if (problems.some((f) => f.rule === "schema")) return problems;
   const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
   checkIds(doc, problems);
   checkArc(doc, problems);
   checkLine(doc, problems);
-  checkHExpr(doc, problems);
+  checkExprs(doc, problems);
   checkEase(doc, problems);
   checkRepeat(doc, problems);
   checkAt(doc, problems);
@@ -1472,17 +1408,16 @@ export function check(written, opts = {}) {
     checkCapability(doc, man, problems);
     checkBudget(doc, man, problems);
   }
-  // An inline style is named by its node's path, as every other finding names a place.
-  return problems.map(([kind, msg]) => [kind, msg.replace(INLINE_NAME, "$1.style: ")]);
+  return problems;
 }
 
 // --- report / CLI ------------------------------------------------------
 
 function report(problems) {
-  const fatal = problems.filter(([kind]) => kind !== "info" && kind !== "warn");
-  for (const [kind, msg] of problems) {
-    const mark = kind === "info" ? "  ok  " : kind === "warn" ? " WARN " : " FAIL ";
-    console.log(`[${mark}] ${kind.padEnd(11)} ${msg}`);
+  const fatal = problems.filter((f) => f.severity === "error");
+  for (const f of problems) {
+    const mark = f.severity === "info" ? "  ok  " : f.severity === "warning" ? " WARN " : " FAIL ";
+    console.log(`[${mark}] ${label(f).padEnd(11)} ${line(f)}`);
   }
   console.log();
   if (fatal.length) {
@@ -1518,8 +1453,7 @@ async function main(argv) {
   const manifest = args.manifest ? JSON.parse(fs.readFileSync(args.manifest, "utf8")) : null;
   const state = args.state ? JSON.parse(fs.readFileSync(args.state, "utf8")) : null;
 
-  const problems = check(doc, { manifest, state, still: args.still });
-  return report(problems);
+  return report(check(doc, { manifest, state, still: args.still }));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

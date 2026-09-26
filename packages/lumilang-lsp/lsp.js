@@ -5,41 +5,23 @@ import {
 } from "vscode-languageserver";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { readFileSync } from "node:fs";
-import { getLocation, parse, parseTree, printParseErrorCode } from "jsonc-parser";
-import { check } from "../../lumilang/lumilangcheck.js";
+import { getLocation, parse, parseTree } from "jsonc-parser";
 import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
 import { COLOUR_KEYS, resolve, rgb, themeOf } from "./colour.js";
-import { diagnostic } from "./locate.js";
+import { checkDiagnostics } from "./locate.js";
 import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
 import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js";
 
-const STRICT = { disallowComments: true, allowTrailingComma: false };
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
 const LUMILANG = /\.lumilang\.(json|xml)$/;
 const sameRange = (a, b) => a.range && JSON.stringify(a.range) === JSON.stringify(b.range);
 
 export function diagnose(doc, c = {}) {
-  const text = doc.getText();
-  const errors = [];
-  const tree = parseTree(text, errors, STRICT);
-  if (errors.length) {
-    return errors.map((e) => ({
-      range: range(doc, e.offset, e.offset + Math.max(e.length, 1)),
-      severity: DiagnosticSeverity.Error, source: "json",
-      message: `JSON: ${printParseErrorCode(e.error)}`,
-    }));
-  }
-  const data = JSON.parse(text);
-  let problems;
-  try {
-    problems = check(data, { docText: text });
-  } catch (e) {
-    problems = [["lumilangcheck", `could not check this document: ${e.message}`]];
-  }
-  const found = problems.filter(([kind]) => kind !== "info").map((p) => diagnostic(doc, tree, data, p));
+  const { tree, data, diagnostics: found } = checkDiagnostics(doc);
+  if (!tree) return found;
   let own;
   try {
     own = references({ ...c, doc, tree, data, styles: Object.keys(data.classes || {}) });
