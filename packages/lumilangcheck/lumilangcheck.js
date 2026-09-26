@@ -320,6 +320,9 @@ function swipeCapability(doc, features, actions, problems) {
   }
 }
 
+// A string trigger is the emit shorthand.
+const actionNames = (act) => (typeof act === "string" ? ["emit"] : Object.keys(act));
+
 export function checkCapability(doc, man, problems) {
   const types = new Set(man.types || []);
   const actions = new Set(man.actions || []);
@@ -363,7 +366,7 @@ export function checkCapability(doc, man, problems) {
       if (!(ref in styles)) problems.push(["capability", `${path}: style '${ref}' is not defined`]);
     }
     for (const act of Object.values(n.on || {})) {
-      for (const verb of Object.keys(act)) {
+      for (const verb of actionNames(act)) {
         if (!actions.has(verb)) problems.push(["capability", `${path}: device has no action '${verb}'`]);
       }
     }
@@ -1322,7 +1325,7 @@ export function checkHExprOne(path, h, problems, inRepeat = false, prop = "heigh
 
 export function checkHExpr(doc, problems) {
   for (const [path, n, inRepeat] of walkDocRepeatAware(doc)) {
-    for (const prop of ["height", "rotate"]) {
+    for (const prop of ["height", "rotate", "hidden", "disabled"]) {
       const v = n[prop];
       if (v && typeof v === "object" && typeof v.expr === "string") {
         checkHExprOne(path, v, problems, inRepeat, prop);

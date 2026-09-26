@@ -7,6 +7,8 @@ const TYPE = new RegExp("^[a-z][a-z0-9_-]*$");
 const STOP = " \t\r\n{}[]'=;";
 const SPACE = " \t\r\n";
 const RESERVED = new Set(["lumilang", "classes", "class", "layer"]);
+// The node elements whose text content is their `text`, as in HTML.
+const TEXT_CONTENT = new Set(["label", "button"]);
 const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 const CHAR_REF = new RegExp("^#([0-9]+|x[0-9A-Fa-f]+)$");
 
@@ -357,7 +359,7 @@ function readStyle(ctx, a, node, ptr) {
 function text(ctx, el, allowed) {
   const t = el.texts.filter((r) => r.value.trim());
   if (!t.length) return null;
-  if (!allowed) throw new XmlError(`text belongs in a <label>, not in <${el.tag}>`, ctx.xml, t[0].chars[0]);
+  if (!allowed) throw new XmlError(`text belongs in a <label> or a <button>, not in <${el.tag}>`, ctx.xml, t[0].chars[0]);
   const run = { value: "", chars: [], start: el.texts[0].start };
   for (const r of el.texts) { run.value += r.value; run.chars.push(...r.chars); }
   run.chars.push(el.texts[el.texts.length - 1].end);
@@ -372,7 +374,7 @@ function readNode(ctx, el, ptr, keySpan) {
   put(ctx, node, "type", el.tag, `${ptr}/type`, el.nameSpan, el.nameSpan, range(...el.nameSpan));
   const css = el.attrs.find((a) => a.name === "style" && cssForm(a.value));
   readAttrs(ctx, el, node, ptr, { class: "class" }, "", css);
-  const body = text(ctx, el, el.tag === "label");
+  const body = text(ctx, el, TEXT_CONTENT.has(el.tag));
   if (body) put(ctx, node, "text", body.value, `${ptr}/text`, el.inner, [body.start, body.chars[body.chars.length - 1]], body.chars);
   if (el.kids.length) {
     put(ctx, node, "children", [], `${ptr}/children`, el.inner, el.inner);
@@ -497,7 +499,7 @@ function element(tag, list, kids, depth, body) {
 
 function nodeXml(n, depth) {
   const kids = nodeList(n.children) ? n.children.map((c) => nodeXml(c, depth + 1)) : [];
-  const inline = n.type === "label" && !kids.length && typeof n.text === "string" && n.text !== "" && n.text.trim() === n.text;
+  const inline = TEXT_CONTENT.has(n.type) && !kids.length && typeof n.text === "string" && n.text !== "" && n.text.trim() === n.text;
   const own = Object.fromEntries(Object.entries(n).filter(([k]) => k !== "type" && !(k === "children" && kids.length) && !(k === "text" && inline)));
   return element(n.type, attrs(own, [], { class: "class" }), kids, depth, inline ? n.text : undefined);
 }

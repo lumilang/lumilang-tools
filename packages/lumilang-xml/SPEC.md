@@ -27,7 +27,7 @@ The same document in both forms:
         "children": [ { "type": "box", "height": { "expr": "value * 2" } } ] },
       { "type": "line", "points": [[0, 20], [50, 80], [100, 20]] },
       { "type": "button", "id": "up", "text": "Up", "style": { "border_radius": "2mm" },
-        "on": { "tap": { "emit": "blind.up" } } }
+        "on": { "tap": "blind.up" } }
     ]
   }
 }
@@ -46,7 +46,7 @@ The same document in both forms:
       <box height="{= value * 2}"/>
     </repeat>
     <line points="[0,20 50,80 100,20]"/>
-    <button id="up" text="Up" style="border_radius: 2mm" on.tap.emit="blind.up"/>
+    <button id="up" style="border_radius: 2mm" on.tap="blind.up">Up</button>
   </col>
 </lumilang>
 ```
@@ -61,7 +61,7 @@ The same document in both forms:
 - `<layer>` is one entry of `layers`; its one child element is its `root`.
 - Any other child of `<lumilang>` is `root`. A node is an element named by its
   `type`; its child elements are its `children`, in order.
-- A `<label>`'s text content is its `text`, verbatim, entities and CDATA
+- A `<label>`'s or `<button>`'s text content is its `text`, verbatim, entities and CDATA
   decoded; whitespace-only text between elements is ignored.
 
 ## Attributes
@@ -112,7 +112,7 @@ expression, which holds spaces and operators, from a bare state key, as
 `jsonToXml` writes two-space indentation and each element's attributes on
 one line, in the JSON's key order. A node's `style` object becomes one
 `style` attribute of declarations, `; `-separated; any other object without
-`$` or `expr` becomes dotted attributes; a label's text becomes content
+`$` or `expr` becomes dotted attributes; a label's or button's text becomes content
 unless it is empty or starts or ends with whitespace. `children` whose
 entries are not all nodes with XML-name keys (no `class`) stay one attribute
 in the value syntax.
