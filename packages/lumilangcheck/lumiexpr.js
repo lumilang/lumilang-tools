@@ -15,6 +15,21 @@ export const EXPR_FUNCS = {
   floor: 1, ceil: 1, round: 1, abs: 1, pow: 2, rand: 1,
 };
 
+/** Each function's parameters and what it returns, as lumilang_expr.inc evaluates it; test_lumiexpr.mjs holds the arity to EXPR_FUNCS. */
+export const EXPR_FUNC_DOCS = {
+  cos: { params: ["degrees"], doc: "the cosine of an angle in degrees" },
+  sin: { params: ["degrees"], doc: "the sine of an angle in degrees" },
+  min: { params: ["a", "b"], doc: "the smaller of two values" },
+  max: { params: ["a", "b"], doc: "the larger of two values" },
+  clamp: { params: ["x", "lo", "hi"], doc: "`x` held between `lo` and `hi`" },
+  floor: { params: ["x"], doc: "`x` rounded down" },
+  ceil: { params: ["x"], doc: "`x` rounded up" },
+  round: { params: ["x"], doc: "`x` rounded half up, `floor(x + 0.5)`" },
+  abs: { params: ["x"], doc: "`x` without its sign" },
+  pow: { params: ["base", "exponent"], doc: "`base` raised to `exponent`" },
+  rand: { params: ["seed"], doc: "a fraction in [0, 1) hashed from `seed`: the same seed gives the same value on every target" },
+};
+
 /** Names the compiler binds itself, before any state lookup. */
 export const EXPR_BUILTINS = ["i", "total", "tick"];
 
