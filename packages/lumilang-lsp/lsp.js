@@ -42,7 +42,7 @@ export function diagnose(doc, c = {}) {
   const found = problems.filter(([kind]) => kind !== "info").map((p) => diagnostic(doc, tree, data, p));
   let own;
   try {
-    own = references({ ...c, doc, tree, data, styles: Object.keys(data.styles || {}) });
+    own = references({ ...c, doc, tree, data, styles: Object.keys(data.classes || {}) });
   } catch (e) {
     own = [{ severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `could not check references: ${e.message}` }];
   }
@@ -63,7 +63,7 @@ function documentNames(path, tree, data, c) {
     const bindings = [...nodes(tree)].flatMap(([n]) => (val(n, "binding")?.children || []).map((p) => p.children[0].value));
     return [...Object.keys(c.state || {}), ...bindings];
   }
-  if (isStyleRef(path)) return Object.keys(data.styles || {});
+  if (isStyleRef(path)) return Object.keys(data.classes || {});
   if (path[path.length - 2] === "route" && (key === "from" || key === "to")) {
     return [...nodes(tree)].map(([n]) => val(n, "id")?.value).filter((v) => typeof v === "string");
   }
@@ -87,7 +87,7 @@ export function complete(doc, position, c = {}) {
   if (named) {
     return [...new Set(named)].map((v) => ({ label: JSON.stringify(v), kind: CompletionItemKind.Reference, textEdit: edit(JSON.stringify(v)) }));
   }
-  if (key === "curve") {
+  if (key === "timing_function") {
     return Object.keys(CURVES).map((v) => ({
       label: JSON.stringify(v), kind: CompletionItemKind.EnumMember, textEdit: edit(JSON.stringify(v)),
       documentation: { kind: MarkupKind.Markdown, value: curveDoc(v, 300) },
@@ -150,13 +150,13 @@ const hex2 = (v) => Math.round(v * 255).toString(16).padStart(2, "0");
 
 function nodeSymbol(doc, node) {
   if (!node || node.type !== "object") return null;
-  const t = val(node, "t")?.value;
+  const t = val(node, "type")?.value;
   if (typeof t !== "string") return null;
   const id = val(node, "id")?.value;
   const kids = [...(val(node, "children")?.children || []), val(node, "each")];
   return {
     name: typeof id === "string" && id ? id : t, detail: t, kind: SymbolKind.Object,
-    range: span(doc, node), selectionRange: span(doc, prop(node, "t")),
+    range: span(doc, node), selectionRange: span(doc, prop(node, "type")),
     children: kids.map((k) => nodeSymbol(doc, k)).filter(Boolean),
   };
 }

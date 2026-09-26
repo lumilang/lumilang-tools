@@ -31,12 +31,12 @@ function bounce(t) {
 /** motion.json's curves as panel/main/lumilang_prop.inc maps them onto LVGL's paths. */
 export const CURVES = {
   linear: (t) => t, ease_in: bezier(0.42, 0, 1, 1), ease_out: bezier(0, 0, 0.58, 1),
-  ease_in_out: bezier(0.42, 0, 0.58, 1), step: (t) => (t >= 1 ? 1 : 0),
+  ease_in_out: bezier(0.42, 0, 0.58, 1), step_end: (t) => (t >= 1 ? 1 : 0),
   overshoot: bezier(341 / 1024, 0, 683 / 1024, 1300 / 1024), bounce,
 };
 const WORDS = {
   linear: "constant speed", ease_in: "starts slow, arrives at full speed", ease_out: "starts fast, settles gently",
-  ease_in_out: "slow at both ends", step: "holds, then jumps at the end", overshoot: "runs past the target and settles back",
+  ease_in_out: "slow at both ends", step_end: "holds, then jumps at the end", overshoot: "runs past the target and settles back",
   bounce: "lands and bounces twice",
 };
 
@@ -79,7 +79,7 @@ function styleDoc(name, body, theme) {
   };
   const own = Object.entries(body).filter(([k]) => k !== "when").map(line);
   const when = Object.entries(body.when || {}).map(([cls, p]) => `- when \`${cls}\`: ${Object.entries(p).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(", ")}`);
-  return [`**style \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...when].join("\n");
+  return [`**class \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...when].join("\n");
 }
 
 const polar = (deg, r) => [40 + r * Math.cos((deg * Math.PI) / 180), 40 + r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(1));
@@ -131,10 +131,10 @@ function exprName(c, str, offset, points) {
   return readExpr(str.value, points).refs.find((r) => r.at <= k && k < r.end)?.name;
 }
 
-const ANGLES = new Set(["angle", "arc_from", "arc_to", "scale_rotation"]);
+const ANGLES = new Set(["angle", "from", "to"]);
 
 const VALUE_HOVERS = [
-  [(h) => h.key === "curve" && CURVES[h.value], (h) => curveDoc(h.value, h.parent?.ms ?? 300)],
+  [(h) => h.key === "timing_function" && CURVES[h.value], (h) => curveDoc(h.value, h.parent?.duration ?? 300)],
   [(h) => h.key === "ease" && h.value === "follow", () => roleDoc("follow")],
   [(h) => h.key === "kind" && h.value === "reveal", () => roleDoc("reveal")],
   [(h) => h.key === "$" && typeof h.value === "string" && !h.value.startsWith("."), (h) => valueDoc(h.c, h.value)],
@@ -143,7 +143,7 @@ const VALUE_HOVERS = [
     return name && valueDoc(h.c, name);
   }],
   [(h) => COLOUR_KEYS.has(h.key) && isColour(h.value), (h) => colourDoc(h.value, themeOf(h.c.theme))],
-  [(h) => isStyleRef(h.path) && typeof h.value === "string", (h) => styleDoc(h.value, h.c.data?.styles?.[h.value], themeOf(h.c.theme))],
+  [(h) => isStyleRef(h.path) && typeof h.value === "string", (h) => styleDoc(h.value, h.c.data?.classes?.[h.value], themeOf(h.c.theme))],
   [(h) => ANGLES.has(h.key) && typeof h.value === "number", (h) => angleDoc(h.value)],
   [(h) => h.key === "radius" && typeof h.value === "number", (h) => radiusDoc(h.value)],
   [(h) => h.key === "rotate" && typeof h.value === "number", (h) => rotateDoc(h.value)],
@@ -154,9 +154,9 @@ const VALUE_HOVERS = [
 ];
 
 const KEY_HOVERS = [
-  [(h) => h.key === "transition", (h) => roleDoc("state", h.parent?.transition?.ms)],
-  [(h) => h.path.length === 2 && h.path[0] === "styles", (h) => styleDoc(h.key, h.c.data?.styles?.[h.key], themeOf(h.c.theme))],
-  [(h) => h.key === "style" && typeof h.parent?.t === "string", (h) => styleDoc("inline", h.parent.style, themeOf(h.c.theme))],
+  [(h) => h.key === "transition_property", (h) => roleDoc("state", h.parent?.transition_duration)],
+  [(h) => h.path.length === 2 && h.path[0] === "classes", (h) => styleDoc(h.key, h.c.data?.classes?.[h.key], themeOf(h.c.theme))],
+  [(h) => h.key === "style" && typeof h.parent?.type === "string", (h) => styleDoc("inline", h.parent.style, themeOf(h.c.theme))],
 ];
 
 export function richHover(c, offset) {

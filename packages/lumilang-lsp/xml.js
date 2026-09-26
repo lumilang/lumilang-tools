@@ -6,7 +6,7 @@ import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
 import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "../lumilang-xml/lumilangxml.js";
 
 export const isXml = (doc) => doc.languageId === "xml" || doc.uri.endsWith(".lumi.xml");
-const NODE_TYPES = lumilangSchema.$defs.node.properties.t.enum;
+const NODE_TYPES = lumilangSchema.$defs.node.properties.type.enum;
 const NAME_CHAR = new RegExp("[A-Za-z0-9_.:-]");
 const cache = new WeakMap();
 
@@ -70,7 +70,7 @@ export function elementHover(doc, position) {
   const tag = text.slice(a, b);
   if (!NODE_TYPES.includes(tag)) return null;
   const { data, base } = schemaSpot(tag, []);
-  const names = propertiesAt(data, base).map((p) => (p.name === "s" ? "class" : p.name)).filter((n) => n !== "t" && n !== "children");
+  const names = propertiesAt(data, base).map((p) => p.name).filter((n) => n !== "type" && n !== "children");
   const words = lumilangSchema.$defs[`node_${tag}`]?.description;
   const value = [`**<${tag}>**`, words, `attributes: ${names.map((n) => `\`${n}\``).join(", ")}`].filter(Boolean).join("\n\n");
   return { contents: { kind: MarkupKind.Markdown, value }, range: { start: doc.positionAt(a), end: doc.positionAt(b) } };
@@ -113,18 +113,18 @@ function parentTag(root, lt) {
   return best?.tag;
 }
 
-// Where the schema answers for an element: the node itself, a style, a layer or the document.
+// Where the schema answers for an element: the node itself, a class, a layer or the document.
 function schemaSpot(tag, dotted) {
   const nest = (obj, segs) => { let o = obj; for (const s of segs) o = o[s] = {}; return obj; };
   if (tag === "lumilang") return { data: nest({ lumilang: 1 }, dotted), base: "#" };
-  if (tag === "style") return { data: { styles: { s: nest({}, dotted) } }, base: "#/styles/s" };
+  if (tag === "class") return { data: { classes: { c: nest({}, dotted) } }, base: "#/classes/c" };
   if (tag === "layer") return { data: { layers: [nest({}, dotted)] }, base: "#/layers/0" };
-  return { data: { lumilang: 1, root: nest({ t: tag }, dotted) }, base: "#/root" };
+  return { data: { lumilang: 1, root: nest({ type: tag }, dotted) }, base: "#/root" };
 }
 
 const ptr = (base, segs) => [base, ...segs].join("/");
 
-/* Inside `style="bg: surface3; ra|"`: a declaration's dotted name, or the value after its `:`. @req UI-52 */
+/* Inside `style="background_color: surface_3; bo|"`: a declaration's dotted name, or the value after its `:`. @req UI-52 */
 function styleComplete(text, off, t, edit) {
   const start = Math.max(t.from, text.lastIndexOf(";", off - 1) + 1);
   const part = text.slice(start, off), colon = part.indexOf(":");
@@ -151,15 +151,15 @@ export function xmlComplete(doc, position) {
   const edit = (label, kind, extra = {}) => ({ label, kind, textEdit: { range: { start: doc.positionAt(t.from), end: position }, newText: label }, ...extra });
   if (t.kind === "tag") {
     const parent = parentTag(parseXml(text).root, t.lt);
-    const names = parent === "styles" ? ["style"] : [...NODE_TYPES, ...(parent === "lumilang" ? ["styles", "layer"] : [])];
+    const names = parent === "classes" ? ["class"] : [...NODE_TYPES, ...(parent === "lumilang" ? ["classes", "layer"] : [])];
     return names.map((n) => edit(n, CompletionItemKind.Class));
   }
   if (t.kind === "value" && t.name === "style" && NODE_TYPES.includes(t.tag) && !"{['".includes(text[t.from])) return styleComplete(text, off, t, edit);
   if (t.kind === "value") {
-    const segs = t.name === "class" ? ["s"] : t.name.split(".");
-    if (segs[0] === "s") {
+    const segs = t.name.split(".");
+    if (t.name === "class") {
       t.from = Math.max(t.from, text.lastIndexOf(" ", off - 1) + 1);
-      return (parseXml(text).root?.kids.find((k) => k.tag === "styles")?.kids || [])
+      return (parseXml(text).root?.kids.find((k) => k.tag === "classes")?.kids || [])
         .map((s) => s.attrs.find((a) => a.name === "name")?.value).filter(Boolean)
         .map((n) => edit(n, CompletionItemKind.Reference));
     }
@@ -171,8 +171,8 @@ export function xmlComplete(doc, position) {
   const { data, base } = schemaSpot(t.tag, typed.slice(0, -1));
   const prefix = typed.slice(0, -1).map((s) => `${s}.`).join("");
   return propertiesAt(data, ptr(base, typed.slice(0, -1)))
-    .filter((p) => p.name !== "t" && p.name !== "children")
-    .map((p) => edit(`${prefix}${p.name === "s" && !prefix ? "class" : p.name}`, CompletionItemKind.Property, {
+    .filter((p) => p.name !== "type" && p.name !== "children")
+    .map((p) => edit(`${prefix}${p.name}`, CompletionItemKind.Property, {
       detail: p.type || undefined, documentation: p.description || undefined,
     }));
 }

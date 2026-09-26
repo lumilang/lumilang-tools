@@ -30,7 +30,7 @@ const MOTION_CLASSES = Object.keys(motionData.classes).filter((k) => k !== "_");
 const FOLLOW = motionData.roles.follow;
 const REVEAL = motionData.reveal;
 const FLOW_LOOP = motionData.ambient.flow.loop_ms;
-const MOTION_STILL = [0, "step"];
+const MOTION_STILL = [0, "step_end"];
 
 function motionFor(role, display, periodMs = 0) {
   if (!(role in motionData.roles)) throw new Error(role);
@@ -58,7 +58,7 @@ function checkMotionRoles() {
   if (motionData.roles.press_down.ms >= motionData.press_floor_ms) {
     bad.push("press_down must acknowledge inside the press floor (TOUCH.md 6)");
   }
-  if (motionData.roles.history.ms !== 0 || motionData.roles.history.curve !== "step") {
+  if (motionData.roles.history.ms !== 0 || motionData.roles.history.curve !== "step_end") {
     bad.push("history steps, never eases");
   }
   if (!(FLOW_LOOP[0] > FLOW_LOOP[1] && FLOW_LOOP[1] > 0)) {
@@ -119,7 +119,7 @@ function* walkDoc(doc) {
 
 // A `repeat` node's literal count (UI-51), or null for any other node.
 function nodeRepeatCount(node) {
-  if (node.t !== "repeat") return null;
+  if (node.type !== "repeat") return null;
   const c = node.count;
   return (Number.isInteger(c) && c >= 0) ? c : null;
 }
@@ -188,8 +188,8 @@ function* propBindings(k, v) {
 
 function* bindingsOf(node) {
   for (const [k, v] of Object.entries(node)) {
-    if (k === "s") {
-      for (const cond of styleConditions(node)) yield ["s", cond.$];
+    if (k === "class") {
+      for (const cond of styleConditions(node)) yield ["class", cond.$];
       continue;
     }
     yield* propBindings(k, v);
@@ -215,7 +215,7 @@ function styleRefs(node) {
     else if (Array.isArray(s)) s.forEach(flat);
     else if (s && typeof s === "object") for (const k of ["then", "else"]) if (k in s) flat(s[k]);
   };
-  flat(node.s);
+  flat(node.class);
   return out;
 }
 
@@ -224,14 +224,14 @@ const INLINE_NAME = /style '([^']+)\/style':? */g;
 // UI-52: every rule reads a node's `style` as the class it is, named by its path.
 function inlineAsClasses(doc) {
   const out = structuredClone(doc);
-  out.styles = { ...(out.styles || {}) };
+  out.classes = { ...(out.classes || {}) };
   for (const [path, n] of walkDoc(out)) {
     if (!n.style) continue;
     const name = `${path}/style`;
-    out.styles[name] = n.style;
+    out.classes[name] = n.style;
     const add = (s) => (s == null ? name : [...(Array.isArray(s) ? s : [s]), name]);
-    n.s = add(n.s);
-    for (const p of Object.values(n.when || {})) if (p && typeof p === "object" && "s" in p) p.s = add(p.s);
+    n.class = add(n.class);
+    for (const p of Object.values(n.when || {})) if (p && typeof p === "object" && "class" in p) p.class = add(p.class);
     delete n.style;
   }
   return out;
@@ -243,20 +243,20 @@ function styleConditions(node) {
     if (Array.isArray(s)) s.forEach(find);
     else if (s && typeof s === "object") { out.push(s); find(s.then); find(s.else); }
   };
-  find(node.s);
+  find(node.class);
   return out;
 }
 
 export const FEATURES = {
   wrap: (n) => "wrap" in n,
-  snap: (n) => "snap" in n,
-  overflow: (n) => ["overflow", "lines", "text_align"].some((k) => k in n),
+  snap: (n) => "scroll_snap" in n,
+  overflow: (n) => ["text_overflow", "max_lines", "text_align"].some((k) => k in n),
   each: (n) => "each" in n,
   style_if: (n) => styleConditions(n).length > 0,
   hold: (n) => "hold" in (n.on || {}),
   mm: (n) => Object.values(n).some((v) => typeof v === "string" && v.endsWith("mm")),
-  transition: (n) => "transition" in n,
-  grid: (n) => "cols" in n || "span" in n,
+  transition: (n) => "transition_property" in n || "transition_duration" in n,
+  grid: (n) => "columns" in n || "span" in n,
 };
 
 // --- schema ------------------------------------------------------------
@@ -327,7 +327,7 @@ export function checkCapability(doc, man, problems) {
   const tokens = new Set(man.tokens || []);
   const styleKeys = new Set(man.style_keys || []);
   const classes = new Set(man.classes || []);
-  const styles = doc.styles || {};
+  const styles = doc.classes || {};
 
   function styleBody(name, body) {
     for (const [k, v] of Object.entries(body)) {
@@ -340,7 +340,7 @@ export function checkCapability(doc, man, problems) {
       }
       if (!styleKeys.has(k)) problems.push(["capability", `style '${name}': device has no style key '${k}'`]);
       if (k === "font" && !fonts.has(v)) problems.push(["capability", `style '${name}': device has no font role '${v}'`]);
-      if (["bg", "color", "border"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
+      if (["background_color", "color", "border_color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
         problems.push(["capability", `style '${name}': unknown colour token '${v}'`]);
       }
     }
@@ -358,7 +358,7 @@ export function checkCapability(doc, man, problems) {
   }
 
   for (const [path, n] of walkDoc(doc)) {
-    if (!types.has(n.t)) problems.push(["capability", `${path}: device cannot render type '${n.t}'`]);
+    if (!types.has(n.type)) problems.push(["capability", `${path}: device cannot render type '${n.type}'`]);
     for (const ref of styleRefs(n)) {
       if (!(ref in styles)) problems.push(["capability", `${path}: style '${ref}' is not defined`]);
     }
@@ -376,8 +376,8 @@ export function checkCapability(doc, man, problems) {
         if (uses(eff) && !features.has(name)) problems.push(["capability", `${path}: device has no '${name}'`]);
       }
     }
-    if ("each" in n && (n.each.max ?? 16) > (man.each_max ?? 64)) {
-      problems.push(["capability", `${path}: each.max ${n.each.max} exceeds the device's ${man.each_max ?? 64}`]);
+    if ("each" in n && (n.each.limit ?? 16) > (man.each_max ?? 64)) {
+      problems.push(["capability", `${path}: each.limit ${n.each.limit} exceeds the device's ${man.each_max ?? 64}`]);
     }
   }
 }
@@ -396,8 +396,8 @@ function routeIndex(path, parent) {
 }
 
 function routeNodeRefused(path, n, problems) {
-  if (n.t !== "line") {
-    problems.push(["route", `${path}: \`route\` is a line's, not a ${n.t}'s`]);
+  if (n.type !== "line") {
+    problems.push(["route", `${path}: \`route\` is a line's, not a ${n.type}'s`]);
     return true;
   }
   if ("points" in n) {
@@ -473,9 +473,9 @@ function motionWalk(doc, man, problems) {
     } else {
       for (const [k, v] of Object.entries(n)) if (!["motion", "children", "on"].includes(k)) keysRead(v, stillKeys);
     }
-    const ms = (n.transition && typeof n.transition === "object") ? n.transition.ms : null;
+    const ms = n.transition_duration;
     if (Number.isInteger(ms) && ms > CAP_MS) {
-      problems.push(["capability", `${path}: transition.ms ${ms} is past the model's ${CAP_MS} ms cap (UI-35)`]);
+      problems.push(["capability", `${path}: transition_duration ${ms} is past the model's ${CAP_MS} ms cap (UI-35)`]);
     }
   }
   return [stillKeys, moving];
@@ -500,9 +500,9 @@ const VIRT_VIEW_LINES = 14;
 
 function eachWindow(node) {
   const each = node.each;
-  const maxItems = each.max ?? 16;
+  const maxItems = each.limit ?? 16;
   if (node.wrap === true || Object.values(node.when || {}).some((p) => p && p.wrap === true)) return maxItems;
-  const margin = each.margin ?? (each.overflow === "page" ? 0 : 1);
+  const margin = each.overscan ?? (each.overflow === "page" ? 0 : 1);
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
@@ -511,7 +511,7 @@ export function countNodes(node) {
   const c = nodeRepeatCount(node);
   if (c !== null) return c * kids.reduce((sum, k) => sum + countNodes(k), 0);
   let own = 1;
-  if (["button", "arc"].includes(node.t) && "text" in node) own += 1;
+  if (["button", "arc"].includes(node.type) && "text" in node) own += 1;
   if ("each" in node && kids.length) return own + eachWindow(node) * countNodes(kids[0]);
   return own + kids.reduce((sum, k) => sum + countNodes(k), 0);
 }
@@ -621,7 +621,7 @@ function checkReservedNameCollisions(state, problems) {
 /** A repeat's `binding` names are in scope for its subtree, not state keys:
  * name -> its state array, or null (UI-51). */
 function repeatBindingNames(path, node, declared, state, problems) {
-  const b = node.t === "repeat" ? node.binding : null;
+  const b = node.type === "repeat" ? node.binding : null;
   const arrays = new Map();
   if (typeof b !== "object" || b === null || Array.isArray(b)) return arrays;
   for (const [name, entry] of Object.entries(b)) {
@@ -751,9 +751,9 @@ export function checkPercent(doc, problems) {
   for (const [path, raw] of walkDoc(doc)) {
     const kids = laidOut(raw.children);
     const n = patched(doc, raw, null);
-    if (!["row", "col"].includes(n.t) || kids.length < 2 || n.scroll) continue;
-    if ("cols" in n) continue;
-    const axis = n.t === "row" ? "w" : "h";
+    if (!["row", "col"].includes(n.type) || kids.length < 2 || n.scroll) continue;
+    if ("columns" in n) continue;
+    const axis = n.type === "row" ? "width" : "height";
     const shares = kids.map((k) => pct(patched(doc, k, null)[axis]));
     if (shares.some((s) => s === null)) continue;
     const total = shares.reduce((a, b) => a + b, 0);
@@ -771,14 +771,14 @@ export function checkGrowAxis(doc, problems) {
     const kids = laidOut(raw.children);
     for (const [i, kid] of kids.entries()) {
       const k = patched(doc, kid, null);
-      const kt = k.t;
-      if (!["row", "col"].includes(kt) || "cols" in k) continue;
+      const kt = k.type;
+      if (!["row", "col"].includes(kt) || "columns" in k) continue;
       const grandkids = laidOut(kid.children);
       if (!grandkids.some((gk) => patched(doc, gk, null).grow != null)) continue;
-      const axis = kt === "row" ? "w" : "h";
+      const axis = kt === "row" ? "width" : "height";
       const size = k[axis];
       if (size !== undefined && size !== null && size !== "hug") continue;
-      const pt = patched(doc, raw, null).t;
+      const pt = patched(doc, raw, null).type;
       if (pt === kt && k.grow != null) continue;
       if (pt === "box" || (["row", "col"].includes(pt) && pt !== kt)) continue;
       problems.push(["warn", `${path}/${i}: a child states \`grow\` but this ${kt} `
@@ -795,15 +795,15 @@ const GRID_MAX_COLS = 12;
 const GRID_MAX_ROWS = 16;
 const CLASSES = ["round", "compact", "regular", "wide", "portrait", "landscape"];
 const CLASS_LAYOUT_KEYS = new Set([
-  "w", "h", "min_w", "min_h", "max_w", "max_h", "grow", "span",
-  "gap", "align", "justify", "wrap", "cols",
-  "lines", "text_align", "overflow", "scroll", "snap",
+  "width", "height", "min_width", "min_height", "max_width", "max_height", "grow", "span",
+  "gap", "align", "justify", "wrap", "columns",
+  "max_lines", "text_align", "text_overflow", "scroll", "scroll_snap",
 ]);
 
 function classBodies(doc, node, cls = null) {
-  const styles = doc.styles || {};
+  const styles = doc.classes || {};
   const patch = cls ? (node.when || {})[cls] : null;
-  const src = (patch && typeof patch === "object" && "s" in patch) ? patch : node;
+  const src = (patch && typeof patch === "object" && "class" in patch) ? patch : node;
   return styleRefs(src).filter((r) => styles[r] && typeof styles[r] === "object").map((r) => styles[r]);
 }
 
@@ -834,28 +834,28 @@ function gridFindings(doc, n, cls, path) {
   const out = [];
   const kids = laidOut(n.children);
   const e = patched(doc, n, cls);
-  const cols = e.cols;
+  const cols = e.columns;
 
   if (cols == null) {
     if (kids.some((k) => "span" in patched(doc, k, cls))) {
       out.push(["grid", `${path}: a child says \`span\` and this container `
-        + `has no \`cols\` — only a grid has cells to span`]);
+        + `has no \`columns\` — only a grid has cells to span`]);
     }
     return out;
   }
 
-  if (e.t !== "row") {
-    out.push(["grid", `${path}: \`cols\` on a \`${e.t}\`. It is honoured `
+  if (e.type !== "row") {
+    out.push(["grid", `${path}: \`columns\` on a \`${e.type}\`. It is honoured `
       + `on a \`row\` and nowhere else — on a \`col\` it would `
       + `have to mean a second fill order (SPEC.md section 3)`]);
     return out;
   }
   if (e.wrap) {
-    out.push(["grid", `${path}: \`wrap\` beside \`cols\`. \`cols\` IS the wrap `
+    out.push(["grid", `${path}: \`wrap\` beside \`columns\`. \`columns\` IS the wrap `
       + `point; delete the \`wrap\``]);
   }
-  if (e.justify === "between") {
-    out.push(["grid", `${path}: \`justify: between\` on a grid — its columns `
+  if (e.justify === "space_between") {
+    out.push(["grid", `${path}: \`justify: space_between\` on a grid — its columns `
       + `are already even, so there is nothing to distribute`]);
   }
 
@@ -888,7 +888,7 @@ function gridFindings(doc, n, cls, path) {
   });
 
   kids.forEach((k, i) => {
-    for (const axis of ["w", "h"]) {
+    for (const axis of ["width", "height"]) {
       if (pct(patched(doc, k, cls)[axis]) !== null) {
         out.push(["warn", `${path}/${i}: \`${axis}\` in percent inside a `
           + `grid is a share of the whole grid, not of the cell — \`fill\` is the cell`]);
@@ -907,7 +907,7 @@ export function checkGrid(doc, problems) {
     for (const node of [n, ...laidOut(n.children)]) {
       whens.push(...allClassBodies(doc, node).map((b) => b.when || {}));
       whens.push(Object.fromEntries(Object.entries(node.when || {})
-        .filter(([, patch]) => patch && typeof patch === "object" && "s" in patch)));
+        .filter(([, patch]) => patch && typeof patch === "object" && "class" in patch)));
     }
     const patchedClasses = new Set(CLASSES.filter((c) => whens.some((w) => c in w)));
     for (const cls of CLASSES) {
@@ -925,7 +925,7 @@ export function checkGrid(doc, problems) {
 // --- style dup ----------------------------------------------------------
 
 function plainRefs(node) {
-  const s = node.s;
+  const s = node.class;
   if (s == null) return [];
   if (typeof s === "string") return [s];
   if (Array.isArray(s) && s.every((x) => typeof x === "string")) return [...s];
@@ -946,7 +946,7 @@ function effective(styles, refs, key) {
 export const STYLE_KEYS = new Set(Object.keys(lumilangSchema.$defs.style.properties));
 
 export function checkStyleDup(doc, problems) {
-  const styles = doc.styles || {};
+  const styles = doc.classes || {};
   for (const [path, n] of walkDoc(doc)) {
     const refs = plainRefs(n);
     for (const k of refs ? [...STYLE_KEYS].sort() : []) {
@@ -963,7 +963,7 @@ const DIGIT_ONLY_ROLES = { display: "hearth_display_62", numeral: "hearth_numera
 const DIGIT_GLYPHS = new Set("0123456789:.,-–°%+ ".split(""));
 
 export function checkFontRoles(doc, problems) {
-  const styles = doc.styles || {};
+  const styles = doc.classes || {};
   const roles = {};
   for (const [name, st] of Object.entries(styles)) {
     if (st && typeof st === "object" && typeof st.font === "string") roles[name] = st.font;
@@ -989,7 +989,7 @@ export function checkFontRoles(doc, problems) {
 
 // --- arcs -----------------------------------------------------------------
 
-const ARC_KEYS = ["arc_color", "arc_bg", "arc_w", "arc_from", "arc_to", "arc_knob", "arc_mode"];
+const ARC_KEYS = ["arc_color", "track_color", "arc_width", "from", "to", "arc_knob", "arc_mode"];
 
 function styleNames(ref, depth = 0) {
   const out = [];
@@ -1003,9 +1003,9 @@ function styleNames(ref, depth = 0) {
 }
 
 function nodeStyleNames(n) {
-  const names = new Set(styleNames(n.s));
+  const names = new Set(styleNames(n.class));
   for (const patch of Object.values(n.when || {})) {
-    if (patch && typeof patch === "object") styleNames(patch.s).forEach((x) => names.add(x));
+    if (patch && typeof patch === "object") styleNames(patch.class).forEach((x) => names.add(x));
   }
   return names;
 }
@@ -1013,7 +1013,7 @@ function nodeStyleNames(n) {
 function classesOf(doc, ...kinds) {
   const names = new Set();
   for (const [, n] of walkDoc(doc)) {
-    if (!kinds.includes(n.t)) continue;
+    if (!kinds.includes(n.type)) continue;
     nodeStyleNames(n).forEach((x) => names.add(x));
   }
   return names;
@@ -1025,11 +1025,11 @@ function checkArcSweep(name, body, problems) {
     if (patch && typeof patch === "object") blocks.push([` when ${cond}`, patch]);
   }
   for (const [where, block] of blocks) {
-    const hasFrom = "arc_from" in block;
-    const hasTo = "arc_to" in block;
+    const hasFrom = "from" in block;
+    const hasTo = "to" in block;
     if (hasFrom === hasTo) continue;
-    const one = hasFrom ? "arc_from" : "arc_to";
-    const other = hasFrom ? "arc_to" : "arc_from";
+    const one = hasFrom ? "from" : "to";
+    const other = hasFrom ? "to" : "from";
     problems.push(["warn", `style '${name}'${where}: \`${one}\` `
       + `without \`${other}\` leaves the other end of `
       + `the sweep at the device default, which is `
@@ -1040,7 +1040,7 @@ function checkArcSweep(name, body, problems) {
 
 export function checkArc(doc, problems) {
   const arcClasses = classesOf(doc, "arc");
-  for (const [name, body] of Object.entries(doc.styles || {})) {
+  for (const [name, body] of Object.entries(doc.classes || {})) {
     checkArcSweep(name, body, problems);
     if (ARC_KEYS.some((k) => k in body) && !arcClasses.has(name)) {
       problems.push(["info", `style '${name}' carries arc keys and no arc references it`]);
@@ -1054,7 +1054,7 @@ export function checkRepeat(doc, problems) {
   function walkR(node, path, inRepeat, inEach) {
     const hasRepeat = nodeRepeatCount(node) !== null;
     // schemacheck.js checks types, not ranges: $defs/node_repeat's count, restated.
-    if (node.t === "repeat" && !(hasRepeat && node.count <= 16)) {
+    if (node.type === "repeat" && !(hasRepeat && node.count <= 16)) {
       problems.push(["schema", `${path}: a repeat's count is a literal 0..16`]);
     }
     if (hasRepeat && (inRepeat || inEach)) {
@@ -1065,7 +1065,7 @@ export function checkRepeat(doc, problems) {
     (node.children || []).forEach((child, i) => walkR(child, `${path}/${i}`, inRepeat || hasRepeat, childInEach));
   }
   for (const [path, root] of roots(doc)) {
-    if (root.t === "repeat") problems.push(["schema", `${path}: a repeat has no parent to expand into`]);
+    if (root.type === "repeat") problems.push(["schema", `${path}: a repeat has no parent to expand into`]);
     walkR(root, path, false, false);
   }
 }
@@ -1075,13 +1075,13 @@ export function checkRepeat(doc, problems) {
 // Stated `hug`, or unstated where the default is content.
 function hugs(node, parent, axis) {
   if (axis in node) return node[axis] === "hug";
-  const kind = parent ? parent.t : null;
-  return kind === "row" ? axis === "w" : kind === "col" ? axis === "h" : kind === "box";
+  const kind = parent ? parent.type : null;
+  return kind === "row" ? axis === "width" : kind === "col" ? axis === "height" : kind === "box";
 }
 
 function checkAtOne(path, n, parent, inRepeat, problems) {
-  if (!parent || parent.t !== "box") {
-    problems.push(["schema", `${path}: \`at\` places a widget inside a box, and this one sits in ${parent ? parent.t : "no parent"}`]);
+  if (!parent || parent.type !== "box") {
+    problems.push(["schema", `${path}: \`at\` places a widget inside a box, and this one sits in ${parent ? parent.type : "no parent"}`]);
     return;
   }
   const allowed = new Set(inRepeat ? ["i", "total"] : []);
@@ -1110,7 +1110,7 @@ export function checkAt(doc, problems) {
   for (const [path, root] of roots(doc)) walkA(root, path, null, false);
   for (const [box, flags] of kids) {
     const [path, parent] = seen.get(box);
-    if (box.t === "box" && flags.every(Boolean) && (hugs(box, parent, "w") || hugs(box, parent, "h"))) {
+    if (box.type === "box" && flags.every(Boolean) && (hugs(box, parent, "width") || hugs(box, parent, "height"))) {
       problems.push(["warn", `${path}: this box hugs and holds only \`at\` children, which take `
         + "no space - it is as small as its padding and they all sit at its centre"]);
     }
@@ -1119,13 +1119,13 @@ export function checkAt(doc, problems) {
 
 // --- lines --------------------------------------------------------------
 
-const LINE_KEYS = ["line_color", "line_w", "fill_color"];
+const LINE_KEYS = ["stroke_color", "stroke_width", "fill_color"];
 const SHAPES = ["line", "polygon"];
 const LINE_SHAPES = ["points", "needle", "ticks"];
 
 function checkLineShapes(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    if (n.t !== "line") continue;
+    if (n.type !== "line") continue;
     const stated = LINE_SHAPES.filter((k) => k in n);
     if (stated.length > 1) {
       const [winner, ...losers] = stated;
@@ -1143,13 +1143,13 @@ function checkLineShapes(doc, problems) {
 function checkLineStyleRefs(doc, problems) {
   const lineClasses = new Set();
   for (const [, n] of walkDoc(doc)) {
-    if (!SHAPES.includes(n.t)) continue;
-    styleNames(n.s).forEach((x) => lineClasses.add(x));
+    if (!SHAPES.includes(n.type)) continue;
+    styleNames(n.class).forEach((x) => lineClasses.add(x));
     for (const patch of Object.values(n.when || {})) {
-      if (patch && typeof patch === "object") styleNames(patch.s).forEach((x) => lineClasses.add(x));
+      if (patch && typeof patch === "object") styleNames(patch.class).forEach((x) => lineClasses.add(x));
     }
   }
-  for (const [name, body] of Object.entries(doc.styles || {})) {
+  for (const [name, body] of Object.entries(doc.classes || {})) {
     if (LINE_KEYS.some((k) => k in body) && !lineClasses.has(name)) {
       problems.push(["info", `style '${name}' carries line keys and no line references it`]);
     }
@@ -1177,7 +1177,7 @@ function linePtItemCount(item) {
 }
 
 function lineStyleHas(doc, n, key) {
-  const styles = doc.styles || {};
+  const styles = doc.classes || {};
   const names = nodeStyleNames(n);
   return [...names].some((nm) => styles[nm] && typeof styles[nm] === "object" && key in styles[nm]);
 }
@@ -1236,7 +1236,7 @@ function checkEachProgressPeriod(path, i, each, problems) {
 
 function checkLinePointsExpr(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    if (!SHAPES.includes(n.t)) continue;
+    if (!SHAPES.includes(n.type)) continue;
     const pts = n.points;
     if (!Array.isArray(pts)) continue;
     let total = 0;
@@ -1247,14 +1247,14 @@ function checkLinePointsExpr(doc, problems) {
         checkEachProgressPeriod(path, i, item.each, problems);
       }
     });
-    const least = n.t === "polygon" ? 3 : 2;
+    const least = n.type === "polygon" ? 3 : 2;
     if (total < least) {
-      problems.push(["schema", `${path}: points expands to ${total} vertex(es) - a ${n.t} needs at least ${least}`]);
+      problems.push(["schema", `${path}: points expands to ${total} vertex(es) - a ${n.type} needs at least ${least}`]);
     }
     if (total > LUMILANG_POINTS_MAX_EXPANDED) {
       problems.push(["budget", `${path}: points expands to ${total} vertices, exceeds the cap of ${LUMILANG_POINTS_MAX_EXPANDED}`]);
     }
-    if (n.t === "line" && lineStyleHas(doc, n, "fill_color")) {
+    if (n.type === "line" && lineStyleHas(doc, n, "fill_color")) {
       problems.push(["warn", `${path}: \`fill_color\` resolves on this `
         + `line, which is an open stroke and never `
         + `fills - a closed, filled shape is a `
@@ -1266,10 +1266,10 @@ function checkLinePointsExpr(doc, problems) {
 // @req UI-50
 function checkShapeSize(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    if (!SHAPES.includes(n.t)) continue;
-    for (const axis of ["w", "h"]) {
+    if (!SHAPES.includes(n.type)) continue;
+    for (const axis of ["width", "height"]) {
       if (n[axis] === "hug") {
-        problems.push(["schema", `${path}: a ${n.t} has no content to hug - `
+        problems.push(["schema", `${path}: a ${n.type} has no content to hug - `
           + `\`${axis}\` is pixels, millimetres, \`fill\` or a percentage`]);
       }
     }
@@ -1287,16 +1287,16 @@ export function checkLine(doc, problems) {
 
 export function checkGrad(doc, problems) {
   const fillClasses = classesOf(doc, "bar", "slider");
-  for (const [name, body] of Object.entries(doc.styles || {})) {
-    if ("bg_axis" in body && !("bg_to" in body)) {
-      problems.push(["warn", `style '${name}' sets \`bg_axis\` and no `
-        + `\`bg_to\`: an axis with no far stop is `
+  for (const [name, body] of Object.entries(doc.classes || {})) {
+    if ("gradient_direction" in body && !("gradient_to" in body)) {
+      problems.push(["warn", `style '${name}' sets \`gradient_direction\` and no `
+        + `\`gradient_to\`: a direction with no far stop is `
         + `not a gradient and nothing is drawn`]);
     }
-    if ("bg_to" in body && !("bg" in body) && !fillClasses.has(name)) {
-      problems.push(["warn", `style '${name}' sets \`bg_to\` and no `
-        + `\`bg\`: outside a \`bar\` or \`slider\` the `
-        + `near stop is \`bg\`, so this ramp has `
+    if ("gradient_to" in body && !("background_color" in body) && !fillClasses.has(name)) {
+      problems.push(["warn", `style '${name}' sets \`gradient_to\` and no `
+        + `\`background_color\`: outside a \`bar\` or \`slider\` the `
+        + `near stop is \`background_color\`, so this ramp has `
         + `only one end`]);
     }
   }
@@ -1306,7 +1306,7 @@ export function checkGrad(doc, problems) {
 
 export const H_EXPR_REFUSED_NAMES = new Set([...RESERVED_EXPR_NAMES, "tick", "i", "total"]);
 
-export function checkHExprOne(path, h, problems, inRepeat = false, prop = "h") {
+export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height") {
   checkExpr(h.expr, path, problems);
   const refused = inRepeat
     ? new Set([...H_EXPR_REFUSED_NAMES].filter((n) => n !== "i" && n !== "total"))
@@ -1322,7 +1322,7 @@ export function checkHExprOne(path, h, problems, inRepeat = false, prop = "h") {
 
 export function checkHExpr(doc, problems) {
   for (const [path, n, inRepeat] of walkDocRepeatAware(doc)) {
-    for (const prop of ["h", "rotate"]) {
+    for (const prop of ["height", "rotate"]) {
       const v = n[prop];
       if (v && typeof v === "object" && typeof v.expr === "string") {
         checkHExprOne(path, v, problems, inRepeat, prop);
@@ -1341,8 +1341,9 @@ const EASE_PROPS = lumilangSchema.$defs.ease.oneOf[1].properties;
 function easeShapeOk(e) {
   if (e === "follow") return true;
   if (typeof e !== "object" || e === null || Array.isArray(e)) return false;
-  return Object.entries(e).every(([k, v]) => (k === "curve" ? EASE_PROPS.curve.enum.includes(v)
-    : k === "ms" && Number.isInteger(v) && v >= EASE_PROPS.ms.minimum && v <= EASE_PROPS.ms.maximum));
+  const tf = EASE_PROPS.timing_function, d = EASE_PROPS.duration;
+  return Object.entries(e).every(([k, v]) => (k === "timing_function" ? tf.enum.includes(v)
+    : k === "duration" && Number.isInteger(v) && v >= d.minimum && v <= d.maximum));
 }
 
 function eased(v, keys, parent, mult, out) {
@@ -1355,14 +1356,14 @@ function eased(v, keys, parent, mult, out) {
     out.push([keys, parent, mult, v]);
     return;
   }
-  if ("t" in v) mult *= nodeRepeatCount(v) || 1;
+  if ("type" in v) mult *= nodeRepeatCount(v) || 1;
   for (const [k, x] of Object.entries(v)) eased(x, [...keys, k], v, mult, out);
 }
 
 function easeSlots(keys, parent, mult) {
   const key = keys[keys.length - 1];
-  if (keys[keys.length - 2] === "binding" || key === "h" || key === "rotate") return mult;
-  if (key === "value" && ("t" in parent || keys[keys.length - 2] === "needle")) return 1;
+  if (keys[keys.length - 2] === "binding" || key === "height" || key === "rotate") return mult;
+  if (key === "value" && ("type" in parent || keys[keys.length - 2] === "needle")) return 1;
   return null;
 }
 
@@ -1376,13 +1377,13 @@ export function checkEase(doc, problems) {
     const key = keys[keys.length - 1];
     const n = easeSlots(keys, parent, mult);
     if (!easeShapeOk(binding.ease)) {
-      problems.push(["schema", `${where}: \`ease\` is "follow" or {curve, ms}, the curve one of `
-        + `${EASE_PROPS.curve.enum.join(", ")} and ms 0..${EASE_PROPS.ms.maximum}`]);
+      problems.push(["schema", `${where}: \`ease\` is "follow" or {timing_function, duration}, the timing_function one of `
+        + `${EASE_PROPS.timing_function.enum.join(", ")} and duration 0..${EASE_PROPS.duration.maximum}`]);
       continue;
     }
     if (n === null) {
       problems.push(["ease", `${where}: \`ease\` on \`${key}\` - only a \`value\`, `
-        + "an `h`, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"]);
+        + "a `height`, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"]);
       continue;
     }
     if (slots <= EASE_SLOTS && slots + n > EASE_SLOTS) {
@@ -1390,8 +1391,8 @@ export function checkEase(doc, problems) {
         + `${EASE_SLOTS} - past that it snaps (UI-49)`]);
     }
     slots += n;
-    if (key === "h") {
-      problems.push(["warn", `${where}: an eased \`h\` relayouts its parent on every `
+    if (key === "height") {
+      problems.push(["warn", `${where}: an eased \`height\` relayouts its parent on every `
         + "frame of the sweep; ease a `value` or a line's points "
         + "where the design allows (UI-49)"]);
     }
@@ -1403,13 +1404,13 @@ export function checkEase(doc, problems) {
 export function checkLayers(doc, problems) {
   (doc.layers || []).forEach((layer, i) => {
     const where = `layers/${i}`;
-    const dismiss = layer.dismiss ?? "tap-outside";
+    const dismiss = layer.dismiss ?? "tap_outside";
     const hasTap = [...walk(layer.root)].some(([, n]) => "tap" in (n.on || {}));
     if (dismiss === "button" && !hasTap) {
       problems.push(["layer", `${where}: dismiss is 'button' and nothing inside emits on tap`]);
     }
-    if (dismiss === "tap-outside" && !("dismiss" in (layer.on || {}))) {
-      problems.push(["layer", `${where}: dismiss is 'tap-outside' and there is no on.dismiss to emit`]);
+    if (dismiss === "tap_outside" && !("dismiss" in (layer.on || {}))) {
+      problems.push(["layer", `${where}: dismiss is 'tap_outside' and there is no on.dismiss to emit`]);
     }
     if (!(layer.hidden && typeof layer.hidden === "object")) {
       problems.push(["info", `${where}: 'hidden' is not bound, so this layer is always ${layer.hidden ? "hidden" : "shown"}`]);
