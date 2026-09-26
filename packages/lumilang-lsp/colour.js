@@ -42,7 +42,7 @@ export function apca(txt, bg) {
 // An ungraded pair takes the lowest floor the model sets this colour, else its catch-all or text-on-fill floor.
 const floorOf = (txt, bg, mode) => {
   const table = TOKENS.floors[mode === "night" ? "night" : "colour"];
-  const [a, b] = [txt, bg].map((t) => TOKENS.aliases[t] || t);
+  const [a, b] = [txt, bg];
   if (table[`${a}/${b}`]) return table[`${a}/${b}`][0];
   const own = Object.entries(table).filter(([p]) => p.startsWith(`${a}/`)).map(([, f]) => f[0]);
   return own.length ? Math.min(...own) : (table["*"] || table["on_accent/accent"])[0];
@@ -64,24 +64,24 @@ function worst(txt, bg) {
 const plainRefs = (s) => (s?.type === "string" ? [s.value]
   : s?.type === "array" && s.children.every((x) => x.type === "string") ? s.children.map((x) => x.value) : []);
 
-export function styled(styles, node, key) {
+export function styled(classes, node, key) {
   const own = val(node, key) ?? val(val(node, "style"), key);
   if (own?.type === "string") return own.value;
-  return plainRefs(val(node, "s")).reduce((v, r) => (typeof styles?.[r]?.[key] === "string" ? styles[r][key] : v), null);
+  return plainRefs(val(node, "class")).reduce((v, r) => (typeof classes?.[r]?.[key] === "string" ? classes[r][key] : v), null);
 }
 
 export function contrast(c, node, scope) {
   const text = prop(node, "text");
   if (!text) return null;
-  const styles = c.data?.styles;
-  const [own, colour] = [styled(styles, node, "bg"), styled(styles, node, "color")];
-  if (val(node, "t")?.value === "button" && !(own && colour)) return null;
-  const bg = own || scope.parents.map((p) => styled(styles, p, "bg")).filter(Boolean).pop() || "bg";
+  const classes = c.data?.classes;
+  const [own, colour] = [styled(classes, node, "background_color"), styled(classes, node, "color")];
+  if (val(node, "type")?.value === "button" && !(own && colour)) return null;
+  const bg = own || scope.parents.map((p) => styled(classes, p, "background_color")).filter(Boolean).pop() || "bg";
   const txt = colour || "fg";
   const low = worst(txt, bg);
   if (!low) return null;
   return {
-    range: span(c.doc, val(node, "s") || text.children[0]), severity: DiagnosticSeverity.Warning, source: "lumilang-lsp",
+    range: span(c.doc, val(node, "class") || text.children[0]), severity: DiagnosticSeverity.Warning, source: "lumilang-lsp",
     message: `'${txt}' text on '${bg}' reads at Lc ${low.lc.toFixed(1)} in ${low.dir} ${low.mode}, under the model's floor of ${low.floor}`,
   };
 }

@@ -29,7 +29,7 @@ function resolve(from, segs) {
 }
 
 function home(doc, at) {
-  const t = at.value?.type === "object" && prop(at.value, "t");
+  const t = at.value?.type === "object" && prop(at.value, "type");
   if (t) return span(doc, t);
   return span(doc, at.value || at.prop);
 }
@@ -46,7 +46,7 @@ const findBinding = (s, key) => [s, ...(s ? [...ownObjects(s)].map(([o]) => o) :
 
 function bindingRange(c, p, key) {
   const node = c.at.value;
-  let target = p === "s" ? findBinding(val(node, "s"), key) : resolve(node, p.split("."))?.value;
+  let target = p === "class" ? findBinding(val(node, "class"), key) : resolve(node, p.split("."))?.value;
   if (val(target, "emit")) target = val(target, "emit");
   const dollar = val(target, "$");
   if (dollar?.value === key) return inner(c.doc, dollar);
@@ -112,7 +112,7 @@ function located(c) {
 
 function styleFinding(doc, tree, message) {
   const style = /^style '([^']+)'/.exec(message);
-  const def = style && prop(val(tree, "styles"), style[1]);
+  const def = style && prop(val(tree, "classes"), style[1]);
   return def ? { range: span(doc, def.children[0]), message } : { message };
 }
 

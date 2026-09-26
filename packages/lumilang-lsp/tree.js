@@ -31,7 +31,7 @@ export function* nodes(tree) {
   function* visit(n, scope) {
     if (n?.type !== "object") return;
     yield [n, scope];
-    const t = val(n, "t")?.value;
+    const t = val(n, "type")?.value;
     const binding = t === "repeat" ? val(n, "binding") : null;
     const names = binding?.type === "object" ? binding.children.map((p) => p.children[0].value) : [];
     const within = {
@@ -63,11 +63,11 @@ export function styleRefs(s, out = []) {
   return out;
 }
 
-export const nodeStyleRefs = (n) => [val(n, "s"), ...(val(n, "when")?.children || []).map((p) => val(p.children[1], "s"))]
+export const nodeStyleRefs = (n) => [val(n, "class"), ...(val(n, "when")?.children || []).map((p) => val(p.children[1], "class"))]
   .flatMap((s) => styleRefs(s));
 
 export const isStyleRef = (path) => {
-  const s = path.lastIndexOf("s");
+  const s = path.lastIndexOf("class");
   return s >= 0 && path.slice(s + 1).every((p) => typeof p === "number" || p === "then" || p === "else");
 };
 

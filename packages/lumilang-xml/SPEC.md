@@ -12,21 +12,21 @@ The same document in both forms:
 {
   "lumilang": 1,
   "id": "blinds",
-  "styles": {
-    "card": { "bg": "surface2", "radius": "1.5mm", "pad": "1mm" },
-    "lit": { "bg": "accent" }
+  "classes": {
+    "card": { "background_color": "surface_2", "border_radius": "1.5mm", "padding": "1mm" },
+    "lit": { "background_color": "accent" }
   },
   "root": {
-    "t": "col",
-    "s": ["card", { "$": "drive", "eq": 1, "then": "lit" }],
+    "type": "col",
+    "class": ["card", { "$": "drive", "eq": 1, "then": "lit" }],
     "children": [
-      { "t": "label", "id": "title", "text": "Blinds" },
-      { "t": "label", "text": { "$": "temp_txt" } },
-      { "t": "repeat", "count": 3,
+      { "type": "label", "id": "title", "text": "Blinds" },
+      { "type": "label", "text": { "$": "temp_txt" } },
+      { "type": "repeat", "count": 3,
         "binding": { "value": { "$": "levels", "ease": "follow" } },
-        "children": [ { "t": "box", "h": { "expr": "value * 2" } } ] },
-      { "t": "line", "points": [[0, 20], [50, 80], [100, 20]] },
-      { "t": "button", "id": "up", "text": "Up", "style": { "radius": "2mm" },
+        "children": [ { "type": "box", "height": { "expr": "value * 2" } } ] },
+      { "type": "line", "points": [[0, 20], [50, 80], [100, 20]] },
+      { "type": "button", "id": "up", "text": "Up", "style": { "border_radius": "2mm" },
         "on": { "tap": { "emit": "blind.up" } } }
     ]
   }
@@ -35,18 +35,18 @@ The same document in both forms:
 
 ```xml
 <lumilang version="1" id="blinds">
-  <styles>
-    <style name="card" bg="surface2" radius="1.5mm" pad="1mm"/>
-    <style name="lit" bg="accent"/>
-  </styles>
+  <classes>
+    <class name="card" background_color="surface_2" border_radius="1.5mm" padding="1mm"/>
+    <class name="lit" background_color="accent"/>
+  </classes>
   <col class="card {drive eq=1 then=lit}">
     <label id="title">Blinds</label>
     <label text="{temp_txt}"/>
     <repeat count="3" binding.value="{levels ease=follow}">
-      <box h="{= value * 2}"/>
+      <box height="{= value * 2}"/>
     </repeat>
     <line points="[0,20 50,80 100,20]"/>
-    <button id="up" text="Up" style="radius: 2mm" on.tap.emit="blind.up"/>
+    <button id="up" text="Up" style="border_radius: 2mm" on.tap.emit="blind.up"/>
   </col>
 </lumilang>
 ```
@@ -56,25 +56,25 @@ The same document in both forms:
 - `<lumilang version="1" id="…">` is the document. `version` is the `lumilang`
   key; without it there is no `lumilang` key, which lumilangcheck refuses. Any
   other attribute is another top-level key (`still="true"`).
-- `<styles>` holds one `<style name="…">` per class; its other attributes
+- `<classes>` holds one `<class name="…">` per class; its other attributes
   are the class.
 - `<layer>` is one entry of `layers`; its one child element is its `root`.
 - Any other child of `<lumilang>` is `root`. A node is an element named by its
-  `t`; its child elements are its `children`, in order.
+  `type`; its child elements are its `children`, in order.
 - A `<label>`'s text content is its `text`, verbatim, entities and CDATA
   decoded; whitespace-only text between elements is ignored.
 
 ## Attributes
 
-- An attribute is a property: `w="fill"`. `class` is `s`.
+- An attribute is a property: `width="fill"`.
 - `style` on a node element is its inline style (`lumilang/SPEC.md` §5), written
-  as declarations: `style="bg: surface3; radius: 2mm; when.wide.h: 9mm"`. Each
-  `name: value` is one key of the `style` object, the name dotted as an
-  attribute's is and the value in the syntax below; a `;` inside quotes,
+  as declarations: `style="background-color: surface_3; border-radius: 2mm; when.wide.height: 9mm"`.
+  Each `name: value` is one key of the `style` object, the name dotted as an
+  attribute's is, CSS kebab-case read as the snake_case key, and the value in the syntax below; a `;` inside quotes,
   braces or brackets does not end one. A `style` value that opens with `{`,
   `[` or `'`, or holds no `:`, is an ordinary attribute value instead.
 - A dotted name is a path into an object: `on.tap.emit="blind.up"` is
-  `"on": {"tap": {"emit": "blind.up"}}`, and `binding.value`, `when.wide.h`
+  `"on": {"tap": {"emit": "blind.up"}}`, and `binding.value`, `when.wide.height`
   and `route.from` read the same way.
 
 ## Values
@@ -86,7 +86,7 @@ An attribute value is plain unless it starts with `{`, `[` or `'`:
 - `'…'` is a string, `''` a quote in it: `text="'42'"` is the string "42".
 - `{key}` binds a state key, `{"$": "key"}`. Further members follow as
   `name=value`: `{setpoint min=5 max=30}`, `{heating eq=0}`,
-  `{levels ease=follow}`, `{v ease={curve=linear ms=400}}`,
+  `{levels ease=follow}`, `{v ease={timing_function=linear duration=400}}`,
   `{mode eq=1 then=c_heat else={mode eq=3 then=c_cool}}`.
 - `{= expr}` is `{"expr": "expr"}`: the expression verbatim up to `;` or
   `}`, trimmed. Members follow a `;`: `{= rail - tilt; min=10 max=180}`.
@@ -118,7 +118,7 @@ entries are not all nodes with XML-name keys (no `class`) stay one attribute
 in the value syntax.
 
 JSON to XML to JSON gives the same value. Elements follow attributes, so
-`children`, `styles`, `root` and `layers` may move within their object;
+`children`, `classes`, `root` and `layers` may move within their object;
 JSON member order carries no meaning. XML to JSON to XML is stable after
 one pass.
 

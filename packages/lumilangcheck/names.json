@@ -1,0 +1,41 @@
+{
+  "_": "Every word the LumiLang format defines, keys and closed values: the one list tools/lumilanggen.py builds the firmware word table and its ids from, in this order, and holds lumilang.schema.json to. snake_case throughout, the same as the names a document chooses (#905).",
+  "keys": [
+    "lumilang", "id", "classes", "root", "layers", "on", "still", "anchor",
+    "dismiss", "hidden", "swipe", "left", "right", "up", "$", "min", "max",
+    "eq", "ne", "gt", "lt", "ease", "expr", "timing_function", "duration",
+    "background_color", "gradient_to", "gradient_direction", "color",
+    "border_color", "border_width", "border_radius", "clip", "padding",
+    "font", "opacity", "arc_color", "track_color", "arc_width", "from", "to",
+    "arc_knob", "arc_mode", "stroke_color", "fill_color", "stroke_width",
+    "width", "height", "min_width", "min_height", "max_width", "max_height",
+    "grow", "span", "gap", "align", "justify", "wrap", "columns", "max_lines",
+    "text_align", "text_overflow", "scroll", "scroll_snap", "when",
+    "scale_color", "scale_width", "scale_tick_length", "route_gap", "round",
+    "compact", "regular", "wide", "portrait", "landscape", "emit", "nav",
+    "set", "type", "at", "class", "style", "disabled", "note", "touch_action",
+    "transition_property", "transition_duration", "motion", "children",
+    "each", "tap", "hold", "change", "limit", "overflow", "overscan", "text",
+    "value", "scale_mode", "scale_labels", "scale_ticks", "scale_major_every",
+    "points", "rotate", "needle", "ticks", "route", "poc_trend", "length",
+    "count", "inner", "outer", "shape", "binding", "then", "else", "kind",
+    "x", "y", "radius", "angle", "period"
+  ],
+  "values": [
+    "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
+    "bg", "surface_1", "surface_2", "surface_3", "outline", "muted", "fg",
+    "accent", "on_accent", "accent_container", "on_accent_container", "ok",
+    "warn", "danger", "heat", "cool", "water", "grass", "light", "caption",
+    "label", "body", "title", "numeral", "display", "icon", "icon_fill",
+    "follow", "linear", "ease_in", "ease_out", "ease_in_out", "step_end",
+    "overshoot", "bounce", "to_right", "to_bottom", "normal", "reverse",
+    "symmetrical", "start", "end", "space_between", "clip", "ellipsis",
+    "wrap", "x", "y", "both", "child", "box", "row", "col", "spacer", "arc",
+    "bar", "slider", "toggle", "scale", "line", "polygon", "repeat", "round",
+    "compact", "regular", "wide", "portrait", "landscape", "background_color",
+    "color", "opacity", "border_color", "border_radius", "stroke_color",
+    "stroke_width", "scroll", "page", "round_inner", "round_outer",
+    "horizontal_top", "horizontal_bottom", "vertical_left", "vertical_right",
+    "curve", "orthogonal", "straight"
+  ]
+}

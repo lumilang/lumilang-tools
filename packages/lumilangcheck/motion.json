@@ -1,7 +1,7 @@
 {
-  "_": "The design language's motion data. One file, two readers: lumilang/motion.py answers motion_for() on a host, and `python3 lumilang/motion.py header` turns the same numbers into panel/main/theme/lumilang_motion_data.h so panel/main/theme/lumilang_motion.c answers the same on the panel. A document says what a node is (a bound value, a conditional style, a flow, a first appearance) and the role's timing follows, per display class; the one number it may write is a binding's own `ease` (UI-49), a curve from `curves` and at most `ease_cap_ms`. lumilang/SPEC.md section 9.",
+  "_": "The design language's motion data. One file, two readers: lumilang/motion.py answers motion_for() on a host, and `python3 lumilang/motion.py header` turns the same numbers into panel/main/theme/lumilang_motion_data.h so panel/main/theme/lumilang_motion.c answers the same on the panel. A document says what a node is (a bound value, a conditional style, a flow, a first appearance) and the role's timing follows, per display class; the one number it may write is a binding's own `ease` (UI-49), a timing_function from `curves` and a duration of at most `ease_cap_ms`. lumilang/SPEC.md section 9.",
   "version": 1,
-  "curves": ["linear", "ease_in", "ease_out", "ease_in_out", "step", "overshoot", "bounce"],
+  "curves": ["linear", "ease_in", "ease_out", "ease_in_out", "step_end", "overshoot", "bounce"],
   "roles": {
     "_": "Derived from the node and the property that changed, never authored. value: a bound scalar moved (arc, scale needle, line needle, bar, slider, band). follow: value, once retargets arrive at a steady period (a seconds ring) - the sweep then lasts exactly one period so it never lags or overshoots. state: a conditional style flipping a paint property; transition's default when a document states no ms. press_down / press_up: the pressed state, TOUCH.md 6's 100 ms floor is the grade. reveal: an element's first appearance - opacity in and a small slide along the layout axis, staggered by its index among its siblings. history: a trend line steps, never eases.",
     "value":      {"ms": 300, "curve": "ease_out"},
@@ -10,7 +10,7 @@
     "press_down": {"ms": 0,   "curve": "linear"},
     "press_up":   {"ms": 120, "curve": "ease_out"},
     "reveal":     {"ms": 300, "curve": "ease_out"},
-    "history":    {"ms": 0,   "curve": "step"}
+    "history":    {"ms": 0,   "curve": "step_end"}
   },
   "press_floor_ms": 100,
   "reveal": {
@@ -23,8 +23,8 @@
     "flow": {"loop_ms": [6000, 1000]}
   },
   "transition_props": {
-    "_": "What `transition.prop` may name: the style properties LVGL repaints without a layout pass (lv_style_properties.c: no LAYOUT_UPDATE flag). w, h, pad, gap and border_w relayout every frame and are out; arc_color and arc_w live on the indicator part and are out; the rest are one descriptor on the main part.",
-    "props": ["bg", "color", "opa", "border", "radius", "line_color", "line_w"]
+    "_": "What `transition_property` may name: the style properties LVGL repaints without a layout pass (lv_style_properties.c: no LAYOUT_UPDATE flag). width, height, padding, gap and border_width relayout every frame and are out; arc_color and arc_width live on the indicator part and are out; the rest are one descriptor on the main part.",
+    "props": ["background_color", "color", "opacity", "border_color", "border_radius", "stroke_color", "stroke_width"]
   },
   "classes": {
     "_": "UI-11's four display classes. colour animates; grey, mono and palette are reflective or 1-bit panels where a refresh costs seconds (NM-EPD-420: 2873 ms BUSY measured), so every role snaps there, reveal draws settled on its first frame, and no ambient kind is drawn.",

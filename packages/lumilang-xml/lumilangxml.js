@@ -6,7 +6,7 @@ const NAME = new RegExp("^[A-Za-z_][A-Za-z0-9_-]*$");
 const TYPE = new RegExp("^[a-z][a-z0-9_-]*$");
 const STOP = " \t\r\n{}[]'=;";
 const SPACE = " \t\r\n";
-const RESERVED = new Set(["lumilang", "styles", "style", "layer"]);
+const RESERVED = new Set(["lumilang", "classes", "class", "layer"]);
 const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 const CHAR_REF = new RegExp("^#([0-9]+|x[0-9A-Fa-f]+)$");
 
@@ -315,7 +315,7 @@ function readAttrs(ctx, el, obj, ptr, rename = {}, skip = "", style = null) {
     const leaf = `${p}/${esc(last)}`;
     const keySpan = [off, a.nameSpan[1]];
     if (Object.hasOwn(target, last)) throw new XmlError(`${last} is given twice`, ctx.xml, off);
-    define(target, last, new Values(ctx, a, leaf).top(keySpan, renamed === "s"));
+    define(target, last, new Values(ctx, a, leaf).top(keySpan, renamed === "class"));
   }
 }
 
@@ -333,7 +333,8 @@ function valueEnd(s, i) {
   return i;
 }
 
-/* `style="bg: surface3; when.wide.h: 9mm"`: each declaration is an attribute of the node's `style` object. @req UI-52 */
+/* `style="background-color: surface_3; when.wide.height: 9mm"`: each declaration is an
+ * attribute of the node's `style` object, a CSS kebab-case name read as its snake_case key. @req UI-52 */
 function readStyle(ctx, a, node, ptr) {
   const body = {}, s = a.value, decls = [];
   put(ctx, node, "style", body, `${ptr}/style`, a.nameSpan, [...a.span]);
@@ -348,7 +349,7 @@ function readStyle(ctx, a, node, ptr) {
     const v0 = i;
     i = valueEnd(s, i);
     const v1 = trimEnd(s, v0, i);
-    decls.push({ name: s.slice(n0, n1), nameSpan: [a.chars[n0], a.chars[n1]], value: s.slice(v0, v1), chars: a.chars.slice(v0, v1 + 1), span: [a.chars[v0], a.chars[v1]] });
+    decls.push({ name: s.slice(n0, n1).replaceAll("-", "_"), nameSpan: [a.chars[n0], a.chars[n1]], value: s.slice(v0, v1), chars: a.chars.slice(v0, v1 + 1), span: [a.chars[v0], a.chars[v1]] });
   }
   readAttrs(ctx, { attrs: decls }, body, `${ptr}/style`);
 }
@@ -368,9 +369,9 @@ function readNode(ctx, el, ptr, keySpan) {
     throw new XmlError(`<${el.tag}> is not a node element`, ctx.xml, el.nameSpan[0]);
   }
   const node = {};
-  put(ctx, node, "t", el.tag, `${ptr}/t`, el.nameSpan, el.nameSpan, range(...el.nameSpan));
+  put(ctx, node, "type", el.tag, `${ptr}/type`, el.nameSpan, el.nameSpan, range(...el.nameSpan));
   const css = el.attrs.find((a) => a.name === "style" && cssForm(a.value));
-  readAttrs(ctx, el, node, ptr, { class: "s" }, "", css);
+  readAttrs(ctx, el, node, ptr, { class: "class" }, "", css);
   const body = text(ctx, el, el.tag === "label");
   if (body) put(ctx, node, "text", body.value, `${ptr}/text`, el.inner, [body.start, body.chars[body.chars.length - 1]], body.chars);
   if (el.kids.length) {
@@ -381,20 +382,20 @@ function readNode(ctx, el, ptr, keySpan) {
   return node;
 }
 
-function readStyles(ctx, el, doc) {
-  const styles = {};
-  put(ctx, doc, "styles", styles, "/styles", el.nameSpan, [el.start, el.end]);
-  if (el.attrs.length) throw new XmlError("<styles> takes no attributes", ctx.xml, el.attrs[0].nameSpan[0]);
+function readClasses(ctx, el, doc) {
+  const classes = {};
+  put(ctx, doc, "classes", classes, "/classes", el.nameSpan, [el.start, el.end]);
+  if (el.attrs.length) throw new XmlError("<classes> takes no attributes", ctx.xml, el.attrs[0].nameSpan[0]);
   text(ctx, el, false);
   for (const s of el.kids) {
     const nameAttr = s.attrs.find((a) => a.name === "name");
-    if (s.tag !== "style" || !nameAttr) throw new XmlError("<styles> holds <style name=\"…\"> elements", ctx.xml, s.start);
+    if (s.tag !== "class" || !nameAttr) throw new XmlError("<classes> holds <class name=\"…\"> elements", ctx.xml, s.start);
     text(ctx, s, false);
     const body = {};
-    const ptr = `/styles/${esc(nameAttr.value)}`;
-    put(ctx, styles, nameAttr.value, body, ptr, nameAttr.span, [s.start, s.end]);
+    const ptr = `/classes/${esc(nameAttr.value)}`;
+    put(ctx, classes, nameAttr.value, body, ptr, nameAttr.span, [s.start, s.end]);
     readAttrs(ctx, s, body, ptr, {}, "name");
-    if (s.kids.length) throw new XmlError("<style> holds no elements", ctx.xml, s.kids[0].start);
+    if (s.kids.length) throw new XmlError("<class> holds no elements", ctx.xml, s.kids[0].start);
   }
 }
 
@@ -422,7 +423,7 @@ export function xmlToJson(xml) {
   readAttrs(ctx, root, doc, "", { version: "lumilang" });
   text(ctx, root, false);
   for (const el of root.kids) {
-    if (el.tag === "styles") readStyles(ctx, el, doc);
+    if (el.tag === "classes") readClasses(ctx, el, doc);
     else if (el.tag === "layer") readLayer(ctx, el, doc);
     else put(ctx, doc, "root", readNode(ctx, el, "/root", el.nameSpan), "/root", el.nameSpan);
   }
@@ -469,7 +470,7 @@ function attrs(obj, out, rename = {}, prefix = "") {
   for (const [k, v] of Object.entries(obj)) {
     const renamed = prefix ? undefined : own(rename, k);
     if (renamed === "class") out.push(`class="${escAttr(classValue(v))}"`);
-    else if (!prefix && k === "style" && rename.s) {
+    else if (!prefix && k === "style" && rename.class) {
       const css = isObj(v) && Object.keys(v).every((x) => NAME.test(x));
       out.push(`style="${escAttr(css ? styleText(v) : typeof v === "string" ? quote(v) : topValue(v))}"`);
     }
@@ -481,9 +482,9 @@ function attrs(obj, out, rename = {}, prefix = "") {
 }
 
 const simpleKeys = (o, banned) => isObj(o) && Object.keys(o).every((k) => NAME.test(k) && k !== banned);
-const isNode = (v) => simpleKeys(v, "class") && typeof v.t === "string" && TYPE.test(v.t) && !RESERVED.has(v.t);
+const isNode = (v) => simpleKeys(v) && typeof v.type === "string" && TYPE.test(v.type) && !RESERVED.has(v.type);
 const nodeList = (v) => Array.isArray(v) && v.length > 0 && v.every(isNode);
-const stylesOk = (v) => isObj(v) && Object.values(v).every((b) => simpleKeys(b, "name"));
+const classesOk = (v) => isObj(v) && Object.values(v).every((b) => simpleKeys(b, "name"));
 const layersOk = (v) => Array.isArray(v) && v.length > 0 && v.every((l) => simpleKeys(l));
 
 function element(tag, list, kids, depth, body) {
@@ -496,9 +497,9 @@ function element(tag, list, kids, depth, body) {
 
 function nodeXml(n, depth) {
   const kids = nodeList(n.children) ? n.children.map((c) => nodeXml(c, depth + 1)) : [];
-  const inline = n.t === "label" && !kids.length && typeof n.text === "string" && n.text !== "" && n.text.trim() === n.text;
-  const own = Object.fromEntries(Object.entries(n).filter(([k]) => k !== "t" && !(k === "children" && kids.length) && !(k === "text" && inline)));
-  return element(n.t, attrs(own, [], { s: "class" }), kids, depth, inline ? n.text : undefined);
+  const inline = n.type === "label" && !kids.length && typeof n.text === "string" && n.text !== "" && n.text.trim() === n.text;
+  const own = Object.fromEntries(Object.entries(n).filter(([k]) => k !== "type" && !(k === "children" && kids.length) && !(k === "text" && inline)));
+  return element(n.type, attrs(own, [], { class: "class" }), kids, depth, inline ? n.text : undefined);
 }
 
 function layerXml(l) {
@@ -507,16 +508,16 @@ function layerXml(l) {
   return element("layer", attrs(own, []), isNode(root) ? [nodeXml(root, 2)] : [], 1);
 }
 
-/** One class of `<styles>`, as jsonToXml writes it at `depth`. */
-export const styleElement = (name, body, depth = 2) => element("style", [`name="${escAttr(name)}"`, ...attrs(body, [])], [], depth);
+/** One class of `<classes>`, as jsonToXml writes it at `depth`. */
+export const classElement = (name, body, depth = 2) => element("class", [`name="${escAttr(name)}"`, ...attrs(body, [])], [], depth);
 
 export function jsonToXml(doc) {
   if (!isObj(doc)) throw new TypeError("a LumiLang document is a JSON object");
   const own = {}, kids = [];
   for (const [k, v] of Object.entries(doc)) {
     if (k === "version" || !NAME.test(k)) throw new TypeError(`the top-level key ${JSON.stringify(k)} has no XML form`);
-    if (k === "styles" && stylesOk(v)) {
-      kids.push(element("styles", [], Object.entries(v).map(([name, b]) => styleElement(name, b)), 1));
+    if (k === "classes" && classesOk(v)) {
+      kids.push(element("classes", [], Object.entries(v).map(([name, b]) => classElement(name, b)), 1));
     } else if (k === "root" && isNode(v)) kids.push(nodeXml(v, 1));
     else if (k === "layers" && layersOk(v)) kids.push(...v.map(layerXml));
     else own[k] = v;

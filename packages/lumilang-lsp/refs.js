@@ -13,10 +13,10 @@ const warn = (range, message, fixes = []) => ({
 const replace = (range, best) => [{ title: `Change to '${best}'`, edits: [{ range, newText: best }] }];
 
 function unusedStyles(c, used) {
-  return (val(c.tree, "styles")?.children || []).filter((p) => !used.has(p.children[0].value)).map((p) => {
+  return (val(c.tree, "classes")?.children || []).filter((p) => !used.has(p.children[0].value)).map((p) => {
     const name = p.children[0].value;
     return warn(span(c.doc, p.children[0]), `style '${name}' is never used`,
-      [{ title: `Remove style '${name}'`, edits: setAt(c.doc, ["styles", name], undefined) }]);
+      [{ title: `Remove style '${name}'`, edits: setAt(c.doc, ["classes", name], undefined) }]);
   });
 }
 
@@ -24,7 +24,7 @@ function unknownStyle(c, str) {
   const name = str.value, at = inner(c.doc, str), best = closest(name, c.styles);
   return warn(at, `no style named '${name}'`, [
     ...(best ? replace(at, best) : []),
-    { title: `Create style '${name}'`, edits: setAt(c.doc, ["styles", name], {}) },
+    { title: `Create style '${name}'`, edits: setAt(c.doc, ["classes", name], {}) },
   ]);
 }
 

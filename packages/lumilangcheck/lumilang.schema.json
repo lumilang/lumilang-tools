@@ -16,7 +16,7 @@
     "id": {
       "$ref": "#/$defs/name"
     },
-    "styles": {
+    "classes": {
       "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/style"
@@ -54,13 +54,13 @@
             "default": "center"
           },
           "dismiss": {
-            "description": "tap-outside: a tap on the scrim emits `on.dismiss`. button: only a control inside the sheet dismisses it, and the checker insists there is one. none: nothing on the glass dismisses it - the app does, from its own state - but the system back gesture still reaches the runtime.",
+            "description": "tap_outside: a tap on the scrim emits `on.dismiss`. button: only a control inside the sheet dismisses it, and the checker insists there is one. none: nothing on the glass dismisses it - the app does, from its own state - but the system back gesture still reaches the runtime.",
             "enum": [
-              "tap-outside",
+              "tap_outside",
               "button",
               "none"
             ],
-            "default": "tap-outside"
+            "default": "tap_outside"
           },
           "hidden": {
             "$ref": "#/$defs/flag"
@@ -159,9 +159,9 @@
         {
           "enum": [
             "bg",
-            "surface1",
-            "surface2",
-            "surface3",
+            "surface_1",
+            "surface_2",
+            "surface_3",
             "outline",
             "muted",
             "fg",
@@ -176,13 +176,7 @@
             "cool",
             "water",
             "grass",
-            "light",
-            "surface",
-            "state_on",
-            "state_off",
-            "state_unavailable",
-            "state_heating",
-            "state_cooling"
+            "light"
           ]
         }
       ]
@@ -196,12 +190,7 @@
         "numeral",
         "display",
         "icon",
-        "icon_fill",
-        "xs",
-        "sm",
-        "md",
-        "lg",
-        "xl"
+        "icon_fill"
       ]
     },
     "binding": {
@@ -238,7 +227,7 @@
       }
     },
     "expr_binding": {
-      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `h` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `h`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `h`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.js, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `h` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` node's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-51), bound to the repeated instance being built rather than fixed at 0.",
+      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `height` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `height`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `height`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.js, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `height` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` node's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-51), bound to the repeated instance being built rather than fixed at 0.",
       "type": "object",
       "required": [
         "expr"
@@ -274,7 +263,7 @@
       }
     },
     "ease": {
-      "description": "A binding's own easing (UI-49, SPEC.md section 9): `\"follow\"` sweeps for one observed update interval (motion.json's follow role), an object sweeps with its own `curve` (default ease_out) for its own `ms` (default 300). The value snaps without it, and on a display class that does not animate.",
+      "description": "A binding's own easing (UI-49, SPEC.md section 9): `\"follow\"` sweeps for one observed update interval (motion.json's follow role), an object sweeps with its own `timing_function` (default ease_out) for its own `duration` in ms (default 300). The value snaps without it, and on a display class that does not animate.",
       "oneOf": [
         {
           "enum": [
@@ -285,18 +274,18 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "curve": {
+            "timing_function": {
               "enum": [
                 "linear",
                 "ease_in",
                 "ease_out",
                 "ease_in_out",
-                "step",
+                "step_end",
                 "overshoot",
                 "bounce"
               ]
             },
-            "ms": {
+            "duration": {
               "type": "integer",
               "minimum": 0,
               "maximum": 2000
@@ -337,31 +326,31 @@
       ]
     },
     "style": {
-      "description": "A named class: what several nodes have in common, both look and shape. Paint can reach a node no other way - no node property is a colour, a radius, a border or a font - and the layout subset of a `when` patch is admitted so a repeated geometry block is written once. `t`, `hidden`, `s` and `pad` are deliberately not admitted; SPEC.md section 5 says why.",
+      "description": "A named class: what several nodes have in common, both look and shape. Paint can reach a node no other way - no node property is a colour, a radius, a border or a font - and the layout subset of a `when` patch is admitted so a repeated geometry block is written once. `type`, `hidden`, `class` and `padding` are deliberately not admitted; SPEC.md section 5 says why.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "bg": {
+        "background_color": {
           "$ref": "#/$defs/colour"
         },
-        "bg_to": {
-          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `bg` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `bg_axis`; alone it runs across the fill. SPEC.md section 5.",
+        "gradient_to": {
+          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `background_color` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `gradient_direction`; alone it runs across the fill. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "bg_axis": {
-          "description": "Which way a two-stop fill gradient runs: `h` across the fill (the default) or `v` down it. Read only beside `bg_to`, and ignored without it, which the report names. SPEC.md section 5.",
+        "gradient_direction": {
+          "description": "Which way a two-stop fill gradient runs: `height` across the fill (the default) or `v` down it. Read only beside `gradient_to`, and ignored without it, which the report names. SPEC.md section 5.",
           "enum": [
-            "h",
-            "v"
+            "to_right",
+            "to_bottom"
           ]
         },
         "color": {
           "$ref": "#/$defs/colour"
         },
-        "border": {
+        "border_color": {
           "$ref": "#/$defs/colour"
         },
-        "border_w": {
+        "border_width": {
           "description": "Border width, pixels or millimetres.",
           "oneOf": [
             {
@@ -375,7 +364,7 @@
             }
           ]
         },
-        "radius": {
+        "border_radius": {
           "description": "Corner radius, pixels or millimetres.",
           "oneOf": [
             {
@@ -394,26 +383,27 @@
           "type": "boolean",
           "default": false
         },
-        "pad": {
+        "padding": {
           "$ref": "#/$defs/length"
         },
         "font": {
           "$ref": "#/$defs/font"
         },
-        "opa": {
+        "opacity": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 255
+          "maximum": 100,
+          "description": "Opacity, a percentage: 0 is invisible, 100 opaque."
         },
         "arc_color": {
           "description": "An arc's LIT stroke - the part its `value` has swept. Read on an `arc` and ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "arc_bg": {
-          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `bg`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
+        "track_color": {
+          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `background_color`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "arc_w": {
+        "arc_width": {
           "description": "The stroke weight of both an arc's track and its indicator, pixels or millimetres.",
           "oneOf": [
             {
@@ -427,14 +417,14 @@
             }
           ]
         },
-        "arc_from": {
-          "description": "Where an arc's sweep begins: degrees clockwise, 0 at three o'clock. Written with `arc_to`; equal values are the full circle starting there. Default 135 with `arc_to` 45, which is the 270-degree gauge with a gap at the bottom.",
+        "from": {
+          "description": "Where an arc's sweep begins: degrees clockwise, 0 at three o'clock. Written with `to`; equal values are the full circle starting there. Default 135 with `to` 45, which is the 270-degree gauge with a gap at the bottom.",
           "type": "integer",
           "minimum": 0,
           "maximum": 360
         },
-        "arc_to": {
-          "description": "Where an arc's sweep ends: degrees clockwise, 0 at three o'clock. Equal to `arc_from` means the full circle. A value below `arc_from` wraps past 360, so 315 to 45 is the 90 degrees across the top.",
+        "to": {
+          "description": "Where an arc's sweep ends: degrees clockwise, 0 at three o'clock. Equal to `from` means the full circle. A value below `from` wraps past 360, so 315 to 45 is the 90 degrees across the top.",
           "type": "integer",
           "minimum": 0,
           "maximum": 360
@@ -444,22 +434,22 @@
           "type": "boolean"
         },
         "arc_mode": {
-          "description": "How an arc's `value` fills its sweep: `normal` from `arc_from` clockwise (the default), `reverse` from `arc_to` back, `symmetrical` outward from the midpoint.",
+          "description": "How an arc's `value` fills its sweep: `normal` from `from` clockwise (the default), `reverse` from `to` back, `symmetrical` outward from the midpoint.",
           "enum": [
             "normal",
             "reverse",
             "symmetrical"
           ]
         },
-        "line_color": {
-          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `line_color` or `line_w`. Ignored on every other node, which the report names. SPEC.md section 5.",
+        "stroke_color": {
+          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `stroke_color` or `stroke_width`. Ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
         "fill_color": {
           "description": "A polygon's fill colour (UI-50; default `outline`). A line is an open stroke and never fills - `lumilangcheck` warns when this resolves on one.",
           "$ref": "#/$defs/colour"
         },
-        "line_w": {
+        "stroke_width": {
           "description": "The stroke weight of a line or of a polygon's outline, pixels or millimetres.",
           "oneOf": [
             {
@@ -473,22 +463,22 @@
             }
           ]
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -516,18 +506,18 @@
             "start",
             "center",
             "end",
-            "between"
+            "space_between"
           ]
         },
         "wrap": {
           "type": "boolean"
         },
-        "cols": {
+        "columns": {
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "lines": {
+        "max_lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
@@ -540,8 +530,8 @@
             "end"
           ]
         },
-        "overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+        "text_overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
@@ -553,11 +543,11 @@
           "enum": [
             "x",
             "y",
-            "xy",
+            "both",
             "none"
           ]
         },
-        "snap": {
+        "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -589,10 +579,10 @@
           }
         },
         "scale_color": {
-          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
+          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface_3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
           "$ref": "#/$defs/colour"
         },
-        "scale_w": {
+        "scale_width": {
           "description": "Stroke weight of the ring and every tick, pixels or millimetres.",
           "oneOf": [
             {
@@ -606,7 +596,7 @@
             }
           ]
         },
-        "scale_tick_len": {
+        "scale_tick_length": {
           "description": "Major tick length, pixels or millimetres; minor ticks draw at three fifths of this length (fixed ratio, not a second property - the closed parameter set stays closed).",
           "oneOf": [
             {
@@ -631,27 +621,27 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "bg": {
+        "background_color": {
           "$ref": "#/$defs/colour"
         },
-        "bg_to": {
-          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `bg` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `bg_axis`; alone it runs across the fill. SPEC.md section 5.",
+        "gradient_to": {
+          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `background_color` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `gradient_direction`; alone it runs across the fill. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "bg_axis": {
-          "description": "Which way a two-stop fill gradient runs: `h` across the fill (the default) or `v` down it. Read only beside `bg_to`, and ignored without it, which the report names. SPEC.md section 5.",
+        "gradient_direction": {
+          "description": "Which way a two-stop fill gradient runs: `height` across the fill (the default) or `v` down it. Read only beside `gradient_to`, and ignored without it, which the report names. SPEC.md section 5.",
           "enum": [
-            "h",
-            "v"
+            "to_right",
+            "to_bottom"
           ]
         },
         "color": {
           "$ref": "#/$defs/colour"
         },
-        "border": {
+        "border_color": {
           "$ref": "#/$defs/colour"
         },
-        "border_w": {
+        "border_width": {
           "description": "Border width, pixels or millimetres.",
           "oneOf": [
             {
@@ -665,7 +655,7 @@
             }
           ]
         },
-        "radius": {
+        "border_radius": {
           "description": "Corner radius, pixels or millimetres.",
           "oneOf": [
             {
@@ -684,26 +674,27 @@
           "type": "boolean",
           "default": false
         },
-        "pad": {
+        "padding": {
           "$ref": "#/$defs/length"
         },
         "font": {
           "$ref": "#/$defs/font"
         },
-        "opa": {
+        "opacity": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 255
+          "maximum": 100,
+          "description": "Opacity, a percentage: 0 is invisible, 100 opaque."
         },
         "arc_color": {
           "description": "An arc's LIT stroke - the part its `value` has swept. Read on an `arc` and ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "arc_bg": {
-          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `bg`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
+        "track_color": {
+          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `background_color`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "arc_w": {
+        "arc_width": {
           "description": "The stroke weight of both an arc's track and its indicator, pixels or millimetres.",
           "oneOf": [
             {
@@ -717,14 +708,14 @@
             }
           ]
         },
-        "arc_from": {
-          "description": "Where an arc's sweep begins: degrees clockwise, 0 at three o'clock. Written with `arc_to`; equal values are the full circle starting there. Default 135 with `arc_to` 45, which is the 270-degree gauge with a gap at the bottom.",
+        "from": {
+          "description": "Where an arc's sweep begins: degrees clockwise, 0 at three o'clock. Written with `to`; equal values are the full circle starting there. Default 135 with `to` 45, which is the 270-degree gauge with a gap at the bottom.",
           "type": "integer",
           "minimum": 0,
           "maximum": 360
         },
-        "arc_to": {
-          "description": "Where an arc's sweep ends: degrees clockwise, 0 at three o'clock. Equal to `arc_from` means the full circle. A value below `arc_from` wraps past 360, so 315 to 45 is the 90 degrees across the top.",
+        "to": {
+          "description": "Where an arc's sweep ends: degrees clockwise, 0 at three o'clock. Equal to `from` means the full circle. A value below `from` wraps past 360, so 315 to 45 is the 90 degrees across the top.",
           "type": "integer",
           "minimum": 0,
           "maximum": 360
@@ -734,22 +725,22 @@
           "type": "boolean"
         },
         "arc_mode": {
-          "description": "How an arc's `value` fills its sweep: `normal` from `arc_from` clockwise (the default), `reverse` from `arc_to` back, `symmetrical` outward from the midpoint.",
+          "description": "How an arc's `value` fills its sweep: `normal` from `from` clockwise (the default), `reverse` from `to` back, `symmetrical` outward from the midpoint.",
           "enum": [
             "normal",
             "reverse",
             "symmetrical"
           ]
         },
-        "line_color": {
-          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `line_color` or `line_w`. Ignored on every other node, which the report names. SPEC.md section 5.",
+        "stroke_color": {
+          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `stroke_color` or `stroke_width`. Ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
         "fill_color": {
           "description": "A polygon's fill colour (UI-50; default `outline`). A line is an open stroke and never fills - `lumilangcheck` warns when this resolves on one.",
           "$ref": "#/$defs/colour"
         },
-        "line_w": {
+        "stroke_width": {
           "description": "The stroke weight of a line or of a polygon's outline, pixels or millimetres.",
           "oneOf": [
             {
@@ -763,22 +754,22 @@
             }
           ]
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -806,18 +797,18 @@
             "start",
             "center",
             "end",
-            "between"
+            "space_between"
           ]
         },
         "wrap": {
           "type": "boolean"
         },
-        "cols": {
+        "columns": {
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "lines": {
+        "max_lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
@@ -830,8 +821,8 @@
             "end"
           ]
         },
-        "overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+        "text_overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
@@ -843,21 +834,21 @@
           "enum": [
             "x",
             "y",
-            "xy",
+            "both",
             "none"
           ]
         },
-        "snap": {
+        "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
           ]
         },
         "scale_color": {
-          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
+          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface_3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
           "$ref": "#/$defs/colour"
         },
-        "scale_w": {
+        "scale_width": {
           "description": "Stroke weight of the ring and every tick, pixels or millimetres.",
           "oneOf": [
             {
@@ -871,7 +862,7 @@
             }
           ]
         },
-        "scale_tick_len": {
+        "scale_tick_length": {
           "description": "Major tick length, pixels or millimetres; minor ticks draw at three fifths of this length (fixed ratio, not a second property - the closed parameter set stays closed).",
           "oneOf": [
             {
@@ -892,7 +883,7 @@
       }
     },
     "inline_style": {
-      "description": "A nameless class of this node's own: the keys a class takes, applied after every class `s` names, so it beats them and the node's own properties beat it. SPEC.md section 5.",
+      "description": "A nameless class of this node's own: the keys a class takes, applied after every class `class` names, so it beats them and the node's own properties beat it. SPEC.md section 5.",
       "$ref": "#/$defs/style"
     },
     "action": {
@@ -933,13 +924,13 @@
       }
     },
     "node": {
-      "description": "A node is exactly one kind, named by t, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes cols (build() honours it only when flow is FLOW_ROW, and lumilangcheck.js refuses it elsewhere too).",
+      "description": "A node is exactly one kind, named by `type`, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes `columns` (build() honours it only when flow is FLOW_ROW, and lumilangcheck.js refuses it elsewhere too).",
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "properties": {
-        "t": {
+        "type": {
           "enum": [
             "box",
             "row",
@@ -962,12 +953,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "box"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -977,12 +968,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "row"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -992,12 +983,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "col"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1007,12 +998,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "spacer"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1022,12 +1013,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "label"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1037,12 +1028,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "button"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1052,12 +1043,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "arc"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1067,12 +1058,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "bar"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1082,12 +1073,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "slider"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1097,12 +1088,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "toggle"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1112,12 +1103,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "scale"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1127,12 +1118,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "line"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1142,12 +1133,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "polygon"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1157,12 +1148,12 @@
         {
           "if": {
             "properties": {
-              "t": {
+              "type": {
                 "const": "repeat"
               }
             },
             "required": [
-              "t"
+              "type"
             ]
           },
           "then": {
@@ -1174,11 +1165,11 @@
     "node_box": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "box"
         },
         "id": {
@@ -1187,28 +1178,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/bound_size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -1259,20 +1250,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -1280,7 +1274,7 @@
         "gap": {
           "$ref": "#/$defs/length"
         },
-        "pad": {
+        "padding": {
           "$ref": "#/$defs/length"
         },
         "align": {
@@ -1295,7 +1289,7 @@
             "start",
             "center",
             "end",
-            "between"
+            "space_between"
           ]
         },
         "wrap": {
@@ -1307,11 +1301,11 @@
           "enum": [
             "x",
             "y",
-            "xy",
+            "both",
             "none"
           ]
         },
-        "snap": {
+        "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -1325,7 +1319,7 @@
           "maxItems": 64
         },
         "each": {
-          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `max` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `margin` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
+          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `limit` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `overscan` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
           "type": "object",
           "required": [
             "$"
@@ -1335,7 +1329,7 @@
             "$": {
               "$ref": "#/$defs/name"
             },
-            "max": {
+            "limit": {
               "type": "integer",
               "minimum": 1,
               "maximum": 64
@@ -1347,7 +1341,7 @@
                 "page"
               ]
             },
-            "margin": {
+            "overscan": {
               "description": "How many items either side of the viewport are realised ahead of being shown, so that a row is built before it is needed rather than during the frame that reveals it. Building a row while the finger is moving is the moment the panel can least afford it. The default is one row for a scroller and 0 for a pager, because a page turn is a full refresh the panel is already paying for and there is no frame to protect. `lumilang/uicheck.py`'s LAZY_MARGIN_ROWS is asserted equal to this default, so the measurement has one home.",
               "type": "integer",
               "minimum": 0,
@@ -1361,11 +1355,11 @@
     "node_row": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "row"
         },
         "id": {
@@ -1374,28 +1368,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -1446,20 +1440,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -1467,7 +1464,7 @@
         "gap": {
           "$ref": "#/$defs/length"
         },
-        "pad": {
+        "padding": {
           "$ref": "#/$defs/length"
         },
         "align": {
@@ -1482,7 +1479,7 @@
             "start",
             "center",
             "end",
-            "between"
+            "space_between"
           ]
         },
         "wrap": {
@@ -1494,11 +1491,11 @@
           "enum": [
             "x",
             "y",
-            "xy",
+            "both",
             "none"
           ]
         },
-        "snap": {
+        "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -1512,7 +1509,7 @@
           "maxItems": 64
         },
         "each": {
-          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `max` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `margin` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
+          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `limit` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `overscan` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
           "type": "object",
           "required": [
             "$"
@@ -1522,7 +1519,7 @@
             "$": {
               "$ref": "#/$defs/name"
             },
-            "max": {
+            "limit": {
               "type": "integer",
               "minimum": 1,
               "maximum": 64
@@ -1534,7 +1531,7 @@
                 "page"
               ]
             },
-            "margin": {
+            "overscan": {
               "description": "How many items either side of the viewport are realised ahead of being shown, so that a row is built before it is needed rather than during the frame that reveals it. Building a row while the finger is moving is the moment the panel can least afford it. The default is one row for a scroller and 0 for a pager, because a page turn is a full refresh the panel is already paying for and there is no frame to protect. `lumilang/uicheck.py`'s LAZY_MARGIN_ROWS is asserted equal to this default, so the measurement has one home.",
               "type": "integer",
               "minimum": 0,
@@ -1543,8 +1540,8 @@
             }
           }
         },
-        "cols": {
-          "description": "Lay this `row` out as a grid of exactly this many equal columns, filled left to right and then down. The count is the point: a wrapping row's column count is whatever `usable width / child width` comes to, so one keypad document is four across on the panel it was drawn for, three across in six rows on a denser one and six across on a wider one. \"A calculator keypad is four columns\" is a fact about the calculator and not about the glass, and this is how a document says it. Columns divide the content box evenly after `gap` is taken out, which is the arithmetic `%` cannot do. Honoured on `row` only, and `wrap` beside it is refused because `cols` IS the wrap point. Patchable in `when`, so four on a compact panel and eight on a wide one is still one document. SPEC.md section 3.",
+        "columns": {
+          "description": "Lay this `row` out as a grid of exactly this many equal columns, filled left to right and then down. The count is the point: a wrapping row's column count is whatever `usable width / child width` comes to, so one keypad document is four across on the panel it was drawn for, three across in six rows on a denser one and six across on a wider one. \"A calculator keypad is four columns\" is a fact about the calculator and not about the glass, and this is how a document says it. Columns divide the content box evenly after `gap` is taken out, which is the arithmetic `%` cannot do. Honoured on `row` only, and `wrap` beside it is refused because `columns` IS the wrap point. Patchable in `when`, so four on a compact panel and eight on a wide one is still one document. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
@@ -1554,11 +1551,11 @@
     "node_col": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "col"
         },
         "id": {
@@ -1567,28 +1564,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -1639,20 +1636,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -1660,7 +1660,7 @@
         "gap": {
           "$ref": "#/$defs/length"
         },
-        "pad": {
+        "padding": {
           "$ref": "#/$defs/length"
         },
         "align": {
@@ -1675,7 +1675,7 @@
             "start",
             "center",
             "end",
-            "between"
+            "space_between"
           ]
         },
         "wrap": {
@@ -1687,11 +1687,11 @@
           "enum": [
             "x",
             "y",
-            "xy",
+            "both",
             "none"
           ]
         },
-        "snap": {
+        "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -1705,7 +1705,7 @@
           "maxItems": 64
         },
         "each": {
-          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `max` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `margin` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
+          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `limit` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `overscan` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
           "type": "object",
           "required": [
             "$"
@@ -1715,7 +1715,7 @@
             "$": {
               "$ref": "#/$defs/name"
             },
-            "max": {
+            "limit": {
               "type": "integer",
               "minimum": 1,
               "maximum": 64
@@ -1727,7 +1727,7 @@
                 "page"
               ]
             },
-            "margin": {
+            "overscan": {
               "description": "How many items either side of the viewport are realised ahead of being shown, so that a row is built before it is needed rather than during the frame that reveals it. Building a row while the finger is moving is the moment the panel can least afford it. The default is one row for a scroller and 0 for a pager, because a page turn is a full refresh the panel is already paying for and there is no frame to protect. `lumilang/uicheck.py`'s LAZY_MARGIN_ROWS is asserted equal to this default, so the measurement has one home.",
               "type": "integer",
               "minimum": 0,
@@ -1741,11 +1741,11 @@
     "node_spacer": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "spacer"
         },
         "id": {
@@ -1754,28 +1754,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -1826,20 +1826,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -1849,11 +1852,11 @@
     "node_label": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "label"
         },
         "id": {
@@ -1862,28 +1865,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -1934,20 +1937,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -1955,15 +1961,15 @@
         "text": {
           "$ref": "#/$defs/text"
         },
-        "overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+        "text_overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
             "wrap"
           ]
         },
-        "lines": {
+        "max_lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
@@ -1981,11 +1987,11 @@
     "node_button": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "button"
         },
         "id": {
@@ -1994,28 +2000,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -2066,20 +2072,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2087,7 +2096,7 @@
         "gap": {
           "$ref": "#/$defs/length"
         },
-        "pad": {
+        "padding": {
           "$ref": "#/$defs/length"
         },
         "children": {
@@ -2105,18 +2114,18 @@
           "enum": [
             "x",
             "y",
-            "xy",
+            "both",
             "none"
           ]
         },
-        "snap": {
+        "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
           ]
         },
         "each": {
-          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `max` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `margin` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
+          "description": "Build this container's one child once per item of a bound array in the state. Inside the template, `{\"$\": \".name\"}` reads the item's field; ids become `<id>_<n>`, where n is the item's *logical* index and not the slot it was built in - a recycled object changes item and changes name with it, or an @@FEV names a row that has moved. `limit` is the document's bound and the checker's budget: items past it are dropped and counted, never silently. This is the construct that virtualises: the renderer builds the items the viewport shows plus `overscan` either side and rebinds them as the viewport moves, so the widget count is proportional to the viewport and not to the length of the list. SPEC.md section 6.",
           "type": "object",
           "required": [
             "$"
@@ -2126,7 +2135,7 @@
             "$": {
               "$ref": "#/$defs/name"
             },
-            "max": {
+            "limit": {
               "type": "integer",
               "minimum": 1,
               "maximum": 64
@@ -2138,7 +2147,7 @@
                 "page"
               ]
             },
-            "margin": {
+            "overscan": {
               "description": "How many items either side of the viewport are realised ahead of being shown, so that a row is built before it is needed rather than during the frame that reveals it. Building a row while the finger is moving is the moment the panel can least afford it. The default is one row for a scroller and 0 for a pager, because a page turn is a full refresh the panel is already paying for and there is no frame to protect. `lumilang/uicheck.py`'s LAZY_MARGIN_ROWS is asserted equal to this default, so the measurement has one home.",
               "type": "integer",
               "minimum": 0,
@@ -2152,11 +2161,11 @@
     "node_arc": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "arc"
         },
         "id": {
@@ -2165,28 +2174,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -2237,20 +2246,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2273,11 +2285,11 @@
     "node_bar": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "bar"
         },
         "id": {
@@ -2286,28 +2298,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -2358,20 +2370,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2384,11 +2399,11 @@
     "node_slider": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "slider"
         },
         "id": {
@@ -2397,28 +2412,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -2469,20 +2484,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2495,11 +2513,11 @@
     "node_toggle": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "toggle"
         },
         "id": {
@@ -2508,28 +2526,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -2580,20 +2598,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2606,11 +2627,11 @@
     "node_scale": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "scale"
         },
         "id": {
@@ -2619,28 +2640,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -2691,20 +2712,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2724,11 +2748,11 @@
           "description": "Draw LVGL's own auto-numbered label at every major tick, `lv_scale_set_label_show()`. LVGL's own default is `true`; a round dial usually wants `false` (a clock face names hours with markers, not digits around the rim) and a linear gauge usually wants the default left alone (a 0/50/100 axis is the point of one).",
           "type": "boolean"
         },
-        "scale_min": {
+        "min": {
           "description": "The low end of every tick position and every needle's value, matching `lv_scale_set_range()`. Default 0.",
           "type": "integer"
         },
-        "scale_max": {
+        "max": {
           "description": "The high end of the scale's range. Default 100.",
           "type": "integer"
         },
@@ -2744,28 +2768,28 @@
           "minimum": 1,
           "maximum": 121
         },
-        "scale_angle": {
-          "description": "How many degrees of arc a round scale's ticks span, `lv_scale_set_angle_range()`. Read on round_inner/round_outer only. Default 360 (a full dial).",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 360
-        },
-        "scale_rotation": {
-          "description": "Where a round scale's zero tick sits, degrees clockwise from three o'clock, `lv_scale_set_rotation()`. Read on round_inner/round_outer only. Default 270 (twelve o'clock).",
+        "to": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 360
+          "maximum": 360,
+          "description": "Where a round scale's ticks end. Equal to `from` (the default) is the full circle; below `from` wraps past 360."
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360,
+          "description": "Where a round scale's first tick sits, degrees clockwise from three o'clock. Read on round_inner/round_outer only. Default 270 (twelve o'clock)."
         }
       }
     },
     "node_line": {
       "type": "object",
       "required": [
-        "t"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "line"
         },
         "id": {
@@ -2774,28 +2798,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -2846,20 +2870,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2871,7 +2898,7 @@
           "$ref": "#/$defs/rotate"
         },
         "needle": {
-          "description": "A line's two points computed from a bound value, not written directly - the same closed shape LVGL's own lv_scale_set_line_needle_value() computes: pivot is the node's own box centre, the value (its own `min`/`max`, the same $defs/binding shape arc's/bar's own `value` already carries) maps onto `from`..`to` (degrees clockwise from three o'clock, arc's own convention), and the far point is pivot plus `length` (percent of the box's own shorter side) at that angle. Sweeps continuously between bound values, UI-28's retarget-not-restart animation bridge. A `line` node states either `points` or `needle`, never both.",
+          "description": "A line's two points computed from a bound value, not written directly - the same closed shape LVGL's own lv_scale_set_line_needle_value() computes: pivot is the node's own box centre, the value (its own `min`/`max`, the same $defs/binding shape arc's/bar's own `value` already carries) maps onto `from`..`to` (degrees clockwise from three o'clock, arc's own convention), and the far point is pivot plus `length` (radius units: 50 reaches the box's shorter side) at that angle. Sweeps continuously between bound values, UI-28's retarget-not-restart animation bridge. A `line` node states either `points` or `needle`, never both.",
           "type": "object",
           "required": [
             "value",
@@ -2883,13 +2910,13 @@
               "$ref": "#/$defs/number"
             },
             "length": {
-              "description": "The needle's own length, a percentage of half the box's shorter side - lv_scale's own actual_needle_length convention.",
-              "type": "integer",
+              "description": "The needle's length in the radius units of a position: 50 reaches the edge of the box's shorter side.",
+              "type": "number",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 50
             },
             "from": {
-              "description": "Where the value range starts, degrees clockwise from three o'clock - arc's own `arc_from` convention. Default 0.",
+              "description": "Where the value range starts, degrees clockwise from three o'clock - arc's own `from` convention. Default 0.",
               "type": "integer",
               "minimum": 0,
               "maximum": 360
@@ -2903,7 +2930,7 @@
           }
         },
         "ticks": {
-          "description": "A ring of independent radial segments, computed rather than written as `points` - the classical dial's tick marks. `count` segments, evenly spaced across `from`..`to` (arc's own wraparound convention: equal values are the full circle starting there, `to` below `from` wraps past 360); each one drawn from `inner` to `outer` (percent of half the box's own shorter side, from its centre - `needle`'s own `length` convention). A `line` node states `points`, `needle` or `ticks` - never more than one; `points` wins if more than one is stated, then `needle`.",
+          "description": "A ring of independent radial segments, computed rather than written as `points` - the classical dial's tick marks. `count` segments, evenly spaced across `from`..`to` (arc's own wraparound convention: equal values are the full circle starting there, `to` below `from` wraps past 360); each one drawn from `inner` to `outer` (radius units, 50 reaching the edge of the box's shorter side, from its centre - `needle`'s own `length` convention). A `line` node states `points`, `needle` or `ticks` - never more than one; `points` wins if more than one is stated, then `needle`.",
           "type": "object",
           "required": [
             "count",
@@ -2931,22 +2958,22 @@
               "maximum": 360
             },
             "inner": {
-              "description": "Each tick's near end, a percentage of half the box's shorter side.",
-              "type": "integer",
+              "description": "Each tick's near end, in radius units (50 is the edge).",
+              "type": "number",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 50
             },
             "outer": {
               "description": "Each tick's far end, same convention as `inner`.",
-              "type": "integer",
+              "type": "number",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 50
             }
           }
         },
         "route": {
           "type": "object",
-          "description": "SPEC 5. A line whose points come from the layout, not the document: it connects two elements by id and the renderer routes it live, on every display size, re-routing only when an anchor moved. `shape`: `curve` (default; a cubic leaving each side perpendicular to it), `ortho` (at most two bends; parallel routes in one channel get lanes `route_gap` apart), `straight`. Several routes meeting one side are spread along it. The connector is a child of the two elements' nearest common ancestor, listed BEFORE them (it paints under them), and fills that container outside its flow. `points` beside `route` wins.",
+          "description": "SPEC 5. A line whose points come from the layout, not the document: it connects two elements by id and the renderer routes it live, on every display size, re-routing only when an anchor moved. `shape`: `curve` (default; a cubic leaving each side perpendicular to it), `orthogonal` (at most two bends; parallel routes in one channel get lanes `route_gap` apart), `straight`. Several routes meeting one side are spread along it. The connector is a child of the two elements' nearest common ancestor, listed BEFORE them (it paints under them), and fills that container outside its flow. `points` beside `route` wins.",
           "required": [
             "from",
             "to"
@@ -2966,7 +2993,7 @@
             "shape": {
               "enum": [
                 "curve",
-                "ortho",
+                "orthogonal",
                 "straight"
               ]
             }
@@ -3005,12 +3032,12 @@
     "node_polygon": {
       "type": "object",
       "required": [
-        "t",
+        "type",
         "points"
       ],
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "const": "polygon"
         },
         "id": {
@@ -3019,28 +3046,28 @@
         "at": {
           "$ref": "#/$defs/at"
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
         "style": {
           "$ref": "#/$defs/inline_style"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
         "grow": {
@@ -3091,20 +3118,23 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "gesture": {
+        "touch_action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left and right strips only: the bottom and top carry home and settings, and the runtime ignores a claim on those. See lumilang/TOUCH.md rule 21.",
           "enum": [
-            "exclude"
+            "none"
           ]
         },
         "span": {
-          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `cols` and nowhere else. SPEC.md section 3.",
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
           "type": "integer",
           "minimum": 1,
           "maximum": 12
         },
-        "transition": {
-          "$ref": "#/$defs/transition"
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -3120,14 +3150,14 @@
     "node_repeat": {
       "type": "object",
       "required": [
-        "t",
+        "type",
         "count",
         "children"
       ],
       "additionalProperties": false,
       "description": "Draws nothing: its children are built `count` times in its place, as siblings of one another in its parent (UI-51). `i` (0-indexed) and `total` (== `count`) are in scope for every expression in the subtree, and every `binding` name for every expression and `$` in it. `count` is a literal 0-16, so the node budget is countable without evaluating anything. A repeat does not nest, in itself or in an `each` row.",
       "properties": {
-        "t": {
+        "type": {
           "const": "repeat"
         },
         "count": {
@@ -3156,19 +3186,19 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "t": {
+        "type": {
           "enum": [
             "row",
             "col"
           ]
         },
-        "s": {
+        "class": {
           "$ref": "#/$defs/style_ref"
         },
-        "w": {
+        "width": {
           "$ref": "#/$defs/size"
         },
-        "h": {
+        "height": {
           "$ref": "#/$defs/size"
         },
         "grow": {
@@ -3179,7 +3209,7 @@
         "gap": {
           "$ref": "#/$defs/length"
         },
-        "pad": {
+        "padding": {
           "$ref": "#/$defs/length"
         },
         "align": {
@@ -3194,13 +3224,13 @@
             "start",
             "center",
             "end",
-            "between"
+            "space_between"
           ]
         },
         "wrap": {
           "type": "boolean"
         },
-        "cols": {
+        "columns": {
           "type": "integer",
           "minimum": 1,
           "maximum": 12
@@ -3215,40 +3245,40 @@
           "enum": [
             "x",
             "y",
-            "xy",
+            "both",
             "none"
           ]
         },
         "hidden": {
           "$ref": "#/$defs/flag"
         },
-        "min_w": {
+        "min_width": {
           "$ref": "#/$defs/bound"
         },
-        "min_h": {
+        "min_height": {
           "$ref": "#/$defs/bound"
         },
-        "max_w": {
+        "max_width": {
           "$ref": "#/$defs/bound"
         },
-        "max_h": {
+        "max_height": {
           "$ref": "#/$defs/bound"
         },
-        "snap": {
+        "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
           ]
         },
-        "overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `lines` is more than 1).",
+        "text_overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
             "wrap"
           ]
         },
-        "lines": {
+        "max_lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
@@ -3340,31 +3370,23 @@
         }
       }
     },
-    "transition": {
-      "type": "object",
-      "description": "SPEC 9, the finite class of motion: one paint property eases to its new value and is then settled. `prop` is any of the properties LVGL repaints without a layout pass (lumilang/motion.json transition_props); `ms` is optional and only shortens the state role's duration, capped. A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
-      "properties": {
-        "prop": {
-          "enum": [
-            "bg",
-            "color",
-            "opa",
-            "border",
-            "radius",
-            "line_color",
-            "line_w"
-          ]
-        },
-        "ms": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000
-        }
-      },
-      "required": [
-        "prop"
-      ],
-      "additionalProperties": false
+    "transition_property": {
+      "description": "SPEC 9, the finite class of motion: this paint property eases to its new value and is then settled. Any property LVGL repaints without a layout pass (lumilang/motion.json transition_props). A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
+      "enum": [
+        "background_color",
+        "color",
+        "opacity",
+        "border_color",
+        "border_radius",
+        "stroke_color",
+        "stroke_width"
+      ]
+    },
+    "transition_duration": {
+      "description": "Shortens the state role's duration for this node's `transition_property`, in milliseconds, capped.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
     },
     "motion": {
       "type": "object",
@@ -3413,7 +3435,7 @@
       ]
     },
     "position": {
-      "description": "A position in a box, SPEC.md's Coordinates section - a shape's own box for `points`, the parent box for `at`: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner, or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `scale_rotation`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `tick`, unit suffixes, named state).",
+      "description": "A position in a box, SPEC.md's Coordinates section - a shape's own box for `points`, the parent box for `at`: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner, or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `from`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `tick`, unit suffixes, named state).",
       "anyOf": [
         {
           "type": "array",
@@ -3574,7 +3596,7 @@
       }
     },
     "rotate": {
-      "description": "Turns every point clockwise about the centre of the node's own box, in degrees (UI-50): a number, computed once at build; a `$` binding; or an `expr` (the bound-`h` grammar and rules, `i`/`total` inside a `repeat` node). Either binding arm may carry `ease`. Read on a `line` carrying `points` and on a `polygon`.",
+      "description": "Turns every point clockwise about the centre of the node's own box, in degrees (UI-50): a number, computed once at build; a `$` binding; or an `expr` (the bound-`height` grammar and rules, `i`/`total` inside a `repeat` node). Either binding arm may carry `ease`. Read on a `line` carrying `points` and on a `polygon`.",
       "oneOf": [
         {
           "type": "number"
