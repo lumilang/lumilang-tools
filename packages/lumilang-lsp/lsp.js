@@ -18,7 +18,7 @@ import { elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js
 const STRICT = { disallowComments: true, allowTrailingComma: false };
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
 const LUMILANG = /\.lumilang\.(json|xml)$/;
-const sameRange = (a, b) => JSON.stringify(a.range) === JSON.stringify(b.range);
+const sameRange = (a, b) => a.range && JSON.stringify(a.range) === JSON.stringify(b.range);
 
 export function diagnose(doc, c = {}) {
   const text = doc.getText();
@@ -43,7 +43,7 @@ export function diagnose(doc, c = {}) {
   try {
     own = references({ ...c, doc, tree, data, styles: Object.keys(data.styles || {}) });
   } catch (e) {
-    own = [{ range: range(doc, 0, 1), severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `could not check references: ${e.message}` }];
+    own = [{ severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `could not check references: ${e.message}` }];
   }
   return [...found, ...own.filter((d) => !found.some((f) => sameRange(f, d)))];
 }
@@ -199,7 +199,12 @@ export function serve(connection) {
     }
   };
   const check = (doc) => (isXml(doc) ? xmlDiagnose(doc, ctx(doc.uri), diagnose) : diagnose(doc, ctx(doc.uri)));
-  const publish = (doc) => connection.sendDiagnostics({ uri: doc.uri, version: doc.version, diagnostics: check(doc) });
+  const publish = (doc) => {
+    const all = check(doc);
+    connection.sendNotification("lumilang/unlocated", { uri: doc.uri, version: doc.version,
+      findings: all.filter((d) => !d.range).map(({ severity, message }) => ({ severity, message })) });
+    connection.sendDiagnostics({ uri: doc.uri, version: doc.version, diagnostics: all.filter((d) => d.range) });
+  };
   const on = (fn) => (p) => {
     const doc = docs.get(p.textDocument.uri);
     return doc ? fn(doc, p, ctx(doc.uri)) : null;

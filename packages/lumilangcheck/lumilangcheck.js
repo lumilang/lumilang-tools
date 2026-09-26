@@ -147,19 +147,6 @@ function* walkDocRepeatAware(doc) {
   for (const [path, root] of roots(doc)) yield* walkRepeatAware(root, path, false);
 }
 
-function* walkRepeatMult(node, path = "root", mult = 1) {
-  const c = nodeRepeatCount(node);
-  const ownMult = c !== null ? mult * c : mult;
-  yield [path, node, ownMult];
-  for (const [i, child] of (node.children || []).entries()) {
-    yield* walkRepeatMult(child, `${path}/${i}`, ownMult);
-  }
-}
-
-function* walkDocRepeatMult(doc) {
-  for (const [path, root] of roots(doc)) yield* walkRepeatMult(root, path, 1);
-}
-
 // --- bindings ------------------------------------------------------------
 
 const _EXPR_IDENT_RE = /(?<![0-9.])[A-Za-z_][A-Za-z0-9_]*/g;
@@ -254,8 +241,6 @@ export const FEATURES = {
   grid: (n) => "cols" in n || "span" in n,
 };
 
-// --- depth -------------------------------------------------------------------
-
 // --- schema ------------------------------------------------------------
 
 /** check() refuses on any finding here before running anything downstream. */
@@ -275,10 +260,18 @@ export function jsonDepth(value) {
   return 1;
 }
 
+// The keys down to one value at the deepest level.
+function deepestPath(value) {
+  if (!value || typeof value !== "object") return [];
+  let best = null;
+  for (const [k, v] of Object.entries(value)) if (best === null || jsonDepth(v) > jsonDepth(value[best])) best = k;
+  return best === null ? [] : [best, ...deepestPath(value[best])];
+}
+
 export function checkDepth(doc, problems) {
   const depth = jsonDepth(doc);
   if (depth > LUMINODE_MAX_DEPTH) {
-    problems.push(["depth", `document nests ${depth} JSON levels deep, over the `
+    problems.push(["depth", `${deepestPath(doc).join("/")}: the document nests ${depth} JSON levels deep here, over the `
       + `device's LUMINODE_MAX_DEPTH of ${LUMINODE_MAX_DEPTH} — the panel `
       + `refuses this outright with 'nested deeper than LUMINODE_MAX_DEPTH'`]);
   }
@@ -302,7 +295,7 @@ function patched(doc, node, cls) {
 function swipeCapability(doc, features, actions, problems) {
   const swipes = Object.values(doc.on?.swipe || {});
   if (swipes.length && features && !features.has("swipe")) {
-    problems.push(["capability", "device has no swipe; the document's on.swipe would be ignored"]);
+    problems.push(["capability", "on.swipe: device has no swipe; the document's on.swipe would be ignored"]);
   }
   for (const verb of swipes.flatMap((act) => Object.keys(act))) {
     if (!actions.has(verb)) problems.push(["capability", `on.swipe: device has no action '${verb}'`]);
@@ -334,21 +327,16 @@ export function checkCapability(doc, man, problems) {
       }
     }
   }
-  for (const [name, style] of Object.entries(styles)) styleBody(name, style, "");
+  for (const [name, style] of Object.entries(styles)) styleBody(name, style);
 
-  let features = man.features;
-  if (features == null) {
-    problems.push(["info", "manifest declares no features — assuming all"]);
-  } else {
-    features = new Set(features);
-  }
+  const features = man.features == null ? null : new Set(man.features);
   if (doc.layers && doc.layers.length && features && !features.has("layers")) {
-    problems.push(["capability", "device has no layers; the document's overlays would not render"]);
+    problems.push(["capability", "layers: device has no layers; the document's overlays would not render"]);
   }
   swipeCapability(doc, features, actions, problems);
   const maxLayers = man.max_layers;
   if (maxLayers && (doc.layers || []).length > maxLayers) {
-    problems.push(["capability", `${doc.layers.length} layers exceeds the device's ${maxLayers}`]);
+    problems.push(["capability", `layers: ${doc.layers.length} layers exceeds the device's ${maxLayers}`]);
   }
 
   for (const [path, n] of walkDoc(doc)) {
@@ -442,7 +430,7 @@ export function checkRoute(doc, problems) {
     }
   }
   if (routes.length > MAX_ROUTES) {
-    problems.push(["route", `${routes.length} routes on one screen; the renderer routes `
+    problems.push(["route", `${routes[MAX_ROUTES]}: route ${MAX_ROUTES + 1} of ${routes.length} on one screen; the renderer routes `
       + `${MAX_ROUTES} (lumilang/route.json)`]);
   }
 }
@@ -516,11 +504,9 @@ export function checkBudget(doc, man, problems) {
   nodes += 3 * (doc.layers || []).length;
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
-    problems.push(["budget", `${nodes} nodes exceeds the device's limit of ${limit} — `
-      + `the pool would exhaust silently`]);
+    problems.push(["budget", `root: ${nodes} nodes exceeds the device's limit of ${limit} — `
+      + `the device refuses it (CAP-1)`]);
   }
-  const per = man.pool_bytes_per_node;
-  if (per) problems.push(["info", `${nodes} nodes ≈ ${(nodes * per).toLocaleString("en-US")} bytes of widget pool`]);
 }
 
 // --- expr (UI-42/UI-43) -------------------------------------------------
@@ -911,51 +897,14 @@ export function checkGrid(doc, problems) {
       for (const [kind, text] of gridFindings(doc, n, cls, path)) {
         if (seen.has(text)) continue;
         seen.add(text);
-        problems.push([kind, `on \`${cls}\`, ${text}`]);
+        const at = text.indexOf(": ");
+        problems.push([kind, `${text.slice(0, at)}: on \`${cls}\`, ${text.slice(at + 2)}`]);
       }
     }
   }
 }
 
 // --- style dup ----------------------------------------------------------
-
-export const PAINT_KEYS = new Set([
-  "bg", "bg_to", "bg_axis", "border", "border_w", "color", "font", "opa", "pad", "radius",
-  "arc_color", "arc_bg", "arc_w", "arc_from", "arc_to", "arc_knob", "arc_mode",
-  "scale_color", "scale_w", "scale_tick_len", "line_color", "line_w", "fill_color",
-]);
-const LV_ENTRY = 12;
-const LV_DESC = 12;
-const LV_PROP = 5;
-const LV_UNRECOVERED = 8;
-
-export function poolDelta(p, n) {
-  if (p === 0) return 0;
-  return n * (LV_PROP * p - LV_UNRECOVERED) - LV_DESC - LV_PROP * (p + 1);
-}
-
-export function breakEven(p) {
-  if (LV_PROP * p <= LV_UNRECOVERED) return "no number of";
-  return Math.floor((LV_DESC + LV_PROP * (p + 1)) / (LV_PROP * p - LV_UNRECOVERED)) + 1;
-}
-
-/* A canonical JSON string with every level's keys sorted, not just the top
- * one - JSON.stringify(v, arrayReplacer) filters/reorders recursively, which
- * silently empties a nested object (`when`) whose own keys are not in that
- * array (heatpump.lumi.json's {w, when} pair went unreported that way). */
-function stableStringify(v) {
-  if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
-  if (v && typeof v === "object") {
-    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stableStringify(v[k])).join(",") + "}";
-  }
-  return JSON.stringify(v);
-}
-
-function nValues(x) {
-  if (x && typeof x === "object" && !Array.isArray(x)) return Object.values(x).reduce((s, v) => s + 1 + nValues(v), 0);
-  if (Array.isArray(x)) return x.reduce((s, v) => s + 1 + nValues(v), 0);
-  return 0;
-}
 
 function plainRefs(node) {
   const s = node.s;
@@ -979,353 +928,21 @@ function effective(styles, refs, key) {
 export const STYLE_KEYS = new Set(Object.keys(lumilangSchema.$defs.style.properties));
 
 export function checkStyleDup(doc, problems) {
-  const keys = STYLE_KEYS;
   const styles = doc.styles || {};
-  const inline = [];
-  const refcount = {};
   for (const [path, n] of walkDoc(doc)) {
-    for (const r of styleRefs(n)) refcount[r] = (refcount[r] || 0) + 1;
-    const bundle = {};
-    for (const k of [...keys].sort()) if (k in n) bundle[k] = n[k];
-    if (Object.keys(bundle).length) inline.push([path, bundle, plainRefs(n)]);
-  }
-
-  const live = [];
-  const dead = {};
-  for (const [path, bundle, refs] of inline) {
-    const rest = { ...bundle };
-    if (refs) {
-      for (const [k, v] of Object.entries(bundle)) {
-        if (effective(styles, refs, k) === v) {
-          const key = `${refs.join(" ")} ${k} ${JSON.stringify(v)}`;
-          (dead[key] ||= []).push(path);
-          delete rest[k];
-        }
-      }
-    }
-    if (Object.keys(rest).length) live.push([path, rest, refs]);
-  }
-  for (const key of Object.keys(dead).sort()) {
-    const [cls, k, v] = key.split(" ");
-    const paths = dead[key];
-    const where = paths.slice(0, 4).join(", ") + (paths.length > 4 ? `, … (${paths.length} nodes)` : "");
-    problems.push(["warn", `\`${k}: ${v}\` is already what '${cls}' applies, so `
-      + `the copy on ${paths.length} node(s) that reference it decides nothing: ${where}`]);
-  }
-
-  const groups = {};
-  for (const [path, bundle, refs] of live) {
-    const key = stableStringify(bundle);
-    (groups[key] ||= []).push([path, refs]);
-  }
-
-  for (const frozen of Object.keys(groups).sort()) {
-    const members = groups[frozen];
-    if (members.length < 2) continue;
-    const bundle = JSON.parse(frozen);
-    const v = nValues(bundle);
-    const n = members.length;
-    const written = Object.entries(bundle).map(([k, val]) => `${k}: ${JSON.stringify(val)}`).join(", ");
-    let where = members.slice(0, 4).map(([p]) => p).join(", ");
-    if (n > 4) where += `, … (${n} nodes)`;
-
-    const sole = new Set(members.filter(([, refs]) => refs != null && refs.length === 1).map(([, refs]) => refs[0]));
-    if (sole.size === 1) {
-      const cls = [...sole][0];
-      if (members.every(([, refs]) => refs && refs.length === 1 && refs[0] === cls) && refcount[cls] === n) {
-        const paint = Object.keys(bundle).filter((k) => PAINT_KEYS.has(k)).length;
-        const pool = LV_PROP * paint * (n - 1);
-        problems.push(["warn", `{${written}} is written on all ${n} nodes `
-          + `that reference '${cls}' and on no others — moving it into '${cls}' costs `
-          + `nothing and saves ${(n - 1) * v} value(s)`
-          + `${pool ? `, and ${pool} B of LVGL pool where classes are shared` : ""}: ${where}`]);
-        continue;
-      }
-    }
-
-    if (n * v > (v + 1) + 2 * n) {
-      const paint = Object.keys(bundle).filter((k) => PAINT_KEYS.has(k)).length;
-      const pool = poolDelta(paint, n);
-      const note = pool === 0 ? "" : pool > 0
-        ? `, and ${pool} B of LVGL pool where classes are shared`
-        : ` — though a ${paint}-property class on ${n} nodes is ${-pool} B `
-        + `*worse* in the LVGL pool where classes are shared, which `
-        + `breaks even at ${breakEven(paint)} use(s)`;
-      problems.push(["warn", `{${written}} is written on ${n} nodes — one `
-        + `named style would carry it and save about `
-        + `${n * v - (v + 1) - 2 * n} value(s) of parsed document${note}: ${where}`]);
-    }
-  }
-}
-
-// --- doc cost -----------------------------------------------------------
-
-const CJSON_NODE_BYTES = 40;
-const DRAM_PER_DOC_BYTE = 8.0;
-const BOARD_FREE_DRAM = [36 * 1024, 47 * 1024];
-
-function tlsfBlock(n) { return Math.max((n + 3) & ~3, 12) + 4; }
-
-function countValues(x) {
-  if (Array.isArray(x)) return 1 + x.reduce((s, v) => s + countValues(v), 0);
-  if (x && typeof x === "object") return 1 + Object.values(x).reduce((s, v) => s + countValues(v), 0);
-  return 1;
-}
-
-function countStrings(x, out = []) {
-  if (Array.isArray(x)) { x.forEach((v) => countStrings(v, out)); return out; }
-  if (x && typeof x === "object") {
-    for (const [k, v] of Object.entries(x)) { out.push(k.length); countStrings(v, out); }
-    return out;
-  }
-  if (typeof x === "string") out.push(x.length);
-  return out;
-}
-
-export function docCost(docText, stateText = null) {
-  function price(text) {
-    const v = JSON.parse(text);
-    const nodes = countValues(v);
-    const strings = countStrings(v);
-    let b = nodes * tlsfBlock(CJSON_NODE_BYTES);
-    b += strings.reduce((s, n) => s + tlsfBlock(n + 2), 0);
-    b += tlsfBlock(text.length + 1);
-    return [b, nodes, strings.length];
-  }
-  let [b, nodes, strings] = price(docText);
-  if (stateText != null) {
-    const [sb, sn, ss] = price(stateText);
-    b += sb; nodes += sn; strings += ss;
-  }
-  return [b, nodes, strings];
-}
-
-export function checkDocCost(doc, problems, docText, stateText = null, man = null) {
-  const [b, nodes, strings] = docCost(docText, stateText);
-  const [lo, hi] = BOARD_FREE_DRAM;
-  const share = `${(100.0 * b / hi).toFixed(0)}-${(100.0 * b / lo).toFixed(0)}% of the 36-47 KB this board has free`;
-  const ceiling = man && man.doc_dram_bytes;
-  const textB = docText.length + (stateText || "").length;
-  const ratio = b / textB;
-  const verbatim = stateText == null
-    ? `${textB.toLocaleString("en-US")} B of text kept verbatim for DEV-9`
-    : `${textB.toLocaleString("en-US")} B of document and state text kept verbatim for DEV-9`;
-  const detail = `${b.toLocaleString("en-US")} B of internal DRAM retained while this screen is up `
-    + `(${nodes.toLocaleString("en-US")} JSON values at 44 B, ${strings.toLocaleString("en-US")} string copies, and `
-    + `${verbatim}) - ${share}, `
-    + `and ${ratio.toFixed(1)} B per byte sent against the `
-    + `${DRAM_PER_DOC_BYTE.toFixed(1)} measured on documents of ordinary `
-    + `density [qemu esp32c3]`;
-  if (ceiling && b > ceiling) {
-    problems.push(["budget", `${detail}. The device lends a document ${ceiling.toLocaleString("en-US")} B.`]);
-  } else if (b > lo / 2) {
-    problems.push(["warn", `${detail}. Half the free internal DRAM is a `
-      + `lot for one screen, and the renderer holds it until the next render.`]);
-  } else {
-    problems.push(["info", detail]);
-  }
-}
-
-// --- fastpath -------------------------------------------------------------
-
-export const FAST_ENTRIES = 32;
-const PATCH_IR = 30218;
-const REBUILD_IR = 7332335;
-
-function bound(v) {
-  if (v && typeof v === "object" && typeof v.$ === "string") return !v.$.startsWith(".");
-  return !!(v && typeof v === "object" && typeof v.expr === "string");
-}
-
-// An `expr` naming no state: a `rotate` of this kind is computed at build and records nothing.
-function constantExpr(v) { return typeof v.expr === "string" && exprNames(v.expr).size === 0; }
-
-// Bound properties one node records.
-function patchableOf(n) {
-  return ["text", "value", "disabled", "h", "rotate"]
-    .filter((k) => bound(n[k]) && !(k === "rotate" && constantExpr(n[k]))).length;
-}
-
-export function fastpathVerdict(doc) {
-  const blockers = [];
-  let patchable = 0;
-  const conditions = [];
-  let conditionWeight = 0;
-  if (doc.layers && doc.layers.length) {
-    blockers.push("it has `layers` — a layer's widgets live on "
-      + "lv_layer_top() and are torn down by layers_clear(), "
-      + "so the recorded table cannot promise they are still there");
-  }
-  for (const [path, n, mult] of walkDocRepeatMult(doc)) {
-    if ("each" in n) {
-      blockers.push(`${path} is an \`each\` — its items are realised and `
-        + `recycled by virt_resync() long after the build `
-        + `returned, so no recorded pointer into one stays valid`);
-    }
-    for (const [trig, act] of Object.entries(n.on || {})) {
-      if (act && typeof act === "object" && bound(act.emit)) {
-        blockers.push(`${path}: \`on.${trig}.emit\` is bound out of the `
-          + `state — the tap callback holds a pointer INTO `
-          + `the state, and a patch adopts a new one`);
-      }
-    }
-    patchable += mult * patchableOf(n);
-    if (bound(n.hidden)) { conditions.push(`${path}: a bound \`hidden\``); conditionWeight += mult; }
-    for (const cond of styleConditions(n)) { conditions.push(`${path}: a conditional style on \`${cond.$}\``); conditionWeight += mult; }
-  }
-  patchable += conditionWeight;
-  if (patchable > FAST_ENTRIES) {
-    blockers.push(`${patchable} bound properties, and the renderer records `
-      + `${FAST_ENTRIES} — past that it stops recording rather `
-      + `than record a prefix and patch half a screen`);
-  }
-  return [blockers, patchable, conditions];
-}
-
-export function checkFastpath(doc, problems) {
-  const [blockers, patchable, conditions] = fastpathVerdict(doc);
-  if (blockers.length) {
-    problems.push(["warn", `every state change on this document rebuilds `
-      + `the whole tree (${REBUILD_IR.toLocaleString("en-US")} Ir on a `
-      + `51-widget screen against ${PATCH_IR.toLocaleString("en-US")} for a `
-      + `patched render [host, real LVGL, callgrind]): ${blockers.join("; ")}`]);
-    return;
-  }
-  problems.push(["info", `a value-only state change patches: ${patchable} `
-    + `bound propert(ies) recorded of ${FAST_ENTRIES} `
-    + `(${PATCH_IR.toLocaleString("en-US")} Ir against ${REBUILD_IR.toLocaleString("en-US")} for a `
-    + `rebuild, 51-widget screen [host])`]);
-  if (conditions.length) {
-    problems.push(["info", `${conditions.length} of those ${patchable} are `
-      + `structural, so the render where one flips `
-      + `pays the full rebuild: ${conditions.slice(0, 4).join("; ")}${conditions.length > 4 ? " …" : ""}`]);
-  }
-}
-
-// --- each shape -----------------------------------------------------------
-
-const EACH_POOL_CROSSOVER = 6;
-const EACH_IR_CROSSOVER = 5;
-const EACH_HEAP_CROSSOVER = 2;
-const EACH_BELOW_POOL_B = 2424;
-const EACH_BELOW_IR = 629694;
-
-function shape(node) {
-  const kids = node.children || [];
-  return JSON.stringify([node.t, Object.keys(node).filter((k) => !["children", "id"].includes(k)).sort(), kids.map(shape)]);
-}
-
-function identicalRuns(kids) {
-  const runs = [];
-  let cur = [];
-  let curShape = null;
-  kids.forEach((k, i) => {
-    const s = shape(k);
-    if (cur.length && s === curShape) { cur.push(i); }
-    else {
-      if (cur.length >= EACH_POOL_CROSSOVER) runs.push(cur);
-      cur = [i]; curShape = s;
-    }
-  });
-  if (cur.length >= EACH_POOL_CROSSOVER) runs.push(cur);
-  return runs;
-}
-
-function leaves(node, path = [], out = {}) {
-  function walkV(v, p) {
-    if (v && typeof v === "object" && !Array.isArray(v)) {
-      for (const k of Object.keys(v).sort()) walkV(v[k], [...p, k]);
-    } else if (Array.isArray(v)) {
-      v.forEach((x, i) => walkV(x, [...p, i]));
-    } else {
-      out[p.join("")] = v;
-    }
-  }
-  walkV(node, path);
-  return out;
-}
-
-function structureCost(rows) {
-  let whole = countValues(rows[0]) * tlsfBlock(CJSON_NODE_BYTES)
-    + countStrings(rows[0]).reduce((s, n) => s + tlsfBlock(n + 2), 0);
-  const per = rows.map((r) => leaves(r));
-  const differing = Object.keys(per[0]).filter((p) => per.slice(1).some((q) => q[p] !== per[0][p]));
-  for (const p of differing) {
-    const v = per[0][p];
-    whole -= tlsfBlock(CJSON_NODE_BYTES);
-    if (typeof v === "string") whole -= tlsfBlock(v.length + 2);
-  }
-  return Math.max(whole, 0);
-}
-
-export function checkEachShape(doc, problems, state = null) {
-  for (const [path, n] of walkDoc(doc)) {
-    if (!("each" in n)) continue;
-    const each = n.each;
-    let known = null;
-    if (state != null) {
-      const arr = state[each.$];
-      if (Array.isArray(arr)) known = arr.length;
-    }
-    const cap = each.max ?? 16;
-    const rows = known != null ? Math.min(known, cap) : cap;
-    const how = known != null ? "the state has" : "`max` caps this list at";
-    if (rows < EACH_POOL_CROSSOVER) {
-      problems.push(["warn",
-        `${path}: ${how} ${rows} row(s), below the pool crossover of `
-        + `${EACH_POOL_CROSSOVER} and the instruction crossover of `
-        + `${EACH_IR_CROSSOVER}. An \`each\` here costs `
-        + `+${EACH_BELOW_POOL_B.toLocaleString("en-US")} B of LVGL pool at N=4 — one hidden `
-        + `template row nobody sees, resident for the life of the screen `
-        + `— and +${EACH_BELOW_IR.toLocaleString("en-US")} Ir a render [host, real LVGL]. It `
-        + `buys back general heap, which is on its side above `
-        + `N=${EACH_HEAP_CROSSOVER}: the two four-row fixtures in `
-        + `lumilang/fixtures/ measure +1,920 B of pool against −5,441 B of `
-        + `heap, on byte-identical framebuffers. So below six rows an `
-        + `\`each\` mostly MOVES internal DRAM between arenas.`]);
-      problems.push(["warn",
-        `${path}: and what settles it is neither arena but the state `
-        + `fast path — an \`each\` is fallback 4, so this whole document `
-        + `rebuilds on every state change. That is what a short fixed `
-        + `list gives up for two kilobytes of arena. If its `
-        + `length varies, keep the \`each\`: a literal list cannot express `
-        + `a changing length, and a changing length rebuilds either way.`]);
-    }
-  }
-
-  for (const [path, n] of walkDoc(doc)) {
-    const kids = n.children || [];
-    if ("each" in n || kids.length < EACH_POOL_CROSSOVER) continue;
-    for (const run of identicalRuns(kids)) {
-      const first = run[0];
-      const last = run[run.length - 1];
-      const rows = run.map((i) => kids[i]);
-      const perRow = structureCost(rows);
-      const saved = perRow * (run.length - 1);
-      const pool = (n.wrap || "cols" in n) ? "" :
-        " The LVGL pool follows only where the container realises a "
-        + "window rather than a wrapped page — there, the same sweep "
-        + "puts virtualisation 912 B ahead at N=6 and 49,072 B at N=35 "
-        + "[host, real LVGL].";
-      problems.push(["warn",
-        `${path}/${first}..${last}: ${run.length} siblings with identical `
-        + `structure, written out. Written once as an \`each\` template `
-        + `over a state array, the ${run.length - 1} repeats of the row's `
-        + `*structure* stop being parsed: ${saved.toLocaleString("en-US")} B of internal DRAM `
-        + `here, at this target's allocator. What the rows SAY is charged `
-        + `either way — on \`list/50\` 102 of 137 retained cJSON nodes are `
-        + `the state array, not the document [host] — so this figure is `
-        + `the structure and not the content.${pool}`]);
+    const refs = plainRefs(n);
+    for (const k of refs ? [...STYLE_KEYS].sort() : []) {
+      if (!(k in n) || effective(styles, refs, k) !== n[k]) continue;
+      problems.push(["warn", `${path}: \`${k}: ${JSON.stringify(n[k])}\` is already what `
+        + `'${refs.join(" ")}' applies, so this copy decides nothing`]);
     }
   }
 }
 
 // --- font roles ---------------------------------------------------------
 
-const DIGIT_ONLY_ROLES = { display: ["hearth_display_62", 10091], numeral: ["hearth_numeral_44", 5407] };
+const DIGIT_ONLY_ROLES = { display: "hearth_display_62", numeral: "hearth_numeral_44" };
 const DIGIT_GLYPHS = new Set("0123456789:.,-–°%+ ".split(""));
-const ICON_ROLES = { icon: "icons_regular_24", icon_fill: "icons_fill_24" };
-const ICON_FLASH_B = 27565;
 
 export function checkFontRoles(doc, problems) {
   const styles = doc.styles || {};
@@ -1333,16 +950,14 @@ export function checkFontRoles(doc, problems) {
   for (const [name, st] of Object.entries(styles)) {
     if (st && typeof st === "object" && typeof st.font === "string") roles[name] = st.font;
   }
-  const named = new Set();
   for (const [path, n] of walkDoc(doc)) {
     const refs = styleRefs(n).filter((r) => r in roles);
     if (!refs.length) continue;
     const role = roles[refs[refs.length - 1]];
-    named.add(role);
     if (role in DIGIT_ONLY_ROLES && typeof n.text === "string") {
       const bad = [...new Set(n.text.split(""))].filter((c) => !DIGIT_GLYPHS.has(c)).sort();
       if (bad.length) {
-        const [face] = DIGIT_ONLY_ROLES[role];
+        const face = DIGIT_ONLY_ROLES[role];
         problems.push(["warn",
           `${path}: \`${bad.join("")}\` in text drawn at role '${role}'. `
           + `${face} carries 20 glyphs — digits and punctuation — and `
@@ -1351,15 +966,6 @@ export function checkFontRoles(doc, problems) {
           + `own line [esp32s3, from the face's cmap]`]);
       }
     }
-  }
-  for (const role of [...named].filter((r) => r in ICON_ROLES).sort()) {
-    problems.push(["info",
-      `role '${role}' is named, so ${ICON_ROLES[role]} is linked. The two `
-      + `icon faces are ${ICON_FLASH_B.toLocaleString("en-US")} B of flash that nothing else in `
-      + `the image reaches — they are absent from ROLE_LADDER, so a `
-      + `document naming them is the only path in — and their 70 glyphs are `
-      + `Phosphor PUA codepoints whose name table is not in this repository `
-      + `[esp32s3 link]`]);
   }
 }
 
@@ -1709,7 +1315,8 @@ export function checkHExpr(doc, problems) {
 
 // --- ease (UI-49) ------------------------------------------------------------
 
-const EASE_SLOTS = 16;
+// panel/main/lumilang_prop.inc's LUMILANG_EASE_SLOTS; test_lumilang.py holds the two equal.
+export const EASE_SLOTS = 16;
 const EASE_PROPS = lumilangSchema.$defs.ease.oneOf[1].properties;
 
 /* schemacheck.js validates a node's own properties, not inside a binding. */
@@ -1760,18 +1367,16 @@ export function checkEase(doc, problems) {
         + "an `h`, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"]);
       continue;
     }
+    if (slots <= EASE_SLOTS && slots + n > EASE_SLOTS) {
+      problems.push(["ease", `${where}: this binding takes eased slots ${slots + 1}..${slots + n}, and the renderer eases `
+        + `${EASE_SLOTS} - past that it snaps (UI-49)`]);
+    }
     slots += n;
     if (key === "h") {
       problems.push(["warn", `${where}: an eased \`h\` relayouts its parent on every `
         + "frame of the sweep; ease a `value` or a line's points "
         + "where the design allows (UI-49)"]);
     }
-  }
-  if (slots > EASE_SLOTS) {
-    problems.push(["warn", `${slots} eased binding slots, and the renderer eases `
-      + `${EASE_SLOTS} - the rest snap (UI-49)`]);
-  } else if (slots) {
-    problems.push(["info", `${slots} eased binding slot(s) of ${EASE_SLOTS}`]);
   }
 }
 
@@ -1815,8 +1420,7 @@ export function checkSwipe(doc, problems) {
 
 // --- entry point ------------------------------------------------------------
 
-/** Every check, schema first. `opts`: `manifest`, `state` (parsed), `docText`,
- * `stateText`, `still`. */
+/** Every check, schema first. `opts`: `manifest`, `state` (parsed), `still`. */
 export function check(doc, opts = {}) {
   const problems = [];
   checkSchema(doc, problems);
@@ -1837,20 +1441,14 @@ export function check(doc, opts = {}) {
   checkGrowAxis(doc, problems);
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);
-  const state = opts.state ?? null;
-  checkEachShape(doc, problems, state);
   checkFontRoles(doc, problems);
-  checkFastpath(doc, problems);
-  checkBindings(doc, state, problems);
+  checkBindings(doc, opts.state ?? null, problems);
   const man = opts.manifest ?? null;
   checkMotion(doc, man, problems, opts.still ?? false);
   if (man) {
     checkCapability(doc, man, problems);
     checkBudget(doc, man, problems);
-  } else {
-    problems.push(["info", "no manifest given — capability and budget unchecked"]);
   }
-  if (opts.docText) checkDocCost(doc, problems, opts.docText, opts.stateText ?? null, man);
   return problems;
 }
 
@@ -1892,13 +1490,11 @@ async function main(argv) {
   if (!args.document) { console.error(USAGE); return 2; }
 
   const fs = await import("node:fs");
-  const docText = fs.readFileSync(args.document, "utf8");
-  const stateText = args.state ? fs.readFileSync(args.state, "utf8") : null;
-  const doc = JSON.parse(docText);
+  const doc = JSON.parse(fs.readFileSync(args.document, "utf8"));
   const manifest = args.manifest ? JSON.parse(fs.readFileSync(args.manifest, "utf8")) : null;
-  const state = stateText != null ? JSON.parse(stateText) : null;
+  const state = args.state ? JSON.parse(fs.readFileSync(args.state, "utf8")) : null;
 
-  const problems = check(doc, { manifest, state, docText, stateText, still: args.still });
+  const problems = check(doc, { manifest, state, still: args.still });
   return report(problems);
 }
 

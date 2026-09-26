@@ -45,7 +45,7 @@ export function xmlDiagnose(doc, c, diagnose) {
   }
   const back = (r) => backRange(doc, x, r);
   return diagnose(x.json, c).map((d) => ({
-    ...d, range: back(d.range),
+    ...d, range: d.range && back(d.range),
     relatedInformation: d.relatedInformation?.map((r) => ({ ...r, location: { ...r.location, range: back(r.location.range) } })),
     data: d.data?.fixes ? { fixes: d.data.fixes.filter((f) => tokenFix(x.json, f))
       .map((f) => ({ ...f, edits: f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) })) })) } : d.data,
