@@ -299,6 +299,16 @@ function patched(doc, node, cls) {
   return out;
 }
 
+function swipeCapability(doc, features, actions, problems) {
+  const swipes = Object.values(doc.on?.swipe || {});
+  if (swipes.length && features && !features.has("swipe")) {
+    problems.push(["capability", "device has no swipe; the document's on.swipe would be ignored"]);
+  }
+  for (const verb of swipes.flatMap((act) => Object.keys(act))) {
+    if (!actions.has(verb)) problems.push(["capability", `on.swipe: device has no action '${verb}'`]);
+  }
+}
+
 export function checkCapability(doc, man, problems) {
   const types = new Set(man.types || []);
   const actions = new Set(man.actions || []);
@@ -329,13 +339,13 @@ export function checkCapability(doc, man, problems) {
   let features = man.features;
   if (features == null) {
     problems.push(["info", "manifest declares no features — assuming all"]);
-    features = null;
   } else {
     features = new Set(features);
   }
   if (doc.layers && doc.layers.length && features && !features.has("layers")) {
     problems.push(["capability", "device has no layers; the document's overlays would not render"]);
   }
+  swipeCapability(doc, features, actions, problems);
   const maxLayers = man.max_layers;
   if (maxLayers && (doc.layers || []).length > maxLayers) {
     problems.push(["capability", `${doc.layers.length} layers exceeds the device's ${maxLayers}`]);
@@ -1784,6 +1794,25 @@ export function checkLayers(doc, problems) {
   });
 }
 
+// --- swipe ------------------------------------------------------------------
+
+const SWIPE_SHADOWS = { left: "back", right: "back", up: "home" };
+const SYSTEM_VERBS = new Set(["home", "exit", "quit"]);
+
+/** UI-52: a swipe verb is the app's, never the runtime's `sys.` nor an exit
+ * (TOUCH.md 18); the schema already refuses `down` and a bound verb. */
+export function checkSwipe(doc, problems) {
+  for (const [dir, act] of Object.entries(doc.on?.swipe || {})) {
+    const verb = act.emit;
+    if (verb.startsWith("sys.")) {
+      problems.push(["swipe", `on.swipe.${dir}: '${verb}' - the sys. prefix is the runtime's`]);
+    } else if (verb.split(".").some((p) => SYSTEM_VERBS.has(p))) {
+      problems.push(["swipe", `on.swipe.${dir}: '${verb}' - the way out is the system's (TOUCH.md 18)`]);
+    }
+    problems.push(["info", `on.swipe.${dir} takes system ${SWIPE_SHADOWS[dir]}; the settings sheet's Home is the way out`]);
+  }
+}
+
 // --- entry point ------------------------------------------------------------
 
 /** Every check, schema first. `opts`: `manifest`, `state` (parsed), `docText`,
@@ -1803,6 +1832,7 @@ export function check(doc, opts = {}) {
   checkGrad(doc, problems);
   checkRoute(doc, problems);
   checkLayers(doc, problems);
+  checkSwipe(doc, problems);
   checkPercent(doc, problems);
   checkGrowAxis(doc, problems);
   checkGrid(doc, problems);
