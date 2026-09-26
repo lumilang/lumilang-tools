@@ -1,0 +1,15 @@
+/* The format's words grouped by the role a checker or an editor gives them;
+ * every word is names.json's, which test_lumilangcheck.mjs holds. @req FMT-4 @req WEB-12 */
+
+/** The device classes a `when` patch is keyed by. */
+export const DEVICE_CLASSES = ["round", "compact", "regular", "wide", "portrait", "landscape"];
+
+/** Keys that size or place a node, which a class or a `when` patch carries into layout. */
+export const LAYOUT_KEYS = [
+  "width", "height", "min_width", "min_height", "max_width", "max_height", "grow", "span",
+  "gap", "align", "justify", "wrap", "columns",
+  "max_lines", "text_align", "text_overflow", "scroll", "scroll_snap",
+];
+
+export const ARC_KEYS = ["arc_color", "track_color", "arc_width", "from", "to", "arc_knob", "arc_mode"];
+export const LINE_KEYS = ["stroke_color", "stroke_width", "fill_color"];

@@ -1,0 +1,105 @@
+/* How a LumiLang document nests: its node trees, the scope each node sees and
+ * every expression in it with the context that decides what it may read.
+ * Shared by lumilangcheck.js and tools/lumilang-lsp, over a parsed document; a
+ * half-typed one is walked as far as it goes. @req WEB-12 */
+import { EXPR_CONTEXTS, ruleNames } from "./lumiexpr.js";
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+/** Each node tree's root, `[path, node]`: `root`, then `layers/<i>/root`. */
+export function* roots(doc) {
+  if (!isObj(doc)) return;
+  if ("root" in doc) yield ["root", doc.root];
+  for (const [i, layer] of (Array.isArray(doc.layers) ? doc.layers : []).entries()) {
+    if (isObj(layer) && "root" in layer) yield [`layers/${i}/root`, layer.root];
+  }
+}
+
+const TOP = { inRepeat: false, inEach: false, bindings: new Map(), parents: [] };
+
+/** `[path, node, scope]` for `node` and every descendant, `path` like `root/0/2`.
+ * `scope`: inside a repeat or an `each`, the repeat `binding` names in scope
+ * (name -> the state key it reads, or null) and the ancestors' paths. */
+export function* walk(node, path = "root", scope = TOP) {
+  if (!isObj(node)) return;
+  yield [path, node, scope];
+  const b = node.type === "repeat" && isObj(node.binding) ? node.binding : null;
+  const within = {
+    inRepeat: scope.inRepeat || node.type === "repeat",
+    inEach: scope.inEach || isObj(node.each),
+    bindings: b ? new Map([...scope.bindings, ...Object.entries(b).map(([k, v]) => [k, isObj(v) && typeof v.$ === "string" ? v.$ : null])])
+      : scope.bindings,
+    parents: [...scope.parents, path],
+  };
+  const kids = Array.isArray(node.children) ? node.children : [];
+  for (const [i, child] of kids.entries()) yield* walk(child, `${path}/${i}`, within);
+}
+
+export function* walkDoc(doc) {
+  for (const [path, root] of roots(doc)) yield* walk(root, path);
+}
+
+/** A node path's JSON segments: `layers/0/root/2` -> ["layers", 0, "root", "children", 2]. */
+export function nodeSegs(path) {
+  const out = [];
+  const parts = path.split("/");
+  for (let k = 0; k < parts.length; k++) {
+    if (parts[k] === "layers") out.push("layers", Number(parts[++k]));
+    else if (/^\d+$/.test(parts[k])) out.push("children", Number(parts[k]));
+    else out.push(parts[k]);
+  }
+  return out;
+}
+
+/** A position's coordinates by name: [x, y], {x, y} or {radius, angle}. @req UI-50 */
+export function positionCoords(item) {
+  if (Array.isArray(item)) return Object.fromEntries(item.slice(0, 2).map((c, j) => [["x", "y"][j], c]));
+  if (isObj(item) && !("each" in item)) {
+    return Object.fromEntries(["x", "y", "radius", "angle"].filter((k) => k in item).map((k) => [k, item[k]]));
+  }
+  return {};
+}
+
+// [name, JSON segment, value] per coordinate: an array's are indices.
+const coordEntries = (item) => Object.entries(positionCoords(item))
+  .map(([name, c]) => [name, Array.isArray(item) ? ["x", "y"].indexOf(name) : name, c]);
+
+const exprOf = (v) => (isObj(v) && typeof v.expr === "string" ? v.expr : null);
+const BOUND = ["height", "rotate", "hidden", "disabled"];
+
+/** Every expression a node holds: `{property, suffix, src, kind}`, `property` the
+ * JSON segments from the node to the object holding `expr`, `suffix` how
+ * lumilangcheck's CLI names that place after the node path, `kind` its EXPR_CONTEXTS row. */
+export function* nodeExprs(node) {
+  for (const k of BOUND) {
+    const src = exprOf(node[k]);
+    if (src !== null) yield { property: [k], suffix: "", src, kind: "bound" };
+  }
+  for (const [name, seg, c] of isObj(node.at) || Array.isArray(node.at) ? coordEntries(node.at) : []) {
+    const src = exprOf(c);
+    if (src !== null) yield { property: ["at", seg], suffix: `.at.${name}`, src, kind: "at" };
+  }
+  for (const [i, item] of (Array.isArray(node.points) ? node.points : []).entries()) {
+    const coords = coordEntries(item);
+    for (const [name, seg, c] of coords) {
+      const src = exprOf(c);
+      if (src !== null) yield { property: ["points", i, seg], suffix: `.points[${i}].${name}`, src, kind: "points" };
+    }
+    if (coords.length || !isObj(item?.each)) continue;
+    for (const axis of ["x", "y"]) {
+      const src = exprOf(item.each[axis]);
+      if (src !== null) yield { property: ["points", i, "each", axis], suffix: `.points[${i}].each.${axis}`, src, kind: "each" };
+    }
+  }
+}
+
+/** Every expression in the document, with its node and what it may read:
+ * `{path, node, scope, property, suffix, src, kind, points, state, names}`. */
+export function* docExprs(doc) {
+  for (const [path, node, scope] of walkDoc(doc)) {
+    for (const site of nodeExprs(node)) {
+      const { points, state } = EXPR_CONTEXTS[site.kind];
+      yield { path, node, scope, ...site, points, state, names: ruleNames(site.kind, scope.inRepeat) };
+    }
+  }
+}

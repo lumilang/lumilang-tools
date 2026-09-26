@@ -1,8 +1,9 @@
 /* References nothing defines, definitions nothing references, faint text; state names only once the state is known. @req WEB-12 */
 import { DiagnosticSeverity } from "vscode-languageserver";
-import { RESERVED_EXPR_NAMES } from "../../lumilang/lumilangcheck.js";
+import { findNodeAtLocation } from "jsonc-parser";
+import { isRuleName, scanExpr } from "../../lumilang/lumiexpr.js";
+import { docExprs, nodeSegs } from "../../lumilang/lumilangwalk.js";
 import { contrast } from "./colour.js";
-import { readExpr } from "./expr.js";
 import { closest, inner, nodeStyleRefs, nodes, ownObjects, setAt, span, strRange, val } from "./tree.js";
 
 const warn = (range, message, fixes = []) => ({
@@ -30,10 +31,10 @@ function unknownStyle(c, str) {
 
 const known = (c, name, bindings) => !c.state || bindings.has(name) || Object.hasOwn(c.state, name);
 
-function unknownName(c, str, ref, bindings, message = `no state key or repeat binding named '${ref.name}'`) {
+function unknownName(c, str, ref, bindings) {
   const at = strRange(c.doc, str, ref.at, ref.end);
-  const best = message.startsWith("no state") && closest(ref.name, [...Object.keys(c.state || {}), ...bindings]);
-  return warn(at, message, best ? replace(at, best) : []);
+  const best = closest(ref.name, [...Object.keys(c.state || {}), ...bindings.keys()]);
+  return warn(at, `no state key or repeat binding named '${ref.name}'`, best ? replace(at, best) : []);
 }
 
 /* `$` keys: a repeat's `binding` and an `each` read the state only. */
@@ -42,27 +43,20 @@ function bindingRefs(c, node, scope) {
   for (const [obj, path] of ownObjects(node)) {
     const str = val(obj, "$");
     if (str?.type !== "string" || str.value.startsWith(".")) continue;
-    const bindings = path[0] === "each" || path[0] === "binding" ? new Set() : scope.bindings;
+    const bindings = path[0] === "each" || path[0] === "binding" ? new Map() : scope.bindings;
     if (!known(c, str.value, bindings)) out.push(unknownName(c, str, { name: str.value, at: 0, end: str.value.length }, bindings));
   }
   return out;
 }
 
-function nameProblem(c, name, scope, points) {
-  if (name === "tick" || (points && RESERVED_EXPR_NAMES.has(name))) return null;
-  if (name === "i" || name === "total") return scope.inRepeat || points ? null : `\`${name}\` is bound only inside a repeat`;
-  return known(c, name, scope.bindings) ? null : `no state key or repeat binding named '${name}'`;
-}
-
-function exprRefs(c, node, scope) {
+/* A state name no state key or binding in scope provides; a rule name is lumilangcheck's to judge, by the context table. */
+function exprRefs(c) {
   const out = [];
-  for (const [obj, path] of ownObjects(node)) {
-    const str = val(obj, "expr");
+  for (const site of c.state ? docExprs(c.data) : []) {
+    const str = site.state && findNodeAtLocation(c.tree, [...nodeSegs(site.path), ...site.property, "expr"]);
     if (str?.type !== "string") continue;
-    const points = path.includes("points");
-    for (const ref of readExpr(str.value, points).refs) {
-      const problem = !ref.call && nameProblem(c, ref.name, scope, points);
-      if (problem) out.push(unknownName(c, str, ref, scope.bindings, problem));
+    for (const ref of scanExpr(site.src, site.points).refs) {
+      if (!ref.call && !isRuleName(ref.name) && !known(c, ref.name, site.scope.bindings)) out.push(unknownName(c, str, ref, site.scope.bindings));
     }
   }
   return out;
@@ -70,14 +64,14 @@ function exprRefs(c, node, scope) {
 
 export function references(c) {
   const out = [], used = new Set();
-  for (const [node, scope] of nodes(c.tree)) {
+  for (const [node, scope] of nodes(c.tree, c.data)) {
     for (const str of nodeStyleRefs(node)) {
       used.add(str.value);
       if (!c.styles.includes(str.value)) out.push(unknownStyle(c, str));
     }
-    out.push(...bindingRefs(c, node, scope), ...exprRefs(c, node, scope));
+    out.push(...bindingRefs(c, node, scope));
     const low = contrast(c, node, scope);
     if (low) out.push(low);
   }
-  return [...out, ...unusedStyles(c, used)];
+  return [...out, ...exprRefs(c), ...unusedStyles(c, used)];
 }
