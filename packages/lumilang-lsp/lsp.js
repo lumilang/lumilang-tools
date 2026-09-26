@@ -10,6 +10,7 @@ import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
 import { COLOUR_KEYS, resolve, rgb, themeOf } from "./colour.js";
 import { checkDiagnostics } from "./locate.js";
 import { exprComplete, exprSignature, jsonExprAt } from "./expr.js";
+import { LEGEND, encode, jsonTokens, xmlTokens } from "./semantic.js";
 import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
@@ -202,6 +203,7 @@ export function serve(connection) {
       textDocumentSync: TextDocumentSyncKind.Incremental,
       completionProvider: { triggerCharacters: ['"', "<", "."] },
       signatureHelpProvider: { triggerCharacters: ["(", ","] },
+      semanticTokensProvider: { legend: LEGEND, full: true },
       hoverProvider: true, documentSymbolProvider: true, colorProvider: true,
       codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
     },
@@ -227,6 +229,7 @@ export function serve(connection) {
     const at = isXml(doc) ? xmlExprAt(doc, p.position) : jsonExprAt(doc, p.position);
     return at && exprSignature(at);
   }));
+  connection.languages.semanticTokens.on(on((doc, p, c) => encode(doc, isXml(doc) ? xmlTokens(doc, c) : jsonTokens(doc.getText(), c))));
   connection.onHover(on((doc, p, c) => (isXml(doc) ? xmlHover(doc, p.position, c) : hover(doc, p.position, c))));
   connection.onDocumentSymbol(on((doc) => (isXml(doc) ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => symbols(j).map((s) => mapSymbol(s, back))) : symbols(doc))));
   connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics, p.range)));
