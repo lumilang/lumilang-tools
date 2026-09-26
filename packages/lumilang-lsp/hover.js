@@ -156,6 +156,7 @@ const VALUE_HOVERS = [
 const KEY_HOVERS = [
   [(h) => h.key === "transition", (h) => roleDoc("state", h.parent?.transition?.ms)],
   [(h) => h.path.length === 2 && h.path[0] === "styles", (h) => styleDoc(h.key, h.c.data?.styles?.[h.key], themeOf(h.c.theme))],
+  [(h) => h.key === "style" && typeof h.parent?.t === "string", (h) => styleDoc("inline", h.parent.style, themeOf(h.c.theme))],
 ];
 
 export function richHover(c, offset) {

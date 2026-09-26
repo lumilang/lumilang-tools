@@ -91,8 +91,9 @@ export function propertiesAt(data, pointer) {
   const props = s && s.properties;
   if (!props) return [];
   return Object.entries(props).map(([name, own]) => {
-    // A $ref property keeps its words in the $defs entry it names.
-    const p = own.$ref ? { ...draft.resolveRef(own), ...own } : own;
+    // A $ref property keeps its words in the $defs entry it names, not in the one that entry names in turn.
+    const named = own.$ref?.startsWith("#/$defs/") ? draft.rootSchema.$defs?.[own.$ref.slice(8)] : null;
+    const p = own.$ref ? { ...draft.resolveRef(own), ...(named?.description ? { description: named.description } : {}), ...own } : own;
     return {
       name,
       description: p.description || "",

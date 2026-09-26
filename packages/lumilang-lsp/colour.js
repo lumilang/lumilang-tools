@@ -65,7 +65,7 @@ const plainRefs = (s) => (s?.type === "string" ? [s.value]
   : s?.type === "array" && s.children.every((x) => x.type === "string") ? s.children.map((x) => x.value) : []);
 
 export function styled(styles, node, key) {
-  const own = val(node, key);
+  const own = val(node, key) ?? val(val(node, "style"), key);
   if (own?.type === "string") return own.value;
   return plainRefs(val(node, "s")).reduce((v, r) => (typeof styles?.[r]?.[key] === "string" ? styles[r][key] : v), null);
 }

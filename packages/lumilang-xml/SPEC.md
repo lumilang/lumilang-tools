@@ -26,7 +26,8 @@ The same document in both forms:
         "binding": { "value": { "$": "levels", "ease": "follow" } },
         "children": [ { "t": "box", "h": { "expr": "value * 2" } } ] },
       { "t": "line", "points": [[0, 20], [50, 80], [100, 20]] },
-      { "t": "button", "id": "up", "text": "Up", "on": { "tap": { "emit": "blind.up" } } }
+      { "t": "button", "id": "up", "text": "Up", "style": { "radius": "2mm" },
+        "on": { "tap": { "emit": "blind.up" } } }
     ]
   }
 }
@@ -45,7 +46,7 @@ The same document in both forms:
       <box h="{= value * 2}"/>
     </repeat>
     <line points="[0,20 50,80 100,20]"/>
-    <button id="up" text="Up" on.tap.emit="blind.up"/>
+    <button id="up" text="Up" style="radius: 2mm" on.tap.emit="blind.up"/>
   </col>
 </lumilang>
 ```
@@ -66,6 +67,12 @@ The same document in both forms:
 ## Attributes
 
 - An attribute is a property: `w="fill"`. `class` is `s`.
+- `style` on a node element is its inline style (`lumilang/SPEC.md` §5), written
+  as declarations: `style="bg: surface3; radius: 2mm; when.wide.h: 9mm"`. Each
+  `name: value` is one key of the `style` object, the name dotted as an
+  attribute's is and the value in the syntax below; a `;` inside quotes,
+  braces or brackets does not end one. A `style` value that opens with `{`,
+  `[` or `'`, or holds no `:`, is an ordinary attribute value instead.
 - A dotted name is a path into an object: `on.tap.emit="blind.up"` is
   `"on": {"tap": {"emit": "blind.up"}}`, and `binding.value`, `when.wide.h`
   and `route.from` read the same way.
@@ -103,10 +110,12 @@ expression, which holds spaces and operators, from a bare state key, as
 ## Canonical form
 
 `jsonToXml` writes two-space indentation and each element's attributes on
-one line, in the JSON's key order. An object without `$` or `expr` becomes
-dotted attributes; a label's text becomes content unless it is empty or
-starts or ends with whitespace. `children` whose entries are not all nodes
-with XML-name keys (no `class`) stay one attribute in the value syntax.
+one line, in the JSON's key order. A node's `style` object becomes one
+`style` attribute of declarations, `; `-separated; any other object without
+`$` or `expr` becomes dotted attributes; a label's text becomes content
+unless it is empty or starts or ends with whitespace. `children` whose
+entries are not all nodes with XML-name keys (no `class`) stay one attribute
+in the value syntax.
 
 JSON to XML to JSON gives the same value. Elements follow attributes, so
 `children`, `styles`, `root` and `layers` may move within their object;
@@ -118,7 +127,8 @@ one pass.
 `xmlToJson(xml)` returns `{json, map, text, jsonMap}`. `map` takes a JSON
 pointer to the XML spans of its `key` and `value`, and for a string to
 `chars`, one XML offset per character, so an offset inside an expression
-survives `&lt;`. `text` is `JSON.stringify(json, null, 2)` and `jsonMap`
+survives `&lt;`; a `style` declaration's name and value map like an
+attribute's, so a finding on one lands inside the `style` attribute. `text` is `JSON.stringify(json, null, 2)` and `jsonMap`
 its spans. `mapDiagnostics(conv, diags)` moves each `range: {start, end}`
 from offsets in `text` to offsets in the XML; `toXmlOffset` and
 `toJsonOffset` move one offset either way. A malformed document throws

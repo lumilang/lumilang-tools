@@ -891,6 +891,10 @@
         }
       }
     },
+    "inline_style": {
+      "description": "A nameless class of this node's own: the keys a class takes, applied after every class `s` names, so it beats them and the node's own properties beat it. SPEC.md section 5.",
+      "$ref": "#/$defs/style"
+    },
     "action": {
       "type": "object",
       "minProperties": 1,
@@ -1186,6 +1190,9 @@
         "s": {
           "$ref": "#/$defs/style_ref"
         },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -1369,6 +1376,9 @@
         },
         "s": {
           "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -1560,6 +1570,9 @@
         "s": {
           "$ref": "#/$defs/style_ref"
         },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -1744,6 +1757,9 @@
         "s": {
           "$ref": "#/$defs/style_ref"
         },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -1848,6 +1864,9 @@
         },
         "s": {
           "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -1977,6 +1996,9 @@
         },
         "s": {
           "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -2146,6 +2168,9 @@
         "s": {
           "$ref": "#/$defs/style_ref"
         },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -2264,6 +2289,9 @@
         "s": {
           "$ref": "#/$defs/style_ref"
         },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -2371,6 +2399,9 @@
         },
         "s": {
           "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -2480,6 +2511,9 @@
         "s": {
           "$ref": "#/$defs/style_ref"
         },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
         "w": {
           "$ref": "#/$defs/size"
         },
@@ -2587,6 +2621,9 @@
         },
         "s": {
           "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -2739,6 +2776,9 @@
         },
         "s": {
           "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
         },
         "w": {
           "$ref": "#/$defs/size"
@@ -2981,6 +3021,9 @@
         },
         "s": {
           "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
         },
         "w": {
           "$ref": "#/$defs/size"
