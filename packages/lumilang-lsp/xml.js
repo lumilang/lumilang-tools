@@ -124,6 +124,25 @@ function schemaSpot(tag, dotted) {
 
 const ptr = (base, segs) => [base, ...segs].join("/");
 
+/* Inside `style="bg: surface3; ra|"`: a declaration's dotted name, or the value after its `:`. @req UI-52 */
+function styleComplete(text, off, t, edit) {
+  const start = Math.max(t.from, text.lastIndexOf(";", off - 1) + 1);
+  const part = text.slice(start, off), colon = part.indexOf(":");
+  const lead = part.length - part.trimStart().length;
+  const names = (colon < 0 ? part : part.slice(0, colon)).trim().split(".");
+  const { data, base } = schemaSpot(t.tag, ["style", ...names.slice(0, -1)]);
+  const at = ptr(base, ["style", ...names.slice(0, -1)]);
+  if (colon < 0) {
+    t.from = start + lead;
+    const prefix = names.slice(0, -1).map((s) => `${s}.`).join("");
+    return propertiesAt(data, at).map((p) => edit(`${prefix}${p.name}`, CompletionItemKind.Property, {
+      detail: p.type || undefined, documentation: p.description || undefined,
+    }));
+  }
+  t.from = start + colon + 1 + (part.slice(colon + 1).length - part.slice(colon + 1).trimStart().length);
+  return (describe(data, at, names[names.length - 1])?.values || []).map((v) => edit(String(v), CompletionItemKind.EnumMember));
+}
+
 export function xmlComplete(doc, position) {
   const text = doc.getText();
   const off = doc.offsetAt(position);
@@ -135,6 +154,7 @@ export function xmlComplete(doc, position) {
     const names = parent === "styles" ? ["style"] : [...NODE_TYPES, ...(parent === "lumilang" ? ["styles", "layer"] : [])];
     return names.map((n) => edit(n, CompletionItemKind.Class));
   }
+  if (t.kind === "value" && t.name === "style" && NODE_TYPES.includes(t.tag) && !"{['".includes(text[t.from])) return styleComplete(text, off, t, edit);
   if (t.kind === "value") {
     const segs = t.name === "class" ? ["s"] : t.name.split(".");
     if (segs[0] === "s") {

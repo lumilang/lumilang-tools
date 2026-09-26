@@ -291,8 +291,9 @@ function put(ctx, obj, key, value, ptr, keySpan, valueSpan, chars) {
   if (valueSpan) ctx.map.set(ptr, { key: keySpan, value: valueSpan, ...(chars ? { chars } : {}) });
 }
 
-function readAttrs(ctx, el, obj, ptr, rename = {}, skip = "") {
+function readAttrs(ctx, el, obj, ptr, rename = {}, skip = "", style = null) {
   for (const a of el.attrs.filter((x) => x.name !== skip)) {
+    if (a === style) { readStyle(ctx, a, obj, ptr); continue; }
     const segs = a.name.split(".");
     if (segs.includes("")) throw new XmlError(`${a.name} has an empty name part`, ctx.xml, a.nameSpan[0]);
     let target = obj, p = ptr, off = a.nameSpan[0];
@@ -318,6 +319,40 @@ function readAttrs(ctx, el, obj, ptr, rename = {}, skip = "") {
   }
 }
 
+// Declarations unless it opens with a value-syntax character or holds no `:`, so `style="{bg=x}"` and a quoted string stay values.
+const cssForm = (v) => !v.trim() || (!"{['".includes(v.trimStart()[0]) && v.includes(":"));
+
+const trimEnd = (s, from, to) => { while (to > from && SPACE.includes(s[to - 1])) to--; return to; };
+
+// Where a declaration's value ends: the next `;` outside quotes, braces and brackets.
+function valueEnd(s, i) {
+  for (let depth = 0, quoted = false; i < s.length && (quoted || depth || s[i] !== ";"); i++) {
+    if (s[i] === "'") quoted = !quoted;
+    else if (!quoted) depth += "{[".includes(s[i]) ? 1 : "}]".includes(s[i]) ? -1 : 0;
+  }
+  return i;
+}
+
+/* `style="bg: surface3; when.wide.h: 9mm"`: each declaration is an attribute of the node's `style` object. @req UI-52 */
+function readStyle(ctx, a, node, ptr) {
+  const body = {}, s = a.value, decls = [];
+  put(ctx, node, "style", body, `${ptr}/style`, a.nameSpan, [...a.span]);
+  for (let i = 0; i < s.length;) {
+    while (i < s.length && (SPACE.includes(s[i]) || s[i] === ";")) i++;
+    if (i >= s.length) break;
+    const n0 = i;
+    while (i < s.length && s[i] !== ":" && s[i] !== ";") i++;
+    const n1 = trimEnd(s, n0, i);
+    if (s[i] !== ":") throw new XmlError(`expected : after ${s.slice(n0, n1)}`, ctx.xml, a.chars[n0]);
+    for (i++; i < s.length && SPACE.includes(s[i]); i++);
+    const v0 = i;
+    i = valueEnd(s, i);
+    const v1 = trimEnd(s, v0, i);
+    decls.push({ name: s.slice(n0, n1), nameSpan: [a.chars[n0], a.chars[n1]], value: s.slice(v0, v1), chars: a.chars.slice(v0, v1 + 1), span: [a.chars[v0], a.chars[v1]] });
+  }
+  readAttrs(ctx, { attrs: decls }, body, `${ptr}/style`);
+}
+
 function text(ctx, el, allowed) {
   const t = el.texts.filter((r) => r.value.trim());
   if (!t.length) return null;
@@ -334,7 +369,8 @@ function readNode(ctx, el, ptr, keySpan) {
   }
   const node = {};
   put(ctx, node, "t", el.tag, `${ptr}/t`, el.nameSpan, el.nameSpan, range(...el.nameSpan));
-  readAttrs(ctx, el, node, ptr, { class: "s" });
+  const css = el.attrs.find((a) => a.name === "style" && cssForm(a.value));
+  readAttrs(ctx, el, node, ptr, { class: "s" }, "", css);
   const body = text(ctx, el, el.tag === "label");
   if (body) put(ctx, node, "text", body.value, `${ptr}/text`, el.inner, [body.start, body.chars[body.chars.length - 1]], body.chars);
   if (el.kids.length) {
@@ -420,14 +456,23 @@ function topValue(v) {
 }
 
 const classValue = (v) => (Array.isArray(v) && v.length > 1 ? v.map(item).join(" ") : item(v));
-const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
+export const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
 const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
 const flat = (v) => isObj(v) && Object.keys(v).length > 0 && !("$" in v) && !("expr" in v) && Object.keys(v).every((k) => NAME.test(k));
+
+const styleValue = (v) => (typeof v === "string" ? item(v) : topValue(v));
+/** A node's `style` object as its XML attribute's declarations. */
+export const styleText = (v, prefix = "") => Object.entries(v)
+  .map(([k, x]) => (flat(x) ? styleText(x, `${prefix}${k}.`) : `${prefix}${k}: ${styleValue(x)}`)).join("; ");
 
 function attrs(obj, out, rename = {}, prefix = "") {
   for (const [k, v] of Object.entries(obj)) {
     const renamed = prefix ? undefined : own(rename, k);
     if (renamed === "class") out.push(`class="${escAttr(classValue(v))}"`);
+    else if (!prefix && k === "style" && rename.s) {
+      const css = isObj(v) && Object.keys(v).every((x) => NAME.test(x));
+      out.push(`style="${escAttr(css ? styleText(v) : typeof v === "string" ? quote(v) : topValue(v))}"`);
+    }
     else if (renamed) out.push(`${renamed}="${escAttr(topValue(v))}"`);
     else if (flat(v)) attrs(v, out, {}, `${prefix}${k}.`);
     else out.push(`${prefix}${k}="${escAttr(topValue(v))}"`);
@@ -462,13 +507,16 @@ function layerXml(l) {
   return element("layer", attrs(own, []), isNode(root) ? [nodeXml(root, 2)] : [], 1);
 }
 
+/** One class of `<styles>`, as jsonToXml writes it at `depth`. */
+export const styleElement = (name, body, depth = 2) => element("style", [`name="${escAttr(name)}"`, ...attrs(body, [])], [], depth);
+
 export function jsonToXml(doc) {
   if (!isObj(doc)) throw new TypeError("a LumiLang document is a JSON object");
   const own = {}, kids = [];
   for (const [k, v] of Object.entries(doc)) {
     if (k === "version" || !NAME.test(k)) throw new TypeError(`the top-level key ${JSON.stringify(k)} has no XML form`);
     if (k === "styles" && stylesOk(v)) {
-      kids.push(element("styles", [], Object.entries(v).map(([name, b]) => element("style", [`name="${escAttr(name)}"`, ...attrs(b, [])], [], 2)), 1));
+      kids.push(element("styles", [], Object.entries(v).map(([name, b]) => styleElement(name, b)), 1));
     } else if (k === "root" && isNode(v)) kids.push(nodeXml(v, 1));
     else if (k === "layers" && layersOk(v)) kids.push(...v.map(layerXml));
     else own[k] = v;

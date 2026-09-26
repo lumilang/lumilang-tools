@@ -13,7 +13,8 @@ import { diagnostic } from "./locate.js";
 import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
-import { elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js";
+import { jsonStyleActions, xmlStyleActions } from "./inline.js";
+import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js";
 
 const STRICT = { disallowComments: true, allowTrailingComma: false };
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
@@ -118,10 +119,12 @@ export function hover(doc, position, c = {}) {
   return { contents: { kind: MarkupKind.Markdown, value: parts.join("\n\n---\n\n") }, range: span(doc, loc.previousNode) };
 }
 
-export function codeActions(doc, diagnostics) {
-  return diagnostics.flatMap((d) => (d.data?.fixes || []).map((f) => ({
+export function codeActions(doc, diagnostics, at) {
+  const fixes = diagnostics.flatMap((d) => (d.data?.fixes || []).map((f) => ({
     title: f.title, kind: CodeActionKind.QuickFix, diagnostics: [d], edit: { changes: { [doc.uri]: f.edits } },
   })));
+  if (!at) return fixes;
+  return [...fixes, ...(isXml(doc) ? xmlStyleActions(doc, at, convert(doc)) : jsonStyleActions(doc, at))];
 }
 
 export function colours(doc, c = {}) {
@@ -236,7 +239,7 @@ export function serve(connection) {
     : ['"', undefined].includes(p.context?.triggerCharacter) ? complete(doc, p.position, c) : null)));
   connection.onHover(on((doc, p, c) => (isXml(doc) ? xmlHover(doc, p.position, c) : hover(doc, p.position, c))));
   connection.onDocumentSymbol(on((doc) => (isXml(doc) ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => symbols(j).map((s) => mapSymbol(s, back))) : symbols(doc))));
-  connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics)));
+  connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics, p.range)));
   connection.onDocumentColor(on((doc, p, c) => (isXml(doc)
     ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => colours(j, c).map((x) => ({ ...x, range: back(x.range) })))
     : colours(doc, c))));

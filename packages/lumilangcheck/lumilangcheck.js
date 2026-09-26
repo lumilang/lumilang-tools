@@ -219,6 +219,24 @@ function styleRefs(node) {
   return out;
 }
 
+const INLINE_NAME = /style '([^']+)\/style':? */g;
+
+// UI-52: every rule reads a node's `style` as the class it is, named by its path.
+function inlineAsClasses(doc) {
+  const out = structuredClone(doc);
+  out.styles = { ...(out.styles || {}) };
+  for (const [path, n] of walkDoc(out)) {
+    if (!n.style) continue;
+    const name = `${path}/style`;
+    out.styles[name] = n.style;
+    const add = (s) => (s == null ? name : [...(Array.isArray(s) ? s : [s]), name]);
+    n.s = add(n.s);
+    for (const p of Object.values(n.when || {})) if (p && typeof p === "object" && "s" in p) p.s = add(p.s);
+    delete n.style;
+  }
+  return out;
+}
+
 function styleConditions(node) {
   const out = [];
   const find = (s) => {
@@ -1404,7 +1422,7 @@ export function checkLayers(doc, problems) {
 const SWIPE_SHADOWS = { left: "back", right: "back", up: "home" };
 const SYSTEM_VERBS = new Set(["home", "exit", "quit"]);
 
-/** UI-52: a swipe verb is the app's, never the runtime's `sys.` nor an exit
+/** UI-53: a swipe verb is the app's, never the runtime's `sys.` nor an exit
  * (TOUCH.md 18); the schema already refuses `down` and a bound verb. */
 export function checkSwipe(doc, problems) {
   for (const [dir, act] of Object.entries(doc.on?.swipe || {})) {
@@ -1421,10 +1439,11 @@ export function checkSwipe(doc, problems) {
 // --- entry point ------------------------------------------------------------
 
 /** Every check, schema first. `opts`: `manifest`, `state` (parsed), `still`. */
-export function check(doc, opts = {}) {
+export function check(written, opts = {}) {
   const problems = [];
-  checkSchema(doc, problems);
+  checkSchema(written, problems);
   if (problems.some(([kind]) => kind === "schema")) return problems;
+  const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
   checkIds(doc, problems);
   checkArc(doc, problems);
@@ -1449,7 +1468,8 @@ export function check(doc, opts = {}) {
     checkCapability(doc, man, problems);
     checkBudget(doc, man, problems);
   }
-  return problems;
+  // An inline style is named by its node's path, as every other finding names a place.
+  return problems.map(([kind, msg]) => [kind, msg.replace(INLINE_NAME, "$1.style: ")]);
 }
 
 // --- report / CLI ------------------------------------------------------
