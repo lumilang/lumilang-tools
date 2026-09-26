@@ -146,7 +146,7 @@ function styleComplete(text, off, t, edit) {
 }
 
 const ENTITY = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
-const decode = (s) => s.replace(/&(lt|gt|amp|quot|apos);/g, (_, e) => ENTITY[e]);
+export const decode = (s) => s.replace(/&(lt|gt|amp|quot|apos);/g, (_, e) => ENTITY[e]);
 
 /* The expression a document typed so far converts to: as it is, else closed at the cursor. */
 function convertAround(text, off) {

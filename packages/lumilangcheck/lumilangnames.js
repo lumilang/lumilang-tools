@@ -11,5 +11,8 @@ export const LAYOUT_KEYS = [
   "max_lines", "text_align", "text_overflow", "scroll", "scroll_snap",
 ];
 
+/** Keys that say what a touch does. */
+export const EVENT_KEYS = ["on", "tap", "hold", "change", "dismiss", "swipe", "emit", "nav", "set"];
+
 export const ARC_KEYS = ["arc_color", "track_color", "arc_width", "from", "to", "arc_knob", "arc_mode"];
 export const LINE_KEYS = ["stroke_color", "stroke_width", "fill_color"];
