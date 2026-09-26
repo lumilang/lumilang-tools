@@ -9,11 +9,12 @@ import { getLocation, parse, parseTree } from "jsonc-parser";
 import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
 import { COLOUR_KEYS, resolve, rgb, themeOf } from "./colour.js";
 import { checkDiagnostics } from "./locate.js";
+import { exprComplete, exprSignature, jsonExprAt } from "./expr.js";
 import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
-import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js";
+import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
 
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
 const LUMILANG = /\.lumilang\.(json|xml)$/;
@@ -53,6 +54,8 @@ function documentNames(path, tree, data, c) {
 }
 
 export function complete(doc, position, c = {}) {
+  const inExpr = jsonExprAt(doc, position);
+  if (inExpr) return exprComplete(inExpr, c);
   const { loc, tree, data } = context(doc, position);
   const at = doc.offsetAt(position);
   const typed = loc.previousNode;
@@ -198,6 +201,7 @@ export function serve(connection) {
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
       completionProvider: { triggerCharacters: ['"', "<", "."] },
+      signatureHelpProvider: { triggerCharacters: ["(", ","] },
       hoverProvider: true, documentSymbolProvider: true, colorProvider: true,
       codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
     },
@@ -217,8 +221,12 @@ export function serve(connection) {
     if (doc) publish(doc);
   });
   // "<" and "." are XML's triggers; in JSON they would pop the list up inside "1.5mm".
-  connection.onCompletion(on((doc, p, c) => (isXml(doc) ? xmlComplete(doc, p.position)
+  connection.onCompletion(on((doc, p, c) => (isXml(doc) ? xmlComplete(doc, p.position, c)
     : ['"', undefined].includes(p.context?.triggerCharacter) ? complete(doc, p.position, c) : null)));
+  connection.onSignatureHelp(on((doc, p) => {
+    const at = isXml(doc) ? xmlExprAt(doc, p.position) : jsonExprAt(doc, p.position);
+    return at && exprSignature(at);
+  }));
   connection.onHover(on((doc, p, c) => (isXml(doc) ? xmlHover(doc, p.position, c) : hover(doc, p.position, c))));
   connection.onDocumentSymbol(on((doc) => (isXml(doc) ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => symbols(j).map((s) => mapSymbol(s, back))) : symbols(doc))));
   connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics, p.range)));

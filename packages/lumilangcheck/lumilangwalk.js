@@ -93,6 +93,13 @@ export function* nodeExprs(node) {
   }
 }
 
+/** The expression whose holding object is at JSON segments `segs`, or null. */
+export function exprSiteAt(doc, segs) {
+  const want = JSON.stringify(segs);
+  for (const site of docExprs(doc)) if (JSON.stringify([...nodeSegs(site.path), ...site.property]) === want) return site;
+  return null;
+}
+
 /** Every expression in the document, with its node and what it may read:
  * `{path, node, scope, property, suffix, src, kind, points, state, names}`. */
 export function* docExprs(doc) {
