@@ -3,12 +3,9 @@ import { DiagnosticSeverity } from "vscode-languageserver";
 import { EXPR_FUNCS } from "../../lumilang/lumiexpr.js";
 import { propertiesAt } from "../../lumilang/schemacheck.js";
 import { plainExpr, readExpr } from "./expr.js";
-import { closest, inner, ownObjects, prop, range, span, strRange, val } from "./tree.js";
+import { closest, inner, ownObjects, prop, span, strRange, val } from "./tree.js";
 
 const WHERE = /^([A-Za-z_][\w-]*(?:\/[\w-]+)*)((?:\.[A-Za-z_]\w*|\[\d+\])*)(?:\.\.\d+)?:\s+/;
-const PATH = String.raw`(?:root|layers)[^\s,]*`;
-const LIST = new RegExp(String.raw`: (${PATH}(?:, ${PATH})*)(?:, … \(\d+ nodes\))?$`);
-const EMBED = /\b((?:root|layers)(?:\/[\w-]+)+): /g;
 
 function stepInto(value, seg) {
   if (value?.type === "object") {
@@ -113,18 +110,10 @@ function located(c) {
   return { range: home(c.doc, c.at), message: c.rest };
 }
 
-function unlocated(doc, tree, message) {
+function styleFinding(doc, tree, message) {
   const style = /^style '([^']+)'/.exec(message);
   const def = style && prop(val(tree, "styles"), style[1]);
-  if (def) return { range: span(doc, def.children[0]), message };
-  const list = LIST.exec(message);
-  const paths = [...[...message.matchAll(EMBED)].map((m) => m[1]), ...(list ? list[1].split(", ") : [])];
-  const ats = paths.map((p) => resolve(tree, p.split("/"))).filter(Boolean);
-  if (!ats.length) return { range: range(doc, 0, 1), message };
-  return {
-    range: home(doc, ats[0]), message: (list ? message.slice(0, list.index) : message).replace(EMBED, ""),
-    related: ats.slice(1).map((at) => ({ location: { uri: doc.uri, range: home(doc, at) }, message: "also here" })),
-  };
+  return def ? { range: span(doc, def.children[0]), message } : { message };
 }
 
 export function diagnostic(doc, tree, data, [kind, message]) {
@@ -137,8 +126,9 @@ export function diagnostic(doc, tree, data, [kind, message]) {
     const target = suffix.length ? resolve(at.value, suffix) || at : at;
     found = located({ doc, tree, data, segs, at: target, points: suffix.includes("points"), rest: message.slice(w[0].length) });
   } else {
-    found = unlocated(doc, tree, message);
+    found = styleFinding(doc, tree, message);
   }
+  // A finding that names nothing has no range; lsp.js sends it as `lumilang/unlocated`.
   return {
     range: found.range, message: found.message, relatedInformation: found.related,
     severity: kind === "warn" ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
