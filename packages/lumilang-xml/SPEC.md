@@ -141,6 +141,29 @@ JSON to XML to JSON gives the same value, that pair aside. Elements follow attri
 JSON member order carries no meaning. XML to JSON to XML is stable after
 one pass.
 
+## Formatting
+
+`format.js` lays a document out (WEB-14); lumilang-lsp's formatting, the docs
+editor's Format (Shift-Alt-F) and `tools/lumilang_format.js` all call it.
+
+- XML: two-space indentation; a start tag past 100 columns puts each
+  attribute on its own line and its `>` or `/>` on the next. A node's
+  attributes sort `id`, `class`, the kind's own keys, the keys every widget
+  takes, any other, `style`, `at`, `on.*`; a dotted name sorts by its first
+  part. `style` from three declarations puts one per line, aligned. One
+  `<point>` per line; `<points>` wraps at eight pairs. A label's or
+  button's text and every comment are kept as written.
+- JSON: two-space indentation, key order kept, an array or object inline
+  when it fits in 100 columns.
+- Expressions, both forms: one space either side of a binary operator and
+  after a comma; in XML a long one breaks before its outermost operators,
+  continued under its first character. A line break inside `{= …}` reads as
+  one space. An expression that does not parse is left as written.
+
+Formatting twice gives the same text, and the result parses to the same
+document but for key order and expression spacing; XML that would not, or
+that would lose a comment, is refused.
+
 ## Source map
 
 `xmlToJson(xml)` returns `{json, map, text, jsonMap}`. `map` takes a JSON
