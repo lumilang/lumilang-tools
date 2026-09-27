@@ -21,7 +21,9 @@
     "value", "scale_mode", "scale_labels", "scale_ticks", "scale_major_every",
     "points", "rotate", "needle", "ticks", "route", "poc_trend", "length",
     "count", "inner", "outer", "shape", "binding", "then", "else", "kind",
-    "x", "y", "radius", "angle", "period", "repeat"
+    "x", "y", "radius", "angle", "period", "repeat", "drag", "drag_end",
+    "drag_cancel", "mode", "step", "direction", "min_angle", "max_angle",
+    "min_radius", "max_radius", "cyclic", "dragging"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
@@ -38,6 +40,7 @@
     "background_opacity", "color", "opacity", "border_color", "border_radius", "stroke_color",
     "stroke_width", "scroll", "page", "round_inner", "round_outer",
     "horizontal_top", "horizontal_bottom", "vertical_left", "vertical_right",
-    "curve", "orthogonal", "straight"
+    "curve", "orthogonal", "straight", "absolute", "relative", "to_left",
+    "to_top", "clockwise", "counter_clockwise", "outward", "inward"
   ]
 }
