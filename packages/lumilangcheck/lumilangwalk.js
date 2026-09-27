@@ -65,7 +65,7 @@ const coordEntries = (item) => Object.entries(positionCoords(item))
   .map(([name, c]) => [name, Array.isArray(item) ? ["x", "y"].indexOf(name) : name, c]);
 
 const exprOf = (v) => (isObj(v) && typeof v.expr === "string" ? v.expr : null);
-const BOUND = ["height", "rotate", "hidden", "disabled"];
+const BOUND = ["width", "height", "rotate", "hidden", "disabled"];
 
 /** Every expression a node holds: `{property, suffix, src, kind}`, `property` the
  * JSON segments from the node to the object holding `expr`, `suffix` how

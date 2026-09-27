@@ -199,8 +199,17 @@ function* whenBindings(node) {
   }
 }
 
+/* An `at`'s coordinates that read state. @req UI-55 */
+function* atBindings(at) {
+  for (const [name, c] of Object.entries(positionCoords(at))) {
+    const seg = Array.isArray(at) ? ["x", "y"].indexOf(name) : name;
+    for (const b of propBindings(name, c)) yield { ...b, prop: `at.${name}`, property: ["at", seg] };
+  }
+}
+
 function* propBindings(k, v) {
   if (!v || typeof v !== "object") return;
+  if (k === "at") { yield* atBindings(v); return; }
   if ("$" in v) { yield { prop: k, key: v.$, property: [k] }; return; }
   if (typeof v.expr === "string") {
     for (const [key, token] of exprNameTokens(v.expr)) yield { prop: k, key, property: [k], token };
@@ -1090,8 +1099,8 @@ export function checkAt(doc, problems) {
 // --- expressions, each where it sits (UI-41/UI-43/UI-44/UI-50/UI-51) --------
 
 /* A bound `height`/`rotate`/`hidden`/`disabled`: no per-frame or resize trigger. */
-export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop]) {
-  exprFindings(h.expr, here(path, { property }), problems);
+export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined) {
+  exprFindings(h.expr, here(path, where ? { where, property } : { property }), problems);
   const refused = unboundRuleNames(h.expr, new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
   for (const [name, token] of byName(refused)) {
     problems.push(err("schema", here(path, { property, token }), `bound '${prop}' expression references `
@@ -1101,14 +1110,21 @@ export function checkHExprOne(path, h, problems, inRepeat = false, prop = "heigh
   }
 }
 
-/* `at` is evaluated once, at build: `i`/`total` and arithmetic, nothing else. */
-function checkAtExpr(site, problems) {
-  exprFindings(site.src, here(site.path, { where: site.path + site.suffix, property: site.property }), problems);
-  const read = readNames(site.src, (n) => !isExprFunc(n) && !site.names.has(n));
-  const axis = site.suffix.slice(".at.".length);
-  for (const [name, token] of byName(read)) {
-    problems.push(err("schema", here(site.path, { property: site.property, token }), `\`at.${axis}\` reads '${name}' - \`at\` is evaluated once, `
-      + "at build, from `i`/`total` and arithmetic"));
+/* A `%` in a bound size is of the parent's content box, read as its own part:
+ * inside a function it would not scale with that box. @req UI-55 */
+function checkSizePct(path, prop, src, problems) {
+  const calls = [];
+  let call = false;
+  for (const t of lexExpr(src)) {
+    const text = src.slice(t.at, t.end);
+    if (t.type === "call") call = true;
+    else if (text === "(") { calls.push(call); call = false; }
+    else if (text === ")") calls.pop();
+    else if (t.type === "number" && text.endsWith("%") && calls.includes(true)) {
+      problems.push(err("schema", here(path, { property: [prop], token: { at: t.at, end: t.end } }),
+        `\`${text}\` inside a function - a \`${prop}\` expression reads \`%\` of the parent's `
+        + "content box as a part of its own, which a function would not scale; keep it outside"));
+    }
   }
 }
 
@@ -1130,8 +1146,12 @@ function checkPointsExpr(site, problems) {
 
 export function checkExprs(doc, problems) {
   for (const site of docExprs(doc)) {
-    if (site.kind === "bound") checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.property[0]);
-    else if (site.kind === "at") checkAtExpr(site, problems);
+    const prop = site.property[0];
+    if (site.kind === "bound") checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop);
+    else if (site.kind === "at") {
+      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.suffix.slice(1), site.property, site.path + site.suffix);
+    }
+    if (site.kind === "bound" && (prop === "width" || prop === "height")) checkSizePct(site.path, prop, site.src, problems);
     else checkPointsExpr(site, problems);
   }
 }
@@ -1300,7 +1320,7 @@ function eased(v, keys, parent, mult, out) {
 
 function easeSlots(keys, parent, mult) {
   const key = keys[keys.length - 1];
-  if (keys[keys.length - 2] === "binding" || key === "height" || key === "rotate") return mult;
+  if (["binding", "at"].includes(keys[keys.length - 2]) || ["width", "height", "rotate"].includes(key)) return mult;
   if (key === "value" && ("type" in parent || keys[keys.length - 2] === "needle")) return 1;
   return null;
 }
@@ -1321,7 +1341,7 @@ export function checkEase(doc, problems) {
     }
     if (n === null) {
       problems.push(err("ease", at, `\`ease\` on \`${key}\` - only a \`value\`, `
-        + "a `height`, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"));
+        + "a `width`, a `height`, an `at` coordinate, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"));
       continue;
     }
     if (slots <= EASE_SLOTS && slots + n > EASE_SLOTS) {
@@ -1329,8 +1349,8 @@ export function checkEase(doc, problems) {
         + `${EASE_SLOTS} - past that it snaps (UI-49)`));
     }
     slots += n;
-    if (key === "height") {
-      problems.push(warn("ease", at, "an eased `height` relayouts its parent on every "
+    if (key === "height" || key === "width") {
+      problems.push(warn("ease", at, `an eased \`${key}\` relayouts its parent on every `
         + "frame of the sweep; ease a `value` or a line's points "
         + "where the design allows (UI-49)"));
     }

@@ -233,7 +233,7 @@
       }
     },
     "expr_binding": {
-      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key. `min`/`max`/`eq`/`ne`/`gt`/`lt` are here for schema parity with the `$` arm's own shape; `height` itself only ever reads `min`, as a fallback on an unresolved name - never a clamp - same as it already did for the `$` arm. Scoped to $defs/bound_size (a box's own `height`) alone, not to $defs/binding itself: `text`/`value`/`hidden`/`disabled`/`on.*.emit` still require `$`, since only `height`'s own build/patch path (lumilang.c's bound_value(), lumilang_build.inc's resolve_h()) evaluates this shape - UI-41. A `tick`/`progress`/`vw`/`vh`/`mm`/`pct`-referencing name is refused by lumilangcheck.js, everywhere: `tick` resolves internally in lumilang_expr.inc, never through the lookup that `min`-fallback depends on, and `progress`/`vw`/`vh`/`mm`/`pct` are a `line`'s own points-expr triggers (a per-frame anim, a resize handler) that a plain box's bound `height` does not have. `i`/`total` are refused the same way OUTSIDE a `repeat` node's subtree - they resolve internally too, exactly like `tick` - but are legal INSIDE one (UI-51), bound to the repeated instance being built rather than fixed at 0.",
+      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key, for a bound `width`/`height` ($defs/bound_size) and a flag ($defs/flag). A size reads a bare number as pixels, `mm` as millimetres and `%` as of the parent's content box (UI-55). `min` is the fallback on an unresolved name, never a clamp; the other comparison keys are here for parity with the `$` arm. lumilangcheck.js refuses the names `tick`/`progress`/`vw`/`vh`/`mm`/`pct` (no per-frame or resize trigger here) and `i`/`total` outside a `repeat` (UI-41, UI-51).",
       "type": "object",
       "required": [
         "expr"
@@ -569,7 +569,7 @@
           ]
         },
         "when": {
-          "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, \u201cWhich value wins\u201d.",
+          "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, “Which value wins”.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -1210,7 +1210,7 @@
           "$ref": "#/$defs/inline_style"
         },
         "width": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "height": {
           "$ref": "#/$defs/bound_size"
@@ -1400,10 +1400,10 @@
           "$ref": "#/$defs/inline_style"
         },
         "width": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "height": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "min_width": {
           "$ref": "#/$defs/bound"
@@ -1596,10 +1596,10 @@
           "$ref": "#/$defs/inline_style"
         },
         "width": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "height": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "min_width": {
           "$ref": "#/$defs/bound"
@@ -3207,7 +3207,7 @@
       }
     },
     "patch": {
-      "description": "A node property override applied for one size class. Structure is not patchable \u2014 only presentation.",
+      "description": "A node property override applied for one size class. Structure is not patchable — only presentation.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -3550,9 +3550,132 @@
         }
       ]
     },
+    "at_coord": {
+      "description": "A coordinate that reads state: an `expr` (state keys, `i`/`total` and arithmetic) or a `$` key, either with its own `ease` (UI-55). Placed again on every state change that moves it, with no rebuild.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "expr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "ease": {
+              "$ref": "#/$defs/ease"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/scoped_name"
+            },
+            "ease": {
+              "$ref": "#/$defs/ease"
+            }
+          }
+        }
+      ]
+    },
     "at": {
-      "description": "Places this widget's centre at a $defs/position of its parent box (UI-51): `[x, y]`/`{x, y}` from the box's top-left, `{radius, angle}` from its centre. Always upright and out of flow: it never changes its box's size, and moves when that size changes. Read inside a `box` of any size; refused inside a row or col. A coordinate `expr` is evaluated once, at build: `i`/`total` and arithmetic.",
-      "$ref": "#/$defs/position"
+      "description": "Places this widget's centre at a position of its parent box (UI-51): `[x, y]`/`{x, y}` from the box's top-left, each 0-100 of the box, or `{radius, angle}` from its centre - radius in the same units (50 reaches the edge), angle in degrees clockwise from three o'clock. Always upright and out of flow: it never changes its box's size, and moves when that size changes. Read inside a `box` of any size; refused inside a row or col. A coordinate may read state through `$defs/at_coord`, and is placed again when it moves (UI-55).",
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "$ref": "#/$defs/at_coord"
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "$ref": "#/$defs/at_coord"
+                }
+              ]
+            },
+            "y": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "$ref": "#/$defs/at_coord"
+                }
+              ]
+            },
+            "radius": {
+              "description": "From the box centre, 0-100 units of the box: 50 reaches its edge.",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                {
+                  "$ref": "#/$defs/at_coord"
+                }
+              ]
+            },
+            "angle": {
+              "description": "Degrees clockwise from three o'clock.",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/at_coord"
+                }
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "x",
+                "y"
+              ]
+            },
+            {
+              "required": [
+                "radius",
+                "angle"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "points": {
       "description": "A shape's vertices, each a $defs/position relative to the node's own box as laid out, and read again whenever its size changes - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `each` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `tick` the render clock, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
