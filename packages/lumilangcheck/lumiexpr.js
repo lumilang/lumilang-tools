@@ -52,7 +52,7 @@ const POINTS_NAMES = ["i", "total", "tick", "vw", "vh", "mm", "pct"];
  * whether `vw`/`vh` unit suffixes are desugared (`points`). */
 export const EXPR_CONTEXTS = {
   bound: { names: [], repeat: ["i", "total"], state: true, points: false },
-  at: { names: [], repeat: ["i", "total"], state: false, points: false },
+  at: { names: [], repeat: ["i", "total"], state: true, points: false },
   points: { names: POINTS_NAMES, repeat: [], state: true, points: true },
   each: { names: [...POINTS_NAMES, "progress"], repeat: [], state: true, points: true },
 };
