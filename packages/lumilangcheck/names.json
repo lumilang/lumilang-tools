@@ -19,7 +19,7 @@
     "value", "scale_mode", "scale_labels", "scale_ticks", "scale_major_every",
     "points", "rotate", "needle", "ticks", "route", "poc_trend", "length",
     "count", "inner", "outer", "shape", "binding", "then", "else", "kind",
-    "x", "y", "radius", "angle", "period"
+    "x", "y", "radius", "angle", "period", "repeat"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",

@@ -587,7 +587,7 @@ export function checkExpr(src, where, problems) {
 }
 
 // vw/vh/mm/pct/progress: resolved before the state, so a state key by that name is never read.
-const SHADOWING = EXPR_CONTEXTS.each.names.filter((n) => !EXPR_BUILTINS.includes(n));
+const SHADOWING = EXPR_CONTEXTS.point_repeat.names.filter((n) => !EXPR_BUILTINS.includes(n));
 
 /** The rule names an expression reads that its context does not bind, each with its first token. */
 const unboundRuleNames = (src, names) => readNames(src, (n) => isRuleName(n) && !names.has(n));
@@ -1128,19 +1128,19 @@ function checkSizePct(path, prop, src, problems) {
   }
 }
 
-/* A points coordinate: desugared units; `progress` only in an `each` block, bound by its `period`. */
+/* A points coordinate: desugared units; `progress` only in a `repeat` block, bound by its `period`. */
 function checkPointsExpr(site, problems) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems, true);
   if (scanExpr(site.src, true).error) return;
   for (const [name, token] of unboundRuleNames(site.src, site.names)) {
-    problems.push(err("schema", { ...loc, token }, `references '${name}', which only an \`each\` block's `
+    problems.push(err("schema", { ...loc, token }, `references '${name}', which only a \`repeat\` block's `
       + "`period` binds - here it is always 0"));
   }
   const progress = readNames(site.src, (n) => n === "progress").get("progress");
-  if (progress && site.names.has("progress") && !site.node.points[site.property[1]].each.period) {
+  if (progress && site.names.has("progress") && !site.node.points[site.property[1]].repeat.period) {
     problems.push(err("schema", { ...loc, token: progress }, "references 'progress' but this "
-      + "'each' block states no 'period' - renders frozen at progress=0"));
+      + "'repeat' block states no 'period' - renders frozen at progress=0"));
   }
 }
 
@@ -1198,8 +1198,8 @@ const LUMILANG_POINTS_MAX_EXPANDED = 16;
 
 function linePtItemCount(item) {
   if (Object.keys(positionCoords(item)).length) return 1;
-  if (item && typeof item === "object" && item.each && typeof item.each === "object") {
-    const count = item.each.count ?? 1;
+  if (item && typeof item === "object" && item.repeat && typeof item.repeat === "object") {
+    const count = item.repeat.count ?? 1;
     return (Number.isInteger(count) && count >= 1) ? count : 1;
   }
   return 0;

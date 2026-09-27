@@ -54,7 +54,7 @@ export function nodeSegs(path) {
 /** A position's coordinates by name: [x, y], {x, y} or {radius, angle}. @req UI-50 */
 export function positionCoords(item) {
   if (Array.isArray(item)) return Object.fromEntries(item.slice(0, 2).map((c, j) => [["x", "y"][j], c]));
-  if (isObj(item) && !("each" in item)) {
+  if (isObj(item) && !("repeat" in item)) {
     return Object.fromEntries(["x", "y", "radius", "angle"].filter((k) => k in item).map((k) => [k, item[k]]));
   }
   return {};
@@ -85,10 +85,10 @@ export function* nodeExprs(node) {
       const src = exprOf(c);
       if (src !== null) yield { property: ["points", i, seg], suffix: `.points[${i}].${name}`, src, kind: "points" };
     }
-    if (coords.length || !isObj(item?.each)) continue;
+    if (coords.length || !isObj(item?.repeat)) continue;
     for (const axis of ["x", "y"]) {
-      const src = exprOf(item.each[axis]);
-      if (src !== null) yield { property: ["points", i, "each", axis], suffix: `.points[${i}].each.${axis}`, src, kind: "each" };
+      const src = exprOf(item.repeat[axis]);
+      if (src !== null) yield { property: ["points", i, "repeat", axis], suffix: `.points[${i}].repeat.${axis}`, src, kind: "point_repeat" };
     }
   }
 }

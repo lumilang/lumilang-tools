@@ -38,7 +38,7 @@ export const EXPR_RULE_NAMES = {
   i: "the index, from 0, of this repeat instance or of this point in the expanded `points`",
   total: "the repeat's `count`, or the length of the expanded `points`",
   tick: "the render clock, in milliseconds",
-  progress: "`(tick % period) / period`, 0 to 1, from this `each` block's `period`",
+  progress: "`(tick % period) / period`, 0 to 1, from this points `repeat` block's `period`",
   vw: "1% of the box's width, in this coordinate's percent",
   vh: "1% of the box's height, in this coordinate's percent",
   mm: "one millimetre on this board, in this coordinate's percent",
@@ -54,7 +54,7 @@ export const EXPR_CONTEXTS = {
   bound: { names: [], repeat: ["i", "total"], state: true, points: false },
   at: { names: [], repeat: ["i", "total"], state: true, points: false },
   points: { names: POINTS_NAMES, repeat: [], state: true, points: true },
-  each: { names: [...POINTS_NAMES, "progress"], repeat: [], state: true, points: true },
+  point_repeat: { names: [...POINTS_NAMES, "progress"], repeat: [], state: true, points: true },
 };
 
 // Own keys only: `toString` is not a function nor a rule name.
