@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
 import { docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
+import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 
 export const motionData = JSON.parse(readFileSync(new URL("./motion.json", import.meta.url)));
@@ -1527,16 +1528,195 @@ function checkStateNode(styles, path, n, problems) {
     + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
 }
 
+// --- components (UI-58) ------------------------------------------------------
+
+/** The core node types; any other `type` names a component or nothing. */
+export const NODE_TYPES = new Set(lumilangSchema.$defs.node.properties.type.enum);
+const COMPONENT_NAME = new RegExp(lumilangSchema.$defs.component_name.pattern);
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const kindOf = (v) => (v === null ? "null" : Array.isArray(v) ? "list" : typeof v);
+const bindingLike = (v) => isObj(v) && ("$" in v || "expr" in v || "param" in v);
+
+function* componentTrees(doc) {
+  for (const [name, def] of Object.entries(isObj(doc.components) ? doc.components : {})) {
+    if (isObj(def) && isObj(def.root)) yield [`components/${name}/root`, def.root, name];
+  }
+}
+
+/* Each `{"param": …}` below a node's own keys (not its children), with its JSON segments. */
+function* paramRefs(v, segs) {
+  if (isParamRef(v)) { yield [segs, v.param]; return; }
+  if (!v || typeof v !== "object") return;
+  for (const [k, x] of Object.entries(v)) if (!(segs.length === 0 && k === "children")) yield* paramRefs(x, [...segs, k]);
+}
+
+function componentUses(doc, root) {
+  const out = new Set();
+  for (const [, n] of walk(root)) if (componentOf(doc, n, NODE_TYPES)) out.add(n.type);
+  return out;
+}
+
+/* A cycle through `name`, or how many components deep its use goes. */
+function componentDepth(doc, name, trail = []) {
+  if (trail.includes(name)) return { cycle: [...trail, name] };
+  const root = doc.components[name]?.root;
+  let depth = 1;
+  for (const used of isObj(root) ? componentUses(doc, root) : []) {
+    const r = componentDepth(doc, used, [...trail, name]);
+    if (r.cycle) return r;
+    depth = Math.max(depth, 1 + r.depth);
+  }
+  return { depth };
+}
+
+function checkParams(name, def, problems) {
+  if ("params" in def && !isObj(def.params)) problems.push(err("component", here(`components/${name}`, { property: ["params"] }), "`params` names each parameter and its default"));
+  for (const p of Object.keys(isObj(def.params) ? def.params : {})) {
+    const pat = here(`components/${name}`, { property: ["params", p] });
+    if (!COMPONENT_NAME.test(p)) problems.push(err("component", pat, `'${p}' is not a parameter name: snake_case, at most 24 characters`));
+    if (p === "type" || p === "id" || PLACEMENT.has(p)) problems.push(err("component", pat, `\`${p}\` names or places an instance; a parameter cannot be called that`));
+  }
+}
+
+function checkDefRoot(doc, name, def, problems) {
+  const at = here(`components/${name}/root`);
+  if ("id" in def.root) problems.push(err("component", { ...at, property: ["id"] }, "a definition's root states no id: it takes the instance's"));
+  if (componentOf(doc, def.root, NODE_TYPES)) problems.push(err("component", at, "a component's root is a core node, not another component"));
+  const r = componentDepth(doc, name);
+  if (r.cycle) problems.push(err("component", here(`components/${name}`), `'${name}' uses itself: ${r.cycle.join(" -> ")}`));
+  else if (r.depth > MAX_DEPTH) problems.push(err("component", here(`components/${name}`), `'${name}' nests ${r.depth} components deep, over ${MAX_DEPTH}`));
+}
+
+function checkDefinition(doc, name, def, problems) {
+  const at = here(`components/${name}`);
+  if (!COMPONENT_NAME.test(name)) problems.push(err("component", at, `'${name}' is not a component name: snake_case, at most 24 characters`));
+  if (NODE_TYPES.has(name)) problems.push(err("component", at, `'${name}' is a core node type; a component takes a name of its own`));
+  if (!isObj(def)) { problems.push(err("component", at, "a component is {params, root}")); return; }
+  for (const k of Object.keys(def)) if (k !== "params" && k !== "root") problems.push(err("component", here(`components/${name}`, { property: [k] }), `\`${k}\` - a component is {params, root}`));
+  checkParams(name, def, problems);
+  if (!isObj(def.root) || typeof def.root.type !== "string") problems.push(err("component", at, "a component needs a `root` node"));
+  else checkDefRoot(doc, name, def, problems);
+}
+
+function checkInstance(doc, path, n, scope, problems) {
+  const def = componentOf(doc, n, NODE_TYPES);
+  const declared = isObj(def.params) ? def.params : {};
+  if (typeof n.id !== "string") problems.push(err("component", here(path), "an instance needs an `id`: it scopes every key, verb and id inside"));
+  if (scope.inEach) problems.push(err("component", here(path), "an instance is never an `each` template: a copy per item would undo the virtualisation"));
+  for (const [k, v] of Object.entries(n)) {
+    if (k === "type" || k === "id" || PLACEMENT.has(k)) continue;
+    const at = here(path, { property: [k] });
+    if (!(k in declared)) {
+      problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
+    } else if (declared[k] !== null && !bindingLike(v) && kindOf(v) !== kindOf(declared[k])) {
+      problems.push(warn("component", at, `\`${k}\` is a ${kindOf(v)} here and a ${kindOf(declared[k])} by default`));
+    }
+  }
+  for (const [p, dflt] of Object.entries(declared)) {
+    if (dflt === null && !(p in n)) problems.push(err("component", here(path), `'${n.type}' needs \`${p}\``, { data: { code: "missing-param", name: p } }));
+  }
+}
+
+function checkTree(doc, tree, path, body, problems) {
+  const declared = body && isObj(doc.components[body].params) ? doc.components[body].params : {};
+  for (const [p, n, scope] of walk(tree, path)) {
+    if (componentOf(doc, n, NODE_TYPES)) checkInstance(doc, p, n, scope, problems);
+    if (n.type === "repeat" && scope.inRepeat) problems.push(err("component", here(p), "a repeat inside a repeat: a repeat does not nest"));
+    if (n.type === "repeat" && "binding" in n && (n.children || []).some((c) => [...walk(c)].some(([, m]) => componentOf(doc, m, NODE_TYPES)))) {
+      problems.push(err("component", here(p, { property: ["binding"] }), "a repeat of an instance takes no `binding`: pass each copy's values as parameters"));
+    }
+    for (const [segs, name] of paramRefs(n, [])) {
+      const at = here(p, { property: segs });
+      if (!body) problems.push(err("component", at, "`param` reads a component's parameter, and this is outside every component"));
+      else if (!(name in declared)) problems.push(err("component", at, `'${body}' has no parameter \`${name}\``));
+    }
+  }
+}
+
+/** A document's components: each definition, each instance's id and parameters, and every `param`. */
+export function checkComponents(doc, problems) {
+  if (!isObj(doc.components)) {
+    if ("components" in doc) problems.push(err("component", here("components"), "`components` maps each name to {params, root}"));
+    return;
+  }
+  for (const [name, def] of Object.entries(doc.components)) checkDefinition(doc, name, def, problems);
+  for (const [path, tree] of roots(doc)) checkTree(doc, tree, path, null, problems);
+  for (const [path, tree, name] of componentTrees(doc)) checkTree(doc, tree, path, name, problems);
+}
+
+const NAMING = new Set(["$", "set", "emit"]);
+
+/* `/key` outside a component: a `$`, a drag or `set` key, an emit. */
+function* absoluteNames(v, segs, pk = null) {
+  if (!v || typeof v !== "object") return;
+  for (const [k, x] of Object.entries(v)) {
+    if (segs.length === 0 && k === "children") continue;
+    const at = [...segs, k];
+    if (typeof x === "string") {
+      if ((NAMING.has(k) || pk === "on") && x.startsWith("/")) yield [at, x];
+    } else if (k === "set" && isObj(x)) {
+      yield* Object.keys(x).filter((key) => key.startsWith("/")).map((key) => [[...at, key], key]);
+    } else yield* absoluteNames(x, at, k);
+  }
+}
+
+export function checkAbsolute(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    for (const [segs, name] of absoluteNames(n, [])) {
+      problems.push(err("component", here(path, { property: segs }), `'${name}' names a global key from inside a component; out here every key is global - write '${name.slice(1)}'`));
+    }
+  }
+}
+
+/* A path's node segments: a pointer's `children/N` reads as a node path's `N`. */
+function nodePathSegs(path) {
+  const segs = path.split("/");
+  return segs.filter((s, i) => s !== "children" || !/^\d+$/.test(segs[i + 1] ?? ""));
+}
+
+/* A finding on the written-out document, placed where its source was written. */
+function relocate(f, origin) {
+  const segs = f.path ? nodePathSegs(f.path) : [];
+  let n = segs.length;
+  while (n > 0 && !origin.has(segs.slice(0, n).join("/"))) n--;
+  if (n === 0) return f;
+  const o = origin.get(segs.slice(0, n).join("/"));
+  const path = [o.path, ...segs.slice(n)].join("/");
+  const tail = String(f.where ?? "").startsWith(f.path) ? f.where.slice(f.path.length) : "";
+  const out = { ...f, path, where: path + tail + (o.instance ? ` (in ${o.instance})` : "") };
+  if (f.related?.path) out.related = relocate(f.related, origin);
+  return out;
+}
+
+function checkWithComponents(written, opts) {
+  const problems = [];
+  checkComponents(written, problems);
+  checkAbsolute(written, problems);
+  if (problems.some((f) => f.severity === "error")) return problems;
+  const ex = expand(written, NODE_TYPES);
+  if (ex.tooBig) return [...problems, err("component", here("components"), "an instance's scope prefix is over 96 bytes: shorten its ids")];
+  const seen = new Set();
+  for (const f of check(ex.doc, opts)) {
+    const g = relocate(f, ex.origin);
+    const key = JSON.stringify([g.rule, g.path, g.property, g.style, g.message]);
+    if (!seen.has(key)) problems.push(g);
+    seen.add(key);
+  }
+  return problems;
+}
+
 // --- entry point ------------------------------------------------------------
 
 /** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`. */
 export function check(written, opts = {}) {
+  if (isObj(written) && "components" in written) return checkWithComponents(written, opts);
   const problems = [];
   checkSchema(written, problems);
   if (problems.some((f) => f.rule === "schema")) return problems;
   const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
   checkIds(doc, problems);
+  checkAbsolute(doc, problems);
   checkArc(doc, problems);
   checkLine(doc, problems);
   checkExprs(doc, problems);
