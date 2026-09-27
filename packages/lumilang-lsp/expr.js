@@ -28,7 +28,13 @@ export function jsonExprAt(doc, position) {
   };
 }
 
-/** What may be typed at `k`: the state and repeat bindings where the context reads them, its rule names, the functions. */
+/* A name in scope: a repeat's binding or a shapes group's value (UI-59), and the state key it reads. */
+const bindingDetail = (scope, name, key) => {
+  const what = scope.shapes?.has(name) ? "shapes group value" : "repeat binding";
+  return key ? `${what} over ${key}` : what;
+};
+
+/** What may be typed at `k`: the state and the names in scope where the context reads them, its rule names, the functions. */
 export function exprComplete(at, c = {}) {
   let a = at.k;
   while (a > 0 && /\w/.test(at.src[a - 1])) a--;
@@ -40,7 +46,7 @@ export function exprComplete(at, c = {}) {
   const site = at.site;
   if (!site || site.state) {
     for (const [k, v] of Object.entries(c.state || {})) out.push(item(k, CompletionItemKind.Variable, `state = ${shown(v)}`));
-    for (const [name, key] of site?.scope.bindings || []) out.push(item(name, CompletionItemKind.Variable, key ? `repeat binding over ${key}` : "repeat binding"));
+    for (const [name, key] of site?.scope.bindings || []) out.push(item(name, CompletionItemKind.Variable, bindingDetail(site.scope, name, key)));
   }
   for (const n of site?.names || []) out.push(item(n, CompletionItemKind.Constant, "bound by rule", EXPR_RULE_NAMES[n]));
   for (const f of Object.keys(EXPR_FUNC_DOCS)) out.push(item(f, CompletionItemKind.Function, signature(f), EXPR_FUNC_DOCS[f].doc, `${f}(`));

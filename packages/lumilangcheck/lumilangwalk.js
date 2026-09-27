@@ -15,12 +15,12 @@ export function* roots(doc) {
   }
 }
 
-const TOP = { inRepeat: false, inEach: false, inShapes: false, bindings: new Map(), parents: [] };
+const TOP = { inRepeat: false, inEach: false, inShapes: false, bindings: new Map(), shapes: new Set(), parents: [] };
 
 /** `[path, node, scope]` for `node` and every descendant, `path` like `root/0/2`.
  * `scope`: inside a repeat or an `each`, the repeat `binding` names in scope
  * (name -> the state key it reads, or null) and the ancestors' paths;
- * `inShapes` inside a `shapes` group, whose `binding` names are in scope too. */
+ * `inShapes` inside a `shapes` group, whose `binding` names are in scope too and in `shapes`. */
 export function* walk(node, path = "root", scope = TOP) {
   if (!isObj(node)) return;
   yield [path, node, scope];
@@ -29,6 +29,9 @@ export function* walk(node, path = "root", scope = TOP) {
     inRepeat: scope.inRepeat || node.type === "repeat",
     inEach: scope.inEach || isObj(node.each),
     inShapes: scope.inShapes || node.type === "shapes",
+    // A repeat's own binding of a name hides the group's value by that name.
+    shapes: !b ? scope.shapes : node.type === "shapes" ? new Set([...scope.shapes, ...Object.keys(b)])
+      : new Set([...scope.shapes].filter((n) => !Object.hasOwn(b, n))),
     bindings: b ? new Map([...scope.bindings, ...Object.entries(b).map(([k, v]) => [k, isObj(v) && typeof v.$ === "string" ? v.$ : null])])
       : scope.bindings,
     parents: [...scope.parents, path],

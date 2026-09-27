@@ -2,6 +2,7 @@
 import { findNodeAtLocation, getLocation } from "jsonc-parser";
 import { EXPR_RULE_NAMES, isExprFunc, isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
 import { lumilangSchema, motionData } from "@lumilang/check";
+import { exprSiteAt } from "@lumilang/check/lumilangwalk";
 import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
 import { funcDoc } from "./expr.js";
 import { isStyleRef, plain, strOffset } from "./tree.js";
@@ -129,9 +130,21 @@ function bindingOf(data, name) {
   return found;
 }
 
-function valueDoc(c, name) {
+/* The value the innermost `shapes` group on `path` computes by this name, or undefined. @req UI-59 */
+function groupValueAt(data, path, name) {
+  let node = data, found;
+  for (const seg of path) {
+    node = node?.[seg];
+    const b = node?.type === "shapes" ? node.binding : null;
+    if (b && typeof b === "object" && Object.hasOwn(b, name)) found = b[name];
+  }
+  return found;
+}
+
+function valueDoc(c, name, group) {
   if (isRuleName(name)) return `\`${name}\`: ${EXPR_RULE_NAMES[name]}`;
   if (isExprFunc(name)) return funcDoc(name);
+  if (group) return `**${name}**: computed once per update by its \`shapes\` group from \`${group.expr ?? group.$ ?? JSON.stringify(group)}\`${group.ease ? ", eased" : ""}`;
   const shown = (v) => { const s = JSON.stringify(v); return s.length > 120 ? `${s.slice(0, 117)}...` : s; };
   const over = bindingOf(c.data, name);
   if (over) return `**${name}**: a repeat binding over \`${over}\`${c.state && over in c.state ? ` = \`${shown(c.state[over])}\`` : ""}`;
@@ -183,7 +196,8 @@ const VALUE_HOVERS = [
   [(h) => h.key === "$" && typeof h.value === "string" && !h.value.startsWith("."), (h) => valueDoc(h.c, h.value)],
   [(h) => h.key === "expr" && typeof h.value === "string", (h) => {
     const name = exprName(h.c, h.node, h.offset, h.path.includes("points"));
-    return name && valueDoc(h.c, name);
+    const site = name && h.c.data && exprSiteAt(h.c.data, h.path.slice(0, -1));
+    return name && valueDoc(h.c, name, site?.scope.shapes?.has(name) ? groupValueAt(h.c.data, h.path, name) : undefined);
   }],
   [(h) => COLOUR_KEYS.has(h.key) && isColour(h.value), (h) => colourDoc(h.value, themeOf(h.c.theme))],
   [(h) => isStyleRef(h.path) && typeof h.value === "string", (h) => styleDoc(h.value, h.c.data?.classes?.[h.value], themeOf(h.c.theme))],
