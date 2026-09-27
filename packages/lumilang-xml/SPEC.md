@@ -88,8 +88,8 @@ The same document in both forms:
   braces or brackets does not end one. A `style` value that opens with `{`,
   `[` or `'`, or holds no `:`, is an ordinary attribute value instead.
 - A dotted name is a path into an object: `on.tap.emit="blind.up"` is
-  `"on": {"tap": {"emit": "blind.up"}}`, and `binding.value`, `when.wide.height`
-  and `route.from` read the same way.
+  `"on": {"tap": {"emit": "blind.up"}}`, and `binding.value`, `when.wide.height`,
+  `route.from` and a drag's `drag.x.set="vol" drag.x.max="100"` read the same way.
 
 ## Values
 
