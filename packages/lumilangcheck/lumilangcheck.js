@@ -841,6 +841,42 @@ export function checkGrowAxis(doc, problems) {
   }
 }
 
+// A bound number that changes length moves what is laid out beside it (UI-7).
+const definite = (w) => w != null && w !== "hug";
+
+export function checkStableText(doc, problems) {
+  const dragged = new Set(), numeric = new Set();
+  for (const [, n] of walkDoc(doc)) {
+    for (const part of Object.values(isObj(n.drag) ? n.drag : {})) if (isObj(part) && typeof part.set === "string") dragged.add(part.set);
+    for (const act of Object.values(isObj(n.on) ? n.on : {})) {
+      for (const [key, v] of Object.entries(isObj(act?.set) ? act.set : {})) if (typeof v === "number" || isObj(v)) numeric.add(key);
+    }
+  }
+  for (const [path, raw] of walkDoc(doc)) {
+    const pn = patched(doc, raw, null);
+    if (!["row", "col"].includes(pn.type)) continue;
+    const kids = laidOut(raw.children);
+    for (const [i, kid] of kids.entries()) {
+      const k = { ...patched(doc, kid, null), ...(isObj(kid.style) ? kid.style : {}) };
+      const t = kid.text;
+      if (k.type !== "label" || !isObj(t) || typeof t.$ !== "string") continue;
+      const drag = dragged.has(t.$);
+      if (!drag && !numeric.has(t.$) && !["min", "max", "step"].some((p) => p in t)) continue;
+      const at = here(`${path}/${i}`, { property: ["text"] });
+      if (drag && !("step" in t)) {
+        problems.push(warn("stable-text", at, `a drag part writes '${t.$}' but this text states no \`step\` - `
+          + "its decimals follow the value, so 20 and 20.5 differ in length; give the binding the part's `step`"));
+      }
+      const held = "reserve" in k || ("min" in t && "max" in t) || definite(k.width)
+        || (kids.length === 1 && definite(pn[pn.type === "row" ? "width" : "height"]));
+      if (!held) {
+        problems.push(warn("stable-text", at, `this bound number's width follows its value, so the ${pn.type} `
+          + "moves or re-centres what is beside it; give the binding `min` and `max`, or the label a `reserve` or a `width`"));
+      }
+    }
+  }
+}
+
 // --- grid -------------------------------------------------------------------
 
 const GRID_MAX_ROWS = 16;
@@ -1838,6 +1874,7 @@ export function check(written, opts = {}) {
   checkDrag(doc, opts.manifest ?? null, problems);
   checkPercent(doc, problems);
   checkGrowAxis(doc, problems);
+  checkStableText(doc, problems);
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);
   checkFontRoles(doc, problems);

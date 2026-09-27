@@ -217,6 +217,11 @@
         "min": {
           "type": "number"
         },
+        "step": {
+          "description": "A bound number shows the decimals of this step at every value: 0.5 reads 20 as \"20.0\" (UI-7).",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "max": {
           "type": "number"
         },
@@ -587,6 +592,12 @@
             "end"
           ]
         },
+        "reserve": {
+          "description": "Text as wide as the widest this label will show, e.g. \"-88.8 °C\"; the label is at least that wide at every value, so it and its siblings keep their place (UI-7).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
         "text_overflow": {
           "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
           "enum": [
@@ -883,6 +894,12 @@
             "center",
             "end"
           ]
+        },
+        "reserve": {
+          "description": "Text as wide as the widest this label will show, e.g. \"-88.8 °C\"; the label is at least that wide at every value, so it and its siblings keep their place (UI-7).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
         },
         "text_overflow": {
           "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
@@ -2239,6 +2256,12 @@
             "center",
             "end"
           ]
+        },
+        "reserve": {
+          "description": "Text as wide as the widest this label will show, e.g. \"-88.8 °C\"; the label is at least that wide at every value, so it and its siblings keep their place (UI-7).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
         }
       }
     },
@@ -3719,6 +3742,12 @@
             "center",
             "end"
           ]
+        },
+        "reserve": {
+          "description": "Text as wide as the widest this label will show, e.g. \"-88.8 °C\"; the label is at least that wide at every value, so it and its siblings keep their place (UI-7).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
         }
       }
     },
