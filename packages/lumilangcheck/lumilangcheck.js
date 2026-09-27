@@ -290,6 +290,7 @@ export const FEATURES = {
   mm: (n) => Object.values(n).some((v) => typeof v === "string" && v.endsWith("mm")),
   transition: (n) => "transition_property" in n || "transition_duration" in n,
   grid: (n) => "columns" in n || "span" in n,
+  checked: (n) => "checked" in n,
 };
 
 // --- schema ------------------------------------------------------------
@@ -1110,7 +1111,7 @@ export function checkAt(doc, problems) {
 
 // --- expressions, each where it sits (UI-41/UI-43/UI-44/UI-50/UI-51) --------
 
-/* A bound `height`/`rotate`/`hidden`/`disabled`: no per-frame or resize trigger. */
+/* A bound `height`/`rotate`/`hidden`/`disabled`/`checked`: no per-frame or resize trigger. */
 export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined) {
   exprFindings(h.expr, here(path, where ? { where, property } : { property }), problems);
   const refused = unboundRuleNames(h.expr, new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
@@ -1425,17 +1426,23 @@ export function checkStates(doc, problems) {
       }
     }
   }
-  for (const [path, n] of walkDoc(doc)) {
-    if (n.transition_property === "opacity") {
-      problems.push(warn("states", here(path, { property: ["transition_property"] }),
-        `\`transition_property: opacity\` ${LAYER_COST}`));
-    }
-    const tappable = n.on && ("tap" in n.on || "hold" in n.on);
-    if (!tappable || OWN_PRESS_LOOK.has(n.type)) continue;
-    if ([...nodeStyleNames(n)].some((r) => styles[r]?.states?.pressed)) continue;
-    problems.push(warn("states", here(path), "a tap target with no `states.pressed` look: "
-      + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
+  for (const [path, n] of walkDoc(doc)) checkStateNode(styles, path, n, problems);
+}
+
+function checkStateNode(styles, path, n, problems) {
+  if (n.transition_property === "opacity") {
+    problems.push(warn("states", here(path, { property: ["transition_property"] }),
+      `\`transition_property: opacity\` ${LAYER_COST}`));
   }
+  if ("checked" in n && "change" in (n.on || {})) {
+    problems.push(warn("states", here(path, { property: ["checked"] }), "`checked` beside `on.change`: a tap reports "
+      + "the requested `!checked` with `on.tap`; a change verb would report the same flip twice"));
+  }
+  const tappable = n.on && ("tap" in n.on || "hold" in n.on);
+  if (!tappable || OWN_PRESS_LOOK.has(n.type)) return;
+  if ([...nodeStyleNames(n)].some((r) => styles[r]?.states?.pressed)) return;
+  problems.push(warn("states", here(path), "a tap target with no `states.pressed` look: "
+    + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
 }
 
 // --- entry point ------------------------------------------------------------
