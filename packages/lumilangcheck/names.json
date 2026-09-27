@@ -24,7 +24,7 @@
     "x", "y", "radius", "angle", "period", "repeat", "drag", "drag_end",
     "drag_cancel", "mode", "step", "direction", "min_angle", "max_angle",
     "min_radius", "max_radius", "cyclic", "dragging", "components",
-    "params", "param"
+    "params", "param", "src", "alt", "fit", "tint", "data"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
@@ -42,6 +42,7 @@
     "stroke_width", "scroll", "page", "round_inner", "round_outer",
     "horizontal_top", "horizontal_bottom", "vertical_left", "vertical_right",
     "curve", "orthogonal", "straight", "absolute", "relative", "to_left",
-    "to_top", "clockwise", "counter_clockwise", "outward", "inward", "shapes"
+    "to_top", "clockwise", "counter_clockwise", "outward", "inward", "shapes",
+    "image", "contain", "cover"
   ]
 }

@@ -256,6 +256,7 @@ export function xmlComplete(doc, position, c = {}) {
   if (t.kind === "value" && t.name === "style" && NODE_TYPES.includes(t.tag) && !"{['".includes(text[t.from])) return styleComplete(text, off, t, edit);
   if (t.kind === "value") {
     const segs = t.name.split(".");
+    if (t.name === "src") return Object.keys(c.manifest?.images || {}).map((n) => edit(n, CompletionItemKind.Reference));   // @req UI-60
     if (t.name === "class") {
       t.from = Math.max(t.from, text.lastIndexOf(" ", off - 1) + 1);
       return (parseXml(text).root?.kids.find((k) => k.tag === "classes")?.kids || [])

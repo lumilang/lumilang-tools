@@ -53,6 +53,7 @@ function documentNames(path, tree, data, c) {
     return [...Object.keys(c.state || {}), ...bindings];
   }
   if (isStyleRef(path)) return Object.keys(data.classes || {});
+  if (key === "src") return Object.keys(c.manifest?.images || {});   // @req UI-60
   if (path[path.length - 2] === "route" && (key === "from" || key === "to")) {
     return [...nodes(tree)].map(([n]) => val(n, "id")?.value).filter((v) => typeof v === "string");
   }
@@ -238,7 +239,7 @@ export function serve(connection, { readState = () => null } = {}) {
     }
   });
   docs.onDidClose(({ document }) => connection.sendDiagnostics({ uri: document.uri, diagnostics: [] }));
-  /* The docs page's state, board and theme for one document; any omitted key keeps its last value. */
+  /* The docs page's state, board, theme and manifest for one document; any omitted key keeps its last value. */
   connection.onNotification("lumilang/context", ({ uri, ...rest }) => {
     given.set(uri, { ...given.get(uri), ...rest });
     const doc = docs.get(uri);

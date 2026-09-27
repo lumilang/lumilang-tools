@@ -242,6 +242,34 @@
         }
       }
     },
+    "image_src": {
+      "description": "Where an image's pixels come from: a built-in the manifest's `images` names, one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5.",
+      "oneOf": [
+        {
+          "description": "A built-in the manifest's `images` names, or `sha256:<64 hex>`; lumilangcheck checks which.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 71
+        },
+        {
+          "type": "object",
+          "required": [
+            "data"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "data": {
+              "description": "One LVGL binary image (12-byte header, then pixels), base64.",
+              "type": "string",
+              "minLength": 16
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/binding"
+        }
+      ]
+    },
     "expr_binding": {
       "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key, for a bound `width`/`height` ($defs/bound_size) and a flag ($defs/flag). A size reads a bare number as pixels, `mm` as millimetres and `%` as of the parent's content box (UI-55). `min` is the fallback on an unresolved name, never a clamp; the other comparison keys are here for parity with the `$` arm. lumilangcheck.js refuses the names `tick`/`progress`/`vw`/`vh`/`mm`/`pct` (no per-frame or resize trigger here) and `i`/`total` outside a `repeat` (UI-41, UI-51).",
       "type": "object",
@@ -1081,6 +1109,7 @@
             "scale",
             "line",
             "polygon",
+            "image",
             "repeat",
             "shapes"
           ]
@@ -1280,6 +1309,21 @@
           },
           "then": {
             "$ref": "#/$defs/node_polygon"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_image"
           }
         },
         {
@@ -3385,6 +3429,149 @@
         },
         "rotate": {
           "$ref": "#/$defs/rotate"
+        }
+      }
+    },
+    "node_image": {
+      "type": "object",
+      "required": [
+        "type",
+        "src",
+        "alt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "image"
+        },
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        },
+        "min_width": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_height": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_width": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_height": {
+          "$ref": "#/$defs/bound"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "$ref": "#/$defs/flag"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tap": {
+              "$ref": "#/$defs/action"
+            },
+            "hold": {
+              "$ref": "#/$defs/action"
+            },
+            "change": {
+              "$ref": "#/$defs/action"
+            }
+          }
+        },
+        "when": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/patch"
+          },
+          "propertyNames": {
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
+          }
+        },
+        "note": {
+          "description": "Why this node breaks a rule in lumilang/TOUCH.md, in the author's own words. Rule 17's only sanctioned exemption: a checker demotes or excuses a finding on a node that carries one, and reports it even when it passes, so the trade is visible in a diff rather than worked around silently. Prose for a person - nothing parses it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "touch_action": {
+          "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
+          "enum": [
+            "none"
+          ]
+        },
+        "span": {
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        },
+        "src": {
+          "$ref": "#/$defs/image_src"
+        },
+        "alt": {
+          "description": "What the picture shows, in words: the placeholder draws it while the picture is absent, pending or refused, and the report names it. SPEC.md section 5.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "fit": {
+          "description": "How the picture meets its box: `contain` (the default) shows all of it, `cover` fills the box and crops, `fill` stretches, `none` draws it at its own size, centred.",
+          "enum": [
+            "contain",
+            "cover",
+            "fill",
+            "none"
+          ]
+        },
+        "tint": {
+          "description": "The colour an A8 picture (a mask) is drawn in, `fg` when unstated; a token follows the theme. lumilangcheck refuses it on any other format.",
+          "$ref": "#/$defs/colour"
+        },
+        "radius": {
+          "description": "Rounds the corners and clips the picture to them, as `border_radius` rounds a box.",
+          "$ref": "#/$defs/length"
         }
       }
     },
