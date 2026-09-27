@@ -256,7 +256,10 @@ export function serve(connection) {
     const at = isXml(doc) ? xmlExprAt(doc, p.position) : jsonExprAt(doc, p.position);
     return at && exprSignature(at);
   }));
-  connection.languages.semanticTokens.on(on((doc, p, c) => encode(doc, isXml(doc) ? xmlTokens(doc, c) : jsonTokens(doc.getText(), c))));
+  connection.languages.semanticTokens.on(on((doc, p, c) => {
+    const tokens = isXml(doc) ? xmlTokens(doc, c) : jsonTokens(doc.getText(), c);
+    return tokens && encode(doc, tokens);
+  }));
   connection.onHover(on((doc, p, c) => (isXml(doc) ? xmlHover(doc, p.position, c) : hover(doc, p.position, c))));
   connection.onDefinition(on((doc, p) => (isXml(doc)
     ? viaJson(doc, p.position, (j, at, back) => { const d = definition(j, at); return d && { uri: doc.uri, range: back(d.range) }; })
