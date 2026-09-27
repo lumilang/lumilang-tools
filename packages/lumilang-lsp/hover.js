@@ -1,7 +1,7 @@
 /* Hovers past the schema's words; pictures are SVG data URIs, which lsp-client and VS Code render. @req WEB-12 */
 import { findNodeAtLocation, getLocation } from "jsonc-parser";
-import { EXPR_RULE_NAMES, isExprFunc, isRuleName, scanExpr } from "../../lumilang/lumiexpr.js";
-import { lumilangSchema, motionData } from "../../lumilang/lumilangcheck.js";
+import { EXPR_RULE_NAMES, isExprFunc, isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
+import { lumilangSchema, motionData } from "@lumilang/check";
 import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
 import { funcDoc } from "./expr.js";
 import { isStyleRef, plain, strOffset } from "./tree.js";

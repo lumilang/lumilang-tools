@@ -1,18 +1,15 @@
 /* lumilangcheck: refuses a LumiLang document the panel would refuse or draw wrong,
- * before it is sent. The CI gate every caller shells out to, and the module
- * tools/lumilang-lsp imports (`check`). Runs from lumilang/ alone after `npm ci
- * --prefix lumilang`; test_lumilangcheck.mjs holds each rule. */
-// readFileSync, not a JSON import: no import-attribute keyword works on both node 18 and 24.
-import { readFileSync } from "node:fs";
+ * before it is sent. `check()` returns structured findings; cli.js prints them
+ * and @lumilang/lsp places them. test_lumilangcheck.mjs holds each rule. */
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
 import { classConditions, docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
+import { lumilangSchema, motionData, routeData } from "#data";
 
-export const motionData = JSON.parse(readFileSync(new URL("./motion.json", import.meta.url)));
-const routeData = JSON.parse(readFileSync(new URL("./route.json", import.meta.url)));
-export const lumilangSchema = JSON.parse(readFileSync(new URL("./lumilang.schema.json", import.meta.url)));
+export { lumilangSchema, motionData };
+
 init(lumilangSchema);
 
 // panel/main/luminode.h's, restated; test_lumilang.py holds the two equal.
@@ -508,7 +505,7 @@ export function checkRoute(doc, problems) {
   }
   if (routes.length > MAX_ROUTES) {
     problems.push(err("route", here(routes[MAX_ROUTES]), `route ${MAX_ROUTES + 1} of ${routes.length} on one screen; the renderer routes `
-      + `${MAX_ROUTES} (lumilang/route.json)`));
+      + `${MAX_ROUTES} (route.json)`));
   }
 }
 
@@ -1793,53 +1790,4 @@ export function check(written, opts = {}) {
     checkBudget(doc, man, problems);
   }
   return problems;
-}
-
-// --- report / CLI ------------------------------------------------------
-
-function report(problems) {
-  const fatal = problems.filter((f) => f.severity === "error");
-  for (const f of problems) {
-    const mark = f.severity === "info" ? "  ok  " : f.severity === "warning" ? " WARN " : " FAIL ";
-    console.log(`[${mark}] ${label(f).padEnd(11)} ${line(f)}`);
-  }
-  console.log();
-  if (fatal.length) {
-    console.log(`refused — ${fatal.length} problem(s); this document is not safe to send`);
-    return 1;
-  }
-  console.log("accepted — safe to send to this device");
-  return 0;
-}
-
-const USAGE = `usage: node lumilang/lumilangcheck.js <document> [--manifest <path>] [--state <path>] [--still]
-
-Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepted, 1 refused, 2 usage.
-  --manifest  the target device's capability manifest (capability and budget checks)
-  --state     JSON object of declared state keys and defaults
-  --still     hold the document to the \`still\` goal without editing it`;
-
-async function main(argv) {
-  const args = { manifest: null, state: null, still: false, document: null };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--manifest") args.manifest = argv[++i];
-    else if (a === "--state") args.state = argv[++i];
-    else if (a === "--still") args.still = true;
-    else if (a === "-h" || a === "--help") { console.log(USAGE); return 0; }
-    else if (!args.document) args.document = a;
-    else { console.error(`lumilangcheck: unrecognized argument '${a}'`); return 2; }
-  }
-  if (!args.document) { console.error(USAGE); return 2; }
-
-  const fs = await import("node:fs");
-  const doc = JSON.parse(fs.readFileSync(args.document, "utf8"));
-  const manifest = args.manifest ? JSON.parse(fs.readFileSync(args.manifest, "utf8")) : null;
-  const state = args.state ? JSON.parse(fs.readFileSync(args.state, "utf8")) : null;
-
-  return report(check(doc, { manifest, state, still: args.still }));
-}
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 }

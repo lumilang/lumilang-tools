@@ -3,11 +3,11 @@
  * the insides of expressions, bindings and class/id/verb references - the
  * same for a construct in JSON and in LumiLang XML. @req WEB-12 @req WEB-13 */
 import { parse, parseTree } from "jsonc-parser";
-import { STYLE_KEYS } from "../../lumilang/lumilangcheck.js";
-import { isExprFunc, isRuleName, lexExpr } from "../../lumilang/lumiexpr.js";
-import { EVENT_KEYS, LAYOUT_KEYS } from "../../lumilang/lumilangnames.js";
-import { docExprs, nodeSegs } from "../../lumilang/lumilangwalk.js";
-import { parseXml, toXmlOffset } from "../lumilang-xml/lumilangxml.js";
+import { STYLE_KEYS } from "@lumilang/check";
+import { isExprFunc, isRuleName, lexExpr } from "@lumilang/check/lumiexpr";
+import { EVENT_KEYS, LAYOUT_KEYS } from "@lumilang/check/lumilangnames";
+import { docExprs, nodeSegs } from "@lumilang/check/lumilangwalk";
+import { parseXml, toXmlOffset } from "@lumilang/xml";
 import { isColour } from "./colour.js";
 import { isStyleRef, nodes, strOffset } from "./tree.js";
 import { convert, decode } from "./xml.js";

@@ -2,8 +2,8 @@
  * go-to-definition from an instance, one of its parameters or a `{"param": …}` to
  * where the component declares it. On JSON paths; xml.js maps XML onto them. @req UI-58 */
 import { CompletionItemKind, MarkupKind } from "vscode-languageserver";
-import { NODE_TYPES } from "../../lumilang/lumilangcheck.js";
-import { PLACEMENT, componentOf } from "../../lumilang/lumilangexpand.js";
+import { NODE_TYPES } from "@lumilang/check";
+import { PLACEMENT, componentOf } from "@lumilang/check/lumilangexpand";
 import { prop, val } from "./tree.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);

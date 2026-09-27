@@ -1,0 +1,35 @@
+{
+  "name": "@lumilang/xml",
+  "version": "0.1.0",
+  "description": "LumiLang's XML form: parse, convert to and from LumiLang JSON with a source map, and map diagnostics between the two.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./lumilangxml.js",
+  "types": "./types/lumilangxml.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/lumilangxml.d.ts",
+      "default": "./lumilangxml.js"
+    }
+  },
+  "files": [
+    "lumilangxml.js",
+    "SPEC.md",
+    "types/"
+  ],
+  "dependencies": {
+    "@xml-tools/parser": "1.0.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/lumilang-xml"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "prepack": "tsc -p ."
+  }
+}

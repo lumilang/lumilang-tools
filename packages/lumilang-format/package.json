@@ -1,0 +1,39 @@
+{
+  "name": "@lumilang/format",
+  "version": "0.1.0",
+  "description": "LumiLang's formatter for JSON and XML documents, as an API and the lumilang-format command; layout only, never meaning.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./format.js",
+  "types": "./types/format.d.ts",
+  "bin": {
+    "lumilang-format": "cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/format.d.ts",
+      "default": "./format.js"
+    }
+  },
+  "files": [
+    "format.js",
+    "cli.js",
+    "types/"
+  ],
+  "dependencies": {
+    "@lumilang/check": "0.1.0",
+    "@lumilang/xml": "0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/lumilang-format"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "prepack": "tsc -p ."
+  }
+}

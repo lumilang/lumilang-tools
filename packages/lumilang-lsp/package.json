@@ -1,0 +1,50 @@
+{
+  "name": "@lumilang/lsp",
+  "version": "0.1.0",
+  "description": "The LumiLang language server: diagnostics, fixes, completion, hover, colours and formatting for LumiLang JSON and XML, over stdio (lumilang-lsp --stdio) or in a browser web worker.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./lsp.js",
+  "types": "./types/lsp.d.ts",
+  "bin": {
+    "lumilang-lsp": "server.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/lsp.d.ts",
+      "default": "./lsp.js"
+    },
+    "./worker": {
+      "types": "./types/worker.d.ts",
+      "default": "./worker.js"
+    },
+    "./tokens": {
+      "types": "./types/tokens.d.ts",
+      "default": "./tokens.js"
+    }
+  },
+  "files": [
+    "*.js",
+    "types/"
+  ],
+  "dependencies": {
+    "@lumilang/format": "0.1.0",
+    "@lumilang/xml": "0.1.0",
+    "@lumilang/check": "0.1.0",
+    "jsonc-parser": "3.3.1",
+    "vscode-languageserver": "10.1.2",
+    "vscode-languageserver-textdocument": "1.0.15"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/lumilang-lsp"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "prepack": "tsc -p ."
+  }
+}

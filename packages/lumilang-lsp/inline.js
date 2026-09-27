@@ -1,7 +1,7 @@
 /* UI-52's two quick fixes: inline a single-use class into its node's `style`, and extract a `style` into a class. @req UI-52 */
 import { CodeActionKind } from "vscode-languageserver";
 import { findNodeAtLocation, getLocation, getNodeValue, modify, parseTree } from "jsonc-parser";
-import { escAttr, parseXml, classElement, styleText, toJsonOffset } from "../lumilang-xml/lumilangxml.js";
+import { escAttr, parseXml, classElement, styleText, toJsonOffset } from "@lumilang/xml";
 import { isStyleRef, nodeStyleRefs, nodes, prop, range, setAt, span, val } from "./tree.js";
 
 const NAME = /^[a-z][a-z0-9_.]{0,31}$/;
