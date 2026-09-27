@@ -91,6 +91,18 @@ export function* nodeExprs(node) {
       if (src !== null) yield { property: ["points", i, "repeat", axis], suffix: `.points[${i}].repeat.${axis}`, src, kind: "point_repeat" };
     }
   }
+  yield* setExprs(node);
+}
+
+/* A tap's or hold's `set` values that are expressions. */
+function* setExprs(node) {
+  for (const trigger of ["tap", "hold"]) {
+    const set = node.on?.[trigger]?.set;
+    for (const [key, v] of isObj(set) ? Object.entries(set) : []) {
+      const src = exprOf(v);
+      if (src !== null) yield { property: ["on", trigger, "set", key], suffix: `.on.${trigger}.set.${key}`, src, kind: "set" };
+    }
+  }
 }
 
 /** The expression whose holding object is at JSON segments `segs`, or null. */
