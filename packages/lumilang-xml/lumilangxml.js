@@ -9,6 +9,10 @@ const SPACE = " \t\r\n";
 const RESERVED = new Set(["lumilang", "classes", "class", "layer"]);
 // The node elements whose text content is their `text`, as in HTML.
 const TEXT_CONTENT = new Set(["label", "button"]);
+// Inside these, <point>, <points> and <repeat> are `points` entries: a shape holds no nodes.
+const SHAPES = new Set(["line", "polygon"]);
+const POINT_TAGS = new Set(["point", "points", "repeat"]);
+const PAIR_TOKEN = new RegExp("[^ \\t\\r\\n]+", "g");
 const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 const CHAR_REF = new RegExp("^#([0-9]+|x[0-9A-Fa-f]+)$");
 
@@ -366,19 +370,87 @@ function text(ctx, el, allowed) {
   return run;
 }
 
+function leaf(ctx, el, what) {
+  text(ctx, el, false);
+  if (el.kids.length) throw new XmlError(`${what} holds no elements`, ctx.xml, el.kids[0].start);
+}
+
+// `<point x=… y=…/>` or `<point radius=… angle=…/>`: its attributes are the position's keys. @req UI-50
+function readPoint(ctx, p, into, ptr) {
+  leaf(ctx, p, "a <point>");
+  readAttrs(ctx, p, into, ptr);
+  return into;
+}
+
+// `<repeat count=… period=…><point x=… y=…/></repeat>`: one `{"repeat": {…}}` item. @req UI-43
+function readPointRepeat(ctx, r, ptr) {
+  const item = {}, body = {};
+  put(ctx, item, "repeat", body, `${ptr}/repeat`, r.nameSpan, [r.start, r.end]);
+  text(ctx, r, false);
+  readAttrs(ctx, r, body, `${ptr}/repeat`);
+  const bad = r.kids.find((k, n) => k.tag !== "point" || n > 0);
+  if (bad) throw new XmlError("a points <repeat> holds one <point>", ctx.xml, bad.start);
+  if (r.kids.length) readPoint(ctx, r.kids[0], body, `${ptr}/repeat`);
+  return item;
+}
+
+// `<points kind="polar">26,-9.5 40,-10.7</points>`: literal numbers only, SVG's `x,y` pairs.
+function readPointRun(ctx, el, pts, ptr) {
+  if (el.kids.length) throw new XmlError("<points> holds no elements", ctx.xml, el.kids[0].start);
+  const polar = el.attrs.find((a) => a.name === "kind");
+  const other = el.attrs.find((a) => a !== polar);
+  if (other) throw new XmlError(`<points> takes only kind, not ${other.name}`, ctx.xml, other.nameSpan[0]);
+  if (polar && polar.value !== "polar") throw new XmlError("kind is \"polar\" (radius,angle pairs) or absent (x,y)", ctx.xml, polar.span[0]);
+  const keys = polar ? ["radius", "angle"] : [0, 1];
+  for (const run of el.texts) {
+    for (const m of run.value.matchAll(PAIR_TOKEN)) {
+      // One past the token's last character: a run holds no offset beyond its own text.
+      const at = (k) => (k < m[0].length ? run.chars[m.index + k] : run.chars[m.index + k - 1] + 1);
+      const comma = m[0].indexOf(",");
+      const nums = [m[0].slice(0, comma), m[0].slice(comma + 1)];
+      if (comma < 0 || !nums.every((x) => NUMBER.test(x))) {
+        throw new XmlError(`${m[0]} is not a number pair: <points> holds x,y numbers; a binding or an expression is a <point>`, ctx.xml, at(0));
+      }
+      const p = `${ptr}/${pts.length}`;
+      pts.push(polar ? { radius: Number(nums[0]), angle: Number(nums[1]) } : nums.map(Number));
+      ctx.map.set(p, { key: null, value: [at(0), at(m[0].length)] });
+      ctx.map.set(`${p}/${keys[0]}`, { key: null, value: [at(0), at(comma)] });
+      ctx.map.set(`${p}/${keys[1]}`, { key: null, value: [at(comma + 1), at(m[0].length)] });
+    }
+  }
+}
+
+// A shape's `<point>`, `<points>` and `<repeat>` children, in order, are its `points`.
+function readPoints(ctx, els, node, ptr) {
+  const pts = [], at = `${ptr}/points`;
+  put(ctx, node, "points", pts, at, els[0].nameSpan, [els[0].start, els[els.length - 1].end]);
+  for (const el of els) {
+    const p = `${at}/${pts.length}`;
+    if (el.tag === "points") { readPointRun(ctx, el, pts, at); continue; }
+    ctx.map.set(p, { key: null, value: [el.start, el.end] });
+    pts.push(el.tag === "point" ? readPoint(ctx, el, {}, p) : readPointRepeat(ctx, el, p));
+  }
+}
+
 function readNode(ctx, el, ptr, keySpan) {
   if (RESERVED.has(el.tag) || !TYPE.test(el.tag)) {
     throw new XmlError(`<${el.tag}> is not a node element`, ctx.xml, el.nameSpan[0]);
   }
   const node = {};
   put(ctx, node, "type", el.tag, `${ptr}/type`, el.nameSpan, el.nameSpan, range(...el.nameSpan));
+  const shape = SHAPES.has(el.tag);
+  const packed = shape && el.attrs.find((a) => a.name === "points");
+  if (packed) throw new XmlError("a shape's points are <point>, <points> and <repeat> elements, not an attribute", ctx.xml, packed.nameSpan[0]);
   const css = el.attrs.find((a) => a.name === "style" && cssForm(a.value));
   readAttrs(ctx, el, node, ptr, { class: "class" }, "", css);
   const body = text(ctx, el, TEXT_CONTENT.has(el.tag));
   if (body) put(ctx, node, "text", body.value, `${ptr}/text`, el.inner, [body.start, body.chars[body.chars.length - 1]], body.chars);
-  if (el.kids.length) {
+  const pointEls = shape ? el.kids.filter((k) => POINT_TAGS.has(k.tag)) : [];
+  if (pointEls.length) readPoints(ctx, pointEls, node, ptr);
+  const kids = el.kids.filter((k) => !pointEls.includes(k));
+  if (kids.length) {
     put(ctx, node, "children", [], `${ptr}/children`, el.inner, el.inner);
-    el.kids.forEach((k, n) => node.children.push(readNode(ctx, k, `${ptr}/children/${n}`, null)));
+    kids.forEach((k, n) => node.children.push(readNode(ctx, k, `${ptr}/children/${n}`, null)));
   }
   ctx.map.set(ptr, { key: keySpan, value: [el.start, el.end] });
   return node;
@@ -497,10 +569,53 @@ function element(tag, list, kids, depth, body) {
   return `${open}>\n${kids.join("\n")}\n${pad}</${tag}>`;
 }
 
+const COORDS = ["x", "y", "radius", "angle"];
+const polarPair = (p) => isObj(p) && Object.keys(p).length === 2 && ["radius", "angle"].every((k) => typeof p[k] === "number");
+const pointObj = (p) => simpleKeys(p) && !("repeat" in p);
+const repeatItem = (p) => isObj(p) && Object.keys(p).length === 1 && simpleKeys(p.repeat);
+
+function repeatXml(body, depth) {
+  const coords = Object.fromEntries(Object.entries(body).filter(([k]) => COORDS.includes(k)));
+  const rest = Object.fromEntries(Object.entries(body).filter(([k]) => !COORDS.includes(k)));
+  const kid = Object.keys(coords).length ? [element("point", attrs(coords, []), [], depth + 1)] : [];
+  return element("repeat", attrs(rest, []), kid, depth);
+}
+
+/* A shape's `points` as elements: a run of number pairs is one <points>, anything else one <point>
+ * (an `[x, y]` holding a binding reads back as `{x, y}`, the same position), a generated run a <repeat>. */
+function pointsXml(pts, depth) {
+  const out = [];
+  let run = null;
+  const flush = () => {
+    if (run) out.push(element("points", run.polar ? ['kind="polar"'] : [], [], depth, run.pairs.join(" ")));
+    run = null;
+  };
+  pts.forEach((p, k) => {
+    const polar = polarPair(p);
+    if (numPair(p) || polar) {
+      if (run && run.polar !== polar) flush();
+      run ??= { polar, pairs: [] };
+      run.pairs.push(polar ? `${p.radius},${p.angle}` : p.join(","));
+      return;
+    }
+    flush();
+    if (Array.isArray(p) && p.length === 2) out.push(element("point", attrs({ x: p[0], y: p[1] }, []), [], depth));
+    else if (pointObj(p)) out.push(element("point", attrs(p, []), [], depth));
+    else if (repeatItem(p)) out.push(repeatXml(p.repeat, depth));
+    else throw new TypeError(`points[${k}] has no XML form: a point is [x, y], {x, y}, {radius, angle} or {"repeat": {…}}`);
+  });
+  flush();
+  return out;
+}
+
 function nodeXml(n, depth) {
-  const kids = nodeList(n.children) ? n.children.map((c) => nodeXml(c, depth + 1)) : [];
+  const shapePoints = SHAPES.has(n.type) && "points" in n;
+  if (shapePoints && (!Array.isArray(n.points) || !n.points.length)) throw new TypeError("a shape's points have an XML form only as a non-empty list");
+  const pts = shapePoints ? pointsXml(n.points, depth + 1) : [];
+  const kids = [...pts, ...(nodeList(n.children) ? n.children.map((c) => nodeXml(c, depth + 1)) : [])];
   const inline = TEXT_CONTENT.has(n.type) && !kids.length && typeof n.text === "string" && n.text !== "" && n.text.trim() === n.text;
-  const own = Object.fromEntries(Object.entries(n).filter(([k]) => k !== "type" && !(k === "children" && kids.length) && !(k === "text" && inline)));
+  const own = Object.fromEntries(Object.entries(n).filter(([k]) => k !== "type" && !(k === "points" && shapePoints)
+    && !(k === "children" && kids.length > pts.length) && !(k === "text" && inline)));
   return element(n.type, attrs(own, [], { class: "class" }), kids, depth, inline ? n.text : undefined);
 }
 

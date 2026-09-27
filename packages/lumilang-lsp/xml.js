@@ -106,14 +106,25 @@ function attrBefore(text, quoteAt) {
   return text.slice(s, e).trim();
 }
 
-function parentTag(root, lt) {
-  let best = null;
+// The tags of the elements enclosing offset `lt`, innermost first.
+function parentTags(root, lt) {
+  const chain = [];
   const walk = (el) => {
-    if (el.inner && el.inner[0] <= lt && lt <= el.inner[1]) { best = el; el.kids.forEach(walk); }
+    if (el.inner && el.inner[0] <= lt && lt <= el.inner[1]) { chain.unshift(el.tag); el.kids.forEach(walk); }
   };
   if (root) walk(root);
-  return best?.tag;
+  return chain;
 }
+
+const SHAPES = ["line", "polygon"];
+// A shape's <point>, <points> and <repeat> are `points` entries, not nodes (tools/lumilang-xml/SPEC.md).
+const pointSpot = (tag, parents) => (SHAPES.includes(parents[0]) && ["point", "points", "repeat"].includes(tag))
+  || (tag === "point" && parents[0] === "repeat" && SHAPES.includes(parents[1]));
+const POINT_ATTRS = {
+  point: ["x", "y", "radius", "angle"],
+  points: ["kind"],
+  repeat: ["count", "period"],
+};
 
 // Where the schema answers for an element: the node itself, a class, a layer or the document.
 function schemaSpot(tag, dotted) {
@@ -190,10 +201,16 @@ export function xmlComplete(doc, position, c = {}) {
   const t = tagAt(text, off);
   if (!t) return [];
   const edit = (label, kind, extra = {}) => ({ label, kind, textEdit: { range: { start: doc.positionAt(t.from), end: position }, newText: label }, ...extra });
+  const parents = parentTags(parseXml(text).root, t.lt);
   if (t.kind === "tag") {
-    const parent = parentTag(parseXml(text).root, t.lt);
-    const names = parent === "classes" ? ["class"] : [...NODE_TYPES, ...(parent === "lumilang" ? ["classes", "layer"] : [])];
+    const parent = parents[0];
+    const names = parent === "classes" ? ["class"] : SHAPES.includes(parent) ? Object.keys(POINT_ATTRS)
+      : pointSpot("point", parents) ? ["point"] : [...NODE_TYPES, ...(parent === "lumilang" ? ["classes", "layer"] : [])];
     return names.map((n) => edit(n, CompletionItemKind.Class));
+  }
+  if (pointSpot(t.tag, parents)) {
+    if (t.kind === "value") return t.tag === "points" && t.name === "kind" ? [edit("polar", CompletionItemKind.EnumMember)] : [];
+    return POINT_ATTRS[t.tag].map((n) => edit(n, CompletionItemKind.Property));
   }
   if (t.kind === "value" && t.name === "style" && NODE_TYPES.includes(t.tag) && !"{['".includes(text[t.from])) return styleComplete(text, off, t, edit);
   if (t.kind === "value") {

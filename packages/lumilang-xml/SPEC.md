@@ -25,7 +25,7 @@ The same document in both forms:
       { "type": "repeat", "count": 3,
         "binding": { "value": { "$": "levels", "ease": "follow" } },
         "children": [ { "type": "box", "height": { "expr": "value * 2" } } ] },
-      { "type": "line", "points": [[0, 20], [50, 80], [100, 20]] },
+      { "type": "line", "points": [[0, 20], [50, 80], { "x": 100, "y": { "$": "lvl" } }] },
       { "type": "button", "id": "up", "text": "Up", "style": { "border_radius": "2mm" },
         "on": { "tap": "blind.up" } }
     ]
@@ -45,7 +45,10 @@ The same document in both forms:
     <repeat count="3" binding.value="{levels ease=follow}">
       <box height="{= value * 2}"/>
     </repeat>
-    <line points="[0,20 50,80 100,20]"/>
+    <line>
+      <points>0,20 50,80</points>
+      <point x="100" y="{lvl}"/>
+    </line>
     <button id="up" style="border_radius: 2mm" on.tap="blind.up">Up</button>
   </col>
 </lumilang>
@@ -63,6 +66,17 @@ The same document in both forms:
   `type`; its child elements are its `children`, in order.
 - A `<label>`'s or `<button>`'s text content is its `text`, verbatim, entities and CDATA
   decoded; whitespace-only text between elements is ignored.
+- A `<line>`'s or `<polygon>`'s `points` are its child elements, in order,
+  in three forms that mix freely:
+  - `<point x="…" y="…"/>` or `<point radius="…" angle="…"/>`: one point, its
+    attributes the position's keys; a value may be a number, a binding or an
+    expression (`y="{= 50 + 25 * progress}"`).
+  - `<points>0,100 0,40 100,40</points>`: literal-number points as SVG writes
+    them, `x,y` pairs split by whitespace; `kind="polar"` makes each pair
+    `radius,angle`. Numbers only: a binding or an expression is a `<point>`.
+  - `<repeat count="16" period="2000"><point x="{= i * 100 / 15}" y="…"/></repeat>`:
+    `{"repeat": {…}}`, `count` points with `i`, `total` and `progress`.
+  A `points` attribute on a shape is refused.
 
 ## Attributes
 
@@ -92,8 +106,8 @@ An attribute value is plain unless it starts with `{`, `[` or `'`:
   `}`, trimmed. Members follow a `;`: `{= rail - tilt; min=10 max=180}`.
 - `{name=value …}` is any other object (`{from=solar.s to=house.n}`); `{}`
   is empty.
-- `[a b c]` is a list. Inside braces or brackets `x,y` is the pair `[x, y]`,
-  so points read as in SVG: `points="[0,100 {radius=26 angle=-9.5}]"`.
+- `[a b c]` is a list. Inside braces or brackets `x,y` is the pair `[x, y]`:
+  `[0,100 50,0]`.
 - Inside braces and brackets an unquoted word is read as a plain value;
   a string holding a space or one of `{}[]'=;` is quoted.
 - `class` is a space-separated run of those values: `class="card"` is
@@ -113,12 +127,17 @@ expression, which holds spaces and operators, from a bare state key, as
 one line, in the JSON's key order. A node's `style` object becomes one
 `style` attribute of declarations, `; `-separated; any other object without
 `$` or `expr` becomes dotted attributes; a label's or button's text becomes content
-unless it is empty or starts or ends with whitespace. `children` whose
+unless it is empty or starts or ends with whitespace. A shape's `points`
+become elements: each run of number pairs one `<points>` (`kind="polar"` for
+`{radius, angle}`), a generated run a `<repeat>`, anything else a `<point>`;
+an `[x, y]` holding a binding or expression becomes `<point x y>` and reads
+back as `{x, y}`, the same position (`lumilang/SPEC.md`'s Coordinates). A
+`points` value with no such form is a `TypeError`. `children` whose
 entries are not all nodes with XML-name keys (no `class`) stay one attribute
 in the value syntax.
 
-JSON to XML to JSON gives the same value. Elements follow attributes, so
-`children`, `classes`, `root` and `layers` may move within their object;
+JSON to XML to JSON gives the same value, that pair aside. Elements follow attributes, so
+`points`, `children`, `classes`, `root` and `layers` may move within their object;
 JSON member order carries no meaning. XML to JSON to XML is stable after
 one pass.
 
