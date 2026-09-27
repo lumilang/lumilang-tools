@@ -16,6 +16,7 @@ import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
 import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
+import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, paramNames } from "./components.js";
 import { formatJson, formatXml } from "../lumilang-xml/format.js";
 
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
@@ -63,6 +64,9 @@ export function complete(doc, position, c = {}) {
   const typed = loc.previousNode;
   const edit = (newText) => ({ range: typed ? span(doc, typed) : range(doc, at, at), newText });
   const parent = pointer(loc.path.slice(0, -1));
+  const item = (label, kind, extra = {}) => ({ label, kind, textEdit: edit(label.startsWith('"') ? label : JSON.stringify(label)), ...extra });
+  const inst = instanceAt(data, loc.path.slice(0, -1));
+  if (loc.isAtPropertyKey && inst) return instanceKeys(inst[1], Object.keys(inst[2]), item);
   if (loc.isAtPropertyKey) {
     return propertiesAt(data, parent).map((p) => ({
       label: p.name, kind: CompletionItemKind.Property, detail: p.type || undefined,
@@ -70,6 +74,7 @@ export function complete(doc, position, c = {}) {
     }));
   }
   const key = loc.path[loc.path.length - 1];
+  if (key === "param" && bodyOf(loc.path)) return paramNames(data, bodyOf(loc.path), item);
   const named = documentNames(loc.path, tree, data, c);
   if (named) {
     return [...new Set(named)].map((v) => ({ label: JSON.stringify(v), kind: CompletionItemKind.Reference, textEdit: edit(JSON.stringify(v)) }));
@@ -81,7 +86,8 @@ export function complete(doc, position, c = {}) {
     }));
   }
   const found = typeof key === "string" ? describe(data, parent, key) : null;
-  return (found ? found.values : []).map((v) => ({
+  const words = key === "type" && found ? [...found.values, ...componentNames(data)] : found?.values;
+  return (words || []).map((v) => ({
     label: JSON.stringify(v), kind: CompletionItemKind.EnumMember, textEdit: edit(JSON.stringify(v)),
   }));
 }
@@ -101,9 +107,16 @@ export function hover(doc, position, c = {}) {
   const { loc, text, tree, data } = context(doc, position);
   if (!loc.previousNode) return null;
   const rich = richHover({ ...c, doc, text, tree, data }, doc.offsetAt(position));
-  const parts = [schemaHover(loc, data), rich?.markdown].filter(Boolean);
+  const parts = [schemaHover(loc, data), componentHover(data, loc.path, loc.isAtPropertyKey), rich?.markdown].filter(Boolean);
   if (!parts.length) return null;
   return { contents: { kind: MarkupKind.Markdown, value: parts.join("\n\n---\n\n") }, range: span(doc, loc.previousNode) };
+}
+
+/** textDocument/definition: an instance's `type` or parameter, or a `{"param": …}`, to its declaration. @req UI-58 */
+export function definition(doc, position) {
+  const { loc, tree, data } = context(doc, position);
+  const node = tree && definitionNode(tree, data, loc.path, loc.isAtPropertyKey);
+  return node ? { uri: doc.uri, range: span(doc, node) } : null;
 }
 
 export function codeActions(doc, diagnostics, at) {
@@ -218,7 +231,7 @@ export function serve(connection) {
       completionProvider: { triggerCharacters: ['"', "<", "."] },
       signatureHelpProvider: { triggerCharacters: ["(", ","] },
       semanticTokensProvider: { legend: LEGEND, full: true },
-      hoverProvider: true, documentSymbolProvider: true, colorProvider: true, documentFormattingProvider: true,
+      hoverProvider: true, documentSymbolProvider: true, colorProvider: true, documentFormattingProvider: true, definitionProvider: true,
       codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
     },
   }));
@@ -245,6 +258,9 @@ export function serve(connection) {
   }));
   connection.languages.semanticTokens.on(on((doc, p, c) => encode(doc, isXml(doc) ? xmlTokens(doc, c) : jsonTokens(doc.getText(), c))));
   connection.onHover(on((doc, p, c) => (isXml(doc) ? xmlHover(doc, p.position, c) : hover(doc, p.position, c))));
+  connection.onDefinition(on((doc, p) => (isXml(doc)
+    ? viaJson(doc, p.position, (j, at, back) => { const d = definition(j, at); return d && { uri: doc.uri, range: back(d.range) }; })
+    : definition(doc, p.position))));
   connection.onDocumentSymbol(on((doc) => (isXml(doc) ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => symbols(j).map((s) => mapSymbol(s, back))) : symbols(doc))));
   connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics, p.range)));
   connection.onDocumentColor(on((doc, p, c) => (isXml(doc)

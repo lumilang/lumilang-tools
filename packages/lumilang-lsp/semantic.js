@@ -107,9 +107,10 @@ export function xmlTokens(doc, c = {}) {
     const want = x.conv.text.slice(t.at, t.end);
     if (end > at && decode(text.slice(at, end)) === want) out.push({ ...t, at, end });
   }
+  const comps = new Set(Object.keys(x.conv.json.components ?? {}));
   const tags = (el) => {
     if (!el) return;
-    if (NODE_TYPES.has(el.tag)) out.push({ at: el.start + 1, end: el.start + 1 + el.tag.length, type: "type", mods: [] });
+    if (NODE_TYPES.has(el.tag) || comps.has(el.tag)) out.push({ at: el.start + 1, end: el.start + 1 + el.tag.length, type: "type", mods: [] });
     el.kids.forEach(tags);
   };
   tags(parseXml(text).root);
