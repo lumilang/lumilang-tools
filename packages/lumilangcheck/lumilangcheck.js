@@ -362,19 +362,31 @@ function capabilityStyles(doc, man, problems) {
   const tokens = new Set(man.tokens || []);
   const styleKeys = new Set(man.style_keys || []);
   const classes = new Set(man.classes || []);
+  const states = new Set(man.states || []);
+  function stateBodies(name, v) {
+    for (const [state, body] of Object.entries(v)) {
+      if (!states.has(state)) problems.push(styleFinding(err, "capability", name, `: device has no state '${state}'`));
+      styleBody(name, body);
+    }
+  }
+  function styleValue(name, k, v) {
+    if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `: device has no style key '${k}'`));
+    if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `: device has no font role '${v}'`));
+    if (["background_color", "color", "border_color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
+      problems.push(styleFinding(err, "capability", name, `: unknown colour token '${v}'`));
+    }
+  }
   function styleBody(name, body) {
     for (const [k, v] of Object.entries(body)) {
-      if (k === "when") {
+      if (k === "states" && styleKeys.has(k)) {
+        stateBodies(name, v);
+      } else if (k === "when") {
         for (const [cls, patch] of Object.entries(v)) {
           if (!classes.has(cls)) problems.push(styleFinding(info, "capability", name, `: class '${cls}' does not apply to this device`));
           if (patch && typeof patch === "object") styleBody(name, patch);
         }
-        continue;
-      }
-      if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `: device has no style key '${k}'`));
-      if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `: device has no font role '${v}'`));
-      if (["background_color", "color", "border_color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
-        problems.push(styleFinding(err, "capability", name, `: unknown colour token '${v}'`));
+      } else {
+        styleValue(name, k, v);
       }
     }
   }
@@ -1396,6 +1408,36 @@ export function checkSwipe(doc, problems) {
   }
 }
 
+// --- interaction states (UI-54) ---------------------------------------------
+
+// Native kinds whose pressed or checked look the renderer already draws.
+const OWN_PRESS_LOOK = new Set(["button", "toggle", "slider"]);
+const LAYER_COST = "renders the whole node through an LVGL layer, an offscreen buffer "
+  + "drawn every frame it changes; `background_opacity` fades the fill alone for nothing";
+
+/** Warns, never refuses: a tap target with no pressed look, and whole-object `opacity` in a state or a transition. */
+export function checkStates(doc, problems) {
+  const styles = doc.classes || {};
+  for (const [name, st] of Object.entries(styles)) {
+    for (const [state, body] of Object.entries(st?.states || {})) {
+      if (body && "opacity" in body) {
+        problems.push(styleFinding(warn, "states", name, ` states.${state}: \`opacity\` ${LAYER_COST}`));
+      }
+    }
+  }
+  for (const [path, n] of walkDoc(doc)) {
+    if (n.transition_property === "opacity") {
+      problems.push(warn("states", here(path, { property: ["transition_property"] }),
+        `\`transition_property: opacity\` ${LAYER_COST}`));
+    }
+    const tappable = n.on && ("tap" in n.on || "hold" in n.on);
+    if (!tappable || OWN_PRESS_LOOK.has(n.type)) continue;
+    if ([...nodeStyleNames(n)].some((r) => styles[r]?.states?.pressed)) continue;
+    problems.push(warn("states", here(path), "a tap target with no `states.pressed` look: "
+      + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
+  }
+}
+
 // --- entry point ------------------------------------------------------------
 
 /** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`. */
@@ -1421,6 +1463,7 @@ export function check(written, opts = {}) {
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);
   checkFontRoles(doc, problems);
+  checkStates(doc, problems);
   checkBindings(doc, opts.state ?? null, problems);
   const man = opts.manifest ?? null;
   checkMotion(doc, man, problems, opts.still ?? false);
