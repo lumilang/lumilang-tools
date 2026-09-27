@@ -1,0 +1,77 @@
+{
+  "name": "@lumilang/check",
+  "version": "0.1.0",
+  "description": "Refuses a LumiLang document the panel would refuse or draw wrong: the schema, the word list, the expression grammar and the checker, as an API and the lumilangcheck command.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./lumilangcheck.js",
+  "types": "./types/lumilangcheck.d.ts",
+  "bin": {
+    "lumilangcheck": "cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/lumilangcheck.d.ts",
+      "default": "./lumilangcheck.js"
+    },
+    "./lumiexpr": {
+      "types": "./types/lumiexpr.d.ts",
+      "default": "./lumiexpr.js"
+    },
+    "./lumilangwalk": {
+      "types": "./types/lumilangwalk.d.ts",
+      "default": "./lumilangwalk.js"
+    },
+    "./lumilangexpand": {
+      "types": "./types/lumilangexpand.d.ts",
+      "default": "./lumilangexpand.js"
+    },
+    "./lumilangnames": {
+      "types": "./types/lumilangnames.d.ts",
+      "default": "./lumilangnames.js"
+    },
+    "./schemacheck": {
+      "types": "./types/schemacheck.d.ts",
+      "default": "./schemacheck.js"
+    },
+    "./data": {
+      "types": "./types/data.d.ts",
+      "browser": "./data.browser.js",
+      "default": "./data.js"
+    },
+    "./lumilang.schema.json": "./lumilang.schema.json",
+    "./names.json": "./names.json",
+    "./motion.json": "./motion.json",
+    "./route.json": "./route.json"
+  },
+  "imports": {
+    "#data": {
+      "types": "./types/data.d.ts",
+      "browser": "./data.browser.js",
+      "default": "./data.js"
+    }
+  },
+  "files": [
+    "*.js",
+    "lumilang.schema.json",
+    "names.json",
+    "motion.json",
+    "route.json",
+    "types/"
+  ],
+  "dependencies": {
+    "json-schema-library": "9.3.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/lumilangcheck"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "prepack": "tsc -p ."
+  }
+}

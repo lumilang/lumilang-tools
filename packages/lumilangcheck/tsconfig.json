@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "types"
+  },
+  "files": [
+    "lumilangcheck.js",
+    "lumiexpr.js",
+    "lumilangwalk.js",
+    "lumilangexpand.js",
+    "lumilangnames.js",
+    "schemacheck.js",
+    "data.js"
+  ]
+}

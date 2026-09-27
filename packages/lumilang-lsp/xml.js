@@ -1,13 +1,13 @@
 /* LumiLang XML documents (tools/lumilang-xml) answered by the JSON server's own functions, ranges mapped back. @req WEB-13 */
 import { CompletionItemKind, DiagnosticSeverity, MarkupKind } from "vscode-languageserver";
 import { TextDocument } from "vscode-languageserver-textdocument";
-import { lumilangSchema } from "../../lumilang/lumilangcheck.js";
-import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
-import { exprSiteAt } from "../../lumilang/lumilangwalk.js";
-import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "../lumilang-xml/lumilangxml.js";
+import { lumilangSchema } from "@lumilang/check";
+import { describe, propertiesAt } from "@lumilang/check/schemacheck";
+import { exprSiteAt } from "@lumilang/check/lumilangwalk";
+import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "@lumilang/xml";
 import { exprComplete } from "./expr.js";
 import { componentDoc } from "./components.js";
-import { PLACEMENT } from "../../lumilang/lumilangexpand.js";
+import { PLACEMENT } from "@lumilang/check/lumilangexpand";
 
 export const isXml = (doc) => doc.languageId === "xml" || doc.uri.endsWith(".lumi.xml");
 const NODE_TYPES = lumilangSchema.$defs.node.properties.type.enum;
@@ -153,7 +153,7 @@ function parentTags(root, lt) {
 }
 
 const SHAPES = ["line", "polygon"];
-// A shape's <point>, <points> and <repeat> are `points` entries, not nodes (tools/lumilang-xml/SPEC.md).
+// A shape's <point>, <points> and <repeat> are `points` entries, not nodes (@lumilang/xml's SPEC.md).
 const pointSpot = (tag, parents) => (SHAPES.includes(parents[0]) && ["point", "points", "repeat"].includes(tag))
   || (tag === "point" && parents[0] === "repeat" && SHAPES.includes(parents[1]));
 const POINT_ATTRS = {

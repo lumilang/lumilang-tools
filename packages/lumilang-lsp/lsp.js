@@ -4,9 +4,8 @@ import {
   TextDocuments, TextDocumentSyncKind,
 } from "vscode-languageserver";
 import { TextDocument } from "vscode-languageserver-textdocument";
-import { readFileSync } from "node:fs";
 import { getLocation, parse, parseTree } from "jsonc-parser";
-import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
+import { describe, propertiesAt } from "@lumilang/check/schemacheck";
 import { COLOUR_KEYS, resolve, rgb, themeOf } from "./colour.js";
 import { checkDiagnostics } from "./locate.js";
 import { exprComplete, exprSignature, jsonExprAt } from "./expr.js";
@@ -17,7 +16,11 @@ import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
 import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
 import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, paramNames } from "./components.js";
-import { formatJson, formatXml } from "../lumilang-xml/format.js";
+import { formatJson, formatXml } from "@lumilang/format";
+
+// The pieces a host that checks without a connection (an MCP server) calls directly.
+export { checkDiagnostics } from "./locate.js";
+export { xmlDiagnose } from "./xml.js";
 
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
 const LUMILANG = /\.lumilang\.(json|xml)$/;
@@ -175,7 +178,7 @@ function xmlHover(doc, position, c) {
   });
 }
 
-/** textDocument/formatting: the whole document laid out by tools/lumilang-xml/format.js, or no edit
+/** textDocument/formatting: the whole document laid out by @lumilang/format, or no edit
  * when it is formatted already or does not parse. @req WEB-14 */
 export function formatting(doc) {
   const text = doc.getText();
@@ -190,17 +193,9 @@ export function formatting(doc) {
 
 const mapSymbol = (s, back) => ({ ...s, range: back(s.range), selectionRange: back(s.selectionRange), children: s.children.map((k) => mapSymbol(k, back)) });
 
-// Read from disk on every diagnosis, so an edit saved elsewhere is seen.
-function siblingState(uri) {
-  if (!uri.startsWith("file:") || !LUMILANG.test(uri)) return null;
-  try {
-    return JSON.parse(readFileSync(new URL(uri.replace(LUMILANG, ".state.json"))));
-  } catch {
-    return null;
-  }
-}
-
-export function serve(connection) {
+/** `readState(url)`: the parsed `<name>.state.json` beside a file: document, or null; server.js reads the disk, a worker has none. */
+export function serve(connection, { readState = () => null } = {}) {
+  const siblingState = (uri) => (uri.startsWith("file:") && LUMILANG.test(uri) ? readState(new URL(uri.replace(LUMILANG, ".state.json"))) : null);
   const docs = new TextDocuments(TextDocument);
   const given = new Map();
   const ctx = (uri) => {

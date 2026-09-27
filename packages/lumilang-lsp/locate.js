@@ -3,9 +3,9 @@
  * checks a JSON document, which lumilang-mcp's `verify` shares. @req WEB-12 */
 import { DiagnosticSeverity } from "vscode-languageserver";
 import { parseTree, printParseErrorCode } from "jsonc-parser";
-import { check, line } from "../../lumilang/lumilangcheck.js";
-import { EXPR_FUNCS } from "../../lumilang/lumiexpr.js";
-import { propertiesAt } from "../../lumilang/schemacheck.js";
+import { check, line } from "@lumilang/check";
+import { EXPR_FUNCS } from "@lumilang/check/lumiexpr";
+import { propertiesAt } from "@lumilang/check/schemacheck";
 import { closest, inner, prop, range, span, strRange, val } from "./tree.js";
 
 const STRICT = { disallowComments: true, allowTrailingComma: false };

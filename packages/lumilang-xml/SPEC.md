@@ -149,7 +149,7 @@ one pass.
 ## Formatting
 
 `format.js` lays a document out (WEB-14); lumilang-lsp's formatting, the docs
-editor's Format (Shift-Alt-F) and `tools/lumilang_format.js` all call it.
+editor's Format (Shift-Alt-F) and the `lumilang-format` command all call it.
 
 - XML: two-space indentation; a start tag past 100 columns puts each
   attribute on its own line and its `>` or `/>` on the next. A node's
@@ -194,5 +194,5 @@ lodash. `saxes` reports an attribute only at its closing quote, so a value's
 start and per-character offsets would need a second scan. HTML parsers
 (parse5, htmlparser2) imply and auto-close tags a strict dialect must refuse.
 
-`node tools/lumilang-xml/test_lumilangxml.js` tests it (`--help`); `npm ci --prefix
-tools/lumilang-xml` first.
+`node tools/lumilang-xml/test_lumilangxml.mjs` in display-fleet tests it (`--help`),
+after `npm ci` there.

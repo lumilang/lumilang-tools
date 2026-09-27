@@ -1,12 +1,11 @@
 /* LumiLang's formatter, XML and JSON: one implementation behind lumilang-lsp's formatting, the docs
- * editor's Format and tools/lumilang_format.js. It changes layout and expression spacing only, and
+ * editor's Format and the lumilang-format command (cli.js). It changes layout and expression spacing only, and
  * refuses (throws) rather than return text that parses to a different document. @req WEB-14 */
-// readFileSync, as lumilangcheck.js reads it: not lumilangcheck.js itself, which the docs page's main bundle does not carry.
-import { readFileSync } from "node:fs";
-import { lexExpr, scanExpr } from "../../lumilang/lumiexpr.js";
-import { cssForm, declarations, escAttr, parseXml, SHAPES, TEXT_CONTENT, xmlToJson } from "./lumilangxml.js";
+import { lexExpr, scanExpr } from "@lumilang/check/lumiexpr";
+import { cssForm, declarations, escAttr, parseXml, SHAPES, TEXT_CONTENT, xmlToJson } from "@lumilang/xml";
 
-const lumilangSchema = JSON.parse(readFileSync(new URL("../../lumilang/lumilang.schema.json", import.meta.url)));
+// data, not lumilangcheck itself, which the docs page's main bundle does not carry.
+import { lumilangSchema } from "@lumilang/check/data";
 
 export const WIDTH = 100;
 const PAIRS_PER_LINE = 8;
@@ -205,7 +204,7 @@ function startTag(el, kind, pad, tail) {
   return { text: `${pad}<${el.tag}${attrs.map((a) => `\n${inner}${attrText(a, kind, inner.length)}`).join("")}`, multi: true };
 }
 
-// What an element is, from where it sits: tools/lumilang-xml/SPEC.md's Elements.
+// What an element is, from where it sits: @lumilang/xml's SPEC.md, Elements.
 function kindOf(el, parents) {
   const [p, gp] = parents;
   if (!p) return "lumilang";
@@ -251,7 +250,7 @@ export const sameDocument = (a, b) => canon(a) === canon(b);
 
 const comments = (el) => el.comments.length + el.kids.reduce((n, k) => n + comments(k), 0);
 
-/** A LumiLang XML document laid out (see tools/lumilang-xml/SPEC.md, Formatting). Throws XmlError on
+/** A LumiLang XML document laid out (see @lumilang/xml's SPEC.md, Formatting). Throws XmlError on
  * XML that does not convert, and Error when the result would convert to another document. */
 export function formatXml(xml) {
   const before = xmlToJson(xml).json;

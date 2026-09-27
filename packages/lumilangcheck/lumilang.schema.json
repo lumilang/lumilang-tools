@@ -640,7 +640,7 @@
         },
         "route_gap": {
           "$ref": "#/$defs/length",
-          "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (lumilang/route.json)."
+          "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (route.json)."
         },
         "states": {
           "$ref": "#/$defs/states"
@@ -912,7 +912,7 @@
         },
         "route_gap": {
           "$ref": "#/$defs/length",
-          "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (lumilang/route.json)."
+          "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (route.json)."
         }
       }
     },
@@ -3661,7 +3661,7 @@
       ]
     },
     "transition_property": {
-      "description": "SPEC 9, the finite class of motion: this paint property eases to its new value and is then settled. Any property LVGL repaints without a layout pass (lumilang/motion.json transition_props). A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
+      "description": "SPEC 9, the finite class of motion: this paint property eases to its new value and is then settled. Any property LVGL repaints without a layout pass (motion.json transition_props). A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
       "enum": [
         "background_color",
         "background_opacity",
@@ -3689,7 +3689,7 @@
         },
         "value": {
           "$ref": "#/$defs/binding",
-          "description": "flow: the magnitude the dots' speed follows - one loop 6 s at min, 1 s at max (lumilang/motion.json)"
+          "description": "flow: the magnitude the dots' speed follows - one loop 6 s at min, 1 s at max (motion.json)"
         },
         "count": {
           "type": "integer",

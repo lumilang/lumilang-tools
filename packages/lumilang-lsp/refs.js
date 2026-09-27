@@ -1,8 +1,8 @@
 /* References nothing defines, definitions nothing references, faint text; state names only once the state is known. @req WEB-12 */
 import { DiagnosticSeverity } from "vscode-languageserver";
 import { findNodeAtLocation } from "jsonc-parser";
-import { isRuleName, scanExpr } from "../../lumilang/lumiexpr.js";
-import { docExprs, nodeSegs } from "../../lumilang/lumilangwalk.js";
+import { isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
+import { docExprs, nodeSegs } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
 import { closest, inner, nodeStyleRefs, nodes, ownObjects, setAt, span, strRange, val } from "./tree.js";
 

@@ -3,8 +3,8 @@
  * table, so a name is offered only where it is bound. @req WEB-12 @req WEB-13 */
 import { CompletionItemKind, MarkupKind } from "vscode-languageserver";
 import { getLocation, parse } from "jsonc-parser";
-import { EXPR_FUNC_DOCS, EXPR_RULE_NAMES, isExprFunc, lexExpr } from "../../lumilang/lumiexpr.js";
-import { exprSiteAt } from "../../lumilang/lumilangwalk.js";
+import { EXPR_FUNC_DOCS, EXPR_RULE_NAMES, isExprFunc, lexExpr } from "@lumilang/check/lumiexpr";
+import { exprSiteAt } from "@lumilang/check/lumilangwalk";
 import { range, strOffset } from "./tree.js";
 
 export const signature = (name) => `${name}(${EXPR_FUNC_DOCS[name].params.join(", ")})`;

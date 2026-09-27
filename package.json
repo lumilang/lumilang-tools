@@ -1,0 +1,18 @@
+{
+  "name": "lumilang-tools",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "The LumiLang tools as npm packages (packages/*), one workspace; npm ci here, then npm run pack:check and bash test_pack.sh.",
+  "workspaces": [
+    "packages/lumilangcheck",
+    "packages/lumilang-xml",
+    "packages/lumilang-format",
+    "packages/lumilang-lsp"
+  ],
+  "scripts": {
+    "pack:check": "npm pack --dry-run --workspaces"
+  },
+  "devDependencies": {
+    "typescript": "5.9.2"
+  }
+}

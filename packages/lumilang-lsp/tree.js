@@ -1,6 +1,6 @@
 /* The document's JSON tree, read the way LumiLang nests it. @req WEB-12 */
 import { findNodeAtLocation, getNodeValue, modify } from "jsonc-parser";
-import { nodeSegs, walkDoc } from "../../lumilang/lumilangwalk.js";
+import { nodeSegs, walkDoc } from "@lumilang/check/lumilangwalk";
 
 export const prop = (obj, name) => (obj?.type === "object"
   ? obj.children.find((p) => p.children[0].value === name) : undefined);
