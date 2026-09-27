@@ -1,0 +1,263 @@
+/* LumiLang's formatter, XML and JSON: one implementation behind lumilang-lsp's formatting, the docs
+ * editor's Format and tools/lumilang_format.js. It changes layout and expression spacing only, and
+ * refuses (throws) rather than return text that parses to a different document. @req WEB-14 */
+// readFileSync, as lumilangcheck.js reads it: not lumilangcheck.js itself, which the docs page's main bundle does not carry.
+import { readFileSync } from "node:fs";
+import { lexExpr, scanExpr } from "../../lumilang/lumiexpr.js";
+import { cssForm, declarations, escAttr, parseXml, SHAPES, TEXT_CONTENT, xmlToJson } from "./lumilangxml.js";
+
+const lumilangSchema = JSON.parse(readFileSync(new URL("../../lumilang/lumilang.schema.json", import.meta.url)));
+
+export const WIDTH = 100;
+const PAIRS_PER_LINE = 8;
+const STYLE_LINES_FROM = 3;
+const EXPR_MAX = lumilangSchema.$defs.expr_binding.properties.expr.maxLength;
+const SPACE = " \t\r\n";
+const WS_BREAK = new RegExp("[ \\t]*[\\r\\n][ \\t\\r\\n]*", "g");
+
+/* ------------------------------------------------------- expressions --- */
+
+const tokens = (src) => lexExpr(src).filter((t) => t.type !== "space").map((t) => ({ type: t.type, text: src.slice(t.at, t.end) }));
+
+// A budget overrun is still a well-formed expression; a points one parses only with its unit suffixes.
+const parses = (src) => [false, true].some((points) => {
+  const e = scanExpr(src, points).error;
+  return !e || e.code === "budget";
+});
+
+// Each token as it prints; `cut` is the paren depth of a binary operator a long line may break before.
+function pieces(src) {
+  const out = [];
+  let depth = 0, prev = null;
+  for (const t of tokens(src)) {
+    if (t.text === ")") depth--;
+    const unary = t.type === "operator" && (t.text === "-" || t.text === "+")
+      && (!prev || prev.type === "operator" || prev.type === "comma" || prev.text === "(");
+    const binary = t.type === "operator" && !unary;
+    out.push({ text: binary ? ` ${t.text} ` : t.type === "comma" ? ", " : t.text, cut: binary ? depth : -1 });
+    if (t.text === "(") depth++;
+    prev = t;
+  }
+  return out;
+}
+
+/** Whether `a` and `b` are one expression to lumiexpr: the same tokens, the same count and verdict. */
+export function sameExpr(a, b) {
+  const ta = tokens(a), tb = tokens(b);
+  if (ta.length !== tb.length || ta.some((t, k) => t.type !== tb[k].type || t.text !== tb[k].text)) return false;
+  return [false, true].every((points) => {
+    const x = scanExpr(a, points), y = scanExpr(b, points);
+    return x.count === y.count && (x.error?.code ?? null) === (y.error?.code ?? null);
+  });
+}
+
+/** `src` with a space either side of each binary operator and after each comma; `src` itself
+ * when it does not parse, when the result would pass the schema's length, or would differ to lumiexpr. */
+export function formatExpr(src) {
+  if (!parses(src)) return src;
+  const out = pieces(src).map((p) => p.text).join("").trim();
+  return out.length <= Math.max(EXPR_MAX, src.length) && sameExpr(src, out) ? out : src;
+}
+
+/** formatExpr's text written from column `col`, broken before its outermost binary operators
+ * where a line would pass `width`, continuation lines aligned on `col`; `esc` escapes each piece. */
+export function layoutExpr(src, col, width = WIDTH, esc = (s) => s) {
+  const flat = formatExpr(src);
+  const ps = pieces(flat);
+  const cuts = ps.filter((p) => p.cut >= 0).map((p) => p.cut);
+  if (col + esc(flat).length <= width || !cuts.length || ps.map((p) => p.text).join("").trim() !== flat) return esc(flat);
+  const min = Math.min(...cuts);
+  const segs = [""];
+  for (const p of ps) {
+    if (p.cut === min) segs.push("");
+    segs[segs.length - 1] += p.text;
+  }
+  const lines = [];
+  let line = esc(segs[0].trim());
+  for (const s of segs.slice(1).map((x) => esc(x.trim()))) {
+    if (col + line.length + 1 + s.length > width) { lines.push(line); line = s; } else line += ` ${s}`;
+  }
+  lines.push(line);
+  return lines.join(`\n${" ".repeat(col)}`);
+}
+
+/* ------------------------------------------------------------- JSON --- */
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+function withExprs(v) {
+  if (Array.isArray(v)) return v.map(withExprs);
+  if (!isObj(v)) return v;
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "expr" && typeof x === "string" ? formatExpr(x) : withExprs(x)]));
+}
+
+function inline(v) {
+  if (Array.isArray(v)) return `[${v.map(inline).join(", ")}]`;
+  if (!isObj(v)) return JSON.stringify(v);
+  const e = Object.entries(v);
+  return e.length ? `{ ${e.map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(", ")} }` : "{}";
+}
+
+// `lead`: the columns already on this line; one more is kept for a following comma.
+function block(v, pad, lead, width, top = false) {
+  const one = inline(v);
+  if (!isObj(v) && !Array.isArray(v)) return one;
+  if (!top && (lead + one.length < width || one.length <= 2)) return one;
+  const inner = `${pad}  `;
+  const rows = Array.isArray(v)
+    ? v.map((x) => inner + block(x, inner, inner.length, width))
+    : Object.entries(v).map(([k, x]) => `${inner}${JSON.stringify(k)}: ${block(x, inner, inner.length + JSON.stringify(k).length + 2, width)}`);
+  return Array.isArray(v) ? `[\n${rows.join(",\n")}\n${pad}]` : `{\n${rows.join(",\n")}\n${pad}}`;
+}
+
+/** A LumiLang JSON document laid out: two-space indent, an array or object on one line when it fits
+ * in `width`, key order kept, each expression spaced by formatExpr. Throws SyntaxError on bad JSON. */
+export function formatJson(text, width = WIDTH) {
+  const v = JSON.parse(text);
+  return `${isObj(v) || Array.isArray(v) ? block(withExprs(v), "", 0, width, true) : JSON.stringify(v)}\n`;
+}
+
+/* -------------------------------------------------------------- XML --- */
+
+const escExpr = (s) => s.replace(new RegExp("[&<\"]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;" })[c]);
+const lastLine = (s) => s.length - s.lastIndexOf("\n") - 1;
+
+// The keys a widget of any kind takes: three unrelated kinds share exactly those (a repeat or a spacer takes fewer).
+const COMMON = ["node_box", "node_label", "node_line"].map((k) => Object.keys(lumilangSchema.$defs[k].properties))
+  .reduce((a, b) => a.filter((p) => b.includes(p)));
+const LATE = ["style", "at", "on"];
+const EARLY = ["type", "id", "class", ...LATE];
+const RANKS = new Map();
+
+/* Where a node's attribute sorts: id and class, the kind's own keys, the keys every node takes,
+ * any other name, then style and at, events last. */
+function nodeRank(tag) {
+  if (RANKS.has(tag)) return RANKS.get(tag);
+  const own = lumilangSchema.$defs[`node_${tag}`]?.properties || {};
+  const order = ["id", "class", ...Object.keys(own).filter((p) => !COMMON.includes(p) && !EARLY.includes(p)),
+    ...COMMON.filter((p) => !EARLY.includes(p)), "", ...LATE];
+  const rank = (name) => { const k = order.indexOf(name); return k < 0 ? order.indexOf("") : k; };
+  RANKS.set(tag, rank);
+  return rank;
+}
+
+const firstRank = (first) => (name) => { const k = first.indexOf(name); return k < 0 ? first.length : k; };
+const OTHER_RANKS = {
+  lumilang: firstRank(["version", "id"]), class: firstRank(["name"]), point: firstRank(["x", "y", "radius", "angle"]),
+  repeat: firstRank(["count", "period"]),
+};
+
+function sortAttrs(el, kind) {
+  const rank = kind === "node" ? nodeRank(el.tag) : OTHER_RANKS[kind === "points" ? el.tag : kind] || (() => 0);
+  return el.attrs.map((a, k) => ({ a, k, r: rank(a.name.split(".")[0]) })).sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.a);
+}
+
+// In value syntax (and `class`) whitespace outside quotes only separates, so a line break is one space.
+function plainValue(v, col, syntax = "{['".includes(v.trimStart()[0] || " ")) {
+  let out = "";
+  for (let i = 0, quoted = false; i < v.length;) {
+    if (v[i] === "'") quoted = !quoted;
+    if (!quoted && v.startsWith("{=", i)) {
+      let j = i + 2;
+      while (j < v.length && v[j] !== ";" && v[j] !== "}") j++;
+      out += "{= ";
+      out += layoutExpr(v.slice(i + 2, j).trim(), out.includes("\n") ? lastLine(out) : col + out.length, WIDTH, escExpr);
+      if (v[j] === ";") { out += "; "; for (j++; SPACE.includes(v[j] || "x"); j++); }
+      i = j;
+      continue;
+    }
+    if (syntax && !quoted && SPACE.includes(v[i])) {
+      let j = i;
+      while (j < v.length && SPACE.includes(v[j])) j++;
+      out += v.slice(i, j).replace(WS_BREAK, " ");
+      i = j;
+      continue;
+    }
+    out += escAttr(v[i]);
+    i++;
+  }
+  return out;
+}
+
+function styleValue(v, col) {
+  const parts = declarations(v).out.map(({ n0, n1, v0, v1 }) => {
+    const name = v.slice(n0, n1);
+    return `${name}: ${plainValue(v.slice(v0, v1), col + name.length + 2)}`;
+  });
+  return parts.join(parts.length >= STYLE_LINES_FROM ? `;\n${" ".repeat(col)}` : "; ");
+}
+
+function attrText(a, kind, col) {
+  const at = col + a.name.length + 2;
+  if (a.name === "style" && kind === "node" && cssForm(a.value)) return `${a.name}="${styleValue(a.value, at)}"`;
+  return `${a.name}="${a.name === "class" ? plainValue(a.value, at, true) : plainValue(a.value, at)}"`;
+}
+
+// `tail`: what follows the tag on its line when it stays on one - `/>`, or `>`, text and end tag.
+function startTag(el, kind, pad, tail) {
+  const attrs = sortAttrs(el, kind);
+  let one = `${pad}<${el.tag}`;
+  for (const a of attrs) one += ` ${attrText(a, kind, one.length + 1)}`;
+  if (!one.includes("\n") && one.length + tail <= WIDTH) return { text: one, multi: false };
+  const inner = `${pad}  `;
+  return { text: `${pad}<${el.tag}${attrs.map((a) => `\n${inner}${attrText(a, kind, inner.length)}`).join("")}`, multi: true };
+}
+
+// What an element is, from where it sits: tools/lumilang-xml/SPEC.md's Elements.
+function kindOf(el, parents) {
+  const [p, gp] = parents;
+  if (!p) return "lumilang";
+  if (p === "lumilang" && (el.tag === "classes" || el.tag === "layer")) return el.tag;
+  if (p === "classes") return "class";
+  if (SHAPES.has(p) && ["point", "points", "repeat"].includes(el.tag)) return "points";
+  return el.tag === "point" && p === "repeat" && SHAPES.has(gp) ? "points" : "node";
+}
+
+function pairsBody(xml, el, pad) {
+  const pairs = el.texts.flatMap((r) => r.value.split(new RegExp("[ \\t\\r\\n]+")).filter(Boolean));
+  if (pairs.length <= PAIRS_PER_LINE) return `>${pairs.join(" ")}</${el.tag}>`;
+  const rows = [];
+  for (let k = 0; k < pairs.length; k += PAIRS_PER_LINE) rows.push(`${pad}  ${pairs.slice(k, k + PAIRS_PER_LINE).join(" ")}`);
+  return `>\n${rows.join("\n")}\n${pad}</${el.tag}>`;
+}
+
+function element(xml, el, depth, parents) {
+  const pad = "  ".repeat(depth);
+  const kind = kindOf(el, parents);
+  const hasText = el.texts.some((r) => r.value.trim());
+  const verbatim = hasText && (el.tag !== "points" || kind !== "points");
+  const tail = verbatim ? el.inner[1] - el.inner[0] + el.tag.length + 4 : 2;
+  const { text: open, multi } = startTag(el, kind, pad, tail);
+  const close = multi ? `\n${pad}` : "";
+  if (verbatim) return `${open}${close}>${xml.slice(el.inner[0], el.inner[1])}</${el.tag}>`;
+  if (el.tag === "points" && kind === "points") return `${open}${close}${pairsBody(xml, el, pad)}`;
+  const items = [...el.kids.map((k) => ({ at: k.start, el: k })), ...el.comments.map((c) => ({ at: c.start, c }))].sort((a, b) => a.at - b.at);
+  if (!items.length) return `${open}${multi ? `\n${pad}` : ""}/>`;
+  const up = [el.tag, ...parents];
+  const body = items.map((it) => (it.el ? element(xml, it.el, depth + 1, up) : `${pad}  ${xml.slice(it.c.start, it.c.end)}`));
+  return `${open}${close}>\n${body.join("\n")}\n${pad}</${el.tag}>`;
+}
+
+const canon = (v) => JSON.stringify(v, (k, x) => {
+  if (k === "expr" && typeof x === "string") return tokens(x).map((t) => t.text).join(" ");
+  return isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x;
+});
+
+/** Whether two parsed documents are one document to LumiLang: equal but for key order and expression spacing. */
+export const sameDocument = (a, b) => canon(a) === canon(b);
+
+const comments = (el) => el.comments.length + el.kids.reduce((n, k) => n + comments(k), 0);
+
+/** A LumiLang XML document laid out (see tools/lumilang-xml/SPEC.md, Formatting). Throws XmlError on
+ * XML that does not convert, and Error when the result would convert to another document. */
+export function formatXml(xml) {
+  const before = xmlToJson(xml).json;
+  const { root } = parseXml(xml);
+  const head = xml.slice(0, root.start).trim(), tail = xml.slice(root.end).trim();
+  const out = `${head ? `${head}\n` : ""}${element(xml, root, 0, [])}\n${tail ? `${tail}\n` : ""}`;
+  const again = parseXml(out);
+  if (again.errors.length || !sameDocument(before, xmlToJson(out).json) || comments(again.root) !== comments(root)) {
+    throw new Error("formatting would change this document; left as it is");
+  }
+  return out;
+}

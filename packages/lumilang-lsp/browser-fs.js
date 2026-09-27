@@ -1,4 +1,4 @@
-/* node:fs for lumilangcheck.js in the worker bundle: its only reads are these three files. @req WEB-12 */
+/* node:fs for lumilangcheck.js (the worker bundle) and tools/lumilang-xml/format.js (the page too): their only reads are these three files. @req WEB-12 */
 import motion from "../../lumilang/motion.json?raw";
 import route from "../../lumilang/route.json?raw";
 import schema from "../../lumilang/lumilang.schema.json?raw";

@@ -8,11 +8,14 @@ const STOP = " \t\r\n{}[]'=;";
 const SPACE = " \t\r\n";
 const RESERVED = new Set(["lumilang", "classes", "class", "layer"]);
 // The node elements whose text content is their `text`, as in HTML.
-const TEXT_CONTENT = new Set(["label", "button"]);
+export const TEXT_CONTENT = new Set(["label", "button"]);
 // Inside these, <point>, <points> and <repeat> are `points` entries: a shape holds no nodes.
-const SHAPES = new Set(["line", "polygon"]);
+export const SHAPES = new Set(["line", "polygon"]);
 const POINT_TAGS = new Set(["point", "points", "repeat"]);
 const PAIR_TOKEN = new RegExp("[^ \\t\\r\\n]+", "g");
+const LINE_BREAK = new RegExp("[\\r\\n]");
+// What ends a bare `{= …}`: an expression holding one is written `{expr='…'}` instead.
+const EXPR_STOP = new RegExp("[;}\\r\\n]");
 const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 const CHAR_REF = new RegExp("^#([0-9]+|x[0-9A-Fa-f]+)$");
 
@@ -92,6 +95,7 @@ class Walker {
       el.texts.push(run);
     }
     el.kids = (c.element || []).map((e) => this.element(e)).filter(Boolean);
+    el.comments = live(c.Comment).map((t) => ({ start: t.startOffset, end: t.endOffset + 1 }));
   }
 
   decodeLiteral(from, to, into) {
@@ -102,7 +106,7 @@ class Walker {
   element(node) {
     const open = first(node, "OPEN"), name = first(node, "Name");
     if (!open || !name) return null;
-    const el = { tag: name.image, nameSpan: [name.startOffset, name.endOffset + 1], attrs: [], kids: [], texts: [], start: open.startOffset };
+    const el = { tag: name.image, nameSpan: [name.startOffset, name.endOffset + 1], attrs: [], kids: [], texts: [], comments: [], start: open.startOffset };
     (node.children.attribute || []).forEach((a) => this.attribute(a, el.attrs));
     const selfClose = first(node, "SLASH_CLOSE");
     if (selfClose) {
@@ -217,7 +221,20 @@ class Values {
     let b = this.i;
     while (b > a && SPACE.includes(this.s[b - 1])) b--;
     if (a === b) this.fail("an expression follows {=", a);
-    out.expr = this.record(`${ptr}/expr`, key, a, b, this.s.slice(a, b), this.c.slice(a, b + 1));
+    // A line break inside an expression (the formatter's) reads as one space, at the break's first offset.
+    let src = "";
+    const chars = [];
+    for (let k = a; k < b;) {
+      let e = k;
+      while (e < b && SPACE.includes(this.s[e])) e++;
+      if (e > k && LINE_BREAK.test(this.s.slice(k, e))) { src += " "; chars.push(this.c[k]); k = e; continue; }
+      e = Math.max(e, k + 1);
+      src += this.s.slice(k, e);
+      chars.push(...this.c.slice(k, e));
+      k = e;
+    }
+    chars.push(this.c[b]);
+    out.expr = this.record(`${ptr}/expr`, key, a, b, src, chars);
     if (this.s[this.i] === ";") this.i++;
   }
 
@@ -326,7 +343,7 @@ function readAttrs(ctx, el, obj, ptr, rename = {}, skip = "", style = null) {
 }
 
 // Declarations unless it opens with a value-syntax character or holds no `:`, so `style="{bg=x}"` and a quoted string stay values.
-const cssForm = (v) => !v.trim() || (!"{['".includes(v.trimStart()[0]) && v.includes(":"));
+export const cssForm = (v) => !v.trim() || (!"{['".includes(v.trimStart()[0]) && v.includes(":"));
 
 const trimEnd = (s, from, to) => { while (to > from && SPACE.includes(s[to - 1])) to--; return to; };
 
@@ -341,22 +358,32 @@ function valueEnd(s, i) {
 
 /* `style="background-color: surface_3; when.wide.height: 9mm"`: each declaration is an
  * attribute of the node's `style` object, a CSS kebab-case name read as its snake_case key. @req UI-52 */
-function readStyle(ctx, a, node, ptr) {
-  const body = {}, s = a.value, decls = [];
-  put(ctx, node, "style", body, `${ptr}/style`, a.nameSpan, [...a.span]);
+/** A style attribute's declarations as offsets into `s`, `{n0, n1, v0, v1}` each; `bad` is
+ * the offset of a name with no `:` after it. */
+export function declarations(s) {
+  const out = [];
   for (let i = 0; i < s.length;) {
     while (i < s.length && (SPACE.includes(s[i]) || s[i] === ";")) i++;
     if (i >= s.length) break;
     const n0 = i;
     while (i < s.length && s[i] !== ":" && s[i] !== ";") i++;
     const n1 = trimEnd(s, n0, i);
-    if (s[i] !== ":") throw new XmlError(`expected : after ${s.slice(n0, n1)}`, ctx.xml, a.chars[n0]);
+    if (s[i] !== ":") return { out, bad: n0, name: s.slice(n0, n1) };
     for (i++; i < s.length && SPACE.includes(s[i]); i++);
     const v0 = i;
     i = valueEnd(s, i);
-    const v1 = trimEnd(s, v0, i);
-    decls.push({ name: s.slice(n0, n1).replaceAll("-", "_"), nameSpan: [a.chars[n0], a.chars[n1]], value: s.slice(v0, v1), chars: a.chars.slice(v0, v1 + 1), span: [a.chars[v0], a.chars[v1]] });
+    out.push({ n0, n1, v0, v1: trimEnd(s, v0, i) });
   }
+  return { out };
+}
+
+function readStyle(ctx, a, node, ptr) {
+  const body = {}, s = a.value;
+  put(ctx, node, "style", body, `${ptr}/style`, a.nameSpan, [...a.span]);
+  const { out, bad, name } = declarations(s);
+  if (bad !== undefined) throw new XmlError(`expected : after ${name}`, ctx.xml, a.chars[bad]);
+  const decls = out.map(({ n0, n1, v0, v1 }) => ({ name: s.slice(n0, n1).replaceAll("-", "_"), nameSpan: [a.chars[n0], a.chars[n1]],
+    value: s.slice(v0, v1), chars: a.chars.slice(v0, v1 + 1), span: [a.chars[v0], a.chars[v1]] }));
   readAttrs(ctx, { attrs: decls }, body, `${ptr}/style`);
 }
 
@@ -518,7 +545,7 @@ function item(v) {
   const keys = Object.keys(v);
   const pairs = (ks) => ks.map((k) => `${bare(k) ? k : quote(k)}=${item(v[k])}`).join(" ");
   const e = v.expr;
-  if (keys[0] === "expr" && typeof e === "string" && e && e.trim() === e && !e.includes(";") && !e.includes("}")) {
+  if (keys[0] === "expr" && typeof e === "string" && e && e.trim() === e && !EXPR_STOP.test(e)) {
     return `{= ${e}${keys.length > 1 ? `; ${pairs(keys.slice(1))}` : ""}}`;
   }
   if (keys[0] === "$") return `{${[item(v.$), pairs(keys.slice(1))].filter(Boolean).join(" ")}}`;

@@ -16,6 +16,7 @@ import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
 import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
+import { formatJson, formatXml } from "../lumilang-xml/format.js";
 
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
 const LUMILANG = /\.lumilang\.(json|xml)$/;
@@ -161,6 +162,19 @@ function xmlHover(doc, position, c) {
   });
 }
 
+/** textDocument/formatting: the whole document laid out by tools/lumilang-xml/format.js, or no edit
+ * when it is formatted already or does not parse. @req WEB-14 */
+export function formatting(doc) {
+  const text = doc.getText();
+  let out;
+  try {
+    out = isXml(doc) ? formatXml(text) : formatJson(text);
+  } catch {
+    return [];
+  }
+  return out === text ? [] : [{ range: { start: doc.positionAt(0), end: doc.positionAt(text.length) }, newText: out }];
+}
+
 const mapSymbol = (s, back) => ({ ...s, range: back(s.range), selectionRange: back(s.selectionRange), children: s.children.map((k) => mapSymbol(k, back)) });
 
 // Read from disk on every diagnosis, so an edit saved elsewhere is seen.
@@ -204,7 +218,7 @@ export function serve(connection) {
       completionProvider: { triggerCharacters: ['"', "<", "."] },
       signatureHelpProvider: { triggerCharacters: ["(", ","] },
       semanticTokensProvider: { legend: LEGEND, full: true },
-      hoverProvider: true, documentSymbolProvider: true, colorProvider: true,
+      hoverProvider: true, documentSymbolProvider: true, colorProvider: true, documentFormattingProvider: true,
       codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
     },
   }));
@@ -236,6 +250,7 @@ export function serve(connection) {
   connection.onDocumentColor(on((doc, p, c) => (isXml(doc)
     ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => colours(j, c).map((x) => ({ ...x, range: back(x.range) })))
     : colours(doc, c))));
+  connection.onDocumentFormatting(on((doc) => formatting(doc)));
   connection.onColorPresentation(({ color }) => [{ label: `#${[color.red, color.green, color.blue].map(hex2).join("")}` }]);
   docs.listen(connection);
   connection.listen();
