@@ -53,7 +53,7 @@ class Expander {
 
   name(sc, s, verb) {
     if (s.startsWith("/")) return s.slice(1);
-    const local = !verb && (s.startsWith(".") || has(sc.bind, s));
+    const local = !verb && (s.startsWith(".") || has(sc.bind, s) || has(sc.group, s));
     return local ? s : sc.prefix + s;
   }
 
@@ -132,7 +132,8 @@ class Expander {
   }
 
   members(sc, v, key, at) {
-    const inner = v.type === "repeat" ? { ...sc, counted: false, bind: v.binding } : sc;
+    // A repeat's `i`, `total` and binding names are its own; a shapes group's binding names too.
+    const inner = v.type === "repeat" ? { ...sc, counted: false, bind: v.binding } : v.type === "shapes" ? { ...sc, group: v.binding } : sc;
     const out = {};
     for (const [k, m] of Object.entries(v)) {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
@@ -148,13 +149,14 @@ class Expander {
     if (sc.prefix.length + id.length + 5 >= PREFIX_MAX) { this.tooBig = true; return null; }
     const prefix = `${sc.prefix}${id}${sc.sub >= 0 ? `_${sc.sub}` : ""}.`;
     const inner = { caller: sc, inst: node, params: isObj(def.params) ? def.params : null, bind: null, prefix, depth: sc.depth + 1, sub: -1, total: 0 };
+    const kids = root.type === "shapes" ? { ...inner, group: root.binding } : inner;   // a group root names its own bindings
     const src = `components/${node.type}/root`;
     if (at) this.origin.set(at.ep, { path: src, instance: prefix.slice(0, -1), use: at.sp });
     const out = {};
     for (const [k, m] of Object.entries(root)) {
       if (k === "id" || (PLACEMENT.has(k) && Object.hasOwn(node, k))) continue;
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(inner, m);
-      else out[k] = this.value(inner, m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
+      else out[k] = this.value(k === "children" ? kids : inner, m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
     }
     out.id = prefix.slice(0, -1);
     for (const [k, m] of Object.entries(node)) if (PLACEMENT.has(k)) out[k] = this.value(sc, m, k, null);
