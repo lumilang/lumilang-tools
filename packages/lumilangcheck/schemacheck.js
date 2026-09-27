@@ -71,11 +71,24 @@ function valueAt(data, pointer) {
   return v;
 }
 
+/* getSchema loses a `$ref` under an additionalProperties map (a class's `when`, `states`) and answers with the data's own keys. */
+const fromData = (s, v) => !!s?.properties && !!v && typeof v === "object"
+  && JSON.stringify(Object.keys(s.properties)) === JSON.stringify(Object.keys(v));
+
+function fromParent(data, pointer) {
+  const segs = (pointer.startsWith("#") ? pointer.slice(1) : pointer).split("/").filter(Boolean);
+  const parent = at(data, `#/${segs.slice(0, -1).join("/")}`);
+  let own = parent?.properties?.[segs[segs.length - 1]];
+  if (!own && typeof parent?.additionalProperties === "object") own = parent.additionalProperties;
+  if (own?.$ref) own = draft.resolveRef(own);
+  return own?.properties ? own : null;
+}
+
 function at(data, pointer) {
   try {
     let s = draft.getSchema({ pointer, data }) || null;
     if (s && s.allOf) s = draft.resolveAllOf(valueAt(data, pointer), s) || s;
-    return s;
+    return fromData(s, valueAt(data, pointer)) ? fromParent(data, pointer) || s : s;
   } catch {
     // A pointer into a half-typed document does not resolve, which is the
     // normal state of a document being edited rather than an error.

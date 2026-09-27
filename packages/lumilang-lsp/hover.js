@@ -1,7 +1,7 @@
 /* Hovers past the schema's words; pictures are SVG data URIs, which lsp-client and VS Code render. @req WEB-12 */
 import { findNodeAtLocation, getLocation } from "jsonc-parser";
 import { EXPR_RULE_NAMES, isExprFunc, isRuleName, scanExpr } from "../../lumilang/lumiexpr.js";
-import { motionData } from "../../lumilang/lumilangcheck.js";
+import { lumilangSchema, motionData } from "../../lumilang/lumilangcheck.js";
 import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
 import { funcDoc } from "./expr.js";
 import { isStyleRef, plain, strOffset } from "./tree.js";
@@ -71,15 +71,30 @@ function colourDoc(value, theme) {
   return `**${value}** in ${theme.dir}\n\n${rows.join("  \n")}`;
 }
 
+const propLine = (theme, prefix = "") => ([k, v]) => {
+  const hex = COLOUR_KEYS.has(k) && resolve(v, theme.dir, theme.mode);
+  return hex ? `- \`${prefix}${k}\`: ${v} ${swatch(hex)} \`${hex}\`` : `- \`${prefix}${k}\`: ${JSON.stringify(v)}`;
+};
+
 function styleDoc(name, body, theme) {
   if (!body || typeof body !== "object") return null;
-  const line = ([k, v]) => {
-    const hex = COLOUR_KEYS.has(k) && resolve(v, theme.dir, theme.mode);
-    return hex ? `- \`${k}\`: ${v} ${swatch(hex)} \`${hex}\`` : `- \`${k}\`: ${JSON.stringify(v)}`;
-  };
-  const own = Object.entries(body).filter(([k]) => k !== "when").map(line);
+  const own = Object.entries(body).filter(([k]) => k !== "when" && k !== "states").map(propLine(theme));
+  const states = Object.entries(body.states || {}).flatMap(([st, b]) => Object.entries(b || {}).map(propLine(theme, `states.${st}.`)));
   const when = Object.entries(body.when || {}).map(([cls, p]) => `- when \`${cls}\`: ${Object.entries(p).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(", ")}`);
-  return [`**class \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...when].join("\n");
+  return [`**class \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...states, ...when].join("\n");
+}
+
+/* @req UI-54 - one state's precedence and timing, and its body beside the class's base colours. */
+const STILL = Object.entries(motionData.classes).filter(([k, v]) => k !== "_" && !v.animate).map(([k]) => k).join(", ");
+function stateDoc(state, cls, theme) {
+  const r = motionData.roles;
+  const timing = state === "pressed"
+    ? `On a tap target: press_down ${r.press_down.ms} ms in, press_up ${r.press_up.ms} ms ${r.press_up.curve} out; snaps on ${STILL}.`
+    : `Eases over press_up on a tap target with a pressed look; otherwise, and on ${STILL}, snaps.`;
+  const body = Object.entries(cls?.states?.[state] || {});
+  const base = body.filter(([k]) => cls && k in cls).map(([k]) => [k, cls[k]]);
+  return [`**\`${state}\`** · LVGL precedence: disabled > pressed > focused > checked > base`, "", timing, "",
+    ...body.map(propLine(theme)), ...(base.length ? ["", "base:", ...base.map(propLine(theme))] : [])].join("\n");
 }
 
 const polar = (deg, r) => [40 + r * Math.cos((deg * Math.PI) / 180), 40 + r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(1));
@@ -152,8 +167,19 @@ const VALUE_HOVERS = [
   }],
 ];
 
+const STATE_KEYS = new Set(Object.keys(lumilangSchema.$defs.states.properties));
+/* On a state key: its doc, beside the base colours of the class (or style) holding it. */
+function stateHover(h) {
+  const i = h.path.length - 2;
+  if (h.path[i] !== "states" || !STATE_KEYS.has(h.key)) return null;
+  let cls = h.c.data;
+  for (const k of h.path.slice(0, i)) cls = cls?.[k];
+  return stateDoc(h.key, cls, themeOf(h.c.theme));
+}
+
 const KEY_HOVERS = [
   [(h) => h.key === "transition_property", (h) => roleDoc("state", h.parent?.transition_duration)],
+  [() => true, stateHover],
   [(h) => h.path.length === 2 && h.path[0] === "classes", (h) => styleDoc(h.key, h.c.data?.classes?.[h.key], themeOf(h.c.theme))],
   [(h) => h.key === "style" && typeof h.parent?.type === "string", (h) => styleDoc("inline", h.parent.style, themeOf(h.c.theme))],
 ];

@@ -24,7 +24,7 @@
   },
   "transition_props": {
     "_": "What `transition_property` may name: the style properties LVGL repaints without a layout pass (lv_style_properties.c: no LAYOUT_UPDATE flag). width, height, padding, gap and border_width relayout every frame and are out; arc_color and arc_width live on the indicator part and are out; the rest are one descriptor on the main part.",
-    "props": ["background_color", "color", "opacity", "border_color", "border_radius", "stroke_color", "stroke_width"]
+    "props": ["background_color", "background_opacity", "color", "opacity", "border_color", "border_radius", "stroke_color", "stroke_width"]
   },
   "classes": {
     "_": "UI-11's four display classes. colour animates; grey, mono and palette are reflective or 1-bit panels where a refresh costs seconds (NM-EPD-420: 2873 ms BUSY measured), so every role snaps there, reveal draws settled on its first frame, and no ambient kind is drawn.",
