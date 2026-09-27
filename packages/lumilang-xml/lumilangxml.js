@@ -6,7 +6,7 @@ const NAME = new RegExp("^[A-Za-z_][A-Za-z0-9_-]*$");
 const TYPE = new RegExp("^[a-z][a-z0-9_-]*$");
 const STOP = " \t\r\n{}[]'=;";
 const SPACE = " \t\r\n";
-const RESERVED = new Set(["lumilang", "classes", "class", "layer"]);
+const RESERVED = new Set(["lumilang", "classes", "class", "components", "component", "layer"]);
 // The node elements whose text content is their `text`, as in HTML.
 export const TEXT_CONTENT = new Set(["label", "button"]);
 // Inside these, <point>, <points> and <repeat> are `points` entries: a shape holds no nodes.
@@ -303,7 +303,8 @@ class Values {
 
 function literal(tok) {
   if (NUMBER.test(tok)) return Number(tok);
-  return own({ true: true, false: false, null: null }, tok) ?? tok;
+  const words = { true: true, false: false, null: null };
+  return Object.hasOwn(words, tok) ? words[tok] : tok;
 }
 
 /* -------------------------------------------------------- XML -> JSON --- */
@@ -500,6 +501,25 @@ function readClasses(ctx, el, doc) {
   }
 }
 
+/* `<components>`: one `<component name="…">` each, its attributes its keys (`params.*`), its one element its root. @req UI-58 */
+function readComponents(ctx, el, doc) {
+  const comps = {};
+  put(ctx, doc, "components", comps, "/components", el.nameSpan, [el.start, el.end]);
+  if (el.attrs.length) throw new XmlError("<components> takes no attributes", ctx.xml, el.attrs[0].nameSpan[0]);
+  text(ctx, el, false);
+  for (const c of el.kids) {
+    const nameAttr = c.attrs.find((a) => a.name === "name");
+    if (c.tag !== "component" || !nameAttr) throw new XmlError("<components> holds <component name=\"…\"> elements", ctx.xml, c.start);
+    if (c.kids.length !== 1) throw new XmlError("a <component> holds one root element", ctx.xml, (c.kids[1] ?? c).start);
+    text(ctx, c, false);
+    const def = {};
+    const ptr = `/components/${esc(nameAttr.value)}`;
+    put(ctx, comps, nameAttr.value, def, ptr, nameAttr.span, [c.start, c.end]);
+    readAttrs(ctx, c, def, ptr, {}, "name");
+    put(ctx, def, "root", readNode(ctx, c.kids[0], `${ptr}/root`, c.kids[0].nameSpan), `${ptr}/root`, c.kids[0].nameSpan);
+  }
+}
+
 function readLayer(ctx, el, doc) {
   if (!ctx.layers) put(ctx, doc, "layers", ctx.layers = [], "/layers", el.nameSpan, [el.start, el.end]);
   ctx.map.get("/layers").value[1] = el.end;
@@ -525,6 +545,7 @@ export function xmlToJson(xml) {
   text(ctx, root, false);
   for (const el of root.kids) {
     if (el.tag === "classes") readClasses(ctx, el, doc);
+    else if (el.tag === "components") readComponents(ctx, el, doc);
     else if (el.tag === "layer") readLayer(ctx, el, doc);
     else put(ctx, doc, "root", readNode(ctx, el, "/root", el.nameSpan), "/root", el.nameSpan);
   }
@@ -560,7 +581,9 @@ function topValue(v) {
 const classValue = (v) => (Array.isArray(v) && v.length > 1 ? v.map(item).join(" ") : item(v));
 export const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
 const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
-const flat = (v) => isObj(v) && Object.keys(v).length > 0 && !("$" in v) && !("expr" in v) && Object.keys(v).every((k) => NAME.test(k));
+// A binding, an expression and a component's `{param=…}` keep the value syntax; any other object is dotted.
+const flat = (v) => isObj(v) && Object.keys(v).length > 0 && !("$" in v) && !("expr" in v)
+  && !(Object.keys(v).length === 1 && "param" in v) && Object.keys(v).every((k) => NAME.test(k));
 
 const styleValue = (v) => (typeof v === "string" ? item(v) : topValue(v));
 /** A node's `style` object as its XML attribute's declarations. */
@@ -587,6 +610,8 @@ const isNode = (v) => simpleKeys(v) && typeof v.type === "string" && TYPE.test(v
 const nodeList = (v) => Array.isArray(v) && v.length > 0 && v.every(isNode);
 const classesOk = (v) => isObj(v) && Object.values(v).every((b) => simpleKeys(b, "name"));
 const layersOk = (v) => Array.isArray(v) && v.length > 0 && v.every((l) => simpleKeys(l));
+const componentsOk = (v) => isObj(v) && Object.values(v).every((c) => simpleKeys(c, "name") && isNode(c.root)
+  && Object.keys(c).every((k) => k === "root" || (k === "params" && isObj(c.params) && Object.keys(c.params).length)));
 
 function element(tag, list, kids, depth, body) {
   const pad = "  ".repeat(depth);
@@ -652,6 +677,11 @@ function layerXml(l) {
   return element("layer", attrs(own, []), isNode(root) ? [nodeXml(root, 2)] : [], 1);
 }
 
+function componentXml(name, def) {
+  const { root, ...rest } = def;
+  return element("component", [`name="${escAttr(name)}"`, ...attrs(rest, [])], [nodeXml(root, 3)], 2);
+}
+
 /** One class of `<classes>`, as jsonToXml writes it at `depth`. */
 export const classElement = (name, body, depth = 2) => element("class", [`name="${escAttr(name)}"`, ...attrs(body, [])], [], depth);
 
@@ -662,6 +692,8 @@ export function jsonToXml(doc) {
     if (k === "version" || !NAME.test(k)) throw new TypeError(`the top-level key ${JSON.stringify(k)} has no XML form`);
     if (k === "classes" && classesOk(v)) {
       kids.push(element("classes", [], Object.entries(v).map(([name, b]) => classElement(name, b)), 1));
+    } else if (k === "components" && componentsOk(v)) {
+      kids.push(element("components", [], Object.entries(v).map(([name, def]) => componentXml(name, def)), 1));
     } else if (k === "root" && isNode(v)) kids.push(nodeXml(v, 1));
     else if (k === "layers" && layersOk(v)) kids.push(...v.map(layerXml));
     else own[k] = v;

@@ -25,6 +25,16 @@
         "$ref": "#/$defs/name"
       }
     },
+    "components": {
+      "description": "Node trees defined once and used as nodes by name (SPEC 6, Components; UI-58). Expanded when parsed: every instance is written out with its state keys, verbs and ids scoped `<id>.`, and the renderer never sees a component.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/component_name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      }
+    },
     "root": {
       "$ref": "#/$defs/node"
     },
@@ -4210,6 +4220,48 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 48
+        }
+      }
+    },
+    "component_name": {
+      "description": "A component's name: snake_case, and never a core node type.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,23}$"
+    },
+    "component": {
+      "description": "Used as a node whose `type` is the component's name and whose `id` scopes it; `width`, `height`, `min_*`, `max_*`, `grow`, `span`, `at`, `hidden` and `when` place its root, every other key is a parameter. lumilangcheck expands instances before this schema checks the document.",
+      "type": "object",
+      "required": [
+        "root"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "description": "Every parameter with its default; `null` makes it required. `{\"param\": name}` stands for the value in the body, a bare name in an `expr` reads it.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/component_name"
+          }
+        },
+        "root": {
+          "description": "The component's node tree, checked as the expanded document; it states no `id` - it takes the instance's.",
+          "type": "object",
+          "required": [
+            "type"
+          ]
+        }
+      }
+    },
+    "param_ref": {
+      "description": "A component parameter's value, in a component's body.",
+      "type": "object",
+      "required": [
+        "param"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "param": {
+          "$ref": "#/$defs/component_name"
         }
       }
     }

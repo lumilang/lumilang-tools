@@ -61,6 +61,11 @@ The same document in both forms:
   other attribute is another top-level key (`still="true"`).
 - `<classes>` holds one `<class name="…">` per class; its other attributes
   are the class.
+- `<components>` holds one `<component name="…">` per component (`lumilang/SPEC.md`
+  §6, Components); its other attributes are the component's keys
+  (`params.label="null" params.max="100"`), its one child element its `root`.
+  An instance is an element named by the component, `<channel_strip id="ch1"
+  label="CH 1"/>`, and a parameter's value in a body is `{param=label}`.
 - `<layer>` is one entry of `layers`; its one child element is its `root`.
 - Any other child of `<lumilang>` is `root`. A node is an element named by its
   `type`; its child elements are its `children`, in order.
@@ -137,7 +142,7 @@ entries are not all nodes with XML-name keys (no `class`) stay one attribute
 in the value syntax.
 
 JSON to XML to JSON gives the same value, that pair aside. Elements follow attributes, so
-`points`, `children`, `classes`, `root` and `layers` may move within their object;
+`points`, `children`, `classes`, `components`, `root` and `layers` may move within their object;
 JSON member order carries no meaning. XML to JSON to XML is stable after
 one pass.
 

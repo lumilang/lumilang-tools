@@ -1,0 +1,223 @@
+/* Components (SPEC 6, Components): a document's `components` written out
+ * once per instance, by the rules panel/main/lumilang_expand.inc applies on the
+ * panel; panel/test/test_lumilang_expand.py holds the two to the same output.
+ * Each written node's source is kept, so a finding lands where it was
+ * written. Shared by lumilangcheck.js and tools/lumilang-lsp. @req UI-58 */
+
+export const MAX_DEPTH = 8;
+export const PREFIX_MAX = 96;
+/** An instance's keys that place its root rather than name a parameter. */
+export const PLACEMENT = new Set(["width", "height", "min_width", "min_height", "max_width",
+  "max_height", "grow", "span", "at", "hidden", "when"]);
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
+const alpha = (c) => (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_";
+const digit = (c) => c >= "0" && c <= "9";
+
+/** Is `v` a `{"param": name}` reference? */
+export const isParamRef = (v) => isObj(v) && Object.keys(v).length === 1 && "param" in v;
+
+/** The definition `node` uses, or null for a core node (`core`: the core type names). */
+export function componentOf(doc, node, core) {
+  if (!isObj(node) || typeof node.type !== "string" || core.has(node.type)) return null;
+  return has(doc?.components, node.type) ? doc.components[node.type] : null;
+}
+
+// A number's end, its unit included.
+function numberEnd(s, i) {
+  while (i < s.length && (alpha(s[i]) || digit(s[i]) || s[i] === "." || s[i] === "%")) i++;
+  return i;
+}
+
+function identEnd(s, i) {
+  while (i < s.length && (alpha(s[i]) || digit(s[i]) || (s[i] === "." && alpha(s[i + 1] || "")))) i++;
+  return i;
+}
+
+class Expander {
+  constructor(doc, core) {
+    this.doc = doc;
+    this.core = core;
+    this.origin = new Map();
+    this.tooBig = false;
+  }
+
+  def(node) { return componentOf(this.doc, node, this.core); }
+
+  holds(v) {
+    if (this.def(v)) return true;
+    if (!v || typeof v !== "object") return false;
+    return Object.values(v).some((x) => this.holds(x));
+  }
+
+  name(sc, s, verb) {
+    if (s.startsWith("/")) return s.slice(1);
+    const local = !verb && (s.startsWith(".") || has(sc.bind, s));
+    return local ? s : sc.prefix + s;
+  }
+
+  paramAt(sc, name) {
+    if (has(sc.inst, name)) return [sc.inst[name], sc.caller];
+    if (has(sc.params, name) && sc.params[name] !== null) return [sc.params[name], { ...sc, inst: null }];
+    return null;
+  }
+
+  paramExpr(sc, v) {
+    if (typeof v === "number") return `(${v})`;
+    if (isObj(v) && sc.inst && isParamRef(v)) {
+      const at = typeof v.param === "string" ? this.paramAt(sc, v.param) : null;
+      return at ? this.paramExpr(at[1], at[0]) : "0";
+    }
+    if (isObj(v) && typeof v.$ === "string") return this.name(sc, v.$, false);
+    if (isObj(v) && typeof v.expr === "string") return `(${this.expr(sc, v.expr)})`;
+    return "0";
+  }
+
+  exprName(sc, n) {
+    const builtin = n === "i" || n === "total";
+    if (builtin && sc.counted) return String(n === "i" ? sc.sub : sc.total);
+    if (builtin || n === "tick") return n;
+    if (!sc.inst || !has(sc.params, n)) return this.name(sc, n, false);
+    const at = this.paramAt(sc, n);
+    return at ? this.paramExpr(at[1], at[0]) : "0";
+  }
+
+  // A word of an `expr` at `i`: `[text, end, operand]`. A name before `(` is a
+  // function, `/name` where an operand starts a global key.
+  word(sc, p, i) {
+    const global = p[i] === "/";
+    const j = identEnd(p, i + (global ? 1 : 0));
+    let k = j;
+    while (k < p.length && p[k] === " ") k++;
+    const call = !global && p[k] === "(";
+    const text = global || call ? p.slice(i + (global ? 1 : 0), j) : this.exprName(sc, p.slice(i, j));
+    return [text, j, !call];
+  }
+
+  expr(sc, p) {
+    let out = "", operand = false;
+    for (let i = 0, j; i < p.length; i = j) {
+      const c = p[i];
+      if (digit(c) || (c === "." && digit(p[i + 1] || ""))) {
+        j = numberEnd(p, i + 1);
+        out += p.slice(i, j);
+        operand = true;
+      } else if (alpha(c) || (c === "/" && !operand && alpha(p[i + 1] || ""))) {
+        let text;
+        [text, j, operand] = this.word(sc, p, i);
+        out += text;
+      } else {
+        j = i + 1;
+        out += c;
+        if (!" \t\n".includes(c)) operand = c === ")";
+      }
+    }
+    return out;
+  }
+
+  string(sc, s, key, pk) {
+    if (key === "expr") return this.expr(sc, s);
+    const verb = key === "emit" || (pk === "on" && key !== "nav");
+    if (key === "$" || key === "set" || verb) return this.name(sc, s, verb);
+    if (key === "id") return sc.prefix + s + (sc.sub >= 0 ? `_${sc.sub}` : "");
+    if (pk === "route" && (key === "from" || key === "to")) return sc.prefix + s;
+    return s;
+  }
+
+  setAction(sc, v) {
+    const out = {};
+    for (const [k, m] of Object.entries(v)) out[this.name(sc, k, false)] = typeof m === "string" ? m : this.value(sc, m, null, "set");
+    return out;
+  }
+
+  members(sc, v, key, at) {
+    const inner = v.type === "repeat" ? { ...sc, counted: false, bind: v.binding } : sc;
+    const out = {};
+    for (const [k, m] of Object.entries(v)) {
+      if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
+      else out[k] = this.value(k === "children" ? inner : sc, m, k, key, k === "children" ? at : null);
+    }
+    return out;
+  }
+
+  instance(sc, node, def, at) {
+    const root = isObj(def) ? def.root : null;
+    const id = node.id;
+    if (!isObj(root) || typeof id !== "string" || sc.depth >= MAX_DEPTH) return this.node(sc, node, null, at);
+    if (sc.prefix.length + id.length + 5 >= PREFIX_MAX) { this.tooBig = true; return null; }
+    const prefix = `${sc.prefix}${id}${sc.sub >= 0 ? `_${sc.sub}` : ""}.`;
+    const inner = { caller: sc, inst: node, params: isObj(def.params) ? def.params : null, bind: null, prefix, depth: sc.depth + 1, sub: -1, total: 0 };
+    const src = `components/${node.type}/root`;
+    if (at) this.origin.set(at.ep, { path: src, instance: prefix.slice(0, -1), use: at.sp });
+    const out = {};
+    for (const [k, m] of Object.entries(root)) {
+      if (k === "id" || (PLACEMENT.has(k) && Object.hasOwn(node, k))) continue;
+      if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(inner, m);
+      else out[k] = this.value(inner, m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
+    }
+    out.id = prefix.slice(0, -1);
+    for (const [k, m] of Object.entries(node)) if (PLACEMENT.has(k)) out[k] = this.value(sc, m, k, null);
+    return out;
+  }
+
+  node(sc, v, key, at) {
+    if (at) this.origin.set(at.ep, { path: at.sp, instance: sc.prefix ? sc.prefix.slice(0, -1) : null });
+    return this.members(sc, v, key, at);
+  }
+
+  unroll(sc, rep, out, at, j) {
+    const count = Number.isInteger(rep.count) ? Math.max(0, Math.min(16, rep.count)) : 0;
+    const kids = Array.isArray(rep.children) ? rep.children : [];
+    for (let i = 0; i < count; i++) {
+      const copy = { ...sc, sub: i, total: count, counted: true };
+      kids.forEach((child, c) => out.push(this.value(copy, child, null, "children",
+        at && { ep: `${at.ep}/${out.length}`, sp: `${at.sp}/${j}/${c}` })));
+    }
+  }
+
+  value(sc, v, key, pk, at = null) {
+    if (Array.isArray(v)) {
+      if (key !== "children") return v.map((e) => this.value(sc, e, null, key === null ? pk : key));
+      const out = [];
+      v.forEach((e, j) => {
+        // A repeat does not nest: one inside a copy stays a repeat, and is refused.
+        if (isObj(e) && e.type === "repeat" && sc.sub < 0 && this.holds(e.children)) this.unroll(sc, e, out, at, j);
+        else out.push(this.value(sc, e, null, "children", at && { ep: `${at.ep}/${out.length}`, sp: `${at.sp}/${j}` }));
+      });
+      return out;
+    }
+    if (isObj(v)) {
+      if (sc.inst && isParamRef(v)) {
+        const found = typeof v.param === "string" ? this.paramAt(sc, v.param) : null;
+        return found ? this.value(found[1], found[0], key, pk) : null;
+      }
+      const def = (pk === "children" || key === "root") && this.def(v);
+      return def ? this.instance(sc, v, def, at) : this.node(sc, v, key, at);
+    }
+    return typeof v === "string" ? this.string(sc, v, key, pk) : v;
+  }
+}
+
+/** `doc` with every instance written out: `{doc, origin, tooBig}`, `origin` taking
+ * each written node's path to `{path, instance, use}` - where it was written,
+ * the instance it belongs to, and for an instance's root the instance node.
+ * Null when the document has no `components`. `core`: the core type names. */
+export function expand(doc, core) {
+  if (!isObj(doc) || !isObj(doc.components)) return null;
+  const x = new Expander(doc, core);
+  const top = { caller: null, inst: null, params: null, bind: null, prefix: "", depth: 0, sub: -1, total: 0 };
+  const out = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (k === "components") continue;
+    if (k === "root") out.root = x.value(top, v, "root", null, { ep: "root", sp: "root" });
+    else if (k === "layers" && Array.isArray(v)) {
+      out.layers = v.map((layer, i) => (isObj(layer)
+        ? Object.fromEntries(Object.entries(layer).map(([lk, lv]) => [lk, lk === "root"
+          ? x.value(top, lv, "root", null, { ep: `layers/${i}/root`, sp: `layers/${i}/root` })
+          : x.value(top, lv, lk, null)]))
+        : x.value(top, layer, null, "layers")));
+    } else out[k] = x.value(top, v, k, null);
+  }
+  return { doc: out, origin: x.origin, tooBig: x.tooBig };
+}

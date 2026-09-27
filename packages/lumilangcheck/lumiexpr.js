@@ -85,6 +85,11 @@ export class ExprError extends Error {
 function isDigit(c) { return c >= "0" && c <= "9"; }
 function isAlpha(c) { return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_"; }
 function isAlnum(c) { return isDigit(c) || isAlpha(c); }
+/** Where a name from `i` ends: letters, digits, `_`, and a `.` before a letter, which joins a component's scoped name (UI-58). */
+function nameEnd(s, i) {
+  while (i < s.length && (isAlnum(s[i]) || (s[i] === "." && isAlpha(s[i + 1] || "")))) i++;
+  return i;
+}
 
 class ExprParser {
   constructor(src) {
@@ -153,7 +158,7 @@ class ExprParser {
 
   ident() {
     const start = this.i;
-    while (this.i < this.n && isAlnum(this.s[this.i])) this.i++;
+    this.i = nameEnd(this.s, this.i);
     const name = this.s.slice(start, this.i);
     const end = this.i;
     if (this.peek() === "(") return this.call(name, start, end);
@@ -283,7 +288,7 @@ export function pointsExprDesugarMap(src) {
   while (pos < slen) {
     const start = pos;
     if (isAlpha(src[pos])) {
-      while (pos < slen && isAlnum(src[pos])) pos++;
+      pos = nameEnd(src, pos);
       emit(src.slice(start, pos), start, pos);
     } else if (isDigit(src[pos])) {
       const [next, t] = desugarNumber(src, pos, slen);
@@ -346,7 +351,7 @@ export function lexExpr(src) {
       else while (i < n && isAlpha(src[i])) i++;
       type = "number";
     } else if (isAlpha(c)) {
-      while (i < n && isAlnum(src[i])) i++;
+      i = nameEnd(src, i);
       let j = i;
       while (j < n && " \t\r\n".includes(src[j])) j++;
       type = src[j] === "(" ? "call" : "name";
