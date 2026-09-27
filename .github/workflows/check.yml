@@ -1,0 +1,14 @@
+# Every package packs, and each command runs from its tarball by npx. Nothing here publishes: the packages are private.
+name: check
+on: [push, pull_request]
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run pack:check
+      - run: bash test_pack.sh
