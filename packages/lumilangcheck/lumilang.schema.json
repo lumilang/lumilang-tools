@@ -3678,7 +3678,7 @@
       ]
     },
     "points": {
-      "description": "A shape's vertices, each a $defs/position relative to the node's own box as laid out, and read again whenever its size changes - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `each` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `tick` the render clock, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
+      "description": "A shape's vertices, each a $defs/position relative to the node's own box as laid out, and read again whenever its size changes - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `repeat` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `tick` the render clock, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
       "type": "array",
       "minItems": 1,
       "maxItems": 16,
@@ -3691,11 +3691,11 @@
             "type": "object",
             "description": "Expands to `count` points at this position in the array (UI-43, POC - lumilang/CLAUDE.md's FMT-3): `x`/`y` are each compiled to exactly ONE lumilang_expr, evaluated `count` times with `i` in [0, count) and `total` = `count` bound per point - the shared-formula case a document with N generated vertices needs, without N separately-compiled, byte-identical expressions.",
             "required": [
-              "each"
+              "repeat"
             ],
             "additionalProperties": false,
             "properties": {
-              "each": {
+              "repeat": {
                 "type": "object",
                 "required": [
                   "count",
