@@ -6,6 +6,8 @@ import { describe, propertiesAt } from "../../lumilang/schemacheck.js";
 import { exprSiteAt } from "../../lumilang/lumilangwalk.js";
 import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "../lumilang-xml/lumilangxml.js";
 import { exprComplete } from "./expr.js";
+import { componentDoc } from "./components.js";
+import { PLACEMENT } from "../../lumilang/lumilangexpand.js";
 
 export const isXml = (doc) => doc.languageId === "xml" || doc.uri.endsWith(".lumi.xml");
 const NODE_TYPES = lumilangSchema.$defs.node.properties.type.enum;
@@ -70,12 +72,46 @@ export function elementHover(doc, position) {
   let b = off;
   while (b < text.length && NAME_CHAR.test(text[b])) b++;
   const tag = text.slice(a, b);
+  const range = { start: doc.positionAt(a), end: doc.positionAt(b) };
+  if (componentEls(parseXml(text).root).has(tag)) {
+    return { contents: { kind: MarkupKind.Markdown, value: componentDoc(tag, convert(doc).conv?.json.components?.[tag]) }, range };
+  }
   if (!NODE_TYPES.includes(tag)) return null;
   const { data, base } = schemaSpot(tag, []);
   const names = propertiesAt(data, base).map((p) => p.name).filter((n) => n !== "type" && n !== "children");
   const words = lumilangSchema.$defs[`node_${tag}`]?.description;
   const value = [`**<${tag}>**`, words, `attributes: ${names.map((n) => `\`${n}\``).join(", ")}`].filter(Boolean).join("\n\n");
-  return { contents: { kind: MarkupKind.Markdown, value }, range: { start: doc.positionAt(a), end: doc.positionAt(b) } };
+  return { contents: { kind: MarkupKind.Markdown, value }, range };
+}
+
+/* A document's `<component name>` elements, by name. @req UI-58 */
+function componentEls(root) {
+  const els = (root?.kids.find((k) => k.tag === "components")?.kids || []).filter((c) => c.tag === "component");
+  return new Map(els.map((c) => [c.attrs.find((a) => a.name === "name")?.value, c]).filter(([n]) => n));
+}
+
+/* A component's parameters and defaults: from the converted document, else (half typed) its `params.*` attributes. */
+function componentParams(doc, name, el) {
+  const json = convert(doc).conv?.json.components?.[name]?.params;
+  if (json && typeof json === "object") return Object.entries(json);
+  return el.attrs.filter((a) => a.name.startsWith("params.")).map((a) => [a.name.slice("params.".length), a.value === "null" ? null : a.value]);
+}
+
+const paramDetail = (d) => ({ detail: d === null ? "required" : `default ${typeof d === "string" ? d : JSON.stringify(d)}` });
+
+/* An instance's attributes: its component's parameters, `id` and the placement keys. */
+function instanceAttrs(doc, name, el, edit) {
+  const params = componentParams(doc, name, el).map(([p, d]) => edit(p, CompletionItemKind.Property, paramDetail(d)));
+  return [...params, ...["id", ...PLACEMENT].map((k) => edit(k, CompletionItemKind.Field))];
+}
+
+/* Inside `{param=…}` in a <component>'s body: that component's parameters. */
+function paramRefComplete(doc, text, off, t, root, edit) {
+  const m = /\{param=([A-Za-z0-9_]*)$/.exec(text.slice(t.from, off));
+  const comp = m && [...componentEls(root)].find(([, el]) => el.inner && el.inner[0] <= t.lt && t.lt <= el.inner[1]);
+  if (!comp) return null;
+  t.from = off - m[1].length;
+  return componentParams(doc, comp[0], comp[1]).map(([p, d]) => edit(p, CompletionItemKind.Variable, paramDetail(d)));
 }
 
 /* The start tag the cursor is in, from the text: `<` cannot occur inside an attribute value. */
@@ -201,13 +237,18 @@ export function xmlComplete(doc, position, c = {}) {
   const t = tagAt(text, off);
   if (!t) return [];
   const edit = (label, kind, extra = {}) => ({ label, kind, textEdit: { range: { start: doc.positionAt(t.from), end: position }, newText: label }, ...extra });
-  const parents = parentTags(parseXml(text).root, t.lt);
+  const root = parseXml(text).root;
+  const parents = parentTags(root, t.lt);
+  const comps = componentEls(root);
   if (t.kind === "tag") {
     const parent = parents[0];
-    const names = parent === "classes" ? ["class"] : SHAPES.includes(parent) ? Object.keys(POINT_ATTRS)
-      : pointSpot("point", parents) ? ["point"] : [...NODE_TYPES, ...(parent === "lumilang" ? ["classes", "layer"] : [])];
+    const names = parent === "classes" ? ["class"] : parent === "components" ? ["component"] : SHAPES.includes(parent) ? Object.keys(POINT_ATTRS)
+      : pointSpot("point", parents) ? ["point"] : [...NODE_TYPES, ...comps.keys(), ...(parent === "lumilang" ? ["classes", "components", "layer"] : [])];
     return names.map((n) => edit(n, CompletionItemKind.Class));
   }
+  if (t.kind === "attr" && comps.has(t.tag)) return instanceAttrs(doc, t.tag, comps.get(t.tag), edit);
+  const inParam = t.kind === "value" && paramRefComplete(doc, text, off, t, root, edit);
+  if (inParam) return inParam;
   if (pointSpot(t.tag, parents)) {
     if (t.kind === "value") return t.tag === "points" && t.name === "kind" ? [edit("polar", CompletionItemKind.EnumMember)] : [];
     return POINT_ATTRS[t.tag].map((n) => edit(n, CompletionItemKind.Property));

@@ -130,12 +130,14 @@ const EARLY = ["type", "id", "class", ...LATE];
 const RANKS = new Map();
 
 /* Where a node's attribute sorts: id and class, the kind's own keys, the keys every node takes,
- * any other name, then style and at, events last. */
+ * any other name, then style and at, events last. A component instance's own keys are its
+ * parameters, the names no schema kind has, so they come before the keys that place it. */
 function nodeRank(tag) {
   if (RANKS.has(tag)) return RANKS.get(tag);
-  const own = lumilangSchema.$defs[`node_${tag}`]?.properties || {};
-  const order = ["id", "class", ...Object.keys(own).filter((p) => !COMMON.includes(p) && !EARLY.includes(p)),
-    ...COMMON.filter((p) => !EARLY.includes(p)), "", ...LATE];
+  const kind = lumilangSchema.$defs[`node_${tag}`];
+  const own = Object.keys(kind?.properties || {}).filter((p) => !COMMON.includes(p) && !EARLY.includes(p));
+  const common = COMMON.filter((p) => !EARLY.includes(p));
+  const order = kind ? ["id", "class", ...own, ...common, "", ...LATE] : ["id", "class", "", ...common, ...LATE];
   const rank = (name) => { const k = order.indexOf(name); return k < 0 ? order.indexOf("") : k; };
   RANKS.set(tag, rank);
   return rank;
@@ -143,7 +145,7 @@ function nodeRank(tag) {
 
 const firstRank = (first) => (name) => { const k = first.indexOf(name); return k < 0 ? first.length : k; };
 const OTHER_RANKS = {
-  lumilang: firstRank(["version", "id"]), class: firstRank(["name"]), point: firstRank(["x", "y", "radius", "angle"]),
+  lumilang: firstRank(["version", "id"]), class: firstRank(["name"]), component: firstRank(["name"]), point: firstRank(["x", "y", "radius", "angle"]),
   repeat: firstRank(["count", "period"]),
 };
 
@@ -207,8 +209,9 @@ function startTag(el, kind, pad, tail) {
 function kindOf(el, parents) {
   const [p, gp] = parents;
   if (!p) return "lumilang";
-  if (p === "lumilang" && (el.tag === "classes" || el.tag === "layer")) return el.tag;
+  if (p === "lumilang" && (el.tag === "classes" || el.tag === "components" || el.tag === "layer")) return el.tag;
   if (p === "classes") return "class";
+  if (p === "components") return "component";
   if (SHAPES.has(p) && ["point", "points", "repeat"].includes(el.tag)) return "points";
   return el.tag === "point" && p === "repeat" && SHAPES.has(gp) ? "points" : "node";
 }
