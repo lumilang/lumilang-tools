@@ -1305,6 +1305,10 @@
         "disabled": {
           "$ref": "#/$defs/flag"
         },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
@@ -1493,6 +1497,10 @@
           "$ref": "#/$defs/flag"
         },
         "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -1689,6 +1697,10 @@
           "$ref": "#/$defs/flag"
         },
         "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -1992,6 +2004,10 @@
         "disabled": {
           "$ref": "#/$defs/flag"
         },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
@@ -2125,6 +2141,10 @@
           "$ref": "#/$defs/flag"
         },
         "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -2301,6 +2321,10 @@
         "disabled": {
           "$ref": "#/$defs/flag"
         },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
@@ -2425,6 +2449,10 @@
         "disabled": {
           "$ref": "#/$defs/flag"
         },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
@@ -2537,6 +2565,10 @@
           "$ref": "#/$defs/flag"
         },
         "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -2767,6 +2799,10 @@
         "disabled": {
           "$ref": "#/$defs/flag"
         },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
@@ -2923,6 +2959,10 @@
           "$ref": "#/$defs/flag"
         },
         "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -3171,6 +3211,10 @@
           "$ref": "#/$defs/flag"
         },
         "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "checked": {
+          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
