@@ -167,10 +167,34 @@ const DRAG_AXIS = {
 
 /* The gesture range a drag part reads over, in words. */
 function dragRange(part, p, drag) {
-  if (part === "radius") return `radius ${drag.min_radius ?? 15} to ${drag.max_radius ?? 50}`;
-  if (part !== "angle") return "the box";
+  const ring = drag.zone?.ring;
+  if (part === "radius") return `radius ${ring?.inner ?? drag.min_radius ?? DEAD_ZONE} to ${ring?.outer ?? drag.max_radius ?? (ring ? "the box's edge" : 50)}`;
+  if (part !== "angle") return p.travel && drag.mode === "relative" ? `${p.travel} of finger travel` : "the box";
   const full = p.min_angle === undefined || p.min_angle === p.max_angle;
-  return full ? "a full turn" : `${p.min_angle}° to ${p.max_angle}°, clockwise`;
+  if (full) return drag.mode === "relative" ? "270° of turn" : "a full turn";
+  return `${p.min_angle}° to ${p.max_angle}°, clockwise`;
+}
+
+// panel/main/lumilang_drag.inc's defaults, stated in SPEC.md section 6's table.
+const DEAD_ZONE = "max(3mm, 25% of the outer radius)";
+const mmOf = (v) => (typeof v === "string" && /^\d+(\.\d+)?mm$/.test(v) ? parseFloat(v) : null);
+
+/* Where a drag node reads the finger: its slop, grab area and dead zone, stated or default. @req UI-57 */
+function dragZoneDoc(node) {
+  const drag = node.drag;
+  const [w, h] = [mmOf(node.width), mmOf(node.height)];
+  const side = w !== null && h !== null ? Math.min(w, h) : null;
+  const pad = drag.zone?.pad ?? (side === null ? "enough to make the shorter side 7mm (default)"
+    : `${Math.max(0, (7 - side) / 2).toFixed(1)}mm (default: the shorter side to 7mm)`);
+  const out = [`**drag** slop ${drag.slop ?? "2mm (default)"}`, "", `grab area: the box plus ${pad}`];
+  if ("angle" in drag || "radius" in drag) {
+    const ring = drag.zone?.ring;
+    const outer = mmOf(ring?.outer) ?? (side === null ? null : side / 2);
+    const dflt = outer === null ? DEAD_ZONE : `${Math.max(3, outer / 4).toFixed(1)}mm (default: ${DEAD_ZONE})`;
+    const inner = ring?.inner ?? (drag.min_radius !== undefined ? `radius ${drag.min_radius} of 50` : dflt);
+    out.push("", `centre dead zone: ${inner}`);
+  }
+  return out.join("\n");
 }
 
 /* The value at 0, 50 and 100% of a drag part's gesture, snapped as a release is. */
@@ -221,6 +245,7 @@ function stateHover(h) {
 }
 
 const KEY_HOVERS = [
+  [(h) => h.key === "drag" && typeof h.parent?.drag === "object", (h) => dragZoneDoc(h.parent)],
   [(h) => h.path[h.path.length - 2] === "drag" && h.key in DRAG_AXIS, (h) => dragDoc(h.key, h.parent?.[h.key], h.parent)],
   [(h) => h.key === "transition_property", (h) => roleDoc("state", h.parent?.transition_duration)],
   [() => true, stateHover],
