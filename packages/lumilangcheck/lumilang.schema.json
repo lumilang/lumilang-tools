@@ -4166,6 +4166,10 @@
         "ease": {
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
+        },
+        "travel": {
+          "$ref": "#/$defs/length",
+          "description": "`mode: relative` only: the finger distance that moves the value from min to max, whatever the node's size; the finger keeps it past the node's edge. Default: the node's own length."
         }
       }
     },
@@ -4210,6 +4214,10 @@
         "ease": {
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
+        },
+        "travel": {
+          "$ref": "#/$defs/length",
+          "description": "`mode: relative` only: the finger distance that moves the value from min to max, whatever the node's size; the finger keeps it past the node's edge. Default: the node's own length."
         }
       }
     },
@@ -4319,19 +4327,19 @@
             "absolute",
             "relative"
           ],
-          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min."
+          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min, an angle part's 270 degrees unless min_angle/max_angle say otherwise, a linear part's `travel`."
         },
         "min_radius": {
           "type": "number",
           "minimum": 0,
           "maximum": 50,
-          "description": "Polar only: inside this radius (0-50 of the box) the angle is not read, the dead zone; default 15."
+          "description": "Polar only, the Coordinates-unit spelling of `zone.ring.inner`: inside this radius (0-50 of the box) the angle is not read. Default: max(3mm, 25% of the outer radius)."
         },
         "max_radius": {
           "type": "number",
           "minimum": 0,
           "maximum": 50,
-          "description": "Polar only: the outer edge of the ring a `radius` part maps; default 50."
+          "description": "Polar only, the Coordinates-unit spelling of `zone.ring.outer`: the outer edge of the ring a `radius` part maps; default 50."
         },
         "x": {
           "$ref": "#/$defs/drag_linear"
@@ -4344,6 +4352,36 @@
         },
         "radius": {
           "$ref": "#/$defs/drag_radius"
+        },
+        "slop": {
+          "$ref": "#/$defs/length",
+          "description": "How far the finger travels before the value moves; below it the press is a tap. A 1-D linear drag whose first travel runs along its other axis gives the press to the page scroll. Default 2mm; 0: the first move drags."
+        },
+        "zone": {
+          "description": "Where the finger is read, in lengths rather than the box's own units (UI-57).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pad": {
+              "$ref": "#/$defs/length",
+              "description": "The grab area grows this far beyond the drawn box on every side; hit test only, the layout does not move. Default: enough to make the shorter side 7mm (TOUCH.md). 0: the box alone."
+            },
+            "ring": {
+              "description": "Polar only: the ring the finger is read in, in lengths, the same physical size on every panel.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "inner": {
+                  "$ref": "#/$defs/length",
+                  "description": "The centre dead zone's radius: inside it the value holds, and leaving it re-anchors the angle, so nothing jumps. Default max(3mm, 25% of the outer radius); 0: none."
+                },
+                "outer": {
+                  "$ref": "#/$defs/length",
+                  "description": "The outer edge of the ring a `radius` part maps; default the box's edge."
+                }
+              }
+            }
+          }
         }
       },
       "anyOf": [

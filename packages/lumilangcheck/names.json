@@ -24,7 +24,8 @@
     "x", "y", "radius", "angle", "period", "repeat", "drag", "drag_end",
     "drag_cancel", "mode", "step", "direction", "min_angle", "max_angle",
     "min_radius", "max_radius", "cyclic", "dragging", "components",
-    "params", "param", "src", "alt", "fit", "tint", "data"
+    "params", "param", "src", "alt", "fit", "tint", "data", "slop", "zone",
+    "pad", "ring", "travel"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",

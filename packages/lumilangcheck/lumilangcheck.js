@@ -1493,8 +1493,31 @@ function checkDragParts(path, drag, problems) {
     if (keys.has(p.set)) problems.push(err("drag", at, `drag.${part} writes '${p.set}', which another part of this drag writes`));
     keys.add(p.set);
   }
-  if ((drag.min_radius ?? 15) >= (drag.max_radius ?? 50)) {
-    problems.push(err("drag", here(path, { property: ["drag"] }), "drag: min_radius must be below max_radius"));
+  checkDragZone(path, drag, problems);
+}
+
+/* A length's millimetres, or null for device pixels: two lengths compare only in one unit. */
+const mmOf = (v) => (typeof v === "string" ? parseFloat(v) : null);
+
+/* The ring and `travel`: one spelling of the ring, on a polar drag, running outwards; travel only where it is read. */
+function checkDragZone(path, drag, problems) {
+  const at = here(path, { property: ["drag"] });
+  const ring = drag.zone?.ring;
+  const polar = "angle" in drag || "radius" in drag;
+  if ("min_radius" in drag && drag.min_radius >= (drag.max_radius ?? 50)) {
+    problems.push(err("drag", at, "drag: min_radius must be below max_radius"));
+  }
+  if (ring && ("min_radius" in drag || "max_radius" in drag)) {
+    problems.push(err("drag", at, "drag: zone.ring and min_radius/max_radius say the same thing twice - keep the ring, in millimetres"));
+  }
+  if (ring && !polar) problems.push(err("drag", at, "drag: zone.ring is read by an angle or radius part, and this drag has neither"));
+  const [inner, outer] = [ring?.inner, ring?.outer];
+  if (inner !== undefined && outer !== undefined && (mmOf(inner) === null) === (mmOf(outer) === null)
+      && (mmOf(inner) ?? inner) >= (mmOf(outer) ?? outer)) {
+    problems.push(err("drag", at, `drag: zone.ring.inner ${inner} must be below its outer ${outer}`));
+  }
+  for (const part of ["x", "y"].filter((p) => drag[p]?.travel !== undefined && drag.mode !== "relative")) {
+    problems.push(err("drag", here(path, { property: ["drag", part] }), `drag.${part}.travel is read in mode: relative; an absolute drag maps the node itself`));
   }
 }
 
