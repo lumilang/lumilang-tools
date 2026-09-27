@@ -1158,8 +1158,21 @@ function checkPointsExpr(site, problems) {
   }
 }
 
+/* A `set` value, read once at the tap: nothing but state is bound there. */
+function checkSetExpr(site, problems) {
+  const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
+  exprFindings(site.src, loc, problems);
+  for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
+    problems.push(err("schema", { ...loc, token }, `a \`set\` expression is read once, at the tap: '${name}' is not bound there`));
+  }
+}
+
 export function checkExprs(doc, problems) {
   for (const site of docExprs(doc)) {
+    if (site.kind === "set") {
+      checkSetExpr(site, problems);
+      continue;
+    }
     const prop = site.property[0];
     if (site.kind === "bound") checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop);
     else if (site.kind === "at") {

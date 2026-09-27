@@ -983,7 +983,7 @@
         {
           "type": "object",
           "minProperties": 1,
-          "maxProperties": 1,
+          "maxProperties": 2,
           "additionalProperties": false,
           "properties": {
             "emit": {
@@ -1004,18 +1004,48 @@
             "set": {
               "type": "object",
               "additionalProperties": {
-                "type": [
-                  "number",
-                  "string",
-                  "boolean"
+                "oneOf": [
+                  {
+                    "type": [
+                      "number",
+                      "string",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "expr"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "expr": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  }
                 ]
               },
               "propertyNames": {
                 "$ref": "#/$defs/name"
               },
-              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one (SPEC.md section 7)."
+              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
             }
-          }
+          },
+          "description": "One of `emit`, `nav` or `set`, or `set` and `emit` together: the emit then reports each number the set wrote, `from` its key (SPEC.md section 7).",
+          "anyOf": [
+            {
+              "maxProperties": 1
+            },
+            {
+              "required": [
+                "set",
+                "emit"
+              ]
+            }
+          ]
         }
       ]
     },

@@ -49,12 +49,14 @@ const POINTS_NAMES = ["i", "total", "tick", "vw", "vh", "mm", "pct"];
 
 /** Where an expression sits decides what it may read: `names` bound by rule
  * (`repeat` too, inside a repeat), whether a state key may be read, and
- * whether `vw`/`vh` unit suffixes are desugared (`points`). */
+ * whether `vw`/`vh` unit suffixes are desugared (`points`). A `set` value is
+ * read once, at the tap. */
 export const EXPR_CONTEXTS = {
   bound: { names: [], repeat: ["i", "total"], state: true, points: false },
   at: { names: [], repeat: ["i", "total"], state: true, points: false },
   points: { names: POINTS_NAMES, repeat: [], state: true, points: true },
   point_repeat: { names: [...POINTS_NAMES, "progress"], repeat: [], state: true, points: true },
+  set: { names: [], repeat: [], state: true, points: false },
 };
 
 // Own keys only: `toString` is not a function nor a rule name.
