@@ -42,6 +42,6 @@
     "stroke_width", "scroll", "page", "round_inner", "round_outer",
     "horizontal_top", "horizontal_bottom", "vertical_left", "vertical_right",
     "curve", "orthogonal", "straight", "absolute", "relative", "to_left",
-    "to_top", "clockwise", "counter_clockwise", "outward", "inward"
+    "to_top", "clockwise", "counter_clockwise", "outward", "inward", "shapes"
   ]
 }

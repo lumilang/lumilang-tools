@@ -15,18 +15,20 @@ export function* roots(doc) {
   }
 }
 
-const TOP = { inRepeat: false, inEach: false, bindings: new Map(), parents: [] };
+const TOP = { inRepeat: false, inEach: false, inShapes: false, bindings: new Map(), parents: [] };
 
 /** `[path, node, scope]` for `node` and every descendant, `path` like `root/0/2`.
  * `scope`: inside a repeat or an `each`, the repeat `binding` names in scope
- * (name -> the state key it reads, or null) and the ancestors' paths. */
+ * (name -> the state key it reads, or null) and the ancestors' paths;
+ * `inShapes` inside a `shapes` group, whose `binding` names are in scope too. */
 export function* walk(node, path = "root", scope = TOP) {
   if (!isObj(node)) return;
   yield [path, node, scope];
-  const b = node.type === "repeat" && isObj(node.binding) ? node.binding : null;
+  const b = ["repeat", "shapes"].includes(node.type) && isObj(node.binding) ? node.binding : null;
   const within = {
     inRepeat: scope.inRepeat || node.type === "repeat",
     inEach: scope.inEach || isObj(node.each),
+    inShapes: scope.inShapes || node.type === "shapes",
     bindings: b ? new Map([...scope.bindings, ...Object.entries(b).map(([k, v]) => [k, isObj(v) && typeof v.$ === "string" ? v.$ : null])])
       : scope.bindings,
     parents: [...scope.parents, path],
@@ -65,16 +67,40 @@ const coordEntries = (item) => Object.entries(positionCoords(item))
   .map(([name, c]) => [name, Array.isArray(item) ? ["x", "y"].indexOf(name) : name, c]);
 
 const exprOf = (v) => (isObj(v) && typeof v.expr === "string" ? v.expr : null);
+
+/** Every condition object in a `class`, with its JSON segments below `class`. */
+export function classConditions(ref) {
+  const out = [];
+  const find = (s, segs) => {
+    if (Array.isArray(s)) s.forEach((x, i) => find(x, [...segs, i]));
+    else if (isObj(s)) {
+      out.push([s, segs]);
+      find(s.then, [...segs, "then"]);
+      find(s.else, [...segs, "else"]);
+    }
+  };
+  find(ref, []);
+  return out;
+}
 const BOUND = ["width", "height", "rotate", "hidden", "disabled", "checked"];
 
 /** Every expression a node holds: `{property, suffix, src, kind}`, `property` the
  * JSON segments from the node to the object holding `expr`, `suffix` how
  * lumilangcheck's CLI names that place after the node path, `kind` its EXPR_CONTEXTS row. */
-export function* nodeExprs(node) {
-  for (const k of BOUND) {
-    const src = exprOf(node[k]);
-    if (src !== null) yield { property: [k], suffix: "", src, kind: "bound" };
+/* A bound property, a conditional class's `expr` and a group's named value: no trigger of their own. */
+function* boundExprs(node) {
+  const sites = [...BOUND.map((k) => [[k], "", node[k]]),
+    ...classConditions(node.class).map(([cond, segs]) => [["class", ...segs], ".class", cond]),
+    ...Object.entries(node.type === "shapes" && isObj(node.binding) ? node.binding : {})
+      .map(([name, entry]) => [["binding", name], `.binding.${name}`, entry])];
+  for (const [property, suffix, v] of sites) {
+    const src = exprOf(v);
+    if (src !== null) yield { property, suffix, src, kind: "bound" };
   }
+}
+
+export function* nodeExprs(node) {
+  yield* boundExprs(node);
   for (const [name, seg, c] of isObj(node.at) || Array.isArray(node.at) ? coordEntries(node.at) : []) {
     const src = exprOf(c);
     if (src !== null) yield { property: ["at", seg], suffix: `.at.${name}`, src, kind: "at" };
@@ -118,7 +144,8 @@ export function* docExprs(doc) {
   for (const [path, node, scope] of walkDoc(doc)) {
     for (const site of nodeExprs(node)) {
       const { points, state } = EXPR_CONTEXTS[site.kind];
-      yield { path, node, scope, ...site, points, state, names: ruleNames(site.kind, scope.inRepeat) };
+      const inShapes = scope.inShapes || (node.type === "shapes" && site.property[0] === "binding");
+      yield { path, node, scope, ...site, points, state, names: ruleNames(site.kind, scope.inRepeat, inShapes) };
     }
   }
 }

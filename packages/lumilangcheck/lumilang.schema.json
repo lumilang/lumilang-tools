@@ -1081,7 +1081,8 @@
             "scale",
             "line",
             "polygon",
-            "repeat"
+            "repeat",
+            "shapes"
           ]
         }
       },
@@ -1294,6 +1295,21 @@
           },
           "then": {
             "$ref": "#/$defs/node_repeat"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "shapes"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_shapes"
           }
         }
       ]
@@ -3536,7 +3552,7 @@
       ]
     },
     "style_ref": {
-      "description": "A style by name; a list applied in order; or a condition on the state - `{\"$\": key, \"eq\": 1, \"then\": \"lit\", \"else\": \"dim\"}` - so a control can change its look when a value changes without a second node hidden behind it. The comparators are the binding's (eq/ne/gt/lt); without one the key is tested for truth. Either branch may be omitted, and a branch or a list entry may itself be a list or a condition, so `[\"key\", {\"$\": \"on\", \"then\": \"lit\"}]` keeps the base look and swaps one part of it.",
+      "description": "A style by name; a list applied in order; or a condition on the state - `{\"$\": key, \"eq\": 1, \"then\": \"lit\", \"else\": \"dim\"}` - so a control can change its look when a value changes without a second node hidden behind it. The comparators are the binding's (eq/ne/gt/lt/ge/le); without one the key is tested for truth. `expr` in place of `$` tests an expression, `{\"expr\": \"level > i\", \"then\": \"lit\", \"else\": \"dim\"}` (UI-59). Either branch may be omitted, and a branch or a list entry may itself be a list or a condition, so `[\"key\", {\"$\": \"on\", \"then\": \"lit\"}]` keeps the base look and swaps one part of it.",
       "anyOf": [
         {
           "$ref": "#/$defs/name"
@@ -3567,39 +3583,82 @@
     },
     "style_if": {
       "type": "object",
-      "required": [
-        "$"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "$": {
-          "$ref": "#/$defs/scoped_name"
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "$"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/scoped_name"
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "then": {
+              "$ref": "#/$defs/style_ref"
+            },
+            "else": {
+              "$ref": "#/$defs/style_ref"
+            }
+          }
         },
-        "eq": {
-          "type": "number"
-        },
-        "ne": {
-          "type": "number"
-        },
-        "gt": {
-          "type": "number"
-        },
-        "lt": {
-          "type": "number"
-        },
-        "ge": {
-          "type": "number"
-        },
-        "le": {
-          "type": "number"
-        },
-        "then": {
-          "$ref": "#/$defs/style_ref"
-        },
-        "else": {
-          "$ref": "#/$defs/style_ref"
+        {
+          "type": "object",
+          "required": [
+            "expr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "then": {
+              "$ref": "#/$defs/style_ref"
+            },
+            "else": {
+              "$ref": "#/$defs/style_ref"
+            }
+          }
         }
-      }
+      ]
     },
     "transition_property": {
       "description": "SPEC 9, the finite class of motion: this paint property eases to its new value and is then settled. Any property LVGL repaints without a layout pass (lumilang/motion.json transition_props). A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
@@ -4262,6 +4321,352 @@
       "properties": {
         "param": {
           "$ref": "#/$defs/component_name"
+        }
+      }
+    },
+    "node_shapes": {
+      "description": "One widget that draws its children itself, in document order (UI-59): none of them is a widget, takes touch or joins layout, so a meter of many cells costs one object. Each child is placed by `at` in the group's box and sized in it; only the children whose box or paint changed repaint. SPEC.md section 5.",
+      "type": "object",
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "shapes"
+        },
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        },
+        "min_width": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_height": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_width": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_height": {
+          "$ref": "#/$defs/bound"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "when": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/patch"
+          },
+          "propertyNames": {
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
+          }
+        },
+        "note": {
+          "description": "Why this node breaks a rule in lumilang/TOUCH.md, in the author's own words. Rule 17's only sanctioned exemption: a checker demotes or excuses a finding on a node that carries one, and reports it even when it passes, so the trade is visible in a diff rather than worked around silently. Prose for a person - nothing parses it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "span": {
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "binding": {
+          "description": "Named values computed once per update of the group and read by name in every expression inside it (UI-59): a `$` key or an `expr` over state keys, `tick` and `rand`, each with its own `ease`. A child's own `repeat.binding` name wins over one of these.",
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/binding"
+              },
+              {
+                "$ref": "#/$defs/expr_binding"
+              }
+            ]
+          }
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/shape"
+          }
+        }
+      }
+    },
+    "shape_size": {
+      "description": "A shape's size in its group: pixels, a percentage of the group's box, millimetres, `fill` (100%), or a binding in pixels (an `expr` may name `%` and `mm`, as a bound box size does). 100% when absent.",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "enum": [
+            "fill"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^(100|[1-9][0-9]?)%$"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+        },
+        {
+          "$ref": "#/$defs/binding"
+        },
+        {
+          "$ref": "#/$defs/expr_binding"
+        }
+      ]
+    },
+    "shape": {
+      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, or a `repeat` of them. Paint comes from `class`/`style` as anywhere else; no child takes an `id`, an action, a drag or a layout key.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "box",
+            "polygon",
+            "line",
+            "repeat"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "box"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_box"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "polygon"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_polygon"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "line"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_line"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeat"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_repeat"
+          }
+        }
+      ]
+    },
+    "shape_box": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "box"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "height": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        }
+      }
+    },
+    "shape_polygon": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "polygon"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "height": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "points": {
+          "$ref": "#/$defs/points"
+        },
+        "rotate": {
+          "$ref": "#/$defs/rotate"
+        }
+      }
+    },
+    "shape_line": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "line"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "height": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "points": {
+          "$ref": "#/$defs/points"
+        },
+        "rotate": {
+          "$ref": "#/$defs/rotate"
+        }
+      }
+    },
+    "shape_repeat": {
+      "type": "object",
+      "required": [
+        "type",
+        "count",
+        "children"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "repeat"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "binding": {
+          "description": "A dict of named $defs/binding entries, each `$` naming a state array of any type, one element per instance. In the repeat's subtree a `$` naming an entry - a `text`, an `on.*.emit`, a `hidden` - reads that array's element at this instance's `i`, and an expression reads it as a number.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shape"
+          }
         }
       }
     }

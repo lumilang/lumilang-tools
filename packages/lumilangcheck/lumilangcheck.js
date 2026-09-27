@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
-import { docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
+import { classConditions, docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 
@@ -217,12 +217,28 @@ function* propBindings(k, v) {
   }
 }
 
+/* A conditional class reads its `$`, or every name its `expr` reads (UI-59). */
+function* classBindings(node) {
+  for (const [cond, segs] of styleConditions(node)) {
+    const property = ["class", ...segs];
+    if (typeof cond.expr !== "string") yield { prop: "class", key: cond.$, property };
+    else for (const [key, token] of exprNameTokens(cond.expr)) yield { prop: "class", key, property, token };
+  }
+}
+
+/* A group's named values read state like any binding. @req UI-59 */
+function* shapesBindings(node) {
+  const b = node.type === "shapes" && node.binding && typeof node.binding === "object" ? node.binding : {};
+  for (const [name, entry] of Object.entries(b)) {
+    for (const x of propBindings(name, entry)) yield { ...x, prop: `binding.${name}`, property: ["binding", name] };
+  }
+}
+
 function* bindingsOf(node) {
-  for (const [k, v] of Object.entries(node)) {
-    if (k === "class") {
-      for (const [cond, segs] of styleConditions(node)) yield { prop: "class", key: cond.$, property: ["class", ...segs] };
-      continue;
-    }
+  yield* classBindings(node);
+  yield* shapesBindings(node);
+  const own = ([k]) => k !== "class" && !(k === "binding" && node.type === "shapes");
+  for (const [k, v] of Object.entries(node).filter(own)) {
     yield* propBindings(k, v);
     if (k === "on" && v && typeof v === "object") {
       for (const [trig, act] of Object.entries(v)) {
@@ -266,20 +282,7 @@ function inlineAsClasses(doc) {
   return out;
 }
 
-/** Every condition object in a node's `class`, with its JSON segments below `class`. */
-function styleConditions(node) {
-  const out = [];
-  const find = (s, segs) => {
-    if (Array.isArray(s)) s.forEach((x, i) => find(x, [...segs, i]));
-    else if (s && typeof s === "object") {
-      out.push([s, segs]);
-      find(s.then, [...segs, "then"]);
-      find(s.else, [...segs, "else"]);
-    }
-  };
-  find(node.class, []);
-  return out;
-}
+const styleConditions = (node) => classConditions(node.class);
 
 export const FEATURES = {
   wrap: (n) => "wrap" in n,
@@ -563,7 +566,7 @@ function eachWindow(node) {
 }
 
 export function countNodes(node) {
-  const kids = node.children || [];
+  const kids = widgetChildren(node);
   const c = nodeRepeatCount(node);
   if (c !== null) return c * kids.reduce((sum, k) => sum + countNodes(k), 0);
   let own = 1;
@@ -658,6 +661,7 @@ function checkBindingArray(loc, what, key, count, declared, state, problems) {
 function* walkNames(node, path, repeatNames, declared, state, problems) {
   const active = new Map([...repeatNames, ...repeatBindingNames(path, node, declared, state, problems)]);
   yield [path, node, active];
+  if (node.type === "shapes") for (const name of Object.keys(node.binding || {})) active.set(name, null);
   const children = node.children || [];
   for (let i = 0; i < children.length; i++) {
     yield* walkNames(children[i], `${path}/${i}`, active, declared, state, problems);
@@ -1080,13 +1084,53 @@ export function checkRepeat(doc, problems) {
   }
 }
 
+// --- shapes (UI-59) -----------------------------------------------------------
+
+// A shape is drawn by its group: it takes no touch and joins no layout, so a class it names says neither.
+const SHAPE_REFUSED_KEYS = [...LAYOUT_KEYS.filter((k) => k !== "width" && k !== "height"), "padding", "states"];
+
+function checkShapeClasses(doc, path, n, problems) {
+  const styles = doc.classes || {};
+  for (const name of nodeStyleNames(n)) {
+    const body = styles[name];
+    const bodies = body && typeof body === "object" ? [body, ...Object.values(body.when || {})] : [];
+    const refused = [...new Set(bodies.flatMap((b) => Object.keys(b || {}).filter((k) => SHAPE_REFUSED_KEYS.includes(k))))];
+    if (refused.length) {
+      problems.push(err("shapes", here(path, { property: ["class"] }), `class '${name}' states ${refused.join(", ")}, `
+        + "which a shape in a group never reads: it takes no touch and joins no layout"));
+    }
+  }
+}
+
+/** A node's children that are widgets: a group draws its own. @req UI-59 */
+function widgetChildren(node) {
+  return node.type === "shapes" ? [] : node.children || [];
+}
+
+// @req UI-59
+export function checkShapes(doc, problems) {
+  for (const [path, n, scope] of walkDoc(doc)) {
+    if (n.type === "shapes") {
+      if (scope.inRepeat || scope.inEach) {
+        problems.push(err("shapes", here(path), `a shapes group inside ${scope.inRepeat ? "a repeat" : "an each"} is refused - `
+          + "it updates alone, outside the instance that built it"));
+      }
+      for (const name of Object.keys(n.binding || {}).filter((k) => isRuleName(k))) {
+        problems.push(err("shapes", here(path, { property: ["binding", name] }), `binding '${name}' is a name the `
+          + "expression grammar binds by rule; an expression would never read it"));
+      }
+    }
+    if (scope.inShapes) checkShapeClasses(doc, path, n, problems);
+  }
+}
+
 // --- at (UI-51) ----------------------------------------------------------------
 
 // Stated `hug`, or unstated where the default is content.
 function hugs(node, parent, axis) {
   if (axis in node) return node[axis] === "hug";
   const kind = parent ? parent.type : null;
-  return kind === "row" ? axis === "width" : kind === "col" ? axis === "height" : kind === "box";
+  return kind === "row" ? axis === "width" : kind === "col" ? axis === "height" : kind === "box" || kind === "shapes";
 }
 
 // @req UI-51
@@ -1094,7 +1138,7 @@ export function checkAt(doc, problems) {
   const seen = new Map(), kids = new Map();
   function walkA(node, path, parent, inRepeat) {
     seen.set(node, [path, parent]);
-    if ("at" in node && (!parent || parent.type !== "box")) {
+    if ("at" in node && (!parent || !["box", "shapes"].includes(parent.type))) {
       problems.push(err("schema", here(path), `\`at\` places a widget inside a box, and this one sits in ${parent ? parent.type : "no parent"}`));
     }
     const isRepeat = nodeRepeatCount(node) !== null;
@@ -1104,9 +1148,13 @@ export function checkAt(doc, problems) {
   for (const [path, root] of roots(doc)) walkA(root, path, null, false);
   for (const [box, flags] of kids) {
     const [path, parent] = seen.get(box);
-    if (box.type === "box" && flags.every(Boolean) && (hugs(box, parent, "width") || hugs(box, parent, "height"))) {
+    const hugging = hugs(box, parent, "width") || hugs(box, parent, "height");
+    if (box.type === "box" && flags.every(Boolean) && hugging) {
       problems.push(warn("at", here(path), "this box hugs and holds only `at` children, which take "
         + "no space - it is as small as its padding and they all sit at its centre"));
+    } else if (box.type === "shapes" && hugging) {
+      problems.push(warn("at", here(path), "this shapes group hugs, and nothing it draws has a size of its own - "
+        + "give it a width and a height"));
     }
   }
 }
@@ -1114,9 +1162,9 @@ export function checkAt(doc, problems) {
 // --- expressions, each where it sits (UI-41/UI-43/UI-44/UI-50/UI-51) --------
 
 /* A bound `height`/`rotate`/`hidden`/`disabled`/`checked`: no per-frame or resize trigger. */
-export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined) {
+export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined, names = null) {
   exprFindings(h.expr, here(path, where ? { where, property } : { property }), problems);
-  const refused = unboundRuleNames(h.expr, new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
+  const refused = unboundRuleNames(h.expr, names ?? new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
   for (const [name, token] of byName(refused)) {
     problems.push(err("schema", here(path, { property, token }), `bound '${prop}' expression references `
       + `'${name}', which has no per-frame or `
@@ -1175,12 +1223,14 @@ export function checkExprs(doc, problems) {
       continue;
     }
     const prop = site.property[0];
-    if (site.kind === "bound") checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop);
-    else if (site.kind === "at") {
-      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.suffix.slice(1), site.property, site.path + site.suffix);
+    if (site.kind === "bound") {
+      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop, site.property, undefined, site.names);
+    } else if (site.kind === "at") {
+      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.suffix.slice(1), site.property,
+        site.path + site.suffix, site.names);
     }
     if (site.kind === "bound" && (prop === "width" || prop === "height")) checkSizePct(site.path, prop, site.src, problems);
-    else checkPointsExpr(site, problems);
+    else if (site.points) checkPointsExpr(site, problems);
   }
 }
 
@@ -1722,6 +1772,7 @@ export function check(written, opts = {}) {
   checkExprs(doc, problems);
   checkEase(doc, problems);
   checkRepeat(doc, problems);
+  checkShapes(doc, problems);
   checkAt(doc, problems);
   checkGrad(doc, problems);
   checkRoute(doc, problems);
