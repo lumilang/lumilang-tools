@@ -145,7 +145,36 @@ function exprName(c, str, offset, points) {
   return scanExpr(str.value, points).refs.find((r) => r.at <= k && k < r.end)?.name;
 }
 
-const ANGLES = new Set(["angle", "from", "to"]);
+const ANGLES = new Set(["angle", "from", "to", "min_angle", "max_angle"]);
+
+const DRAG_AXIS = {
+  x: ["the finger's travel across the box", "to_right"], y: ["the finger's travel down the box", "to_bottom"],
+  angle: ["the finger's angle round the box's centre", "clockwise"], radius: ["the finger's distance from the centre", "outward"],
+};
+
+/* The gesture range a drag part reads over, in words. */
+function dragRange(part, p, drag) {
+  if (part === "radius") return `radius ${drag.min_radius ?? 15} to ${drag.max_radius ?? 50}`;
+  if (part !== "angle") return "the box";
+  const full = p.min_angle === undefined || p.min_angle === p.max_angle;
+  return full ? "a full turn" : `${p.min_angle}° to ${p.max_angle}°, clockwise`;
+}
+
+/* The value at 0, 50 and 100% of a drag part's gesture, snapped as a release is. */
+function dragValues(p, flip) {
+  const snap = (v) => (p.step ? Math.round((v - p.min) / p.step) * p.step + p.min : v);
+  const at = (f) => snap(p.min + (flip ? 1 - f : f) * (p.max - p.min));
+  const step = p.step ? ` (snapped to ${p.step} on release)` : "";
+  return `0% → ${at(0)}, 50% → ${at(0.5)}, 100% → ${at(1)}${step}`;
+}
+
+/* A drag part: what it reads, over what, and where its value lands. @req UI-57 */
+function dragDoc(part, p, drag) {
+  if (typeof p?.min !== "number" || typeof p.max !== "number") return null;
+  const [reads, dflt] = DRAG_AXIS[part];
+  const head = `**drag.${part}** writes \`${p.set}\` from ${reads} (${drag.mode ?? "absolute"}), over ${dragRange(part, p, drag)}`;
+  return [head, "", dragValues(p, (p.direction ?? dflt) !== dflt)].join("\n");
+}
 
 const VALUE_HOVERS = [
   [(h) => h.key === "timing_function" && CURVES[h.value], (h) => curveDoc(h.value, h.parent?.duration ?? 300)],
@@ -178,6 +207,7 @@ function stateHover(h) {
 }
 
 const KEY_HOVERS = [
+  [(h) => h.path[h.path.length - 2] === "drag" && h.key in DRAG_AXIS, (h) => dragDoc(h.key, h.parent?.[h.key], h.parent)],
   [(h) => h.key === "transition_property", (h) => roleDoc("state", h.parent?.transition_duration)],
   [() => true, stateHover],
   [(h) => h.path.length === 2 && h.path[0] === "classes", (h) => styleDoc(h.key, h.c.data?.classes?.[h.key], themeOf(h.c.theme))],

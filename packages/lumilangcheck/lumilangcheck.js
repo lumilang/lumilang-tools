@@ -291,6 +291,7 @@ export const FEATURES = {
   transition: (n) => "transition_property" in n || "transition_duration" in n,
   grid: (n) => "columns" in n || "span" in n,
   checked: (n) => "checked" in n,
+  drag: (n) => "drag" in n,
 };
 
 // --- schema ------------------------------------------------------------
@@ -1370,6 +1371,74 @@ export function checkEase(doc, problems) {
   }
 }
 
+// --- drag (UI-57) -------------------------------------------------------------
+
+const DRAG_EVENTS = ["drag", "drag_end", "drag_cancel"];
+const DRAG_PARTS = ["x", "y", "angle", "radius"];
+// panel/main/lumilang_expr.h's LUMIEXPR_NAME_LEN - 1: the longest key local state keeps.
+const DRAG_KEY_MAX = 15;
+
+/* One drag's parts: a range that runs forwards, a step inside it, one key each. */
+function checkDragParts(path, drag, problems) {
+  if (("x" in drag || "y" in drag) && ("angle" in drag || "radius" in drag)) {
+    problems.push(err("drag", here(path, { property: ["drag"] }), "drag: x/y or angle/radius, not both - one finger is read one way"));
+  }
+  const keys = new Set();
+  for (const part of DRAG_PARTS.filter((p) => p in drag)) {
+    const p = drag[part];
+    const at = here(path, { property: ["drag", part] });
+    if (!(p.min < p.max)) problems.push(err("drag", at, `drag.${part}: min ${p.min} must be below max ${p.max}`));
+    if (p.step > p.max - p.min) problems.push(err("drag", at, `drag.${part}: step ${p.step} is larger than the range`));
+    if (p.set.length > DRAG_KEY_MAX) {
+      problems.push(err("drag", at, `drag.${part}.set '${p.set}' is over ${DRAG_KEY_MAX} bytes, the longest key the device writes locally`));
+    }
+    if (keys.has(p.set)) problems.push(err("drag", at, `drag.${part} writes '${p.set}', which another part of this drag writes`));
+    keys.add(p.set);
+  }
+  if ((drag.min_radius ?? 15) >= (drag.max_radius ?? 50)) {
+    problems.push(err("drag", here(path, { property: ["drag"] }), "drag: min_radius must be below max_radius"));
+  }
+}
+
+/* A drag's own events are emits; a tap or a change beside it is refused in v1. */
+function checkDragEvents(path, n, problems) {
+  const on = n.on || {};
+  for (const e of ["tap", "change"].filter((k) => k in on)) {
+    problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} beside a drag: the press is the drag's`));
+  }
+  for (const e of DRAG_EVENTS.filter((k) => k in on)) {
+    const act = on[e];
+    if (typeof act === "object" && !("emit" in act)) {
+      problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} reports a value: it takes an emit, not ${Object.keys(act)[0]}`));
+    }
+  }
+}
+
+// @req UI-57
+export function checkDrag(doc, man, problems) {
+  const drags = [];
+  const unpatched = (doc.layers || []).length > 0 || [...walkDoc(doc)].some(([, n]) => "each" in n);
+  for (const [path, n, scope] of walkDoc(doc)) {
+    const on = n.on || {};
+    if (!("drag" in n)) {
+      for (const e of DRAG_EVENTS.filter((k) => k in on)) {
+        problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} without a drag: nothing sends it`));
+      }
+      continue;
+    }
+    const at = here(path, { property: ["drag"] });
+    if (scope.parents.some((p) => drags.includes(p))) problems.push(err("drag", at, "a drag inside a drag: one finger, one drag"));
+    if (scope.inEach || scope.inRepeat) problems.push(err("drag", at, "a drag inside an each or a repeat: every instance would write the same key"));
+    if (path.startsWith("layers/")) problems.push(err("drag", at, "a drag in a layer: the device cannot redraw it as the finger moves (#715)"));
+    drags.push(path);
+    checkDragParts(path, n.drag, problems);
+    checkDragEvents(path, n, problems);
+    if (unpatched) problems.push(info("drag", at, "this document has an each or a layer, so the device writes the drag's value on release, not as the finger moves"));
+    const display = (man && man.display) || "colour";
+    if (!animates(display)) problems.push(info("drag", at, `live tracking is dropped on the ${display} class: the value is written on release`));
+  }
+}
+
 // --- layers -----------------------------------------------------------------
 
 export function checkLayers(doc, problems) {
@@ -1465,6 +1534,7 @@ export function check(written, opts = {}) {
   checkRoute(doc, problems);
   checkLayers(doc, problems);
   checkSwipe(doc, problems);
+  checkDrag(doc, opts.manifest ?? null, problems);
   checkPercent(doc, problems);
   checkGrowAxis(doc, problems);
   checkGrid(doc, problems);

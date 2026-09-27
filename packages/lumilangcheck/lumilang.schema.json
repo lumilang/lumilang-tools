@@ -4080,35 +4080,7 @@
             "radius"
           ]
         }
-      ],
-      "not": {
-        "anyOf": [
-          {
-            "required": [
-              "x",
-              "angle"
-            ]
-          },
-          {
-            "required": [
-              "x",
-              "radius"
-            ]
-          },
-          {
-            "required": [
-              "y",
-              "angle"
-            ]
-          },
-          {
-            "required": [
-              "y",
-              "radius"
-            ]
-          }
-        ]
-      }
+      ]
     },
     "points": {
       "description": "A shape's vertices, each a $defs/position relative to the node's own box as laid out, and read again whenever its size changes - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `repeat` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `tick` the render clock, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
