@@ -8,7 +8,7 @@ export const DEVICE_CLASSES = ["round", "compact", "regular", "wide", "portrait"
 export const LAYOUT_KEYS = [
   "width", "height", "min_width", "min_height", "max_width", "max_height", "grow", "span",
   "gap", "align", "justify", "wrap", "columns",
-  "max_lines", "text_align", "text_overflow", "scroll", "scroll_snap",
+  "max_lines", "text_align", "text_overflow", "reserve", "scroll", "scroll_snap",
 ];
 
 /** Keys that say what a touch does. */
