@@ -63,10 +63,10 @@ export const EXPR_CONTEXTS = {
 export const isExprFunc = (name) => Object.hasOwn(EXPR_FUNCS, name);
 export const isRuleName = (name) => Object.hasOwn(EXPR_RULE_NAMES, name);
 
-/** The rule names an expression in context `kind` may read. */
-export function ruleNames(kind, inRepeat) {
+/** The rule names an expression in context `kind` may read; a `shapes` group re-reads `tick` every frame (UI-59). */
+export function ruleNames(kind, inRepeat, inShapes = false) {
   const ctx = EXPR_CONTEXTS[kind];
-  return new Set([...ctx.names, ...(inRepeat ? ctx.repeat : [])]);
+  return new Set([...ctx.names, ...(inRepeat ? ctx.repeat : []), ...(inShapes ? ["tick"] : [])]);
 }
 
 /** `at`..`end`: the offending characters of the source, for an editor's range;
