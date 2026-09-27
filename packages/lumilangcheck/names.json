@@ -30,7 +30,7 @@
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
     "bg", "surface_1", "surface_2", "surface_3", "outline", "muted", "fg",
     "accent", "on_accent", "accent_container", "on_accent_container", "ok",
-    "warn", "danger", "heat", "cool", "water", "grass", "light", "caption",
+    "warn", "danger", "heat", "cool", "water", "grass", "light", "shade", "caption",
     "label", "body", "title", "numeral", "display", "icon", "icon_fill",
     "follow", "linear", "ease_in", "ease_out", "ease_in_out", "step_end",
     "overshoot", "bounce", "to_right", "to_bottom", "normal", "reverse",
