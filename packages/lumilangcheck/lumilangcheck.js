@@ -1571,6 +1571,84 @@ function checkDragEvents(path, n, problems) {
   }
 }
 
+/* The device's fast-patch table (LUMILANG_FAST_ENTRIES); a main-side test holds the two equal. */
+export const FAST_PATCH_ENTRIES = 48;
+const SIZE_KEYS = new Set(["width", "height"]);
+const NOT_PATCHED = new Set(["type", "id", "children", "class", "when", "drag", "each", "on", "binding", "style", "at", "points"]);
+const NESTED_VALUES = ["needle", "motion", "poc_trend"];
+
+/* Whether a value reads state: a `$` key, or an `expr` naming more than i and total. */
+function readsState(v) {
+  if (!isObj(v)) return false;
+  if (typeof v.$ === "string") return !v.$.startsWith(".");
+  return typeof v.expr === "string" && [...exprNames(v.expr)].some((n) => n !== "i" && n !== "total");
+}
+
+/* A conditional class: one entry, plus the deeper of the branches the device may take. */
+function classEntries(ref) {
+  if (Array.isArray(ref)) return ref.reduce((sum, r) => sum + classEntries(r), 0);
+  if (!isObj(ref) || !("then" in ref || "else" in ref)) return 0;
+  return (readsState(ref) ? 1 : 0) + Math.max(classEntries(ref.then), classEntries(ref.else));
+}
+
+/* A line's points take one entry when an expression in them reads state and none animates them. */
+function pointsEntries(points) {
+  const names = new Set();
+  keysRead(points, names);
+  return names.has("tick") || names.has("progress") || ![...names].some((k) => !isRuleName(k)) ? 0 : 1;
+}
+
+/* One node's entries, as the device's build records them. */
+function ownPatchEntries(n) {
+  const bound = ([k, v]) => !NOT_PATCHED.has(k) && (SIZE_KEYS.has(k) ? isObj(v) && ("$" in v || "expr" in v) : readsState(v));
+  let own = Object.entries(n).filter(bound).length;
+  if (isObj(n.at) && Object.values(positionCoords(n.at)).some(readsState)) own++;
+  if (Array.isArray(n.points)) own += pointsEntries(n.points);
+  own += NESTED_VALUES.filter((k) => readsState(n[k]?.value)).length;
+  // A button's or an arc's text label is styled by the same classes, and records them again.
+  own += classEntries(n.class) * (["button", "arc"].includes(n.type) && "text" in n ? 2 : 1);
+  own += Object.values(n.on || {}).filter((a) => isObj(a) && isObj(a.emit) && readsState(a.emit)).length;
+  return own;
+}
+
+/* A node as a device in `classes` builds it: its `when` patches applied in order. */
+function patchedFor(node, classes) {
+  let out = node;
+  for (const cls of DEVICE_CLASSES.filter((c) => classes.includes(c) && isObj(node.when?.[c]))) out = { ...out, ...node.when[cls] };
+  return out;
+}
+
+/* The entries a build on a device in `classes` records; a node hidden outright records none. */
+export function countPatchEntries(node, classes) {
+  if (!isObj(node)) return 0;
+  const n = patchedFor(node, classes);
+  if (n.hidden === true) return 0;
+  const kids = Array.isArray(n.children) ? n.children : [];
+  const inner = kids.reduce((sum, k) => sum + countPatchEntries(k, classes), 0);
+  const c = nodeRepeatCount(n);
+  if (c !== null) return c * inner;
+  if (n.type === "shapes") {
+    const names = new Set();
+    keysRead(n, names);
+    return names.size ? 1 : 0;
+  }
+  return ownPatchEntries(n) + inner;
+}
+
+/* Every device a document may meet, as its additive classes: shape, size, orientation. */
+const CLASS_SETS = [[], ["round"]].flatMap((shape) => [["compact"], ["regular"], ["regular", "wide"], ["compact", "wide"]]
+  .flatMap((size) => [["portrait"], ["landscape"]].map((o) => [...shape, ...size, ...o])));
+
+/* The most a build records, every state-hidden node counted as shown. @req UI-57 */
+export function checkFastPatch(doc, problems) {
+  if ((doc.layers || []).length || [...walkDoc(doc)].some(([, n]) => "each" in n)) return;
+  const [classes, n] = CLASS_SETS.map((c) => [c, countPatchEntries(doc.root, c)]).reduce((a, b) => (b[1] > a[1] ? b : a));
+  if (n <= FAST_PATCH_ENTRIES) return;
+  problems.push(warn("budget", here("root"), `screen '${doc.id}' can bind up to ${n} properties on a `
+    + `${classes.join(" ")} panel, over the device's ${FAST_PATCH_ENTRIES}: every state change rebuilds it `
+    + "and a drag updates only on release"));
+}
+
 // @req UI-57
 export function checkDrag(doc, man, problems) {
   const drags = [];
@@ -1876,6 +1954,7 @@ export function check(written, opts = {}) {
   checkLayers(doc, problems);
   checkSwipe(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
+  checkFastPatch(doc, problems);
   checkPercent(doc, problems);
   checkGrowAxis(doc, problems);
   checkStableText(doc, problems);
