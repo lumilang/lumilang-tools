@@ -34,6 +34,8 @@ for (const name of ["qualified", "import", "two"]) {
 const two = resolve(read("lib_two.lumi.json"), libs);
 ok(two.lock["o/d"]?.startsWith("1.1.0 ") && two.lock.d === `1.0.0 ${byName("demo", "1.0.0").sha256}`, "the lock pins each alias path, a library's own `use` included");
 ok("d_tile" in two.doc.components && "o_tile" in two.doc.components, "two libraries export one name, and each inlines under its alias");
+ok(two.doc.components.o_tile.root.style?.background_color === "surface_3" && !("o_card" in two.doc.classes),
+  "a library class one node names as its only class is inlined as that node's style (UI-52)");
 const imp = resolve(read("lib_import.lumi.json"), libs).doc;
 ok(imp.classes.inner.color === "fg" && imp.components.glyph.root.class === "d_inner", "a document's class never restyles a library's internal one of that name");
 ok(imp.classes.card.border_radius === "3mm" && imp.classes.card.states.pressed.color === "muted" && imp.classes.card.states.pressed.background_color === "surface_2",

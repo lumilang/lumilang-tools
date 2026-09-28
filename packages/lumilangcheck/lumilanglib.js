@@ -296,10 +296,39 @@ function assembleDoc(doc, items) {
   const out = {};
   for (const [k, v] of Object.entries(doc)) {
     if (k === "use") {
-      for (const key of ["classes", "components"]) if (!(key in doc) && Object.keys(add[key]).length) out[key] = add[key];
+      for (const key of ["components", "classes"]) if (!(key in doc) && Object.keys(add[key]).length) out[key] = add[key];
     } else out[k] = k in add && isObj(v) ? { ...v, ...add[k] } : v;
   }
   return out;
+}
+
+/* Each class a plain `class` names -> the objects naming it; one a condition picks lists null. */
+function classUses(trees) {
+  const uses = new Map();
+  const add = (name, holder) => uses.set(name, [...(uses.get(name) ?? []), holder]);
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (!isObj(v)) return;
+    for (const r of "class" in v ? (Array.isArray(v.class) ? v.class : [v.class]) : []) {
+      if (typeof r === "string") add(r, v);
+      else if (isObj(r)) for (const k of ["then", "else"]) if (typeof r[k] === "string") add(r[k], null);
+    }
+    Object.values(v).forEach(walk);
+  };
+  walk(trees);
+  return uses;
+}
+
+/* UI-52 on what was inlined: a library class one node names as its only class becomes that node's `style`. */
+function styleSingles(out, inlined) {
+  const uses = classUses([out.root, out.layers, Object.values(out.components ?? {}).map((c) => c?.root)]);
+  for (const name of inlined) {
+    const [node, ...more] = uses.get(name) ?? [];
+    if (!node || more.length || node.class !== name) continue;
+    delete node.class;
+    node.style = merged(out.classes[name], node.style ?? {});
+    delete out.classes[name];
+  }
 }
 
 /** `doc` with its `use` inlined: `{doc, lock, problems, origin}`. `libs`: the built
@@ -324,7 +353,9 @@ export function resolve(doc, libs = []) {
   const items = r.name(locals);
   const lock = Object.fromEntries(r.uses.map((u) => [u.path.join("/"), `${u.lib.version} ${u.lib.sha256}`]));
   for (const it of items) origin[KIND[it.kind]].set(it.inlined, { name: `${it.use.path.join(".")}.${it.name}`, at: it.use.at, lib: label(it.use.lib) });
-  return { doc: assembleDoc(out, items), lock, problems: r.problems, origin };
+  const written = assembleDoc(out, items);
+  styleSingles(written, items.filter((it) => it.kind === "class").map((it) => it.inlined));
+  return { doc: written, lock, problems: r.problems, origin };
 }
 
 /** A library's own scope checked whole, every component and look, not only what a document reaches. */
