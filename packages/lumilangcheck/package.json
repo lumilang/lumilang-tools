@@ -8,7 +8,8 @@
   "main": "./lumilangcheck.js",
   "types": "./types/lumilangcheck.d.ts",
   "bin": {
-    "lumilangcheck": "cli.js"
+    "lumilangcheck": "cli.js",
+    "lumilanglib": "libcli.js"
   },
   "exports": {
     ".": {
@@ -34,6 +35,18 @@
     "./schemacheck": {
       "types": "./types/schemacheck.d.ts",
       "default": "./schemacheck.js"
+    },
+    "./lumilanglib": {
+      "types": "./types/lumilanglib.d.ts",
+      "default": "./lumilanglib.js"
+    },
+    "./libload": {
+      "types": "./types/libload.d.ts",
+      "default": "./libload.js"
+    },
+    "./libcheck": {
+      "types": "./types/libcheck.d.ts",
+      "default": "./libcheck.js"
     },
     "./data": {
       "types": "./types/data.d.ts",

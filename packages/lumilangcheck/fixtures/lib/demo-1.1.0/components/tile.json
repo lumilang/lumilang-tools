@@ -1,0 +1,46 @@
+{
+  "params": {
+    "name": null,
+    "tone": "tone_on"
+  },
+  "root": {
+    "type": "row",
+    "class": [
+      "card",
+      {
+        "param": "tone"
+      }
+    ],
+    "on": {
+      "tap": {
+        "set": {
+          "on": {
+            "expr": "1 - on"
+          }
+        },
+        "emit": "toggle"
+      }
+    },
+    "children": [
+      {
+        "type": "glyph",
+        "id": "g"
+      },
+      {
+        "type": "label",
+        "class": "inner",
+        "text": {
+          "param": "name"
+        }
+      }
+    ]
+  },
+  "example": {
+    "instance": {
+      "name": "Kitchen"
+    },
+    "state": {
+      "on": 1
+    }
+  }
+}

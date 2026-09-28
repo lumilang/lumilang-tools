@@ -1,0 +1,363 @@
+/* Component libraries (FMT-5): a document's `use` resolved against the libraries
+ * held into one document with no `use`, each library a scope of its own:
+ * `ha.tile` names an export, `import` names one bare, a library's own `use` is
+ * invisible to its importer. Pure, so lumilang-lsp's browser worker shares it;
+ * libload.js reads a disk. @req FMT-5 */
+import { lumilangSchema } from "#data";
+import { isParamRef } from "./lumilangexpand.js";
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
+const CORE = new Set(lumilangSchema.$defs.node.properties.type.enum);
+const NAME = { component: new RegExp(lumilangSchema.$defs.component_name.pattern), class: new RegExp(lumilangSchema.$defs.name.pattern) };
+const ALIAS = new RegExp(lumilangSchema.$defs.lib_alias.pattern);
+const SPEC = /^([a-z][a-z0-9_]*)@(\d+)(?:\.(\d+)\.(\d+))?(?:#([0-9a-f]{64}))?$/;
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const KIND = { component: "components", class: "classes" };
+const NODE_KEYS = new Set(["root", "children", "each"]);
+/** A built library's own keys, in the order its artefact writes them. */
+export const LIB_KEYS = ["lumilang", "lib", "version", "needs", "use", "export", "classes", "looks", "meta", "components"];
+
+const err = (rule, path, message, where = path) => ({ severity: "error", rule, where, path, message });
+
+/** `<lib>@<major>`, `<lib>@<x.y.z>`, either `#<sha256>`: `{name, major, version, sha}`, or null. */
+export function parseSpec(s) {
+  const m = typeof s === "string" ? SPEC.exec(s) : null;
+  return m && { name: m[1], major: Number(m[2]), version: m[3] === undefined ? null : `${m[2]}.${m[3]}.${m[4]}`, sha: m[5] ?? null };
+}
+
+const semver = (v) => String(v).split(".").map(Number);
+function newer(a, b) {
+  const [x, y] = [semver(a), semver(b)];
+  const i = x.findIndex((n, k) => n !== y[k]);
+  return i >= 0 && x[i] > y[i];
+}
+
+/** A library directory's parts as one artefact: library.json's keys, then its components by name. */
+export function assemble(library, components) {
+  const out = {};
+  for (const k of LIB_KEYS) if (k !== "components" && has(library, k)) out[k] = library[k];
+  out.components = Object.fromEntries(Object.keys(components).sort().map((n) => [n, components[n]]));
+  return out;
+}
+
+/** The artefact's bytes, which its sha256 is taken over. */
+export const canonical = (lib) => `${JSON.stringify(Object.fromEntries(LIB_KEYS.filter((k) => has(lib, k)).map((k) => [k, lib[k]])), null, 2)}\n`;
+
+const exported = (lib, name) => Array.isArray(lib.export) && lib.export.includes(name);
+const label = (lib) => `${lib.lib}@${lib.version}`;
+
+/** The libraries held, `lib` in place of any of its name and version. */
+export const withLib = (libs, lib) => [...libs.filter((l) => label(l) !== label(lib)), lib];
+
+/* Colour keys in a look or patch, a state's included, set to a hex literal. */
+function* hexKeys(patch, at) {
+  for (const [k, v] of Object.entries(isObj(patch) ? patch : {})) {
+    if (typeof v === "string" && HEX.test(v)) yield [`${at}/${k}`, k, v];
+    else if (isObj(v)) yield* hexKeys(v, `${at}/${k}`);
+  }
+}
+
+/* `over` on top of `base`, each state's look merged rather than replaced. */
+function merged(base, over) {
+  if (!isObj(over)) return base;
+  const out = { ...base, ...over };
+  if (isObj(base.states) && isObj(over.states)) {
+    out.states = { ...base.states };
+    for (const [s, v] of Object.entries(over.states)) out.states[s] = { ...base.states[s], ...v };
+  }
+  return out;
+}
+
+/* Each param a class position reads, `{"param": p}` in a class list or a condition's branch. */
+function paramsIn(ref, out) {
+  if (isParamRef(ref)) out.add(ref.param);
+  else if (Array.isArray(ref)) ref.forEach((r) => paramsIn(r, out));
+  else if (isObj(ref)) for (const k of ["then", "else"]) paramsIn(ref[k], out);
+}
+
+/* Resolution of one document or library: scopes, what they reach, and the names those take inlined. */
+class Resolver {
+  constructor(libs) {
+    this.libs = libs;
+    this.problems = [];
+    this.uses = [];
+    this.items = new Map();
+    this.memo = new WeakMap();
+    this.looked = new Set();
+    this.setters = [];
+  }
+
+  pick(spec, lumilang) {
+    const s = parseSpec(spec);
+    if (!s) return { rule: "lib-version", message: `'${spec}' is not <lib>@<major> or <lib>@<x.y.z>, with #<sha256> or without` };
+    const named = this.libs.filter((l) => l.lib === s.name);
+    if (!named.length) return { rule: "lib-missing", message: `no library '${s.name}' is held` };
+    const fits = named.filter((l) => (s.version ? l.version === s.version : semver(l.version)[0] === s.major));
+    const best = fits.reduce((a, l) => (!a || newer(l.version, a.version) ? l : a), null);
+    if (!best) return { rule: "lib-version", message: `no ${s.name} ${s.version ?? `${s.major}.x`} is held; held: ${named.map((l) => l.version).join(", ")}` };
+    if (s.sha && best.sha256 !== s.sha) return { rule: "lib-version", message: `${label(best)} has sha256 ${best.sha256}, not the pinned ${s.sha}` };
+    if (best.lumilang !== lumilang) return { rule: "lib-version", message: `${label(best)} is written for lumilang ${best.lumilang}, and this is lumilang ${lumilang}` };
+    return { lib: best };
+  }
+
+  /* A scope: `owner` the use whose library it is (null: the document), its own names, its uses and imports. */
+  scope(owner, locals, useMap, lumilang, at, trail) {
+    const sc = { owner, locals, uses: new Map(), imports: new Map() };
+    for (const [alias, entry] of Object.entries(isObj(useMap) ? useMap : {})) {
+      const use = this.open(alias, entry, lumilang, `${at}/${alias}`, owner, trail);
+      if (use) sc.uses.set(alias, use);
+    }
+    this.importInto(sc, at);
+    return sc;
+  }
+
+  open(alias, entry, lumilang, at, parent, trail) {
+    const o = typeof entry === "string" ? { lib: entry } : entry;
+    const path = parent?.at ?? at;
+    const refuse = (rule, message) => { this.problems.push(err(rule, path, message, at)); return null; };
+    if (!ALIAS.test(alias)) return refuse("lib-scope", `'${alias}' is not an alias: ${ALIAS.source}`);
+    if (!isObj(o) || typeof o.lib !== "string") return refuse("lib-version", "`use` maps an alias to \"<lib>@<version>\" or {lib, look, import, classes}");
+    const got = this.pick(o.lib, lumilang);
+    if (got.rule) return refuse(got.rule, got.message);
+    const lib = got.lib;
+    if (trail.includes(lib.lib)) return refuse("lib-missing", `libraries use each other in a cycle: ${[...trail, lib.lib].join(" -> ")}`);
+    const use = { alias, path: [...(parent?.path ?? []), alias], at: path, lib, index: this.uses.length, look: o.look ?? null,
+      patches: isObj(o.classes) ? o.classes : {}, import: Array.isArray(o.import) ? o.import : [] };
+    this.uses.push(use);
+    this.checkUse(use, at);
+    const locals = { component: new Set(Object.keys(lib.components ?? {})), class: new Set(Object.keys(lib.classes ?? {})) };
+    use.scope = this.scope(use, locals, lib.use, lib.lumilang, `${at} -> ${label(lib)} use`, [...trail, lib.lib]);
+    return use;
+  }
+
+  checkUse(use, at) {
+    const { lib } = use;
+    const refuse = (rule, message, where = at) => this.problems.push(err(rule, use.at, message, where));
+    if (use.look !== null && !has(lib.looks, use.look)) refuse("lib-scope", `${label(lib)} has no look '${use.look}'`);
+    for (const n of use.import) if (!exported(lib, n)) refuse("lib-scope", `${label(lib)} does not export '${n}'`);
+    for (const [n, patch] of Object.entries(use.patches)) {
+      if (!has(lib.classes, n) || !exported(lib, n)) refuse("lib-scope", `${label(lib)} exports no class '${n}' to patch`);
+      for (const [p, k, v] of hexKeys(patch, `classes/${n}`)) refuse("lib-colour", `\`${k}\` is ${v}: a patch sets a colour token, so the theme recolours it`, `${at}/${p}`);
+    }
+    if (this.looked.has(label(lib))) return;
+    this.looked.add(label(lib));
+    for (const n of lib.export ?? []) if (!has(lib.classes, n) && !has(lib.components, n)) refuse("lib-scope", `${label(lib)} exports '${n}', which it does not define`);
+    for (const [look, patches] of Object.entries(isObj(lib.looks) ? lib.looks : {})) {
+      for (const [n, patch] of Object.entries(isObj(patches) ? patches : {})) {
+        if (!has(lib.classes, n)) refuse("lib-scope", `${label(lib)}'s look '${look}' patches '${n}', which it does not define`);
+        for (const [p, k, v] of hexKeys(patch, `looks/${look}/${n}`)) refuse("lib-colour", `${label(lib)}'s \`${k}\` is ${v}: a look sets a colour token, so the theme recolours it`, `${at}:${p}`);
+      }
+    }
+  }
+
+  importInto(sc, at) {
+    for (const use of sc.uses.values()) {
+      for (const n of use.import) {
+        const clash = sc.imports.has(n) ? `'${n}' is imported from ${sc.imports.get(n).alias} too`
+          : sc.locals.component.has(n) || sc.locals.class.has(n) ? `'${n}' is imported and defined here` : null;
+        const where = `${at}/${use.alias}`;
+        if (clash) this.problems.push(err("lib-clash", sc.owner ? sc.owner.at : where, `${clash}: an import never shadows`, where));
+        else sc.imports.set(n, use);
+      }
+    }
+    for (const n of sc.owner ? [] : sc.locals.class) {
+      const dot = n.indexOf(".");
+      if (dot > 0 && sc.uses.has(n.slice(0, dot))) this.problems.push(err("lib-clash", `classes/${n}`, `class '${n}' reads as ${n.slice(0, dot)}'s export: name it without the alias`));
+    }
+  }
+
+  /* What `name` refers to in `sc`: `{use, name}` a library's, `{local}` the document's own, `{problem}`, or null (core, or lumilangcheck's to judge). */
+  lookup(sc, kind, name) {
+    if (kind === "component" && CORE.has(name)) return null;
+    const dot = name.indexOf(".");
+    const use = dot > 0 ? sc.uses.get(name.slice(0, dot)) : null;
+    if (use) {
+      const bare = name.slice(dot + 1);
+      if (!has(use.lib[KIND[kind]], bare)) return { problem: `${label(use.lib)} has no ${kind} '${bare}'` };
+      if (!exported(use.lib, bare)) return { problem: `'${bare}' is internal to ${label(use.lib)}` };
+      return { use, name: bare };
+    }
+    if (dot > 0 && kind === "component") return { problem: `'${name}': no alias '${name.slice(0, dot)}' in \`use\`` };
+    if (sc.locals[kind].has(name)) return sc.owner ? { use: sc.owner, name } : { local: true };
+    const imp = sc.imports.get(name);
+    if (imp && has(imp.lib[KIND[kind]], name)) return { use: imp, name };
+    if (sc.owner) return { problem: `${label(sc.owner.lib)} names ${kind} '${name}', outside its scope` };
+    return null;
+  }
+
+  /* The item `name` reaches, registered and its body queued; `set` renames the reference once names are known. */
+  reach(sc, kind, name, set, at) {
+    const got = this.lookup(sc, kind, name);
+    if (got?.problem) {
+      const where = sc.owner ? `${label(sc.owner.lib)} ${at}` : at;
+      this.problems.push(err("lib-scope", sc.owner ? sc.owner.at : at, got.problem, where));
+      return null;
+    }
+    if (!got?.use) return got?.local && kind === "component" ? { def: this.doc.components[name], sc } : null;
+    const key = `${got.use.path.join("/")}|${kind}|${got.name}`;
+    let item = this.items.get(key);
+    if (!item) {
+      item = { use: got.use, kind, name: got.name, order: Object.keys(got.use.lib[KIND[kind]]).indexOf(got.name) };
+      this.items.set(key, item);
+      if (kind === "component") this.inline(item);
+      else item.body = structuredClone(got.use.lib.classes[got.name]);
+    }
+    if (set) this.setters.push([item, set]);
+    return kind === "component" ? { def: got.use.lib.components[got.name], sc: got.use.scope } : null;
+  }
+
+  inline(item) {
+    const src = item.use.lib.components[item.name];
+    item.body = Object.fromEntries(Object.entries(src).filter(([k]) => k !== "example").map(([k, v]) => [k, structuredClone(v)]));
+    this.defaults(item.body, src, item.use.scope, `components/${item.name}`);
+    this.tree(item.body.root, item.use.scope, `components/${item.name}/root`);
+  }
+
+  /* A class-typed param's default names a class in the definition's own scope. */
+  defaults(body, src, sc, at) {
+    for (const p of this.classParams(src, sc)) if (has(body.params, p)) this.classRef(body.params, p, sc, `${at}/params/${p}`);
+  }
+
+  /* The params of `def` that reach a class position, directly or through a nested instance's. */
+  classParams(def, sc) {
+    if (this.memo.has(def)) return this.memo.get(def);
+    const out = new Set();
+    this.memo.set(def, out);
+    const walk = (v) => {
+      if (Array.isArray(v)) return v.forEach(walk);
+      if (!isObj(v)) return;
+      if ("class" in v) paramsIn(v.class, out);
+      const inner = typeof v.type === "string" ? this.target(sc, v.type) : null;
+      if (inner) for (const q of this.classParams(inner.def, inner.sc)) if (q in v) paramsIn(v[q], out);
+      Object.values(v).forEach(walk);
+    };
+    walk(def?.root);
+    return out;
+  }
+
+  target(sc, name) {
+    const got = this.lookup(sc, "component", name);
+    if (got?.use) return { def: got.use.lib.components[got.name], sc: got.use.scope };
+    return got?.local ? { def: this.doc.components[name], sc } : null;
+  }
+
+  classRef(holder, key, sc, at) {
+    const ref = holder[key];
+    if (typeof ref === "string") this.reach(sc, "class", ref, (n) => { holder[key] = n; }, at);
+    else if (Array.isArray(ref)) ref.forEach((_, i) => this.classRef(ref, i, sc, `${at}/${i}`));
+    else if (isObj(ref) && !isParamRef(ref)) for (const k of ["then", "else"]) if (k in ref) this.classRef(ref, k, sc, `${at}/${k}`);
+  }
+
+  tree(v, sc, at, node = true) {
+    if (Array.isArray(v)) { v.forEach((x, i) => this.tree(x, sc, `${at}/${i}`, node)); return; }
+    if (!isObj(v)) return;
+    if ("class" in v) this.classRef(v, "class", sc, `${at}/class`);
+    const inst = node && typeof v.type === "string" && !CORE.has(v.type)
+      ? this.reach(sc, "component", v.type, (n) => { v.type = n; }, `${at}/type`) : null;
+    const typed = inst?.def ? this.classParams(inst.def, inst.sc) : new Set();
+    for (const [k, x] of Object.entries(v)) {
+      if (typed.has(k)) this.classRef(v, k, sc, `${at}/${k}`);
+      else if (k !== "class") this.tree(x, sc, `${at}/${k}`, NODE_KEYS.has(k));
+    }
+  }
+
+  /* Each item's name inlined: its own unless another item or the document's takes it, then its alias path's. */
+  name(reserved) {
+    const items = [...this.items.values()].sort((a, b) => a.use.index - b.use.index || a.order - b.order);
+    for (const kind of ["component", "class"]) {
+      const mine = items.filter((it) => it.kind === kind);
+      const count = new Map();
+      for (const it of mine) count.set(it.name, (count.get(it.name) ?? 0) + 1);
+      const taken = new Set(reserved[kind]);
+      for (const it of mine) {
+        it.inlined = count.get(it.name) === 1 && !reserved[kind].has(it.name) ? it.name : [...it.use.path, it.name].join("_");
+        if (!NAME[kind].test(it.inlined) || taken.has(it.inlined)) {
+          this.problems.push(err("lib-clash", it.use.at, `${it.use.path.join(".")}.${it.name} has no ${kind} name of its own to inline as ('${it.inlined}' is taken or too long)`));
+        }
+        taken.add(it.inlined);
+      }
+    }
+    for (const [it, set] of this.setters) set(it.inlined);
+    return items;
+  }
+}
+
+function patchedClass(it) {
+  const { lib, look, patches } = it.use;
+  const looked = look !== null && has(lib.looks, look) ? merged(it.body, lib.looks[look][it.name]) : it.body;
+  return merged(looked, patches[it.name]);
+}
+
+/* The output's `classes` and `components`: the document's own, then what it reaches, where `use` stood if it had none. */
+function assembleDoc(doc, items) {
+  const add = { classes: {}, components: {} };
+  for (const it of items) add[KIND[it.kind]][it.inlined] = it.kind === "class" ? patchedClass(it) : it.body;
+  const out = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (k === "use") {
+      for (const key of ["classes", "components"]) if (!(key in doc) && Object.keys(add[key]).length) out[key] = add[key];
+    } else out[k] = k in add && isObj(v) ? { ...v, ...add[k] } : v;
+  }
+  return out;
+}
+
+/** `doc` with its `use` inlined: `{doc, lock, problems, origin}`. `libs`: the built
+ * libraries held, each with its `sha256`. `lock` pins each alias path to
+ * "<version> <sha256>"; `origin` maps an inlined name, by `components`/`classes`,
+ * to `{name, at, lib}`: its qualified name, the `use` entry and the library. */
+export function resolve(doc, libs = []) {
+  const origin = { components: new Map(), classes: new Map() };
+  if (!isObj(doc) || !("use" in doc)) return { doc, lock: {}, problems: [], origin };
+  const r = new Resolver(libs);
+  if (!isObj(doc.use)) return { doc, lock: {}, problems: [err("lib-version", "use", "`use` maps each alias to a library: {\"ha\": \"ha@1\"}")], origin };
+  const out = structuredClone(doc);
+  r.doc = out;
+  const locals = { component: new Set(Object.keys(isObj(out.components) ? out.components : {})), class: new Set(Object.keys(isObj(out.classes) ? out.classes : {})) };
+  const sc = r.scope(null, locals, out.use, out.lumilang, "use", []);
+  for (const k of ["root", "layers"]) if (k in out) r.tree(out[k], sc, k, k === "root");
+  for (const [n, def] of Object.entries(isObj(out.components) ? out.components : {})) {
+    if (!isObj(def)) continue;
+    r.defaults(def, def, sc, `components/${n}`);
+    r.tree(def.root, sc, `components/${n}/root`);
+  }
+  const items = r.name(locals);
+  const lock = Object.fromEntries(r.uses.map((u) => [u.path.join("/"), `${u.lib.version} ${u.lib.sha256}`]));
+  for (const it of items) origin[KIND[it.kind]].set(it.inlined, { name: `${it.use.path.join(".")}.${it.name}`, at: it.use.at, lib: label(it.use.lib) });
+  return { doc: assembleDoc(out, items), lock, problems: r.problems, origin };
+}
+
+/** A library's own scope checked whole, every component and look, not only what a document reaches. */
+export function scopeProblems(lib, libs = []) {
+  const r = new Resolver(withLib(libs, lib));
+  r.doc = { components: {} };
+  const use = r.open("lib", `${lib.lib}@${lib.version}`, lib.lumilang, `lib:${lib.lib}`, null, []);
+  for (const [n, def] of Object.entries(use ? lib.components ?? {} : {})) {
+    if (!isObj(def)) continue;
+    r.defaults(structuredClone(def), def, use.scope, `components/${n}`);
+    r.tree(structuredClone(def.root), use.scope, `components/${n}/root`);
+  }
+  const seen = new Set();
+  return r.problems.filter((f) => !seen.has(f.where + f.message) && seen.add(f.where + f.message));
+}
+
+/** What a document written in `doc`'s scope sees of its libraries: each component and
+ * class name as it is written (`ha.tile`, or bare when imported) -> `{lib, name, qualified, def}`. */
+export function visible(doc, libs = []) {
+  const out = { components: new Map(), classes: new Map() };
+  if (!isObj(doc) || !isObj(doc.use)) return out;
+  const r = new Resolver(libs);
+  const none = { component: new Set(), class: new Set() };
+  const sc = r.scope(null, none, doc.use, doc.lumilang, "use", []);
+  for (const [alias, use] of sc.uses) {
+    for (const n of use.lib.export ?? []) {
+      for (const kind of ["component", "class"]) {
+        if (!has(use.lib[KIND[kind]], n)) continue;
+        const seen = { lib: use.lib, name: n, qualified: `${alias}.${n}`, def: use.lib[KIND[kind]][n] };
+        out[KIND[kind]].set(`${alias}.${n}`, seen);
+        if (sc.imports.get(n) === use) out[KIND[kind]].set(n, seen);
+      }
+    }
+  }
+  return out;
+}

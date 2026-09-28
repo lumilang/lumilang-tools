@@ -1,0 +1,39 @@
+{
+  "lumilang": 1,
+  "id": "lib_import",
+  "use": {
+    "d": {
+      "lib": "demo@1.0.0",
+      "import": [
+        "tile"
+      ],
+      "look": "soft",
+      "classes": {
+        "card": {
+          "padding": "2mm",
+          "states": {
+            "pressed": {
+              "color": "muted"
+            }
+          }
+        }
+      }
+    }
+  },
+  "classes": {
+    "inner": {
+      "color": "fg"
+    }
+  },
+  "root": {
+    "type": "col",
+    "class": "inner",
+    "children": [
+      {
+        "type": "tile",
+        "id": "kitchen",
+        "name": "Kitchen"
+      }
+    ]
+  }
+}

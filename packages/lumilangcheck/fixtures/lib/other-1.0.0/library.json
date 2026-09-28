@@ -1,0 +1,22 @@
+{
+  "lumilang": 1,
+  "lib": "other",
+  "version": "1.0.0",
+  "use": {
+    "d": "demo@1"
+  },
+  "export": [
+    "tile"
+  ],
+  "classes": {
+    "card": {
+      "background_color": "surface_3"
+    }
+  },
+  "meta": {
+    "license": "UNLICENSED",
+    "author": "lumilang-tools fixtures",
+    "source": "lumilang-tools/packages/lumilangcheck/fixtures/lib",
+    "forked_from": null
+  }
+}

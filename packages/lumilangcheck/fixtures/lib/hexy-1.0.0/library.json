@@ -1,0 +1,26 @@
+{
+  "lumilang": 1,
+  "lib": "hexy",
+  "version": "1.0.0",
+  "export": [
+    "card"
+  ],
+  "classes": {
+    "card": {
+      "background_color": "surface_1"
+    }
+  },
+  "looks": {
+    "loud": {
+      "card": {
+        "background_color": "#ff0000"
+      }
+    }
+  },
+  "meta": {
+    "license": "UNLICENSED",
+    "author": "lumilang-tools fixtures",
+    "source": "lumilang-tools/packages/lumilangcheck/fixtures/lib",
+    "forked_from": null
+  }
+}

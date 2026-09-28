@@ -319,6 +319,11 @@ function walkNodes(data) {
   return out;
 }
 
+/** A built library's schema errors, [{pointer, message}], against `$defs/library` (FMT-5). */
+export function libraryErrors(lib) {
+  return draft.validate(lib, draft.rootSchema.$defs.library).map((e) => ({ pointer: e.data?.pointer ?? "#", message: e.message }));
+}
+
 /** Schema errors as [{pointer, message, data?}] - required keys missing, a present
  * property's type/enum/pattern violated, an unknown property where the
  * schema closes it - for the document's own keys and every node. lumilangcheck.js

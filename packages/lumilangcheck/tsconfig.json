@@ -11,6 +11,10 @@
     "lumilangexpand.js",
     "lumilangnames.js",
     "schemacheck.js",
-    "data.js"
+    "data.js",
+    "lumilanglib.js",
+    "libload.js",
+    "libcheck.js",
+    "libcli.js"
   ]
 }

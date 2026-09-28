@@ -1,0 +1,23 @@
+{
+  "params": {
+    "name": null
+  },
+  "root": {
+    "type": "col",
+    "class": "card",
+    "children": [
+      {
+        "type": "d.tile",
+        "id": "t",
+        "name": {
+          "param": "name"
+        }
+      }
+    ]
+  },
+  "example": {
+    "instance": {
+      "name": "Porch"
+    }
+  }
+}

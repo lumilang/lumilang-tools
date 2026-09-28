@@ -1,0 +1,112 @@
+{
+  "lumilang": 1,
+  "id": "lib_qualified",
+  "classes": {
+    "card": {
+      "background_color": "surface_1",
+      "border_radius": "2mm",
+      "padding": "1mm",
+      "states": {
+        "pressed": {
+          "background_color": "surface_2"
+        }
+      }
+    },
+    "inner": {
+      "color": "muted"
+    },
+    "tone_on": {
+      "states": {
+        "checked": {
+          "background_color": "accent"
+        }
+      }
+    }
+  },
+  "components": {
+    "badge": {
+      "params": {
+        "text": ""
+      },
+      "root": {
+        "type": "label",
+        "class": "card",
+        "text": {
+          "param": "text"
+        }
+      }
+    },
+    "glyph": {
+      "params": {},
+      "root": {
+        "type": "box",
+        "class": "inner",
+        "width": "6mm",
+        "height": "6mm",
+        "checked": {
+          "expr": "on"
+        }
+      }
+    },
+    "tile": {
+      "params": {
+        "name": null,
+        "tone": "tone_on"
+      },
+      "root": {
+        "type": "row",
+        "class": [
+          "card",
+          {
+            "param": "tone"
+          }
+        ],
+        "on": {
+          "tap": {
+            "set": {
+              "on": {
+                "expr": "1 - on"
+              }
+            },
+            "emit": "toggle"
+          }
+        },
+        "children": [
+          {
+            "type": "glyph",
+            "id": "g"
+          },
+          {
+            "type": "label",
+            "class": "inner",
+            "text": {
+              "param": "name"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "col",
+    "class": "card",
+    "children": [
+      {
+        "type": "tile",
+        "id": "kitchen",
+        "name": "Kitchen"
+      },
+      {
+        "type": "tile",
+        "id": "hall",
+        "name": "Hall",
+        "tone": "card"
+      },
+      {
+        "type": "badge",
+        "id": "b",
+        "text": "2"
+      }
+    ]
+  }
+}

@@ -15,7 +15,8 @@ import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
 import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
-import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, paramNames } from "./components.js";
+import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, libDefinition, paramNames } from "./components.js";
+import { visible } from "@lumilang/check/lumilanglib";
 import { formatJson, formatXml } from "@lumilang/format";
 
 // The pieces a host that checks without a connection (an MCP server) calls directly.
@@ -27,11 +28,11 @@ const LUMILANG = /\.lumilang\.(json|xml)$/;
 const sameRange = (a, b) => a.range && JSON.stringify(a.range) === JSON.stringify(b.range);
 
 export function diagnose(doc, c = {}) {
-  const { tree, data, diagnostics: found } = checkDiagnostics(doc);
+  const { tree, data, diagnostics: found } = checkDiagnostics(doc, { libs: c.libs });
   if (!tree) return found;
   let own;
   try {
-    own = references({ ...c, doc, tree, data, styles: Object.keys(data.classes || {}) });
+    own = references({ ...c, doc, tree, data, styles: [...Object.keys(data.classes || {}), ...visible(data, c.libs).classes.keys()] });
   } catch (e) {
     own = [{ severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `could not check references: ${e.message}` }];
   }
@@ -52,7 +53,10 @@ function documentNames(path, tree, data, c) {
     const bindings = [...nodes(tree)].flatMap(([n]) => (val(n, "binding")?.children || []).map((p) => p.children[0].value));
     return [...Object.keys(c.state || {}), ...bindings];
   }
-  if (isStyleRef(path)) return Object.keys(data.classes || {});
+  if (isStyleRef(path)) return [...Object.keys(data.classes || {}), ...visible(data, c.libs).classes.keys()];
+  if (path[0] === "use" && (path.length === 2 || path[2] === "lib")) {   // @req FMT-5
+    return (c.libs || []).flatMap((l) => [`${l.lib}@${l.version.split(".")[0]}`, `${l.lib}@${l.version}`]);
+  }
   if (key === "src") return Object.keys(c.manifest?.images || {});   // @req UI-60
   if (path[path.length - 2] === "route" && (key === "from" || key === "to")) {
     return [...nodes(tree)].map(([n]) => val(n, "id")?.value).filter((v) => typeof v === "string");
@@ -69,7 +73,7 @@ export function complete(doc, position, c = {}) {
   const edit = (newText) => ({ range: typed ? span(doc, typed) : range(doc, at, at), newText });
   const parent = pointer(loc.path.slice(0, -1));
   const item = (label, kind, extra = {}) => ({ label, kind, textEdit: edit(label.startsWith('"') ? label : JSON.stringify(label)), ...extra });
-  const inst = instanceAt(data, loc.path.slice(0, -1));
+  const inst = instanceAt(data, loc.path.slice(0, -1), c.libs);
   if (loc.isAtPropertyKey && inst) return instanceKeys(inst[1], Object.keys(inst[2]), item);
   if (loc.isAtPropertyKey) {
     return propertiesAt(data, parent).map((p) => ({
@@ -90,7 +94,7 @@ export function complete(doc, position, c = {}) {
     }));
   }
   const found = typeof key === "string" ? describe(data, parent, key) : null;
-  const words = key === "type" && found ? [...found.values, ...componentNames(data)] : found?.values;
+  const words = key === "type" && found ? [...found.values, ...componentNames(data, c.libs)] : found?.values;
   return (words || []).map((v) => ({
     label: JSON.stringify(v), kind: CompletionItemKind.EnumMember, textEdit: edit(JSON.stringify(v)),
   }));
@@ -111,14 +115,27 @@ export function hover(doc, position, c = {}) {
   const { loc, text, tree, data } = context(doc, position);
   if (!loc.previousNode) return null;
   const rich = richHover({ ...c, doc, text, tree, data }, doc.offsetAt(position));
-  const parts = [schemaHover(loc, data), componentHover(data, loc.path, loc.isAtPropertyKey), rich?.markdown].filter(Boolean);
+  const parts = [schemaHover(loc, data), componentHover(data, loc.path, loc.isAtPropertyKey, c.libs), rich?.markdown].filter(Boolean);
   if (!parts.length) return null;
   return { contents: { kind: MarkupKind.Markdown, value: parts.join("\n\n---\n\n") }, range: span(doc, loc.previousNode) };
 }
 
-/** textDocument/definition: an instance's `type` or parameter, or a `{"param": …}`, to its declaration. @req UI-58 */
-export function definition(doc, position) {
+/* A library component's file as a URI, and the span at JSON path `at` in it; its start when unreadable. @req FMT-5 */
+function inFile(file, at, readText) {
+  const uri = /^[a-z][a-z0-9+.-]*:/.test(file) ? file : `file://${encodeURI(file)}`;
+  const text = readText(file);
+  const tree = typeof text === "string" && parseTree(text, [], { allowTrailingComma: true });
+  const target = tree && (at.length ? prop(val(tree, at[0]), at[1])?.children[0] : tree);
+  const start = { line: 0, character: 0 };
+  return { uri, range: target ? span(TextDocument.create(uri, "json", 0, text), target) : { start, end: start } };
+}
+
+/** textDocument/definition: an instance's `type` or parameter, or a `{"param": …}`, to its declaration,
+ * a library component's in its own file. `c.readText(file)` reads one, or returns null. @req UI-58 */
+export function definition(doc, position, c = {}) {
   const { loc, tree, data } = context(doc, position);
+  const lib = libDefinition(data, loc.path, loc.isAtPropertyKey, c.libs);
+  if (lib) return inFile(lib.file, lib.at, c.readText ?? (() => null));
   const node = tree && definitionNode(tree, data, loc.path, loc.isAtPropertyKey);
   return node ? { uri: doc.uri, range: span(doc, node) } : null;
 }
@@ -194,12 +211,18 @@ export function formatting(doc) {
 
 const mapSymbol = (s, back) => ({ ...s, range: back(s.range), selectionRange: back(s.selectionRange), children: s.children.map((k) => mapSymbol(k, back)) });
 
-/** `readState(url)`: the parsed `<name>.state.json` beside a file: document, or null; server.js reads the disk, a worker has none. */
-export function serve(connection, { readState = () => null } = {}) {
+/** `readState(url)`: the parsed `<name>.state.json` beside a file: document, or null; `findLibs(uri)`: the libraries
+ * a document's `use` resolves against, unless `lumilang/context` gave `libs`; `readText(file)`: a library file's text.
+ * server.js reads the disk; a worker has none. */
+export function serve(connection, { readState = () => null, findLibs = () => [], readText = () => null } = {}) {
   const siblingState = (uri) => (uri.startsWith("file:") && LUMILANG.test(uri) ? readState(new URL(uri.replace(LUMILANG, ".state.json"))) : null);
   const docs = new TextDocuments(TextDocument);
   const given = new Map();
   const ctx = (uri) => {
+    const c = stateCtx(uri);
+    return { ...c, readText, libs: c.libs ?? findLibs(uri) };
+  };
+  const stateCtx = (uri) => {
     const g = given.get(uri) || {};
     const open = docs.get(uri.replace(LUMILANG, ".state.json"));
     if (g.state !== undefined) return g;
@@ -257,9 +280,9 @@ export function serve(connection, { readState = () => null } = {}) {
     return tokens && encode(doc, tokens);
   }));
   connection.onHover(on((doc, p, c) => (isXml(doc) ? xmlHover(doc, p.position, c) : hover(doc, p.position, c))));
-  connection.onDefinition(on((doc, p) => (isXml(doc)
-    ? viaJson(doc, p.position, (j, at, back) => { const d = definition(j, at); return d && { uri: doc.uri, range: back(d.range) }; })
-    : definition(doc, p.position))));
+  connection.onDefinition(on((doc, p, c) => (isXml(doc)
+    ? viaJson(doc, p.position, (j, at, back) => { const d = definition(j, at, c); return d && (d.uri === j.uri ? { uri: doc.uri, range: back(d.range) } : d); })
+    : definition(doc, p.position, c))));
   connection.onDocumentSymbol(on((doc) => (isXml(doc) ? viaJson(doc, { line: 0, character: 0 }, (j, _, back) => symbols(j).map((s) => mapSymbol(s, back))) : symbols(doc))));
   connection.onCodeAction(on((doc, p) => codeActions(doc, p.context.diagnostics, p.range)));
   connection.onDocumentColor(on((doc, p, c) => (isXml(doc)

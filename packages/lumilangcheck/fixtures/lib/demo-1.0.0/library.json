@@ -1,0 +1,50 @@
+{
+  "lumilang": 1,
+  "lib": "demo",
+  "version": "1.0.0",
+  "export": [
+    "tile",
+    "card",
+    "tone_on"
+  ],
+  "classes": {
+    "card": {
+      "background_color": "surface_1",
+      "border_radius": "2mm",
+      "padding": "1mm",
+      "states": {
+        "pressed": {
+          "background_color": "surface_2"
+        }
+      }
+    },
+    "inner": {
+      "color": "muted"
+    },
+    "tone_on": {
+      "states": {
+        "checked": {
+          "background_color": "accent"
+        }
+      }
+    }
+  },
+  "looks": {
+    "soft": {
+      "card": {
+        "border_radius": "3mm",
+        "states": {
+          "pressed": {
+            "color": "fg"
+          }
+        }
+      }
+    }
+  },
+  "meta": {
+    "license": "UNLICENSED",
+    "author": "lumilang-tools fixtures",
+    "source": "lumilang-tools/packages/lumilangcheck/fixtures/lib",
+    "forked_from": null
+  }
+}
