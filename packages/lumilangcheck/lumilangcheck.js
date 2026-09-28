@@ -375,7 +375,7 @@ function capabilityStyles(doc, man, problems) {
   function styleValue(name, k, v) {
     if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `: device has no style key '${k}'`));
     if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `: device has no font role '${v}'`));
-    if (["background_color", "color", "border_color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
+    if (["background_color", "color", "border_color", "tint"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
       problems.push(styleFinding(err, "capability", name, `: unknown colour token '${v}'`));
     }
   }
@@ -439,8 +439,10 @@ function capabilityImage(man, path, n, problems) {
   const cf = imageFormat(man, at, n.src, problems);
   if (cf && !(man.image_formats || []).includes(cf)) problems.push(err("capability", at, `device does not take ${cf} images`));
   if ("tint" in n && cf && cf !== "A8") problems.push(err("image", at, `\`tint\` colours an A8 image; this one is ${cf}`));
-  if (typeof n.tint === "string" && !n.tint.startsWith("#") && !new Set(man.tokens || []).has(n.tint)) {
-    problems.push(err("capability", at, `unknown colour token '${n.tint}'`));
+  // A bound tint is checked when the state is; a condition names its tokens here. @req UI-60
+  const tints = typeof n.tint === "string" ? [n.tint] : [n.tint?.then, n.tint?.else].filter((t) => typeof t === "string");
+  for (const t of tints.filter((x) => !x.startsWith("#") && !new Set(man.tokens || []).has(x))) {
+    problems.push(err("capability", at, `unknown colour token '${t}'`));
   }
 }
 
