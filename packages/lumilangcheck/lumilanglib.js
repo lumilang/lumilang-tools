@@ -3,14 +3,14 @@
  * `ha.tile` names an export, `import` names one bare, a library's own `use` is
  * invisible to its importer. Pure, so lumilang-lsp's browser worker shares it;
  * libload.js reads a disk. @req FMT-5 */
-import { lumilangSchema } from "#data";
+import { lumilangSchema, libSchema } from "#data";
 import { isParamRef } from "./lumilangexpand.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
 const CORE = new Set(lumilangSchema.$defs.node.properties.type.enum);
 const NAME = { component: new RegExp(lumilangSchema.$defs.component_name.pattern), class: new RegExp(lumilangSchema.$defs.name.pattern) };
-const ALIAS = new RegExp(lumilangSchema.$defs.lib_alias.pattern);
+const ALIAS = new RegExp(libSchema.$defs.lib_alias.pattern);
 const SPEC = /^([a-z][a-z0-9_]*)@(\d+)(?:\.(\d+)\.(\d+))?(?:#([0-9a-f]{64}))?$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const KIND = { component: "components", class: "classes" };

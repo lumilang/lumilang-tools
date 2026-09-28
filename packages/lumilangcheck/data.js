@@ -4,5 +4,6 @@ import { readFileSync } from "node:fs";
 
 const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 export const lumilangSchema = read("./lumilang.schema.json");
+export const libSchema = read("./library.schema.json");
 export const motionData = read("./motion.json");
 export const routeData = read("./route.json");

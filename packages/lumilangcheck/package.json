@@ -54,6 +54,7 @@
       "default": "./data.js"
     },
     "./lumilang.schema.json": "./lumilang.schema.json",
+    "./library.schema.json": "./library.schema.json",
     "./names.json": "./names.json",
     "./motion.json": "./motion.json",
     "./route.json": "./route.json"
@@ -68,6 +69,7 @@
   "files": [
     "*.js",
     "lumilang.schema.json",
+    "library.schema.json",
     "names.json",
     "motion.json",
     "route.json",

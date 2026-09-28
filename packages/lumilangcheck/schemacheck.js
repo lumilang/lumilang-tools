@@ -319,9 +319,13 @@ function walkNodes(data) {
   return out;
 }
 
-/** A built library's schema errors, [{pointer, message}], against `$defs/library` (FMT-5). */
-export function libraryErrors(lib) {
-  return draft.validate(lib, draft.rootSchema.$defs.library).map((e) => ({ pointer: e.data?.pointer ?? "#", message: e.message }));
+let libDraft = null;
+
+/** A built library's schema errors, [{pointer, message}], against library.schema.json's `library`
+ * over lumilang.schema.json's $defs (FMT-5); `libSchema` is library.schema.json, parsed. */
+export function libraryErrors(lib, libSchema) {
+  libDraft ??= new Draft07({ $defs: { ...draft.rootSchema.$defs, ...libSchema.$defs } });
+  return libDraft.validate(lib, libDraft.rootSchema.$defs.library).map((e) => ({ pointer: e.data?.pointer ?? "#", message: e.message }));
 }
 
 /** Schema errors as [{pointer, message, data?}] - required keys missing, a present

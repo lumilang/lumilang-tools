@@ -6,7 +6,7 @@ import { expand } from "./lumilangexpand.js";
 import { scanExpr } from "./lumiexpr.js";
 import { canonical, resolve, scopeProblems, withLib } from "./lumilanglib.js";
 import { libraryErrors } from "./schemacheck.js";
-import { lumilangSchema } from "#data";
+import { lumilangSchema, libSchema } from "#data";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const CORE = new Set(lumilangSchema.$defs.node.properties.type.enum);
@@ -55,7 +55,7 @@ export function contract(lib, libs = []) {
 
 /** A library's own findings: schema, scope, each exported component's example through lumilangcheck. */
 export function checkLibrary(lib, libs = []) {
-  const problems = libraryErrors(JSON.parse(canonical(lib))).map((e) => err("schema", `${label(lib)} ${e.pointer}`, e.message));
+  const problems = libraryErrors(JSON.parse(canonical(lib)), libSchema).map((e) => err("schema", `${label(lib)} ${e.pointer}`, e.message));
   if (problems.length) return problems;
   problems.push(...scopeProblems(lib, libs));
   if (problems.length) return problems;
