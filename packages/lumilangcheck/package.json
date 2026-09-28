@@ -40,6 +40,10 @@
       "types": "./types/lumilanglib.d.ts",
       "default": "./lumilanglib.js"
     },
+    "./looks": {
+      "types": "./types/looks.d.ts",
+      "default": "./looks.js"
+    },
     "./libload": {
       "types": "./types/libload.d.ts",
       "default": "./libload.js"

@@ -11,11 +11,12 @@
       "classes": {
         "card": {
           "padding": "2mm",
-          "states": {
-            "pressed": {
+          "while": [
+            {
+              "state": "pressed",
               "color": "muted"
             }
-          }
+          ]
         }
       }
     }

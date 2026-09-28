@@ -35,11 +35,12 @@
   },
   "transition_cap_ms": 1000,
   "ease_cap_ms": 2000,
-  "animate": {
-    "_": "What a node's `animate` entry may move, and how many a screen holds (UI-66, SPEC.md section 9). Style properties LVGL redraws with no layout pass: translate_x/y are out (a parent layout update, a relayout per frame), stroke_* are out (a line paints from its own copy, not a style). `opacity` and the transforms are in and warned: each draws the node through a layer every frame it moves. `transform_scale` is LVGL's transform_scale_x and _y at once, a percentage; `transform_rotation` is degrees; both turn about the node's centre. A duration is capped at ease_cap_ms. A class that does not animate draws every entry as the node's own look - the still rule already puts the state somewhere motion is not. `slots` is the renderer's LUMILANG_TRIG_SLOTS: an entry past it is drawn still. benchmarks/icon-spin-rotation.yml (display-fleet #1162) measures what a turning glyph costs a frame and in LVGL pool, per layer, rising with its area, and that an image turns through lv_image's own rotation with no layer. So at most `rotations` turn at once (a further one waits, drawn still), and a glyph past `rotation_glyph_px` is warned: it goes soft.",
-    "props": ["background_color", "background_opacity", "color", "border_color", "border_radius", "opacity", "transform_scale", "transform_rotation"],
-    "slots": 16,
-    "rotations": 3,
+  "while": {
+    "_": "What a `while` entry and an `on` motion may move, and what motion costs a screen (UI-66, SPEC.md section 9). Style properties LVGL redraws with no layout pass: translate_x/y are out (a parent layout update, a relayout per frame). `opacity`, `scale` and `rotate` on a node that is neither an image nor a shape draw it through a layer every frame they move, and are warned. `scale` is a percentage of both axes and `rotate` degrees, both about the node's centre; an image turns by lv_image's own rotation, a polygon or line through its points. There is no fixed count: a held look is a style value, and an animation slot lives only while a property moves. What bounds a screen is the motion that can run at once, estimated from `cost` - CPU per frame at the board's 33 ms cadence as a share of a 160 MHz core, and LVGL pool per layer - against `budget`, one per display class that animates. The turn figures are benchmarks/icon-spin-rotation.yml (display-fleet #1162): a 24 px glyph layer 5.08% and 8,216 B, a 24 px image by its own rotation 3.47% and no layer, a 48 px polygon by its points 6.33% and 152 B; a layer's cost scales with its area. `paint_pct`, a colour or opacity sweep on a small box with no layer, is an estimate, not a measurement. A glyph past `rotation_glyph_px` is warned: it goes soft.",
+    "props": ["background_color", "background_opacity", "color", "tint", "border_color", "border_radius", "opacity", "arc_color", "track_color", "rotate", "scale"],
+    "layer_props": ["opacity", "rotate", "scale"],
+    "cost": {"layer_pct_24px": 5.08, "layer_bytes_24px": 8216, "image_turn_pct_24px": 3.47, "shape_turn_pct_48px": 6.33, "shape_turn_bytes": 152, "paint_pct": 0.5, "unknown_px": 24},
+    "budget": {"colour": {"cpu_pct": 40, "layer_bytes": 32768}},
     "rotation_glyph_px": 32,
     "font_px": {"display": 62, "numeral": 44, "title": 22, "body": 17, "label": 14, "caption": 12, "icon": 24, "icon_fill": 24}
   }

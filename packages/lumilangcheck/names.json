@@ -14,8 +14,8 @@
     "text_align", "text_overflow", "reserve", "scroll", "scroll_snap", "when",
     "scale_color", "scale_width", "scale_tick_length", "route_gap", "round",
     "compact", "regular", "wide", "portrait", "landscape", "emit", "nav",
-    "set", "type", "at", "class", "style", "states", "pressed", "checked",
-    "disabled", "focused", "note", "touch_action",
+    "set", "type", "at", "class", "style", "checked",
+    "disabled", "note", "touch_action",
     "transition_property", "transition_duration", "motion", "children",
     "each", "tap", "hold", "change", "limit", "overflow", "overscan", "text",
     "value", "scale_mode", "scale_labels", "scale_ticks", "scale_major_every",
@@ -23,9 +23,9 @@
     "count", "inner", "outer", "shape", "binding", "then", "else", "kind",
     "x", "y", "radius", "angle", "period", "repeat", "drag", "drag_end",
     "drag_cancel", "mode", "step", "direction", "min_angle", "max_angle",
-    "min_radius", "max_radius", "cyclic", "dragging", "components",
+    "min_radius", "max_radius", "cyclic", "components",
     "params", "param", "src", "alt", "fit", "tint", "data", "slop", "zone",
-    "pad", "ring", "travel", "_", "animate", "while", "property"
+    "pad", "ring", "travel", "_", "while", "state", "alternate", "scale"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
@@ -44,8 +44,7 @@
     "horizontal_top", "horizontal_bottom", "vertical_left", "vertical_right",
     "curve", "orthogonal", "straight", "absolute", "relative", "to_left",
     "to_top", "clockwise", "counter_clockwise", "outward", "inward", "shapes",
-    "image", "contain", "cover", "tap", "hold", "up", "down",
-    "once", "once_back", "alternate", "loop", "transform_scale",
-    "transform_rotation"
+    "image", "contain", "cover", "up", "down", "pressed",
+    "checked", "disabled", "focused", "dragging"
   ]
 }

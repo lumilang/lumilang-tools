@@ -61,22 +61,24 @@
       "background_color": "surface_1",
       "border_radius": "3mm",
       "padding": "2mm",
-      "states": {
-        "pressed": {
+      "while": [
+        {
+          "state": "pressed",
           "background_color": "surface_2",
           "color": "muted"
         }
-      }
+      ]
     },
     "d_inner": {
       "color": "muted"
     },
     "tone_on": {
-      "states": {
-        "checked": {
+      "while": [
+        {
+          "state": "checked",
           "background_color": "accent"
         }
-      }
+      ]
     }
   },
   "root": {

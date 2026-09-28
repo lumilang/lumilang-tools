@@ -578,6 +578,8 @@ function topValue(v) {
   return Array.isArray(v) ? `[${v.map(item).join(" ")}]` : item(v);
 }
 
+/** A value in the attribute value syntax, as jsonToXml writes one. */
+export const valueText = (v) => topValue(v);
 const classValue = (v) => (Array.isArray(v) && v.length > 1 ? v.map(item).join(" ") : item(v));
 export const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
 const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);

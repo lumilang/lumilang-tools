@@ -38,9 +38,19 @@ ok(two.doc.components.o_tile.root.style?.background_color === "surface_3" && !("
   "a library class one node names as its only class is inlined as that node's style (UI-52)");
 const imp = resolve(read("lib_import.lumi.json"), libs).doc;
 ok(imp.classes.inner.color === "fg" && imp.components.glyph.root.class === "d_inner", "a document's class never restyles a library's internal one of that name");
-ok(imp.classes.card.border_radius === "3mm" && imp.classes.card.states.pressed.color === "muted" && imp.classes.card.states.pressed.background_color === "surface_2",
-  "a look, then a document's patch, merge over a class, a state's look merged");
+ok(imp.classes.card.border_radius === "3mm" && imp.classes.card.while.length === 1 && imp.classes.card.while[0].state === "pressed" && imp.classes.card.while[0].color === "muted" && imp.classes.card.while[0].background_color === "surface_2",
+  "a look, then a document's patch, merge over a class, a `while` entry on the same condition merged");
 
+{
+  // @req UI-66 - an override's entry keeps its own timing with its properties.
+  const { mergeWhile } = await import("./looks.js");
+  const spin = { state: "pressed", rotate: 360, repeat: -1, duration: 1000 };
+  const m = mergeWhile([spin], [{ state: "pressed", color: "fg" }]);
+  ok(m.length === 2 && m[0].rotate === 360 && !("color" in m[0]) && m[1].color === "fg",
+    "a held colour refining a looping turn follows it, so the colour does not loop");
+  const held = mergeWhile([{ $: "on", color: "fg", duration: 100 }], [{ $: "on", border_color: "warn", duration: 300 }]);
+  ok(held.length === 1 && held[0].color.duration === 100 && held[0].duration === 300, "two held looks fold, each property its own timing");
+}
 refused(doc({ x: "nope@1" }, inst("x.tile")), "lib-missing", /no library 'nope'/, "a library not held");
 refused(doc({ a: "loopa@1" }, inst("label")), "lib-missing", /cycle/, "libraries using each other in a cycle");
 refused(doc({ d: "demo@2" }, inst("d.tile")), "lib-version", /no demo 2\.x/, "no matching version");
@@ -82,6 +92,11 @@ const misshapen = [{ ...v10, version: "1.0" }, { ...v10, components: { ...v10.co
 ok(misshapen.every((l) => checkLibrary(l, libs).some((f) => f.rule === "schema")), "libcheck refuses a library, or a component in it, that library.schema.json does not describe");
 const libFindings = (name) => checkLibrary(libs.find((l) => l.lib === name), libs).map((f) => f.rule);
 ok(libFindings("hexy").includes("lib-colour") && libFindings("leaky").includes("lib-scope"), "libcheck refuses a hex look and a name outside the library's scope");
+{
+  const hexy = libs.find((l) => l.lib === "hexy");
+  const inWhile = { ...hexy, looks: { loud: { card: { while: [{ state: "pressed", background_color: "#ff0000" }] } } } };
+  ok(checkLibrary(inWhile, libs).some((f) => f.rule === "lib-colour"), "libcheck refuses a hex colour inside a look's `while` entry (UI-66)");
+}
 
 console.log(fail.length ? `\n${fail.length} failed` : "\nall passed");
 process.exitCode = fail.length ? 1 : 0;

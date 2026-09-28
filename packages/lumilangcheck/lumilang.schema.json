@@ -697,8 +697,8 @@
           "$ref": "#/$defs/length",
           "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (route.json)."
         },
-        "states": {
-          "$ref": "#/$defs/states"
+        "while": {
+          "$ref": "#/$defs/while"
         }
       }
     },
@@ -984,147 +984,11 @@
       "description": "A nameless class of this node's own: the keys a class takes, applied after every class `class` names, so it beats them and the node's own properties beat it. SPEC.md section 5.",
       "$ref": "#/$defs/style"
     },
-    "states": {
-      "description": "A look per interaction state, CSS's `:active`/`:checked`/`:disabled`/`:focus` as LVGL's own states, and `dragging` while a finger moves a drag. While a state is on its body beats every base value of every class the node names; two states on at once resolve by LVGL's precedence, disabled over pressed over focused over checked. Not admitted inside `when`. SPEC.md section 5, “Interaction states”.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "pressed": {
-          "description": "While a finger holds the node down. A tappable node with this body gets the press motion (SPEC.md section 9).",
-          "$ref": "#/$defs/state_body"
-        },
-        "checked": {
-          "description": "While the node is checked.",
-          "$ref": "#/$defs/state_body"
-        },
-        "disabled": {
-          "description": "While the node's `disabled` is true.",
-          "$ref": "#/$defs/state_body"
-        },
-        "focused": {
-          "description": "While the node holds keypad or encoder focus; a touch-only panel never shows it.",
-          "$ref": "#/$defs/state_body"
-        },
-        "dragging": {
-          "description": "While a finger moves the drag node it sits in (UI-57): the drag node and every node inside it, so a thumb styles itself.",
-          "$ref": "#/$defs/state_body"
-        }
-      }
-    },
-    "state_body": {
-      "description": "What a class paints while the node is in one interaction state: paint only, the properties LVGL redraws without a layout pass. A size, a padding, a border width or a gap would reflow the siblings under a finger, and is refused. SPEC.md section 5, “Interaction states”.",
-      "type": "object",
-      "additionalProperties": false,
-      "minProperties": 1,
-      "properties": {
-        "background_color": {
-          "$ref": "#/$defs/style/properties/background_color"
-        },
-        "background_opacity": {
-          "$ref": "#/$defs/style/properties/background_opacity"
-        },
-        "color": {
-          "$ref": "#/$defs/style/properties/color"
-        },
-        "tint": {
-          "$ref": "#/$defs/style/properties/tint"
-        },
-        "border_color": {
-          "$ref": "#/$defs/style/properties/border_color"
-        },
-        "arc_color": {
-          "$ref": "#/$defs/style/properties/arc_color"
-        },
-        "track_color": {
-          "$ref": "#/$defs/style/properties/track_color"
-        },
-        "opacity": {
-          "$ref": "#/$defs/style/properties/opacity"
-        }
-      }
-    },
     "background_opacity": {
       "type": "integer",
       "minimum": 0,
       "maximum": 100,
       "description": "How opaque `background_color` paints, a percentage: 100 (the default) covers, 0 leaves the box unpainted. Only the fill fades - text, border and children do not - and unlike `opacity` it needs no offscreen layer, so it is the cheap way to dim a pressed or disabled look. SPEC.md section 5."
-    },
-    "action": {
-      "description": "What a trigger does. A string is the shorthand for `{\"emit\": string}`.",
-      "oneOf": [
-        {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 48
-        },
-        {
-          "type": "object",
-          "minProperties": 1,
-          "maxProperties": 2,
-          "additionalProperties": false,
-          "properties": {
-            "emit": {
-              "oneOf": [
-                {
-                  "type": "string",
-                  "maxLength": 48
-                },
-                {
-                  "$ref": "#/$defs/binding"
-                }
-              ]
-            },
-            "nav": {
-              "$ref": "#/$defs/name",
-              "description": "Delivered to the app as the verb `nav.<target>`; the app answers with the document it names. The runtime does not switch documents by itself (SPEC.md section 7)."
-            },
-            "set": {
-              "type": "object",
-              "additionalProperties": {
-                "oneOf": [
-                  {
-                    "type": [
-                      "number",
-                      "string",
-                      "boolean"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "required": [
-                      "expr"
-                    ],
-                    "additionalProperties": false,
-                    "properties": {
-                      "expr": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200
-                      }
-                    }
-                  }
-                ]
-              },
-              "propertyNames": {
-                "$ref": "#/$defs/name"
-              },
-              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
-            }
-          },
-          "description": "One of `emit`, `nav` or `set`, or `set` and `emit` together: the emit then reports each number the set wrote, `from` its key (SPEC.md section 7).",
-          "anyOf": [
-            {
-              "maxProperties": 1
-            },
-            {
-              "required": [
-                "set",
-                "emit"
-              ]
-            }
-          ]
-        }
-      ]
     },
     "node": {
       "description": "A node is exactly one kind, named by `type`, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes `columns` (build() honours it only when flow is FLOW_ROW, and lumilangcheck.js refuses it elsewhere too).",
@@ -1449,7 +1313,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -1457,13 +1321,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             },
             "drag": {
               "$ref": "#/$defs/action",
@@ -1525,8 +1389,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "gap": {
           "$ref": "#/$defs/length"
@@ -1664,7 +1528,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -1672,13 +1536,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             },
             "drag": {
               "$ref": "#/$defs/action",
@@ -1740,8 +1604,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "gap": {
           "$ref": "#/$defs/length"
@@ -1885,7 +1749,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -1893,13 +1757,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             },
             "drag": {
               "$ref": "#/$defs/action",
@@ -1961,8 +1825,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "gap": {
           "$ref": "#/$defs/length"
@@ -2104,13 +1968,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -2157,8 +2021,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "zone": {
           "$ref": "#/$defs/zone"
@@ -2217,7 +2081,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -2225,13 +2089,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -2278,8 +2142,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "text": {
           "$ref": "#/$defs/text"
@@ -2368,7 +2232,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -2376,13 +2240,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -2429,8 +2293,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "gap": {
           "$ref": "#/$defs/length"
@@ -2552,7 +2416,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -2560,13 +2424,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -2613,8 +2477,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "children": {
           "type": "array",
@@ -2686,7 +2550,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -2694,13 +2558,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -2747,8 +2611,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "value": {
           "$ref": "#/$defs/number"
@@ -2810,7 +2674,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -2818,13 +2682,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -2871,8 +2735,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "value": {
           "$ref": "#/$defs/number"
@@ -2938,13 +2802,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -2991,8 +2855,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "value": {
           "$ref": "#/$defs/number"
@@ -3054,7 +2918,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -3062,13 +2926,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -3115,8 +2979,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "scale_mode": {
           "description": "Which of LVGL's six scale layouts this widget draws: the two round/polar ones (a dial) and four linear ones (a graduated bar, ticks on the named edge). Default round_inner.",
@@ -3222,7 +3086,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -3230,13 +3094,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -3283,8 +3147,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "points": {
           "$ref": "#/$defs/points"
@@ -3480,7 +3344,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -3488,13 +3352,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -3541,8 +3405,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "points": {
           "$ref": "#/$defs/points"
@@ -3609,7 +3473,7 @@
           "$ref": "#/$defs/flag"
         },
         "checked": {
-          "description": "Whether the node is checked, a flag like `disabled`: while true its classes' `states.checked` body shows. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
+          "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
         "on": {
@@ -3617,13 +3481,13 @@
           "additionalProperties": false,
           "properties": {
             "tap": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "hold": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/motion_action"
             },
             "change": {
-              "$ref": "#/$defs/action"
+              "$ref": "#/$defs/change_action"
             }
           }
         },
@@ -3670,8 +3534,8 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
-        "animate": {
-          "$ref": "#/$defs/animate"
+        "while": {
+          "$ref": "#/$defs/while"
         },
         "src": {
           "$ref": "#/$defs/image_src"
@@ -4022,132 +3886,6 @@
       },
       "required": [
         "kind"
-      ]
-    },
-    "animate": {
-      "description": "SPEC 9, animation a trigger starts (UI-66): each entry moves one paint `property` from `from` (default: the node's own look) to `to`, and back to the node's own look when it ends. `while` plays it for as long as a flag holds - its phase counted from the tick the flag turned true, so a rebuild draws the same frame at the same tick - and eases back over the state role when the flag drops; `on` plays it once per `tap` or `hold` of the node or per change of a state key (`direction` up or down compares the new number with the old; a document's first state is not a change). A trigger during playback does not restart it. Timed by the entry, capped at motion.json ease_cap_ms; a display class that does not animate draws every entry as the node's own look. An animation may reinforce a state, never be its only carrier (section 9's still rule).",
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 4,
-      "items": {
-        "$ref": "#/$defs/animate_entry"
-      }
-    },
-    "animate_entry": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "property",
-        "to"
-      ],
-      "oneOf": [
-        {
-          "required": [
-            "while"
-          ]
-        },
-        {
-          "required": [
-            "on"
-          ]
-        }
-      ],
-      "properties": {
-        "while": {
-          "$ref": "#/$defs/flag",
-          "description": "Plays while this holds: a state key, an `expr`, or `true` for always."
-        },
-        "on": {
-          "description": "Plays once per `tap` or `hold` of this node, or per change of a state key.",
-          "oneOf": [
-            {
-              "enum": [
-                "tap",
-                "hold"
-              ]
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "change"
-              ],
-              "properties": {
-                "change": {
-                  "$ref": "#/$defs/binding",
-                  "description": "The state key whose change plays it, as any binding names one: {\"$\": \"page\"}."
-                },
-                "direction": {
-                  "enum": [
-                    "up",
-                    "down"
-                  ],
-                  "description": "up: the new number is greater than the old; down: smaller. Without it, any change plays it."
-                }
-              }
-            }
-          ]
-        },
-        "property": {
-          "description": "The paint or transform that moves: motion.json animate.props. `opacity` and the transforms draw the node through a layer every frame they move (lumilangcheck warns); `transform_scale` is a percentage of both axes and `transform_rotation` degrees, about the node's centre.",
-          "enum": [
-            "background_color",
-            "background_opacity",
-            "color",
-            "border_color",
-            "border_radius",
-            "opacity",
-            "transform_scale",
-            "transform_rotation"
-          ]
-        },
-        "from": {
-          "$ref": "#/$defs/animate_value"
-        },
-        "to": {
-          "$ref": "#/$defs/animate_value"
-        },
-        "duration": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 2000,
-          "description": "One pass from `from` to `to`, ms. Default 300."
-        },
-        "timing_function": {
-          "enum": [
-            "linear",
-            "ease_in",
-            "ease_out",
-            "ease_in_out",
-            "step_end",
-            "overshoot",
-            "bounce"
-          ]
-        },
-        "repeat": {
-          "enum": [
-            "once",
-            "once_back",
-            "alternate",
-            "loop"
-          ],
-          "description": "once: to `to`, held there (`while`) or released (`on`); once_back: to `to` and back; alternate: back and forth; loop: to `to`, then from `from` again. `alternate` and `loop` are `while`'s only. Default: alternate for `while`, once_back for `on`."
-        }
-      }
-    },
-    "animate_value": {
-      "description": "A colour for a colour property; a percentage 0-100 for an opacity; a length for border_radius; a percentage for transform_scale (100 is the node's own size); degrees for transform_rotation.",
-      "anyOf": [
-        {
-          "$ref": "#/$defs/colour"
-        },
-        {
-          "$ref": "#/$defs/length"
-        },
-        {
-          "type": "integer",
-          "description": "Degrees for transform_rotation, signed: -360 turns the other way."
-        }
       ]
     },
     "coord": {
@@ -5335,6 +5073,959 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "look_duration": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000,
+      "description": "ms; 0 snaps. Default: the entry's, else the state role's (a `pressed` entry: press_down entering, press_up leaving). Capped at motion.json ease_cap_ms."
+    },
+    "timing_function": {
+      "enum": [
+        "linear",
+        "ease_in",
+        "ease_out",
+        "ease_in_out",
+        "step_end",
+        "overshoot",
+        "bounce"
+      ]
+    },
+    "look_background_color": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/colour"
+            },
+            "from": {
+              "$ref": "#/$defs/colour"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ]
+    },
+    "look_background_opacity": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ],
+      "description": "A percentage: the fill alone."
+    },
+    "look_color": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/colour"
+            },
+            "from": {
+              "$ref": "#/$defs/colour"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ]
+    },
+    "look_tint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/colour"
+            },
+            "from": {
+              "$ref": "#/$defs/colour"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ]
+    },
+    "look_border_color": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/colour"
+            },
+            "from": {
+              "$ref": "#/$defs/colour"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ]
+    },
+    "look_border_radius": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/length"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/length"
+            },
+            "from": {
+              "$ref": "#/$defs/length"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ]
+    },
+    "look_opacity": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ],
+      "description": "A percentage; the whole node through a layer every frame it changes - `background_opacity` fades the fill alone for nothing."
+    },
+    "look_arc_color": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/colour"
+            },
+            "from": {
+              "$ref": "#/$defs/colour"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ]
+    },
+    "look_track_color": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/colour"
+            },
+            "from": {
+              "$ref": "#/$defs/colour"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ]
+    },
+    "look_rotate": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -3600,
+          "maximum": 3600
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "type": "integer",
+              "minimum": -3600,
+              "maximum": 3600
+            },
+            "from": {
+              "type": "integer",
+              "minimum": -3600,
+              "maximum": 3600
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ],
+      "description": "Degrees, clockwise about the node's centre; negative turns the other way. A polygon or line adds it to its own `rotate`, through its points; an image turns by its own rotation; any other node through a layer every frame it turns."
+    },
+    "look_scale": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ],
+          "properties": {
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            }
+          },
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+        }
+      ],
+      "description": "A percentage of the node's own size, both axes, about its centre; drawn through a layer while it differs from 100."
+    },
+    "while_entry": {
+      "description": "One look and the condition it holds under: exactly one of `state`, `$` or `expr` (a `$` or `expr` may compare with eq/ne/gt/lt/ge/le, as a flag does), then the look and its timing.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "minProperties": 2,
+          "properties": {
+            "state": {
+              "enum": [
+                "pressed",
+                "checked",
+                "disabled",
+                "focused",
+                "dragging"
+              ],
+              "description": "An interaction state, LVGL's own, of the node or its control - the nearest tappable node, itself or an ancestor. `dragging` holds for every node inside a drag."
+            },
+            "background_color": {
+              "$ref": "#/$defs/look_background_color"
+            },
+            "background_opacity": {
+              "$ref": "#/$defs/look_background_opacity"
+            },
+            "color": {
+              "$ref": "#/$defs/look_color"
+            },
+            "tint": {
+              "$ref": "#/$defs/look_tint"
+            },
+            "border_color": {
+              "$ref": "#/$defs/look_border_color"
+            },
+            "border_radius": {
+              "$ref": "#/$defs/look_border_radius"
+            },
+            "opacity": {
+              "$ref": "#/$defs/look_opacity"
+            },
+            "arc_color": {
+              "$ref": "#/$defs/look_arc_color"
+            },
+            "track_color": {
+              "$ref": "#/$defs/look_track_color"
+            },
+            "rotate": {
+              "$ref": "#/$defs/look_rotate"
+            },
+            "scale": {
+              "$ref": "#/$defs/look_scale"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            },
+            "repeat": {
+              "description": "Passes a repeating entry plays: 1-100, then it holds where the last pass ended; -1 plays for as long as the condition holds. Without it the look is simply held, entered and left over the entry's timing.",
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                {
+                  "const": -1
+                }
+              ]
+            },
+            "alternate": {
+              "type": "boolean",
+              "description": "Which way each pass goes: true there and back (each repeat one round trip), false from `from` to `to` and again from `from`. Default true for repeat -1 and for an `on` motion, false for a counted entry."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "$"
+          ],
+          "minProperties": 2,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/scoped_name"
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "background_color": {
+              "$ref": "#/$defs/look_background_color"
+            },
+            "background_opacity": {
+              "$ref": "#/$defs/look_background_opacity"
+            },
+            "color": {
+              "$ref": "#/$defs/look_color"
+            },
+            "tint": {
+              "$ref": "#/$defs/look_tint"
+            },
+            "border_color": {
+              "$ref": "#/$defs/look_border_color"
+            },
+            "border_radius": {
+              "$ref": "#/$defs/look_border_radius"
+            },
+            "opacity": {
+              "$ref": "#/$defs/look_opacity"
+            },
+            "arc_color": {
+              "$ref": "#/$defs/look_arc_color"
+            },
+            "track_color": {
+              "$ref": "#/$defs/look_track_color"
+            },
+            "rotate": {
+              "$ref": "#/$defs/look_rotate"
+            },
+            "scale": {
+              "$ref": "#/$defs/look_scale"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            },
+            "repeat": {
+              "description": "Passes a repeating entry plays: 1-100, then it holds where the last pass ended; -1 plays for as long as the condition holds. Without it the look is simply held, entered and left over the entry's timing.",
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                {
+                  "const": -1
+                }
+              ]
+            },
+            "alternate": {
+              "type": "boolean",
+              "description": "Which way each pass goes: true there and back (each repeat one round trip), false from `from` to `to` and again from `from`. Default true for repeat -1 and for an `on` motion, false for a counted entry."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expr"
+          ],
+          "minProperties": 2,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "background_color": {
+              "$ref": "#/$defs/look_background_color"
+            },
+            "background_opacity": {
+              "$ref": "#/$defs/look_background_opacity"
+            },
+            "color": {
+              "$ref": "#/$defs/look_color"
+            },
+            "tint": {
+              "$ref": "#/$defs/look_tint"
+            },
+            "border_color": {
+              "$ref": "#/$defs/look_border_color"
+            },
+            "border_radius": {
+              "$ref": "#/$defs/look_border_radius"
+            },
+            "opacity": {
+              "$ref": "#/$defs/look_opacity"
+            },
+            "arc_color": {
+              "$ref": "#/$defs/look_arc_color"
+            },
+            "track_color": {
+              "$ref": "#/$defs/look_track_color"
+            },
+            "rotate": {
+              "$ref": "#/$defs/look_rotate"
+            },
+            "scale": {
+              "$ref": "#/$defs/look_scale"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            },
+            "repeat": {
+              "description": "Passes a repeating entry plays: 1-100, then it holds where the last pass ended; -1 plays for as long as the condition holds. Without it the look is simply held, entered and left over the entry's timing.",
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                {
+                  "const": -1
+                }
+              ]
+            },
+            "alternate": {
+              "type": "boolean",
+              "description": "Which way each pass goes: true there and back (each repeat one round trip), false from `from` to `to` and again from `from`. Default true for repeat -1 and for an `on` motion, false for a counted entry."
+            }
+          }
+        }
+      ]
+    },
+    "while": {
+      "description": "SPEC 9, looks that hold while a condition does (UI-66). Every entry whose condition holds applies, layered in list order: a later entry overrides an earlier one only on the properties it names. When the set of matches changes, each changed property animates from where it is to its new look with the timing of the entry that sets it, and an entry that stops holding animates its properties back to what lies beneath. A class that does not animate snaps every look: a counted entry to where it ends, a loop to the look beneath. In a class or a node; a class's entries come first, in `class` order.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/while_entry"
+      }
+    },
+    "change_action": {
+      "description": "The control's change action, with a one-shot motion beside it; or, with `$` or `expr`, a watched state key whose every change plays the motion (a motion only - no action), `direction` up or down comparing the new number with the old (UI-66).",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 24,
+          "additionalProperties": false,
+          "properties": {
+            "emit": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 48
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "nav": {
+              "$ref": "#/$defs/name",
+              "description": "Delivered to the app as the verb `nav.<target>`; the app answers with the document it names. The runtime does not switch documents by itself (SPEC.md section 7)."
+            },
+            "set": {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": [
+                      "number",
+                      "string",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "expr"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "expr": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  }
+                ]
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
+            },
+            "background_color": {
+              "$ref": "#/$defs/look_background_color"
+            },
+            "background_opacity": {
+              "$ref": "#/$defs/look_background_opacity"
+            },
+            "color": {
+              "$ref": "#/$defs/look_color"
+            },
+            "tint": {
+              "$ref": "#/$defs/look_tint"
+            },
+            "border_color": {
+              "$ref": "#/$defs/look_border_color"
+            },
+            "border_radius": {
+              "$ref": "#/$defs/look_border_radius"
+            },
+            "opacity": {
+              "$ref": "#/$defs/look_opacity"
+            },
+            "arc_color": {
+              "$ref": "#/$defs/look_arc_color"
+            },
+            "track_color": {
+              "$ref": "#/$defs/look_track_color"
+            },
+            "rotate": {
+              "$ref": "#/$defs/look_rotate"
+            },
+            "scale": {
+              "$ref": "#/$defs/look_scale"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            },
+            "alternate": {
+              "type": "boolean",
+              "description": "Which way each pass goes: true there and back (each repeat one round trip), false from `from` to `to` and again from `from`. Default true for repeat -1 and for an `on` motion, false for a counted entry."
+            },
+            "repeat": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Round trips this one-shot plays, default 1. -1 is refused here: nothing would stop it."
+            },
+            "$": {
+              "$ref": "#/$defs/scoped_name",
+              "description": "Watch this state key instead of the control's own value: the motion plays when the server changes it (never for a document's first state)."
+            },
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "direction": {
+              "enum": [
+                "up",
+                "down"
+              ],
+              "description": "up: the new number is greater than the old; down: smaller. Without it, any change."
+            }
+          },
+          "description": "The control's change action, or with `$`/`expr` a watched state key: a one-shot motion when its value changes, with `direction` up or down (UI-66)."
+        }
+      ]
+    },
+    "action": {
+      "description": "What a trigger does. A string is the shorthand for `{\"emit\": string}`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "emit": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 48
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "nav": {
+              "$ref": "#/$defs/name",
+              "description": "Delivered to the app as the verb `nav.<target>`; the app answers with the document it names. The runtime does not switch documents by itself (SPEC.md section 7)."
+            },
+            "set": {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": [
+                      "number",
+                      "string",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "expr"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "expr": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  }
+                ]
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
+            }
+          },
+          "description": "One of `emit`, `nav` or `set`, or `set` and `emit` together: the emit then reports each number the set wrote, `from` its key (SPEC.md section 7).",
+          "anyOf": [
+            {
+              "maxProperties": 1
+            },
+            {
+              "required": [
+                "set",
+                "emit"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "motion_action": {
+      "description": "A `tap` or `hold` action: one of `emit`, `nav` or `set`, or `set` and `emit` together (SPEC.md section 7), and beside it a one-shot motion - look properties with `duration`/`timing_function`/`repeat`/`alternate` - the trigger plays from the node's current look and back (UI-66). A string is the shorthand for `{\"emit\": string}`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 24,
+          "additionalProperties": false,
+          "properties": {
+            "emit": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 48
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "nav": {
+              "$ref": "#/$defs/name",
+              "description": "Delivered to the app as the verb `nav.<target>`; the app answers with the document it names. The runtime does not switch documents by itself (SPEC.md section 7)."
+            },
+            "set": {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": [
+                      "number",
+                      "string",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "expr"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "expr": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  }
+                ]
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
+            },
+            "background_color": {
+              "$ref": "#/$defs/look_background_color"
+            },
+            "background_opacity": {
+              "$ref": "#/$defs/look_background_opacity"
+            },
+            "color": {
+              "$ref": "#/$defs/look_color"
+            },
+            "tint": {
+              "$ref": "#/$defs/look_tint"
+            },
+            "border_color": {
+              "$ref": "#/$defs/look_border_color"
+            },
+            "border_radius": {
+              "$ref": "#/$defs/look_border_radius"
+            },
+            "opacity": {
+              "$ref": "#/$defs/look_opacity"
+            },
+            "arc_color": {
+              "$ref": "#/$defs/look_arc_color"
+            },
+            "track_color": {
+              "$ref": "#/$defs/look_track_color"
+            },
+            "rotate": {
+              "$ref": "#/$defs/look_rotate"
+            },
+            "scale": {
+              "$ref": "#/$defs/look_scale"
+            },
+            "duration": {
+              "$ref": "#/$defs/look_duration"
+            },
+            "timing_function": {
+              "$ref": "#/$defs/timing_function"
+            },
+            "alternate": {
+              "type": "boolean",
+              "description": "Which way each pass goes: true there and back (each repeat one round trip), false from `from` to `to` and again from `from`. Default true for repeat -1 and for an `on` motion, false for a counted entry."
+            },
+            "repeat": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Round trips this one-shot plays, default 1. -1 is refused here: nothing would stop it."
+            }
+          },
+          "description": "One of `emit`, `nav` or `set` (`set` and `emit` together), with a one-shot motion beside it."
+        }
+      ]
     }
   }
 }
