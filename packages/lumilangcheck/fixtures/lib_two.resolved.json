@@ -22,9 +22,6 @@
         }
       }
     },
-    "o_card": {
-      "background_color": "surface_3"
-    },
     "o_d_card": {
       "background_color": "surface_1",
       "border_radius": "2mm",
@@ -127,7 +124,6 @@
       },
       "root": {
         "type": "col",
-        "class": "o_card",
         "children": [
           {
             "type": "o_d_tile",
@@ -136,7 +132,10 @@
               "param": "name"
             }
           }
-        ]
+        ],
+        "style": {
+          "background_color": "surface_3"
+        }
       }
     },
     "o_d_glyph": {
