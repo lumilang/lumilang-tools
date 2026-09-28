@@ -71,16 +71,41 @@ function valueAt(data, pointer) {
   return v;
 }
 
-/* getSchema loses a `$ref` under an additionalProperties map (a class's `when`, `states`) and answers with the data's own keys. */
+/* getSchema loses a `$ref` under an additionalProperties map (a class's `when`) or a `oneOf` (a `while` entry) and answers with the data's own keys. */
 const fromData = (s, v) => !!s?.properties && !!v && typeof v === "object"
   && JSON.stringify(Object.keys(s.properties)) === JSON.stringify(Object.keys(v));
 
-function fromParent(data, pointer) {
+/* A `oneOf`/`anyOf` of alternatives: the object one the data picks - by the key it requires (a
+ * `while` entry's `state`, `$` or `expr`) - or, where nothing is chosen yet (`{}`), every object
+ * alternative's properties together, so completion offers the choice. */
+function alternativeOf(own, v) {
+  const alts = (own.oneOf || own.anyOf).map((o) => (o.$ref ? draft.resolveRef(o) : o)).filter((o) => o.properties);
+  if (!alts.length) return own;
+  const obj = v && typeof v === "object" && !Array.isArray(v);
+  const picked = obj && alts.find((o) => (o.required || []).every((r) => r in v) && (o.required || []).length);
+  if (picked) return picked;
+  if (alts.length === 1) return alts[0];
+  return { type: "object", properties: Object.assign({}, ...alts.map((o) => o.properties)) };
+}
+
+/* The schema a pointer's parent writes for it: a property, an additionalProperties map's value or
+ * an array's item, $ref resolved. An array whose own schema came back from its data is read the
+ * same way off its own parent in turn. */
+function ownSchema(data, pointer) {
   const segs = (pointer.startsWith("#") ? pointer.slice(1) : pointer).split("/").filter(Boolean);
-  const parent = at(data, `#/${segs.slice(0, -1).join("/")}`);
+  if (!segs.length) return null;
+  const up = `#/${segs.slice(0, -1).join("/")}`;
+  let parent = at(data, up);
+  if (parent?.type === "array" && Array.isArray(valueAt(data, up))) parent = ownSchema(data, up) || parent;
   let own = parent?.properties?.[segs[segs.length - 1]];
   if (!own && typeof parent?.additionalProperties === "object") own = parent.additionalProperties;
-  if (own?.$ref) own = draft.resolveRef(own);
+  if (!own && parent?.items && typeof parent.items === "object") own = parent.items;
+  return own?.$ref ? draft.resolveRef(own) : own || null;
+}
+
+function fromParent(data, pointer) {
+  let own = ownSchema(data, pointer);
+  if (own?.oneOf || own?.anyOf) own = alternativeOf(own, valueAt(data, pointer));
   return own?.properties ? own : null;
 }
 
@@ -88,6 +113,11 @@ function at(data, pointer) {
   try {
     let s = draft.getSchema({ pointer, data }) || null;
     if (s && s.allOf) s = draft.resolveAllOf(valueAt(data, pointer), s) || s;
+    if (s && !s.properties && (s.oneOf || s.anyOf)) return alternativeOf(s, valueAt(data, pointer));
+    /* An empty object has picked no alternative yet: its parent's schema offers them all. */
+    const v = valueAt(data, pointer);
+    if (v && typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length) return fromParent(data, pointer) || s;
+    if (!s?.properties && !s?.items && pointer.split("/").length > 2) return fromParent(data, pointer) || s;
     return fromData(s, valueAt(data, pointer)) ? fromParent(data, pointer) || s : s;
   } catch {
     // A pointer into a half-typed document does not resolve, which is the

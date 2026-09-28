@@ -96,7 +96,8 @@ function* boundExprs(node) {
     ...classConditions(node.class).map(([cond, segs]) => [["class", ...segs], ".class", cond]),
     ...Object.entries(node.type === "shapes" && isObj(node.binding) ? node.binding : {})
       .map(([name, entry]) => [["binding", name], `.binding.${name}`, entry])];
-  for (const [i, en] of (Array.isArray(node.animate) ? node.animate : []).entries()) sites.push([["animate", i, "while"], `.animate[${i}].while`, en?.while]);
+  for (const [i, en] of (Array.isArray(node.while) ? node.while : []).entries()) sites.push([["while", i], `.while[${i}]`, en]);
+  if (isObj(node.on?.change)) sites.push([["on", "change"], ".on.change", node.on.change]);
   for (const [property, suffix, v] of sites) {
     const src = exprOf(v);
     if (src !== null) yield { property, suffix, src, kind: "bound" };

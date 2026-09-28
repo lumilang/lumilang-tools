@@ -7,6 +7,7 @@ import { classConditions, docExprs, positionCoords, roots, walk, walkDoc } from 
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
+import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
 import { lumilangSchema, motionData, routeData } from "#data";
 
 export { lumilangSchema, motionData };
@@ -123,14 +124,19 @@ function checkMotionStillClasses() {
 
 /** motion.json's own invariants - mirrors `python3 motion.py check`; not a document check. */
 export function checkMotionModel() {
-  return [...checkMotionRoles(), ...checkMotionStillClasses(), ...checkAnimateSchema()];
+  return [...checkMotionRoles(), ...checkMotionStillClasses(), ...checkWhileSchema()];
 }
 
-/* The schema's `animate` states motion.json's numbers, which are the ones the renderer is held to. @req UI-66 */
-function checkAnimateSchema() {
-  const ent = lumilangSchema.$defs.animate_entry.properties, bad = [];
-  if (ent.duration.maximum !== motionData.ease_cap_ms) bad.push(`animate duration max is not ease_cap_ms (${motionData.ease_cap_ms})`);
-  if (JSON.stringify(ent.property.enum) !== JSON.stringify(motionData.animate.props)) bad.push("animate property is not animate.props");
+/* The schema's `while` states motion.json's numbers, which are the ones the renderer is held to. @req UI-66 */
+function checkWhileSchema() {
+  const D = lumilangSchema.$defs, bad = [];
+  if (D.look_duration.maximum !== motionData.ease_cap_ms) bad.push(`look duration max is not ease_cap_ms (${motionData.ease_cap_ms})`);
+  const looks = Object.keys(D).filter((k) => k.startsWith("look_") && k !== "look_duration").map((k) => k.slice(5));
+  if (JSON.stringify(looks) !== JSON.stringify(motionData.while.props)) bad.push("the schema's look properties are not while.props");
+  for (const e of D.while_entry.oneOf) {
+    const keys = Object.keys(e.properties).filter((k) => motionData.while.props.includes(k));
+    if (JSON.stringify(keys) !== JSON.stringify(motionData.while.props)) bad.push("a while entry does not take every while.props");
+  }
   return bad;
 }
 
@@ -243,12 +249,16 @@ function* propBindings(k, v) {
   }
 }
 
-/* An `animate` entry's `while` flag and `on.change` binding. @req UI-66 */
-function* animateBindings(node) {
-  for (const [i, en] of (Array.isArray(node.animate) ? node.animate : []).entries()) {
-    for (const [seg, v] of [["while", en?.while], ["on", en?.on?.change]]) {
-      const property = ["animate", i, seg, ...(seg === "on" ? ["change"] : [])];
-      for (const b of propBindings(seg, v)) yield { ...b, prop: `animate.${i}.${seg}`, property };
+/* A `while` entry's condition and a watched `on.change`. @req UI-66 */
+function* whileBindings(node) {
+  const sites = (Array.isArray(node.while) ? node.while : []).map((en, i) => [en, `while.${i}`, ["while", i]]);
+  const ch = node.on?.change;
+  if (ch && typeof ch === "object") sites.push([ch, "on.change", ["on", "change"]]);
+  for (const [en, prop, property] of sites) {
+    if (!en || typeof en !== "object") continue;
+    if ("$" in en) yield { prop, key: en.$, property };
+    else if (typeof en.expr === "string") {
+      for (const [key, token] of exprNameTokens(en.expr)) yield { prop, key, property, token };
     }
   }
 }
@@ -273,8 +283,8 @@ function* shapesBindings(node) {
 function* bindingsOf(node) {
   yield* classBindings(node);
   yield* shapesBindings(node);
-  const own = ([k]) => k !== "class" && k !== "animate" && !(k === "binding" && node.type === "shapes");
-  yield* animateBindings(node);
+  const own = ([k]) => k !== "class" && k !== "while" && !(k === "binding" && node.type === "shapes");
+  yield* whileBindings(node);
   for (const [k, v] of Object.entries(node).filter(own)) {
     yield* propBindings(k, v);
     if (k === "on" && v && typeof v === "object") {
@@ -397,8 +407,8 @@ function swipeCapability(doc, features, actions, problems) {
   }
 }
 
-// A string trigger is the emit shorthand.
-const actionNames = (act) => (typeof act === "string" ? ["emit"] : Object.keys(act));
+/* A string trigger is the emit shorthand; an object's motion and watched-change keys are no actions. */
+const actionNames = (act) => (typeof act === "string" ? ["emit"] : Object.keys(act).filter((k) => ACTION_KEYS.includes(k)));
 
 function capabilityStyles(doc, man, problems) {
   const fonts = new Set(man.fonts || []);
@@ -406,10 +416,20 @@ function capabilityStyles(doc, man, problems) {
   const styleKeys = new Set(man.style_keys || []);
   const classes = new Set(man.classes || []);
   const states = new Set(man.states || []);
-  function stateBodies(name, v) {
-    for (const [state, body] of Object.entries(v)) {
-      if (!states.has(state)) problems.push(styleFinding(err, "capability", name, `: device has no state '${state}'`));
-      styleBody(name, body);
+  function whileEntries(name, list) {
+    for (const en of Array.isArray(list) ? list : []) {
+      if (!isObj(en)) continue;
+      if (typeof en.state === "string" && !states.has(en.state)) {
+        problems.push(styleFinding(err, "capability", name, `: device has no state '${en.state}'`));
+      }
+      for (const [k, t] of lookProps(en)) {
+        for (const v of [t.to, t.from]) if (v !== undefined) lookToken(name, k, v);
+      }
+    }
+  }
+  function lookToken(name, k, v) {
+    if (COLOUR_PROPS.has(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
+      problems.push(styleFinding(err, "capability", name, `: unknown colour token '${v}'`));
     }
   }
   function styleValue(name, k, v) {
@@ -421,8 +441,9 @@ function capabilityStyles(doc, man, problems) {
   }
   function styleBody(name, body) {
     for (const [k, v] of Object.entries(body)) {
-      if (k === "states" && styleKeys.has(k)) {
-        stateBodies(name, v);
+      if (k === "while") {
+        if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `: device has no style key '${k}'`));
+        whileEntries(name, v);
       } else if (k === "when") {
         for (const [cls, patch] of Object.entries(v)) {
           if (!classes.has(cls)) problems.push(styleFinding(info, "capability", name, `: class '${cls}' does not apply to this device`));
@@ -796,6 +817,18 @@ function checkNodeBindings(path, n, inside, repeatNames, declared, state, proble
 
 export function checkBindings(doc, state, problems) {
   const declared = checkReservedNameCollisions(state, problems);
+  /* A class's `while` conditions read state as a node's do. @req UI-66 */
+  for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
+    (Array.isArray(st?.while) ? st.while : []).forEach((en, i) => {
+      const keys = !isObj(en) ? [] : typeof en.$ === "string" ? [[en.$, null]] : typeof en.expr === "string" ? [...exprNameTokens(en.expr)] : [];
+      for (const [key, token] of keys) {
+        if (state != null && !key.startsWith(".") && !declared.has(key)) {
+          problems.push(err("binding", { style: name, property: ["while", i], ...(token ? { token } : {}) },
+            `style '${name}': 'while.${i}' binds undeclared state '${key}'`));
+        }
+      }
+    });
+  }
   const scoped = new Set();
   for (const [rootPath, root] of roots(doc)) {
     for (const [path, n, repeatNames] of walkNames(root, rootPath, new Map(), declared, state, problems)) {
@@ -1202,7 +1235,7 @@ export function checkRepeat(doc, problems) {
 // --- shapes (UI-59) -----------------------------------------------------------
 
 // A shape is drawn by its group: it takes no touch and joins no layout, so a class it names says neither.
-const SHAPE_REFUSED_KEYS = [...LAYOUT_KEYS.filter((k) => k !== "width" && k !== "height"), "padding", "states"];
+const SHAPE_REFUSED_KEYS = [...LAYOUT_KEYS.filter((k) => k !== "width" && k !== "height"), "padding", "while"];
 
 function checkShapeClasses(doc, path, n, problems) {
   const styles = doc.classes || {};
@@ -1346,6 +1379,14 @@ export function checkExprs(doc, problems) {
     }
     if (site.kind === "bound" && (prop === "width" || prop === "height")) checkSizePct(site.path, prop, site.src, problems);
     else if (site.points) checkPointsExpr(site, problems);
+  }
+  /* A class's `while` conditions read state as a node's do. @req UI-66 */
+  for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
+    (Array.isArray(st?.while) ? st.while : []).forEach((en, i) => {
+      if (isObj(en) && typeof en.expr === "string") {
+        checkHExprOne(`classes/${name}`, { expr: en.expr }, problems, false, "while", ["while", i], `style '${name}'.while[${i}]`);
+      }
+    });
   }
 }
 
@@ -1762,66 +1803,129 @@ export function checkSwipe(doc, problems) {
   }
 }
 
-// --- interaction states (UI-54) ---------------------------------------------
+// --- while (UI-66) -----------------------------------------------------------
+//
+// A `while` list - in a class, an inline `style` or a node - holds looks, each
+// under one condition: an interaction state, a `$` or an `expr`. Every entry
+// that holds applies, layered in list order (a class's first, in `class`
+// order, then the node's own). A `tap` or `hold` action, and a watched
+// `on.change`, may carry a one-shot motion. motion.json `while` says what may
+// move and what motion costs; looks.js says what a condition is.
 
 // Native kinds whose pressed or checked look the renderer already draws.
 const OWN_PRESS_LOOK = new Set(["button", "toggle", "slider"]);
 const LAYER_COST = "renders the whole node through an LVGL layer, an offscreen buffer "
   + "drawn every frame it changes; `background_opacity` fades the fill alone for nothing";
+const W = motionData.while;
+const LAYER_PROPS = new Set(W.layer_props);
+const GLYPH_PX = W.rotation_glyph_px;
+const FONT_PX = W.font_px;
+const COST = W.cost;
+/** Per display class that animates: how much motion may run at once. */
+export const MOTION_BUDGET = W.budget;
+const COLOUR_PROPS = new Set(["background_color", "color", "tint", "border_color", "arc_color", "track_color"]);
+const SHAPE_TYPES = new Set(["polygon", "line"]);
+const BENCH = "benchmarks/icon-spin-rotation.yml";
+const MOTION_TRIGGERS = ["tap", "hold", "change"];
+const CONDITIONS = ["state", "$", "expr"];
+export { whileCondition } from "./looks.js";
 
-/** Warns, never refuses: a tap target with no pressed look, and whole-object `opacity` in a state or a transition. */
-export function checkStates(doc, problems) {
-  const styles = doc.classes || {};
-  for (const [name, st] of Object.entries(styles)) {
-    for (const [state, body] of Object.entries(st?.states || {})) {
-      if (body && "opacity" in body) {
-        problems.push(styleFinding(warn, "states", name, ` states.${state}: \`opacity\` ${LAYER_COST}`));
+/* A `while` list's entries or an `on` map's actions, each with its place: the shapes the schema
+ * says only as "missing required property", said here in the document's own words. */
+function* whileLists(doc) {
+  for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
+    if (Array.isArray(st?.while)) yield [`classes/${name}/while`, st.while];
+  }
+  for (const [path, n] of walkDoc(doc)) {
+    if (Array.isArray(n.while)) yield [`${path}/while`, n.while];
+    if (isObj(n.style) && Array.isArray(n.style.while)) yield [`${path}/style/while`, n.style.while];
+  }
+}
+
+/** A `while` entry with no condition or two, or with no look; an `on` motion with no action. */
+export function checkWhileShape(doc, problems) {
+  const said = new Set();
+  const say = (path, msg) => { said.add(path); problems.push(err("schema", { path, where: path }, msg)); };
+  for (const [at, list] of whileLists(doc)) {
+    list.forEach((en, i) => {
+      if (!isObj(en)) return;
+      const which = CONDITIONS.filter((k) => k in en);
+      if (which.length !== 1) {
+        say(`${at}/${i}`, `a while entry needs exactly one condition: \`state\`, \`$\` or \`expr\`${which.length ? `, not ${which.map((k) => `\`${k}\``).join(" and ")}` : ""}`);
+      } else if (!looksOf(en).length) {
+        say(`${at}/${i}`, `a while entry needs a look to hold: one of ${LOOK_PROPS.map((k) => `\`${k}\``).join(", ")}`);
       }
+    });
+  }
+  for (const [path, n] of walkDoc(doc)) {
+    for (const trig of MOTION_TRIGGERS) {
+      const act = isObj(n.on) ? n.on[trig] : undefined;
+      if (!isObj(act)) continue;
+      const watches = trig === "change" && ("$" in act || "expr" in act);
+      if (!watches && !ACTION_KEYS.some((k) => k in act)) {
+        say(`${path}/on/${trig}`, `\`on.${trig}\` needs an action - \`emit\`, \`nav\` or \`set\` - beside its motion`
+          + (trig === "change" ? "; a motion with none watches a key: name it with `$` or `expr`" : ""));
+      }
+      if ("nav" in act && ("emit" in act || "set" in act)) say(`${path}/on/${trig}`, "`nav` stands alone: not beside `emit` or `set` (SPEC.md section 7)");
     }
   }
-  for (const [path, n] of walkDoc(doc)) checkStateNode(styles, path, n, problems);
+  return said;
 }
 
-function checkStateNode(styles, path, n, problems) {
-  if (n.transition_property === "opacity") {
-    problems.push(warn("states", here(path, { property: ["transition_property"] }),
-      `\`transition_property: opacity\` ${LAYER_COST}`));
+/* Units the schema checks; here: `from` where a pass reads it. */
+function checkFrom(obj, at, problems, repeating) {
+  for (const [prop, t] of lookProps(obj)) {
+    if ("from" in t && !repeating) {
+      problems.push(warn("while", at, `\`${prop}.from\` is read by a repeating entry's passes only; `
+        + "a held look moves from wherever the property is"));
+    }
   }
-  if ("checked" in n && "change" in (n.on || {})) {
-    problems.push(warn("states", here(path, { property: ["checked"] }), "`checked` beside `on.change`: a tap reports "
-      + "the requested `!checked` with `on.tap`; a change verb would report the same flip twice"));
-  }
-  const tappable = n.on && ("tap" in n.on || "hold" in n.on);
-  if (!tappable || OWN_PRESS_LOOK.has(n.type)) return;
-  if ([...nodeStyleNames(n)].some((r) => styles[r]?.states?.pressed)) return;
-  problems.push(warn("states", here(path), "a tap target with no `states.pressed` look: "
-    + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
 }
 
-// --- animate (UI-66) ---------------------------------------------------------
+/* A list's own entries: a condition written twice, and what only a repeating entry reads. */
+function checkWhileList(list, at, problems, owner = "") {
+  list.forEach((en, i) => {
+    if (!isObj(en)) return;
+    const loc = at(i);
+    const into = collapsesInto(list, i);
+    if (into >= 0) {
+      problems.push(warn("while", loc, `${owner}entries ${into} and ${i} hold on the same condition (${whileCondition(en)}): `
+        + "lumilang-format writes them as one, later keys winning"));
+    }
+    checkFrom(en, loc, problems, repeats(en));
+    if ("alternate" in en && !repeats(en)) {
+      problems.push(warn("while", loc, "`alternate` steers a repeating entry's passes; this one holds, so nothing reads it"));
+    }
+  });
+}
 
-// motion.json animate: what an entry may move, and panel/main/lumilang_trigger.inc's
-// LUMILANG_TRIG_SLOTS, which test_lumilang.py holds equal to `slots`.
-export const TRIG_SLOTS = motionData.animate.slots;
-export const TRIG_ROTATIONS = motionData.animate.rotations;
-const GLYPH_PX = motionData.animate.rotation_glyph_px;
-const FONT_PX = motionData.animate.font_px;
-const COLOUR_PROPS = new Set(["background_color", "color", "border_color"]);
-const LAYER_PROPS = new Set(["opacity", "transform_scale", "transform_rotation"]);
-const BENCH = "benchmarks/icon-spin-rotation.yml";
-const ANIMATE_UNIT = { border_radius: "a length", transform_rotation: "whole degrees",
-  transform_scale: "a percentage of the node's own size" };
+/* The node's classes' entries, in `class` order, then its own: what the renderer layers. */
+function nodeWhile(n, classes) {
+  const out = [];
+  for (const name of styleRefs(n)) for (const en of Array.isArray(classes[name]?.while) ? classes[name].while : []) out.push(en);
+  for (const en of Array.isArray(n.while) ? n.while : []) out.push(en);
+  return out;
+}
 
-function animateValueOk(prop, v) {
-  if (COLOUR_PROPS.has(prop)) return typeof v === "string" && !/mm$/.test(v);
-  if (prop === "border_radius") return (Number.isInteger(v) && v >= 0) || (typeof v === "string" && /mm$/.test(v));
-  if (prop === "transform_rotation") return Number.isInteger(v);
-  if (prop === "transform_scale") return Number.isInteger(v) && v >= 0;
-  return Number.isInteger(v) && v >= 0 && v <= 100;
+/* One side of a box in px: a number is px, `Nmm` at the device's dpi; null where layout decides. */
+function sidePx(v, dpi) {
+  if (Number.isFinite(v)) return v;
+  const mm = typeof v === "string" && /^([0-9.]+)mm$/.exec(v);
+  return mm ? (Number(mm[1]) * dpi) / 25.4 : null;
+}
+
+/* The box a node draws a layer of, in px: its own size, an image's picture, a label's glyph; else motion.json's unknown. */
+function boxPx(node, classes, man) {
+  const dpi = man?.dpi ?? 150;
+  const [w, h] = [sidePx(node.width, dpi), sidePx(node.height, dpi)];
+  if (w !== null && h !== null) return [w, h];
+  const g = glyphPx(node, classes, man);
+  const side = g ?? COST.unknown_px;
+  return [w ?? side, h ?? side];
 }
 
 /* The glyph a turning node draws, in px: an image's picture (every branch of a pick), a
- * label's font role (the last class naming one, else body); null when the device is not known. */
+ * label's font role (the last class naming one, else body); null when not known. */
 function glyphPx(node, classes, man) {
   if (node.type === "image") {
     const srcs = typeof node.src === "string" ? [node.src] : [node.src?.then, node.src?.else];
@@ -1833,56 +1937,195 @@ function glyphPx(node, classes, man) {
   return FONT_PX[roles.length ? roles[roles.length - 1] : "body"] ?? null;
 }
 
-/* Every turning layer that could turn at the same time counts: past the cap one would never turn.
- * An image turns by its own rotation, no layer, and does not count (the renderer's rule). */
-function checkTurn(node, at, mult, turning, ctx) {
-  const [was, now] = [turning.n, turning.n + (node.type === "image" ? 0 : mult)];
-  turning.n = now;
-  if (was <= TRIG_ROTATIONS && now > TRIG_ROTATIONS) {
-    ctx.problems.push(err("animate", at, `turning layers ${was + 1}..${now} could turn at once, and the renderer turns `
-      + `${TRIG_ROTATIONS} - past that one waits, drawn still; each is a layer every frame (${BENCH}) (UI-66)`));
+/* How a property moves on this node: through a layer, the image's own transform, the shape's points, or paint. */
+function moveKind(node, prop) {
+  if ((prop === "rotate" || prop === "scale") && node.type === "image") return "image";
+  if (prop === "rotate" && SHAPE_TYPES.has(node.type)) return "shape";
+  return LAYER_PROPS.has(prop) ? "layer" : "paint";
+}
+
+/* What one node's motion costs a frame (% of a 160 MHz core) and in LVGL pool (bytes): one layer
+ * for the node however many layered properties move it, sized by its box. */
+function nodeCost(node, props, ctx) {
+  const [w, h] = boxPx(node, ctx.classes, ctx.man);
+  const area = (w * h) / (24 * 24);
+  let cpu = 0, bytes = 0, layer = false;
+  for (const prop of props) {
+    const k = moveKind(node, prop);
+    if (k === "layer") layer = true;
+    else if (k === "image") cpu += COST.image_turn_pct_24px * area;
+    else if (k === "shape") { cpu += COST.shape_turn_pct_48px; bytes += COST.shape_turn_bytes; }
+    else cpu += COST.paint_pct;
   }
-  const px = glyphPx(node, ctx.classes, ctx.man);
-  if (px !== null && px > GLYPH_PX) {
-    ctx.problems.push(warn("animate", at, `a ${px} px glyph turning: past ${GLYPH_PX} px it goes soft and its cost `
-      + `rises with its area (${BENCH})`));
+  if (layer) { cpu += COST.layer_pct_24px * area; bytes += COST.layer_bytes_24px * area; }
+  return { cpu, bytes };
+}
+
+/* A node's looks: the layers they draw through, and what its motion that can run at once costs -
+ * its repeating entries, and its watched changes, which the server can fire together. */
+function checkNodeLooks(node, at, mult, ctx) {
+  const list = nodeWhile(node, ctx.classes);
+  const own = new Set(Array.isArray(node.while) ? node.while : []);
+  const layered = new Set(), moving = new Set();
+  for (const en of list) {
+    for (const [prop] of lookProps(en)) {
+      /* `opacity` is a layer on any node: said where it is written, a class's once (checkWhile). */
+      if (moveKind(node, prop) === "layer" && (prop !== "opacity" || own.has(en))) layered.add(prop);
+      if (repeats(en)) moving.add(prop);
+    }
+  }
+  const watched = isObj(node.on?.change) && ("$" in node.on.change || "expr" in node.on.change) ? node.on.change : null;
+  for (const [prop] of lookProps(watched)) moving.add(prop);
+  if (moving.size) {
+    const c = nodeCost(node, moving, ctx);
+    ctx.cpu += c.cpu * mult;
+    ctx.bytes += c.bytes * mult;
+    ctx.loops += mult;
+    const px = glyphPx(node, ctx.classes, ctx.man);
+    if (moving.has("rotate") && px !== null && px > GLYPH_PX) {
+      ctx.problems.push(warn("while", at, `a ${px} px glyph turning: past ${GLYPH_PX} px it goes soft and its cost `
+        + `rises with its area (${BENCH})`));
+    }
+  }
+  for (const prop of layered) ctx.problems.push(warn("while", at, `\`${prop}\` in a look ${LAYER_COST}`));
+}
+
+/* An `on` trigger's one-shot motion: a round trip, so `from` is read. */
+function checkOnMotion(node, at, problems) {
+  for (const trig of MOTION_TRIGGERS) {
+    const act = isObj(node.on) ? node.on[trig] : undefined;
+    if (!isObj(act)) continue;
+    const loc = here(at, { property: ["on", trig] });
+    checkFrom(act, loc, problems, true);
+    const watches = "$" in act || "expr" in act;
+    if (watches && ACTION_KEYS.some((k) => k in act)) {
+      problems.push(err("while", loc, "a watched change plays a motion only: an action here would fire on the server's own writes"));
+    }
+    if (!looksOf(act).length && TIMING_KEYS.some((k) => k in act)) {
+      problems.push(warn("while", loc, "timing with no look property: nothing moves"));
+    }
   }
 }
 
-function checkAnimateEntry(node, en, at, mult, ctx) {
-  for (const k of ["from", "to"]) {
-    if (k in en && !animateValueOk(en.property, en[k])) {
-      ctx.problems.push(err("animate", at, `\`${k}\` for \`${en.property}\` is `
-        + (COLOUR_PROPS.has(en.property) ? "a colour" : ANIMATE_UNIT[en.property] || "a percentage 0-100")));
+/* What a look names that the device must have: its state, and its colour tokens. */
+function checkLookDevice(list, at, man, problems) {
+  const tokens = new Set(man.tokens || []), states = new Set(man.states || []);
+  for (const en of list) {
+    if (!isObj(en)) continue;
+    if (typeof en.state === "string" && !states.has(en.state)) problems.push(err("capability", at, `device has no state '${en.state}'`));
+    for (const [k, t] of lookProps(en)) {
+      for (const v of [t.to, t.from]) {
+        if (COLOUR_PROPS.has(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
+          problems.push(err("capability", at, `unknown colour token '${v}'`));
+        }
+      }
     }
   }
-  if ("on" in en && ["alternate", "loop"].includes(en.repeat)) {
-    ctx.problems.push(err("animate", at, `\`repeat: ${en.repeat}\` never ends, so it is a \`while\`'s only; `
-      + "an `on` entry plays `once` or `once_back`"));
+}
+
+/* A tap target should acknowledge the press (TOUCH.md 6). */
+function checkPressLook(node, at, classes, problems) {
+  const change = isObj(node.on) ? node.on.change : undefined;
+  if ("checked" in node && change !== undefined && !(isObj(change) && ("$" in change || "expr" in change))) {
+    problems.push(warn("while", here(at, { property: ["checked"] }), "`checked` beside `on.change`: a tap reports "
+      + "the requested `!checked` with `on.tap`; a change verb would report the same flip twice"));
   }
-  if (en.property === "transform_rotation") checkTurn(node, at, mult, ctx.turning, ctx);
-  if (LAYER_PROPS.has(en.property) && !(en.property === "transform_rotation" && node.type === "image")) {
-    ctx.problems.push(warn("animate", at, `\`animate\` on \`${en.property}\` ${LAYER_COST}`));
+  if (node.transition_property === "opacity") {
+    problems.push(warn("while", here(at, { property: ["transition_property"] }), `\`transition_property: opacity\` ${LAYER_COST}`));
   }
-  if (ctx.slots <= TRIG_SLOTS && ctx.slots + mult > TRIG_SLOTS) {
-    ctx.problems.push(err("animate", at, `this entry takes animation slots ${ctx.slots + 1}..${ctx.slots + mult}, and the `
-      + `renderer keeps ${TRIG_SLOTS} - past that it is drawn still (UI-66)`));
+  const tappable = node.on && ("tap" in node.on || "hold" in node.on);
+  if (!tappable || OWN_PRESS_LOOK.has(node.type)) return;
+  if (nodeWhile(node, classes).some((en) => en?.state === "pressed")) return;
+  problems.push(warn("while", here(at), "a tap target with no `{\"state\": \"pressed\"}` look: "
+    + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
+}
+
+/** `states` and `animate` are gone: say where their looks went. */
+export function checkRetiredMotion(doc, problems) {
+  const said = (at, what) => problems.push(err("while", at, what));
+  for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
+    if (isObj(st) && "states" in st) {
+      said({ style: name, property: ["states"] }, `style '${name}': \`states\` is now \`while\`: `
+        + "write each state's look as an entry, `{\"state\": \"pressed\", \"background_color\": …}` (UI-66)");
+    }
   }
-  ctx.slots += mult;
+  const visit = (n, path) => {
+    if (!isObj(n)) return;
+    if ("animate" in n) {
+      said(here(path, { property: ["animate"] }), "`animate` is now `while` (a look held or looping while a condition "
+        + "holds) and a motion on `on` (a one-shot on tap, hold or change) (UI-66)");
+    }
+    if (isObj(n.style) && "states" in n.style) {
+      said(here(path, { property: ["style", "states"] }), "`states` is now `while`: write each state's look as an entry (UI-66)");
+    }
+    (Array.isArray(n.children) ? n.children : []).forEach((c, i) => visit(c, `${path}/children/${i}`));
+    if (isObj(n.root)) visit(n.root, `${path}/root`);
+  };
+  if (isObj(doc.root)) visit(doc.root, "root");
+  (Array.isArray(doc.layers) ? doc.layers : []).forEach((l, i) => visit(l?.root, `layers/${i}/root`));
+  for (const [name, def] of Object.entries(isObj(doc.components) ? doc.components : {})) visit(def?.root, `components/${name}/root`);
+}
+
+/* The motion a document can run at once, against the budget of the display class it runs on. */
+function motionBudget(ctx, display) {
+  const budget = MOTION_BUDGET[display];
+  if (!animates(display) || !budget || !ctx.loops) return;
+  const pct = Math.round(ctx.cpu * 10) / 10, kb = Math.round(ctx.bytes / 102.4) / 10;
+  if (ctx.cpu > budget.cpu_pct) {
+    ctx.problems.push(warn("while", {}, `${ctx.loops} moving looks could run at once, about ${pct}% of a 160 MHz core `
+      + `a frame (motion.json while.cost, ${BENCH}); the ${display} class's budget is ${budget.cpu_pct}%`));
+  }
+  if (ctx.bytes > budget.layer_bytes) {
+    ctx.problems.push(warn("while", {}, `moving looks could hold about ${kb} KB of LVGL pool in layers at once; `
+      + `the ${display} class's budget is ${budget.layer_bytes / 1024} KB of the 96 KB pool`));
+  }
 }
 
 // @req UI-66
-export function checkAnimate(doc, problems, man = null) {
-  const ctx = { problems, man, classes: doc.classes || {}, slots: 0, turning: { n: 0 } };
+export function checkWhile(doc, problems, man = null) {
+  const classes = doc.classes || {};
+  for (const [name, st] of Object.entries(classes)) {
+    if (!Array.isArray(st?.while)) continue;
+    checkWhileList(st.while, (i) => {
+      const [loc] = styleLoc(name, "");
+      return { ...loc, property: [...(loc.property || []), "while", i] };
+    }, problems, name.endsWith("/style") ? "" : `style '${name}': `);
+    if (st.while.some((en) => isObj(en) && "opacity" in en)) {
+      problems.push(styleFinding(warn, "while", name, `: \`opacity\` in a look ${LAYER_COST}`));
+    }
+  }
+  const ctx = { problems, man, classes, cpu: 0, bytes: 0, loops: 0 };
   for (const [path, root] of roots(doc)) {
     walkCopies(root, [path], {}, 1, (node, keys, parent, mult) => {
-      if (!("type" in node) || !Array.isArray(node.animate)) return false;
-      node.animate.forEach((en, i) => {
-        if (en && typeof en === "object") checkAnimateEntry(node, en, here([...keys, "animate", i].join("/")), mult, ctx);
-      });
+      if (!("type" in node)) return false;
+      const at = keys.join("/");
+      if (Array.isArray(node.while)) checkWhileList(node.while, (i) => here(at, { property: ["while", i] }), problems);
+      if (man) {
+        checkLookDevice(Array.isArray(node.while) ? node.while : [], here(at, { property: ["while"] }), man, problems);
+        for (const trig of MOTION_TRIGGERS) {
+          if (isObj(node.on?.[trig])) checkLookDevice([node.on[trig]], here(at, { property: ["on", trig] }), man, problems);
+        }
+      }
+      checkNodeLooks(node, here(at), mult, ctx);
+      checkOnMotion(node, at, problems);
+      checkPressLook(node, at, classes, problems);
       return false;
     });
   }
+  motionBudget(ctx, man?.display ?? "colour");
+}
+
+/** The motion a document can run at once, for a report: moving nodes, CPU %, layer bytes. */
+export function motionLoad(written, man = null) {
+  const doc = inlineAsClasses(written);
+  const ctx = { problems: [], man, classes: doc.classes || {}, cpu: 0, bytes: 0, loops: 0 };
+  for (const [path, root] of roots(doc)) {
+    walkCopies(root, [path], {}, 1, (node, keys, parent, mult) => {
+      if ("type" in node) checkNodeLooks(node, here(keys.join("/")), mult, ctx);
+      return false;
+    });
+  }
+  return { loops: ctx.loops, cpu_pct: ctx.cpu, layer_bytes: ctx.bytes };
 }
 
 // --- components (UI-58) ------------------------------------------------------
@@ -2087,7 +2330,17 @@ export function check(written, opts = {}) {
   if (isObj(written) && "use" in written) return checkWithLibraries(written, opts);
   if (isObj(written) && "components" in written) return checkWithComponents(written, opts);
   const problems = [];
+  const shaped = new Set();
+  if (isObj(written)) {
+    checkRetiredMotion(written, problems);
+    for (const p of checkWhileShape(written, problems)) shaped.add(p);
+  }
   checkSchema(written, problems);
+  /* A specific word on a `while` entry or an `on` motion stands for the schema's generic ones under it. */
+  for (let i = problems.length - 1; i >= 0; i--) {
+    const f = problems[i];
+    if (f.rule === "schema" && f.data && [...shaped].some((p) => f.path === p || f.path?.startsWith(`${p}/`))) problems.splice(i, 1);
+  }
   if (problems.some((f) => f.rule === "schema")) return problems;
   const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
@@ -2112,7 +2365,6 @@ export function check(written, opts = {}) {
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);
   checkFontRoles(doc, problems);
-  checkStates(doc, problems);
   checkBindings(doc, opts.state ?? null, problems);
   const man = opts.manifest ?? null;
   checkMotion(doc, man, problems, opts.still ?? false);
@@ -2120,6 +2372,6 @@ export function check(written, opts = {}) {
     checkCapability(doc, man, problems);
     checkBudget(doc, man, problems);
   }
-  checkAnimate(doc, problems, man);
+  checkWhile(doc, problems, man);
   return problems;
 }

@@ -5,6 +5,7 @@
  * libload.js reads a disk. @req FMT-5 */
 import { lumilangSchema, libSchema } from "#data";
 import { isParamRef } from "./lumilangexpand.js";
+import { mergeWhile } from "./looks.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
@@ -50,22 +51,20 @@ const label = (lib) => `${lib.lib}@${lib.version}`;
 /** The libraries held, `lib` in place of any of its name and version. */
 export const withLib = (libs, lib) => [...libs.filter((l) => label(l) !== label(lib)), lib];
 
-/* Colour keys in a look or patch, a state's included, set to a hex literal. */
+/* Colour keys in a look or patch, a `while` entry's included, set to a hex literal. */
 function* hexKeys(patch, at) {
-  for (const [k, v] of Object.entries(isObj(patch) ? patch : {})) {
+  const entries = Array.isArray(patch) ? patch.map((v, i) => [i, v]) : Object.entries(isObj(patch) ? patch : {});
+  for (const [k, v] of entries) {
     if (typeof v === "string" && HEX.test(v)) yield [`${at}/${k}`, k, v];
-    else if (isObj(v)) yield* hexKeys(v, `${at}/${k}`);
+    else if (isObj(v) || Array.isArray(v)) yield* hexKeys(v, `${at}/${k}`);
   }
 }
 
-/* `over` on top of `base`, each state's look merged rather than replaced. */
+/* `over` on top of `base`: its `while` entries refine the base's on the same condition, each keeping its own timing. */
 function merged(base, over) {
   if (!isObj(over)) return base;
   const out = { ...base, ...over };
-  if (isObj(base.states) && isObj(over.states)) {
-    out.states = { ...base.states };
-    for (const [s, v] of Object.entries(over.states)) out.states[s] = { ...base.states[s], ...v };
-  }
+  if (Array.isArray(base.while) && Array.isArray(over.while)) out.while = mergeWhile(base.while, over.while);
   return out;
 }
 

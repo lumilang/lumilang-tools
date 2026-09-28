@@ -13,32 +13,35 @@
       "background_color": "surface_1",
       "border_radius": "2mm",
       "padding": "1mm",
-      "states": {
-        "pressed": {
+      "while": [
+        {
+          "state": "pressed",
           "background_color": "surface_2"
         }
-      }
+      ]
     },
     "inner": {
       "color": "muted"
     },
     "tone_on": {
-      "states": {
-        "checked": {
+      "while": [
+        {
+          "state": "checked",
           "background_color": "accent"
         }
-      }
+      ]
     }
   },
   "looks": {
     "soft": {
       "card": {
         "border_radius": "3mm",
-        "states": {
-          "pressed": {
+        "while": [
+          {
+            "state": "pressed",
             "color": "fg"
           }
-        }
+        ]
       }
     }
   },

@@ -2,7 +2,8 @@
  * editor's Format and the lumilang-format command (cli.js). It changes layout and expression spacing only, and
  * refuses (throws) rather than return text that parses to a different document. @req WEB-14 */
 import { lexExpr, scanExpr } from "@lumilang/check/lumiexpr";
-import { cssForm, declarations, escAttr, parseXml, SHAPES, TEXT_CONTENT, xmlToJson } from "@lumilang/xml";
+import { collapseWhile } from "@lumilang/check/looks";
+import { cssForm, declarations, escAttr, parseXml, SHAPES, TEXT_CONTENT, valueText, xmlToJson } from "@lumilang/xml";
 
 // data, not lumilangcheck itself, which the docs page's main bundle does not carry.
 import { lumilangSchema } from "@lumilang/check/data";
@@ -87,7 +88,8 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 function withExprs(v) {
   if (Array.isArray(v)) return v.map(withExprs);
   if (!isObj(v)) return v;
-  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "expr" && typeof x === "string" ? formatExpr(x) : withExprs(x)]));
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "expr" && typeof x === "string" ? formatExpr(x)
+    : k === "while" && Array.isArray(x) ? collapseWhile(x.map(withExprs)) : withExprs(x)]));
 }
 
 function inline(v) {
@@ -188,8 +190,23 @@ function styleValue(v, col) {
   return parts.join(parts.length >= STYLE_LINES_FROM ? `;\n${" ".repeat(col)}` : "; ");
 }
 
+/* A `while` attribute's list with each condition written once, as the JSON formatter writes it; the
+ * text as written where nothing folds. @req UI-66 */
+function whileValue(v) {
+  let list;
+  try {
+    list = xmlToJson(`<lumilang version="1" id="w"><box while="${escAttr(v)}"/></lumilang>`).json.root.while;
+  } catch {
+    return v;
+  }
+  if (!Array.isArray(list)) return v;
+  const folded = collapseWhile(list);
+  return folded.length === list.length ? v : valueText(folded);
+}
+
 function attrText(a, kind, col) {
   const at = col + a.name.length + 2;
+  if (a.name === "while" && kind !== "points") return `${a.name}="${plainValue(whileValue(a.value), at)}"`;
   if (a.name === "style" && kind === "node" && cssForm(a.value)) return `${a.name}="${styleValue(a.value, at)}"`;
   return `${a.name}="${a.name === "class" ? plainValue(a.value, at, true) : plainValue(a.value, at)}"`;
 }
@@ -245,6 +262,13 @@ const canon = (v) => JSON.stringify(v, (k, x) => {
   return isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x;
 });
 
+/** `v` with every `while` list's repeated conditions folded, as both formatters write it. @req UI-66 */
+export function foldLooks(v) {
+  if (Array.isArray(v)) return v.map(foldLooks);
+  if (!isObj(v)) return v;
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "while" && Array.isArray(x) ? collapseWhile(x.map(foldLooks)) : foldLooks(x)]));
+}
+
 /** Whether two parsed documents are one document to LumiLang: equal but for key order and expression spacing. */
 export const sameDocument = (a, b) => canon(a) === canon(b);
 
@@ -253,7 +277,7 @@ const comments = (el) => el.comments.length + el.kids.reduce((n, k) => n + comme
 /** A LumiLang XML document laid out (see @lumilang/xml's SPEC.md, Formatting). Throws XmlError on
  * XML that does not convert, and Error when the result would convert to another document. */
 export function formatXml(xml) {
-  const before = xmlToJson(xml).json;
+  const before = foldLooks(xmlToJson(xml).json);
   const { root } = parseXml(xml);
   const head = xml.slice(0, root.start).trim(), tail = xml.slice(root.end).trim();
   const out = `${head ? `${head}\n` : ""}${element(xml, root, 0, [])}\n${tail ? `${tail}\n` : ""}`;

@@ -3,6 +3,7 @@ import { findNodeAtLocation, getLocation } from "jsonc-parser";
 import { EXPR_RULE_NAMES, isExprFunc, isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
 import { lumilangSchema, motionData } from "@lumilang/check";
 import { exprSiteAt } from "@lumilang/check/lumilangwalk";
+import { CONDITION_KEYS, TIMING_KEYS, whileCondition } from "@lumilang/check/looks";
 import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
 import { funcDoc } from "./expr.js";
 import { isStyleRef, plain, strOffset } from "./tree.js";
@@ -77,25 +78,32 @@ const propLine = (theme, prefix = "") => ([k, v]) => {
   return hex ? `- \`${prefix}${k}\`: ${v} ${swatch(hex)} \`${hex}\`` : `- \`${prefix}${k}\`: ${JSON.stringify(v)}`;
 };
 
+const CONDITION = new Set(CONDITION_KEYS);
+const TIMING = new Set(TIMING_KEYS);
+
 function styleDoc(name, body, theme) {
   if (!body || typeof body !== "object") return null;
-  const own = Object.entries(body).filter(([k]) => k !== "when" && k !== "states").map(propLine(theme));
-  const states = Object.entries(body.states || {}).flatMap(([st, b]) => Object.entries(b || {}).map(propLine(theme, `states.${st}.`)));
+  const own = Object.entries(body).filter(([k]) => k !== "when" && k !== "while").map(propLine(theme));
+  const looks = (Array.isArray(body.while) ? body.while : []).flatMap((en) => Object.entries(en || {})
+    .filter(([k]) => !CONDITION.has(k) && !TIMING.has(k)).map(propLine(theme, `while ${whileCondition(en)}: `)));
   const when = Object.entries(body.when || {}).map(([cls, p]) => `- when \`${cls}\`: ${Object.entries(p).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(", ")}`);
-  return [`**class \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...states, ...when].join("\n");
+  return [`**class \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...looks, ...when].join("\n");
 }
 
-/* @req UI-54 - one state's precedence and timing, and its body beside the class's base colours. */
+/* @req UI-66 - one `while` entry: how it layers, its timing, and its look beside the base it covers. */
 const STILL = Object.entries(motionData.classes).filter(([k, v]) => k !== "_" && !v.animate).map(([k]) => k).join(", ");
-function stateDoc(state, cls, theme) {
+function whileDoc(en, owner, theme) {
   const r = motionData.roles;
-  const timing = state === "pressed"
-    ? `On a tap target: press_down ${r.press_down.ms} ms in, press_up ${r.press_up.ms} ms ${r.press_up.curve} out; snaps on ${STILL}.`
-    : `Eases over press_up on a tap target with a pressed look; otherwise, and on ${STILL}, snaps.`;
-  const body = Object.entries(cls?.states?.[state] || {});
-  const base = body.filter(([k]) => cls && k in cls).map(([k]) => [k, cls[k]]);
-  return [`**\`${state}\`** · LVGL precedence: disabled > pressed > focused > checked > base`, "", timing, "",
-    ...body.map(propLine(theme)), ...(base.length ? ["", "base:", ...base.map(propLine(theme))] : [])].join("\n");
+  const ms = Number.isInteger(en.duration) ? `${en.duration} ms` : null;
+  const timing = en.state === "pressed" && !ms
+    ? `press_down ${r.press_down.ms} ms in, press_up ${r.press_up.ms} ms ${r.press_up.curve} out`
+    : `${ms ?? `the state role, ${r.state.ms} ms ${r.state.curve},`} in and out`;
+  const loop = Number.isInteger(en.repeat) ? (en.repeat === -1 ? "; repeats while it holds" : `; ${en.repeat} passes, then held`) : "";
+  const body = Object.entries(en).filter(([k]) => !CONDITION.has(k) && !TIMING.has(k));
+  const base = body.filter(([k]) => owner && k in owner).map(([k]) => [k, owner[k]]);
+  return [`**while \`${whileCondition(en)}\`** · layered in list order: a later entry wins the properties it names`, "",
+    `${timing}${loop}; snaps on ${STILL}.`, "",
+    ...body.map(propLine(theme)), ...(base.length ? ["", "beneath:", ...base.map(propLine(theme))] : [])].join("\n");
 }
 
 const polar = (deg, r) => [40 + r * Math.cos((deg * Math.PI) / 180), 40 + r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(1));
@@ -234,21 +242,21 @@ const VALUE_HOVERS = [
   }],
 ];
 
-const STATE_KEYS = new Set(Object.keys(lumilangSchema.$defs.states.properties));
-/* On a state key: its doc, beside the base colours of the class (or style) holding it. */
-function stateHover(h) {
-  const i = h.path.length - 2;
-  if (h.path[i] !== "states" || !STATE_KEYS.has(h.key)) return null;
-  let cls = h.c.data;
-  for (const k of h.path.slice(0, i)) cls = cls?.[k];
-  return stateDoc(h.key, cls, themeOf(h.c.theme));
+/* On a `while` entry's condition key: its doc, beside the base of the class (or node) holding it. */
+function whileHover(h) {
+  const i = h.path.length - 3;
+  if (i < 0 || h.path[i] !== "while" || !CONDITION.has(h.key)) return null;
+  let owner = h.c.data;
+  for (const k of h.path.slice(0, i)) owner = owner?.[k];
+  const en = owner?.while?.[h.path[i + 1]];
+  return en && typeof en === "object" ? whileDoc(en, owner, themeOf(h.c.theme)) : null;
 }
 
 const KEY_HOVERS = [
   [(h) => h.key === "drag" && typeof h.parent?.drag === "object", (h) => dragZoneDoc(h.parent)],
   [(h) => h.path[h.path.length - 2] === "drag" && h.key in DRAG_AXIS, (h) => dragDoc(h.key, h.parent?.[h.key], h.parent)],
   [(h) => h.key === "transition_property", (h) => roleDoc("state", h.parent?.transition_duration)],
-  [() => true, stateHover],
+  [() => true, whileHover],
   [(h) => h.path.length === 2 && h.path[0] === "classes", (h) => styleDoc(h.key, h.c.data?.classes?.[h.key], themeOf(h.c.theme))],
   [(h) => h.key === "style" && typeof h.parent?.type === "string", (h) => styleDoc("inline", h.parent.style, themeOf(h.c.theme))],
 ];

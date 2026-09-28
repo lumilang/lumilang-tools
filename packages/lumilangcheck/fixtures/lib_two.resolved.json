@@ -6,41 +6,45 @@
       "background_color": "surface_1",
       "border_radius": "2mm",
       "padding": "1mm",
-      "states": {
-        "pressed": {
+      "while": [
+        {
+          "state": "pressed",
           "background_color": "surface_2"
         }
-      }
+      ]
     },
     "d_inner": {
       "color": "muted"
     },
     "d_tone_on": {
-      "states": {
-        "checked": {
+      "while": [
+        {
+          "state": "checked",
           "background_color": "accent"
         }
-      }
+      ]
     },
     "o_d_card": {
       "background_color": "surface_1",
       "border_radius": "2mm",
       "padding": "1mm",
-      "states": {
-        "pressed": {
+      "while": [
+        {
+          "state": "pressed",
           "background_color": "surface_2"
         }
-      }
+      ]
     },
     "o_d_inner": {
       "color": "muted"
     },
     "o_d_tone_on": {
-      "states": {
-        "checked": {
+      "while": [
+        {
+          "state": "checked",
           "background_color": "accent"
         }
-      }
+      ]
     }
   },
   "components": {
