@@ -1573,8 +1573,11 @@ function checkDragEvents(path, n, problems) {
   }
 }
 
-/* The device's fast-patch table (LUMILANG_FAST_ENTRIES); a main-side test holds the two equal. */
-export const FAST_PATCH_ENTRIES = 48;
+/* The device's fast-patch table cap (LUMILANG_FAST_ENTRIES); a main-side test holds the two equal.
+ * The table is heap, one 12-byte entry per bound property, while the screen is up. */
+export const FAST_PATCH_ENTRIES = 256;
+const FAST_PATCH_ENTRY_BYTES = 12;
+const FAST_PATCH_NOTE = 48;
 const SIZE_KEYS = new Set(["width", "height"]);
 const NOT_PATCHED = new Set(["type", "id", "children", "class", "when", "drag", "each", "on", "binding", "style", "at", "points"]);
 const NESTED_VALUES = ["needle", "motion", "poc_trend"];
@@ -1645,10 +1648,13 @@ const CLASS_SETS = [[], ["round"]].flatMap((shape) => [["compact"], ["regular"],
 export function checkFastPatch(doc, problems) {
   if ((doc.layers || []).length || [...walkDoc(doc)].some(([, n]) => "each" in n)) return;
   const [classes, n] = CLASS_SETS.map((c) => [c, countPatchEntries(doc.root, c)]).reduce((a, b) => (b[1] > a[1] ? b : a));
-  if (n <= FAST_PATCH_ENTRIES) return;
-  problems.push(warn("budget", here("root"), `screen '${doc.id}' can bind up to ${n} properties on a `
-    + `${classes.join(" ")} panel, over the device's ${FAST_PATCH_ENTRIES}: every state change rebuilds it `
-    + "and a drag updates only on release"));
+  const where = `screen '${doc.id}' can bind up to ${n} properties on a ${classes.join(" ")} panel`;
+  if (n > FAST_PATCH_ENTRIES) {
+    problems.push(warn("budget", here("root"), `${where}, over the device's ${FAST_PATCH_ENTRIES}: every state change `
+      + "rebuilds it and a drag updates only on release"));
+  } else if (n > FAST_PATCH_NOTE) {
+    problems.push(info("budget", here("root"), `${where}: its patch table takes about ${n * FAST_PATCH_ENTRY_BYTES} B of heap while it is up`));
+  }
 }
 
 // @req UI-57
