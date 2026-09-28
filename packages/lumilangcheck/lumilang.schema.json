@@ -409,6 +409,10 @@
         "color": {
           "$ref": "#/$defs/colour"
         },
+        "tint": {
+          "description": "The colour an A8 image (a mask) is drawn in, as `color` is a label's: a token follows the theme. Read on an `image` only.",
+          "$ref": "#/$defs/colour"
+        },
         "border_color": {
           "$ref": "#/$defs/colour"
         },
@@ -712,6 +716,9 @@
         "color": {
           "$ref": "#/$defs/colour"
         },
+        "tint": {
+          "$ref": "#/$defs/style/properties/tint"
+        },
         "border_color": {
           "$ref": "#/$defs/colour"
         },
@@ -1007,6 +1014,9 @@
         },
         "color": {
           "$ref": "#/$defs/style/properties/color"
+        },
+        "tint": {
+          "$ref": "#/$defs/style/properties/tint"
         },
         "border_color": {
           "$ref": "#/$defs/style/properties/border_color"
@@ -3629,8 +3639,8 @@
           ]
         },
         "tint": {
-          "description": "The colour an A8 picture (a mask) is drawn in, `fg` when unstated; a token follows the theme. lumilangcheck refuses it on any other format.",
-          "$ref": "#/$defs/colour"
+          "description": "The colour an A8 picture (a mask) is drawn in, `fg` when unstated; a token follows the theme. Beats a class's `tint`; may be bound or conditional (`tint_value`). lumilangcheck refuses it on any other format.",
+          "$ref": "#/$defs/tint_value"
         },
         "radius": {
           "description": "Rounds the corners and clips the picture to them, as `border_radius` rounds a box.",
@@ -4977,6 +4987,89 @@
           "description": "How far the grab area reaches beyond the drawn box."
         }
       }
+    },
+    "tint_value": {
+      "description": "An image's `tint`: a colour; a `$` binding to a state key holding one; or a condition, `{\"$\": \"on\", \"eq\": 1, \"then\": \"light\", \"else\": \"muted\"}` or with `expr` in place of `$`, as a class condition is written. A bound or conditional tint repaints in place when the state changes (UI-60).",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "type": "object",
+          "required": [
+            "$"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/scoped_name"
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "then": {
+              "$ref": "#/$defs/colour"
+            },
+            "else": {
+              "$ref": "#/$defs/colour"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "expr",
+            "then"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "then": {
+              "$ref": "#/$defs/colour"
+            },
+            "else": {
+              "$ref": "#/$defs/colour"
+            }
+          }
+        }
+      ]
     }
   }
 }
