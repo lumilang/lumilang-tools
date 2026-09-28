@@ -123,7 +123,15 @@ function checkMotionStillClasses() {
 
 /** motion.json's own invariants - mirrors `python3 motion.py check`; not a document check. */
 export function checkMotionModel() {
-  return [...checkMotionRoles(), ...checkMotionStillClasses()];
+  return [...checkMotionRoles(), ...checkMotionStillClasses(), ...checkAnimateSchema()];
+}
+
+/* The schema's `animate` states motion.json's numbers, which are the ones the renderer is held to. @req UI-66 */
+function checkAnimateSchema() {
+  const ent = lumilangSchema.$defs.animate_entry.properties, bad = [];
+  if (ent.duration.maximum !== motionData.ease_cap_ms) bad.push(`animate duration max is not ease_cap_ms (${motionData.ease_cap_ms})`);
+  if (JSON.stringify(ent.property.enum) !== JSON.stringify(motionData.animate.props)) bad.push("animate property is not animate.props");
+  return bad;
 }
 
 // --- route (lumilang/route.py) -----------------------------------------------
@@ -147,6 +155,26 @@ function nodeRepeatCount(node) {
   if (node.type !== "repeat") return null;
   const c = node.count;
   return (Number.isInteger(c) && c >= 0) ? c : null;
+}
+
+// How many times a node's subtree is built: a repeat's count (0 is none), an
+// `each` its limit (the schema's default 16), else once. @req UI-49 @req UI-66
+function nodeCopies(node) {
+  const c = nodeRepeatCount(node);
+  if (c !== null) return c;
+  return node.each ? (node.each.limit ?? 16) : 1;
+}
+
+/* Every object under `v` with the copies it is built in; `visit` true stops the descent. */
+function walkCopies(v, keys, parent, mult, visit) {
+  if (Array.isArray(v)) {
+    v.forEach((x, i) => walkCopies(x, [...keys, i], parent, mult, visit));
+    return;
+  }
+  if (typeof v !== "object" || v === null) return;
+  if ("type" in v) mult *= nodeCopies(v);
+  if (visit(v, keys, parent, mult)) return;
+  for (const [k, x] of Object.entries(v)) walkCopies(x, [...keys, k], v, mult, visit);
 }
 
 // The siblings a parent lays out: a repeat node is its children, count times.
@@ -215,6 +243,16 @@ function* propBindings(k, v) {
   }
 }
 
+/* An `animate` entry's `while` flag and `on.change` binding. @req UI-66 */
+function* animateBindings(node) {
+  for (const [i, en] of (Array.isArray(node.animate) ? node.animate : []).entries()) {
+    for (const [seg, v] of [["while", en?.while], ["on", en?.on?.change]]) {
+      const property = ["animate", i, seg, ...(seg === "on" ? ["change"] : [])];
+      for (const b of propBindings(seg, v)) yield { ...b, prop: `animate.${i}.${seg}`, property };
+    }
+  }
+}
+
 /* A conditional class reads its `$`, or every name its `expr` reads (UI-59). */
 function* classBindings(node) {
   for (const [cond, segs] of styleConditions(node)) {
@@ -235,7 +273,8 @@ function* shapesBindings(node) {
 function* bindingsOf(node) {
   yield* classBindings(node);
   yield* shapesBindings(node);
-  const own = ([k]) => k !== "class" && !(k === "binding" && node.type === "shapes");
+  const own = ([k]) => k !== "class" && k !== "animate" && !(k === "binding" && node.type === "shapes");
+  yield* animateBindings(node);
   for (const [k, v] of Object.entries(node).filter(own)) {
     yield* propBindings(k, v);
     if (k === "on" && v && typeof v === "object") {
@@ -437,7 +476,10 @@ function imageFormat(man, at, src, problems) {
 
 function capabilityImage(man, path, n, problems) {
   const at = here(path);
-  const cf = imageFormat(man, at, n.src, problems);
+  const picked = n.src && typeof n.src === "object" && ("then" in n.src || "else" in n.src);   // UI-66
+  const cfs = (picked ? [n.src.then, n.src.else].filter((s) => s !== undefined) : [n.src])
+    .map((s) => imageFormat(man, at, s, problems));
+  const cf = cfs.find(Boolean) ?? null;
   if (cf && !(man.image_formats || []).includes(cf)) problems.push(err("capability", at, `device does not take ${cf} images`));
   if ("tint" in n && cf && cf !== "A8") problems.push(err("image", at, `\`tint\` colours an A8 image; this one is ${cf}`));
   // A bound tint is checked when the state is; a condition names its tokens here. @req UI-60
@@ -1456,17 +1498,11 @@ function easeShapeOk(e) {
 }
 
 function eased(v, keys, parent, mult, out) {
-  if (Array.isArray(v)) {
-    v.forEach((x, i) => eased(x, [...keys, i], parent, mult, out));
-    return;
-  }
-  if (typeof v !== "object" || v === null) return;
-  if ("ease" in v && ("$" in v || "expr" in v)) {
-    out.push([keys, parent, mult, v]);
-    return;
-  }
-  if ("type" in v) mult *= nodeRepeatCount(v) || 1;
-  for (const [k, x] of Object.entries(v)) eased(x, [...keys, k], v, mult, out);
+  walkCopies(v, keys, parent, mult, (x, k, p, m) => {
+    const is = "ease" in x && ("$" in x || "expr" in x) && !("type" in x);
+    if (is) out.push([k, p, m, x]);
+    return is;
+  });
 }
 
 function easeSlots(keys, parent, mult) {
@@ -1762,6 +1798,93 @@ function checkStateNode(styles, path, n, problems) {
     + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
 }
 
+// --- animate (UI-66) ---------------------------------------------------------
+
+// motion.json animate: what an entry may move, and panel/main/lumilang_trigger.inc's
+// LUMILANG_TRIG_SLOTS, which test_lumilang.py holds equal to `slots`.
+export const TRIG_SLOTS = motionData.animate.slots;
+export const TRIG_ROTATIONS = motionData.animate.rotations;
+const GLYPH_PX = motionData.animate.rotation_glyph_px;
+const FONT_PX = motionData.animate.font_px;
+const COLOUR_PROPS = new Set(["background_color", "color", "border_color"]);
+const LAYER_PROPS = new Set(["opacity", "transform_scale", "transform_rotation"]);
+const BENCH = "benchmarks/icon-spin-rotation.yml";
+const ANIMATE_UNIT = { border_radius: "a length", transform_rotation: "whole degrees",
+  transform_scale: "a percentage of the node's own size" };
+
+function animateValueOk(prop, v) {
+  if (COLOUR_PROPS.has(prop)) return typeof v === "string" && !/mm$/.test(v);
+  if (prop === "border_radius") return (Number.isInteger(v) && v >= 0) || (typeof v === "string" && /mm$/.test(v));
+  if (prop === "transform_rotation") return Number.isInteger(v);
+  if (prop === "transform_scale") return Number.isInteger(v) && v >= 0;
+  return Number.isInteger(v) && v >= 0 && v <= 100;
+}
+
+/* The glyph a turning node draws, in px: an image's picture (every branch of a pick), a
+ * label's font role (the last class naming one, else body); null when the device is not known. */
+function glyphPx(node, classes, man) {
+  if (node.type === "image") {
+    const srcs = typeof node.src === "string" ? [node.src] : [node.src?.then, node.src?.else];
+    const sizes = srcs.map((s) => man?.images?.[s]).filter(Boolean).map((b) => Math.max(b.w, b.h));
+    return sizes.length ? Math.max(...sizes) : null;
+  }
+  if (node.type !== "label") return null;
+  const roles = styleRefs(node).map((r) => classes[r]?.font).filter((f) => typeof f === "string");
+  return FONT_PX[roles.length ? roles[roles.length - 1] : "body"] ?? null;
+}
+
+/* Every turning layer that could turn at the same time counts: past the cap one would never turn.
+ * An image turns by its own rotation, no layer, and does not count (the renderer's rule). */
+function checkTurn(node, at, mult, turning, ctx) {
+  const [was, now] = [turning.n, turning.n + (node.type === "image" ? 0 : mult)];
+  turning.n = now;
+  if (was <= TRIG_ROTATIONS && now > TRIG_ROTATIONS) {
+    ctx.problems.push(err("animate", at, `turning layers ${was + 1}..${now} could turn at once, and the renderer turns `
+      + `${TRIG_ROTATIONS} - past that one waits, drawn still; each is a layer every frame (${BENCH}) (UI-66)`));
+  }
+  const px = glyphPx(node, ctx.classes, ctx.man);
+  if (px !== null && px > GLYPH_PX) {
+    ctx.problems.push(warn("animate", at, `a ${px} px glyph turning: past ${GLYPH_PX} px it goes soft and its cost `
+      + `rises with its area (${BENCH})`));
+  }
+}
+
+function checkAnimateEntry(node, en, at, mult, ctx) {
+  for (const k of ["from", "to"]) {
+    if (k in en && !animateValueOk(en.property, en[k])) {
+      ctx.problems.push(err("animate", at, `\`${k}\` for \`${en.property}\` is `
+        + (COLOUR_PROPS.has(en.property) ? "a colour" : ANIMATE_UNIT[en.property] || "a percentage 0-100")));
+    }
+  }
+  if ("on" in en && ["alternate", "loop"].includes(en.repeat)) {
+    ctx.problems.push(err("animate", at, `\`repeat: ${en.repeat}\` never ends, so it is a \`while\`'s only; `
+      + "an `on` entry plays `once` or `once_back`"));
+  }
+  if (en.property === "transform_rotation") checkTurn(node, at, mult, ctx.turning, ctx);
+  if (LAYER_PROPS.has(en.property) && !(en.property === "transform_rotation" && node.type === "image")) {
+    ctx.problems.push(warn("animate", at, `\`animate\` on \`${en.property}\` ${LAYER_COST}`));
+  }
+  if (ctx.slots <= TRIG_SLOTS && ctx.slots + mult > TRIG_SLOTS) {
+    ctx.problems.push(err("animate", at, `this entry takes animation slots ${ctx.slots + 1}..${ctx.slots + mult}, and the `
+      + `renderer keeps ${TRIG_SLOTS} - past that it is drawn still (UI-66)`));
+  }
+  ctx.slots += mult;
+}
+
+// @req UI-66
+export function checkAnimate(doc, problems, man = null) {
+  const ctx = { problems, man, classes: doc.classes || {}, slots: 0, turning: { n: 0 } };
+  for (const [path, root] of roots(doc)) {
+    walkCopies(root, [path], {}, 1, (node, keys, parent, mult) => {
+      if (!("type" in node) || !Array.isArray(node.animate)) return false;
+      node.animate.forEach((en, i) => {
+        if (en && typeof en === "object") checkAnimateEntry(node, en, here([...keys, "animate", i].join("/")), mult, ctx);
+      });
+      return false;
+    });
+  }
+}
+
 // --- components (UI-58) ------------------------------------------------------
 
 /** The core node types; any other `type` names a component or nothing. */
@@ -1997,5 +2120,6 @@ export function check(written, opts = {}) {
     checkCapability(doc, man, problems);
     checkBudget(doc, man, problems);
   }
+  checkAnimate(doc, problems, man);
   return problems;
 }

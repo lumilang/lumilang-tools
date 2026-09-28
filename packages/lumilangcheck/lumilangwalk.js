@@ -85,7 +85,7 @@ export function classConditions(ref) {
   find(ref, []);
   return out;
 }
-const BOUND = ["width", "height", "rotate", "hidden", "disabled", "checked"];
+const BOUND = ["width", "height", "rotate", "hidden", "disabled", "checked", "text", "src"];
 
 /** Every expression a node holds: `{property, suffix, src, kind}`, `property` the
  * JSON segments from the node to the object holding `expr`, `suffix` how
@@ -96,6 +96,7 @@ function* boundExprs(node) {
     ...classConditions(node.class).map(([cond, segs]) => [["class", ...segs], ".class", cond]),
     ...Object.entries(node.type === "shapes" && isObj(node.binding) ? node.binding : {})
       .map(([name, entry]) => [["binding", name], `.binding.${name}`, entry])];
+  for (const [i, en] of (Array.isArray(node.animate) ? node.animate : []).entries()) sites.push([["animate", i, "while"], `.animate[${i}].while`, en?.while]);
   for (const [property, suffix, v] of sites) {
     const src = exprOf(v);
     if (src !== null) yield { property, suffix, src, kind: "bound" };

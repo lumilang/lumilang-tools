@@ -253,7 +253,7 @@
       }
     },
     "image_src": {
-      "description": "Where an image's pixels come from: a built-in the manifest's `images` names, one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5.",
+      "description": "Where an image's pixels come from: a built-in the manifest's `images` names, one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5. A pick, `{\"$\": \"on\", \"then\": \"lamp_on\", \"else\": \"lamp_off\"}`, names a built-in per branch; a flip, like a bound built-in changing, fades through on the one image (UI-66).",
       "oneOf": [
         {
           "description": "A built-in the manifest's `images` names, or `sha256:<64 hex>`; lumilangcheck checks which.",
@@ -277,6 +277,9 @@
         },
         {
           "$ref": "#/$defs/binding"
+        },
+        {
+          "$ref": "#/$defs/pick"
         }
       ]
     },
@@ -355,6 +358,7 @@
       ]
     },
     "text": {
+      "description": "A string; a `$` binding (a reading - it changes in place, at once); or a pick, `{\"$\": \"on\", \"then\": \"On\", \"else\": \"Off\"}` or with `expr` in place of `$`, as an image's `tint` is written. A label's pick fades through when the condition flips: out, the other word, back in, on the one label, over the state role (UI-66).",
       "oneOf": [
         {
           "type": "string",
@@ -362,6 +366,9 @@
         },
         {
           "$ref": "#/$defs/binding"
+        },
+        {
+          "$ref": "#/$defs/pick"
         }
       ]
     },
@@ -1518,6 +1525,9 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
+        "animate": {
+          "$ref": "#/$defs/animate"
+        },
         "gap": {
           "$ref": "#/$defs/length"
         },
@@ -1729,6 +1739,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "animate": {
+          "$ref": "#/$defs/animate"
         },
         "gap": {
           "$ref": "#/$defs/length"
@@ -1948,6 +1961,9 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
+        "animate": {
+          "$ref": "#/$defs/animate"
+        },
         "gap": {
           "$ref": "#/$defs/length"
         },
@@ -2141,6 +2157,9 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
+        "animate": {
+          "$ref": "#/$defs/animate"
+        },
         "zone": {
           "$ref": "#/$defs/zone"
         }
@@ -2258,6 +2277,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "animate": {
+          "$ref": "#/$defs/animate"
         },
         "text": {
           "$ref": "#/$defs/text"
@@ -2406,6 +2428,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "animate": {
+          "$ref": "#/$defs/animate"
         },
         "gap": {
           "$ref": "#/$defs/length"
@@ -2588,6 +2613,9 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
+        "animate": {
+          "$ref": "#/$defs/animate"
+        },
         "children": {
           "type": "array",
           "items": {
@@ -2719,6 +2747,9 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
+        "animate": {
+          "$ref": "#/$defs/animate"
+        },
         "value": {
           "$ref": "#/$defs/number"
         },
@@ -2840,6 +2871,9 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
+        "animate": {
+          "$ref": "#/$defs/animate"
+        },
         "value": {
           "$ref": "#/$defs/number"
         },
@@ -2956,6 +2990,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "animate": {
+          "$ref": "#/$defs/animate"
         },
         "value": {
           "$ref": "#/$defs/number"
@@ -3077,6 +3114,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "animate": {
+          "$ref": "#/$defs/animate"
         },
         "scale_mode": {
           "description": "Which of LVGL's six scale layouts this widget draws: the two round/polar ones (a dial) and four linear ones (a graduated bar, ticks on the named edge). Default round_inner.",
@@ -3242,6 +3282,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "animate": {
+          "$ref": "#/$defs/animate"
         },
         "points": {
           "$ref": "#/$defs/points"
@@ -3498,6 +3541,9 @@
         "motion": {
           "$ref": "#/$defs/motion"
         },
+        "animate": {
+          "$ref": "#/$defs/animate"
+        },
         "points": {
           "$ref": "#/$defs/points"
         },
@@ -3623,6 +3669,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "animate": {
+          "$ref": "#/$defs/animate"
         },
         "src": {
           "$ref": "#/$defs/image_src"
@@ -3973,6 +4022,132 @@
       },
       "required": [
         "kind"
+      ]
+    },
+    "animate": {
+      "description": "SPEC 9, animation a trigger starts (UI-66): each entry moves one paint `property` from `from` (default: the node's own look) to `to`, and back to the node's own look when it ends. `while` plays it for as long as a flag holds - its phase counted from the tick the flag turned true, so a rebuild draws the same frame at the same tick - and eases back over the state role when the flag drops; `on` plays it once per `tap` or `hold` of the node or per change of a state key (`direction` up or down compares the new number with the old; a document's first state is not a change). A trigger during playback does not restart it. Timed by the entry, capped at motion.json ease_cap_ms; a display class that does not animate draws every entry as the node's own look. An animation may reinforce a state, never be its only carrier (section 9's still rule).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/animate_entry"
+      }
+    },
+    "animate_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "property",
+        "to"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "while"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ],
+      "properties": {
+        "while": {
+          "$ref": "#/$defs/flag",
+          "description": "Plays while this holds: a state key, an `expr`, or `true` for always."
+        },
+        "on": {
+          "description": "Plays once per `tap` or `hold` of this node, or per change of a state key.",
+          "oneOf": [
+            {
+              "enum": [
+                "tap",
+                "hold"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "change"
+              ],
+              "properties": {
+                "change": {
+                  "$ref": "#/$defs/binding",
+                  "description": "The state key whose change plays it, as any binding names one: {\"$\": \"page\"}."
+                },
+                "direction": {
+                  "enum": [
+                    "up",
+                    "down"
+                  ],
+                  "description": "up: the new number is greater than the old; down: smaller. Without it, any change plays it."
+                }
+              }
+            }
+          ]
+        },
+        "property": {
+          "description": "The paint or transform that moves: motion.json animate.props. `opacity` and the transforms draw the node through a layer every frame they move (lumilangcheck warns); `transform_scale` is a percentage of both axes and `transform_rotation` degrees, about the node's centre.",
+          "enum": [
+            "background_color",
+            "background_opacity",
+            "color",
+            "border_color",
+            "border_radius",
+            "opacity",
+            "transform_scale",
+            "transform_rotation"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/animate_value"
+        },
+        "to": {
+          "$ref": "#/$defs/animate_value"
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000,
+          "description": "One pass from `from` to `to`, ms. Default 300."
+        },
+        "timing_function": {
+          "enum": [
+            "linear",
+            "ease_in",
+            "ease_out",
+            "ease_in_out",
+            "step_end",
+            "overshoot",
+            "bounce"
+          ]
+        },
+        "repeat": {
+          "enum": [
+            "once",
+            "once_back",
+            "alternate",
+            "loop"
+          ],
+          "description": "once: to `to`, held there (`while`) or released (`on`); once_back: to `to` and back; alternate: back and forth; loop: to `to`, then from `from` again. `alternate` and `loop` are `while`'s only. Default: alternate for `while`, once_back for `on`."
+        }
+      }
+    },
+    "animate_value": {
+      "description": "A colour for a colour property; a percentage 0-100 for an opacity; a length for border_radius; a percentage for transform_scale (100 is the node's own size); degrees for transform_rotation.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/colour"
+        },
+        {
+          "$ref": "#/$defs/length"
+        },
+        {
+          "type": "integer",
+          "description": "Degrees for transform_rotation, signed: -360 turns the other way."
+        }
       ]
     },
     "coord": {
@@ -5074,6 +5249,92 @@
           }
         }
       ]
+    },
+    "pick": {
+      "description": "Content a condition picks (UI-66): `{\"$\": \"on\", \"then\": \"On\", \"else\": \"Off\"}` or with `expr` in place of `$`, as a conditional `tint` is written. A label's `text` or an image's `src` that is a pick fades through when the condition flips; lumilangcheck checks an image's branches name built-ins.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "$",
+            "then"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/scoped_name"
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "then": {
+              "$ref": "#/$defs/pick_value"
+            },
+            "else": {
+              "$ref": "#/$defs/pick_value"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "expr",
+            "then"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "eq": {
+              "type": "number"
+            },
+            "ne": {
+              "type": "number"
+            },
+            "gt": {
+              "type": "number"
+            },
+            "lt": {
+              "type": "number"
+            },
+            "ge": {
+              "type": "number"
+            },
+            "le": {
+              "type": "number"
+            },
+            "then": {
+              "$ref": "#/$defs/pick_value"
+            },
+            "else": {
+              "$ref": "#/$defs/pick_value"
+            }
+          }
+        }
+      ]
+    },
+    "pick_value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
     }
   }
 }
