@@ -78,6 +78,8 @@ refusedCompat(edit((t) => { t.root.on.tap.emit = "flip"; }), /emits \[flip\]/, "
 refusedCompat(edit((t) => { t.root.on.tap.set = { lit: { expr: "1 - lit" } }; }), /reads \[g\.on,lit\], was \[g\.on,on\]/, "a minor that changes a key read");
 refusedCompat({ ...v11, export: ["card"] }, /stops exporting 'tile'/, "a minor that stops exporting a component");
 ok(!compat({ ...v11, version: "2.0.0", export: ["card"] }, v10, libs).length, "a new major may break");
+const misshapen = [{ ...v10, version: "1.0" }, { ...v10, components: { ...v10.components, tile: { ...v10.components.tile, root: 1 } } }];
+ok(misshapen.every((l) => checkLibrary(l, libs).some((f) => f.rule === "schema")), "libcheck refuses a library, or a component in it, that library.schema.json does not describe");
 const libFindings = (name) => checkLibrary(libs.find((l) => l.lib === name), libs).map((f) => f.rule);
 ok(libFindings("hexy").includes("lib-colour") && libFindings("leaky").includes("lib-scope"), "libcheck refuses a hex look and a name outside the library's scope");
 
