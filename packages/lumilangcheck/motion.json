@@ -34,5 +34,13 @@
     "palette": {"animate": false}
   },
   "transition_cap_ms": 1000,
-  "ease_cap_ms": 2000
+  "ease_cap_ms": 2000,
+  "animate": {
+    "_": "What a node's `animate` entry may move, and how many a screen holds (UI-66, SPEC.md section 9). Style properties LVGL redraws with no layout pass: translate_x/y are out (a parent layout update, a relayout per frame), stroke_* are out (a line paints from its own copy, not a style). `opacity` and the transforms are in and warned: each draws the node through a layer every frame it moves. `transform_scale` is LVGL's transform_scale_x and _y at once, a percentage; `transform_rotation` is degrees; both turn about the node's centre. A duration is capped at ease_cap_ms. A class that does not animate draws every entry as the node's own look - the still rule already puts the state somewhere motion is not. `slots` is the renderer's LUMILANG_TRIG_SLOTS: an entry past it is drawn still. benchmarks/icon-spin-rotation.yml (display-fleet #1162) measures what a turning glyph costs a frame and in LVGL pool, per layer, rising with its area, and that an image turns through lv_image's own rotation with no layer. So at most `rotations` turn at once (a further one waits, drawn still), and a glyph past `rotation_glyph_px` is warned: it goes soft.",
+    "props": ["background_color", "background_opacity", "color", "border_color", "border_radius", "opacity", "transform_scale", "transform_rotation"],
+    "slots": 16,
+    "rotations": 3,
+    "rotation_glyph_px": 32,
+    "font_px": {"display": 62, "numeral": 44, "title": 22, "body": 17, "label": 14, "caption": 12, "icon": 24, "icon_fill": 24}
+  }
 }
