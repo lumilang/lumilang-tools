@@ -1,0 +1,15 @@
+{
+  "lumilang": 1,
+  "lib": "loopb",
+  "version": "1.0.0",
+  "use": {
+    "a": "loopa@1"
+  },
+  "export": [],
+  "meta": {
+    "license": "UNLICENSED",
+    "author": "lumilang-tools fixtures",
+    "source": "lumilang-tools/packages/lumilangcheck/fixtures/lib",
+    "forked_from": null
+  }
+}

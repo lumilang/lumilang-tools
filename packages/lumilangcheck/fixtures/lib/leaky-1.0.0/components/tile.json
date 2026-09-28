@@ -1,0 +1,8 @@
+{
+  "params": {},
+  "root": {
+    "type": "label",
+    "class": "card",
+    "text": "x"
+  }
+}

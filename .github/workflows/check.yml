@@ -19,4 +19,5 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run pack:check
+      - run: node packages/lumilangcheck/test_lumilanglib.mjs
       - run: bash test_pack.sh

@@ -1,9 +1,11 @@
 /* Components in the editor: an instance's parameters completed and hovered, and
  * go-to-definition from an instance, one of its parameters or a `{"param": …}` to
- * where the component declares it. On JSON paths; xml.js maps XML onto them. @req UI-58 */
+ * where the component declares it, a library's in its own file (FMT-5). On JSON
+ * paths; xml.js maps XML onto them. @req UI-58 @req FMT-5 */
 import { CompletionItemKind, MarkupKind } from "vscode-languageserver";
 import { NODE_TYPES } from "@lumilang/check";
 import { PLACEMENT, componentOf } from "@lumilang/check/lumilangexpand";
+import { visible } from "@lumilang/check/lumilanglib";
 import { prop, val } from "./tree.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -11,23 +13,27 @@ const valueAt = (data, path) => path.reduce((v, s) => (v === null || v === undef
 const paramsOf = (def) => (isObj(def?.params) ? def.params : {});
 const shown = (d) => (d === null ? "required" : `default \`${JSON.stringify(d)}\``);
 
-/** `[name, def, node]` when the object at `path` is an instance node, else null. */
-export function instanceAt(data, path) {
+/** `[name, def, node, seen]` when the object at `path` is an instance node, `seen` a library's
+ * `{lib, name, qualified}` (null for the document's own), else null. */
+export function instanceAt(data, path, libs = []) {
   const node = valueAt(data, path);
   const def = componentOf(data, node, NODE_TYPES);
-  return def ? [node.type, def, node] : null;
+  if (def) return [node.type, def, node, null];
+  const seen = isObj(node) && typeof node.type === "string" ? visible(data, libs).components.get(node.type) : null;
+  return seen ? [node.type, seen.def, node, seen] : null;
 }
 
 /** The component whose body `path` is inside, or null. */
 export const bodyOf = (path) => (path[0] === "components" && typeof path[1] === "string" && path[2] === "root" ? path[1] : null);
 
-/** The names a document's components take, for a node's `type`. */
-export const componentNames = (data) => Object.keys(isObj(data?.components) ? data.components : {});
+/** The names a node's `type` may take for a component: the document's own and its libraries' as written. */
+export const componentNames = (data, libs = []) => [...Object.keys(isObj(data?.components) ? data.components : {}), ...visible(data, libs).components.keys()];
 
-/** A component, as hover shows it: its parameters and what an instance takes. */
-export function componentDoc(name, def) {
+/** A component, as hover shows it: its qualified name and library, its parameters and what an instance takes. */
+export function componentDoc(name, def, seen = null) {
   const rows = Object.entries(paramsOf(def)).map(([p, d]) => `- \`${p}\`: ${shown(d)}`);
-  return [`**${name}** · component`, rows.length ? rows.join("\n") : "no parameters",
+  const title = seen ? `**${seen.qualified}** · component of ${seen.lib.lib}@${seen.lib.version}` : `**${name}** · component`;
+  return [title, rows.length ? rows.join("\n") : "no parameters",
     "`id` scopes every state key, verb and id inside; `width`, `height`, `min_*`, `max_*`, `grow`, `span`, `at`, `hidden` and `when` place it."].join("\n\n");
 }
 
@@ -44,10 +50,10 @@ export const paramNames = (data, name, item) => Object.entries(paramsOf(data.com
   .map(([p, d]) => item(JSON.stringify(p), CompletionItemKind.Variable, { detail: shown(d).replaceAll("`", "") }));
 
 /** Hover markdown for a spot on the JSON path `path` (the key or value under the cursor). */
-export function componentHover(data, path, atKey) {
+export function componentHover(data, path, atKey, libs = []) {
   const key = path[path.length - 1];
-  const inst = instanceAt(data, path.slice(0, -1));
-  if (inst && key === "type" && !atKey) return componentDoc(inst[0], inst[1]);
+  const inst = instanceAt(data, path.slice(0, -1), libs);
+  if (inst && key === "type" && !atKey) return componentDoc(inst[0], inst[1], inst[3]);
   if (inst && atKey && key in paramsOf(inst[1])) return `**${key}** · parameter of \`${inst[0]}\`, ${shown(paramsOf(inst[1])[key])}`;
   const body = bodyOf(path);
   if (body && key === "param" && !atKey) {
@@ -55,6 +61,15 @@ export function componentHover(data, path, atKey) {
     return `**${name}** · parameter of \`${body}\`, ${name in paramsOf(data.components[body]) ? shown(paramsOf(data.components[body])[name]) : "not declared"}`;
   }
   return null;
+}
+
+/** A library component's file and the JSON path in it a definition lies at, for the spot at `path`, or null. */
+export function libDefinition(data, path, atKey, libs = []) {
+  const key = path[path.length - 1];
+  const inst = instanceAt(data, path.slice(0, -1), libs);
+  const file = inst?.[3]?.lib.files?.[inst[3].name];
+  if (!file || !(key === "type" || atKey)) return null;
+  return { file, at: key === "type" ? [] : ["params", key] };
 }
 
 /** The tree node a definition lies at, for the spot at `path`: a component's name, or one of its params. */

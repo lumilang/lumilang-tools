@@ -2,12 +2,14 @@
 /* The lumilangcheck command: check() on one document, printed; exit 0 accepted, 1 refused, 2 usage. */
 import { readFileSync } from "node:fs";
 import { check, label, line } from "./lumilangcheck.js";
+import { loadLibs } from "./libload.js";
 
-const USAGE = `usage: lumilangcheck <document> [--manifest <path>] [--state <path>] [--still]
+const USAGE = `usage: lumilangcheck <document> [--manifest <path>] [--state <path>] [--lib <path>]... [--still]
 
 Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepted, 1 refused, 2 usage.
   --manifest  the target device's capability manifest (capability and budget checks)
   --state     JSON object of declared state keys and defaults
+  --lib       a library directory, a built .lib.json, or a directory of them, for \`use\` (repeatable)
   --still     hold the document to the \`still\` goal without editing it`;
 
 function report(problems) {
@@ -26,11 +28,12 @@ function report(problems) {
 }
 
 function main(argv) {
-  const args = { manifest: null, state: null, still: false, document: null };
+  const args = { manifest: null, state: null, still: false, document: null, libs: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--manifest") args.manifest = argv[++i];
     else if (a === "--state") args.state = argv[++i];
+    else if (a === "--lib") args.libs.push(argv[++i]);
     else if (a === "--still") args.still = true;
     else if (a === "-h" || a === "--help") { console.log(USAGE); return 0; }
     else if (!args.document) args.document = a;
@@ -38,7 +41,8 @@ function main(argv) {
   }
   if (!args.document) { console.error(USAGE); return 2; }
   const json = (p) => (p ? JSON.parse(readFileSync(p, "utf8")) : null);
-  return report(check(json(args.document), { manifest: json(args.manifest), state: json(args.state), still: args.still }));
+  const opts = { manifest: json(args.manifest), state: json(args.state), still: args.still, libs: loadLibs(args.libs) };
+  return report(check(json(args.document), opts));
 }
 
 process.exitCode = main(process.argv.slice(2));

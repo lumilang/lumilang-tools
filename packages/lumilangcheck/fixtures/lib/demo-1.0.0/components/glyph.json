@@ -1,0 +1,12 @@
+{
+  "params": {},
+  "root": {
+    "type": "box",
+    "class": "inner",
+    "width": "6mm",
+    "height": "6mm",
+    "checked": {
+      "expr": "on"
+    }
+  }
+}

@@ -24,11 +24,14 @@ if npx --no-install lumilangcheck bad.lumi.json >/dev/null; then fail "npx lumil
 npx --no-install lumilang-format ok.lumi.json > fmt.lumi.json && npx --no-install lumilang-format --check fmt.lumi.json >/dev/null \
   || fail "npx lumilang-format did not lay out a document it then accepts"
 npx --no-install lumilang-lsp --help | grep -q "^usage: lumilang-lsp --stdio" || fail "npx lumilang-lsp --help"
+npx --no-install lumilanglib --help | grep -q "^usage: lumilanglib resolve" || fail "npx lumilanglib --help"
 node --input-type=module -e '
   const fc = await import("@lumilang/check");
   const { formatJson } = await import("@lumilang/format");
   const { jsonToXml } = await import("@lumilang/xml");
   const { diagnose } = await import("@lumilang/lsp");
+  const { resolve } = await import("@lumilang/check/lumilanglib");
+  if (resolve({ lumilang: 1, id: "x", use: { d: "none@1" }, root: { type: "label" } }).problems[0]?.rule !== "lib-missing") throw new Error("resolve()");
   if (fc.check({ lumilang: 1, id: "x", root: { type: "label", text: "t" } }).some((f) => f.severity === "error")) throw new Error("check()");
   if (!jsonToXml(JSON.parse(formatJson("{\"id\":\"x\",\"root\":{\"type\":\"label\",\"text\":\"t\"}}"))).includes("<label")) throw new Error("xml");
   if (typeof diagnose !== "function") throw new Error("diagnose");' || fail "an installed package does not import"

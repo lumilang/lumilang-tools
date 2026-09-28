@@ -1,0 +1,44 @@
+{
+  "lumilang": 1,
+  "id": "lib_two",
+  "use": {
+    "d": "demo@1.0.0",
+    "o": "other@1"
+  },
+  "components": {
+    "pair": {
+      "params": {
+        "name": null
+      },
+      "root": {
+        "type": "row",
+        "children": [
+          {
+            "type": "d.tile",
+            "id": "a",
+            "name": {
+              "param": "name"
+            }
+          },
+          {
+            "type": "o.tile",
+            "id": "b",
+            "name": {
+              "param": "name"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "col",
+    "children": [
+      {
+        "type": "pair",
+        "id": "p",
+        "name": "Porch"
+      }
+    ]
+  }
+}

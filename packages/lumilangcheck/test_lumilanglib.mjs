@@ -1,0 +1,83 @@
+/* Component libraries (FMT-5): each lib_* fixture resolves to its .resolved.json, each
+ * refusal of docs/architecture/component-library.md §2 on its own case, libcheck's compat. @req FMT-5 */
+import { readFileSync } from "node:fs";
+import { check } from "./lumilangcheck.js";
+import { resolve } from "./lumilanglib.js";
+import { checkLibrary, compat } from "./libcheck.js";
+import { loadLibs } from "./libload.js";
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log("usage: node packages/lumilangcheck/test_lumilanglib.mjs\n"
+    + "Resolves each fixtures/lib_*.lumi.json against fixtures/lib/ and compares its .resolved.json; each lib-* rule refused\n"
+    + "on its own case; libcheck's scope, colour and compat refusals. Exit 1 on a failure.");
+  process.exit(0);
+}
+
+const FX = new URL("./fixtures/", import.meta.url).pathname;
+const libs = loadLibs([`${FX}lib`]);
+const read = (f) => JSON.parse(readFileSync(`${FX}${f}`, "utf8"));
+const fail = [];
+const ok = (cond, msg) => { if (!cond) fail.push(msg); console.log(`${cond ? "ok  " : "FAIL"} ${msg}`); };
+const byName = (name, version) => libs.find((l) => l.lib === name && l.version === version);
+const doc = (use, root, extra = {}) => ({ lumilang: 1, id: "t", use, ...extra, root });
+const inst = (type, more = {}) => ({ type: "col", children: [{ type, id: "a", name: "A", ...more }] });
+const refused = (d, rule, re, label, held = libs) => {
+  const got = resolve(d, held).problems;
+  ok(got.some((f) => f.rule === rule && re.test(f.message)), `${rule}: ${label} (${got.map((f) => `${f.rule} ${f.message}`).join("; ") || "accepted"})`);
+};
+
+for (const name of ["qualified", "import", "two"]) {
+  const r = resolve(read(`lib_${name}.lumi.json`), libs);
+  ok(!r.problems.length && JSON.stringify(r.doc) === JSON.stringify(read(`lib_${name}.resolved.json`)), `lib_${name} resolves to lib_${name}.resolved.json`);
+  ok(!check(read(`lib_${name}.lumi.json`), { libs }).some((f) => f.severity === "error"), `lib_${name} passes lumilangcheck`);
+}
+const two = resolve(read("lib_two.lumi.json"), libs);
+ok(two.lock["o/d"]?.startsWith("1.1.0 ") && two.lock.d === `1.0.0 ${byName("demo", "1.0.0").sha256}`, "the lock pins each alias path, a library's own `use` included");
+ok("d_tile" in two.doc.components && "o_tile" in two.doc.components, "two libraries export one name, and each inlines under its alias");
+const imp = resolve(read("lib_import.lumi.json"), libs).doc;
+ok(imp.classes.inner.color === "fg" && imp.components.glyph.root.class === "d_inner", "a document's class never restyles a library's internal one of that name");
+ok(imp.classes.card.border_radius === "3mm" && imp.classes.card.states.pressed.color === "muted" && imp.classes.card.states.pressed.background_color === "surface_2",
+  "a look, then a document's patch, merge over a class, a state's look merged");
+
+refused(doc({ x: "nope@1" }, inst("x.tile")), "lib-missing", /no library 'nope'/, "a library not held");
+refused(doc({ a: "loopa@1" }, inst("label")), "lib-missing", /cycle/, "libraries using each other in a cycle");
+refused(doc({ d: "demo@2" }, inst("d.tile")), "lib-version", /no demo 2\.x/, "no matching version");
+refused(doc({ d: `demo@1.0.0#${"0".repeat(64)}` }, inst("d.tile")), "lib-version", /not the pinned/, "a pinned hash that differs");
+refused(doc({ f: "future@1" }, inst("f.tile")), "lib-version", /lumilang 2/, "a library for another lumilang major",
+  [...libs, { ...byName("demo", "1.0.0"), lib: "future", lumilang: 2 }]);
+refused(doc({ d: { lib: "demo@1", import: ["tile"] }, o: { lib: "other@1", import: ["tile"] } }, inst("tile")), "lib-clash", /imported from d too/, "two imports of one name");
+refused(doc({ d: { lib: "demo@1", import: ["tile"] } }, inst("tile"), { components: { tile: { root: { type: "label" } } } }), "lib-clash", /imported and defined here/, "an import named like a local component");
+refused(doc({ d: "demo@1" }, inst("label"), { classes: { "d.card": {} } }), "lib-clash", /reads as d's export/, "a local class starting with an alias");
+refused(doc({ d: "demo@1" }, inst("x.tile")), "lib-scope", /no alias 'x'/, "an alias not in `use`");
+refused(doc({ d: "demo@1" }, inst("d.glyph")), "lib-scope", /internal to demo/, "a name the library does not export");
+refused(doc({ d: "demo@1" }, { type: "box", class: "d.inner" }), "lib-scope", /internal to demo/, "a class the library does not export");
+refused(doc({ d: { lib: "demo@1", import: ["glyph"] } }, inst("label")), "lib-scope", /does not export 'glyph'/, "an import of an internal name");
+refused(doc({ d: { lib: "demo@1", classes: { inner: {} } } }, inst("label")), "lib-scope", /no class 'inner' to patch/, "a patch on an internal class");
+refused(doc({ d: { lib: "demo@1", look: "loud" } }, inst("label")), "lib-scope", /no look 'loud'/, "a look the library lacks");
+refused(doc({ l: "leaky@1" }, inst("l.tile")), "lib-scope", /outside its scope/, "a library naming outside its scope");
+refused(doc({ d: { lib: "demo@1", classes: { card: { background_color: "#ff0000" } } } }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a patch");
+refused(doc({ h: "hexy@1" }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a look");
+
+const inner = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: "A", tone: "d.card", bogus: 1 }] }), { libs });
+ok(inner.some((f) => f.rule === "component" && /bogus/.test(f.message)), "an instance's own finding stays on the instance");
+const deep = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: 5 }] }), { libs });
+ok(deep.some((f) => f.path === "use/d" && /^d\.tile\//.test(f.where) && /demo@1\.1\.0/.test(f.where)), `a finding inside an inlined body lands on its \`use\` entry (${deep.map((f) => f.where).join("; ")})`);
+
+const [v10, v11] = [byName("demo", "1.0.0"), byName("demo", "1.1.0")];
+ok(!checkLibrary(v10, libs).length && !compat(v11, v10, libs).length, "demo 1.1.0 only adds to 1.0.0");
+const edit = (f) => { const l = structuredClone(v11); f(l.components.tile); return l; };
+const refusedCompat = (lib, re, label) => {
+  const got = compat(lib, v10, libs);
+  ok(got.some((f) => f.rule === "lib-compat" && re.test(f.message)), `lib-compat: ${label} (${got.map((f) => f.message).join("; ") || "accepted"})`);
+};
+refusedCompat(edit((t) => delete t.params.tone), /loses parameter 'tone'/, "a minor that drops a parameter");
+refusedCompat(edit((t) => { t.params.tone = "card"; }), /changes 'tone''s default/, "a minor that changes a default");
+refusedCompat(edit((t) => { t.root.on.tap.emit = "flip"; }), /emits \[flip\]/, "a minor that changes a verb");
+refusedCompat(edit((t) => { t.root.on.tap.set = { lit: { expr: "1 - lit" } }; }), /reads \[g\.on,lit\], was \[g\.on,on\]/, "a minor that changes a key read");
+refusedCompat({ ...v11, export: ["card"] }, /stops exporting 'tile'/, "a minor that stops exporting a component");
+ok(!compat({ ...v11, version: "2.0.0", export: ["card"] }, v10, libs).length, "a new major may break");
+const libFindings = (name) => checkLibrary(libs.find((l) => l.lib === name), libs).map((f) => f.rule);
+ok(libFindings("hexy").includes("lib-colour") && libFindings("leaky").includes("lib-scope"), "libcheck refuses a hex look and a name outside the library's scope");
+
+console.log(fail.length ? `\n${fail.length} failed` : "\nall passed");
+process.exitCode = fail.length ? 1 : 0;

@@ -6,6 +6,7 @@ import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangname
 import { classConditions, docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
+import { resolve } from "./lumilanglib.js";
 import { lumilangSchema, motionData, routeData } from "#data";
 
 export { lumilangSchema, motionData };
@@ -1938,10 +1939,29 @@ function checkWithComponents(written, opts) {
   return problems;
 }
 
+/* A finding inside what a library inlined, placed on the `use` entry that brought it, named as the document names it. */
+function relocateLib(f, origin) {
+  const m = /^components\/([^/]+)/.exec(f.path ?? "");
+  const o = m ? origin.components.get(m[1]) : f.style ? origin.classes.get(f.style) : null;
+  if (!o) return f;
+  const { style, property, token, ...rest } = f;
+  const tail = m && typeof f.where === "string" ? f.where.slice(m[0].length) : "";
+  return { ...rest, path: o.at, where: `${o.name}${tail} (${o.lib})` };
+}
+
+/* A document with `use`: its libraries inlined (FMT-5), then checked as the document written out. */
+function checkWithLibraries(written, opts) {
+  const r = resolve(written, opts.libs ?? []);
+  if (r.problems.length) return r.problems;
+  return check(r.doc, opts).map((f) => relocateLib(f, r.origin));
+}
+
 // --- entry point ------------------------------------------------------------
 
-/** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`. */
+/** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`,
+ * `libs` (the libraries a `use` resolves against, each with its sha256; libload.js reads them). */
 export function check(written, opts = {}) {
+  if (isObj(written) && "use" in written) return checkWithLibraries(written, opts);
   if (isObj(written) && "components" in written) return checkWithComponents(written, opts);
   const problems = [];
   checkSchema(written, problems);

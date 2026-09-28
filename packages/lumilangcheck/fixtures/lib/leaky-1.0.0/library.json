@@ -1,0 +1,14 @@
+{
+  "lumilang": 1,
+  "lib": "leaky",
+  "version": "1.0.0",
+  "export": [
+    "tile"
+  ],
+  "meta": {
+    "license": "UNLICENSED",
+    "author": "lumilang-tools fixtures",
+    "source": "lumilang-tools/packages/lumilangcheck/fixtures/lib",
+    "forked_from": null
+  }
+}

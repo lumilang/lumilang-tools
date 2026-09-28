@@ -1,0 +1,203 @@
+{
+  "lumilang": 1,
+  "id": "lib_two",
+  "classes": {
+    "d_card": {
+      "background_color": "surface_1",
+      "border_radius": "2mm",
+      "padding": "1mm",
+      "states": {
+        "pressed": {
+          "background_color": "surface_2"
+        }
+      }
+    },
+    "d_inner": {
+      "color": "muted"
+    },
+    "d_tone_on": {
+      "states": {
+        "checked": {
+          "background_color": "accent"
+        }
+      }
+    },
+    "o_card": {
+      "background_color": "surface_3"
+    },
+    "o_d_card": {
+      "background_color": "surface_1",
+      "border_radius": "2mm",
+      "padding": "1mm",
+      "states": {
+        "pressed": {
+          "background_color": "surface_2"
+        }
+      }
+    },
+    "o_d_inner": {
+      "color": "muted"
+    },
+    "o_d_tone_on": {
+      "states": {
+        "checked": {
+          "background_color": "accent"
+        }
+      }
+    }
+  },
+  "components": {
+    "pair": {
+      "params": {
+        "name": null
+      },
+      "root": {
+        "type": "row",
+        "children": [
+          {
+            "type": "d_tile",
+            "id": "a",
+            "name": {
+              "param": "name"
+            }
+          },
+          {
+            "type": "o_tile",
+            "id": "b",
+            "name": {
+              "param": "name"
+            }
+          }
+        ]
+      }
+    },
+    "d_glyph": {
+      "params": {},
+      "root": {
+        "type": "box",
+        "class": "d_inner",
+        "width": "6mm",
+        "height": "6mm",
+        "checked": {
+          "expr": "on"
+        }
+      }
+    },
+    "d_tile": {
+      "params": {
+        "name": null,
+        "tone": "d_tone_on"
+      },
+      "root": {
+        "type": "row",
+        "class": [
+          "d_card",
+          {
+            "param": "tone"
+          }
+        ],
+        "on": {
+          "tap": {
+            "set": {
+              "on": {
+                "expr": "1 - on"
+              }
+            },
+            "emit": "toggle"
+          }
+        },
+        "children": [
+          {
+            "type": "d_glyph",
+            "id": "g"
+          },
+          {
+            "type": "label",
+            "class": "d_inner",
+            "text": {
+              "param": "name"
+            }
+          }
+        ]
+      }
+    },
+    "o_tile": {
+      "params": {
+        "name": null
+      },
+      "root": {
+        "type": "col",
+        "class": "o_card",
+        "children": [
+          {
+            "type": "o_d_tile",
+            "id": "t",
+            "name": {
+              "param": "name"
+            }
+          }
+        ]
+      }
+    },
+    "o_d_glyph": {
+      "params": {},
+      "root": {
+        "type": "box",
+        "class": "o_d_inner",
+        "width": "6mm",
+        "height": "6mm",
+        "checked": {
+          "expr": "on"
+        }
+      }
+    },
+    "o_d_tile": {
+      "params": {
+        "name": null,
+        "tone": "o_d_tone_on"
+      },
+      "root": {
+        "type": "row",
+        "class": [
+          "o_d_card",
+          {
+            "param": "tone"
+          }
+        ],
+        "on": {
+          "tap": {
+            "set": {
+              "on": {
+                "expr": "1 - on"
+              }
+            },
+            "emit": "toggle"
+          }
+        },
+        "children": [
+          {
+            "type": "o_d_glyph",
+            "id": "g"
+          },
+          {
+            "type": "label",
+            "class": "o_d_inner",
+            "text": {
+              "param": "name"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "col",
+    "children": [
+      {
+        "type": "pair",
+        "id": "p",
+        "name": "Porch"
+      }
+    ]
+  }
+}

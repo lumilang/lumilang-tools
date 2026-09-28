@@ -1,0 +1,29 @@
+{
+  "lumilang": 1,
+  "id": "lib_qualified",
+  "use": {
+    "d": "demo@1"
+  },
+  "root": {
+    "type": "col",
+    "class": "d.card",
+    "children": [
+      {
+        "type": "d.tile",
+        "id": "kitchen",
+        "name": "Kitchen"
+      },
+      {
+        "type": "d.tile",
+        "id": "hall",
+        "name": "Hall",
+        "tone": "d.card"
+      },
+      {
+        "type": "d.badge",
+        "id": "b",
+        "text": "2"
+      }
+    ]
+  }
+}
