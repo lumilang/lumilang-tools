@@ -1577,6 +1577,10 @@ export function checkDrag(doc, man, problems) {
   const unpatched = (doc.layers || []).length > 0 || [...walkDoc(doc)].some(([, n]) => "each" in n);
   for (const [path, n, scope] of walkDoc(doc)) {
     const on = n.on || {};
+    if ("zone" in n && !("tap" in on || "hold" in on)) {
+      const why = "drag" in n ? "a drag says it in drag.zone" : "this node takes no press (no on.tap or on.hold)";
+      problems.push(err("zone", here(path, { property: ["zone"] }), `zone: ${why}`));
+    }
     if (!("drag" in n)) {
       for (const e of DRAG_EVENTS.filter((k) => k in on)) {
         problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} without a drag: nothing sends it`));
