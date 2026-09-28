@@ -1582,6 +1582,9 @@
               "default": 1
             }
           }
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -1797,6 +1800,9 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 12
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2006,6 +2012,9 @@
               "default": 1
             }
           }
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2117,6 +2126,9 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2262,6 +2274,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 32
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2440,6 +2455,9 @@
               "default": 1
             }
           }
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2568,6 +2586,9 @@
         },
         "value": {
           "$ref": "#/$defs/number"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2686,6 +2707,9 @@
         },
         "value": {
           "$ref": "#/$defs/number"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2804,6 +2828,9 @@
         },
         "value": {
           "$ref": "#/$defs/number"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -2918,6 +2945,9 @@
         },
         "value": {
           "$ref": "#/$defs/number"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -3080,6 +3110,9 @@
           "minimum": 0,
           "maximum": 360,
           "description": "Where a round scale's first tick sits, degrees clockwise from three o'clock. Read on round_inner/round_outer only. Default 270 (twelve o'clock)."
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -3331,6 +3364,9 @@
               "description": "The value at the top. Default 100."
             }
           }
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -3453,6 +3489,9 @@
         },
         "rotate": {
           "$ref": "#/$defs/rotate"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -3596,6 +3635,9 @@
         "radius": {
           "description": "Rounds the corners and clips the picture to them, as `border_radius` rounds a box.",
           "$ref": "#/$defs/length"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
         }
       }
     },
@@ -4922,6 +4964,17 @@
           "items": {
             "$ref": "#/$defs/shape"
           }
+        }
+      }
+    },
+    "zone": {
+      "description": "Where a tappable node takes a press (UI-64): `pad` grows the grab area beyond the drawn box on every side, hit test only; where grab areas overlap the press goes to the nearest centre. Default: enough to make the shorter side 7mm (TOUCH.md); 0: the box alone. A drag says it in `drag.zone`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pad": {
+          "$ref": "#/$defs/length",
+          "description": "How far the grab area reaches beyond the drawn box."
         }
       }
     }
