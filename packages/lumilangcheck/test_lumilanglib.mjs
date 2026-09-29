@@ -71,7 +71,7 @@ refused(doc({ d: { lib: "demo@1", classes: { card: { background_color: "#ff0000"
 refused(doc({ h: "hexy@1" }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a look");
 
 {
-  // @req UI-68 - a component's own `classes` are its own, whatever a library or an import calls the same name.
+  // @req UI-69 - a component's own `classes` are its own, whatever a library or an import calls the same name.
   const demo = byName("demo", "1.0.0");
   const scoped = { ...structuredClone(demo), lib: "scoped", export: ["pip", "card"], looks: {},
     components: { pip: { classes: { card: { background_color: "accent" }, dot: { border_radius: "1mm" } }, root: { type: "box", class: ["card", "dot"] } } } };

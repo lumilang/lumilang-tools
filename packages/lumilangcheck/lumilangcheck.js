@@ -2418,7 +2418,7 @@ function styleUsers(doc) {
   return users;
 }
 
-/* A component's style read outside it is an error naming the owner; a document style read only by one component, a warning to move it. @req UI-68 */
+/* A component's style read outside it is an error naming the owner; a document style read only by one component, a warning to move it. @req UI-69 */
 function checkStyleScope(doc, problems) {
   const owners = new Map();
   for (const [comp, def] of Object.entries(doc.components)) for (const cls of Object.keys(ownClasses(def))) owners.set(cls, [...(owners.get(cls) ?? []), comp]);
