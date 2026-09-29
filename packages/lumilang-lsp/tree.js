@@ -60,6 +60,9 @@ export function styleRefs(s, out = []) {
 export const nodeStyleRefs = (n) => [val(n, "class"), ...(val(n, "when")?.children || []).map((p) => val(p.children[1], "class"))]
   .flatMap((s) => styleRefs(s));
 
+/** A key under `classes` at document level, or under a component's. */
+export const isStyleDecl = (path) => (path.length === 2 && path[0] === "classes") || (path.length === 4 && path[0] === "components" && path[2] === "classes");
+
 export const isStyleRef = (path) => {
   const s = path.lastIndexOf("class");
   return s >= 0 && path.slice(s + 1).every((p) => typeof p === "number" || p === "then" || p === "else");
@@ -67,9 +70,18 @@ export const isStyleRef = (path) => {
 
 const FORMAT = { formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" } };
 
-export function setAt(doc, path, value) {
-  return modify(doc.getText(), path, value, FORMAT)
+export function setAt(doc, path, value, options = {}) {
+  return modify(doc.getText(), path, value, { ...FORMAT, ...options })
     .map((e) => ({ range: range(doc, e.offset, e.offset + e.length), newText: e.content }));
+}
+
+/** `setAt`'s option placing a new key before `name`, else last. */
+export const before = (name) => ({ getInsertionIndex: (keys) => (keys.includes(name) ? keys.indexOf(name) : keys.length) });
+
+/** Edits removing style `name` from the `classes` object at JSON path `at`; the whole `classes` when it is the last. */
+export function removeStyle(doc, tree, at, name) {
+  const classes = at.reduce((n, seg) => val(n, seg), tree);
+  return setAt(doc, classes?.children.length === 1 ? at : [...at, name], undefined);
 }
 
 export function closest(word, names) {

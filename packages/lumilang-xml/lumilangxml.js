@@ -484,9 +484,9 @@ function readNode(ctx, el, ptr, keySpan) {
   return node;
 }
 
-function readClasses(ctx, el, doc) {
+function readClasses(ctx, el, doc, base = "") {
   const classes = {};
-  put(ctx, doc, "classes", classes, "/classes", el.nameSpan, [el.start, el.end]);
+  put(ctx, doc, "classes", classes, `${base}/classes`, el.nameSpan, [el.start, el.end]);
   if (el.attrs.length) throw new XmlError("<classes> takes no attributes", ctx.xml, el.attrs[0].nameSpan[0]);
   text(ctx, el, false);
   for (const s of el.kids) {
@@ -494,14 +494,14 @@ function readClasses(ctx, el, doc) {
     if (s.tag !== "class" || !nameAttr) throw new XmlError("<classes> holds <class name=\"…\"> elements", ctx.xml, s.start);
     text(ctx, s, false);
     const body = {};
-    const ptr = `/classes/${esc(nameAttr.value)}`;
+    const ptr = `${base}/classes/${esc(nameAttr.value)}`;
     put(ctx, classes, nameAttr.value, body, ptr, nameAttr.span, [s.start, s.end]);
     readAttrs(ctx, s, body, ptr, {}, "name");
     if (s.kids.length) throw new XmlError("<class> holds no elements", ctx.xml, s.kids[0].start);
   }
 }
 
-/* `<components>`: one `<component name="…">` each, its attributes its keys (`params.*`), its one element its root. @req UI-58 */
+/* `<components>`: one `<component name="…">` each, its attributes its keys (`params.*`), an optional `<classes>` its own styles, then its one element its root. @req UI-58 @req UI-68 */
 function readComponents(ctx, el, doc) {
   const comps = {};
   put(ctx, doc, "components", comps, "/components", el.nameSpan, [el.start, el.end]);
@@ -510,13 +510,15 @@ function readComponents(ctx, el, doc) {
   for (const c of el.kids) {
     const nameAttr = c.attrs.find((a) => a.name === "name");
     if (c.tag !== "component" || !nameAttr) throw new XmlError("<components> holds <component name=\"…\"> elements", ctx.xml, c.start);
-    if (c.kids.length !== 1) throw new XmlError("a <component> holds one root element", ctx.xml, (c.kids[1] ?? c).start);
+    const [own, ...kids] = c.kids[0]?.tag === "classes" ? c.kids : [null, ...c.kids];
+    if (kids.length !== 1) throw new XmlError("a <component> holds an optional <classes>, then one root element", ctx.xml, (kids[1] ?? c).start);
     text(ctx, c, false);
     const def = {};
     const ptr = `/components/${esc(nameAttr.value)}`;
     put(ctx, comps, nameAttr.value, def, ptr, nameAttr.span, [c.start, c.end]);
     readAttrs(ctx, c, def, ptr, {}, "name");
-    put(ctx, def, "root", readNode(ctx, c.kids[0], `${ptr}/root`, c.kids[0].nameSpan), `${ptr}/root`, c.kids[0].nameSpan);
+    if (own) readClasses(ctx, own, def, ptr);
+    put(ctx, def, "root", readNode(ctx, kids[0], `${ptr}/root`, kids[0].nameSpan), `${ptr}/root`, kids[0].nameSpan);
   }
 }
 
@@ -613,7 +615,7 @@ const nodeList = (v) => Array.isArray(v) && v.length > 0 && v.every(isNode);
 const classesOk = (v) => isObj(v) && Object.values(v).every((b) => simpleKeys(b, "name"));
 const layersOk = (v) => Array.isArray(v) && v.length > 0 && v.every((l) => simpleKeys(l));
 const componentsOk = (v) => isObj(v) && Object.values(v).every((c) => simpleKeys(c, "name") && isNode(c.root)
-  && Object.keys(c).every((k) => k === "root" || (k === "params" && isObj(c.params) && Object.keys(c.params).length)));
+  && Object.keys(c).every((k) => k === "root" || (k === "classes" && classesOk(c.classes)) || (k === "params" && isObj(c.params) && Object.keys(c.params).length)));
 
 function element(tag, list, kids, depth, body) {
   const pad = "  ".repeat(depth);
@@ -680,8 +682,9 @@ function layerXml(l) {
 }
 
 function componentXml(name, def) {
-  const { root, ...rest } = def;
-  return element("component", [`name="${escAttr(name)}"`, ...attrs(rest, [])], [nodeXml(root, 3)], 2);
+  const { root, classes, ...rest } = def;
+  const own = classes ? [element("classes", [], Object.entries(classes).map(([n, b]) => classElement(n, b, 4)), 3)] : [];
+  return element("component", [`name="${escAttr(name)}"`, ...attrs(rest, [])], [...own, nodeXml(root, 3)], 2);
 }
 
 /** One class of `<classes>`, as jsonToXml writes it at `depth`. */

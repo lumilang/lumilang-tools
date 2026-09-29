@@ -3,7 +3,7 @@
  * and @lumilang/lsp places them. test_lumilangcheck.mjs holds each rule. */
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
-import { classConditions, componentTrees, docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
+import { classConditions, componentTrees, docExprs, ownClasses, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
@@ -2327,6 +2327,18 @@ function checkParams(name, def, problems) {
   }
 }
 
+/* A component's own styles: named like a parameter, qualified `<component>.<style>` in at most 32 bytes (the schema's `name`), clear of the document's. */
+function checkOwnClasses(doc, name, def, problems) {
+  if (!("classes" in def)) return;
+  if (!isObj(def.classes)) { problems.push(err("component", here(`components/${name}`, { property: ["classes"] }), "`classes` names each style and its properties")); return; }
+  for (const cls of Object.keys(def.classes)) {
+    const at = here(`components/${name}/classes/${cls}`);
+    if (!COMPONENT_NAME.test(cls)) problems.push(err("component", at, `'${cls}' is not a style name: snake_case, at most 24 characters`));
+    else if (`${name}.${cls}`.length > 32) problems.push(err("component", at, `'${name}.${cls}' is over 32 bytes, the longest style name once qualified: shorten one`));
+    else if (isObj(doc.classes) && `${name}.${cls}` in doc.classes) problems.push(err("component", at, `'${cls}' clashes with the document's style '${name}.${cls}'`));
+  }
+}
+
 function checkDefRoot(doc, name, def, problems) {
   const at = here(`components/${name}/root`);
   if ("id" in def.root) problems.push(err("component", { ...at, property: ["id"] }, "a definition's root states no id: it takes the instance's"));
@@ -2340,9 +2352,10 @@ function checkDefinition(doc, name, def, problems) {
   const at = here(`components/${name}`);
   if (!COMPONENT_NAME.test(name)) problems.push(err("component", at, `'${name}' is not a component name: snake_case, at most 24 characters`));
   if (NODE_TYPES.has(name)) problems.push(err("component", at, `'${name}' is a core node type; a component takes a name of its own`));
-  if (!isObj(def)) { problems.push(err("component", at, "a component is {params, root}")); return; }
-  for (const k of Object.keys(def)) if (k !== "params" && k !== "root") problems.push(err("component", here(`components/${name}`, { property: [k] }), `\`${k}\` - a component is {params, root}`));
+  if (!isObj(def)) { problems.push(err("component", at, "a component is {params, classes, root}")); return; }
+  for (const k of Object.keys(def)) if (k !== "params" && k !== "classes" && k !== "root") problems.push(err("component", here(`components/${name}`, { property: [k] }), `\`${k}\` - a component is {params, classes, root}`));
   checkParams(name, def, problems);
+  checkOwnClasses(doc, name, def, problems);
   if (!isObj(def.root) || typeof def.root.type !== "string") problems.push(err("component", at, "a component needs a `root` node"));
   else checkDefRoot(doc, name, def, problems);
 }
@@ -2382,6 +2395,54 @@ function checkTree(doc, tree, path, body, problems) {
   }
 }
 
+function strings(v) {
+  if (typeof v === "string") return [v];
+  return v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
+}
+
+/* Where each style name is read: a component's name, or null for the document's own trees; as a class or as a string handed to an instance or declared as a default. */
+function styleUsers(doc) {
+  const users = new Map();
+  const add = (name, place) => users.set(name, (users.get(name) ?? new Set()).add(place));
+  const scan = (place, tree) => {
+    for (const [, n] of walk(tree)) {
+      nodeStyleNames(n).forEach((r) => add(r, place));
+      if (componentOf(doc, n, NODE_TYPES)) for (const [k, v] of Object.entries(n)) if (k !== "type" && k !== "id") strings(v).forEach((r) => add(r, place));
+    }
+  };
+  for (const [, tree] of roots(doc)) scan(null, tree);
+  for (const [, tree, comp] of componentTrees(doc)) scan(comp, tree);
+  for (const [comp, def] of Object.entries(doc.components)) {
+    for (const v of Object.values(isObj(def?.params) ? def.params : {})) strings(v).forEach((r) => add(r, comp));
+  }
+  return users;
+}
+
+/* A component's style read outside it is an error naming the owner; a document style read only by one component, a warning to move it. @req UI-68 */
+function checkStyleScope(doc, problems) {
+  const owners = new Map();
+  for (const [comp, def] of Object.entries(doc.components)) for (const cls of Object.keys(ownClasses(def))) owners.set(cls, [...(owners.get(cls) ?? []), comp]);
+  const docStyles = isObj(doc.classes) ? doc.classes : {};
+  const trees = [...[...roots(doc)].map(([path, tree]) => [path, tree, null]), ...componentTrees(doc)];
+  for (const [path, tree, body] of trees) {
+    const own = ownClasses(doc.components[body]);
+    for (const [p, n] of walk(tree, path)) {
+      for (const ref of nodeStyleNames(n)) {
+        if (Object.hasOwn(own, ref) || Object.hasOwn(docStyles, ref) || !owners.has(ref)) continue;
+        const who = owners.get(ref);
+        problems.push(err("component", here(p), `style '${ref}' belongs to component ${who.join(" and ")}: define it in the document, or move this use into ${who.length > 1 ? "one of them" : "it"}`,
+          { data: { code: "style-scope", name: ref, owner: who[0], owners: who } }));
+      }
+    }
+  }
+  const users = styleUsers(doc);
+  for (const name of Object.keys(docStyles)) {
+    const at = [...(users.get(name) ?? [])];
+    if (at.length !== 1 || at[0] === null || Object.hasOwn(ownClasses(doc.components[at[0]]), name)) continue;
+    problems.push(warn("component", { style: name }, `style '${name}' is used only in ${at[0]}; move it there`, { data: { code: "style-only-in", name, owner: at[0] } }));
+  }
+}
+
 /** A document's components: each definition, each instance's id and parameters, and every `param`. */
 export function checkComponents(doc, problems) {
   if (!isObj(doc.components)) {
@@ -2391,6 +2452,7 @@ export function checkComponents(doc, problems) {
   for (const [name, def] of Object.entries(doc.components)) checkDefinition(doc, name, def, problems);
   for (const [path, tree] of roots(doc)) checkTree(doc, tree, path, null, problems);
   for (const [path, tree, name] of componentTrees(doc)) checkTree(doc, tree, path, name, problems);
+  checkStyleScope(doc, problems);
 }
 
 const NAMING = new Set(["$", "set", "emit"]);
@@ -2437,6 +2499,22 @@ function relocate(f, origin) {
   return out;
 }
 
+/* A finding on `<component>.<style>` is the component's own `classes/<style>`, worded as written. */
+function relocateOwn(f, written, owned) {
+  if (!owned.length) return f;
+  const [, q] = /^classes\/([^/]+)/.exec(f.path ?? "") ?? [];
+  const name = q ?? f.style ?? "";
+  const hit = owned.find(([c, cls]) => name === `${c}.${cls}`);
+  let out = f;
+  if (hit) {
+    const path = `components/${hit[0]}/classes/${hit[1]}${q ? f.path.slice(`classes/${q}`.length) : ""}`;
+    const { style, ...rest } = f;
+    out = { ...rest, path, where: path + (q && String(f.where).startsWith(f.path) ? f.where.slice(f.path.length) : "") };
+  }
+  for (const [c, cls] of owned) out = { ...out, message: out.message.split(`'${c}.${cls}'`).join(`'${cls}' (in ${c})`) };
+  return out;
+}
+
 function checkWithComponents(written, opts) {
   const problems = [];
   checkComponents(written, problems);
@@ -2444,9 +2522,10 @@ function checkWithComponents(written, opts) {
   if (problems.some((f) => f.severity === "error")) return problems;
   const ex = expand(written, NODE_TYPES);
   if (ex.tooBig) return [...problems, err("component", here("components"), "an instance's scope prefix is over 96 bytes: shorten its ids")];
+  const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
   for (const f of check(ex.doc, opts)) {
-    const g = relocate(f, ex.origin);
+    const g = relocateOwn(relocate(f, ex.origin), written, owned);
     const key = JSON.stringify([g.rule, g.path, g.property, g.style, g.message]);
     if (!seen.has(key)) problems.push(g);
     seen.add(key);

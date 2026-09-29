@@ -63,7 +63,8 @@ The same document in both forms:
   are the class.
 - `<components>` holds one `<component name="…">` per component (`lumilang/SPEC.md`
   §6, Components); its other attributes are the component's keys
-  (`params.label="null" params.max="100"`), its one child element its `root`.
+  (`params.label="null" params.max="100"`), an optional first `<classes>` (as
+  above) its own `classes`, then its one child element its `root`.
   An instance is an element named by the component, `<channel_strip id="ch1"
   label="CH 1"/>`, and a parameter's value in a body is `{param=label}`.
 - `<layer>` is one entry of `layers`; its one child element is its `root`.

@@ -2,9 +2,9 @@
 import { DiagnosticSeverity } from "vscode-languageserver";
 import { findNodeAtLocation } from "jsonc-parser";
 import { isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
-import { docExprs, nodeSegs } from "@lumilang/check/lumilangwalk";
+import { docExprs, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
-import { closest, inner, nodeStyleRefs, nodes, ownObjects, setAt, span, strRange, val } from "./tree.js";
+import { before, closest, inner, nodeStyleRefs, nodes, ownObjects, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
 const warn = (range, message, fixes = []) => ({
   range, message, severity: DiagnosticSeverity.Warning, source: "lumilang-lsp",
@@ -13,21 +13,31 @@ const warn = (range, message, fixes = []) => ({
 
 const replace = (range, best) => [{ title: `Change to '${best}'`, edits: [{ range, newText: best }] }];
 
-function unusedStyles(c, used) {
-  return (val(c.tree, "classes")?.children || []).filter((p) => !used.has(p.children[0].value)).map((p) => {
-    const name = p.children[0].value;
-    return warn(span(c.doc, p.children[0]), `style '${name}' is never used`,
-      [{ title: `Remove style '${name}'`, edits: setAt(c.doc, ["classes", name], undefined) }]);
-  });
+/* Each style table with its component: the document's (null) and every component's own; a use is counted as `component.name` for an own style. */
+function styleTables(c) {
+  const comps = val(c.tree, "components")?.children || [];
+  return [[[], null, val(c.tree, "classes")], ...comps.map((p) => [["components", p.children[0].value], p.children[0].value, val(p.children[1], "classes")])];
 }
 
-function unknownStyle(c, str) {
-  const name = str.value, at = inner(c.doc, str), best = closest(name, c.styles);
+function unusedStyles(c, used) {
+  return styleTables(c).flatMap(([at, comp, table]) => (table?.children || [])
+    .filter((p) => !used.has(comp ? `${comp}.${p.children[0].value}` : p.children[0].value)).map((p) => {
+      const name = p.children[0].value;
+      return warn(span(c.doc, p.children[0]), `style '${name}' is never used`,
+        [{ title: `Remove style '${name}'`, edits: removeStyle(c.doc, c.tree, [...at, "classes"], name) }]);
+    }));
+}
+
+function unknownStyle(c, str, comp, own) {
+  const name = str.value, at = inner(c.doc, str), best = closest(name, [...own, ...c.styles]);
   return warn(at, `no style named '${name}'`, [
     ...(best ? replace(at, best) : []),
-    { title: `Create style '${name}'`, edits: setAt(c.doc, ["classes", name], {}) },
+    { title: `Create style '${name}'`, edits: setAt(c.doc, [...(comp ? ["components", comp] : []), "classes", name], {}, before("root")) },
   ]);
 }
+
+/* Styles some component owns: used outside it, lumilangcheck reports them, so no "no style named" here. */
+const ownedStyles = (data) => new Set(Object.values(data.components || {}).flatMap((d) => Object.keys(ownClasses(d))));
 
 const known = (c, name, bindings) => !c.state || bindings.has(name) || Object.hasOwn(c.state, name);
 
@@ -63,11 +73,14 @@ function exprRefs(c) {
 }
 
 export function references(c) {
-  const out = [], used = new Set();
+  const out = [], used = new Set(), owned = ownedStyles(c.data);
   for (const [node, scope] of nodes(c.tree, c.data, true)) {
+    const comp = scope.body ? scope.path.split("/")[1] : null;
+    const own = Object.keys(ownClasses(c.data.components?.[comp]));
     for (const str of nodeStyleRefs(node)) {
-      used.add(str.value);
-      if (!c.styles.includes(str.value)) out.push(unknownStyle(c, str));
+      const mine = own.includes(str.value);
+      used.add(mine ? `${comp}.${str.value}` : str.value);
+      if (!mine && !c.styles.includes(str.value) && !owned.has(str.value)) out.push(unknownStyle(c, str, comp, own));
     }
     if (!scope.body) out.push(...bindingRefs(c, node, scope));   // a body's keys are its instance's
     const low = contrast(c, node, scope);

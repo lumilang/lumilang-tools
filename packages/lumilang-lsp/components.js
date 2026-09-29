@@ -1,12 +1,13 @@
 /* Components in the editor: an instance's parameters completed and hovered, and
  * go-to-definition from an instance, one of its parameters or a `{"param": …}` to
  * where the component declares it, a library's in its own file (FMT-5). On JSON
- * paths; xml.js maps XML onto them. @req UI-58 @req FMT-5 */
+ * paths; xml.js maps XML onto them. @req UI-58 @req UI-68 @req FMT-5 */
 import { CompletionItemKind, MarkupKind } from "vscode-languageserver";
 import { NODE_TYPES } from "@lumilang/check";
 import { PLACEMENT, componentOf } from "@lumilang/check/lumilangexpand";
 import { visible } from "@lumilang/check/lumilanglib";
-import { prop, val } from "./tree.js";
+import { ownClasses } from "@lumilang/check/lumilangwalk";
+import { isStyleRef, prop, val } from "./tree.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const valueAt = (data, path) => path.reduce((v, s) => (v === null || v === undefined ? v : v[s]), data);
@@ -28,6 +29,15 @@ export const bodyOf = (path) => (path[0] === "components" && typeof path[1] === 
 
 /** The names a node's `type` may take for a component: the document's own and its libraries' as written. */
 export const componentNames = (data, libs = []) => [...Object.keys(isObj(data?.components) ? data.components : {}), ...visible(data, libs).components.keys()];
+
+/** Where style `name`, read at `path`, is defined: its component's own, else the document's; `{owner, body, at}` or null. */
+export function styleHome(data, path, name) {
+  const comp = bodyOf(path);
+  const own = ownClasses(data.components?.[comp]);
+  if (Object.hasOwn(own, name)) return { owner: comp, body: own[name], at: ["components", comp, "classes", name] };
+  if (isObj(data.classes) && Object.hasOwn(data.classes, name)) return { owner: null, body: data.classes[name], at: ["classes", name] };
+  return null;
+}
 
 /** A component, as hover shows it: its qualified name and library, its parameters and what an instance takes. */
 export function componentDoc(name, def, seen = null) {
@@ -72,7 +82,7 @@ export function libDefinition(data, path, atKey, libs = []) {
   return { file, at: key === "type" ? [] : ["params", key] };
 }
 
-/** The tree node a definition lies at, for the spot at `path`: a component's name, or one of its params. */
+/** The tree node a definition lies at, for the spot at `path`: a component's name, one of its params, or a style. */
 export function definitionNode(tree, data, path, atKey) {
   const key = path[path.length - 1];
   const comps = val(tree, "components");
@@ -81,5 +91,7 @@ export function definitionNode(tree, data, path, atKey) {
   if (inst && atKey) return prop(val(val(comps, inst[0]), "params"), key)?.children[0];
   const body = bodyOf(path);
   if (body && key === "param" && !atKey) return prop(val(val(comps, body), "params"), valueAt(data, path))?.children[0];
-  return undefined;
+  const name = !atKey && isStyleRef(path) && valueAt(data, path);
+  const home = typeof name === "string" && styleHome(data, path, name);
+  return home ? prop(home.at.slice(0, -1).reduce((n, seg) => val(n, seg), tree), name)?.children[0] : undefined;
 }

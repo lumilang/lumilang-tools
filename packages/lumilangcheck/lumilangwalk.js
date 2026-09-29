@@ -6,6 +6,9 @@ import { EXPR_CONTEXTS, ruleNames } from "./lumiexpr.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
+/** A component's own `classes`, `{}` when it declares none. */
+export const ownClasses = (def) => (isObj(def?.classes) ? def.classes : {});
+
 /** Each node tree's root, `[path, node]`: `root`, then `layers/<i>/root`. */
 export function* roots(doc) {
   if (!isObj(doc)) return;
