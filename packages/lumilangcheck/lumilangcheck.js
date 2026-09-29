@@ -1830,8 +1830,8 @@ export function checkSwipe(doc, problems) {
 
 // Native kinds whose pressed or checked look the renderer already draws.
 const OWN_PRESS_LOOK = new Set(["button", "toggle", "slider"]);
-const LAYER_COST = "renders the whole node through an LVGL layer, an offscreen buffer "
-  + "drawn every frame it changes; `background_opacity` fades the fill alone for nothing";
+const LAYER_COST = "renders the whole node through an LVGL transform layer, an offscreen buffer allocated whole "
+  + "whenever the node is drawn and redrawn every frame it changes";
 const W = motionData.while;
 const LAYER_PROPS = new Set(W.layer_props);
 const GLYPH_PX = W.rotation_glyph_px;
@@ -1930,14 +1930,40 @@ function sidePx(v, dpi) {
   return mm ? (Number(mm[1]) * dpi) / 25.4 : null;
 }
 
-/* The box a node draws a layer of, in px: its own size, an image's picture, a label's glyph; else motion.json's unknown. */
-function boxPx(node, classes, man) {
-  const dpi = man?.dpi ?? 150;
-  const [w, h] = [sidePx(node.width, dpi), sidePx(node.height, dpi)];
-  if (w !== null && h !== null) return [w, h];
-  const g = glyphPx(node, classes, man);
-  const side = g ?? COST.unknown_px;
-  return [w ?? side, h ?? side];
+const dpiOf = (man) => man?.panel?.dpi ?? man?.dpi ?? 150;
+
+/* A node's `width` or `height`: its own, else the last class naming one. */
+function sideOf(node, key, classes) {
+  let v = node[key];
+  for (const r of styleRefs(node)) if (v === undefined && classes[r]?.[key] !== undefined) v = classes[r][key];
+  return v;
+}
+
+/* The box a node draws a layer of, in px: a fixed size (its own or a class's), a label's glyph or an image's picture,
+ * else what its children of known size add up to; null where layout decides (`fill`, a percentage, text). */
+function fixedBox(node, ctx, depth = 0) {
+  const dpi = dpiOf(ctx.man);
+  const side = ["width", "height"].map((k) => sideOf(node, k, ctx.classes));
+  const px = side.map((v) => sidePx(v, dpi));
+  if (side.some((v, i) => px[i] === null && v !== undefined && v !== "hug")) return null;
+  if (px[0] !== null && px[1] !== null) return px;
+  const kids = Array.isArray(node.children) ? node.children : [];
+  if (!kids.length) {
+    const text = node.type === "label" && !fontRole(node, ctx.classes).startsWith("icon");   /* its text's width is layout's */
+    const g = text ? null : glyphPx(node, ctx.classes, ctx.man);
+    return g === null ? null : [px[0] ?? g, px[1] ?? g];
+  }
+  if (depth > 8) return null;
+  const boxes = kids.map((k) => (isObj(k) ? fixedBox(k, ctx, depth + 1) : null));
+  if (boxes.some((b) => b === null)) return null;
+  const main = node.type === "row" ? 0 : node.type === "col" ? 1 : -1;   /* a row adds widths, a col heights */
+  const along = (i) => (i === main ? boxes.reduce((s, b) => s + b[i], 0) : Math.max(...boxes.map((b) => b[i])));
+  return [px[0] ?? along(0), px[1] ?? along(1)];
+}
+
+/* The box motion cost is reckoned on: fixedBox, else motion.json's unknown. */
+function boxPx(node, ctx) {
+  return fixedBox(node, ctx) ?? [COST.unknown_px, COST.unknown_px];
 }
 
 /* The glyph a turning node draws, in px: an image's picture (every branch of a pick), a
@@ -1948,9 +1974,13 @@ function glyphPx(node, classes, man) {
     const sizes = srcs.map((s) => man?.images?.[s]).filter(Boolean).map((b) => Math.max(b.w, b.h));
     return sizes.length ? Math.max(...sizes) : null;
   }
-  if (node.type !== "label") return null;
+  return node.type === "label" ? FONT_PX[fontRole(node, classes)] ?? null : null;
+}
+
+/* A label's font role: the last class naming one, else body. */
+function fontRole(node, classes) {
   const roles = styleRefs(node).map((r) => classes[r]?.font).filter((f) => typeof f === "string");
-  return FONT_PX[roles.length ? roles[roles.length - 1] : "body"] ?? null;
+  return roles.length ? roles[roles.length - 1] : "body";
 }
 
 /* How a property moves on this node: through a layer, the image's own transform, the shape's points, or paint. */
@@ -1963,7 +1993,7 @@ function moveKind(node, prop) {
 /* What one node's motion costs a frame (% of a 160 MHz core) and in LVGL pool (bytes): one layer
  * for the node however many layered properties move it, sized by its box. */
 function nodeCost(node, props, ctx) {
-  const [w, h] = boxPx(node, ctx.classes, ctx.man);
+  const [w, h] = boxPx(node, ctx);
   const area = (w * h) / (24 * 24);
   let cpu = 0, bytes = 0, layer = false;
   for (const prop of props) {
@@ -1973,20 +2003,42 @@ function nodeCost(node, props, ctx) {
     else if (k === "shape") { cpu += COST.shape_turn_pct_48px; bytes += COST.shape_turn_bytes; }
     else cpu += COST.paint_pct;
   }
-  if (layer) { cpu += COST.layer_pct_24px * area; bytes += COST.layer_bytes_24px * area; }
+  if (layer) { cpu += COST.layer_pct_24px * area; bytes += layerBytes(w, h, ctx.man?.panel?.w); }
   return { cpu, bytes };
+}
+
+const LAYER = W.layer;
+const kb = (bytes) => Math.round(bytes / 102.4) / 10;
+
+/** The pool one transform layer over a `w` x `h` px box takes (motion.json while.layer), its scratch rows included. */
+export function layerBytes(w, h, hres = LAYER.hres_px) {
+  const pad = 2 * LAYER.pad_px;
+  return (w + pad) * (h + pad) * LAYER.bytes_px + LAYER.scratch_bytes_per_hres_px * hres;
+}
+
+/* Whether a transform layer the looks draw `node` through fits the pool: held or moving, it is allocated whole
+ * when the node is drawn, and the panel draws the node untransformed when it doesn't (display-fleet#1173). */
+function checkLayerFits(node, box, at, ctx) {
+  const limit = MOTION_BUDGET[ctx.display]?.layer_max_bytes;
+  if (!limit) return;
+  const over = `over the ${ctx.display} class's ${kb(limit)} KB for one layer (motion.json while.budget): it may not `
+    + "fit beside the page's widgets, and the panel then draws the node untransformed";
+  if (!box) {
+    ctx.problems.push(warn("while", at, `a transform layer as big as layout makes this node (a tile's is 40-100 KB), likely ${over}`));
+    return;
+  }
+  const bytes = layerBytes(box[0], box[1], ctx.man?.panel?.w);
+  if (bytes > limit) ctx.problems.push(warn("while", at, `a ${kb(bytes)} KB transform layer, ${over}`));
 }
 
 /* A node's looks: the layers they draw through, and what its motion that can run at once costs -
  * its repeating entries, and its watched changes, which the server can fire together. */
 function checkNodeLooks(node, at, mult, ctx) {
   const list = nodeWhile(node, ctx.classes);
-  const own = new Set(Array.isArray(node.while) ? node.while : []);
   const layered = new Set(), moving = new Set();
   for (const en of list) {
     for (const [prop] of lookProps(en)) {
-      /* `opacity` is a layer on any node: said where it is written, a class's once (checkWhile). */
-      if (moveKind(node, prop) === "layer" && (prop !== "opacity" || own.has(en))) layered.add(prop);
+      if (moveKind(node, prop) === "layer") layered.add(prop);
       if (repeats(en)) moving.add(prop);
     }
   }
@@ -2004,6 +2056,11 @@ function checkNodeLooks(node, at, mult, ctx) {
     }
   }
   for (const prop of layered) ctx.problems.push(warn("while", at, `\`${prop}\` in a look ${LAYER_COST}`));
+  /* A transform layer, held or moving, a tap's or hold's one-shot included. */
+  const oneShots = ["tap", "hold", "change"].map((t) => node.on?.[t]).filter(isObj);
+  let transform = false;
+  for (const en of [...list, ...oneShots]) for (const [p] of lookProps(en)) transform ||= moveKind(node, p) === "layer";
+  if (transform) checkLayerFits(node, fixedBox(node, ctx), at, ctx);
 }
 
 /* An `on` trigger's one-shot motion: a round trip, so `from` is read. */
@@ -2045,9 +2102,6 @@ function checkPressLook(node, at, classes, problems) {
   if ("checked" in node && change !== undefined && !(isObj(change) && ("$" in change || "expr" in change))) {
     problems.push(warn("while", here(at, { property: ["checked"] }), "`checked` beside `on.change`: a tap reports "
       + "the requested `!checked` with `on.tap`; a change verb would report the same flip twice"));
-  }
-  if (node.transition_property === "opacity") {
-    problems.push(warn("while", here(at, { property: ["transition_property"] }), `\`transition_property: opacity\` ${LAYER_COST}`));
   }
   const tappable = node.on && ("tap" in node.on || "hold" in node.on);
   if (!tappable || OWN_PRESS_LOOK.has(node.type)) return;
@@ -2106,11 +2160,8 @@ export function checkWhile(doc, problems, man = null) {
       const [loc] = styleLoc(name, "");
       return { ...loc, property: [...(loc.property || []), "while", i] };
     }, problems, name.endsWith("/style") ? "" : `style '${name}': `);
-    if (st.while.some((en) => isObj(en) && "opacity" in en)) {
-      problems.push(styleFinding(warn, "while", name, `: \`opacity\` in a look ${LAYER_COST}`));
-    }
   }
-  const ctx = { problems, man, classes, cpu: 0, bytes: 0, loops: 0 };
+  const ctx = { problems, man, classes, display: man?.display ?? "colour", cpu: 0, bytes: 0, loops: 0 };
   for (const [path, root] of roots(doc)) {
     walkCopies(root, [path], {}, 1, (node, keys, parent, mult) => {
       if (!("type" in node)) return false;
@@ -2134,7 +2185,7 @@ export function checkWhile(doc, problems, man = null) {
 /** The motion a document can run at once, for a report: moving nodes, CPU %, layer bytes. */
 export function motionLoad(written, man = null) {
   const doc = inlineAsClasses(written);
-  const ctx = { problems: [], man, classes: doc.classes || {}, cpu: 0, bytes: 0, loops: 0 };
+  const ctx = { problems: [], man, classes: doc.classes || {}, display: man?.display ?? "colour", cpu: 0, bytes: 0, loops: 0 };
   for (const [path, root] of roots(doc)) {
     walkCopies(root, [path], {}, 1, (node, keys, parent, mult) => {
       if ("type" in node) checkNodeLooks(node, here(keys.join("/")), mult, ctx);
