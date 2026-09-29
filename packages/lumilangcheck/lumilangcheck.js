@@ -995,6 +995,42 @@ export function checkGrowAxis(doc, problems) {
   }
 }
 
+/* [main, cross] of a flowing container; a grid (`columns`) sizes its cells itself. */
+const flowAxes = (n) => ("columns" in n ? null : { row: ["width", "height"], col: ["height", "width"] }[n.type]);
+
+/* Whether `n`'s size on `axis` comes from something other than its own content, as apply_size() resolves it:
+ * a length or percent, or a stretch/`fill`/`grow` into an ancestor that is itself definite there. */
+function definiteOn(n, axis, up) {
+  const v = n[axis];
+  if (v === "hug") return false;
+  if ((v != null && v !== "fill") || n[`min_${axis}`] != null) return true;   // a minimum is a floor, never 0
+  const p = up.at(-1);
+  if (!p) return v === "fill";                // a root is built with no flow: unset, it hugs
+  const flow = flowAxes(p);
+  if (!flow) return "columns" in p || v === "fill";   // a grid cell sets its child; a box's hugs unless `fill`
+  const stretches = axis === flow[1] ? v === "fill" || (v == null && ["row", "col", "box"].includes(n.type))
+    : v === "fill" || n.grow > 0;
+  return stretches && definiteOn(p, axis, up.slice(0, -1));
+}
+
+/* A row or col stretched across a parent that hugs that axis takes its size from its siblings, not from its
+ * own content, and is 0 with none (#976, #1172). */
+export function checkStretchIntoHug(doc, problems) {
+  function walk(raw, path, up) {
+    const kids = raw.type === "shapes" ? [] : raw.children || [];
+    if (nodeRepeatCount(raw) !== null) return kids.forEach((k, i) => walk(k, `${path}/${i}`, up));   // laid out in its parent
+    const n = patched(doc, raw, null), p = up.at(-1), flow = p && flowAxes(p);
+    const cross = flow && n[flow[1]];
+    if (flow && ["row", "col"].includes(n.type) && (cross == null || cross === "fill") && !definiteOn(p, flow[1], up.slice(0, -1))) {
+      problems.push(warn("stretch", here(path), `this ${n.type} stretches to its ${p.type}'s ${flow[1]}, and that `
+        + `${p.type} hugs its ${flow[1]}: the ${n.type} gets its siblings' ${flow[1]}, not its own content's `
+        + `(none at all when it has no siblings) - give it \`${flow[1]}: "hug"\`, or the ${p.type} a ${flow[1]}`));
+    }
+    kids.forEach((k, i) => walk(k, `${path}/${i}`, [...up, n]));
+  }
+  for (const [path, root] of roots(doc)) walk(root, path, []);
+}
+
 // A bound number that changes length moves what is laid out beside it (UI-7).
 const definite = (w) => w != null && w !== "hug";
 
@@ -2505,6 +2541,7 @@ export function check(written, opts = {}) {
   checkPercent(doc, problems);
   checkScrollIds(doc, problems);
   checkGrowAxis(doc, problems);
+  checkStretchIntoHug(doc, problems);
   checkStableText(doc, problems);
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);
