@@ -657,32 +657,98 @@ export function checkMotion(doc, man, problems, strict = false) {
 
 const VIRT_VIEW_LINES = 14;
 
-function eachWindow(node) {
+/* An `each`'s charged items, as each_charge() counts them: a `limit` or `overscan` that is not a number falls
+ * back as each_params() does, and a `wrap` anywhere keeps the whole limit. */
+function eachWindow(node, classes = {}) {
   const each = node.each;
-  const maxItems = each.limit ?? 16;
-  if (node.wrap === true || Object.values(node.when || {}).some((p) => p && p.wrap === true)) return maxItems;
-  const margin = each.overscan ?? (each.overflow === "page" ? 0 : 1);
+  const maxItems = Number.isInteger(each.limit) ? each.limit : 16;
+  if (nodeOrClassStates(node, classes, (o) => states(o, "wrap", (v) => v === true))) return maxItems;
+  const margin = Number.isInteger(each.overscan) ? each.overscan : (each.overflow === "page" ? 0 : 1);
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
-export function countNodes(node) {
+/* Bytes of LVGL pool per widget kind, and the fixed charges: panel/main/lumilang_budget.inc's
+ * node_bytes() and lumilang.h's LUMILANG_*_BYTES, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
+export const NODE_BYTES = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
+  bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896 };
+export const BUDGET_BYTES = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64 };
+
+const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
+const hasCols = (o) => states(o, "columns", (v) => typeof v === "number");
+
+/* Every class a `class` names, every branch of a conditional one: a ceiling must not depend on the state. */
+function namedClasses(ref, out = []) {
+  if (typeof ref === "string") out.push(ref);
+  else if (Array.isArray(ref)) ref.forEach((r) => namedClasses(r, out));
+  else if (ref && typeof ref === "object") { namedClasses(ref.then, out); namedClasses(ref.else, out); }
+  return out;
+}
+
+/* The node, its style, or any class it or a `when` patch names: node_or_class_states(). */
+function nodeOrClassStates(node, classes, pred) {
+  if (pred(node) || pred(node.style)) return true;
+  const refs = [node.class, ...Object.values(node.when || {}).map((p) => p && p.class)];
+  return namedClasses(refs).some((n) => pred(classes[n]));
+}
+
+/* A node's widgets and pool bytes in one walk, as the device's cost_walk() charges them (an instance as
+ * its definition in its own scope, which is what the expanded document holds). */
+function cost(node, classes) {
   const kids = widgetChildren(node);
+  const sum = (list, cell = 0) => list.reduce((a, k) => {
+    const c = cost(k, classes);
+    return { nodes: a.nodes + c.nodes, bytes: a.bytes + c.bytes + cell * gridCells(k) };
+  }, { nodes: 0, bytes: 0 });
   const c = nodeRepeatCount(node);
-  if (c !== null) return c * kids.reduce((sum, k) => sum + countNodes(k), 0);
-  let own = 1;
-  if (["button", "arc"].includes(node.type) && "text" in node) own += 1;
-  if ("each" in node && kids.length) return own + eachWindow(node) * countNodes(kids[0]);
-  return own + kids.reduce((sum, k) => sum + countNodes(k), 0);
+  if (c !== null) {
+    const one = sum(kids);
+    return { nodes: c * one.nodes, bytes: c * one.bytes };
+  }
+  // The panel charges the text as sent, escapes included: counted here as JSON writes it, any non-ASCII as \\uXXXX.
+  const textBytes = (t) => typeof t === "string" ? JSON.stringify(t).replace(/[^\x00-\x7f]/g, "\\uXXXX").length - 1
+    : t === undefined ? 0 : BUDGET_BYTES.binding_text;
+  let nodes = 1, bytes = NODE_BYTES[node.type] ?? BUDGET_BYTES.node_max;
+  if (node.type === "label") bytes += textBytes(node.text);
+  if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += NODE_BYTES.label + textBytes(node.text); }
+  const cell = nodeOrClassStates(node, classes, hasCols) ? BUDGET_BYTES.grid_cell : 0;
+  if ("each" in node && kids.length) {
+    const w = eachWindow(node, classes), one = sum(kids.slice(0, 1), cell);
+    return { nodes: nodes + w * one.nodes, bytes: bytes + w * one.bytes };
+  }
+  const all = sum(kids, cell);
+  return { nodes: nodes + all.nodes, bytes: bytes + all.bytes };
+}
+
+/* The grid cells a child takes: one, or a repeat's every copy of each child (grid_cells()). */
+function gridCells(node) {
+  const c = nodeRepeatCount(node);
+  return c === null ? 1 : c * widgetChildren(node).reduce((a, k) => a + gridCells(k), 0);
+}
+
+export function countNodes(node) {
+  return cost(node, {}).nodes;
 }
 
 export function checkBudget(doc, man, problems) {
-  let nodes = 0;
-  for (const [, r] of roots(doc)) nodes += countNodes(r);
-  nodes += 3 * (doc.layers || []).length;
+  const classes = doc.classes || {};
+  let nodes = 0, bytes = BUDGET_BYTES.screen;
+  for (const [, r] of roots(doc)) {
+    const c = cost(r, classes);
+    nodes += c.nodes;
+    bytes += c.bytes;
+  }
+  const layers = (doc.layers || []).length;
+  nodes += 3 * layers;
+  bytes += 3 * layers * NODE_BYTES.box;
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
     problems.push(err("budget", here("root"), `${nodes} nodes exceeds the device's limit of ${limit} — `
       + `the device refuses it (CAP-1)`));
+  }
+  const pool = man.pool_bytes;
+  if (pool && bytes + BUDGET_BYTES.reserve > pool) {
+    problems.push(err("budget", here("root"), `its widgets cost about ${bytes} bytes of LVGL pool, and the device has `
+      + `${pool} for a document with ${BUDGET_BYTES.reserve} kept for the draw — the device refuses it (CAP-1)`));
   }
 }
 
