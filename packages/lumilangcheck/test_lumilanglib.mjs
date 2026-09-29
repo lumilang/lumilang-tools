@@ -70,6 +70,28 @@ refused(doc({ l: "leaky@1" }, inst("l.tile")), "lib-scope", /outside its scope/,
 refused(doc({ d: { lib: "demo@1", classes: { card: { background_color: "#ff0000" } } } }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a patch");
 refused(doc({ h: "hexy@1" }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a look");
 
+{
+  // @req UI-68 - a component's own `classes` are its own, whatever a library or an import calls the same name.
+  const demo = byName("demo", "1.0.0");
+  const scoped = { ...structuredClone(demo), lib: "scoped", export: ["pip", "card"], looks: {},
+    components: { pip: { classes: { card: { background_color: "accent" }, dot: { border_radius: "1mm" } }, root: { type: "box", class: ["card", "dot"] } } } };
+  const held = [...libs, scoped];
+  const viaLib = resolve(doc({ s: "scoped@1" }, { type: "col", children: [{ type: "s.pip", id: "a" }] }), held);
+  ok(!viaLib.problems.length, `a library component's own class is not outside its scope (${viaLib.problems.map((f) => f.message).join("; ")})`);
+  ok(JSON.stringify(viaLib.doc.components.pip.root.class) === '["card","dot"]' && "dot" in viaLib.doc.components.pip.classes && !("card" in (viaLib.doc.classes ?? {})),
+    "... it keeps its name and its body, and the library's class of that name is not inlined for it");
+  ok(!checkLibrary(scoped, held).some((f) => f.severity !== "info"), `libcheck accepts a library component's own classes (${checkLibrary(scoped, held).map((f) => f.rule + " " + f.message).join("; ")})`);
+  ok(!check(doc({ s: "scoped@1" }, { type: "col", children: [{ type: "s.pip", id: "a" }] }), { libs: held }).some((f) => f.severity === "error"), "a document using it passes lumilangcheck");
+  const mine = { chip: { classes: { card: { color: "fg" } }, root: { type: "label", class: "card", text: "x" } } };
+  const imported = resolve(doc({ d: { lib: "demo@1", import: ["card"] } }, { type: "col", children: [{ type: "chip", id: "c" }] }, { components: mine }), libs);
+  ok(imported.doc.components.chip.root.class === "card" && !("card" in (imported.doc.classes ?? {})) && !imported.problems.length,
+    "a document component's own class is not the import of the same name, which nothing reaches");
+  const single = resolve(doc({ d: { lib: "demo@1", import: ["tone_on"] } }, { type: "col", children: [{ type: "chip", id: "c" }, { type: "box", id: "b", class: "tone_on" }] },
+    { components: { chip: { classes: { tone_on: { color: "fg" } }, root: { type: "label", class: "tone_on", text: "x" } } } }), libs);
+  ok(single.doc.components.chip.root.class === "tone_on" && single.doc.components.chip.classes.tone_on.color === "fg" && !("class" in single.doc.root.children[1]) && "style" in single.doc.root.children[1],
+    "... and the import's only use elsewhere still becomes an inline style, the component's own class untouched");
+}
+
 const inner = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: "A", tone: "d.card", bogus: 1 }] }), { libs });
 ok(inner.some((f) => f.rule === "component" && /bogus/.test(f.message)), "an instance's own finding stays on the instance");
 const deep = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: 5 }] }), { libs });

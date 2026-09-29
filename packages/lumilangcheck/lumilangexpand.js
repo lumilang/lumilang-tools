@@ -2,13 +2,17 @@
  * once per instance, by the rules panel/main/lumilang_expand.inc applies on the
  * panel; panel/test/test_lumilang_expand.py holds the two to the same output.
  * Each written node's source is kept, so a finding lands where it was
- * written. Shared by lumilangcheck.js and tools/lumilang-lsp. @req UI-58 */
+ * written. A component's own `classes` are written into the document's as
+ * `<component>.<name>`, and a `class` inside its body names them first.
+ * Shared by lumilangcheck.js and tools/lumilang-lsp. @req UI-58 @req UI-68 */
 
 export const MAX_DEPTH = 8;
 export const PREFIX_MAX = 96;
 /** An instance's keys that place its root rather than name a parameter. */
 export const PLACEMENT = new Set(["width", "height", "min_width", "min_height", "max_width",
   "max_height", "grow", "span", "at", "hidden", "when"]);
+
+import { ownClasses } from "./lumilangwalk.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
@@ -55,6 +59,25 @@ class Expander {
     if (s.startsWith("/")) return s.slice(1);
     const local = !verb && (s.startsWith(".") || has(sc.bind, s) || has(sc.group, s));
     return local ? s : sc.prefix + s;
+  }
+
+  // A class name in a component's body: its own `<component>.<name>` when it declares one, else the document's.
+  className(sc, s) {
+    return has(sc.comp?.classes, s) ? `${sc.comp.name}.${s}` : s;
+  }
+
+  // A `class`: a name, a list, a condition's branches or a param, each read in the scope it was written in.
+  classValue(sc, v) {
+    if (typeof v === "string") return this.className(sc, v);
+    if (Array.isArray(v)) return v.map((e) => this.classValue(sc, e));
+    if (!isObj(v)) return v;
+    if (sc.inst && isParamRef(v)) {
+      const at = typeof v.param === "string" ? this.paramAt(sc, v.param) : null;
+      return at ? this.classValue(at[1], at[0]) : null;
+    }
+    const out = {};
+    for (const [k, m] of Object.entries(v)) out[k] = k === "then" || k === "else" ? this.classValue(sc, m) : this.value(sc, m, k, "class");
+    return out;
   }
 
   paramAt(sc, name) {
@@ -137,6 +160,7 @@ class Expander {
     const out = {};
     for (const [k, m] of Object.entries(v)) {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
+      else if (k === "class") out[k] = this.classValue(sc, m);
       else out[k] = this.value(k === "children" ? inner : sc, m, k, key, k === "children" ? at : null);
     }
     return out;
@@ -148,7 +172,8 @@ class Expander {
     if (!isObj(root) || typeof id !== "string" || sc.depth >= MAX_DEPTH) return this.node(sc, node, null, at);
     if (sc.prefix.length + id.length + 5 >= PREFIX_MAX) { this.tooBig = true; return null; }
     const prefix = `${sc.prefix}${id}${sc.sub >= 0 ? `_${sc.sub}` : ""}.`;
-    const inner = { caller: sc, inst: node, params: isObj(def.params) ? def.params : null, bind: null, prefix, depth: sc.depth + 1, sub: -1, total: 0 };
+    const inner = { caller: sc, inst: node, params: isObj(def.params) ? def.params : null, bind: null, prefix, depth: sc.depth + 1, sub: -1, total: 0,
+      comp: { name: node.type, classes: ownClasses(def) } };
     const kids = root.type === "shapes" ? { ...inner, group: root.binding } : inner;   // a group root names its own bindings
     const src = `components/${node.type}/root`;
     if (at) this.origin.set(at.ep, { path: src, instance: prefix.slice(0, -1), use: at.sp });
@@ -156,6 +181,7 @@ class Expander {
     for (const [k, m] of Object.entries(root)) {
       if (k === "id" || (PLACEMENT.has(k) && Object.hasOwn(node, k))) continue;
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(inner, m);
+      else if (k === "class") out[k] = this.classValue(inner, m);
       else out[k] = this.value(k === "children" ? kids : inner, m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
     }
     out.id = prefix.slice(0, -1);
@@ -208,11 +234,20 @@ class Expander {
 export function expand(doc, core) {
   if (!isObj(doc) || !isObj(doc.components)) return null;
   const x = new Expander(doc, core);
-  const top = { caller: null, inst: null, params: null, bind: null, prefix: "", depth: 0, sub: -1, total: 0 };
+  const top = { caller: null, inst: null, params: null, bind: null, prefix: "", depth: 0, sub: -1, total: 0, comp: null };
   const out = {};
+  // The document's classes, then each component's as `<component>.<name>`: where `classes` stands, else last.
+  const classes = (v) => {
+    const all = isObj(v) ? x.value(top, v, "classes", null) : {};
+    for (const [cn, def] of Object.entries(doc.components)) {
+      for (const [name, body] of Object.entries(ownClasses(def))) all[`${cn}.${name}`] = x.value(top, body, name, "classes");
+    }
+    return all;
+  };
   for (const [k, v] of Object.entries(doc)) {
     if (k === "components") continue;
-    if (k === "root") out.root = x.value(top, v, "root", null, { ep: "root", sp: "root" });
+    if (k === "classes" && isObj(v)) out.classes = classes(v);
+    else if (k === "root") out.root = x.value(top, v, "root", null, { ep: "root", sp: "root" });
     else if (k === "layers" && Array.isArray(v)) {
       out.layers = v.map((layer, i) => (isObj(layer)
         ? Object.fromEntries(Object.entries(layer).map(([lk, lv]) => [lk, lk === "root"
@@ -220,6 +255,10 @@ export function expand(doc, core) {
           : x.value(top, lv, lk, null)]))
         : x.value(top, layer, null, "layers")));
     } else out[k] = x.value(top, v, k, null);
+  }
+  if (!("classes" in doc)) {
+    const own = classes(undefined);
+    if (Object.keys(own).length) out.classes = own;
   }
   return { doc: out, origin: x.origin, tooBig: x.tooBig };
 }

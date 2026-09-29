@@ -4526,6 +4526,16 @@
             "$ref": "#/$defs/component_name"
           }
         },
+        "classes": {
+          "description": "Styles only this component's body sees, named as in the document's `classes`. A `class` in the body resolves here first, then in the document's; expansion writes each as `<component>.<name>` (SPEC.md, Components), so two components may each define `cell`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/style"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/component_name"
+          }
+        },
         "root": {
           "description": "The component's node tree, checked as the expanded document; it states no `id` - it takes the instance's.",
           "type": "object",

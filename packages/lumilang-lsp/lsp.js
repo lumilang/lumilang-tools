@@ -17,6 +17,7 @@ import { jsonStyleActions, xmlStyleActions } from "./inline.js";
 import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
 import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, libDefinition, paramNames } from "./components.js";
 import { visible } from "@lumilang/check/lumilanglib";
+import { ownClasses } from "@lumilang/check/lumilangwalk";
 import { formatJson, formatXml } from "@lumilang/format";
 
 // The pieces a host that checks without a connection (an MCP server) calls directly.
@@ -53,7 +54,10 @@ function documentNames(path, tree, data, c) {
     const bindings = [...nodes(tree)].flatMap(([n]) => (val(n, "binding")?.children || []).map((p) => p.children[0].value));
     return [...Object.keys(c.state || {}), ...bindings];
   }
-  if (isStyleRef(path)) return [...Object.keys(data.classes || {}), ...visible(data, c.libs).classes.keys()];
+  if (isStyleRef(path)) {
+    const own = Object.keys(ownClasses(data.components?.[bodyOf(path)]));
+    return [...own, ...Object.keys(data.classes || {}), ...visible(data, c.libs).classes.keys()];
+  }
   if (path[0] === "use" && (path.length === 2 || path[2] === "lib")) {   // @req FMT-5
     return (c.libs || []).flatMap((l) => [`${l.lib}@${l.version.split(".")[0]}`, `${l.lib}@${l.version}`]);
   }

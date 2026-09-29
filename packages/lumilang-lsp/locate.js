@@ -6,7 +6,7 @@ import { parseTree, printParseErrorCode } from "jsonc-parser";
 import { check, line } from "@lumilang/check";
 import { EXPR_FUNCS } from "@lumilang/check/lumiexpr";
 import { propertiesAt } from "@lumilang/check/schemacheck";
-import { closest, inner, prop, range, span, strRange, val } from "./tree.js";
+import { before, closest, inner, plain, prop, range, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
 const STRICT = { disallowComments: true, allowTrailingComma: false };
 
@@ -55,6 +55,11 @@ const FIXABLE = {
     const best = closest(String(f.data.value), options);
     return { range: home(c.doc, at), message: `"${f.data.value}" is not one of ${options.join(", ")}${dym(best)}`, fixes: rename(c, at.value, best) };
   },
+  "style-scope": (c, f, at) => ({
+    range: home(c.doc, at), message: f.message,
+    fixes: f.data.owners.length === 1 ? [{ title: `Move style '${f.data.name}' from component '${f.data.owner}' to the document`,
+      edits: moveStyle(c, f.data.name, ["components", f.data.owner, "classes"], ["classes"]) }] : [],
+  }),
   "duplicate-id": (c, f, at) => {
     const first = resolve(c.tree, [...f.related.path.split("/"), ...f.related.property]);
     return {
@@ -95,10 +100,24 @@ function inProperty(c, f, target) {
   return { range: home(c.doc, target) };
 }
 
+/* A style moves between the document's `classes` and a component's: the old entry out, the new one in before `root` / `components`. @req UI-68 */
+function moveStyle(c, name, from, to) {
+  const def = from.reduce((n, seg) => val(n, seg), c.tree);
+  const body = plain(prop(def, name)?.children[1]);
+  return [...removeStyle(c.doc, c.tree, from, name), ...setAt(c.doc, [...to, name], body, before(to.length > 1 ? "root" : "components"))];
+}
+
+const STYLE_MOVES = {
+  "style-only-in": (c, f) => ({ title: `Move style '${f.data.name}' into component '${f.data.owner}'`,
+    edits: moveStyle(c, f.data.name, ["classes"], ["components", f.data.owner, "classes"]) }),
+};
+
 function located(c, f) {
   if (f.style) {
     const def = prop(val(c.tree, "classes"), f.style);
-    return def ? { range: span(c.doc, def.children[0]) } : {};
+    if (!def) return {};
+    const fix = STYLE_MOVES[f.data?.code]?.(c, f);
+    return { range: span(c.doc, def.children[0]), fixes: fix ? [fix] : undefined };
   }
   const segs = f.path ? f.path.split("/") : [];
   const at = segs.length && prop(c.tree, segs[0]) ? resolve(c.tree, segs) : null;

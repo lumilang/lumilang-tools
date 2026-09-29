@@ -5,8 +5,9 @@ import { lumilangSchema, motionData } from "@lumilang/check";
 import { exprSiteAt } from "@lumilang/check/lumilangwalk";
 import { CONDITION_KEYS, TIMING_KEYS, whileCondition } from "@lumilang/check/looks";
 import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
+import { styleHome } from "./components.js";
 import { funcDoc } from "./expr.js";
-import { isStyleRef, plain, strOffset } from "./tree.js";
+import { isStyleDecl, isStyleRef, plain, strOffset } from "./tree.js";
 
 const cubic = (u, p1, p2) => 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3;
 /* LVGL's lv_cubic_bezier: y at the u where x(u) = t. */
@@ -81,13 +82,15 @@ const propLine = (theme, prefix = "") => ([k, v]) => {
 const CONDITION = new Set(CONDITION_KEYS);
 const TIMING = new Set(TIMING_KEYS);
 
-function styleDoc(name, body, theme) {
+/* `owner`: the component defining the style, null the document, undefined an inline style. */
+function styleDoc(name, body, theme, owner) {
   if (!body || typeof body !== "object") return null;
+  const where = owner === undefined ? "" : owner === null ? " · defined in the document" : ` · defined in component \`${owner}\``;
   const own = Object.entries(body).filter(([k]) => k !== "when" && k !== "while").map(propLine(theme));
   const looks = (Array.isArray(body.while) ? body.while : []).flatMap((en) => Object.entries(en || {})
     .filter(([k]) => !CONDITION.has(k) && !TIMING.has(k)).map(propLine(theme, `while ${whileCondition(en)}: `)));
   const when = Object.entries(body.when || {}).map(([cls, p]) => `- when \`${cls}\`: ${Object.entries(p).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(", ")}`);
-  return [`**class \`${name}\`** (${theme.dir} ${theme.mode})`, "", ...own, ...looks, ...when].join("\n");
+  return [`**class \`${name}\`** (${theme.dir} ${theme.mode})${where}`, "", ...own, ...looks, ...when].join("\n");
 }
 
 /* @req UI-66 - one `while` entry: how it layers, its timing, and its look beside the base it covers. */
@@ -232,7 +235,10 @@ const VALUE_HOVERS = [
     return name && valueDoc(h.c, name, site?.scope.shapes?.has(name) ? groupValueAt(h.c.data, h.path, name) : undefined);
   }],
   [(h) => COLOUR_KEYS.has(h.key) && isColour(h.value), (h) => colourDoc(h.value, themeOf(h.c.theme))],
-  [(h) => isStyleRef(h.path) && typeof h.value === "string", (h) => styleDoc(h.value, h.c.data?.classes?.[h.value], themeOf(h.c.theme))],
+  [(h) => isStyleRef(h.path) && typeof h.value === "string", (h) => {
+    const home = h.c.data && styleHome(h.c.data, h.path, h.value);
+    return home && styleDoc(h.value, home.body, themeOf(h.c.theme), home.owner);
+  }],
   [(h) => ANGLES.has(h.key) && typeof h.value === "number", (h) => angleDoc(h.value)],
   [(h) => h.key === "radius" && typeof h.value === "number", (h) => radiusDoc(h.value)],
   [(h) => h.key === "rotate" && typeof h.value === "number", (h) => rotateDoc(h.value)],
@@ -257,7 +263,7 @@ const KEY_HOVERS = [
   [(h) => h.path[h.path.length - 2] === "drag" && h.key in DRAG_AXIS, (h) => dragDoc(h.key, h.parent?.[h.key], h.parent)],
   [(h) => h.key === "transition_property", (h) => roleDoc("state", h.parent?.transition_duration)],
   [() => true, whileHover],
-  [(h) => h.path.length === 2 && h.path[0] === "classes", (h) => styleDoc(h.key, h.c.data?.classes?.[h.key], themeOf(h.c.theme))],
+  [(h) => isStyleDecl(h.path), (h) => styleDoc(h.key, h.parent?.[h.key], themeOf(h.c.theme), h.path.length === 4 ? h.path[1] : null)],
   [(h) => h.key === "style" && typeof h.parent?.type === "string", (h) => styleDoc("inline", h.parent.style, themeOf(h.c.theme))],
 ];
 

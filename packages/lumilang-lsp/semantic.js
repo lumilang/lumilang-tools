@@ -9,7 +9,7 @@ import { EVENT_KEYS, LAYOUT_KEYS } from "@lumilang/check/lumilangnames";
 import { docExprs, nodeSegs } from "@lumilang/check/lumilangwalk";
 import { parseXml, toXmlOffset } from "@lumilang/xml";
 import { isColour } from "./colour.js";
-import { isStyleRef, nodes, strOffset } from "./tree.js";
+import { isStyleDecl, isStyleRef, nodes, strOffset } from "./tree.js";
 import { convert, decode } from "./xml.js";
 
 export const LEGEND = {
@@ -73,7 +73,7 @@ function stringKind(path, key, value, scope, c) {
 
 function keyKind(path) {
   const k = path[path.length - 1];
-  if (path.length === 2 && path[0] === "classes") return ["class", "declaration"];
+  if (isStyleDecl(path)) return ["class", "declaration"];
   if (path.length === 2 && path[0] === "components") return ["type", "declaration"];
   if (path.length === 1 && k === "lumilang") return ["property", "structure"];
   if (path[path.length - 2] === "binding" || path[path.length - 2] === "params") return ["parameter", "declaration"];

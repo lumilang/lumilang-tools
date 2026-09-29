@@ -5,6 +5,7 @@
  * libload.js reads a disk. @req FMT-5 */
 import { lumilangSchema, libSchema } from "#data";
 import { isParamRef } from "./lumilangexpand.js";
+import { ownClasses } from "./lumilangwalk.js";
 import { mergeWhile } from "./looks.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -74,6 +75,9 @@ function paramsIn(ref, out) {
   else if (Array.isArray(ref)) ref.forEach((r) => paramsIn(r, out));
   else if (isObj(ref)) for (const k of ["then", "else"]) paramsIn(ref[k], out);
 }
+
+/* `sc` seen from inside component `def`: its own `classes` are its own, whatever the scope calls the same name. */
+const within = (sc, def) => (isObj(def?.classes) ? { ...sc, own: new Set(Object.keys(ownClasses(def))) } : sc);
 
 /* Resolution of one document or library: scopes, what they reach, and the names those take inlined. */
 class Resolver {
@@ -168,6 +172,7 @@ class Resolver {
 
   /* What `name` refers to in `sc`: `{use, name}` a library's, `{local}` the document's own, `{problem}`, or null (core, or lumilangcheck's to judge). */
   lookup(sc, kind, name) {
+    if (kind === "class" && sc.own?.has(name)) return null;
     if (kind === "component" && CORE.has(name)) return null;
     const dot = name.indexOf(".");
     const use = dot > 0 ? sc.uses.get(name.slice(0, dot)) : null;
@@ -209,8 +214,9 @@ class Resolver {
   inline(item) {
     const src = item.use.lib.components[item.name];
     item.body = Object.fromEntries(Object.entries(src).filter(([k]) => k !== "example").map(([k, v]) => [k, structuredClone(v)]));
-    this.defaults(item.body, src, item.use.scope, `components/${item.name}`);
-    this.tree(item.body.root, item.use.scope, `components/${item.name}/root`);
+    const sc = within(item.use.scope, src);
+    this.defaults(item.body, src, sc, `components/${item.name}`);
+    this.tree(item.body.root, sc, `components/${item.name}/root`);
   }
 
   /* A class-typed param's default names a class in the definition's own scope. */
@@ -302,9 +308,9 @@ function assembleDoc(doc, items) {
 }
 
 /* Each class a plain `class` names -> the objects naming it; one a condition picks lists null. */
-function classUses(trees) {
+function classUses(trees, own = new Set()) {
   const uses = new Map();
-  const add = (name, holder) => uses.set(name, [...(uses.get(name) ?? []), holder]);
+  const add = (name, holder) => own.has(name) || uses.set(name, [...(uses.get(name) ?? []), holder]);
   const walk = (v) => {
     if (Array.isArray(v)) return v.forEach(walk);
     if (!isObj(v)) return;
@@ -320,7 +326,10 @@ function classUses(trees) {
 
 /* UI-52 on what was inlined: a library class one node names as its only class becomes that node's `style`. */
 function styleSingles(out, inlined) {
-  const uses = classUses([out.root, out.layers, Object.values(out.components ?? {}).map((c) => c?.root)]);
+  const uses = classUses([out.root, out.layers]);
+  for (const c of Object.values(out.components ?? {})) {
+    for (const [name, holders] of classUses(c?.root, new Set(Object.keys(ownClasses(c))))) uses.set(name, [...(uses.get(name) ?? []), ...holders]);
+  }
   for (const name of inlined) {
     const [node, ...more] = uses.get(name) ?? [];
     if (!node || more.length || node.class !== name) continue;
@@ -346,8 +355,9 @@ export function resolve(doc, libs = []) {
   for (const k of ["root", "layers"]) if (k in out) r.tree(out[k], sc, k, k === "root");
   for (const [n, def] of Object.entries(isObj(out.components) ? out.components : {})) {
     if (!isObj(def)) continue;
-    r.defaults(def, def, sc, `components/${n}`);
-    r.tree(def.root, sc, `components/${n}/root`);
+    const inner = within(sc, def);
+    r.defaults(def, def, inner, `components/${n}`);
+    r.tree(def.root, inner, `components/${n}/root`);
   }
   const items = r.name(locals);
   const lock = Object.fromEntries(r.uses.map((u) => [u.path.join("/"), `${u.lib.version} ${u.lib.sha256}`]));
@@ -364,8 +374,9 @@ export function scopeProblems(lib, libs = []) {
   const use = r.open("lib", `${lib.lib}@${lib.version}`, lib.lumilang, `lib:${lib.lib}`, null, []);
   for (const [n, def] of Object.entries(use ? lib.components ?? {} : {})) {
     if (!isObj(def)) continue;
-    r.defaults(structuredClone(def), def, use.scope, `components/${n}`);
-    r.tree(structuredClone(def.root), use.scope, `components/${n}/root`);
+    const inner = within(use.scope, def);
+    r.defaults(structuredClone(def), def, inner, `components/${n}`);
+    r.tree(structuredClone(def.root), inner, `components/${n}/root`);
   }
   const seen = new Set();
   return r.problems.filter((f) => !seen.has(f.where + f.message) && seen.add(f.where + f.message));

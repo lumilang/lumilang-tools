@@ -168,6 +168,9 @@
         "params": {
           "$ref": "#/$defs/component/properties/params"
         },
+        "classes": {
+          "$ref": "#/$defs/component/properties/classes"
+        },
         "root": {
           "$ref": "#/$defs/component/properties/root"
         },
