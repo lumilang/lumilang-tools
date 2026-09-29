@@ -76,7 +76,9 @@ export function contrast(c, node, scope) {
   const classes = c.data?.classes;
   const [own, colour] = [styled(classes, node, "background_color"), styled(classes, node, "color")];
   if (val(node, "type")?.value === "button" && !(own && colour)) return null;
-  const bg = own || scope.parents.map((p) => styled(classes, p, "background_color")).filter(Boolean).pop() || "bg";
+  const behind = own || scope.parents.map((p) => styled(classes, p, "background_color")).filter(Boolean).pop();
+  if (!behind && scope.body) return null;   // what lies behind a body is its instance's parent
+  const bg = behind || "bg";
   const txt = colour || "fg";
   const low = worst(txt, bg);
   if (!low) return null;

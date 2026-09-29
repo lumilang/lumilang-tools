@@ -44,12 +44,26 @@ export function* walkDoc(doc) {
   for (const [path, root] of roots(doc)) yield* walk(root, path);
 }
 
+/** `[path, node, scope]` for every node in each component body, `path` like `components/knob/root/0`.
+ * Not in walkDoc(): a body is checked where an instance writes it out, its params unbound until then. */
+export function* walkBodies(doc) {
+  for (const [path, root] of componentTrees(doc)) yield* walk(root, path);
+}
+
+/** Each component body's root, `[path, root, name]`, `path` like `components/knob/root`. */
+export function* componentTrees(doc) {
+  for (const [name, def] of Object.entries(isObj(doc?.components) ? doc.components : {})) {
+    if (isObj(def) && isObj(def.root)) yield [`components/${name}/root`, def.root, name];
+  }
+}
+
 /** A node path's JSON segments: `layers/0/root/2` -> ["layers", 0, "root", "children", 2]. */
 export function nodeSegs(path) {
   const out = [];
   const parts = path.split("/");
   for (let k = 0; k < parts.length; k++) {
-    if (parts[k] === "layers") out.push("layers", Number(parts[++k]));
+    if (k === 0 && parts[k] === "components") out.push("components", parts[++k]);
+    else if (parts[k] === "layers") out.push("layers", Number(parts[++k]));
     else if (/^\d+$/.test(parts[k])) out.push("children", Number(parts[k]));
     else out.push(parts[k]);
   }

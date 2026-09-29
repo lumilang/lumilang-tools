@@ -3,7 +3,7 @@
  * and @lumilang/lsp places them. test_lumilangcheck.mjs holds each rule. */
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
-import { classConditions, docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
+import { classConditions, componentTrees, docExprs, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
@@ -2291,12 +2291,6 @@ const COMPONENT_NAME = new RegExp(lumilangSchema.$defs.component_name.pattern);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const kindOf = (v) => (v === null ? "null" : Array.isArray(v) ? "list" : typeof v);
 const bindingLike = (v) => isObj(v) && ("$" in v || "expr" in v || "param" in v);
-
-function* componentTrees(doc) {
-  for (const [name, def] of Object.entries(isObj(doc.components) ? doc.components : {})) {
-    if (isObj(def) && isObj(def.root)) yield [`components/${name}/root`, def.root, name];
-  }
-}
 
 /* Each `{"param": …}` below a node's own keys (not its children), with its JSON segments. */
 function* paramRefs(v, segs) {
