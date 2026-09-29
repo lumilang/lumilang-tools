@@ -1725,7 +1725,9 @@ const CLASS_SETS = [[], ["round"]].flatMap((shape) => [["compact"], ["regular"],
 /* A screen built again on every state change: a look on a state key rides each build instead of a patch. @req UI-66 */
 function checkRebuiltLooks(doc, problems, why) {
   const watched = (n) => isObj(n.on?.change) && ("$" in n.on.change || "expr" in n.on.change);
-  const data = [...whileLists(doc)].some(([, list]) => list.some((en) => isObj(en) && ("$" in en || "expr" in en)))
+  const used = new Set([...walkDoc(doc)].flatMap(([, n]) => styleNames(n.class)));
+  const read = ([at]) => !at.startsWith("classes/") || used.has(at.split("/")[1]);   /* a class no node uses is never built */
+  const data = [...whileLists(doc)].some((wl) => read(wl) && wl[1].some((en) => isObj(en) && ("$" in en || "expr" in en)))
     || [...walkDoc(doc)].some(([, n]) => watched(n));
   if (!data) return;
   problems.push(info("while", here("root"), `screen '${doc.id}' has ${why}, so every state change builds it again: `
@@ -1734,9 +1736,9 @@ function checkRebuiltLooks(doc, problems, why) {
 
 /* The most a build records, every state-hidden node counted as shown. @req UI-57 */
 export function checkFastPatch(doc, problems) {
-  const each = [...walkDoc(doc)].some(([, n]) => "each" in n);
-  if ((doc.layers || []).length || each) {
-    checkRebuiltLooks(doc, problems, each ? "an `each` list" : "`layers`");
+  const why = [[...walkDoc(doc)].some(([, n]) => "each" in n) && "an `each` list", (doc.layers || []).length && "`layers`"];
+  if (why.some(Boolean)) {
+    checkRebuiltLooks(doc, problems, why.filter(Boolean).join(" and "));
     return;
   }
   const [classes, n] = CLASS_SETS.map((c) => [c, countPatchEntries(doc.root, c)]).reduce((a, b) => (b[1] > a[1] ? b : a));
