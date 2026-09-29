@@ -77,19 +77,35 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** A minor or patch refused where it breaks what `published` promised; a new major may. */
 export function compat(next, published, libs = []) {
-  if (next.version.split(".")[0] !== published.version.split(".")[0]) return [];
-  const [was, now] = [contract(published, libs), contract(next, libs)];
   const out = [];
   const refuse = (msg) => out.push(err("lib-compat", `${label(next)} against ${label(published)}`, msg));
+  const [n0, p0] = [next, published].map((l) => l.version.split(".").map(Number));
+  const diff = n0.findIndex((x, i) => x !== p0[i]);
+  if (diff < 0 || n0[diff] < p0[diff]) {
+    refuse(`${next.version} is not above ${published.version}`);
+    return out;
+  }
+  if (diff === 0) return out;  // a new major may break
+  const [was, now] = [contract(published, libs), contract(next, libs)];
   for (const [name, c] of Object.entries(was)) {
     const n = now[name];
     if (!n) { refuse(`removes or stops exporting '${name}'`); continue; }
     for (const [p, d] of Object.entries(c.params)) {
       if (!(p in n.params)) refuse(`'${name}' loses parameter '${p}'`);
-      else if (!same(d, n.params[p])) refuse(`'${name}' changes '${p}''s default from ${JSON.stringify(d)} to ${JSON.stringify(n.params[p])}`);
+      else if (d !== null && n.params[p] === null) refuse(`'${name}' '${p}' becomes required`);
+      else if (d !== null && !same(d, n.params[p])) refuse(`'${name}' changes '${p}''s default from ${JSON.stringify(d)} to ${JSON.stringify(n.params[p])}`);
     }
+    for (const [p, d] of Object.entries(n.params)) if (!(p in c.params) && d === null) refuse(`'${name}' adds required parameter '${p}'`);
     if (!same(c.reads, n.reads)) refuse(`'${name}' reads [${n.reads}], was [${c.reads}]`);
     if (!same(c.emits, n.emits)) refuse(`'${name}' emits [${n.emits}], was [${c.emits}]`);
+  }
+  for (const n of published.export ?? []) {
+    if (isObj(published.classes?.[n]) && !(isObj(next.classes?.[n]) && (next.export ?? []).includes(n))) refuse(`removes or stops exporting class '${n}'`);
+  }
+  for (const n of Object.keys(published.looks ?? {})) if (!isObj(next.looks?.[n])) refuse(`removes look '${n}'`);
+  for (const [k, list] of Object.entries(next.needs ?? {})) {
+    const more = (Array.isArray(list) ? list : []).filter((x) => !(published.needs?.[k] ?? []).includes(x));
+    if (more.length) refuse(`needs more ${k} than ${label(published)}: [${more}]`);
   }
   return out;
 }

@@ -78,8 +78,8 @@ ok(deep.some((f) => f.path === "use/d" && /^d\.tile\//.test(f.where) && /demo@1\
 const [v10, v11] = [byName("demo", "1.0.0"), byName("demo", "1.1.0")];
 ok(!checkLibrary(v10, libs).length && !compat(v11, v10, libs).length, "demo 1.1.0 only adds to 1.0.0");
 const edit = (f) => { const l = structuredClone(v11); f(l.components.tile); return l; };
-const refusedCompat = (lib, re, label) => {
-  const got = compat(lib, v10, libs);
+const refusedCompat = (lib, re, label, published = v10) => {
+  const got = compat(lib, published, libs);
   ok(got.some((f) => f.rule === "lib-compat" && re.test(f.message)), `lib-compat: ${label} (${got.map((f) => f.message).join("; ") || "accepted"})`);
 };
 refusedCompat(edit((t) => delete t.params.tone), /loses parameter 'tone'/, "a minor that drops a parameter");
@@ -87,6 +87,20 @@ refusedCompat(edit((t) => { t.params.tone = "card"; }), /changes 'tone''s defaul
 refusedCompat(edit((t) => { t.root.on.tap.emit = "flip"; }), /emits \[flip\]/, "a minor that changes a verb");
 refusedCompat(edit((t) => { t.root.on.tap.set = { lit: { expr: "1 - lit" } }; }), /reads \[g\.on,lit\], was \[g\.on,on\]/, "a minor that changes a key read");
 refusedCompat({ ...v11, export: ["card"] }, /stops exporting 'tile'/, "a minor that stops exporting a component");
+refusedCompat(edit((t) => { t.params.size = null; }), /adds required parameter 'size'/, "a minor that adds a required parameter");
+ok(!compat(edit((t) => { t.params.size = "1x1"; }), v10, libs).length, "a minor may add a parameter with a default");
+refusedCompat(edit((t) => { t.params.tone = null; }), /'tone' becomes required/, "a minor that makes a parameter required");
+const required = structuredClone(v10);
+required.components.tile.params.tone = null;
+ok(!compat(v11, required, libs).length, "a minor may make a required parameter optional");
+refusedCompat({ ...v10, version: "0.9.0" }, /0\.9\.0 is not above 1\.0\.0/, "a lower version, even a lower major");
+refusedCompat({ ...v10 }, /1\.0\.0 is not above 1\.0\.0/, "the same version");
+const v10c = { ...v10, needs: { icons: ["mdi:home"] } };  // demo 1.0.0 already exports class `card` and look `soft`
+const v11c = { ...structuredClone(v10c), version: "1.1.0" };
+ok(!compat(v11c, v10c, libs).length, "an unchanged class, look and needs are compatible");
+refusedCompat({ ...v11c, export: v11c.export.filter((x) => x !== "card") }, /stops exporting class 'card'/, "a minor that stops exporting a class", v10c);
+refusedCompat({ ...v11c, looks: {} }, /removes look 'soft'/, "a minor that removes a look", v10c);
+refusedCompat({ ...v11c, needs: { icons: ["mdi:home", "mdi:fan"] } }, /needs more icons .*mdi:fan/, "a minor that needs a new icon", v10c);
 ok(!compat({ ...v11, version: "2.0.0", export: ["card"] }, v10, libs).length, "a new major may break");
 const misshapen = [{ ...v10, version: "1.0" }, { ...v10, components: { ...v10.components, tile: { ...v10.components.tile, root: 1 } } }];
 ok(misshapen.every((l) => checkLibrary(l, libs).some((f) => f.rule === "schema")), "libcheck refuses a library, or a component in it, that library.schema.json does not describe");
