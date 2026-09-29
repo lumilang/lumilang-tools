@@ -130,7 +130,7 @@ export function checkMotionModel() {
 /* The schema's `while` states motion.json's numbers, which are the ones the renderer is held to. @req UI-66 */
 function checkWhileSchema() {
   const D = lumilangSchema.$defs, bad = [];
-  if (D.look_duration.maximum !== motionData.ease_cap_ms) bad.push(`look duration max is not ease_cap_ms (${motionData.ease_cap_ms})`);
+  if (!D.look_duration.anyOf.every((b) => (b.items ?? b).maximum === motionData.ease_cap_ms)) bad.push(`look duration max is not ease_cap_ms (${motionData.ease_cap_ms})`);
   const looks = Object.keys(D).filter((k) => k.startsWith("look_") && k !== "look_duration").map((k) => k.slice(5));
   if (JSON.stringify(looks) !== JSON.stringify(motionData.while.props)) bad.push("the schema's look properties are not while.props");
   for (const e of D.while_entry.oneOf) {

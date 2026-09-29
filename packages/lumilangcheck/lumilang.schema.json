@@ -5075,10 +5075,30 @@
       "maxLength": 128
     },
     "look_duration": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+          }
+        }
+      ],
+      "description": "ms; 0 snaps. A number times both ways; [in, out] times the way in and the way back apart - a quick press can come in fast and leave slowly. Default: the entry's, else the state role's (a `pressed` entry: press_down entering, press_up leaving). Capped at motion.json ease_cap_ms."
+    },
+    "while_min": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 2000,
-      "description": "ms; 0 snaps. Default: the entry's, else the state role's (a `pressed` entry: press_down entering, press_up leaving). Capped at motion.json ease_cap_ms."
+      "maximum": 1000,
+      "description": "ms: once on, the entry stays on at least this long, or until its way in has played if that is longer, however soon its condition drops - a 30 ms tap plays the whole press. A condition back on inside it simply keeps it on. Nothing on a class that does not animate."
     },
     "timing_function": {
       "enum": [
@@ -5495,6 +5515,9 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
+            "min": {
+              "$ref": "#/$defs/while_min"
+            },
             "timing_function": {
               "$ref": "#/$defs/timing_function"
             },
@@ -5581,6 +5604,9 @@
             },
             "duration": {
               "$ref": "#/$defs/look_duration"
+            },
+            "min": {
+              "$ref": "#/$defs/while_min"
             },
             "timing_function": {
               "$ref": "#/$defs/timing_function"
@@ -5670,6 +5696,9 @@
             },
             "duration": {
               "$ref": "#/$defs/look_duration"
+            },
+            "min": {
+              "$ref": "#/$defs/while_min"
             },
             "timing_function": {
               "$ref": "#/$defs/timing_function"
