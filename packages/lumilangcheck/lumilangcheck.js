@@ -1973,15 +1973,11 @@ export function checkWhileShape(doc, problems) {
 }
 
 /* Units the schema checks; here: `from` where a pass reads it. */
-function checkFrom(obj, at, problems, repeating, oneWay = false) {
+function checkFrom(obj, at, problems, repeating) {
   for (const [prop, t] of lookProps(obj)) {
     if ("from" in t && !repeating) {
       problems.push(warn("while", at, `\`${prop}.from\` is read by a repeating entry's passes only; `
         + "a held look moves from wherever the property is"));
-    }
-    if ("symmetry" in t && !oneWay) {
-      problems.push(warn("while", at, `\`${prop}.symmetry\` is read by a one-way loop only (\`repeat: -1\` with \`alternate: false\`); `
-        + "this entry never finishes a turn, so nothing reads it"));
     }
   }
 }
@@ -1996,7 +1992,7 @@ function checkWhileList(list, at, problems, owner = "") {
       problems.push(warn("while", loc, `${owner}entries ${into} and ${i} hold on the same condition (${whileCondition(en)}): `
         + "lumilang-format writes them as one, later keys winning"));
     }
-    checkFrom(en, loc, problems, repeats(en), en.repeat === -1 && en.alternate === false);
+    checkFrom(en, loc, problems, repeats(en));
     if ("alternate" in en && !repeats(en)) {
       problems.push(warn("while", loc, "`alternate` steers a repeating entry's passes; this one holds, so nothing reads it"));
     }
