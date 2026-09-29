@@ -4,7 +4,7 @@ import { TextDocument } from "vscode-languageserver-textdocument";
 import { lumilangSchema } from "@lumilang/check";
 import { describe, propertiesAt } from "@lumilang/check/schemacheck";
 import { exprSiteAt } from "@lumilang/check/lumilangwalk";
-import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "@lumilang/xml";
+import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, xmlWords, XmlError } from "@lumilang/xml";
 import { exprComplete } from "./expr.js";
 import { componentDoc } from "./components.js";
 import { PLACEMENT } from "@lumilang/check/lumilangexpand";
@@ -49,7 +49,7 @@ export function xmlDiagnose(doc, c, diagnose) {
   }
   const back = (r) => backRange(doc, x, r);
   return diagnose(x.json, c).map((d) => ({
-    ...d, range: d.range && back(d.range),
+    ...d, message: xmlWords(d.message), range: d.range && back(d.range),
     relatedInformation: d.relatedInformation?.map((r) => ({ ...r, location: { ...r.location, range: back(r.location.range) } })),
     data: d.data?.fixes ? { fixes: d.data.fixes.filter((f) => tokenFix(x.json, f))
       .map((f) => ({ ...f, edits: f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) })) })) } : d.data,
