@@ -896,6 +896,16 @@ export function checkPercent(doc, problems) {
   }
 }
 
+/* A new document keeps a list's place by its id; without one only by its place in the tree. @req HA-2 */
+export function checkScrollIds(doc, problems) {
+  for (const [path, raw] of walkDoc(doc)) {
+    const n = patched(doc, raw, null);
+    if ("id" in n || !((typeof n.scroll === "string" && n.scroll !== "none") || n.each)) continue;
+    problems.push(warn("scroll-id", here(path), `this ${n.each ? "`each`" : "scrolling container"} has no \`id\`: `
+      + "a new document finds it only by its place in the tree, so a node added before it loses its scroll - give it an id"));
+  }
+}
+
 export function checkGrowAxis(doc, problems) {
   for (const [path, raw] of walkDoc(doc)) {
     const kids = laidOut(raw.children);
@@ -2427,6 +2437,7 @@ export function check(written, opts = {}) {
   checkDrag(doc, opts.manifest ?? null, problems);
   checkFastPatch(doc, problems);
   checkPercent(doc, problems);
+  checkScrollIds(doc, problems);
   checkGrowAxis(doc, problems);
   checkStableText(doc, problems);
   checkGrid(doc, problems);
