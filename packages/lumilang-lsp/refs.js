@@ -64,12 +64,12 @@ function exprRefs(c) {
 
 export function references(c) {
   const out = [], used = new Set();
-  for (const [node, scope] of nodes(c.tree, c.data)) {
+  for (const [node, scope] of nodes(c.tree, c.data, true)) {
     for (const str of nodeStyleRefs(node)) {
       used.add(str.value);
       if (!c.styles.includes(str.value)) out.push(unknownStyle(c, str));
     }
-    out.push(...bindingRefs(c, node, scope));
+    if (!scope.body) out.push(...bindingRefs(c, node, scope));   // a body's keys are its instance's
     const low = contrast(c, node, scope);
     if (low) out.push(low);
   }

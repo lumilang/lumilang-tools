@@ -1,6 +1,6 @@
 /* The document's JSON tree, read the way LumiLang nests it. @req WEB-12 */
 import { findNodeAtLocation, getNodeValue, modify } from "jsonc-parser";
-import { nodeSegs, walkDoc } from "@lumilang/check/lumilangwalk";
+import { nodeSegs, walkBodies, walkDoc } from "@lumilang/check/lumilangwalk";
 
 export const prop = (obj, name) => (obj?.type === "object"
   ? obj.children.find((p) => p.children[0].value === name) : undefined);
@@ -28,13 +28,16 @@ export function strRange(doc, str, at, end) {
 
 export const inner = (doc, str) => strRange(doc, str, 0, str.value.length || 0);
 
-/** Each node object with lumilangwalk.js's scope for it, `parents` as tree nodes. */
-export function* nodes(tree, data = plain(tree)) {
+/** Each node object with lumilangwalk.js's scope for it, `parents` as tree nodes; `bodies`: the component
+ * bodies' too, their scope's `body` true (its state keys, parameters and background are the instance's). */
+export function* nodes(tree, data = plain(tree), bodies = false) {
   if (!tree) return;
   const at = (path) => findNodeAtLocation(tree, nodeSegs(path));
-  for (const [path, , scope] of walkDoc(data)) {
-    const n = at(path);
-    if (n?.type === "object") yield [n, { ...scope, path, parents: scope.parents.map(at) }];
+  for (const [walked, body] of [[walkDoc(data), false], ...(bodies ? [[walkBodies(data), true]] : [])]) {
+    for (const [path, , scope] of walked) {
+      const n = at(path);
+      if (n?.type === "object") yield [n, { ...scope, path, body, parents: scope.parents.map(at) }];
+    }
   }
 }
 

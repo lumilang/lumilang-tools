@@ -51,7 +51,7 @@ function freshName(tree, node) {
 function inlineOffer(tree, styles, name) {
   const body = val(styles, name);
   if (body?.type !== "object") return null;
-  const uses = [...nodes(tree)].flatMap(([n]) => nodeStyleRefs(n).filter((r) => r.value === name).map(() => n));
+  const uses = [...nodes(tree, undefined, true)].flatMap(([n]) => nodeStyleRefs(n).filter((r) => r.value === name).map(() => n));
   const node = uses.length === 1 ? uses[0] : null;
   const s = node && getNodeValue(val(node, "class"));
   const list = typeof s === "string" ? [s] : Array.isArray(s) && s.every((x) => typeof x === "string") ? s : null;
