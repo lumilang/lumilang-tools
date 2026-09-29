@@ -1415,7 +1415,8 @@ export function checkAt(doc, problems) {
   for (const [path, root] of roots(doc)) walkA(root, path, null, false);
   for (const [box, flags] of kids) {
     const [path, parent] = seen.get(box);
-    const hugging = hugs(box, parent, "width") || hugs(box, parent, "height");
+    const sized = patched(doc, box, null);   // a size its class states is its own (#1008)
+    const hugging = hugs(sized, parent, "width") || hugs(sized, parent, "height");
     if (box.type === "box" && flags.every(Boolean) && hugging) {
       problems.push(warn("at", here(path), "this box hugs and holds only `at` children, which take "
         + "no space - it is as small as its padding and they all sit at its centre"));
