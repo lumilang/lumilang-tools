@@ -501,7 +501,7 @@ function readClasses(ctx, el, doc, base = "") {
   }
 }
 
-/* `<components>`: one `<component name="…">` each, its attributes its keys (`params.*`), an optional `<classes>` its own styles, then its one element its root. @req UI-58 @req UI-68 */
+/* `<components>`: one `<component name="…">` each, its attributes its keys (`params.*`), an optional `<classes>` its own styles, then its one element its root. @req UI-58 @req UI-69 */
 function readComponents(ctx, el, doc) {
   const comps = {};
   put(ctx, doc, "components", comps, "/components", el.nameSpan, [el.start, el.end]);
