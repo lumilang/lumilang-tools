@@ -784,6 +784,9 @@ function project(from, to, off, atEnd, quotes) {
 export const toXmlOffset = (conv, off, atEnd = false) => project(conv.jsonMap, conv.map, off, atEnd, [1, 0]);
 export const toJsonOffset = (conv, off, atEnd = false) => project(conv.map, conv.jsonMap, off, atEnd, [0, 1]);
 
+/* A lumilangcheck message in this spelling: a binding is `{name}`, an expression `{= …}`, a pick's arms `then=`/`else=` (#1142). */
+export const xmlWords = (m) => m.replace(/`\$`|"\$"/g, "`{name}`").replace(/`expr`/g, "`{= …}`").replace(/`(then|else)`/g, "`$1=`");
+
 export function mapDiagnostics(conv, diagnostics) {
   return diagnostics.map((d) => {
     const start = toXmlOffset(conv, d.range.start);

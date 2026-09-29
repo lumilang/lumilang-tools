@@ -348,11 +348,18 @@ export const FEATURES = {
 // --- schema ------------------------------------------------------------
 
 /** check() refuses on any finding here before running anything downstream. */
+const BARE_EXPR = "takes no bare `expr` here, so it cannot be computed: a `$` binding reads a state key as it is, "
+  + "and a pick gives `$` or `expr` a `then` and an `else`";
+
 export function checkSchema(doc, problems) {
   for (const { pointer, message, data } of schemaErrors(doc)) {
     const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
     const where = (p.startsWith("/") ? p.slice(1) : p) || "root";
-    problems.push(err("schema", here(where), message, data ? { data } : {}));
+    // The schema says `$` is missing where an `expr` was written: say what was written (#1142).
+    const v = p.split("/").slice(1).reduce((o, k) => (isObj(o) || Array.isArray(o) ? o[k.replace(/~1/g, "/").replace(/~0/g, "~")] : undefined), doc);
+    if (message === 'missing required property "$"' && isObj(v) && "expr" in v) {
+      problems.push(err("schema", here(where), BARE_EXPR, { data: { code: "bare-expr" } }));
+    } else problems.push(err("schema", here(where), message, data ? { data } : {}));
   }
 }
 
