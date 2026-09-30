@@ -5,7 +5,7 @@
  * libload.js reads a disk. @req FMT-5 */
 import { lumilangSchema, libSchema } from "#data";
 import { isParamRef } from "./lumilangexpand.js";
-import { ownClasses } from "./lumilangwalk.js";
+import { dropNotes, ownClasses } from "./lumilangwalk.js";
 import { mergeWhile } from "./looks.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -44,7 +44,7 @@ export function assemble(library, components) {
 }
 
 /** The artefact's bytes, which its sha256 is taken over. */
-export const canonical = (lib) => `${JSON.stringify(Object.fromEntries(LIB_KEYS.filter((k) => has(lib, k)).map((k) => [k, lib[k]])), null, 2)}\n`;
+export const canonical = (lib) => `${JSON.stringify(Object.fromEntries(LIB_KEYS.filter((k) => has(lib, k)).map((k) => [k, dropNotes(lib[k])])), null, 2)}\n`;
 
 const exported = (lib, name) => Array.isArray(lib.export) && lib.export.includes(name);
 const label = (lib) => `${lib.lib}@${lib.version}`;
@@ -343,7 +343,9 @@ function styleSingles(out, inlined) {
  * libraries held, each with its `sha256`. `lock` pins each alias path to
  * "<version> <sha256>"; `origin` maps an inlined name, by `components`/`classes`,
  * to `{name, at, lib}`: its qualified name, the `use` entry and the library. */
-export function resolve(doc, libs = []) {
+export function resolve(notes, held = []) {
+  const doc = dropNotes(notes);
+  const libs = held.map(dropNotes);
   const origin = { components: new Map(), classes: new Map() };
   if (!isObj(doc) || !("use" in doc)) return { doc, lock: {}, problems: [], origin };
   const r = new Resolver(libs);
