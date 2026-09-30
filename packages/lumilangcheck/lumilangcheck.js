@@ -7,6 +7,7 @@ import { classConditions, componentTrees, docExprs, dropNotes, ownClasses, posit
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
+import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
 import { lumilangSchema, motionData, routeData } from "#data";
 
@@ -481,15 +482,21 @@ const IMAGE_CF = { 0x07: "I1", 0x08: "I2", 0x09: "I4", 0x0e: "A8", 0x0f: "RGB888
   0x12: "RGB565", 0x14: "RGB565A8" };
 
 /** An image's format as the device will see it, or null until a binding or a delivery says. */
-function imageFormat(man, at, src, problems) {
+function imageFormat(man, at, src, problems, icons) {
   if (typeof src === "string" && src.startsWith("sha256:")) {
     if (!/^sha256:[0-9a-f]{64}$/.test(src)) problems.push(err("image", at, "a `sha256:` source is 64 lower-case hex digits"));
     return null;
   }
   if (typeof src === "string") {
+    if (isLink(src)) return null;   // a picture the panel fetches (PLG-95); its format arrives with it
     const b = Object.hasOwn(man.images || {}, src) ? man.images[src] : null;
-    if (!b) problems.push(err("capability", at, `device has no built-in image '${src}'`));
-    return b ? b.cf : null;
+    if (b) return b.cf;
+    // A name the `icons` block supplies is an A8 icon; only a device with an icon_store reads the block.
+    if (man.icon_store && (Object.hasOwn(icons?.pushed ?? {}, src) || icons?.provider)) return "A8";
+    problems.push(err("capability", at, man.icon_store
+      ? `icon '${src}' has no source: not pushed, not built in, and the document names no provider`
+      : `device has no built-in image '${src}'`));
+    return null;
   }
   if (typeof src?.data !== "string") return null;
   let head = "";
@@ -502,11 +509,11 @@ function imageFormat(man, at, src, problems) {
   return IMAGE_CF[cf] || `0x${cf.toString(16)}`;
 }
 
-function capabilityImage(man, path, n, problems) {
+function capabilityImage(doc, man, path, n, problems) {
   const at = here(path);
   const picked = n.src && typeof n.src === "object" && ("then" in n.src || "else" in n.src);   // UI-66
   const cfs = (picked ? [n.src.then, n.src.else].filter((s) => s !== undefined) : [n.src])
-    .map((s) => imageFormat(man, at, s, problems));
+    .map((s) => imageFormat(man, at, s, problems, doc.icons));
   const cf = cfs.find(Boolean) ?? null;
   if (cf && !(man.image_formats || []).includes(cf)) problems.push(err("capability", at, `device does not take ${cf} images`));
   if ("tint" in n && cf && cf !== "A8") problems.push(err("image", at, `\`tint\` colours an A8 image; this one is ${cf}`));
@@ -519,7 +526,7 @@ function capabilityImage(man, path, n, problems) {
 
 function capabilityNode(doc, man, path, n, features, problems) {
   capabilityRefs(doc, man, path, n, problems);
-  if (n.type === "image") capabilityImage(man, path, n, problems);
+  if (n.type === "image") capabilityImage(doc, man, path, n, problems);
   const classes = new Set(man.classes || []);
   for (const cls of Object.keys(n.when || {}).filter((c) => !classes.has(c))) {
     problems.push(info("capability", here(path), `class '${cls}' does not apply to this device`));
@@ -545,6 +552,14 @@ export function checkCapability(doc, man, problems) {
     problems.push(err("capability", here("layers"), `${doc.layers.length} layers exceeds the device's ${maxLayers}`));
   }
   for (const [path, n] of walkDoc(doc)) capabilityNode(doc, man, path, n, features, problems);
+}
+
+/** The `icons` block against the device's icon_store (icons.js); `index` a provider's icon list, or null. @req UI-85 */
+export function checkIcons(doc, man, index, problems) {
+  for (const { severity, rule, message, ...loc } of iconVerdicts(doc, man, index && !(index instanceof Map) ? iconIndex(index) : index)) {
+    const place = loc.path ? here(loc.path, loc.property ? { property: loc.property, where: `${loc.path}.${loc.property.join(".")}` } : {}) : {};
+    problems.push(finding(severity, rule, place, message));
+  }
 }
 
 // --- route --------------------------------------------------------------
@@ -2549,7 +2564,8 @@ function checkWithLibraries(written, opts) {
 // --- entry point ------------------------------------------------------------
 
 /** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`,
- * `libs` (the libraries a `use` resolves against, each with its sha256; libload.js reads them). */
+ * `libs` (the libraries a `use` resolves against, each with its sha256; libload.js reads them),
+ * `icons` (a provider's icon list, `[{name, w, h}]`, so the names an `icons.provider` serves are checked). */
 export function check(notes, opts = {}) {
   const written = dropNotes(notes);
   if (opts.state) opts = { ...opts, state: dropNotes(opts.state) };
@@ -2599,6 +2615,7 @@ export function check(notes, opts = {}) {
     checkCapability(doc, man, problems);
     checkBudget(doc, man, problems);
   }
+  checkIcons(doc, man, opts.icons ?? null, problems);
   checkWhile(doc, problems, man);
   return problems;
 }

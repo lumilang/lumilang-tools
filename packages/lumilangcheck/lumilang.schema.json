@@ -39,6 +39,9 @@
         "$ref": "#/$defs/component"
       }
     },
+    "icons": {
+      "$ref": "#/$defs/icons"
+    },
     "root": {
       "$ref": "#/$defs/node"
     },
@@ -253,13 +256,13 @@
       }
     },
     "image_src": {
-      "description": "Where an image's pixels come from: a built-in the manifest's `images` names, one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5. A pick, `{\"$\": \"on\", \"then\": \"lamp_on\", \"else\": \"lamp_off\"}`, names a built-in per branch; a flip, like a bound built-in changing, fades through on the one image (UI-66).",
+      "description": "Where an image's pixels come from: an icon name (a built-in the manifest's `images` names, a pushed icon or one the `icons.provider` serves), an `http(s)://` link, one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5. A pick, `{\"$\": \"on\", \"then\": \"lamp_on\", \"else\": \"lamp_off\"}`, names a built-in per branch; a flip, like a bound built-in changing, fades through on the one image (UI-66).",
       "oneOf": [
         {
-          "description": "A built-in the manifest's `images` names, or `sha256:<64 hex>`; lumilangcheck checks which.",
+          "description": "An icon name, an `http(s)://` link the panel fetches (PLG-95) or `sha256:<64 hex>`; lumilangcheck checks which.",
           "type": "string",
           "minLength": 1,
-          "maxLength": 71
+          "maxLength": 512
         },
         {
           "type": "object",
@@ -6065,6 +6068,45 @@
           "description": "One of `emit`, `nav` or `set` (`set` and `emit` together), with a one-shot motion beside it."
         }
       ]
+    },
+    "icons": {
+      "description": "The document's icon sources (SPEC 5, An image). An `image` `src` that is a name resolves pushed, then the device's icon store, then `provider`, then a placeholder; `mdi:<name>` is only a name space. One provider per document. A name with neither a pushed entry nor a provider is unresolved (lumilangcheck refuses it). Read only by a device whose manifest has `icon_store`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "description": "A URL prefix, `http(s)://` and ending in `/` (lumilangcheck checks); the panel requests `<provider><name>.a8`, one A8 LVGL binary image.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "pushed": {
+          "description": "Icons sent with the document, by name: A8 LVGL binary images, base64. The device holds them for as long as the document lives (`icon_store.pinned_bytes`).",
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "#/$defs/icon_name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "description": "One A8 LVGL binary image (12-byte header, then pixels), base64.",
+                "type": "string",
+                "minLength": 16
+              }
+            }
+          }
+        }
+      }
+    },
+    "icon_name": {
+      "description": "An icon's name: a Home Assistant `mdi:` name or any lower-case word the document and its provider agree on.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:_.-]{0,63}$"
     }
   }
 }
