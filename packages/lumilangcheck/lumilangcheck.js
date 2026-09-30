@@ -3,7 +3,7 @@
  * and @lumilang/lsp places them. test_lumilangcheck.mjs holds each rule. */
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
-import { classConditions, componentTrees, docExprs, ownClasses, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
+import { classConditions, componentTrees, docExprs, dropNotes, ownClasses, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
@@ -2550,7 +2550,9 @@ function checkWithLibraries(written, opts) {
 
 /** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`,
  * `libs` (the libraries a `use` resolves against, each with its sha256; libload.js reads them). */
-export function check(written, opts = {}) {
+export function check(notes, opts = {}) {
+  const written = dropNotes(notes);
+  if (opts.state) opts = { ...opts, state: dropNotes(opts.state) };
   if (isObj(written) && "use" in written) return checkWithLibraries(written, opts);
   if (isObj(written) && "components" in written) return checkWithComponents(written, opts);
   const problems = [];

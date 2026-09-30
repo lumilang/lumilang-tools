@@ -6,6 +6,17 @@ import { EXPR_CONTEXTS, ruleNames } from "./lumiexpr.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
+/** `v` without its `_` members at every depth: a note (`"_doc": "why 62%"`) is read by nothing and reported by nothing. `v` itself when it holds none. */
+export function dropNotes(v) {
+  if (Array.isArray(v)) {
+    const kept = v.map(dropNotes);
+    return kept.every((x, i) => x === v[i]) ? v : kept;
+  }
+  if (!isObj(v)) return v;
+  const kept = Object.entries(v).filter(([k]) => !k.startsWith("_")).map(([k, x]) => [k, dropNotes(x)]);
+  return kept.length === Object.keys(v).length && kept.every(([k, x]) => x === v[k]) ? v : Object.fromEntries(kept);
+}
+
 /** A component's own `classes`, `{}` when it declares none. */
 export const ownClasses = (def) => (isObj(def?.classes) ? def.classes : {});
 
