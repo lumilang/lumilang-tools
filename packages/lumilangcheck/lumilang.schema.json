@@ -4703,7 +4703,7 @@
         },
         "children": {
           "type": "array",
-          "maxItems": 32,
+          "maxItems": 1024,
           "items": {
             "$ref": "#/$defs/shape"
           }

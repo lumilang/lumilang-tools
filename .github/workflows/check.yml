@@ -21,5 +21,6 @@ jobs:
       - run: npm run pack:check
       - run: node packages/lumilangcheck/test_lumilanglib.mjs
       - run: node packages/lumilangcheck/test_coords.mjs
+      - run: node packages/lumilangcheck/test_caps.mjs
       - run: npm test
       - run: bash test_pack.sh
