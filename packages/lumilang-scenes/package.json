@@ -1,0 +1,42 @@
+{
+  "name": "@lumilang/scenes",
+  "version": "0.1.0",
+  "description": "Pure generators for LumiLang example documents (energy_house, heatpump_house and the components they share), one registry, and the command that writes or checks an example from it.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./parity-cases": "./test/parity-cases.js",
+    "./harness": {
+      "types": "./types/src/node/harness.d.ts",
+      "default": "./src/node/harness.js"
+    }
+  },
+  "files": [
+    "src/",
+    "test/parity-cases.js",
+    "types/"
+  ],
+  "dependencies": {
+    "@lumilang/format": "0.1.0",
+    "@lumilang/check": "0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/lumilang-scenes"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepack": "tsc -p ."
+  }
+}
