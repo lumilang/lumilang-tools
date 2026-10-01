@@ -19,6 +19,8 @@ init(lumilangSchema);
 // panel/main/luminode.h's, restated; test_lumilang.py holds the two equal.
 export const LUMINODE_MAX_DEPTH = 32;
 export const MAX_ROUTES = routeData.max_routes;
+// panel/main/lumilang_shapes.inc's LUMILANG_SHAPES_MAX, restated; test_lumilang.py holds the two equal.
+export const SHAPES_MAX = 1024;
 
 // --- findings ---------------------------------------------------------------
 
@@ -1355,6 +1357,18 @@ function widgetChildren(node) {
   return node.type === "shapes" ? [] : node.children || [];
 }
 
+/** A group's shapes once every repeat is expanded, and the points they hold: lumilang_shapes.inc's shapes_count(). */
+function shapesIn(kids) {
+  let shapes = 0, points = 0;
+  for (const k of kids) {
+    const c = nodeRepeatCount(k);
+    const part = c === null ? { shapes: 1, points: Array.isArray(k.points) ? k.points.length : 0 } : shapesIn(k.children || []);
+    shapes += (c ?? 1) * part.shapes;
+    points += (c ?? 1) * part.points;
+  }
+  return { shapes, points };
+}
+
 // @req UI-59
 export function checkShapes(doc, problems) {
   for (const [path, n, scope] of walkDoc(doc)) {
@@ -1362,6 +1376,11 @@ export function checkShapes(doc, problems) {
       if (scope.inRepeat || scope.inEach) {
         problems.push(err("shapes", here(path), `a shapes group inside ${scope.inRepeat ? "a repeat" : "an each"} is refused - `
           + "it updates alone, outside the instance that built it"));
+      }
+      const { shapes, points } = shapesIn(n.children || []);
+      if (shapes > SHAPES_MAX) {
+        problems.push(err("shapes", here(path, { property: ["children"] }), `a shapes group of ${shapes} shapes (${points} points, `
+          + `repeats expanded) is past the device's limit of ${SHAPES_MAX} - the panel draws none of it (CAP-1)`));
       }
       for (const name of Object.keys(n.binding || {}).filter((k) => isRuleName(k))) {
         problems.push(err("shapes", here(path, { property: ["binding", name] }), `binding '${name}' is a name the `
