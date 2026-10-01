@@ -1,0 +1,21 @@
+{
+  "energy_house": {
+    "document": "d3d405b0f1fdae1feb80158a07f0535773c8e8a97a223b71e6e27cad8a6c5b1b",
+    "states": {
+      "energy_house-charge.state.json": "7a40c20a91799b1a11a4f35a08e92910b481bb2cceefb697afce72666f00bc75",
+      "energy_house-idle.state.json": "6d468730da0d72a54ff912f5594ea627590e22c7f1dfc9125ff856c5b7306f07",
+      "energy_house-import.state.json": "7b6e056ce4adf102089a0eacfa559321b51ab355fdf82103402317d30f36ee46",
+      "energy_house-night.state.json": "195f37e9c5f8bcd14338cdbfe3988602b66da08721d4d65c6e720c6647b6e3df",
+      "energy_house.state.json": "cc346a977fa1cdb90b14fc7ffda62b47c73459206a79d21c1a2cc128aae022f4"
+    }
+  },
+  "heatpump_house": {
+    "document": "aaa7556f253852b5b66714a87b95bb7bcf23977880e3bf9cfa2e81fd95c17779",
+    "states": {
+      "heatpump_house-defrost.state.json": "2fe56f8adb4d0cdccb6cbd91adfdfa1476bdeb4c0cc50fd28476b8895b0cefe7",
+      "heatpump_house-dhw.state.json": "8ce8fbb680cdb9bfd97a34aa25490e8a968c0513f81a697d380712afd06045b9",
+      "heatpump_house-idle.state.json": "14c6e0a228d5b87748c6cdf03cbc5c24a591d0d976f1693e89ab0394c1c00d0b",
+      "heatpump_house.state.json": "5686defb317ba9a6622bc4efb68a80df71181de2ee2dbb0dfd476e9ee5ec391b"
+    }
+  }
+}

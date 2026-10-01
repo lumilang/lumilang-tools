@@ -1,8 +1,8 @@
 # lumilang-tools
 
-The LumiLang tools as npm packages, one workspace: `packages/lumilangcheck` (schema, `names.json`, expression grammar, checker, `lumilangcheck`), `packages/lumilang-xml`, `packages/lumilang-format` (`lumilang-format`) and `packages/lumilang-lsp` (`lumilang-lsp --stdio`, and a browser worker).
+The LumiLang tools as npm packages, one workspace: `packages/lumilangcheck` (schema, `names.json`, expression grammar, checker, `lumilangcheck`), `packages/lumilang-xml`, `packages/lumilang-format` (`lumilang-format`) `packages/lumilang-lsp` (`lumilang-lsp --stdio`, and a browser worker) and `packages/lumilang-scenes` (pure generators for the example documents and a registry of them; `npm test`).
 
-- `npm ci`, then `npm run pack:check` (`npm pack --dry-run`, types built by `tsc` from JSDoc) and `bash test_pack.sh` (tarballs installed in an empty directory, each CLI run by `npx`).
+- `npm ci`, then `npm test` (lumilang-scenes), `npm run pack:check` (`npm pack --dry-run`, types built by `tsc` from JSDoc) and `bash test_pack.sh` (tarballs installed in an empty directory, each CLI run by `npx`).
 - Every package is `"private": true` and `UNLICENSED`: nothing is published. Versions are 0.x semver and move together.
 - ESM, Node 18.19 or newer; a bundler takes each package's `browser` condition, so no `node:fs` shim is needed.
 

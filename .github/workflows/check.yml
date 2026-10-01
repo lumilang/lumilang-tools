@@ -20,4 +20,5 @@ jobs:
       - run: npm ci
       - run: npm run pack:check
       - run: node packages/lumilangcheck/test_lumilanglib.mjs
+      - run: npm test
       - run: bash test_pack.sh

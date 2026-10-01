@@ -7,10 +7,12 @@
     "packages/lumilangcheck",
     "packages/lumilang-xml",
     "packages/lumilang-format",
-    "packages/lumilang-lsp"
+    "packages/lumilang-lsp",
+    "packages/lumilang-scenes"
   ],
   "scripts": {
-    "pack:check": "npm pack --dry-run --workspaces"
+    "pack:check": "npm pack --dry-run --workspaces",
+    "test": "npm test -w packages/lumilang-scenes"
   },
   "devDependencies": {
     "typescript": "5.9.2"

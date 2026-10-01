@@ -30,9 +30,15 @@ node --input-type=module -e '
   const { formatJson } = await import("@lumilang/format");
   const { jsonToXml } = await import("@lumilang/xml");
   const { diagnose } = await import("@lumilang/lsp");
+  const scenes = await import("@lumilang/scenes");
+  await import("@lumilang/scenes/harness");
   const { resolve } = await import("@lumilang/check/lumilanglib");
   if (resolve({ lumilang: 1, id: "x", use: { d: "none@1" }, root: { type: "label" } }).problems[0]?.rule !== "lib-missing") throw new Error("resolve()");
   if (fc.check({ lumilang: 1, id: "x", root: { type: "label", text: "t" } }).some((f) => f.severity === "error")) throw new Error("check()");
   if (!jsonToXml(JSON.parse(formatJson("{\"id\":\"x\",\"root\":{\"type\":\"label\",\"text\":\"t\"}}"))).includes("<label")) throw new Error("xml");
-  if (typeof diagnose !== "function") throw new Error("diagnose");' || fail "an installed package does not import"
-echo "lumilang-tools: $(ls ./*.tgz | wc -l) tarballs installed; lumilangcheck, lumilang-format and lumilang-lsp run by npx"
+  if (typeof diagnose !== "function") throw new Error("diagnose");
+  const house = scenes.run("energy_house");
+  if (fc.check(house.document).some((f) => f.severity === "error")) throw new Error("lumilang-scenes: energy_house is refused");
+  if (!JSON.stringify(house.document).includes("_comment")) throw new Error("lumilang-scenes: no notes");
+  try { scenes.run("energy_house", { beat_ms: 100 }); throw new Error("lumilang-scenes: 100 ms was accepted"); } catch (e) { if (e.code !== "param_invalid") throw e; }' || fail "an installed package does not import"
+echo "lumilang-tools: $(ls ./*.tgz | wc -l) tarballs installed; lumilangcheck, lumilang-format and lumilang-lsp run by npx, lumilang-scenes generates a document lumilangcheck accepts"
