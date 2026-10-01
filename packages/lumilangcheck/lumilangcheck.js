@@ -1617,11 +1617,42 @@ function checkShapeSize(doc, problems) {
   }
 }
 
+/* Decimals in a position: two at most, and a plain number says what `{"expr": "13.5"}` would. @req UI-50 @req UI-51 */
+const PLAIN_NUMBER = /^\s*(\d+(?:\.\d+)?)\s*$/;
+const decimals = (v) => { const m = /\.(\d+)(?:e|$)/i.exec(String(v)); return m ? m[1].length : 0; };
+
+function checkCoordNumbers(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    const items = [];
+    if ("at" in n) items.push(["at", n.at]);
+    if (Array.isArray(n.points) && SHAPES.includes(n.type)) n.points.forEach((p, i) => items.push([`points[${i}]`, p]));
+    for (const [where, item] of items) {
+      const head = where === "at" ? ["at"] : ["points", Number(/\d+/.exec(where)[0])];
+      for (const [name, c] of Object.entries(positionCoords(item))) {
+        const seg = Array.isArray(item) ? ["x", "y"].indexOf(name) : name;
+        const loc = here(path, { where: `${path}.${where}.${seg}`, property: [...head, seg] });
+        if (typeof c === "number" && !Number.isFinite(c)) {
+          problems.push(err("schema", loc, `${c} is not a finite number`));
+        } else if (typeof c === "number" && name !== "angle" && decimals(c) > 2) {
+          problems.push(err("schema", loc, `${c} has more than two decimals - the panel keeps 1/640 of a percent and draws whole pixels`));
+        } else if (c && typeof c === "object" && typeof c.expr === "string" && Object.keys(c).length === 1) {
+          const m = PLAIN_NUMBER.exec(c.expr), v = m && Number(m[1]);
+          const top = name === "radius" ? 50 : name === "angle" ? Infinity : 100;
+          if (m && v <= top && decimals(m[1]) <= 2) {
+            problems.push(info("expr", loc, `constant expression {"expr": "${m[1]}"} can be written ${m[1]}`));
+          }
+        }
+      }
+    }
+  }
+}
+
 export function checkLine(doc, problems) {
   checkShapeSize(doc, problems);
   checkLineShapes(doc, problems);
   checkLineStyleRefs(doc, problems);
   checkLinePoints(doc, problems);
+  checkCoordNumbers(doc, problems);
 }
 
 // --- gradients --------------------------------------------------------------
