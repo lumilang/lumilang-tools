@@ -1476,6 +1476,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -1697,6 +1700,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -1912,6 +1918,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -2029,6 +2038,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -2180,6 +2192,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -2364,6 +2379,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -2498,6 +2516,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -2622,6 +2643,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -2746,6 +2770,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -2866,6 +2893,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -3034,6 +3064,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -3291,6 +3324,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -3419,6 +3455,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -3568,6 +3607,9 @@
         },
         "zone": {
           "$ref": "#/$defs/zone"
+        },
+        "hit": {
+          "$ref": "#/$defs/hit"
         }
       }
     },
@@ -6107,6 +6149,69 @@
       "description": "An icon's name: a Home Assistant `mdi:` name or any lower-case word the document and its provider agree on.",
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9:_.-]{0,63}$"
+    },
+    "hit_point": {
+      "description": "A point of a hit shape: `[x, y]` in percent of the node's own box, as a shape's `points` (SPEC.md Coordinates), but a plain number each: no expression, no unit, no polar form. -100 to 200; the box clips what lies outside it. lumilangcheck holds the pair to two numbers.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "hit_piece": {
+      "description": "One convex piece of a node's hit area (UI-88): a `poly` through 3 to 8 `points` that must be convex (any winding), a `circle` at `at` of `radius` (percent of the box's shorter side, so it is round in any box), or an `ellipse` at `at` with `radius` [rx, ry] in percent of the box's width and height. Edges count as inside. lumilangcheck refuses a concave or self-crossing poly with a message telling the generator to split it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape"
+      ],
+      "properties": {
+        "shape": {
+          "enum": [
+            "poly",
+            "circle",
+            "ellipse"
+          ]
+        },
+        "points": {
+          "description": "A poly's vertices: 3 to 8 `[x, y]`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hit_point"
+          }
+        },
+        "at": {
+          "description": "A circle's or ellipse's centre.",
+          "$ref": "#/$defs/hit_point"
+        },
+        "radius": {
+          "description": "A circle's radius (a number), an ellipse's [rx, ry].",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "hit": {
+      "description": "The area a press on this node lands in, in place of its box (UI-88): one convex piece, or an array of up to 8 whose union it is. A concave outline (a star, a U) is a union of convex pieces, and a generator decomposes it. The union is one hit area of one node: a tap, a hold or a drag crossing the seam between its pieces is one gesture. Needs a press (`on.tap`, `on.hold`, `set` or `drag`); no `zone` beside it.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hit_piece"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hit_piece"
+          }
+        }
+      ]
     }
   }
 }

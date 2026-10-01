@@ -3,6 +3,7 @@
  * and @lumilang/lsp places them. test_lumilangcheck.mjs holds each rule. */
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
+import { hitBytes, hitFaults } from "./hitshape.js";
 import { classConditions, componentTrees, docExprs, dropNotes, ownClasses, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
@@ -731,6 +732,7 @@ function cost(node, classes) {
     : t === undefined ? 0 : BUDGET_BYTES.binding_text;
   let nodes = 1, bytes = NODE_BYTES[node.type] ?? BUDGET_BYTES.node_max;
   if (node.type === "label") bytes += textBytes(node.text);
+  bytes += hitBytes(node.hit);
   if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += NODE_BYTES.label + textBytes(node.text); }
   const cell = nodeOrClassStates(node, classes, hasCols) ? BUDGET_BYTES.grid_cell : 0;
   if ("each" in node && kids.length) {
@@ -1850,6 +1852,22 @@ export function checkFastPatch(doc, problems) {
   }
 }
 
+/* A hit shape needs a press to shape, no grab pad beside it, and pieces the panel will build. @req UI-88 */
+export function checkHit(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    if (!("hit" in n)) continue;
+    const at = here(path, { property: ["hit"] });
+    const on = n.on || {};
+    if (!("tap" in on || "hold" in on || "drag" in n)) {
+      problems.push(err("hit", at, "hit: this node takes no press (no on.tap, on.hold or drag), so there is nothing to shape"));
+    }
+    if ("zone" in n || n.drag?.zone) {
+      problems.push(err("hit", at, "hit: zone.pad has no meaning on a shaped node - the shape is its whole area. Draw the shape larger instead"));
+    }
+    for (const why of hitFaults(n.hit)) problems.push(err("hit", at, `hit: ${why}`));
+  }
+}
+
 // @req UI-57
 export function checkDrag(doc, man, problems) {
   const drags = [];
@@ -2600,6 +2618,7 @@ export function check(notes, opts = {}) {
   checkLayers(doc, problems);
   checkSwipe(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
+  checkHit(doc, problems);
   checkFastPatch(doc, problems);
   checkPercent(doc, problems);
   checkScrollIds(doc, problems);

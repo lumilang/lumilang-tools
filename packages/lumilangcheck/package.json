@@ -20,6 +20,10 @@
       "types": "./types/lumiexpr.d.ts",
       "default": "./lumiexpr.js"
     },
+    "./hitshape": {
+      "types": "./types/hitshape.d.ts",
+      "default": "./hitshape.js"
+    },
     "./lumilangwalk": {
       "types": "./types/lumilangwalk.d.ts",
       "default": "./lumilangwalk.js"

@@ -26,7 +26,7 @@
     "min_radius", "max_radius", "cyclic", "components",
     "params", "param", "src", "alt", "fit", "tint", "data", "slop", "zone",
     "pad", "ring", "travel", "_", "while", "state", "alternate", "scale",
-    "icons", "provider", "pushed"
+    "icons", "provider", "pushed", "hit"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
@@ -46,6 +46,6 @@
     "curve", "orthogonal", "straight", "absolute", "relative", "to_left",
     "to_top", "clockwise", "counter_clockwise", "outward", "inward", "shapes",
     "image", "contain", "cover", "up", "down", "pressed",
-    "checked", "disabled", "focused", "dragging"
+    "checked", "disabled", "focused", "dragging", "poly", "circle", "ellipse"
   ]
 }
