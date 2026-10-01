@@ -93,14 +93,11 @@ export function hitFaults(hit) {
   return pieces.flatMap((p, i) => hitPieceFaults(p, i));
 }
 
-/** The words of a hit's blob: a count, then per piece a header and its data. */
-export function hitWords(hit) {
-  const pieces = Array.isArray(hit) ? hit : [hit];
-  return 1 + pieces.reduce((a, p) => a + 1 + (p?.shape === "poly" ? 2 * (Array.isArray(p.points) ? Math.min(p.points.length, 64) : 0) : p?.shape === "circle" ? 3 : 4), 0);
-}
+/** The most pool one piece takes: 8 points of 2 words, and its header. panel/main/lumilang_budget.inc's LUMILANG_HIT_PIECE_BYTES. */
+export const HIT_PIECE_BYTES = 36;
 
 /** The LVGL pool bytes a shaped node costs (CAP-1): panel/main/lumilang_budget.inc's hit_bytes(). */
-export const hitBytes = (hit) => (hit === undefined ? 0 : HIT_BYTES_BASE + Math.floor((hitWords(hit) * 2 + 7) / 8) * 8);
+export const hitBytes = (hit) => (hit === undefined ? 0 : HIT_BYTES_BASE + HIT_PIECE_BYTES * (Array.isArray(hit) ? hit.length : 1));
 
 /**
  * Whether the pixel (px, py) of a w x h box is in `hit`: the panel's own test, for a generator or a test to ask.
