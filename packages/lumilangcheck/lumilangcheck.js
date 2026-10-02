@@ -4,7 +4,7 @@
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
 import { hitBytes, hitFaults } from "./hitshape.js";
-import { classConditions, componentTrees, docExprs, dropNotes, ownClasses, positionCoords, roots, walk, walkDoc } from "./lumilangwalk.js";
+import { classConditions, componentTrees, docExprs, dropNotes, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
@@ -414,8 +414,12 @@ function swipeCapability(doc, features, actions, problems) {
   if (swipes.length && features && !features.has("swipe")) {
     problems.push(err("capability", at, "device has no swipe; the document's on.swipe would be ignored"));
   }
-  for (const verb of swipes.flatMap((act) => Object.keys(act))) {
+  for (const verb of new Set(swipes.flatMap((act) => Object.keys(act)))) {
     if (!actions.has(verb)) problems.push(err("capability", at, `device has no action '${verb}'`));
+  }
+  /* UI-53: a panel without the cap drops the set and sends the emit alone. */
+  if (swipes.some((act) => "set" in act) && features && !features.has("swipe_set")) {
+    problems.push(err("capability", at, "device has no swipe_set; a swipe's set would be ignored and only its emit sent"));
   }
 }
 
@@ -1105,6 +1109,9 @@ export function checkStableText(doc, problems) {
       for (const [key, v] of Object.entries(isObj(act?.set) ? act.set : {})) if (typeof v === "number" || isObj(v)) numeric.add(key);
     }
   }
+  for (const act of Object.values(isObj(doc.on?.swipe) ? doc.on.swipe : {})) {
+    for (const [key, v] of Object.entries(isObj(act?.set) ? act.set : {})) if (typeof v === "number" || isObj(v)) numeric.add(key);
+  }
   for (const [path, raw] of walkDoc(doc)) {
     const pn = patched(doc, raw, null);
     if (!["row", "col"].includes(pn.type)) continue;
@@ -1553,11 +1560,12 @@ function checkSetExpr(site, problems) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems);
   for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
-    problems.push(err("schema", { ...loc, token }, `a \`set\` expression is read once, at the tap: '${name}' is not bound there`));
+    problems.push(err("schema", { ...loc, token }, `a \`set\` expression is read once, at the ${site.path === "on" ? "swipe" : "tap"}: '${name}' is not bound there`));
   }
 }
 
 export function checkExprs(doc, problems) {
+  for (const site of swipeSetExprs(doc)) checkSetExpr(site, problems);
   for (const site of docExprs(doc)) {
     if (site.kind === "set") {
       checkSetExpr(site, problems);
@@ -2045,11 +2053,12 @@ const SWIPE_SHADOWS = { left: "back", right: "back", up: "home" };
 const SYSTEM_VERBS = new Set(["home", "exit", "quit"]);
 
 /** UI-53: a swipe verb is the app's, never the runtime's `sys.` nor an exit
- * (TOUCH.md 18); the schema already refuses `down` and a bound verb. */
+ * (TOUCH.md 18); the schema already refuses `down` and a bound verb. A
+ * `set`-only swipe has no verb to hold. */
 export function checkSwipe(doc, problems) {
   for (const [dir, act] of Object.entries(doc.on?.swipe || {})) {
     const at = here("on", { where: `on.swipe.${dir}`, property: ["swipe", dir] });
-    const verb = act.emit;
+    const verb = typeof act?.emit === "string" ? act.emit : "";
     if (verb.startsWith("sys.")) {
       problems.push(err("swipe", at, `'${verb}' - the sys. prefix is the runtime's`));
     } else if (verb.split(".").some((p) => SYSTEM_VERBS.has(p))) {

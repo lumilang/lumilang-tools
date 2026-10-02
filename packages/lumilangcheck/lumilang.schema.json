@@ -114,7 +114,7 @@
       }
     },
     "on": {
-      "description": "Document-level actions. `swipe` maps a system edge swipe, named by the finger's travel, to an emit the app receives instead of back (`left`, `right`) or home (`up`). A direction left out keeps its system meaning; there is no `down`: the pull-down is always the panel's settings (SPEC.md section 12).",
+      "description": "Document-level actions. `swipe` maps a system edge swipe, named by the finger's travel, to an emit the app receives, a local `set`, or both, instead of back (`left`, `right`) or home (`up`). A direction left out keeps its system meaning; there is no `down`: the pull-down is always the panel's settings (SPEC.md section 12).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -4554,17 +4554,48 @@
       ]
     },
     "swipe_action": {
-      "description": "A literal emit: a swipe has no node, so there is no item to bind a verb from.",
+      "description": "A literal `emit`, a `set`, or both. A swipe has no node, so there is no item to bind a verb from. `set` writes local state on the panel with no round trip, as a tap's does; an `emit` beside it reports each number the set wrote, `from` its key. A panel whose announce `caps` lacks `swipe_set` ignores the `set` and sends only the emit (SPEC.md section 7).",
       "type": "object",
-      "required": [
-        "emit"
-      ],
+      "minProperties": 1,
       "additionalProperties": false,
       "properties": {
         "emit": {
           "type": "string",
           "minLength": 1,
           "maxLength": 48
+        },
+        "set": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "expr"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "description": "Writes each key to local state at the swipe, as `on.tap`'s `set` does: a literal or an `expr` over state read then, after the keys before it were written (SPEC.md section 7)."
         }
       }
     },
