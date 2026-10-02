@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
 const names_ = JSON.parse(readFileSync(new URL("./names.json", import.meta.url), "utf8"));
 
 assert.deepEqual(contractProblems(themeContract), []);
+/* dn/lumilang/theme's keys, as a producer (display-fleet-ha) reads them. */
+assert.deepEqual(Object.keys(themeContract.contracts.theme.keys), Object.keys(themeContract.contracts.theme.payload));
+assert.deepEqual(themeContract.contracts.theme.keys.mode, ["dark", "light", "night"]);
 /* The schema the panel's firmware words are generated from is this contract's, name for name, in order. */
 assert.equal(schemaFor(lumilangSchema, themeContract), lumilangSchema);
 assert.deepEqual(lumilangSchema.$defs.colour.oneOf.find((a) => a.enum).enum, names(themeContract, "color"));
@@ -19,9 +22,11 @@ const errors = (d, opts) => check(d, opts).filter((f) => f.severity === "error")
 
 assert.deepEqual(errors(doc({ background_color: "surface_2", color: "fg", font: "body" })), []);
 assert.deepEqual(errors(doc({ background_color: "#12ab34" })), []);
-assert.match(errors(doc({ background_color: "surface2" }))[0], /^schema: 'surface2' is no color token of display-fleet-panel v1.*did you mean 'surface_2'/);
+const id = `${themeContract.name} v${themeContract.version}`;
+assert.ok(errors(doc({ background_color: "surface2" }))[0].startsWith(`schema: 'surface2' is no color token of ${id}`));
+assert.match(errors(doc({ background_color: "surface2" }))[0], /did you mean 'surface_2'/);
 assert.match(errors(doc({ font: "bodyy" }))[0], /^schema: 'bodyy' is no font token.*did you mean 'body'/);
-assert.match(errors(doc({ color: "body" }))[0], /'body' is a font token of display-fleet-panel v1, not a color/);
+assert.ok(errors(doc({ color: "body" }))[0].endsWith(`'body' is a font token of ${id}, not a color`));
 assert.match(errors(doc({ font: "accent" }))[0], /'accent' is a color token .*not a font/);
 assert.doesNotMatch(errors(doc({}, { color: "zzzzzzzz" }))[0], /did you mean/, "nothing near: no guess");
 assert.match(errors(doc({ while: [{ state: "pressed", background_color: { to: "acent" } }] })).join(), /did you mean 'accent'/);
