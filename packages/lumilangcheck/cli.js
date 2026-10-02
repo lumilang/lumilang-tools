@@ -4,14 +4,16 @@ import { readFileSync } from "node:fs";
 import { check, label, line } from "./lumilangcheck.js";
 import { iconIndex } from "./icons.js";
 import { loadLibs } from "./libload.js";
+import { contractProblems } from "./themecontract.js";
 
-const USAGE = `usage: lumilangcheck <document> [--manifest <path>] [--state <path>] [--lib <path>]... [--icons <path>] [--still]
+const USAGE = `usage: lumilangcheck <document> [--manifest <path>] [--state <path>] [--lib <path>]... [--icons <path>] [--theme-contract <path>] [--still]
 
 Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepted, 1 refused, 2 usage.
   --manifest  the target device's capability manifest (capability and budget checks)
   --state     JSON object of declared state keys and defaults
   --lib       a library directory, a built .lib.json, or a directory of them, for \`use\` (repeatable)
   --icons     the document's provider's icons, a JSON list of {name, w, h}, so the names it serves are checked
+  --theme-contract  the target firmware's theme contract (default: the panel's theme-contract.json), whose token names a document may use
   --still     hold the document to the \`still\` goal without editing it`;
 
 function report(problems) {
@@ -30,13 +32,14 @@ function report(problems) {
 }
 
 function main(argv) {
-  const args = { manifest: null, state: null, still: false, document: null, libs: [], icons: null };
+  const args = { manifest: null, state: null, still: false, document: null, libs: [], icons: null, themeContract: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--manifest") args.manifest = argv[++i];
     else if (a === "--state") args.state = argv[++i];
     else if (a === "--lib") args.libs.push(argv[++i]);
     else if (a === "--icons") args.icons = argv[++i];
+    else if (a === "--theme-contract") args.themeContract = argv[++i];
     else if (a === "--still") args.still = true;
     else if (a === "-h" || a === "--help") { console.log(USAGE); return 0; }
     else if (!args.document) args.document = a;
@@ -46,7 +49,11 @@ function main(argv) {
   const json = (p) => (p ? JSON.parse(readFileSync(p, "utf8")) : null);
   let icons = null;
   try { icons = args.icons ? iconIndex(json(args.icons)) : null; } catch (e) { console.error(`lumilangcheck: --icons: ${e.message}`); return 2; }
-  const opts = { manifest: json(args.manifest), state: json(args.state), still: args.still, libs: loadLibs(args.libs), icons };
+  const themeContract = json(args.themeContract);
+  const bad = themeContract ? contractProblems(themeContract) : [];
+  if (bad.length) { console.error(`lumilangcheck: --theme-contract: ${bad.join("; ")}`); return 2; }
+  const opts = { manifest: json(args.manifest), state: json(args.state), still: args.still, libs: loadLibs(args.libs), icons,
+    ...(themeContract ? { themeContract } : {}) };
   return report(check(json(args.document), opts));
 }
 

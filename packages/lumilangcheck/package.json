@@ -67,7 +67,13 @@
     "./motion.json": "./motion.json",
     "./route.json": "./route.json",
     "./globals.json": "./globals.json",
-    "./contract.schema.json": "./contract.schema.json"
+    "./contract.schema.json": "./contract.schema.json",
+    "./theme-contract.json": "./theme-contract.json",
+    "./theme-contract.schema.json": "./theme-contract.schema.json",
+    "./themecontract": {
+      "types": "./types/themecontract.d.ts",
+      "default": "./themecontract.js"
+    }
   },
   "imports": {
     "#data": {
@@ -85,6 +91,8 @@
     "route.json",
     "globals.json",
     "contract.schema.json",
+    "theme-contract.json",
+    "theme-contract.schema.json",
     "types/"
   ],
   "dependencies": {

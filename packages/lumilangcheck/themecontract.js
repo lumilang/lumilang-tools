@@ -1,0 +1,116 @@
+/* Theme tokens are names a firmware's theme contract provides, not words of the format (display-fleet
+ * #1440, FMT-8, FMT-9). theme-contract.json is the panel's; lumilang.schema.json's colour and font enums are
+ * its names, and schemaFor() swaps in another firmware's. */
+
+import * as jsonSchemaLibrary from "json-schema-library";
+import { contractShape, themeContractShape } from "#data";
+
+const Draft07 = jsonSchemaLibrary.Draft07 || jsonSchemaLibrary.default.Draft07;
+
+/* The schema's keys whose value is a colour or a font, read off the schema itself, once per schema. */
+const slotCache = new WeakMap();
+function slotKeys(schema) {
+  if (slotCache.has(schema)) return slotCache.get(schema);
+  const keys = { color: new Set(), font: new Set() };
+  const refs = (n, d = 0) => (!n || typeof n !== "object" || d > 6 ? []
+    : [n.$ref, ...["oneOf", "anyOf", "allOf"].flatMap((k) => (n[k] || []).flatMap((a) => refs(a, d + 1)))].filter(Boolean));
+  const walk = (n) => {
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (!n || typeof n !== "object") return;
+    for (const [k, v] of Object.entries(n.properties || {})) {
+      for (const r of refs(v)) {
+        if (r === "#/$defs/colour") keys.color.add(k);
+        if (r === "#/$defs/font") keys.font.add(k);
+      }
+    }
+    Object.values(n).forEach(walk);
+  };
+  walk(schema);
+  slotCache.set(schema, keys);
+  return keys;
+}
+
+/** The token names of `type` a contract provides, aliases included. */
+export function names(contract, type) {
+  const own = Object.keys(contract.tokens).filter((k) => contract.tokens[k].type === type);
+  return [...own, ...Object.keys(contract.aliases || {}).filter((a) => contract.tokens[contract.aliases[a]]?.type === type)];
+}
+
+const swapped = new WeakMap();
+/** lumilang.schema.json with its colour and font enums the contract's names; the same object for the panel's. */
+export function schemaFor(schema, contract) {
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const colour = schema.$defs.colour.oneOf.find((a) => a.enum);
+  if (same(colour.enum, names(contract, "color")) && same(schema.$defs.font.enum, names(contract, "font"))) return schema;
+  if (!swapped.has(contract)) {
+    const s = structuredClone(schema);
+    s.$defs.colour.oneOf.find((a) => a.enum).enum = names(contract, "color");
+    s.$defs.font.enum = names(contract, "font");
+    swapped.set(contract, s);
+  }
+  return swapped.get(contract);
+}
+
+let shape = null;
+/** What is wrong with a contract file, as messages; [] for a sound one: theme-contract.schema.json's
+ * shape, then what a schema cannot say. */
+export function contractProblems(c) {
+  if (!shape) {
+    shape = new Draft07(themeContractShape);
+    shape.addRemoteSchema("contract.schema.json", contractShape);
+  }
+  const out = shape.validate(c).map((e) => `${e.data?.pointer ?? ""} ${e.message}`.trim());
+  if (out.length) return out;
+  if (!c.changelog.some((e) => e.version === c.version)) out.push(`version ${c.version} has no changelog entry`);
+  for (const [k, t] of Object.entries(c.tokens)) {
+    if (t.since > c.version) out.push(`'${k}': since ${t.since} is past version ${c.version}`);
+    if (!c.contracts[t.contract]) out.push(`'${k}': no contracts group '${t.contract}'`);
+  }
+  for (const [a, to] of Object.entries(c.aliases || {})) {
+    if (!c.tokens[to]) out.push(`alias '${a}' names '${to}', which is no token`);
+    if (c.tokens[a]) out.push(`alias '${a}' is a token too`);
+  }
+  return out;
+}
+
+/* The fewest single-character edits from `a` to `b`. */
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+const nearest = (v, pool) => {
+  const [d, n] = pool.map((p) => [editDistance(v, p), p]).sort((a, b) => a[0] - b[0])[0] || [];
+  return n && d <= Math.max(2, v.length >> 2) ? ` - did you mean '${n}'?` : "";
+};
+
+const at = (doc, path) => path.split("/").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), doc);
+const PARTS = new Set(["to", "from", "then", "else"]);
+
+/** Words the schema's "matches none" at a colour or font slot holding a name as what the contract
+ * says about the name: another type's token, or none, with the nearest one. */
+export function explainTokens(schema, contract, doc, problems) {
+  const slots = slotKeys(schema);
+  const id = `${contract.name} v${contract.version}`;
+  const known = (v, type) => contract.tokens[contract.aliases?.[v] ?? v]?.type === type;
+  for (const f of problems) {
+    if (f.rule !== "schema" || typeof f.path !== "string") continue;
+    const segs = f.path.split("/");
+    const [key, up] = [segs[segs.length - 1], segs[segs.length - 2]];
+    const type = slots.font.has(key) ? "font" : slots.color.has(key) || (PARTS.has(key) && slots.color.has(up)) ? "color" : null;
+    const v = at(doc, f.path);
+    /* A look's or a tint's parts: the finding sits on the whole value. */
+    const name = [v, ...(v && typeof v === "object" ? [...PARTS].map((p) => v[p]) : [])]
+      .find((x) => typeof x === "string" && !x.startsWith("#") && !known(x, type));
+    if (!type || !name) continue;
+    const other = contract.tokens[contract.aliases?.[name] ?? name]?.type;
+    f.message = other
+      ? `'${name}' is a ${other} token of ${id}, not a ${type}`
+      : `'${name}' is no ${type} token of ${id}${type === "color" ? " and no #rrggbb" : ""}${nearest(name, names(contract, type))}`;
+  }
+}
