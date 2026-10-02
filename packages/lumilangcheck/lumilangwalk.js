@@ -164,6 +164,19 @@ function* setExprs(node) {
   }
 }
 
+/** The document's `on.swipe` `set` values that are expressions, read at the swipe with nothing but state bound. */
+export function* swipeSetExprs(doc) {
+  for (const [dir, act] of Object.entries(isObj(doc.on?.swipe) ? doc.on.swipe : {})) {
+    for (const [key, v] of isObj(act?.set) ? Object.entries(act.set) : []) {
+      const src = exprOf(v);
+      if (src !== null) {
+        yield { path: "on", property: ["swipe", dir, "set", key], suffix: `.swipe.${dir}.set.${key}`, src, kind: "set",
+          names: ruleNames("set", false, false) };
+      }
+    }
+  }
+}
+
 /** The expression whose holding object is at JSON segments `segs`, or null. */
 export function exprSiteAt(doc, segs) {
   const want = JSON.stringify(segs);
