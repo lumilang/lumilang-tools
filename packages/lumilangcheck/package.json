@@ -65,7 +65,8 @@
     "./library.schema.json": "./library.schema.json",
     "./names.json": "./names.json",
     "./motion.json": "./motion.json",
-    "./route.json": "./route.json"
+    "./route.json": "./route.json",
+    "./globals.json": "./globals.json"
   },
   "imports": {
     "#data": {
@@ -81,6 +82,7 @@
     "names.json",
     "motion.json",
     "route.json",
+    "globals.json",
     "types/"
   ],
   "dependencies": {

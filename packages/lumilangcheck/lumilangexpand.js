@@ -57,6 +57,7 @@ class Expander {
 
   name(sc, s, verb) {
     if (s.startsWith("/")) return s.slice(1);
+    if (!verb && has(this.doc.globals, s)) return s;   // a declared global is the host's, never scoped (UI-89)
     const local = !verb && (s.startsWith(".") || has(sc.bind, s) || has(sc.group, s));
     return local ? s : sc.prefix + s;
   }
