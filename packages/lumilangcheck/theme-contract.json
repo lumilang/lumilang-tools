@@ -1,9 +1,10 @@
 {
   "_doc": "The theme tokens a panel firmware provides: the published contract between a firmware and the documents it draws (display-fleet #1440, FMT-8, FMT-9), in contract.schema.json's envelope (version, changelog, contracts) with `tokens` for keys; theme-contract.schema.json is its shape. LumiLang names tokens; this file says which exist, their type and default, and lumilang.schema.json's colour and font enums are its names. Bump `version` and add a `changelog` entry for any change; a token is never repurposed or removed within lumilang 1, a rename keeps the old name in `aliases`.",
   "name": "display-fleet-panel",
-  "version": 1,
+  "version": 2,
   "changelog": [
-    {"version": 1, "date": "2026-10-02", "change": "first contract: the 20 colour tokens and 8 font roles the panel drew before the extraction, defaults Hearth dark"}
+    {"version": 1, "date": "2026-10-02", "change": "first contract: the 20 colour tokens and 8 font roles the panel drew before the extraction, defaults Hearth dark"},
+    {"version": 2, "date": "2026-10-02", "change": "contracts.theme.keys: dn/lumilang/theme's keys and modes, for a producer to read"}
   ],
   "contracts": {
     "theme": {
@@ -14,6 +15,7 @@
       "retained": true,
       "payload": {"seed": "#03a9f4", "mode": "dark", "colors": {"bg": "#111111"}},
       "rules": "every key optional; `mode` is dark, light, night; `colors` gives a settable token #rrggbb, taken on the colour display class and not at night, walked until the reference theme's floors hold; a cleared retain restores the firmware's own theme",
+      "keys": {"seed": "#rrggbb", "mode": ["dark", "light", "night"], "colors": "a settable color token's #rrggbb"},
       "display_classes": ["colour", "grey", "mono", "palette"]
     }
   },
