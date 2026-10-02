@@ -1024,6 +1024,20 @@ export function checkGlobals(doc, man, problems) {
   }
 }
 
+/** Shared state (PRO-7): each `shared` key is a state key the document uses, never a global, and one a panel can hold
+ * (at most 4, 31 bytes: the schema). A key nothing reads or writes is noted. */
+export function checkShared(doc, problems) {
+  if (!Array.isArray(doc.shared)) return;
+  const used = new Set([...boundKeys(doc), ...[...writtenKeys(doc)].map(([, k]) => k)]);
+  for (const [i, k] of doc.shared.entries()) {
+    const at = { path: "shared", where: `shared/${k}`, property: [k] };
+    if (typeof k !== "string") continue;
+    if (doc.shared.indexOf(k) !== i) problems.push(err("shared", at, `'${k}' is listed twice`));
+    if (isGlobal(k) || /^g\./.test(k)) problems.push(err("shared", at, `'${k}' is a global: the host writes it, it is never shared`));
+    else if (!used.has(k)) problems.push(info("shared", at, `'${k}' is declared shared but nothing reads or writes it`));
+  }
+}
+
 // --- ids ----------------------------------------------------------------
 
 export function checkIds(doc, problems) {
@@ -2766,6 +2780,7 @@ export function check(notes, opts = {}) {
   checkBindings(doc, opts.state ?? null, problems);
   const man = opts.manifest ?? null;
   checkGlobals(doc, man, problems);
+  checkShared(doc, problems);
   checkMotion(doc, man, problems, opts.still ?? false);
   if (man) {
     checkCapability(doc, man, problems);

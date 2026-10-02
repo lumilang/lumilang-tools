@@ -42,6 +42,13 @@
     "icons": {
       "$ref": "#/$defs/icons"
     },
+    "shared": {
+      "description": "State keys more than one party writes (the panel's finger, Home Assistant, the editor): a change of one carries an origin and a stamp, and the newest wins (SPEC 6, Shared state; PRO-7). Undeclared keys keep the local-wins-until-the-server-changes rule.",
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 31 }
+    },
     "globals": {
       "description": "The host's global keys this document reads (`g.` names, read-only), each with the default shown where the host provides none (SPEC 6, Global state; UI-89). globals.json lists the keys a panel provides.",
       "type": "object",
