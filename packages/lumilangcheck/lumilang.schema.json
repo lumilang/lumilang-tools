@@ -3414,6 +3414,18 @@
             },
             "change": {
               "$ref": "#/$defs/change_action"
+            },
+            "drag": {
+              "$ref": "#/$defs/action",
+              "description": "While dragging, at most every 250 ms and only when the snapped value changed; never on a display class that does not animate."
+            },
+            "drag_end": {
+              "$ref": "#/$defs/action",
+              "description": "On release: the snapped absolute value of each part, `from` its `set` key."
+            },
+            "drag_cancel": {
+              "$ref": "#/$defs/action",
+              "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
             }
           }
         },
@@ -3474,8 +3486,12 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "drag": {
+          "$ref": "#/$defs/drag"
         }
-      }
+      },
+      "description": ""
     },
     "node_image": {
       "type": "object",
