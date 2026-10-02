@@ -1,5 +1,5 @@
 {
-  "_doc": "The globals a panel's firmware provides: the published contract between firmware and documents (display-fleet SPEC.md 'Global state', UI-89, HA-27). Its shape is contract.schema.json. Bump `version` and add a `changelog` entry for any change; a key is never repurposed or removed within lumilang 1.",
+  "_doc": "The globals a panel's firmware provides: the published contract between firmware and documents (display-fleet SPEC.md 'Global state', UI-89, HA-40). Its shape is contract.schema.json. Bump `version` and add a `changelog` entry for any change; a key is never repurposed or removed within lumilang 1.",
   "version": 1,
   "changelog": [
     { "version": 1, "date": "2026-10-02", "change": "first contract: g.time.* (hour, minute, second, weekday, day, month, year, valid)" }
