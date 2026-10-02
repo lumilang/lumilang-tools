@@ -4,5 +4,8 @@ import libSchema from "./library.schema.json";
 import motionData from "./motion.json";
 import routeData from "./route.json";
 import globalsData from "./globals.json";
+import themeContract from "./theme-contract.json";
+import contractShape from "./contract.schema.json";
+import themeContractShape from "./theme-contract.schema.json";
 
-export { lumilangSchema, globalsData, libSchema, motionData, routeData };
+export { contractShape, lumilangSchema, globalsData, libSchema, motionData, routeData, themeContract, themeContractShape };

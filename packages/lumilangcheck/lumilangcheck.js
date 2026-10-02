@@ -10,9 +10,10 @@ import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
-import { lumilangSchema, globalsData, motionData, routeData } from "#data";
+import { lumilangSchema, globalsData, motionData, routeData, themeContract } from "#data";
+import { explainTokens, schemaFor } from "./themecontract.js";
 
-export { lumilangSchema, globalsData, motionData };
+export { lumilangSchema, globalsData, motionData, themeContract };
 
 init(lumilangSchema);
 
@@ -2717,7 +2718,11 @@ export function check(notes, opts = {}) {
     checkRetiredMotion(written, problems);
     for (const p of checkWhileShape(written, problems)) shaped.add(p);
   }
-  checkSchema(written, problems);
+  /* Token names are the theme contract's (#1440): another firmware's swaps the schema's enums. */
+  const contract = opts.themeContract ?? themeContract, schema = schemaFor(lumilangSchema, contract);
+  if (schema !== lumilangSchema) init(schema);
+  try { checkSchema(written, problems); } finally { if (schema !== lumilangSchema) init(lumilangSchema); }
+  explainTokens(schema, contract, written, problems);
   /* A specific word on a `while` entry or an `on` motion stands for the schema's generic ones under it. */
   for (let i = problems.length - 1; i >= 0; i--) {
     const f = problems[i];

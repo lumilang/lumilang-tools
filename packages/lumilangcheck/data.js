@@ -8,3 +8,6 @@ export const libSchema = read("./library.schema.json");
 export const motionData = read("./motion.json");
 export const routeData = read("./route.json");
 export const globalsData = read("./globals.json");
+export const themeContract = read("./theme-contract.json");
+export const contractShape = read("./contract.schema.json");
+export const themeContractShape = read("./theme-contract.schema.json");
