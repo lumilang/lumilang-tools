@@ -1,5 +1,5 @@
 {
-  "_doc": "The globals a panel's firmware provides: the published contract between firmware and documents (display-fleet SPEC.md 'Global state', UI-89, HA-27). Bump `version` and add a `changelog` entry for any change; a key is never repurposed or removed within lumilang 1.",
+  "_doc": "The globals a panel's firmware provides: the published contract between firmware and documents (display-fleet SPEC.md 'Global state', UI-89, HA-27). Its shape is contract.schema.json. Bump `version` and add a `changelog` entry for any change; a key is never repurposed or removed within lumilang 1.",
   "version": 1,
   "changelog": [
     { "version": 1, "date": "2026-10-02", "change": "first contract: g.time.* (hour, minute, second, weekday, day, month, year, valid)" }
@@ -19,7 +19,7 @@
     "g.time.year":    { "contract": "time", "type": "integer", "unit": "year", "min": 2020, "max": 2099, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local year" },
     "g.time.month":   { "contract": "time", "type": "integer", "unit": "month", "min": 1, "max": 12, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "1 is January" },
     "g.time.day":     { "contract": "time", "type": "integer", "unit": "day of month", "min": 1, "max": 31, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local day of the month" },
-    "g.time.weekday": { "contract": "time", "type": "integer", "unit": "day of week", "min": 0, "max": 6, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "0 is Sunday, as struct tm and JavaScript count" },
+    "g.time.weekday": { "contract": "time", "type": "integer", "unit": "day of week", "min": 0, "max": 6, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "0 Sunday .. 6 Saturday, as struct tm tm_wday and JavaScript getDay()" },
     "g.time.hour":    { "contract": "time", "type": "integer", "unit": "hour", "min": 0, "max": 23, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local, 24-hour; steps at a DST transition" },
     "g.time.minute":  { "contract": "time", "type": "integer", "unit": "minute", "min": 0, "max": 59, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "fed at each minute boundary" },
     "g.time.second":  { "contract": "time", "type": "integer", "unit": "second", "min": 0, "max": 59, "cadence": "second", "wanted_when": "declared; a 1 s timer only then", "since": 1, "stability": "experimental", "invalid": "cleared", "notes": "costs a 1 s timer and a patch pass a second, only while a document on the glass declares it" },

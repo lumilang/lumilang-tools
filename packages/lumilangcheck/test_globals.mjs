@@ -1,6 +1,14 @@
 /* A document's `globals` held to globals.json, the published contract (UI-89). `node packages/lumilangcheck/test_globals.mjs` */
 import assert from "node:assert/strict";
 import { check, globalsData } from "./lumilangcheck.js";
+import { readFileSync } from "node:fs";
+import * as jsl from "json-schema-library";
+
+const Draft07 = jsl.Draft07 || jsl.default.Draft07;
+const shape = JSON.parse(readFileSync(new URL("./contract.schema.json", import.meta.url), "utf8"));
+assert.deepEqual(new Draft07(shape).validate(globalsData).map((e) => e.message), [], "globals.json has the contract's shape");
+assert.deepEqual(new Draft07(shape).validate({ ...globalsData, keys: { "g.x": { type: "integer" } } }).length > 0, true,
+  "a key missing its contract fields is refused");
 
 const doc = (globals, root, extra = {}) => ({ lumilang: 1, id: "t", ...(globals ? { globals } : {}), ...extra,
   root: { type: "col", id: "r", children: [root] } });
