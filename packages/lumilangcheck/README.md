@@ -17,4 +17,5 @@ for (const f of check(doc, { manifest, state })) console.log(f.severity, f.rule,
 
 - `./lumiexpr` the expression grammar and which names an expression may read where; `./lumilangwalk` the document walk; `./lumilangnames` the words grouped by role; `./schemacheck` schema lookups (`describe`, `propertiesAt`).
 - `./lumilanglib` component libraries (`resolve`, `visible`), browser-safe; `./libload` reads them off a disk (`loadLibs`, `libsNear`); `./libcheck` holds a library to its importers (`checkLibrary`, `compat`, `contract`). `node test_lumilanglib.mjs` tests them on `fixtures/`.
-- `./data` the parsed schema, motion and route models; `./lumilang.schema.json`, `./names.json`, `./motion.json`, `./route.json` the files.
+- `./data` the parsed schema, motion, route and globals models; `./lumilang.schema.json`, `./names.json`, `./motion.json`, `./route.json`, `./globals.json` the files.
+- `./globals.json` the globals a panel provides, the published firmware/document contract (UI-89): `checkGlobals` holds a document's `globals` to it; bump `version` and add a `changelog` entry on any change.

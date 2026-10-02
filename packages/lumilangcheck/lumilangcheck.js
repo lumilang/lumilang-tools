@@ -10,9 +10,9 @@ import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
-import { lumilangSchema, motionData, routeData } from "#data";
+import { lumilangSchema, globalsData, motionData, routeData } from "#data";
 
-export { lumilangSchema, motionData };
+export { lumilangSchema, globalsData, motionData };
 
 init(lumilangSchema);
 
@@ -811,8 +811,15 @@ function boundKeys(doc) {
   return keys;
 }
 
+/* A key globals.json lists is the host's, never the state's (UI-89). */
+const isGlobal = (k) => Object.hasOwn(globalsData.keys, k);
+class StateKeys extends Set { has(k) { return isGlobal(k) || super.has(k); } }
+
 function checkReservedNameCollisions(state, problems) {
-  const declared = new Set(Object.keys(state || {}));
+  const declared = new StateKeys(Object.keys(state || {}).filter((k) => !isGlobal(k)));
+  for (const k of Object.keys(state || {}).filter(isGlobal).sort()) {
+    problems.push(warn("global", { state: k }, `state '${k}' is a global key: the panel reads it from the host only, never from the state`));
+  }
   for (const name of [...declared].filter((n) => SHADOWING.includes(n)).sort()) {
     problems.push(warn("binding", { state: name }, `state '${name}' collides with a reserved points-expr identifier `
       + `(${[...SHADOWING].sort().join(", ")}) - a points-expr can never read it by that name`));
@@ -944,6 +951,71 @@ export function checkBindings(doc, state, problems) {
     for (const unused of [...declared].filter((k) => !boundKeys(doc).has(k)).sort()) {
       problems.push(info("binding", { state: unused }, `state '${unused}' is declared but never bound`));
     }
+  }
+}
+
+// --- globals ------------------------------------------------------------
+
+/* The fewest single-character edits from `a` to `b`. */
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+const GLOBAL_KEYS = Object.keys(globalsData.keys);
+const didYouMean = (k) => {
+  const near = GLOBAL_KEYS.map((g) => [editDistance(k, g), g]).sort((a, b) => a[0] - b[0])[0];
+  return near && near[0] <= 3 ? ` - did you mean '${near[1]}'?` : "";
+};
+
+/* Every key a `set` action or a drag part writes, with where. */
+function* writtenKeys(doc) {
+  for (const [path, n] of walkDoc(doc)) {
+    for (const [part, d] of Object.entries(isObj(n.drag) ? n.drag : {})) {
+      if (isObj(d) && typeof d.set === "string") yield [here(path, { property: ["drag", part, "set"] }), d.set];
+    }
+    for (const [trig, act] of Object.entries(isObj(n.on) ? n.on : {})) {
+      for (const key of Object.keys(isObj(act?.set) ? act.set : {})) yield [here(path, { property: ["on", trig, "set", key] }), key];
+    }
+  }
+}
+
+/** The host's globals (UI-89): a `g.` key read is declared in `globals`, each declared key is one globals.json
+ * lists, its default in the key's type and range, and none is written. `man.globals`: the keys a panel provides. */
+export function checkGlobals(doc, man, problems) {
+  const declared = isObj(doc.globals) ? doc.globals : {};
+  const read = new Set([...boundKeys(doc)].filter((k) => isGlobal(k) || k in declared));
+  for (const k of [...read].sort()) {
+    if (!(k in declared)) {
+      problems.push(err("global", { path: "globals", where: "globals", property: [k] },
+        `reads global '${k}' without declaring it in \`globals\`: the panel feeds only what a document declares`));
+    }
+  }
+  const provides = man && Array.isArray(man.globals) ? new Set(man.globals) : null;
+  for (const [k, dflt] of Object.entries(declared)) {
+    const at = { path: "globals", where: `globals/${k}`, property: [k] };
+    const spec = globalsData.keys[k];
+    if (!spec) {
+      const why = /^g\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/.test(k) ? "a panel provides" : "- a global key is `g.` and a dotted lower-case name";
+      problems.push(err("global", at, `'${k}' is no global ${why} (globals.json v${globalsData.version})${didYouMean(k)}`));
+      continue;
+    }
+    const num = typeof dflt === "number";
+    if (spec.type === "integer" && !(num && Number.isInteger(dflt))) {
+      problems.push(err("global", at, `'${k}' is an integer; its default ${JSON.stringify(dflt)} is not`));
+    } else if (num && (dflt < spec.min || dflt > spec.max)) {
+      problems.push(err("global", at, `'${k}' runs ${spec.min}..${spec.max}; its default ${dflt} is outside`));
+    }
+    if (!read.has(k)) problems.push(info("global", at, `'${k}' is declared but never read`));
+    if (provides && !provides.has(k)) problems.push(warn("global", at, `this panel does not provide '${k}': it shows the default ${JSON.stringify(dflt)}`));
+  }
+  for (const [at, key] of writtenKeys(doc)) {
+    if (isGlobal(key) || key in declared) problems.push(err("global", at, `'${key}' is a global: the host writes it, a document only reads it`));
   }
 }
 
@@ -2679,6 +2751,7 @@ export function check(notes, opts = {}) {
   checkFontRoles(doc, problems);
   checkBindings(doc, opts.state ?? null, problems);
   const man = opts.manifest ?? null;
+  checkGlobals(doc, man, problems);
   checkMotion(doc, man, problems, opts.still ?? false);
   if (man) {
     checkCapability(doc, man, problems);

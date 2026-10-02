@@ -1,0 +1,47 @@
+/* A document's `globals` held to globals.json, the published contract (UI-89). `node packages/lumilangcheck/test_globals.mjs` */
+import assert from "node:assert/strict";
+import { check, globalsData } from "./lumilangcheck.js";
+
+const doc = (globals, root, extra = {}) => ({ lumilang: 1, id: "t", ...(globals ? { globals } : {}), ...extra,
+  root: { type: "col", id: "r", children: [root] } });
+const label = (text) => ({ type: "label", id: "l", text });
+const errors = (d, opts) => check(d, opts).filter((f) => f.severity === "error").map((f) => f.message);
+const all = (d, opts) => check(d, opts).map((f) => `${f.severity}: ${f.message}`);
+
+for (const [k, s] of Object.entries(globalsData.keys)) {
+  assert.ok(k.length <= 15 && /^g\.[a-z]/.test(k), `${k}: a g. name of at most 15 bytes, an expr name`);
+  assert.ok(["integer", "number", "string"].includes(s.type) && s.since <= globalsData.version, k);
+  assert.ok(["stable", "experimental"].includes(s.stability) && s.wanted_when.startsWith("declared"), k);
+}
+assert.ok(globalsData.changelog.some((c) => c.version === globalsData.version), "every version has a changelog entry");
+
+const ok = doc({ "g.time.hour": 12 }, label({ $: "g.time.hour" }));
+assert.deepEqual(errors(ok), []);
+assert.deepEqual(errors(ok, { state: { other: 1 } }).filter((m) => m.includes("undeclared")), [], "a global is not server state");
+assert.deepEqual(errors(doc({ "g.time.hour": 12 }, { type: "box", id: "b", hidden: { expr: "g.time.hour >= 18" } })), []);
+
+assert.ok(errors(doc(null, label({ $: "g.time.hour" })))[0].includes("without declaring"));
+assert.ok(errors(doc({ "g.time.hours": 1 }, label({ $: "g.time.hours" }))).some((m) => m.includes("did you mean 'g.time.hour'")));
+assert.ok(errors(doc({ "g.time.hour": 25 }, label({ $: "g.time.hour" })))[0].includes("0..23"));
+assert.ok(errors(doc({ "g.time.hour": 1.5 }, label({ $: "g.time.hour" })))[0].includes("integer"));
+assert.ok(all(doc({ "g.time.minute": 0 }, label("x"))).some((m) => m.startsWith("info") && m.includes("never read")));
+
+const setter = { type: "box", id: "b", on: { tap: { set: { "g.time.hour": 3 } } } };
+assert.ok(errors(doc({ "g.time.hour": 12 }, setter)).some((m) => m.includes("a document only reads it")));
+const dragger = { type: "box", id: "b", width: 100, height: 100, drag: { x: { set: "g.time.hour", min: 0, max: 23 } } };
+assert.ok(errors(doc({ "g.time.hour": 12 }, dragger)).some((m) => m.includes("a document only reads it")));
+
+assert.ok(all(ok, { state: { "g.time.hour": 3 } }).some((m) => m.startsWith("warning") && m.includes("from the host only")));
+assert.ok(all(ok, { manifest: { globals: [] } }).some((m) => m.startsWith("warning") && m.includes("shows the default 12")));
+assert.ok(!all(ok, { manifest: { globals: ["g.time.hour"] } }).some((m) => m.includes("shows the default")));
+
+/* Inside a component a declared global is never scoped; an instance named g keeps its own keys. */
+const comp = (id) => ({ lumilang: 1, id: "t", globals: { "g.time.hour": 12 },
+  components: { clock: { root: { type: "label", text: { $: "g.time.hour" } } } },
+  root: { type: "col", id: "r", children: [{ type: "clock", id }] } });
+assert.deepEqual(errors(comp("c1")), []);
+assert.deepEqual(errors(comp("g")), []);
+
+assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "time.hour": 1 } }).some((m) => m.includes("a global key is `g.`")));
+assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "g.a.very.long.key": 1 } }).length > 0, "the schema holds a key to 15 bytes");
+console.log("test_globals: ok");

@@ -42,6 +42,22 @@
     "icons": {
       "$ref": "#/$defs/icons"
     },
+    "globals": {
+      "description": "The host's global keys this document reads (`g.` names, read-only), each with the default shown where the host provides none (SPEC 6, Global state; UI-89). globals.json lists the keys a panel provides.",
+      "type": "object",
+      "maxProperties": 12,
+      "propertyNames": {
+        "type": "string",
+        "maxLength": 15
+      },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "number" },
+          { "type": "boolean" },
+          { "type": "string", "maxLength": 15 }
+        ]
+      }
+    },
     "root": {
       "$ref": "#/$defs/node"
     },
