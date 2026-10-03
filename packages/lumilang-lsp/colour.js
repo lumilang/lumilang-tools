@@ -62,7 +62,7 @@ function worst(txt, bg) {
 }
 
 const plainRefs = (s) => (s?.type === "string" ? [s.value]
-  : s?.type === "array" && s.children.every((x) => x.type === "string") ? s.children.map((x) => x.value) : []);
+  : s?.type === "array" ? s.children.filter((x) => x.type === "string").map((x) => x.value) : []);
 
 export function styled(classes, node, key) {
   const own = val(node, key) ?? val(val(node, "style"), key);
