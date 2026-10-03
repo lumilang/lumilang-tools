@@ -1,0 +1,33 @@
+{
+  "name": "@lumilang/theme",
+  "version": "0.1.0",
+  "description": "LumiLang's colour derivation as pure JavaScript: a seed, a direction and a mode become the panel's colour tokens, with a server's colours walked onto the contrast floors as the panel walks them, and the dn/lumilang/theme message that sets them.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./theme.js",
+  "types": "./types/theme.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/theme.d.ts",
+      "default": "./theme.js"
+    }
+  },
+  "files": [
+    "theme.js",
+    "data.js",
+    "types/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/lumilang-theme"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepack": "tsc -p ."
+  }
+}

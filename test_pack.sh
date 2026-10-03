@@ -33,6 +33,8 @@ node --input-type=module -e '
   const scenes = await import("@lumilang/scenes");
   await import("@lumilang/scenes/harness");
   const { resolve } = await import("@lumilang/check/lumilanglib");
+  const { derive } = await import("@lumilang/theme");
+  if (derive().tokens?.bg !== "#181008") throw new Error("lumilang-theme: derive()");
   if (resolve({ lumilang: 1, id: "x", use: { d: "none@1" }, root: { type: "label" } }).problems[0]?.rule !== "lib-missing") throw new Error("resolve()");
   if (fc.check({ lumilang: 1, id: "x", root: { type: "label", text: "t" } }).some((f) => f.severity === "error")) throw new Error("check()");
   if (!jsonToXml(JSON.parse(formatJson("{\"id\":\"x\",\"root\":{\"type\":\"label\",\"text\":\"t\"}}"))).includes("<label")) throw new Error("xml");
