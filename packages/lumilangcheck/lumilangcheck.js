@@ -793,7 +793,7 @@ function exprFindings(src, loc, problems, points = false) {
   const e = scanExpr(src, points).error;
   if (!e) return;
   const at = { ...loc, token: tokenOf(e) };
-  if (e.code === "budget") problems.push(err("budget", at, e.message));
+  if (e.code === "budget" || e.code === "depth") problems.push(err("budget", at, e.message));
   else problems.push(err("schema", at, e.message, { data: { code: e.code, name: e.name, detail: e.detail } }));
 }
 
