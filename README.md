@@ -1,6 +1,6 @@
 # lumilang-tools
 
-The LumiLang tools as npm packages, one workspace: `packages/lumilangcheck` (schema, `names.json`, expression grammar, checker, `lumilangcheck`), `packages/lumilang-xml`, `packages/lumilang-format` (`lumilang-format`) `packages/lumilang-lsp` (`lumilang-lsp --stdio`, and a browser worker) and `packages/lumilang-scenes` (pure generators for the example documents and a registry of them; `npm test`).
+The LumiLang tools as npm packages, one workspace: `packages/lumilangcheck` (schema, `names.json`, expression grammar, checker, `lumilangcheck`), `packages/lumilang-xml`, `packages/lumilang-format` (`lumilang-format`), `packages/lumilang-lsp` (`lumilang-lsp --stdio`, and a browser worker), `packages/lumilang-scenes` (pure generators for the example documents and a registry of them) and `packages/lumilang-theme` (the colour derivation and the theme message, dependency-free; `npm test` runs both).
 
 - `npm ci`, then `npm test` (lumilang-scenes), `npm run pack:check` (`npm pack --dry-run`, types built by `tsc` from JSDoc) and `bash test_pack.sh` (tarballs installed in an empty directory, each CLI run by `npx`).
 - Every package is `"private": true` and `UNLICENSED`: nothing is published. Versions are 0.x semver and move together.
