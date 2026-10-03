@@ -19,10 +19,10 @@ const WS_BREAK = new RegExp("[ \\t]*[\\r\\n][ \\t\\r\\n]*", "g");
 
 const tokens = (src) => lexExpr(src).filter((t) => t.type !== "space").map((t) => ({ type: t.type, text: src.slice(t.at, t.end) }));
 
-// A budget overrun is still a well-formed expression; a points one parses only with its unit suffixes.
+// A budget or depth overrun is still a well-formed expression; a points one parses only with its unit suffixes.
 const parses = (src) => [false, true].some((points) => {
   const e = scanExpr(src, points).error;
-  return !e || e.code === "budget";
+  return !e || e.code === "budget" || e.code === "depth";
 });
 
 // Each token as it prints; `cut` is the paren depth of a binary operator a long line may break before.

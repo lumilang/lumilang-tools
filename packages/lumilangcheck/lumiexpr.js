@@ -1,5 +1,5 @@
 /* Does an `{"expr": "..."}` string compile? A counting-only mirror of
- * lumilang_expr.inc's recursive-descent compiler: same grammar, precedence and
+ * lumilang_expr.inc's compiler: same grammar, precedence, nesting depth and
  * unit-suffix adjacency; it evaluates nothing. A departure from the C is a
  * bug here. The caps are lumilang_expr.h's, restated; test_lumiexpr.mjs holds both
  * to the C. Also the one table of which names an expression may read where
@@ -8,6 +8,9 @@
 export const EXPR_MAX_NODES = 64;
 export const EXPR_MAX_NAMES = 8;
 export const EXPR_NAME_LEN = 16;
+/** lumilang_expr.h's LUMIEXPR_MAX_DEPTH: parentheses, call arguments and ternary middles nest, the top level counting
+ * one; deeper would exhaust the LVGL task's stack on the device (DEV-21). */
+export const EXPR_MAX_DEPTH = 8;
 
 // lumilang_expr.inc's LUMIEXPR_FUNCS table, arity included.
 export const EXPR_FUNCS = {
@@ -97,6 +100,7 @@ class ExprParser {
     this.n = src.length;
     this.i = 0;
     this.count = 0;
+    this.depth = 0;
     this.names = new Set();
     this.refs = [];
   }
@@ -232,16 +236,21 @@ class ExprParser {
     }
   }
 
+  // The one nesting level, as lumiexpr_parse_ternary() counts it: a ternary's last branch is a loop, not a level.
   ternary() {
+    if (++this.depth > EXPR_MAX_DEPTH) {
+      this.fail(`expression nests more than ${EXPR_MAX_DEPTH} deep`, "depth");
+    }
     this.eq();
-    if (this.peek() === "?") {
+    while (this.peek() === "?") {
       this.i++;
       this.ternary();
       if (this.peek() !== ":") this.fail("ternary is missing its ':'", "ternary");
       this.i++;
-      this.ternary();
+      this.eq();
       this.node();
     }
+    this.depth--;
   }
 
   parse() {
