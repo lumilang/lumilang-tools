@@ -19,6 +19,9 @@ init(lumilangSchema);
 
 // panel/main/luminode.h's, restated; test_lumilang.py holds the two equal.
 export const LUMINODE_MAX_DEPTH = 32;
+/** lumilang.h's LUMILANG_MAX_DEPTH: widget levels a build may nest, an instance one and its definition's root
+ * another, as lumilang_budget.inc's cost_walk() counts them; the panel refuses deeper with F108 (DEV-21). */
+export const LUMILANG_MAX_DEPTH = 14;
 export const MAX_ROUTES = routeData.max_routes;
 // panel/main/lumilang_shapes.inc's LUMILANG_SHAPES_MAX, restated; test_lumilang.py holds the two equal.
 export const SHAPES_MAX = 1024;
@@ -382,6 +385,28 @@ function deepestPath(value) {
   let best = null;
   for (const [k, v] of Object.entries(value)) if (best === null || jsonDepth(v) > jsonDepth(value[best])) best = k;
   return best === null ? [] : [best, ...deepestPath(value[best])];
+}
+
+/** The widget depth cost_walk() counts: a node is a level, an instance a level and its definition's root
+ * another; a repeat's and an `each`'s first child are walked, a `shapes` group's children are not. */
+export function widgetDepth(doc) {
+  const comps = isObj(doc?.components) ? doc.components : {};
+  const level = (node, seen) => {
+    if (!isObj(node) || seen > 2 * LUMINODE_MAX_DEPTH) return 0;
+    if (typeof node.type === "string" && isObj(comps[node.type]) && !NODE_TYPES.has(node.type)) return 1 + level(comps[node.type].root, seen + 1);
+    if (node.type === "shapes") return 1;
+    const kids = Array.isArray(node.children) ? (isObj(node.each) ? node.children.slice(0, 1) : node.children) : [];
+    return 1 + kids.reduce((m, k) => Math.max(m, level(k, seen + 1)), 0);
+  };
+  return Math.max(0, ...[...roots(doc)].map(([, r]) => level(r, 0)));
+}
+
+function checkWidgetDepth(doc, problems) {
+  const depth = widgetDepth(doc);
+  if (depth > LUMILANG_MAX_DEPTH) {
+    problems.push(err("depth", here("root"), `the document's widgets nest ${depth} deep, an instance counting a level, over the `
+      + `device's LUMILANG_MAX_DEPTH of ${LUMILANG_MAX_DEPTH}: the panel refuses it (F108) and keeps the screen it has`));
+  }
 }
 
 export function checkDepth(doc, problems) {
@@ -2694,12 +2719,13 @@ function checkWithComponents(written, opts) {
   const problems = [];
   checkComponents(written, problems);
   checkAbsolute(written, problems);
+  checkWidgetDepth(written, problems);
   if (problems.some((f) => f.severity === "error")) return problems;
   const ex = expand(written, NODE_TYPES);
   if (ex.tooBig) return [...problems, err("component", here("components"), "an instance's scope prefix is over 96 bytes: shorten its ids")];
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
-  for (const f of check(ex.doc, opts)) {
+  for (const f of check(ex.doc, { ...opts, expanded: true })) {
     const g = relocateOwn(relocate(f, ex.origin), written, owned);
     const key = JSON.stringify([g.rule, g.path, g.property, g.style, g.message]);
     if (!seen.has(key)) problems.push(g);
@@ -2754,6 +2780,7 @@ export function check(notes, opts = {}) {
   if (problems.some((f) => f.rule === "schema")) return problems;
   const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
+  if (!opts.expanded) checkWidgetDepth(doc, problems);
   checkIds(doc, problems);
   checkAbsolute(doc, problems);
   checkArc(doc, problems);

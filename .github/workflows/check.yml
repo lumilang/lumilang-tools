@@ -27,5 +27,6 @@ jobs:
       - run: node packages/lumilangcheck/test_shared.mjs
       - run: node packages/lumilangcheck/test_theme_contract.mjs
       - run: node packages/lumilangcheck/test_lumiexpr_depth.mjs
+      - run: node packages/lumilangcheck/test_widget_depth.mjs
       - run: npm test
       - run: bash test_pack.sh
