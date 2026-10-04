@@ -39,7 +39,8 @@ function unknownStyle(c, str, comp, own) {
 /* Styles some component owns: used outside it, lumilangcheck reports them, so no "no style named" here. */
 const ownedStyles = (data) => new Set(Object.values(data.components || {}).flatMap((d) => Object.keys(ownClasses(d))));
 
-const known = (c, name, bindings) => !c.state || bindings.has(name) || Object.hasOwn(c.state, name);
+/* A name is known when the state, a binding in scope or the document's `globals` (the keys the panel's firmware feeds) provides it. */
+const known = (c, name, bindings) => !c.state || bindings.has(name) || Object.hasOwn(c.state, name) || Object.hasOwn(c.data?.globals || {}, name);
 
 function unknownName(c, str, ref, bindings) {
   const at = strRange(c.doc, str, ref.at, ref.end);
