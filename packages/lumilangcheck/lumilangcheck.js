@@ -746,6 +746,32 @@ function nodeOrClassStates(node, classes, pred) {
   return namedClasses(refs).some((n) => pred(classes[n]));
 }
 
+/* A page: `hidden: {expr: "KEY != N"}` and no `when`, shown only while KEY is N, so siblings on one KEY with a
+ * different N each show one at a time; lumilang_budget.inc's page_of(). @req CAP-1 */
+const PAGE_EXPR = /^ *([A-Za-z_.][A-Za-z0-9_.]*) *!= *(-?\d{1,6}) *$/;
+export function pageOf(node) {
+  if (!isObj(node) || "when" in node || node.type === "repeat") return null;
+  const m = typeof node.hidden?.expr === "string" ? PAGE_EXPR.exec(node.hidden.expr) : null;
+  return m ? { key: m[1], n: Number(m[2]) } : null;
+}
+
+/* Children as cost_node() charges them: a run of pages on one KEY costs its dearest page, in widgets and in bytes,
+ * or every page when two share an N; any other child its own. */
+function costKids(kids, classes, cell) {
+  const one = (k) => { const c = cost(k, classes); return { nodes: c.nodes, bytes: c.bytes + cell * gridCells(k) }; };
+  let nodes = 0, bytes = 0;
+  kids.forEach((k, i) => {
+    const pg = pageOf(k);
+    if (pg && kids.slice(0, i).some((j) => pageOf(j)?.key === pg.key)) return;
+    const run = pg ? kids.filter((j) => pageOf(j)?.key === pg.key) : [k];
+    const ns = run.map((j) => pageOf(j)?.n), each = run.map(one);
+    const pick = new Set(ns).size === ns.length ? Math.max : (...v) => v.reduce((a, b) => a + b, 0);
+    nodes += pick(...each.map((c) => c.nodes));
+    bytes += pick(...each.map((c) => c.bytes));
+  });
+  return { nodes, bytes };
+}
+
 /* A node's widgets and pool bytes in one walk, as the device's cost_walk() charges them (an instance as
  * its definition in its own scope, which is what the expanded document holds). */
 function cost(node, classes) {
@@ -771,7 +797,7 @@ function cost(node, classes) {
     const w = eachWindow(node, classes), one = sum(kids.slice(0, 1), cell);
     return { nodes: nodes + w * one.nodes, bytes: bytes + w * one.bytes };
   }
-  const all = sum(kids, cell);
+  const all = costKids(kids, classes, cell);
   return { nodes: nodes + all.nodes, bytes: bytes + all.bytes };
 }
 
