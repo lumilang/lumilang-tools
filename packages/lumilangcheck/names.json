@@ -26,7 +26,8 @@
     "min_radius", "max_radius", "cyclic", "components",
     "params", "param", "src", "alt", "fit", "tint", "data", "slop", "zone",
     "pad", "ring", "travel", "_", "while", "state", "alternate", "scale",
-    "icons", "provider", "pushed", "hit", "globals", "shared", "as"
+    "icons", "provider", "pushed", "hit", "globals", "shared", "as",
+    "start", "pressed", "release", "rest", "threshold", "past"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
@@ -46,6 +47,7 @@
     "curve", "orthogonal", "straight", "absolute", "relative", "to_left",
     "to_top", "clockwise", "counter_clockwise", "outward", "inward", "shapes",
     "image", "contain", "cover", "up", "down", "pressed",
-    "checked", "disabled", "focused", "dragging", "poly", "circle", "ellipse"
+    "checked", "disabled", "focused", "dragging", "poly", "circle", "ellipse",
+    "press", "slop", "keep", "restore", "clear", "spring", "fling"
   ]
 }

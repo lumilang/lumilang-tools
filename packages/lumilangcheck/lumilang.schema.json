@@ -1366,6 +1366,10 @@
             "drag_cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
+            },
+            "threshold": {
+              "$ref": "#/$defs/motion_action",
+              "description": "Once per gesture, when a drag part passes its `threshold` from the side the press began on: an `emit`, or a `set` and an `emit` (UI-91)."
             }
           }
         },
@@ -1584,6 +1588,10 @@
             "drag_cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
+            },
+            "threshold": {
+              "$ref": "#/$defs/motion_action",
+              "description": "Once per gesture, when a drag part passes its `threshold` from the side the press began on: an `emit`, or a `set` and an `emit` (UI-91)."
             }
           }
         },
@@ -1808,6 +1816,10 @@
             "drag_cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
+            },
+            "threshold": {
+              "$ref": "#/$defs/motion_action",
+              "description": "Once per gesture, when a drag part passes its `threshold` from the side the press began on: an `emit`, or a `set` and an `emit` (UI-91)."
             }
           }
         },
@@ -3433,6 +3445,10 @@
             "drag_cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
+            },
+            "threshold": {
+              "$ref": "#/$defs/motion_action",
+              "description": "Once per gesture, when a drag part passes its `threshold` from the side the press began on: an `emit`, or a `set` and an `emit` (UI-91)."
             }
           }
         },
@@ -4246,6 +4262,14 @@
           "type": "boolean",
           "description": "The value runs from max back to min instead of stopping (a ring, an endless knob). `cyclic`, not `wrap`: that word is flex and text wrapping (#905)."
         },
+        "rest": {
+          "type": "number",
+          "description": "`release: spring` only: the value the part springs back to on release, over its `ease`; default the value it had before the press (UI-91)."
+        },
+        "threshold": {
+          "type": "number",
+          "description": "A value between min and max: passing it from the side the press began on fires `on.threshold` once per gesture, and sets the drag's `past` key while past it (UI-91)."
+        },
         "ease": {
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
@@ -4294,6 +4318,14 @@
           "type": "boolean",
           "description": "The value runs from max back to min instead of stopping (a ring, an endless knob). `cyclic`, not `wrap`: that word is flex and text wrapping (#905)."
         },
+        "rest": {
+          "type": "number",
+          "description": "`release: spring` only: the value the part springs back to on release, over its `ease`; default the value it had before the press (UI-91)."
+        },
+        "threshold": {
+          "type": "number",
+          "description": "A value between min and max: passing it from the side the press began on fires `on.threshold` once per gesture, and sets the drag's `past` key while past it (UI-91)."
+        },
         "ease": {
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
@@ -4341,6 +4373,14 @@
         "cyclic": {
           "type": "boolean",
           "description": "The value runs from max back to min instead of stopping (a ring, an endless knob). `cyclic`, not `wrap`: that word is flex and text wrapping (#905)."
+        },
+        "rest": {
+          "type": "number",
+          "description": "`release: spring` only: the value the part springs back to on release, over its `ease`; default the value it had before the press (UI-91)."
+        },
+        "threshold": {
+          "type": "number",
+          "description": "A value between min and max: passing it from the side the press began on fires `on.threshold` once per gesture, and sets the drag's `past` key while past it (UI-91)."
         },
         "ease": {
           "$ref": "#/$defs/ease",
@@ -4394,6 +4434,14 @@
           "type": "boolean",
           "description": "The value runs from max back to min instead of stopping (a ring, an endless knob). `cyclic`, not `wrap`: that word is flex and text wrapping (#905)."
         },
+        "rest": {
+          "type": "number",
+          "description": "`release: spring` only: the value the part springs back to on release, over its `ease`; default the value it had before the press (UI-91)."
+        },
+        "threshold": {
+          "type": "number",
+          "description": "A value between min and max: passing it from the side the press began on fires `on.threshold` once per gesture, and sets the drag's `past` key while past it (UI-91)."
+        },
         "ease": {
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
@@ -4401,7 +4449,7 @@
       }
     },
     "drag": {
-      "description": "The node follows a finger: each part maps the finger's position in this node to a value and writes it to local state as it moves, with no round trip; `on.drag_end` reports the snapped value on release (UI-57, SPEC.md section 7). `x`/`y`, or `angle`/`radius`, never both kinds.",
+      "description": "The node follows a finger: each part maps the finger's position in this node to a value and writes it to local state as it moves, with no round trip; `on.drag_end` reports the snapped value on release (UI-57, SPEC.md section 6); `start`, `pressed` and `release` make it follow a press from touch-down to release (UI-91). `x`/`y`, or `angle`/`radius`, never both kinds.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -4439,6 +4487,35 @@
         "slop": {
           "$ref": "#/$defs/length",
           "description": "How far the finger travels before the value moves; below it the press is a tap. A 1-D linear drag whose first travel runs along its other axis gives the press to the page scroll. Default 2mm; 0: the first move drags."
+        },
+        "start": {
+          "enum": [
+            "slop",
+            "press"
+          ],
+          "description": "When the parts start writing: `slop` (default) once the finger has travelled `slop`, a still press being a tap; `press` from the moment the finger lands, a finger that stays still included, and through every move. The axis hand-off to a page scroll still applies past the slop, and takes the value back (UI-91)."
+        },
+        "pressed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 15,
+          "description": "A state key the device sets to 1 from the moment the finger lands until it lifts or the gesture is taken away, then back to what it was: a bubble shown while a slider is held, a peek. With no parts, the drag is this flag alone (UI-91)."
+        },
+        "past": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 15,
+          "description": "A state key the device sets to 1 while a part is past its `threshold`, back to what it was on release: a look for a slide-to-confirm (UI-91)."
+        },
+        "release": {
+          "enum": [
+            "keep",
+            "restore",
+            "clear",
+            "spring",
+            "fling"
+          ],
+          "description": "What a part's key holds after the finger lifts: `keep` (default) the value where it lifted, snapped, reported by `on.drag_end`; `restore` the value it had before the press; `clear` no local value, so the server's or the declared default shows. `restore` and `clear` are panel-local: no `on.drag*` beside them (UI-91). `spring` sweeps each part back to its `rest` over its `ease` and reports nothing; `fling` carries the value on with the finger's speed, decelerating, to a snapped value `on.drag_end` reports where it settles; a new touch stops it there."
         },
         "zone": {
           "description": "Where the finger is read, in lengths rather than the box's own units (UI-57).",
@@ -4486,6 +4563,11 @@
         {
           "required": [
             "radius"
+          ]
+        },
+        {
+          "required": [
+            "pressed"
           ]
         }
       ]
