@@ -16,6 +16,7 @@ export const EXPR_MAX_DEPTH = 8;
 export const EXPR_FUNCS = {
   cos: 1, sin: 1, min: 2, max: 2, clamp: 3,
   floor: 1, ceil: 1, round: 1, abs: 1, pow: 2, rand: 1,
+  atan2: 2, hypot: 2, sqrt: 1, sign: 1, wrap: 2, map: 5, log10: 1,
 };
 
 /** Each function's parameters and what it returns, as lumilang_expr.inc evaluates it; test_lumiexpr.mjs holds the arity to EXPR_FUNCS. */
@@ -31,6 +32,13 @@ export const EXPR_FUNC_DOCS = {
   abs: { params: ["x"], doc: "`x` without its sign" },
   pow: { params: ["base", "exponent"], doc: "`base` raised to `exponent`" },
   rand: { params: ["seed"], doc: "a fraction in [0, 1) hashed from `seed`: the same seed gives the same value on every target" },
+  atan2: { params: ["y", "x"], doc: "the angle of the point (`x`, `y`) in degrees, (-180, 180], the inverse of `cos`/`sin`; `atan2(0, 0)` is 0" },
+  hypot: { params: ["x", "y"], doc: "the distance of the point (`x`, `y`) from the origin" },
+  sqrt: { params: ["x"], doc: "the square root of `x`; 0 when `x` is 0 or less" },
+  sign: { params: ["x"], doc: "-1, 0 or 1, the sign of `x`" },
+  wrap: { params: ["x", "n"], doc: "`x` modulo `n`, never negative: in [0, `n`); 0 when `n` is 0 or less" },
+  map: { params: ["x", "a", "b", "c", "d"], doc: "`x` moved linearly from [`a`, `b`] to [`c`, `d`], not clamped (wrap it in `clamp`); `c` when `a` equals `b`" },
+  log10: { params: ["x"], doc: "the base-10 logarithm of `x`; 0 when `x` is 0 or less" },
 };
 
 /** Names the compiler binds itself, before any state lookup. */
