@@ -1479,6 +1479,78 @@ export function checkRepeat(doc, problems) {
   }
 }
 
+// --- unrolled runs that could be a repeat (UI-51) ---------------------------------
+
+/* Keys whose numbers may step from one sibling to the next. Never `points`: there `i` is the point's own index (UI-43, #952). */
+const RUN_STEP_KEYS = new Set(["at", "width", "height", "rotate"]);
+const RUN_MIN = 3, RUN_NOTE_BYTES = 256;
+
+const jsonValues = (v) => (Array.isArray(v) ? 1 + v.reduce((s, x) => s + jsonValues(x), 0)
+  : v !== null && typeof v === "object" ? 1 + Object.values(v).reduce((s, x) => s + jsonValues(x), 0) : 1);
+const runShape = (v) => (Array.isArray(v) ? `[${v.map(runShape)}]`
+  : v !== null && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${runShape(v[k])}`)}}`
+    : typeof v === "number" ? "#" : JSON.stringify(v));
+const runBlocked = (n) => n === null || typeof n !== "object" || "each" in n || n.type === "repeat" || n.type === "shapes"
+  || (Array.isArray(n.children) && n.children.some(runBlocked));
+
+function* numberLeaves(v, path = []) {
+  if (typeof v === "number") yield [path, v];
+  else if (Array.isArray(v)) for (const [k, x] of v.entries()) yield* numberLeaves(x, [...path, k]);
+  else if (v !== null && typeof v === "object") for (const k of Object.keys(v).sort()) yield* numberLeaves(v[k], [...path, k]);   // runShape's order
+}
+
+/* Inside a repeat `i` and `total` are the instance's: a sibling that reads a state key by either name would change meaning. */
+const readsIndex = (n) => /"(\$|expr)":"[^"]*\b(i|total)\b/.test(JSON.stringify(n));
+
+/* The run from kids[i], stepping as kids[i] to kids[i + 1] does: its end and the steps as [path, first, step], or null. */
+function runFrom(kids, i) {
+  const ok = (n) => n !== null && typeof n === "object" && !runBlocked(n) && !("id" in n) && !readsIndex(n);
+  if (i + 2 >= kids.length || !ok(kids[i])) return null;
+  const shape = runShape(kids[i]), a = [...numberLeaves(kids[i])];
+  if (!ok(kids[i + 1]) || runShape(kids[i + 1]) !== shape) return null;
+  const steps = [...numberLeaves(kids[i + 1])].map(([p, v], k) => [p, a[k][1], v - a[k][1]]);
+  if (steps.some(([p, , d]) => d !== 0 && !RUN_STEP_KEYS.has(p[0]))) return null;
+  let j = i + 2;
+  for (; j < kids.length && ok(kids[j]) && runShape(kids[j]) === shape; j++) {
+    const leaves = [...numberLeaves(kids[j])];
+    if (!steps.every(([, a0, d], k) => Math.abs(leaves[k][1] - (a0 + (j - i) * d)) <= 1e-9)) break;
+  }
+  const moving = steps.filter(([, , d]) => d !== 0);
+  return j - i >= RUN_MIN && moving.length ? { end: j, steps: moving } : null;
+}
+
+const exprNum = (x) => String(Number(x.toFixed(6)));
+const aboutBytes = (b) => (b >= 1024 ? `${(b / 1024).toFixed(1)} KB` : `${Math.floor(b / 100) * 100} B`);
+
+/** A note on each run of 3 or more siblings that differ only by a constant step in `at`, `width`, `height` or `rotate`. */
+export function checkRepeatRuns(doc, problems) {
+  let small = 0, smallBytes = 0;
+  for (const [path, node, scope] of walkDoc(doc)) {
+    const kids = node.children;
+    if (scope.inRepeat || scope.inEach || node.type === "repeat" || "each" in node || !Array.isArray(kids)) continue;
+    for (let i = 0; i < kids.length;) {
+      const run = runFrom(kids, i);
+      if (!run) { i++; continue; }
+      const { end: j, steps } = run;
+      const len = j - i, reps = Math.ceil(len / 16);
+      const saved = kids.slice(i, j).reduce((s, k) => s + jsonValues(k), 0) - reps * (4 + jsonValues(kids[i]) + steps.length);
+      const bytes = 4 * saved - 48 * reps;   // fitted to wasm32 heap_live on lumilang/examples, 2026-10-05
+      if (bytes > 0 && bytes < RUN_NOTE_BYTES) { small++; smallBytes += bytes; }
+      if (bytes >= RUN_NOTE_BYTES) {
+        const [p, a, d] = steps[0];
+        problems.push(info("repeat", here(`${path}/${i}`), `children ${i} to ${j - 1} differ only by a constant step in `
+          + `\`${p[0]}\`: as ${reps === 1 ? "a repeat" : `${reps} repeats of up to 16`} they hold about ${aboutBytes(bytes)} less heap `
+          + `on the panel (${p.join(".")}: {"expr": "${exprNum(a)} ${d < 0 ? "-" : "+"} i * ${exprNum(Math.abs(d))}"})`));
+      }
+      i = j;
+    }
+  }
+  if (smallBytes >= 1024) {
+    problems.push(info("repeat", here("root"), `${small} shorter runs of siblings differ only by a constant step too: `
+      + `as repeats they hold about ${aboutBytes(smallBytes)} less heap on the panel in all`));
+  }
+}
+
 // --- shapes (UI-59) -----------------------------------------------------------
 
 // A shape is drawn by its group: it takes no touch and joins no layout, so a class it names says neither.
@@ -2814,6 +2886,7 @@ export function check(notes, opts = {}) {
   checkExprs(doc, problems);
   checkEase(doc, problems);
   checkRepeat(doc, problems);
+  checkRepeatRuns(written, problems);
   checkShapes(doc, problems);
   checkAt(doc, problems);
   checkGrad(doc, problems);
