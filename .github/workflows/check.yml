@@ -29,5 +29,6 @@ jobs:
       - run: node packages/lumilangcheck/test_lumiexpr_depth.mjs
       - run: node packages/lumilangcheck/test_page_budget.mjs
       - run: node packages/lumilangcheck/test_widget_depth.mjs
+      - run: node packages/lumilangcheck/test_repeat_runs.mjs
       - run: npm test
       - run: bash test_pack.sh
