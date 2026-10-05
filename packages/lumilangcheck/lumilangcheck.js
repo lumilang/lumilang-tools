@@ -1035,6 +1035,9 @@ function* writtenKeys(doc) {
     for (const [part, d] of Object.entries(isObj(n.drag) ? n.drag : {})) {
       if (isObj(d) && typeof d.set === "string") yield [here(path, { property: ["drag", part, "set"] }), d.set];
     }
+    for (const flag of ["pressed", "past"]) {
+      if (isObj(n.drag) && typeof n.drag[flag] === "string") yield [here(path, { property: ["drag", flag] }), n.drag[flag]];
+    }
     for (const [trig, act] of Object.entries(isObj(n.on) ? n.on : {})) {
       for (const key of Object.keys(isObj(act?.set) ? act.set : {})) yield [here(path, { property: ["on", trig, "set", key] }), key];
     }
@@ -2021,7 +2024,28 @@ function checkDragParts(path, drag, problems) {
     if (keys.has(p.set)) problems.push(err("drag", at, `drag.${part} writes '${p.set}', which another part of this drag writes`));
     keys.add(p.set);
   }
+  for (const flag of ["pressed", "past"].filter((f) => typeof drag[f] === "string")) {
+    if (keys.has(drag[flag])) problems.push(err("drag", here(path, { property: ["drag", flag] }), `drag.${flag} '${drag[flag]}' is a part's key too: the flag and the value need a key each`));
+  }
+  if (drag.pressed !== undefined && drag.pressed === drag.past) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past and drag.pressed name one key"));
+  checkDragRelease(path, drag, problems);
   checkDragZone(path, drag, problems);
+}
+
+/* `rest` and `threshold` inside the part's range, `rest` only where a spring reads it, one threshold a drag. @req UI-91 */
+function checkDragRelease(path, drag, problems) {
+  const parts = DRAG_PARTS.filter((p) => isObj(drag[p]));
+  for (const part of parts) {
+    const p = drag[part];
+    const at = here(path, { property: ["drag", part] });
+    if (p.rest !== undefined && drag.release !== "spring") problems.push(err("drag", at, `drag.${part}.rest is read by release: spring only`));
+    if (p.rest !== undefined && !(p.rest >= p.min && p.rest <= p.max)) problems.push(err("drag", at, `drag.${part}.rest ${p.rest} is outside ${p.min}..${p.max}`));
+    if (p.threshold !== undefined && !(p.threshold > p.min && p.threshold < p.max)) {
+      problems.push(err("drag", at, `drag.${part}.threshold ${p.threshold} must lie inside ${p.min}..${p.max}, or no finger passes it`));
+    }
+  }
+  if (parts.filter((p) => drag[p].threshold !== undefined).length > 1) problems.push(err("drag", here(path, { property: ["drag"] }), "one threshold a drag: on.threshold fires once per gesture"));
+  if (drag.past !== undefined && !parts.some((p) => drag[p].threshold !== undefined)) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past is set while a part is past its threshold, and no part has one"));
 }
 
 /* A length's millimetres, or null for device pixels: two lengths compare only in one unit. */
@@ -2049,11 +2073,28 @@ function checkDragZone(path, drag, problems) {
   }
 }
 
-/* A drag's own events are emits; a tap or a change beside it is refused in v1. */
+/* A drag's own events are emits; a tap or a change beside it is refused in v1, and so is a hold beside a drag
+ * that takes the press as it lands, and any report from one whose value is put back on release. @req UI-91 */
 function checkDragEvents(path, n, problems) {
   const on = n.on || {};
   for (const e of ["tap", "change"].filter((k) => k in on)) {
     problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} beside a drag: the press is the drag's`));
+  }
+  if (n.drag.start === "press" && "hold" in on) {
+    problems.push(err("drag", here(path, { property: ["on", "hold"] }), "on.hold beside drag.start: press - the drag takes the press as the finger lands, so a hold never fires"));
+  }
+  const local = ["restore", "clear", "spring"].includes(n.drag.release);
+  for (const e of DRAG_EVENTS.filter((k) => local && k in on)) {
+    problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} beside drag.release: ${n.drag.release} - the value is put back on release, so it is the panel's alone`));
+  }
+  const crossing = DRAG_PARTS.some((p) => n.drag[p]?.threshold !== undefined);
+  if (crossing !== ("threshold" in on)) {
+    problems.push(err("drag", here(path, { property: crossing ? ["drag"] : ["on", "threshold"] }), crossing
+      ? "a part's threshold fires on.threshold, and this node has none" : "on.threshold fires when a part passes its threshold, and no part has one"));
+  }
+  const act = on.threshold;
+  if (isObj(act) && Object.keys(act).some((k) => k !== "emit" && k !== "set")) {
+    problems.push(err("drag", here(path, { property: ["on", "threshold"] }), "on.threshold takes an emit, a set, or both"));
   }
   for (const e of DRAG_EVENTS.filter((k) => k in on)) {
     const act = on[e];
@@ -2190,7 +2231,7 @@ export function checkDrag(doc, man, problems) {
       problems.push(err("zone", here(path, { property: ["zone"] }), `zone: ${why}`));
     }
     if (!("drag" in n)) {
-      for (const e of DRAG_EVENTS.filter((k) => k in on)) {
+      for (const e of [...DRAG_EVENTS, "threshold"].filter((k) => k in on)) {
         problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} without a drag: nothing sends it`));
       }
       continue;
@@ -2205,6 +2246,31 @@ export function checkDrag(doc, man, problems) {
     if (unpatched) problems.push(info("drag", at, "this document has an each or a layer, so the device writes the drag's value on release, not as the finger moves"));
     const display = (man && man.display) || "colour";
     if (!animates(display)) problems.push(info("drag", at, `live tracking is dropped on the ${display} class: the value is written on release`));
+  }
+  checkFingerHidden(doc, problems);
+}
+
+/* A `hidden`, or a class picked by state outside a `shapes` group, that reads a key a finger writes while it is
+ * down changes by a rebuild, which the device does not do under a finger: the screen holds still until release.
+ * A `while` look shows, hides and recolours in place. @req UI-91 */
+function checkFingerHidden(doc, problems) {
+  const live = new Set();
+  for (const [, n] of walkDoc(doc)) {
+    if (!isObj(n.drag)) continue;
+    for (const part of DRAG_PARTS) if (typeof n.drag[part]?.set === "string") live.add(n.drag[part].set);
+    for (const flag of ["pressed", "past"]) if (typeof n.drag[flag] === "string") live.add(n.drag[flag]);
+  }
+  if (!live.size) return;
+  const reads = (c) => (!isObj(c) ? [] : typeof c.$ === "string" ? [c.$] : typeof c.expr === "string" ? c.expr.match(/[A-Za-z_][\w.]*/g) || [] : []);
+  for (const [path, n, scope] of walkDoc(doc)) {
+    const sites = [["hidden", n.hidden]];
+    if (!scope.inShapes) for (const c of Array.isArray(n.class) ? n.class : [n.class]) sites.push(["class", c]);
+    for (const [prop, c] of sites) {
+      const key = reads(c).find((k) => live.has(k));
+      if (!key) continue;
+      problems.push(warn("drag", here(path, { property: [prop] }), `${prop} reads '${key}', which a finger writes while it is down: `
+        + "a change rebuilds the screen, so it holds still until release - use a `while` look (opacity, colour) instead"));
+    }
   }
 }
 
