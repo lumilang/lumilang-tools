@@ -4,7 +4,7 @@
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
 import { hitBytes, hitFaults } from "./hitshape.js";
-import { classConditions, componentTrees, docExprs, dropNotes, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
+import { classConditions, componentTrees, docExprs, dropNotes, indexNames, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
@@ -887,7 +887,7 @@ function checkReservedNameCollisions(state, problems) {
  * name -> its state array, or null (UI-51). */
 function repeatBindingNames(path, node, declared, state, problems) {
   const b = node.type === "repeat" ? node.binding : null;
-  const arrays = new Map();
+  const arrays = new Map(indexNames(node).map((n) => [n, null]));
   if (typeof b !== "object" || b === null || Array.isArray(b)) return arrays;
   for (const [name, entry] of Object.entries(b)) {
     const key = entry && typeof entry === "object" ? entry.$ : null;
@@ -1457,25 +1457,53 @@ export function checkArc(doc, problems) {
   }
 }
 
-// --- repeat (UI-51) -----------------------------------------------------
+// --- repeat (UI-51), nested one level in a shapes group (UI-59) ----------------------
+
+const hasKey = (v, key) => (Array.isArray(v) ? v.some((x) => hasKey(x, key))
+  : isObj(v) && (Object.hasOwn(v, key) || Object.values(v).some((x) => hasKey(x, key))));
+
+// render.wasm and callgrind on 32x32 cells (display-fleet ~/research/nested-repeat-measured-2026-10-05.md).
+const NEST_NOTE = "a nested repeat evaluates both indexes' expressions again per instance at every state change that re-reads "
+  + "its shapes: on a 32x32 grid a patch cost +14.8% Ir nested and +4.2% as flat repeats (each against the grid written out), "
+  + "while nested held 4.4 KB less heap - flat repeats are cheaper per state change";
+
+/* A repeat in group `group`, `depth` repeats deep: its `as`, and what holding a repeat asks of it. */
+function checkGroupRepeat(node, path, depth, group, problems) {
+  const at = here(path, { property: ["as"] });
+  if (typeof node.as === "string" && depth) problems.push(err("schema", at, "`as` names an outer repeat's index; an inner repeat's is `i`"));
+  const binds = (n) => isObj(n.binding) && Object.hasOwn(n.binding, node.as);
+  if (typeof node.as === "string" && (isRuleName(node.as) || binds(group) || [...walk(node)].some(([, n]) => n.type === "repeat" && binds(n)))) {
+    problems.push(err("schema", at, `\`as\` '${node.as}' is a name the grammar or a \`binding\` already gives a value`));
+  }
+  if (depth || !(node.children || []).some((k) => isObj(k) && k.type === "repeat")) return;
+  if (typeof node.as !== "string") problems.push(err("schema", here(path), "a repeat holding a repeat names its index with `as`: inside, `i` is the inner repeat's"));
+  if ("binding" in node) problems.push(err("schema", here(path, { property: ["binding"] }), "a repeat holding a repeat takes no `binding`: the inner repeat's hides it"));
+  if (hasKey(node.children, "ease")) problems.push(err("schema", here(path), "nothing under a nested repeat eases: an ease slot is keyed by the inner index alone"));
+  problems.push(info("repeat", here(path), NEST_NOTE));
+}
 
 export function checkRepeat(doc, problems) {
-  function walkR(node, path, inRepeat, inEach) {
-    const hasRepeat = nodeRepeatCount(node) !== null;
+  function walkR(node, path, depth, inEach, group) {
+    const isRepeat = node.type === "repeat";
     // schemacheck.js checks types, not ranges: $defs/node_repeat's count, restated.
-    if (node.type === "repeat" && !(hasRepeat && node.count <= 16)) {
+    if (isRepeat && !(nodeRepeatCount(node) !== null && node.count <= 16)) {
       problems.push(err("schema", here(path), "a repeat's count is a literal 0..16"));
     }
-    if (hasRepeat && (inRepeat || inEach)) {
-      const where = inRepeat ? "another repeat" : "an each container's row template";
+    if (isRepeat && (inEach || (depth && !group))) {
+      const where = inEach ? "an each container's row template" : "another repeat outside a shapes group";
       problems.push(err("schema", here(path), `a repeat nested inside ${where} is refused`));
+    } else if (isRepeat && depth > 1) {
+      problems.push(err("schema", here(path), "a repeat nests one level deep in a shapes group: the panel does not draw this one (F112)"));
     }
-    const childInEach = inEach || (node.each && typeof node.each === "object");
-    (node.children || []).forEach((child, i) => walkR(child, `${path}/${i}`, inRepeat || hasRepeat, childInEach));
+    if (isRepeat && group) checkGroupRepeat(node, path, depth, group, problems);
+    const childInEach = inEach || isObj(node.each);
+    const kids = Array.isArray(node.children) ? node.children : [];
+    kids.forEach((child, i) => isObj(child) && walkR(child, `${path}/${i}`, node.type === "shapes" ? 0 : depth + isRepeat,
+      childInEach, node.type === "shapes" ? node : group));
   }
   for (const [path, root] of roots(doc)) {
     if (root.type === "repeat") problems.push(err("schema", here(path), "a repeat has no parent to expand into"));
-    walkR(root, path, false, false);
+    walkR(root, path, 0, false, null);
   }
 }
 
@@ -1586,6 +1614,16 @@ function shapesIn(kids) {
   return { shapes, points };
 }
 
+// lumilang_shapes.inc's SHAPES_REPS_MAX: a shape past it would lose its outer repeat's index.
+const REPS_MAX = 255;
+
+/** The repeat entries a group's shapes take at most, shapes_count()'s `reps`: one per repeat, or with `as` one per
+ * instance of each repeat or run of shapes inside it. */
+const repeatEntries = (kids) => kids.filter((k) => nodeRepeatCount(k) !== null).reduce((sum, k) => {
+  const inside = (k.children || []).filter(isObj), parts = inside.filter((s) => s.type === "repeat").length;
+  return sum + (typeof k.as === "string" ? k.count : 1) * (parts + (inside.length > parts ? 1 : 0));
+}, 0);
+
 // @req UI-59
 export function checkShapes(doc, problems) {
   for (const [path, n, scope] of walkDoc(doc)) {
@@ -1598,6 +1636,11 @@ export function checkShapes(doc, problems) {
       if (shapes > SHAPES_MAX) {
         problems.push(err("shapes", here(path, { property: ["children"] }), `a shapes group of ${shapes} shapes (${points} points, `
           + `repeats expanded) is past the device's limit of ${SHAPES_MAX} - the panel draws none of it (CAP-1)`));
+      }
+      const reps = repeatEntries(n.children || []);
+      if (reps > REPS_MAX) {
+        problems.push(err("shapes", here(path, { property: ["children"] }), `a shapes group of ${reps} repeat instances is past `
+          + `the device's limit of ${REPS_MAX} - the panel draws none of it (F113)`));
       }
       for (const name of Object.keys(n.binding || {}).filter((k) => isRuleName(k))) {
         problems.push(err("shapes", here(path, { property: ["binding", name] }), `binding '${name}' is a name the `
@@ -2681,7 +2724,7 @@ function checkTree(doc, tree, path, body, problems) {
   const declared = body && isObj(doc.components[body].params) ? doc.components[body].params : {};
   for (const [p, n, scope] of walk(tree, path)) {
     if (componentOf(doc, n, NODE_TYPES)) checkInstance(doc, p, n, scope, problems);
-    if (n.type === "repeat" && scope.inRepeat) problems.push(err("component", here(p), "a repeat inside a repeat: a repeat does not nest"));
+    if (n.type === "repeat" && scope.inRepeat && !scope.inShapes) problems.push(err("component", here(p), "a repeat inside a repeat: a repeat does not nest outside a shapes group"));
     if (n.type === "repeat" && "binding" in n && (n.children || []).some((c) => [...walk(c)].some(([, m]) => componentOf(doc, m, NODE_TYPES)))) {
       problems.push(err("component", here(p, { property: ["binding"] }), "a repeat of an instance takes no `binding`: pass each copy's values as parameters"));
     }
