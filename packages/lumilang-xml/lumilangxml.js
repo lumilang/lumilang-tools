@@ -143,7 +143,7 @@ export function parseXml(text) {
 
 class Values {
   constructor(ctx, src, ptr) {
-    Object.assign(this, { ctx, s: src.value, c: src.chars, i: 0, ptr });
+    Object.assign(this, { ctx, s: src.value, c: src.chars, i: 0, ptr, recorded: [] });
   }
 
   fail(reason, at = this.i) { throw new XmlError(reason, this.ctx.xml, this.c[Math.min(at, this.s.length)]); }
@@ -151,6 +151,7 @@ class Values {
   spaces() { while (this.i < this.s.length && SPACE.includes(this.s[this.i])) this.i++; }
   record(ptr, key, a, b, value, chars) {
     this.ctx.map.set(ptr, { key, value: this.span(a, b), ...(typeof value === "string" ? { chars } : {}) });
+    this.recorded.push(ptr);
     return value;
   }
 
@@ -288,7 +289,8 @@ class Values {
       const items = [];
       for (; this.i < this.s.length; this.separated()) items.push(this.item(`${this.ptr}/${items.length}`, null));
       if (items.length !== 1) return this.record(this.ptr, key, 0, this.s.length, items.length ? items : "", this.c);
-      for (const p of this.ctx.map.keys()) if (p === `${this.ptr}/0` || p.startsWith(`${this.ptr}/0/`)) this.ctx.map.delete(p);
+      // Only what this value recorded: the whole map's keys made a document's parse quadratic.
+      for (const p of this.recorded) if (p === `${this.ptr}/0` || p.startsWith(`${this.ptr}/0/`)) this.ctx.map.delete(p);
       this.i = 0;
       this.spaces();
     } else if (!"{['".includes(this.s[0] || " ")) {
