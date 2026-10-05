@@ -26,7 +26,7 @@
     "min_radius", "max_radius", "cyclic", "components",
     "params", "param", "src", "alt", "fit", "tint", "data", "slop", "zone",
     "pad", "ring", "travel", "_", "while", "state", "alternate", "scale",
-    "icons", "provider", "pushed", "hit", "globals", "shared"
+    "icons", "provider", "pushed", "hit", "globals", "shared", "as"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",

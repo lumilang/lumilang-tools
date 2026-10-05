@@ -29,16 +29,19 @@ export function* roots(doc) {
   }
 }
 
+/** The names a shapes group's outer repeat binds its index by (UI-59): `as` and `<as>_total`, or none. */
+export const indexNames = (node) => (node.type === "repeat" && typeof node.as === "string" ? [node.as, `${node.as}_total`] : []);
+
 const TOP = { inRepeat: false, inEach: false, inShapes: false, bindings: new Map(), shapes: new Set(), parents: [] };
 
 /** `[path, node, scope]` for `node` and every descendant, `path` like `root/0/2`.
- * `scope`: inside a repeat or an `each`, the repeat `binding` names in scope
+ * `scope`: inside a repeat or an `each`, the repeat `binding` and `as` names in scope
  * (name -> the state key it reads, or null) and the ancestors' paths;
  * `inShapes` inside a `shapes` group, whose `binding` names are in scope too and in `shapes`. */
 export function* walk(node, path = "root", scope = TOP) {
   if (!isObj(node)) return;
   yield [path, node, scope];
-  const b = ["repeat", "shapes"].includes(node.type) && isObj(node.binding) ? node.binding : null;
+  const b = ["repeat", "shapes"].includes(node.type) && isObj(node.binding) ? node.binding : null, idx = indexNames(node);
   const within = {
     inRepeat: scope.inRepeat || node.type === "repeat",
     inEach: scope.inEach || isObj(node.each),
@@ -46,8 +49,8 @@ export function* walk(node, path = "root", scope = TOP) {
     // A repeat's own binding of a name hides the group's value by that name.
     shapes: !b ? scope.shapes : node.type === "shapes" ? new Set([...scope.shapes, ...Object.keys(b)])
       : new Set([...scope.shapes].filter((n) => !Object.hasOwn(b, n))),
-    bindings: b ? new Map([...scope.bindings, ...Object.entries(b).map(([k, v]) => [k, isObj(v) && typeof v.$ === "string" ? v.$ : null])])
-      : scope.bindings,
+    bindings: b || idx.length ? new Map([...scope.bindings, ...idx.map((n) => [n, null]),
+      ...Object.entries(b || {}).map(([k, v]) => [k, isObj(v) && typeof v.$ === "string" ? v.$ : null])]) : scope.bindings,
     parents: [...scope.parents, path],
   };
   const kids = Array.isArray(node.children) ? node.children : [];
