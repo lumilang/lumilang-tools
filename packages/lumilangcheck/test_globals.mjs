@@ -19,7 +19,7 @@ const all = (d, opts) => check(d, opts).map((f) => `${f.severity}: ${f.message}`
 for (const [k, s] of Object.entries(globalsData.keys)) {
   assert.ok(k.length <= 15 && /^g\.[a-z]/.test(k), `${k}: a g. name of at most 15 bytes, an expr name`);
   assert.ok(["integer", "number", "string"].includes(s.type) && s.since <= globalsData.version, k);
-  assert.ok(["stable", "experimental"].includes(s.stability) && s.wanted_when.startsWith("declared"), k);
+  assert.ok(["stable", "experimental"].includes(s.stability) && s.wanted_when.startsWith(s.declare === "never" ? "never declared" : "declared"), k);
 }
 assert.ok(globalsData.changelog.some((c) => c.version === globalsData.version), "every version has a changelog entry");
 
@@ -53,4 +53,12 @@ assert.deepEqual(errors(comp("g")), []);
 
 assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "time.hour": 1 } }).some((m) => m.includes("is not a global's name")));
 assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "g.a.very.long.key": 1 } }).length > 0, "the schema holds a key to 15 bytes");
+/* g.uptime is read in an expression undeclared; `tick` still reads it, with a warning (UI-89). */
+const spin = (expr) => doc(null, { type: "shapes", width: 100, height: 100, children: [{ type: "box", width: 10, height: 10, at: { x: { expr }, y: 50 } }] });
+assert.deepEqual(all(spin("g.uptime % 1000 / 10")), []);
+const old = check(spin("tick % 1000 / 10"));
+assert.ok(old.length === 1 && old[0].rule === "tick-deprecated" && old[0].severity === "warning" && old[0].fix === "Write g.uptime instead of tick", "tick warns, once");
+assert.ok(errors(doc({ "g.uptime": 0 }, { type: "box", id: "b", hidden: { expr: "g.uptime > 5" } })).some((m) => m.includes("'g.uptime' is declared")));
+assert.ok(errors(doc(null, label({ $: "g.uptime" }))).some((m) => m.includes("outside an expression")));
+assert.ok(errors(doc(null, { type: "box", id: "b", width: { expr: "g.uptime % 100" }, height: 10 })).some((m) => m.includes("'g.uptime', which never changes here")));
 console.log("test_globals: ok");

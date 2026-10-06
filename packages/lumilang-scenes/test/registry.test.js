@@ -108,11 +108,11 @@ test("cross-parameter rules refuse with the values named", () => {
 
 test("a changed parameter lands where it should", () => {
   const e = JSON.stringify(run("energy_house", { beat_ms: 300 }).document);
-  assert.ok(e.includes("floor(tick / 300)") && !e.includes("floor(tick / 150)"));
+  assert.ok(e.includes("floor(g.uptime / 300)") && !e.includes("floor(g.uptime / 150)"));
   const h = JSON.stringify(run("heatpump_house", { target_min: 10, target_max: 30, target_step: 1 }).document);
   assert.ok(h.includes('"min":10,"max":30,"step":1'));
   const f = JSON.stringify(run("heatpump_house", { fan_ms: 400 }).document);
-  assert.ok(f.includes("floor(tick / 400)"));
+  assert.ok(f.includes("floor(g.uptime / 400)"));
   const b = JSON.stringify(run("energy_house", { battery_low: 35 }).document);
   assert.ok(b.includes("battery_soc > 35"));
 });

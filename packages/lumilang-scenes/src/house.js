@@ -247,7 +247,7 @@ export function beside(at, ...kids) {
  *
  * `p` is an expression over state, signed: positive runs a to b. The dots' count is the magnitude (one past each of `steps`), their
  * direction its sign, and a chevron at the middle says the same on a panel that draws one frame. One `shapes` widget. The dots cross
- * in `ms`, moved once per `beat` ms: the group's named `ph` is the only reader of `tick`, so the dots are read again when it steps
+ * in `ms`, moved once per `beat` ms: the group's named `ph` is the only reader of `g.uptime`, so the dots are read again when it steps
  * and not on every frame, and not at all at rest.
  * @param {string} id
  * @param {number[]} a
@@ -276,7 +276,7 @@ export function link(id, a, b, p, ink, { steps = [0, 1.5, 3.5], ms = 1800, beat 
   return note({
     type: "shapes", id, at: [pyRound((ax + bx) / 2), pyRound((ay + by) / 2)],
     width: across ? `${span}%` : thick, height: across ? thick : `${span}%`,
-    binding: { p: { expr: p }, ph: { expr: `(${p}) == 0 ? 0 : floor(tick / ${beat})` } },
+    binding: { p: { expr: p }, ph: { expr: `(${p}) == 0 ? 0 : floor(g.uptime / ${beat})` } },
     children: [track, chevron, rep(n, dot, `${n} flow dots, shown by magnitude and moving with the sign.`)],
   }, `The ${ink} flow link ${id}: a track, a direction chevron and up to ${n} dots stepping every ${beat} ms while ${p} is not 0.`, "link");
 }
@@ -330,14 +330,14 @@ export function cylinder(temp, lo, hi, charging) {
 }
 
 /**
- * An outdoor unit, for a 4:3 box: `running` (an expression, 0 or 1) turns the fan off `tick` in steps of `fanMs`, and frost lies
+ * An outdoor unit, for a 4:3 box: `running` (an expression, 0 or 1) turns the fan off `g.uptime` in steps of `fanMs`, and frost lies
  * over it unless `thawed` (a flag) holds.
  * @param {string} running @param {Node} thawed @param {number} [fanMs] ms per twelfth of a turn
  */
 export function heatPump(running, thawed, fanMs = 150) {
   const fan = { at: [36, 46], width: "48%", height: "64%" };
   // a twelfth of a turn at a time: the group repaints when the blades move, not every frame
-  const blade = ln([[50, 50], [50, 10]], undefined, { rotate: { expr: `i * 120 + (${running}) * floor(tick / ${fanMs}) * 30` }, ...fan });
+  const blade = ln([[50, 50], [50, 10]], undefined, { rotate: { expr: `i * 120 + (${running}) * floor(g.uptime / ${fanMs}) * 30` }, ...fan });
   const ice = ln([[50, 0], [50, 100]], ["h_ink", "h_s_cool"], { rotate: { expr: "i * 60" }, hidden: thawed, ...fan });
   const ring = rect(fan.at, fan.width, fan.height, null, { border_color: "fg", border_width: STROKE.stroke_width, border_radius: "10mm" });
   return titled("the outdoor unit", [outlineBox([50, 46], "98%", "88%"), ring,
@@ -370,7 +370,7 @@ export function pipe(points, ink, rate, still, dots = 3, steps = 5) {
   };
   // its own millimetre, not h_dot's: a pipe's dot stays one size while the link's grows on the wide panel
   const dot = rect({ x: place(0), y: place(1) }, "1mm", "1mm", null, { background_color: "fg", border_radius: "2mm" });
-  return note({ type: "shapes", width: "100%", height: "100%", hidden: still, binding: { hop: { expr: `floor(tick * (${rate}) / 1000) % ${steps} / ${steps}` } },
+  return note({ type: "shapes", width: "100%", height: "100%", hidden: still, binding: { hop: { expr: `floor(g.uptime * (${rate}) / 1000) % ${steps} / ${steps}` } },
     children: [ln(points, ["h_pipe", ink]), rep(dots, dot, `${dots} water dots hopping along the pipe.`)] },
   `Water moving along a pipe of ${points.length} points: ${dots} dots hopping at ${rate} a second, gone while the pipe stands still.`, "link");
 }

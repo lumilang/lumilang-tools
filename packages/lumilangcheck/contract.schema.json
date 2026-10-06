@@ -48,6 +48,7 @@
           "max": { "type": "number", "description": "Highest value fed; numbers only." },
           "cadence": { "type": "string", "description": "How often the firmware may move it at most (second, minute, on change)." },
           "wanted_when": { "type": "string", "description": "When the firmware feeds it: `declared` is only while the document on the glass declares it." },
+          "declare": { "enum": ["required", "never"], "description": "`never`: the evaluator reads it in an expression without a declaration, and a declaration is refused. Default `required`." },
           "since": { "type": "integer", "minimum": 1, "description": "The contract version that added it." },
           "stability": { "enum": ["stable", "experimental"] },
           "invalid": { "description": "What a document sees while the firmware has no value: `cleared` (its declared default) or a literal." },

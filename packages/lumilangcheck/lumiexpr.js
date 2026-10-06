@@ -46,21 +46,22 @@ export const EXPR_FUNC_DOCS = {
 };
 
 /** Names the compiler binds itself, before any state lookup. */
-export const EXPR_BUILTINS = ["i", "total", "tick"];
+export const EXPR_BUILTINS = ["i", "total", "g.uptime", "tick"];
 
 /** Names bound by rule rather than read from the state, and what each is. */
 export const EXPR_RULE_NAMES = {
   i: "the index, from 0, of this repeat instance or of this point in the expanded `points`",
   total: "the repeat's `count`, or the length of the expanded `points`",
-  tick: "the render clock, in milliseconds",
-  progress: "`(tick % period) / period`, 0 to 1, from this points `repeat` block's `period`",
+  "g.uptime": "the panel's uptime in milliseconds, wrapping to 0 after about 49.7 days",
+  tick: "the deprecated name for `g.uptime`",
+  progress: "`(g.uptime % period) / period`, 0 to 1, from this points `repeat` block's `period`",
   vw: "1% of the box's width, in this coordinate's percent",
   vh: "1% of the box's height, in this coordinate's percent",
   mm: "one millimetre on this board, in this coordinate's percent",
   pct: "1: `N%` is N percent of this axis",
 };
 
-const POINTS_NAMES = ["i", "total", "tick", "vw", "vh", "mm", "pct"];
+const POINTS_NAMES = ["i", "total", "g.uptime", "tick", "vw", "vh", "mm", "pct"];
 
 /** Where an expression sits decides what it may read: `names` bound by rule
  * (`repeat` too, inside a repeat), whether a state key may be read, and
@@ -78,10 +79,10 @@ export const EXPR_CONTEXTS = {
 export const isExprFunc = (name) => Object.hasOwn(EXPR_FUNCS, name);
 export const isRuleName = (name) => Object.hasOwn(EXPR_RULE_NAMES, name);
 
-/** The rule names an expression in context `kind` may read; a `shapes` group re-reads `tick` every frame (UI-59). */
+/** The rule names an expression in context `kind` may read; a `shapes` group re-reads `g.uptime` every frame (UI-59). */
 export function ruleNames(kind, inRepeat, inShapes = false) {
   const ctx = EXPR_CONTEXTS[kind];
-  return new Set([...ctx.names, ...(inRepeat ? ctx.repeat : []), ...(inShapes ? ["tick"] : [])]);
+  return new Set([...ctx.names, ...(inRepeat ? ctx.repeat : []), ...(inShapes ? ["g.uptime", "tick"] : [])]);
 }
 
 /* Every expression fault is refused by the panel; MESSAGES.md's "why" is that. */
@@ -183,7 +184,7 @@ class ExprParser {
     const end = this.i;
     if (this.peek() === "(") return this.call(name, start, end);
     this.refs.push({ name, at: start, end, call: false });
-    // `i`/`total`/`tick` bind by rule, never a distinct named binding.
+    // `i`/`total`/`g.uptime` bind by rule, never a distinct named binding.
     if (!EXPR_BUILTINS.includes(name)) {
       if (name.length > EXPR_NAME_LEN - 1) {
         this.fail(`the name '${name}' is longer than ${EXPR_NAME_LEN - 1} characters`, `Shorten the state key to ${EXPR_NAME_LEN - 1} characters`, "name-length", start, end, { name });

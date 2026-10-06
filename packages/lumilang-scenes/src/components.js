@@ -75,7 +75,7 @@ const MAX_WAVE_POINTS = 16 - 2; // the 16-point cap less the two literal bottom 
 
 /**
  * A liquid-fill tank gauge: one `polygon` (two literal bottom corners plus an `each`-generated wave along the top) that
- * ripples off `tick`, inside a `box` a border class can outline. `value` names the state key the level is read from;
+ * ripples off `g.uptime`, inside a `box` a border class can outline. `value` names the state key the level is read from;
  * `capacity` is baked into the expression. Both `w` and `h` go on the wave and on the box (a box's children do not inherit `fill`).
  * @param {{value: string, w?: string|number, h?: string|number, capacity?: number, points?: number, amplitude?: number, periodMs?: number, id?: string, style?: string, waveStyle?: string}} o
  * @returns {Node}
