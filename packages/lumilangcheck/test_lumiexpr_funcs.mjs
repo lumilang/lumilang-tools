@@ -10,10 +10,11 @@ const GOLDEN = [
   ["atan2(1, 1)", 3], ["atan2(0, 0)", 3], ["atan2(-0, -1)", 5], ["hypot(3, 4)", 3], ["sqrt(16)", 2], ["sqrt(-4)", 3],
   ["sign(-2.5)", 3], ["sign(0)", 2], ["wrap(-30, 360)", 4], ["wrap(5, 0)", 3], ["wrap(5, -3)", 4],
   ["map(5, 0, 10, 100, 200)", 6], ["map(5, 3, 3, 7, 9)", 6], ["log10(1000)", 2], ["log10(0)", 2], ["log10(-1)", 3],
+  ["pow(-2, 2)", 4], ["pow(-8, 1/3)", 6], ["pow(0, -1)", 4], ["pow(10, 400)", 3],
   ["clamp(map(level, 0, 100, 0, 1), 0, 1)", 9], ["atan2(ty, tx) - beam", 5],
 ];
 // Covered by test_lumilang_expr.c's functions() before this table existed.
-const OLDER = ["cos", "sin", "min", "max", "clamp", "floor", "ceil", "round", "abs", "pow", "rand"];
+const OLDER = ["cos", "sin", "min", "max", "clamp", "floor", "ceil", "round", "abs", "rand"];
 for (const [src, n] of GOLDEN) {
   const got = code(src) ?? exprNodeCount(src);
   if (got !== n) bad.push(`${src}: ${got}, want ${n} node(s)`);

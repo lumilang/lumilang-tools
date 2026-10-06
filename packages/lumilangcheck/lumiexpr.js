@@ -30,7 +30,7 @@ export const EXPR_FUNC_DOCS = {
   ceil: { params: ["x"], doc: "`x` rounded up" },
   round: { params: ["x"], doc: "`x` rounded half up, `floor(x + 0.5)`" },
   abs: { params: ["x"], doc: "`x` without its sign" },
-  pow: { params: ["base", "exponent"], doc: "`base` raised to `exponent`" },
+  pow: { params: ["base", "exponent"], doc: "`base` raised to `exponent`; 0 when that is not a finite number (`pow(-8, 1/3)`, `pow(0, -1)`, an overflow), while `pow(-2, 2)` is 4" },
   rand: { params: ["seed"], doc: "a fraction in [0, 1) hashed from `seed`: the same seed gives the same value on every target" },
   atan2: { params: ["y", "x"], doc: "the angle of the point (`x`, `y`) in degrees, (-180, 180], the inverse of `cos`/`sin`; `atan2(0, 0)` is 0" },
   hypot: { params: ["x", "y"], doc: "the distance of the point (`x`, `y`) from the origin" },
