@@ -62,7 +62,7 @@ export const GENERATORS = [
     cost: { basis: "counted", nodes: 137, boards: ["colour", "grey", "mono", "round"], animated: true, min_step_ms: 150 },
   }),
   entry(heatpumpHouse, {
-    group: "energy", version: "1.0.0",
+    group: "energy", version: "1.0.1",
     summary: "A heat pump drawn in the energy house: two rooms, a hot-water cylinder, the outdoor unit and the pipes between.",
     cost: { basis: "counted", nodes: 202, boards: ["colour", "grey", "mono", "round"], animated: true, min_step_ms: 150 },
   }),

@@ -13,7 +13,7 @@ function chain(k, extra) {
   for (let i = 0; i < k; i++) components[`c${i}`] = { root: box(i + 1 < k ? { type: `c${i + 1}`, id: "i" } : boxes(extra, null)) };
   return { lumilang: 1, id: "t", components, root: box({ type: "c0", id: "i" }) };
 }
-const deep = (doc) => check(doc).some((f) => f.rule === "depth" && /LUMILANG_MAX_DEPTH/.test(f.message));
+const deep = (doc) => check(doc).some((f) => f.rule === "depth" && /levels deep, past the panel's/.test(f.message));
 const at = chain((LUMILANG_MAX_DEPTH - 1) >> 1, (LUMILANG_MAX_DEPTH - 1) % 2);
 const past = chain((LUMILANG_MAX_DEPTH - 1) >> 1, ((LUMILANG_MAX_DEPTH - 1) % 2) + 1);
 if (widgetDepth(at) !== LUMILANG_MAX_DEPTH) bad.push(`the bound document counts ${widgetDepth(at)}, want ${LUMILANG_MAX_DEPTH}`);

@@ -35,7 +35,7 @@ export function diagnose(doc, c = {}) {
   try {
     own = references({ ...c, doc, tree, data, styles: [...Object.keys(data.classes || {}), ...visible(data, c.libs).classes.keys()] });
   } catch (e) {
-    own = [{ severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `could not check references: ${e.message}` }];
+    own = [{ severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `the reference check stopped (${e.message}): names here were not checked. Report this document to the lumilang-tools maintainers.` }];
   }
   return [...found, ...own.filter((d) => !found.some((f) => sameRange(f, d)))];
 }

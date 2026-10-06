@@ -28,19 +28,20 @@ assert.deepEqual(errors(ok), []);
 assert.deepEqual(errors(ok, { state: { other: 1 } }).filter((m) => m.includes("undeclared")), [], "a global is not server state");
 assert.deepEqual(errors(doc({ "g.time.hour": 12 }, { type: "box", id: "b", hidden: { expr: "g.time.hour >= 18" } })), []);
 
-assert.ok(errors(doc(null, label({ $: "g.time.hour" })))[0].includes("without declaring"));
-assert.ok(errors(doc({ "g.time.hours": 1 }, label({ $: "g.time.hours" }))).some((m) => m.includes("did you mean 'g.time.hour'")));
-assert.ok(errors(doc({ "g.time.hour": 25 }, label({ $: "g.time.hour" })))[0].includes("0..23"));
-assert.ok(errors(doc({ "g.time.hour": 1.5 }, label({ $: "g.time.hour" })))[0].includes("integer"));
-assert.ok(all(doc({ "g.time.minute": 0 }, label("x"))).some((m) => m.startsWith("info") && m.includes("never read")));
+assert.ok(errors(doc(null, label({ $: "g.time.hour" })))[0].includes("does not declare it"));
+assert.ok(errors(doc({ "g.time.hours": 1 }, label({ $: "g.time.hours" }))).length === 1);
+assert.ok(check(doc({ "g.time.hours": 1 }, label({ $: "g.time.hours" }))).some((f) => f.fix === "Did you mean 'g.time.hour'?"));
+assert.ok(errors(doc({ "g.time.hour": 25 }, label({ $: "g.time.hour" })))[0].includes("outside 0 to 23"));
+assert.ok(errors(doc({ "g.time.hour": 1.5 }, label({ $: "g.time.hour" })))[0].includes("not a whole number"));
+assert.ok(all(doc({ "g.time.minute": 0 }, label("x"))).some((m) => m.startsWith("info") && m.includes("nothing reads it")));
 
 const setter = { type: "box", id: "b", on: { tap: { set: { "g.time.hour": 3 } } } };
-assert.ok(errors(doc({ "g.time.hour": 12 }, setter)).some((m) => m.includes("a document only reads it")));
+assert.ok(errors(doc({ "g.time.hour": 12 }, setter)).some((m) => m.includes("a global the panel supplies")));
 const dragger = { type: "box", id: "b", width: 100, height: 100, drag: { x: { set: "g.time.hour", min: 0, max: 23 } } };
-assert.ok(errors(doc({ "g.time.hour": 12 }, dragger)).some((m) => m.includes("a document only reads it")));
+assert.ok(errors(doc({ "g.time.hour": 12 }, dragger)).some((m) => m.includes("a global the panel supplies")));
 
-assert.ok(all(ok, { state: { "g.time.hour": 3 } }).some((m) => m.startsWith("warning") && m.includes("from the host only")));
-assert.ok(all(ok, { manifest: { globals: [] } }).some((m) => m.startsWith("warning") && m.includes("shows the default 12")));
+assert.ok(all(ok, { state: { "g.time.hour": 3 } }).some((m) => m.startsWith("warning") && m.includes("is a global the panel supplies")));
+assert.ok(all(ok, { manifest: { globals: [] } }).some((m) => m.startsWith("warning") && m.includes("shows the default, 12")));
 assert.ok(!all(ok, { manifest: { globals: ["g.time.hour"] } }).some((m) => m.includes("shows the default")));
 
 /* Inside a component a declared global is never scoped; an instance named g keeps its own keys. */
@@ -50,6 +51,6 @@ const comp = (id) => ({ lumilang: 1, id: "t", globals: { "g.time.hour": 12 },
 assert.deepEqual(errors(comp("c1")), []);
 assert.deepEqual(errors(comp("g")), []);
 
-assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "time.hour": 1 } }).some((m) => m.includes("a global key is `g.`")));
+assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "time.hour": 1 } }).some((m) => m.includes("is not a global's name")));
 assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "g.a.very.long.key": 1 } }).length > 0, "the schema holds a key to 15 bytes");
 console.log("test_globals: ok");

@@ -8,8 +8,8 @@ const page = (n, spacers, extra = {}) => ({ type: "col", ...extra, hidden: { exp
   children: Array.from({ length: spacers }, () => ({ type: "spacer" })) });
 const doc = (kids) => ({ lumilang: 1, id: "p", root: { type: "col", children: kids } });
 const charge = (d) => {
-  const f = check(d, { manifest: { max_nodes: 1, pool_bytes: 1 } }).find((x) => /cost about/.test(x.message));
-  return f ? Number(/cost about (\d+) bytes/.exec(f.message)[1]) : null;
+  const f = check(d, { manifest: { max_nodes: 1, pool_bytes: 1 } }).find((x) => x.rule === "budget" && x.data?.bytes !== undefined);
+  return f ? f.data.bytes : null;
 };
 const base = 512 + 416, col = 416, sp = 384;
 const want = (got, exp, what) => { if (got !== exp) bad.push(`${what}: got ${got}, want ${exp}`); };

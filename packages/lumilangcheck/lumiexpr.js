@@ -84,15 +84,21 @@ export function ruleNames(kind, inRepeat, inShapes = false) {
   return new Set([...ctx.names, ...(inRepeat ? ctx.repeat : []), ...(inShapes ? ["tick"] : [])]);
 }
 
-/** `at`..`end`: the offending characters of the source, for an editor's range;
- * `code` names the fault, `detail` is the message without a source position. */
+/* Every expression fault is refused by the panel; MESSAGES.md's "why" is that. */
+const REFUSED = "the document is refused";
+
+/** `at`..`end`: the offending characters of the source, for an editor's range; `code` names the fault;
+ * `what` is wrong, `fix` mends it (MESSAGES.md), `message` is what and why, `detail` what alone. */
 export class ExprError extends Error {
-  constructor(message, at = 0, end = at + 1, code = "syntax", extra = {}) {
-    super(message);
+  constructor(what, fix, at = 0, end = at + 1, code = "syntax", extra = {}) {
+    super(`${what}: ${REFUSED}`);
+    this.what = what;
+    this.why = REFUSED;
+    this.fix = fix;
     this.at = at;
     this.end = end;
     this.code = code;
-    this.detail = extra.detail ?? message;
+    this.detail = what;
     this.ident = extra.name;
   }
 }
@@ -123,8 +129,8 @@ class ExprParser {
     if (j > at) return j;
     return j + (/^(&&|\|\||\*\*|<<|>>|=>|!=|==)/.test(this.s.slice(at, at + 2)) ? 2 : 1);
   }
-  fail(message, code, at = this.i, end = this.tokenEnd(at), extra = {}) {
-    throw new ExprError(message, at, Math.min(end, Math.max(this.n, at)), code, extra);
+  fail(what, fix, code, at = this.i, end = this.tokenEnd(at), extra = {}) {
+    throw new ExprError(what, fix, at, Math.min(end, Math.max(this.n, at)), code, extra);
   }
 
   skipWs() { while (this.i < this.n && " \t\r\n".includes(this.s[this.i])) this.i++; }
@@ -136,7 +142,7 @@ class ExprParser {
     while (this.i < this.n && isDigit(this.s[this.i])) this.i++;
     if (this.i < this.n && this.s[this.i] === ".") {
       this.i++;
-      if (!(this.i < this.n && isDigit(this.s[this.i]))) this.fail("a '.' with no digit after it", "number", start, this.i);
+      if (!(this.i < this.n && isDigit(this.s[this.i]))) this.fail("a '.' has no digit after it", "Write a digit after the point, as in 0.5", "number", start, this.i);
       while (this.i < this.n && isDigit(this.s[this.i])) this.i++;
     }
     // Adjacency, not peek(): no whitespace skip between the digits and a unit
@@ -144,16 +150,14 @@ class ExprParser {
     if (this.s.slice(this.i, this.i + 2) === "mm") this.i += 2;
     else if (this.i < this.n && this.s[this.i] === "%") this.i += 1;
     else if (this.i < this.n && isAlpha(this.s[this.i])) {
-      const why = 'this schema only has "mm" and "%", no "px"';
-      this.fail(`unknown unit suffix at position ${start} - ${why}`, "unit", this.i, this.tokenEnd(this.i),
-        { detail: `unknown unit suffix - ${why}` });
+      this.fail(`'${this.s.slice(this.i, this.tokenEnd(this.i))}' is not a unit`, "Use mm or %, or a plain number for pixels", "unit", this.i, this.tokenEnd(this.i));
     }
     this.node();
   }
 
   call(name, start, end) {
     this.refs.push({ name, at: start, end, call: true });
-    if (!isExprFunc(name)) this.fail(`unknown function '${name}'`, "function", start, end, { name });
+    if (!isExprFunc(name)) this.fail(`'${name}' is not a function`, "Correct the name; hover an expression for the list", "function", start, end, { name });
     const open = this.i++;
     let nargs = 0;
     if (this.peek() !== ")") {
@@ -164,10 +168,10 @@ class ExprParser {
         break;
       }
     }
-    if (this.peek() !== ")") this.fail(`unbalanced '(' in a call to '${name}'`, "paren", open, open + 1);
+    if (this.peek() !== ")") this.fail(`the '(' after '${name}' is never closed`, "Add the missing ')'", "paren", open, open + 1);
     this.i++;
     if (nargs !== EXPR_FUNCS[name]) {
-      this.fail(`'${name}' takes ${EXPR_FUNCS[name]} argument(s), got ${nargs}`, "arity", start, this.i, { name });
+      this.fail(`'${name}' takes ${EXPR_FUNCS[name]} ${EXPR_FUNCS[name] === 1 ? "argument" : "arguments"}, not ${nargs}`, `Give '${name}' ${EXPR_FUNCS[name]}`, "arity", start, this.i, { name });
     }
     this.node();
   }
@@ -182,11 +186,11 @@ class ExprParser {
     // `i`/`total`/`tick` bind by rule, never a distinct named binding.
     if (!EXPR_BUILTINS.includes(name)) {
       if (name.length > EXPR_NAME_LEN - 1) {
-        this.fail(`named binding '${name}' is longer than ${EXPR_NAME_LEN - 1} characters`, "name-length", start, end, { name });
+        this.fail(`the name '${name}' is longer than ${EXPR_NAME_LEN - 1} characters`, `Shorten the state key to ${EXPR_NAME_LEN - 1} characters`, "name-length", start, end, { name });
       }
       this.names.add(name);
       if (this.names.size > EXPR_MAX_NAMES) {
-        this.fail(`expression references more than ${EXPR_MAX_NAMES} distinct named bindings`, "names", start, end, { name });
+        this.fail(`this expression reads more than ${EXPR_MAX_NAMES} names`, "Split it, or compute part of it on the server", "names", start, end, { name });
       }
     }
     this.node();
@@ -197,14 +201,14 @@ class ExprParser {
     if (c === "(") {
       const open = this.i++;
       this.ternary();
-      if (this.peek() !== ")") this.fail("unbalanced '('", "paren", open, open + 1);
+      if (this.peek() !== ")") this.fail("this '(' is never closed", "Add the missing ')'", "paren", open, open + 1);
       this.i++;
       return;
     }
     if (isDigit(c)) return this.number();
     if (isAlpha(c)) return this.ident();
-    if (c) this.fail(`unexpected character ${JSON.stringify(c)}`, "char", this.i, this.i + 1);
-    this.fail("unexpected end of expression", "end", this.n, this.n);
+    if (c) this.fail(`${JSON.stringify(c)} cannot stand here`, "Remove it, or put a value before it", "char", this.i, this.i + 1);
+    this.fail("the expression ends too early", "Finish the expression after the last operator", "end", this.n, this.n);
   }
 
   unary() {
@@ -251,13 +255,13 @@ class ExprParser {
   // The one nesting level, as lumiexpr_parse_ternary() counts it: a ternary's last branch is a loop, not a level.
   ternary() {
     if (++this.depth > EXPR_MAX_DEPTH) {
-      this.fail(`expression nests more than ${EXPR_MAX_DEPTH} deep`, "depth");
+      this.fail(`this expression nests more than ${EXPR_MAX_DEPTH} levels deep`, "Flatten its brackets or its ? : choices", "depth");
     }
     this.eq();
     while (this.peek() === "?") {
       this.i++;
       this.ternary();
-      if (this.peek() !== ":") this.fail("ternary is missing its ':'", "ternary");
+      if (this.peek() !== ":") this.fail("this '?' has no ':'", "Add ': <value>' for the other case", "ternary");
       this.i++;
       this.eq();
       this.node();
@@ -266,9 +270,9 @@ class ExprParser {
   }
 
   parse() {
-    if (this.peek() === "") this.fail("expression is empty", "empty", 0, this.n);
+    if (this.peek() === "") this.fail("the expression is empty", "Write an expression, or remove the `expr`", "empty", 0, this.n);
     this.ternary();
-    if (this.peek() !== "") this.fail("trailing input after a complete expression", "trailing");
+    if (this.peek() !== "") this.fail("there is text after a complete expression", "Remove it, or join it with an operator", "trailing");
     return this.count;
   }
 }
@@ -334,17 +338,18 @@ function scanPlain(src) {
   try {
     const count = p.parse();
     const error = count > EXPR_MAX_NODES
-      ? { message: `expression is ${count} nodes, over the ${EXPR_MAX_NODES}-node budget`, at: 0, end: src.length, code: "budget" }
+      ? { message: `this expression has ${count} steps, past the panel's ${EXPR_MAX_NODES}: ${REFUSED}`, what: `this expression has ${count} steps, past the panel's ${EXPR_MAX_NODES}`,
+        why: REFUSED, fix: "Split it, or compute part of it on the server", at: 0, end: src.length, code: "budget" }
       : null;
     return { count, refs: p.refs, error };
   } catch (e) {
     if (!(e instanceof ExprError)) throw e;
-    return { count: p.count, refs: p.refs, error: { message: e.message, detail: e.detail, at: e.at, end: e.end, code: e.code, name: e.ident } };
+    return { count: p.count, refs: p.refs, error: { message: e.message, what: e.what, why: e.why, fix: e.fix, detail: e.detail, at: e.at, end: e.end, code: e.code, name: e.ident } };
   }
 }
 
 /** `{count, refs, error}`: names and calls `{name, at, end, call}` read up to the
- * first error `{message, detail, at, end, code, name}`, at offsets in `src`; a
+ * first error `{message, what, why, fix, detail, at, end, code, name}`, at offsets in `src`; a
  * `points` expression is desugared first and mapped back to the typed characters. */
 export function scanExpr(src, points = false) {
   if (!points) return scanPlain(src);

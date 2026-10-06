@@ -9,7 +9,7 @@ const all = (d) => check(d).map((f) => `${f.severity}: ${f.message}`);
 const errors = (d) => all(d).filter((m) => m.startsWith("error"));
 
 assert.deepEqual(errors(doc(["page"])), [], "a state key the document reads and writes may be shared");
-assert.ok(all(doc(["nothing"])).some((m) => m.startsWith("info") && m.includes("declared shared but nothing")));
+assert.ok(all(doc(["nothing"])).some((m) => m.startsWith("info") && m.includes("is shared and nothing reads or writes it")));
 assert.ok(errors(doc(["g.time.hour"], { globals: { "g.time.hour": 1 } })).some((m) => m.includes("is a global")));
 assert.ok(errors(doc(["a", "b", "c", "d", "e"])).length > 0, "at most four");
 assert.ok(errors(doc(["page", "page"])).length > 0, "a key once");

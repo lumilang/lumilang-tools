@@ -11,5 +11,5 @@ const errors = (n) => check(mk(n)).filter((f) => f.severity === "error").map((f)
 assert.equal(cap, 1024, "the schema's shapes cap is the device's LUMILANG_SHAPES_MAX");
 assert.deepEqual(errors(33), []);
 assert.deepEqual(errors(1024), []);
-assert.ok(errors(1025).some((m) => m.includes("limit of 1024")), "lumilangcheck's own count message stays the verdict");
+assert.ok(errors(1025).some((m) => m.includes("past the panel's 1024")), "lumilangcheck's own count message stays the verdict");
 console.log("test_caps: ok");

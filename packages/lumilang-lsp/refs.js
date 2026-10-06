@@ -23,14 +23,14 @@ function unusedStyles(c, used) {
   return styleTables(c).flatMap(([at, comp, table]) => (table?.children || [])
     .filter((p) => !used.has(comp ? `${comp}.${p.children[0].value}` : p.children[0].value)).map((p) => {
       const name = p.children[0].value;
-      return warn(span(c.doc, p.children[0]), `style '${name}' is never used`,
+      return warn(span(c.doc, p.children[0]), `style '${name}' is never used: it is sent for nothing. Remove it.`,
         [{ title: `Remove style '${name}'`, edits: removeStyle(c.doc, c.tree, [...at, "classes"], name) }]);
     }));
 }
 
 function unknownStyle(c, str, comp, own) {
   const name = str.value, at = inner(c.doc, str), best = closest(name, [...own, ...c.styles]);
-  return warn(at, `no style named '${name}'`, [
+  return warn(at, `there is no style '${name}': it styles nothing. ${best ? `Did you mean '${best}'?` : `Define '${name}' in \`classes\`.`}`, [
     ...(best ? replace(at, best) : []),
     { title: `Create style '${name}'`, edits: setAt(c.doc, [...(comp ? ["components", comp] : []), "classes", name], {}, before("root")) },
   ]);
@@ -45,7 +45,7 @@ const known = (c, name, bindings) => !c.state || bindings.has(name) || Object.ha
 function unknownName(c, str, ref, bindings) {
   const at = strRange(c.doc, str, ref.at, ref.end);
   const best = closest(ref.name, [...Object.keys(c.state || {}), ...bindings.keys()]);
-  return warn(at, `no state key or repeat binding named '${ref.name}'`, best ? replace(at, best) : []);
+  return warn(at, `nothing named '${ref.name}' is in the state or a repeat: it reads nothing. ${best ? `Did you mean '${best}'?` : "Declare it in the state."}`, best ? replace(at, best) : []);
 }
 
 /* `$` keys: a repeat's `binding` and an `each` read the state only. */

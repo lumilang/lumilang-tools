@@ -51,22 +51,22 @@ ok(imp.classes.card.border_radius === "3mm" && imp.classes.card.while.length ===
   const held = mergeWhile([{ $: "on", color: "fg", duration: 100 }], [{ $: "on", border_color: "warn", duration: 300 }]);
   ok(held.length === 1 && held[0].color.duration === 100 && held[0].duration === 300, "two held looks fold, each property its own timing");
 }
-refused(doc({ x: "nope@1" }, inst("x.tile")), "lib-missing", /no library 'nope'/, "a library not held");
-refused(doc({ a: "loopa@1" }, inst("label")), "lib-missing", /cycle/, "libraries using each other in a cycle");
-refused(doc({ d: "demo@2" }, inst("d.tile")), "lib-version", /no demo 2\.x/, "no matching version");
-refused(doc({ d: `demo@1.0.0#${"0".repeat(64)}` }, inst("d.tile")), "lib-version", /not the pinned/, "a pinned hash that differs");
+refused(doc({ x: "nope@1" }, inst("x.tile")), "lib-missing", /library 'nope' is not available/, "a library not held");
+refused(doc({ a: "loopa@1" }, inst("label")), "lib-missing", /use each other in a loop/, "libraries using each other in a cycle");
+refused(doc({ d: "demo@2" }, inst("d.tile")), "lib-version", /demo 2\.x is not available/, "no matching version");
+refused(doc({ d: `demo@1.0.0#${"0".repeat(64)}` }, inst("d.tile")), "lib-version", /has changed since this document pinned it/, "a pinned hash that differs");
 refused(doc({ f: "future@1" }, inst("f.tile")), "lib-version", /lumilang 2/, "a library for another lumilang major",
   [...libs, { ...byName("demo", "1.0.0"), lib: "future", lumilang: 2 }]);
 refused(doc({ d: { lib: "demo@1", import: ["tile"] }, o: { lib: "other@1", import: ["tile"] } }, inst("tile")), "lib-clash", /imported from d too/, "two imports of one name");
-refused(doc({ d: { lib: "demo@1", import: ["tile"] } }, inst("tile"), { components: { tile: { root: { type: "label" } } } }), "lib-clash", /imported and defined here/, "an import named like a local component");
-refused(doc({ d: "demo@1" }, inst("label"), { classes: { "d.card": {} } }), "lib-clash", /reads as d's export/, "a local class starting with an alias");
-refused(doc({ d: "demo@1" }, inst("x.tile")), "lib-scope", /no alias 'x'/, "an alias not in `use`");
+refused(doc({ d: { lib: "demo@1", import: ["tile"] } }, inst("tile"), { components: { tile: { root: { type: "label" } } } }), "lib-clash", /imported and also defined here/, "an import named like a local component");
+refused(doc({ d: "demo@1" }, inst("label"), { classes: { "d.card": {} } }), "lib-clash", /looks like a d library name/, "a local class starting with an alias");
+refused(doc({ d: "demo@1" }, inst("x.tile")), "lib-scope", /names the alias 'x'/, "an alias not in `use`");
 refused(doc({ d: "demo@1" }, inst("d.glyph")), "lib-scope", /internal to demo/, "a name the library does not export");
 refused(doc({ d: "demo@1" }, { type: "box", class: "d.inner" }), "lib-scope", /internal to demo/, "a class the library does not export");
-refused(doc({ d: { lib: "demo@1", import: ["glyph"] } }, inst("label")), "lib-scope", /does not export 'glyph'/, "an import of an internal name");
-refused(doc({ d: { lib: "demo@1", classes: { inner: {} } } }, inst("label")), "lib-scope", /no class 'inner' to patch/, "a patch on an internal class");
+refused(doc({ d: { lib: "demo@1", import: ["glyph"] } }, inst("label")), "lib-scope", /does not offer 'glyph'/, "an import of an internal name");
+refused(doc({ d: { lib: "demo@1", classes: { inner: {} } } }, inst("label")), "lib-scope", /offers no class 'inner' to change/, "a patch on an internal class");
 refused(doc({ d: { lib: "demo@1", look: "loud" } }, inst("label")), "lib-scope", /no look 'loud'/, "a look the library lacks");
-refused(doc({ l: "leaky@1" }, inst("l.tile")), "lib-scope", /outside its scope/, "a library naming outside its scope");
+refused(doc({ l: "leaky@1" }, inst("l.tile")), "lib-scope", /which it cannot see/, "a library naming outside its scope");
 refused(doc({ d: { lib: "demo@1", classes: { card: { background_color: "#ff0000" } } } }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a patch");
 refused(doc({ h: "hexy@1" }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a look");
 
@@ -104,24 +104,24 @@ const refusedCompat = (lib, re, label, published = v10) => {
   const got = compat(lib, published, libs);
   ok(got.some((f) => f.rule === "lib-compat" && re.test(f.message)), `lib-compat: ${label} (${got.map((f) => f.message).join("; ") || "accepted"})`);
 };
-refusedCompat(edit((t) => delete t.params.tone), /loses parameter 'tone'/, "a minor that drops a parameter");
-refusedCompat(edit((t) => { t.params.tone = "card"; }), /changes 'tone''s default/, "a minor that changes a default");
-refusedCompat(edit((t) => { t.root.on.tap.emit = "flip"; }), /emits \[flip\]/, "a minor that changes a verb");
-refusedCompat(edit((t) => { t.root.on.tap.set = { lit: { expr: "1 - lit" } }; }), /reads \[g\.on,lit\], was \[g\.on,on\]/, "a minor that changes a key read");
-refusedCompat({ ...v11, export: ["card"] }, /stops exporting 'tile'/, "a minor that stops exporting a component");
-refusedCompat(edit((t) => { t.params.size = null; }), /adds required parameter 'size'/, "a minor that adds a required parameter");
+refusedCompat(edit((t) => delete t.params.tone), /loses the parameter 'tone'/, "a minor that drops a parameter");
+refusedCompat(edit((t) => { t.params.tone = "card"; }), /changes the default of 'tone'/, "a minor that changes a default");
+refusedCompat(edit((t) => { t.root.on.tap.emit = "flip"; }), /sends \[flip\]/, "a minor that changes a verb");
+refusedCompat(edit((t) => { t.root.on.tap.set = { lit: { expr: "1 - lit" } }; }), /now reads \[g\.on,lit\], where it read \[g\.on,on\]/, "a minor that changes a key read");
+refusedCompat({ ...v11, export: ["card"] }, /'tile' is removed or no longer exported/, "a minor that stops exporting a component");
+refusedCompat(edit((t) => { t.params.size = null; }), /adds the required parameter 'size'/, "a minor that adds a required parameter");
 ok(!compat(edit((t) => { t.params.size = "1x1"; }), v10, libs).length, "a minor may add a parameter with a default");
-refusedCompat(edit((t) => { t.params.tone = null; }), /'tone' becomes required/, "a minor that makes a parameter required");
+refusedCompat(edit((t) => { t.params.tone = null; }), /now requires 'tone'/, "a minor that makes a parameter required");
 const required = structuredClone(v10);
 required.components.tile.params.tone = null;
 ok(!compat(v11, required, libs).length, "a minor may make a required parameter optional");
-refusedCompat({ ...v10, version: "0.9.0" }, /0\.9\.0 is not above 1\.0\.0/, "a lower version, even a lower major");
-refusedCompat({ ...v10 }, /1\.0\.0 is not above 1\.0\.0/, "the same version");
+refusedCompat({ ...v10, version: "0.9.0" }, /version 0\.9\.0 is not above 1\.0\.0/, "a lower version, even a lower major");
+refusedCompat({ ...v10 }, /version 1\.0\.0 is not above 1\.0\.0/, "the same version");
 const v10c = { ...v10, needs: { icons: ["mdi:home"] } };  // demo 1.0.0 already exports class `card` and look `soft`
 const v11c = { ...structuredClone(v10c), version: "1.1.0" };
 ok(!compat(v11c, v10c, libs).length, "an unchanged class, look and needs are compatible");
-refusedCompat({ ...v11c, export: v11c.export.filter((x) => x !== "card") }, /stops exporting class 'card'/, "a minor that stops exporting a class", v10c);
-refusedCompat({ ...v11c, looks: {} }, /removes look 'soft'/, "a minor that removes a look", v10c);
+refusedCompat({ ...v11c, export: v11c.export.filter((x) => x !== "card") }, /class 'card' is removed or no longer exported/, "a minor that stops exporting a class", v10c);
+refusedCompat({ ...v11c, looks: {} }, /look 'soft' is removed/, "a minor that removes a look", v10c);
 refusedCompat({ ...v11c, needs: { icons: ["mdi:home", "mdi:fan"] } }, /needs more icons .*mdi:fan/, "a minor that needs a new icon", v10c);
 ok(!compat({ ...v11, version: "2.0.0", export: ["card"] }, v10, libs).length, "a new major may break");
 const misshapen = [{ ...v10, version: "1.0" }, { ...v10, components: { ...v10.components, tile: { ...v10.components.tile, root: 1 } } }];

@@ -84,6 +84,6 @@ export function contrast(c, node, scope) {
   if (!low) return null;
   return {
     range: span(c.doc, val(node, "class") || text.children[0]), severity: DiagnosticSeverity.Warning, source: "lumilang-lsp",
-    message: `'${txt}' text on '${bg}' reads at Lc ${low.lc.toFixed(1)} in ${low.dir} ${low.mode}, under the model's floor of ${low.floor}`,
+    message: `'${txt}' text on '${bg}' has contrast Lc ${low.lc.toFixed(1)} in ${low.dir} ${low.mode}, under the theme's ${low.floor}: it is hard to read. Use a text colour the theme pairs with '${bg}'.`,
   };
 }

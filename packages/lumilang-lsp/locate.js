@@ -39,7 +39,9 @@ function home(doc, at) {
   return span(doc, at.value || at.prop);
 }
 
-const dym = (best) => (best ? ` - did you mean "${best}"?` : "");
+/* An editor's words for a finding, as lumilangcheck's MESSAGES.md has them: "<what>: <why>. <fix>." */
+const said = (message, fix) => (fix ? `${message}. ${fix}.` : message);
+const REFUSED = "the document is refused";
 const rename = (c, node, best) => (best ? [{ title: `Change to "${best}"`, edits: [{ range: span(c.doc, node), newText: JSON.stringify(best) }] }] : []);
 
 /* A finding a fix can name, by its `data.code`: range, editor words and fixes. */
@@ -48,22 +50,22 @@ const FIXABLE = {
     const key = at.prop.children[0];
     const parent = f.path.split("/").slice(0, -1).join("/");
     const best = closest(f.data.name, propertiesAt(c.data, `#/${parent}`).map((p) => p.name));
-    return { range: span(c.doc, key), message: `"${f.data.name}" is not a property of this node${dym(best)}`, fixes: rename(c, key, best) };
+    return { range: span(c.doc, key), message: said(`\`${f.data.name}\` is not a property of this node: ${REFUSED}`, best ? `Did you mean "${best}"?` : f.fix), fixes: rename(c, key, best) };
   },
   enum: (c, f, at) => {
     const options = f.data.options.map(String);
     const best = closest(String(f.data.value), options);
-    return { range: home(c.doc, at), message: `"${f.data.value}" is not one of ${options.join(", ")}${dym(best)}`, fixes: rename(c, at.value, best) };
+    return { range: home(c.doc, at), message: said(f.message, best ? `Did you mean "${best}"?` : f.fix), fixes: rename(c, at.value, best) };
   },
   "style-scope": (c, f, at) => ({
-    range: home(c.doc, at), message: f.message,
+    range: home(c.doc, at), message: said(f.message, f.fix),
     fixes: f.data.owners.length === 1 ? [{ title: `Move style '${f.data.name}' from component '${f.data.owner}' to the document`,
       edits: moveStyle(c, f.data.name, ["components", f.data.owner, "classes"], ["classes"]) }] : [],
   }),
   "duplicate-id": (c, f, at) => {
     const first = resolve(c.tree, [...f.related.path.split("/"), ...f.related.property]);
     return {
-      range: inner(c.doc, at.value), message: `id '${f.data.id}' is already used`,
+      range: inner(c.doc, at.value), message: said(`the id '${f.data.id}' is already used: events and routes cannot tell the two apart`, "Give each node its own id"),
       related: first ? [{ location: { uri: c.doc.uri, range: inner(c.doc, first.value) }, message: "first used here" }] : undefined,
     };
   },
@@ -72,10 +74,12 @@ const FIXABLE = {
 const OPERATOR = /^[&|^!=~<>*]+$/;
 
 /* An expression fault in an editor's words: the token it stopped at, not a position. */
-function exprMessage(tok, data) {
-  if (data.code === "trailing") return OPERATOR.test(tok) ? `unknown operator '${tok}'` : `unexpected '${tok}' after a complete expression`;
-  if (data.code === "char") return `unexpected character '${tok}'`;
-  return data.detail;
+function exprMessage(tok, f, best) {
+  const { code, detail } = f.data;
+  if (code === "trailing" && OPERATOR.test(tok)) return said(`'${tok}' is not an operator: ${REFUSED}`, "Use one such as ==, !=, <, + or ?:");
+  if (code === "trailing") return said(`'${tok}' follows a complete expression: ${REFUSED}`, f.fix);
+  if (code === "char") return said(`'${tok}' cannot stand here: ${REFUSED}`, f.fix);
+  return said(`${detail}: ${REFUSED}`, best ? `Did you mean '${best}'?` : f.fix);
 }
 
 function tokenAt(c, f, target) {
@@ -85,7 +89,7 @@ function tokenAt(c, f, target) {
   if (!f.data?.code) return { range: at };
   const best = f.data.code === "function" && closest(f.data.name, Object.keys(EXPR_FUNCS));
   return {
-    range: at, message: exprMessage(str.value.slice(f.token.at, f.token.end), f.data),
+    range: at, message: exprMessage(str.value.slice(f.token.at, f.token.end), f, best),
     fixes: best ? [{ title: `Change to '${best}'`, edits: [{ range: at, newText: best }] }] : [],
   };
 }
@@ -131,9 +135,10 @@ function located(c, f) {
 export function diagnostic(doc, tree, data, f) {
   const found = located({ doc, tree, data }, f);
   return {
-    range: found.range, message: found.message ?? (found.range ? f.message : line(f)), relatedInformation: found.related,
+    range: found.range, message: found.message ?? (found.range ? said(f.message, f.fix) : line(f)), relatedInformation: found.related,
     severity: f.severity === "warning" ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
-    source: "lumilangcheck", code: f.rule, data: found.fixes?.length ? { fixes: found.fixes } : undefined,
+    source: "lumilangcheck", code: f.rule,
+    data: found.fixes?.length || f.ref ? { ...(found.fixes?.length ? { fixes: found.fixes } : {}), ...(f.ref ? { ref: f.ref } : {}) } : undefined,
   };
 }
 
@@ -156,7 +161,7 @@ export function checkDiagnostics(doc, opts = {}) {
   try {
     findings = check(data, opts);
   } catch (e) {
-    findings = [{ severity: "error", rule: "lumilangcheck", where: null, message: `could not check this document: ${e.message}` }];
+    findings = [{ severity: "error", rule: "lumilangcheck", where: null, message: `the checker stopped (${e.message}): nothing here was checked`, fix: "Report this document to the lumilang-tools maintainers" }];
   }
   return { tree, data, diagnostics: findings.filter((f) => f.severity !== "info").map((f) => diagnostic(doc, tree, data, f)) };
 }

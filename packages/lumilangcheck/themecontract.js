@@ -86,7 +86,7 @@ function editDistance(a, b) {
 
 const nearest = (v, pool) => {
   const [d, n] = pool.map((p) => [editDistance(v, p), p]).sort((a, b) => a[0] - b[0])[0] || [];
-  return n && d <= Math.max(2, v.length >> 2) ? ` - did you mean '${n}'?` : "";
+  return n && d <= Math.max(2, v.length >> 2) ? n : null;
 };
 
 const at = (doc, path) => path.split("/").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), doc);
@@ -109,8 +109,9 @@ export function explainTokens(schema, contract, doc, problems) {
       .find((x) => typeof x === "string" && !x.startsWith("#") && !known(x, type));
     if (!type || !name) continue;
     const other = contract.tokens[contract.aliases?.[name] ?? name]?.type;
-    f.message = other
-      ? `'${name}' is a ${other} token of ${id}, not a ${type}`
-      : `'${name}' is no ${type} token of ${id}${type === "color" ? " and no #rrggbb" : ""}${nearest(name, names(contract, type))}`;
+    const near = nearest(name, names(contract, type));
+    const what = other ? `'${name}' is a ${other} name in the theme, not a ${type === "color" ? "colour" : type}` : `'${name}' is not a ${type === "color" ? "colour" : type} in the theme (${id})`;
+    f.message = `${what}: ${f.message.slice(f.message.indexOf(": ") + 2)}`;
+    f.fix = near ? `Did you mean '${near}'?` : type === "color" ? "Use a theme colour name or a #rrggbb value" : "Use a font role the theme lists";
   }
 }

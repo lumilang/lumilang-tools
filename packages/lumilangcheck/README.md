@@ -13,7 +13,7 @@ import { check, line } from "@lumilang/check";
 for (const f of check(doc, { manifest, state })) console.log(f.severity, f.rule, line(f));
 ```
 
-`check()` returns findings: `severity` (error, warning, info), `rule`, `message`, and where it is - `path` and `property`, `token` inside an `expr`, or `style` / `state`.
+`check()` returns findings: `severity` (error, warning, info), `rule` (a stable code), `message` (`<what>: <why>`), `fix` (one action), `ref` (the requirement or issue, when there is one), and where it is - `path` and `property`, `token` inside an `expr`, or `style` / `state`. Messages follow [MESSAGES.md](../../MESSAGES.md); `node test_messages.mjs` holds them to it and `node test_accuracy.mjs` holds the warnings that were once wrong about the panel.
 
 - `./lumiexpr` the expression grammar and which names an expression may read where; `./lumilangwalk` the document walk; `./lumilangnames` the words grouped by role; `./schemacheck` schema lookups (`describe`, `propertiesAt`).
 - `./lumilanglib` component libraries (`resolve`, `visible`), browser-safe; `./libload` reads them off a disk (`loadLibs`, `libsNear`); `./libcheck` holds a library to its importers (`checkLibrary`, `compat`, `contract`). `node test_lumilanglib.mjs` tests them on `fixtures/`.

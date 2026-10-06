@@ -209,27 +209,38 @@ function step(parentSchema, parentNode, seg, childValue) {
 // Node-valued keys: walkNodes() validates what they hold, each against its own branch.
 const WALKED = new Set(["root", "layers", "children", "each"]);
 
+/* Every schema error is refused by the panel; MESSAGES.md's "why" is that, said once. */
+const REFUSED = "the document is refused";
+
+/** One error: `what` is wrong, `fix` mends it, `data` what an editor's quick fix needs; `message` is what and why. */
+const schemaError = (pointer, [, what, fix, data]) => ({ pointer, what, why: REFUSED, fix, message: `${what}: ${REFUSED}`, ...(data ? { data } : {}) });
+
+/* A short list of a schema's allowed values for a fix: the first six, then an ellipsis. */
+const options = (vals) => vals.slice(0, 6).map((v) => JSON.stringify(v)).join(", ") + (vals.length > 6 ? ", ..." : "");
+
 /** One node's own schema errors against its already-resolved schema `s`:
  * required keys, and every property value to any depth except WALKED. */
 function nodeErrors(pointer, node, s) {
-  if (typeOf(node) !== "object") return [{ pointer, message: `expected an object, got ${typeOf(node)}` }];
+  if (typeOf(node) !== "object") return [schemaError(pointer, ["", `this is ${a(typeOf(node))}, not a node`, "Write the node as a JSON object with a `type`"])];
   if (!s) return [];
   const out = [];
   for (const req of s.required || []) {
-    if (!(req in node)) out.push({ pointer, message: `missing required property "${req}"` });
+    if (!(req in node)) out.push(schemaError(pointer, ["", `\`${req}\` is missing`, `Add \`${req}\``, { code: "required", name: req }]));
   }
   const props = s.properties || {};
   for (const [key, val] of Object.entries(node)) {
     const found = props[key] ? valueError(val, props[key], !WALKED.has(key))
-      : s.additionalProperties === false ? ["", `"${key}" is not a property of this node`, { code: "unknown-property", name: key }] : null;
-    if (found) out.push({ pointer: `${pointer}/${key}${found[0]}`, message: found[1], ...(found[2] ? { data: found[2] } : {}) });
+      : s.additionalProperties === false ? ["", `\`${key}\` is not a property of a ${node.type ?? "node"}`, "Remove it, or correct its spelling", { code: "unknown-property", name: key }] : null;
+    if (found) out.push(schemaError(`${pointer}/${key}${found[0]}`, found));
   }
   return out;
 }
 
+const a = (t) => (/^[aeiou]/.test(t) ? `an ${t}` : `a ${t}`);
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** [relative pointer, message, data?] for what is wrong with `val` against `p`,
+/** [relative pointer, what, fix, data?] for what is wrong with `val` against `p`,
  * or null: the draft 2020-12 subset lumilang.schema.json uses. `deep` false stops
  * at the value's own type; `data` ({code, ...}) is what a fix needs. */
 function valueError(val, p, deep = true) {
@@ -243,13 +254,16 @@ function valueError(val, p, deep = true) {
 
 /** const, enum, type and pattern: what a value is, without looking inside it. */
 function ownError(val, p) {
-  if ("const" in p && !same(val, p.const)) return ["", `expected ${JSON.stringify(p.const)}`];
+  if ("const" in p && !same(val, p.const)) return ["", `${JSON.stringify(val)} is not the value this takes`, `Write ${JSON.stringify(p.const)}`];
   if (p.enum && !p.enum.some((e) => same(e, val))) {
-    return ["", `"${val}" is not one of ${JSON.stringify(p.enum)}`, { code: "enum", value: val, options: p.enum }];
+    return ["", `${JSON.stringify(val)} is not a value this takes`, `Use one of ${options(p.enum)}`, { code: "enum", value: val, options: p.enum }];
   }
-  if (p.type && !typeOk(val, p.type)) return ["", `expected ${[].concat(p.type).join(" | ")}, got ${typeOf(val)}`];
+  if (p.type && !typeOk(val, p.type)) {
+    const want = [].concat(p.type).map(a).join(" or ");
+    return ["", `this is ${a(typeOf(val))} where ${want} goes`, `Write ${want}`];
+  }
   if (p.pattern && typeof val === "string" && !new RegExp(p.pattern, "u").test(val)) {
-    return ["", `"${val}" does not match ${p.pattern}`];
+    return ["", `${JSON.stringify(val)} is not in the form this takes`, `Write it to match ${p.pattern}`];
   }
   return null;
 }
@@ -268,28 +282,28 @@ function altError(val, alts, anyOf) {
   const errs = alts.map((b) => valueError(val, b));
   const ok = errs.filter((e) => !e).length;
   if (ok === 1 || (anyOf && ok > 1)) return null;
-  if (ok > 1) return ["", `matches ${ok} alternatives, where exactly one is allowed`];
+  if (ok > 1) return ["", `this reads as ${ok} different forms at once`, "Drop the keys that belong to the other forms"];
   const typed = errs.find((e, i) => e[0] || !valueError(val, alts[i], false));
-  return typed || ["", "matches none of the allowed shapes"];
+  return typed || ["", "this matches none of the forms this property takes", "Rewrite it in a form the schema lists here"];
 }
 
 function scalarError(val, p) {
   if (typeof val === "number") {
-    if (p.minimum !== undefined && val < p.minimum) return ["", `${val} is below the minimum of ${p.minimum}`];
-    if (p.maximum !== undefined && val > p.maximum) return ["", `${val} is above the maximum of ${p.maximum}`];
+    if (p.minimum !== undefined && val < p.minimum) return ["", `${val} is below the least value, ${p.minimum}`, `Use ${p.minimum} or more`];
+    if (p.maximum !== undefined && val > p.maximum) return ["", `${val} is above the greatest value, ${p.maximum}`, `Use ${p.maximum} or less`];
   }
   if (typeof val === "string") {
     const n = [...val].length;
-    if (p.minLength !== undefined && n < p.minLength) return ["", `"${val}" is shorter than ${p.minLength}`];
-    if (p.maxLength !== undefined && n > p.maxLength) return ["", `"${val}" is longer than ${p.maxLength}`];
+    if (p.minLength !== undefined && n < p.minLength) return ["", `${JSON.stringify(val)} is shorter than ${p.minLength} characters`, `Write at least ${p.minLength} characters`];
+    if (p.maxLength !== undefined && n > p.maxLength) return ["", `${JSON.stringify(val)} is longer than ${p.maxLength} characters`, `Shorten it to ${p.maxLength} characters`];
   }
   return null;
 }
 
 function arrayError(val, p) {
   if (!Array.isArray(val)) return null;
-  if (p.minItems !== undefined && val.length < p.minItems) return ["", `has ${val.length} items, fewer than ${p.minItems}`];
-  if (p.maxItems !== undefined && val.length > p.maxItems) return ["", `has ${val.length} items, more than ${p.maxItems}`];
+  if (p.minItems !== undefined && val.length < p.minItems) return ["", `this list has ${val.length} items, fewer than ${p.minItems}`, `Give it at least ${p.minItems} items`];
+  if (p.maxItems !== undefined && val.length > p.maxItems) return ["", `this list has ${val.length} items, more than ${p.maxItems}`, `Cut it to ${p.maxItems} items`];
   for (let i = 0; p.items && i < val.length; i++) {
     const e = valueError(val[i], p.items);
     if (e) return [`/${i}${e[0]}`, ...e.slice(1)];
@@ -301,9 +315,9 @@ function objectError(val, p) {
   if (!val || typeof val !== "object" || Array.isArray(val)) return null;
   const keys = Object.keys(val);
   const req = (p.required || []).find((k) => !(k in val));
-  if (req) return ["", `missing required property "${req}"`];
-  if (p.minProperties !== undefined && keys.length < p.minProperties) return ["", `has fewer than ${p.minProperties} properties`];
-  if (p.maxProperties !== undefined && keys.length > p.maxProperties) return ["", `has more than ${p.maxProperties} properties`];
+  if (req) return ["", `\`${req}\` is missing`, `Add \`${req}\``, { code: "required", name: req }];
+  if (p.minProperties !== undefined && keys.length < p.minProperties) return ["", `this has fewer than ${p.minProperties} keys`, `Give it at least ${p.minProperties} keys`];
+  if (p.maxProperties !== undefined && keys.length > p.maxProperties) return ["", `this has more than ${p.maxProperties} keys`, `Cut it to ${p.maxProperties} keys`];
   for (const key of keys) {
     const e = propertyError(key, val[key], p);
     if (e) return [`/${key}${e[0]}`, ...e.slice(1)];
@@ -313,10 +327,10 @@ function objectError(val, p) {
 
 function propertyError(key, v, p) {
   const name = p.propertyNames && valueError(key, p.propertyNames);
-  if (name) return ["", `property name ${name[1]}`];
+  if (name) return ["", `the key \`${key}\`: ${name[1]}`, name[2]];
   const sub = p.properties && p.properties[key];
   if (sub) return valueError(v, sub);
-  if (p.additionalProperties === false) return ["", `"${key}" is not a property here`, { code: "unknown-property", name: key }];
+  if (p.additionalProperties === false) return ["", `\`${key}\` is not a property here`, "Remove it, or correct its spelling", { code: "unknown-property", name: key }];
   return p.additionalProperties ? valueError(v, p.additionalProperties) : null;
 }
 
@@ -358,7 +372,7 @@ export function libraryErrors(lib, libSchema) {
   return libDraft.validate(lib, libDraft.rootSchema.$defs.library).map((e) => ({ pointer: e.data?.pointer ?? "#", message: e.message }));
 }
 
-/** Schema errors as [{pointer, message, data?}] - required keys missing, a present
+/** Schema errors as [{pointer, what, why, fix, message, data?}] - required keys missing, a present
  * property's type/enum/pattern violated, an unknown property where the
  * schema closes it - for the document's own keys and every node. lumilangcheck.js
  * refuses on any; an editor marks them while the document is being typed. */
@@ -367,7 +381,7 @@ export function schemaErrors(data) {
   try {
     for (const { pointer, node, schema: s } of walkNodes(data)) out.push(...nodeErrors(pointer, node, s));
   } catch (e) {
-    out.push({ pointer: "#", message: String((e && e.message) || e) });
+    out.push(schemaError("#", ["", `the schema check stopped: ${String((e && e.message) || e)}`, "Report this document to the lumilang-tools maintainers"]));
   }
   return out;
 }

@@ -17,6 +17,6 @@ assert.ok(msgs([line([[1, 2], [3, 4.001]])], "error").some((m) => m.includes("tw
 assert.ok(msgs([label([Number.NaN, 1])], "error").length, "NaN");
 assert.ok(msgs([label([Infinity, 1])], "error").length, "Infinity");
 const info = msgs([label([{ expr: "31.5" }, 1]), line([[{ expr: "45.52" }, 2], [3, 4]])], "info");
-assert.deepEqual(info, ['constant expression {"expr": "31.5"} can be written 31.5', 'constant expression {"expr": "45.52"} can be written 45.52']);
+assert.deepEqual(info, ['{"expr": "31.5"} is a constant: an expression costs memory a number does not', '{"expr": "45.52"} is a constant: an expression costs memory a number does not']);
 assert.deepEqual(msgs([label([{ expr: "i*2" }, { expr: "150" }, ])], "info"), [], "not constant / out of range");
 console.log("test_coords: ok");

@@ -366,7 +366,7 @@ export function pipe(points, ink, rate, still, dots = 3, steps = 5) {
       const arm = a === b ? String(a) : `${a} + (${along} - ${fmtG(start, 3)}) * ${fmtG((b - a) / (ends[k] - start), 4)}`;
       arms = k === run.length - 1 ? arm : `${along} < ${fmtG(ends[k], 3)} ? ${arm} : ${arms}`;
     }
-    return { expr: arms };
+    return /^-?\d+(\.\d{1,2})?$/.test(arms) ? Number(arms) : { expr: arms };   /* a straight run's fixed axis is a number */
   };
   // its own millimetre, not h_dot's: a pipe's dot stays one size while the link's grows on the wide panel
   const dot = rect({ x: place(0), y: place(1) }, "1mm", "1mm", null, { background_color: "fg", border_radius: "2mm" });
