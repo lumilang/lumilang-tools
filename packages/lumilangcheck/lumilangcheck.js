@@ -2364,7 +2364,22 @@ export function checkLayers(doc, problems) {
     if (!(layer.hidden && typeof layer.hidden === "object")) {
       problems.push(info("layer", at, "this layer's `hidden` reads no state", `it is always ${layer.hidden ? "hidden" : "shown"}`, "Bind `hidden` to a state key to open and close it"));
     }
+    if (isObj(layer.root) && !paintsGround(doc, layer.root)) {
+      problems.push(warn("layer-ground", here(`layers/${i}/root`), "this layer's root has no `background_color`", "its content sits straight on the dimmed scrim", "Give the layer's root a `background_color`"));
+    }
   });
+}
+
+/* Types that paint a fill of their own with no `background_color`. */
+const SELF_PAINTED = new Set(["button", "image"]);
+
+/* Whether a layer's root paints the ground under its content: a fill in any style it takes, or in a component's
+ * root when the root is a component. The sheet under it paints nothing. */
+function paintsGround(doc, root, depth = 0) {
+  const def = componentOf(doc, root, NODE_TYPES);
+  if (def) return !(depth < MAX_DEPTH && isObj(def.root)) || paintsGround({ ...doc, classes: { ...ownClasses(def), ...doc.classes } }, def.root, depth + 1);
+  if (!NODE_TYPES.has(root.type) || SELF_PAINTED.has(root.type)) return true;
+  return [...nodeStyleNames(root)].some((name) => isObj(doc.classes?.[name]) && "background_color" in doc.classes[name]);
 }
 
 // --- swipe ------------------------------------------------------------------
