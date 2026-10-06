@@ -855,6 +855,25 @@ function exprFindings(src, loc, problems, points = false) {
   else problems.push(err("schema", at, e.what, e.why, e.fix, { data: { code: e.code, name: e.name, detail: e.detail } }));
 }
 
+/* `tick` still reads the panel's uptime, under the name `g.uptime` replaces (UI-89). */
+/* Each `expr` string with the node path it sits under and the property segments below that node. */
+function* exprSites(v, path, node = path, prop = []) {
+  if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) yield* exprSites(v[i], `${path}/${i}`, node, [...prop, i]); return; }
+  if (!isObj(v)) return;
+  if (typeof v.type === "string") [node, prop] = [path, []];
+  if (typeof v.expr === "string") yield [node, [...prop, "expr"], v.expr];
+  for (const [k, x] of Object.entries(v)) yield* exprSites(x, path ? `${path}/${k}` : k, node, [...prop, k]);
+}
+
+export function checkTickAlias(doc, problems) {
+  for (const [path, property, src] of exprSites(doc, "")) {
+    const token = readNames(src, (n) => n === "tick").get("tick");
+    if (token) problems.push(warn("tick-deprecated", here(path, { property, token }),
+      "this expression reads 'tick', the deprecated name of the panel's uptime", "the name is kept only so older documents still run",
+      "Write g.uptime instead of tick", { ref: "UI-89" }));
+  }
+}
+
 export function checkExpr(src, where, problems) {
   exprFindings(src, here(where), problems);
 }
@@ -1066,7 +1085,10 @@ export function checkGlobals(doc, man, problems) {
   const declared = isObj(doc.globals) ? doc.globals : {};
   const read = new Set([...boundKeys(doc)].filter((k) => isGlobal(k) || k in declared));
   for (const k of [...read].sort()) {
-    if (!(k in declared)) {
+    if (globalsData.keys[k]?.declare === "never") {
+      problems.push(err("global-expr-only", { path: "globals", where: "globals", property: [k] },
+        `the document reads '${k}' outside an expression`, "only an expression reads it, so it never moves", `Read it as {"expr": "${k}"}`, { ref: "UI-89" }));
+    } else if (!(k in declared)) {
       problems.push(err("global", { path: "globals", where: "globals", property: [k] },
         `the document reads the global '${k}' and does not declare it`, "the panel supplies only declared globals", `Add '${k}' to \`globals\` with a default`, { ref: "UI-89" }));
     }
@@ -1081,6 +1103,10 @@ export function checkGlobals(doc, man, problems) {
       problems.push(err("global", at, shaped ? `'${k}' is not a global any panel supplies` : `'${k}' is not a global's name`,
         "the document is refused", near ? `Did you mean '${near}'?` : shaped ? "Use a global the panel lists" : "Name a global `g.` and dotted lower-case words",
         { ref: "UI-89" }));
+      continue;
+    }
+    if (spec.declare === "never") {
+      problems.push(err("global-expr-only", at, `'${k}' is declared`, "the panel supplies it to every expression without a declaration", `Remove '${k}' from \`globals\``, { ref: "UI-89" }));
       continue;
     }
     const num = typeof dflt === "number";
@@ -2138,7 +2164,7 @@ function classEntries(ref) {
 function pointsEntries(points) {
   const names = new Set();
   keysRead(points, names);
-  return names.has("tick") || names.has("progress") || ![...names].some((k) => !isRuleName(k)) ? 0 : 1;
+  return names.has("g.uptime") || names.has("tick") || names.has("progress") || ![...names].some((k) => !isRuleName(k)) ? 0 : 1;
 }
 
 /* One node's entries, as the device's build records them. */
@@ -3116,6 +3142,7 @@ export function check(notes, opts = {}) {
   checkBindings(doc, opts.state ?? null, problems);
   const man = opts.manifest ?? null;
   checkGlobals(doc, man, problems);
+  checkTickAlias(doc, problems);
   checkShared(doc, problems);
   checkMotion(doc, man, problems, opts.still ?? false);
   if (man) {

@@ -310,7 +310,7 @@
       ]
     },
     "expr_binding": {
-      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key, for a bound `width`/`height` ($defs/bound_size) and a flag ($defs/flag). A size reads a bare number as pixels, `mm` as millimetres and `%` as of the parent's content box (UI-55). `min` is the fallback on an unresolved name, never a clamp; the other comparison keys are here for parity with the `$` arm. lumilangcheck.js refuses the names `tick`/`progress`/`vw`/`vh`/`mm`/`pct` (no per-frame or resize trigger here) and `i`/`total` outside a `repeat` (UI-41, UI-51).",
+      "description": "$defs/binding's expression arm: `expr` compiles with the lumilang_expr grammar (panel/main/lumilang_expr.h) instead of naming one state key, for a bound `width`/`height` ($defs/bound_size) and a flag ($defs/flag). A size reads a bare number as pixels, `mm` as millimetres and `%` as of the parent's content box (UI-55). `min` is the fallback on an unresolved name, never a clamp; the other comparison keys are here for parity with the `$` arm. lumilangcheck.js refuses the names `g.uptime`/`tick`/`progress`/`vw`/`vh`/`mm`/`pct` (no per-frame or resize trigger here) and `i`/`total` outside a `repeat` (UI-41, UI-51).",
       "type": "object",
       "required": [
         "expr"
@@ -1463,7 +1463,7 @@
           ]
         },
         "cache": {
-          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `tick`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
+          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `g.uptime`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
           "type": "boolean"
         },
         "children": {
@@ -1689,7 +1689,7 @@
           ]
         },
         "cache": {
-          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `tick`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
+          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `g.uptime`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
           "type": "boolean"
         },
         "children": {
@@ -1921,7 +1921,7 @@
           ]
         },
         "cache": {
-          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `tick`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
+          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `g.uptime`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
           "type": "boolean"
         },
         "children": {
@@ -4025,7 +4025,7 @@
       "description": "A coordinate in 0-100 of the box: a number with at most two decimals (lumilangcheck refuses a third), or an `expr`."
     },
     "position": {
-      "description": "A position in a box, SPEC.md's Coordinates section - a shape's own box for `points`, the parent box for `at`: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner (decimals allowed, two at most), or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `from`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `tick`, unit suffixes, named state).",
+      "description": "A position in a box, SPEC.md's Coordinates section - a shape's own box for `points`, the parent box for `at`: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner (decimals allowed, two at most), or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `from`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `g.uptime`, unit suffixes, named state).",
       "anyOf": [
         {
           "type": "array",
@@ -4585,7 +4585,7 @@
       ]
     },
     "points": {
-      "description": "A shape's vertices, each a $defs/position relative to the node's own box as laid out, and read again whenever its size changes - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `repeat` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `tick` the render clock, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
+      "description": "A shape's vertices, each a $defs/position relative to the node's own box as laid out, and read again whenever its size changes - never a device pixel. A line strokes them in order and stays open; a polygon closes the last back to the first and fills. 2 to 16 points once every `repeat` block is expanded (a polygon needs 3); `lumilangcheck` enforces the expanded count, which the item bound here cannot see. An expression coordinate binds `i`/`total` to the point's own index/count of the expanded array, `g.uptime` the panel's uptime in ms, any other identifier a named state binding, and a numeric literal inside it may carry a `%`/`mm`/`vw`/`vh` unit suffix (UI-43). A bare number inside an expression has no unit meaning.",
       "type": "array",
       "minItems": 1,
       "maxItems": 16,
@@ -4645,7 +4645,7 @@
                     }
                   },
                   "period": {
-                    "description": "Milliseconds; binds `progress` (0-1, `(tick % period) / period`) in this block's own `x`/`y` expressions - shared by both, not per-axis. Optional: only needed when `x` or `y` references `progress` (UI-44, POC); `lumilangcheck.js` refuses that reference with no `period` stated, since the runtime default (0) would otherwise render silently frozen at `progress=0`.",
+                    "description": "Milliseconds; binds `progress` (0-1, `(g.uptime % period) / period`) in this block's own `x`/`y` expressions - shared by both, not per-axis. Optional: only needed when `x` or `y` references `progress` (UI-44, POC); `lumilangcheck.js` refuses that reference with no `period` stated, since the runtime default (0) would otherwise render silently frozen at `progress=0`.",
                     "type": "integer",
                     "minimum": 1
                   }
@@ -4847,7 +4847,7 @@
           "maximum": 12
         },
         "binding": {
-          "description": "Named values computed once per update of the group and read by name in every expression inside it (UI-59): a `$` key or an `expr` over state keys, `tick` and `rand`, each with its own `ease`. A child's own `repeat.binding` name wins over one of these.",
+          "description": "Named values computed once per update of the group and read by name in every expression inside it (UI-59): a `$` key or an `expr` over state keys, `g.uptime` and `rand`, each with its own `ease`. A child's own `repeat.binding` name wins over one of these.",
           "type": "object",
           "minProperties": 1,
           "maxProperties": 8,
@@ -4866,7 +4866,7 @@
           }
         },
         "cache": {
-          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `tick`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
+          "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `g.uptime`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
           "type": "boolean"
         },
         "children": {

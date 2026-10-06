@@ -101,7 +101,7 @@ class Expander {
   exprName(sc, n) {
     const builtin = n === "i" || n === "total";
     if (builtin && sc.counted) return String(n === "i" ? sc.sub : sc.total);
-    if (builtin || n === "tick") return n;
+    if (builtin || n === "g.uptime" || n === "tick") return n;
     if (!sc.inst || !has(sc.params, n)) return this.name(sc, n, false);
     const at = this.paramAt(sc, n);
     return at ? this.paramExpr(at[1], at[0]) : "0";

@@ -1,8 +1,9 @@
 {
   "_doc": "The globals a panel's firmware provides: the published contract between firmware and documents (display-fleet SPEC.md 'Global state', UI-89, HA-40). Its shape is contract.schema.json. Bump `version` and add a `changelog` entry for any change; a key is never repurposed or removed within lumilang 1.",
-  "version": 1,
+  "version": 2,
   "changelog": [
-    { "version": 1, "date": "2026-10-02", "change": "first contract: g.time.* (hour, minute, second, weekday, day, month, year, valid)" }
+    { "version": 1, "date": "2026-10-02", "change": "first contract: g.time.* (hour, minute, second, weekday, day, month, year, valid)" },
+    { "version": 2, "date": "2026-10-06", "change": "g.uptime, the panel's uptime in ms, read in an expression without declaring it; `tick` is its deprecated alias" }
   ],
   "contracts": {
     "time": {
@@ -13,6 +14,10 @@
       "zone_rules": "retained; display-fleet-ha publishes it on connect and when hass.config.time_zone changes, `posix` from the zone's TZif footer; the panel applies `posix`, keeps it in flash, and uses CET-1CEST,M3.5.0,M10.5.0/3 until first told; DST follows the POSIX rule, so the hour steps at the transition",
       "health": "up/health carries \"time\":1 once the clock is synced, else 0",
       "offline": "the clock keeps running from its last sync; before the first sync g.time.valid is 0 and every other g.time key is cleared, so a document shows its declared defaults"
+    },
+    "uptime": {
+      "owner": "panel/main/lumilang_expr.inc (reads lv_tick_get() as it evaluates)",
+      "source": "the panel's own millisecond tick since boot; no state store, no feed"
     }
   },
   "keys": {
@@ -23,6 +28,7 @@
     "g.time.hour":    { "contract": "time", "type": "integer", "unit": "hour", "min": 0, "max": 23, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local, 24-hour; steps at a DST transition" },
     "g.time.minute":  { "contract": "time", "type": "integer", "unit": "minute", "min": 0, "max": 59, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "fed at each minute boundary" },
     "g.time.second":  { "contract": "time", "type": "integer", "unit": "second", "min": 0, "max": 59, "cadence": "second", "wanted_when": "declared; a 1 s timer only then", "since": 1, "stability": "experimental", "invalid": "cleared", "notes": "costs a 1 s timer and a patch pass a second, only while a document on the glass declares it" },
-    "g.time.valid":   { "contract": "time", "type": "integer", "unit": "flag", "min": 0, "max": 1, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": 0, "notes": "1 once the clock is synced; 0 before, so a document hides its clock rather than show a wrong one" }
+    "g.time.valid":   { "contract": "time", "type": "integer", "unit": "flag", "min": 0, "max": 1, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": 0, "notes": "1 once the clock is synced; 0 before, so a document hides its clock rather than show a wrong one" },
+    "g.uptime":       { "contract": "uptime", "type": "integer", "unit": "ms", "min": 0, "max": 4294967295, "cadence": "frame", "wanted_when": "never declared; read in an expression, which then updates every frame", "declare": "never", "since": 2, "stability": "stable", "invalid": "never", "notes": "uptime since boot, a uint32 that wraps to 0 after 2^32 ms (about 49.7 days): reduce it with % before periodic maths; `tick` is its deprecated alias"}
   }
 }

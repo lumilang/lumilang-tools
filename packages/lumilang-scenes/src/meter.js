@@ -8,7 +8,7 @@ import { note } from "./notes.js";
 
 export const CELLS = 10, CELL_DB = 4, HEADROOM = 22;
 export const ZONES = [["ok", 7], ["warn", 2], ["danger", 1]];
-export const PULSE = "8 * rand(floor(tick / 100) + seed)";
+export const PULSE = "8 * rand(floor(g.uptime / 100) + seed)";
 export const LIT = `clamp(floor((db + ${PULSE} + ${HEADROOM}) / ${CELL_DB}), 0, ${CELLS})`;
 
 /** The meter's own styles: they travel with the component. */

@@ -48,7 +48,7 @@ export function exprComplete(at, c = {}) {
     for (const [k, v] of Object.entries(c.state || {})) out.push(item(k, CompletionItemKind.Variable, `state = ${shown(v)}`));
     for (const [name, key] of site?.scope.bindings || []) out.push(item(name, CompletionItemKind.Variable, bindingDetail(site.scope, name, key)));
   }
-  for (const n of site?.names || []) out.push(item(n, CompletionItemKind.Constant, "bound by rule", EXPR_RULE_NAMES[n]));
+  for (const n of site?.names || []) if (n !== "tick") out.push(item(n, CompletionItemKind.Constant, "bound by rule", EXPR_RULE_NAMES[n]));
   for (const f of Object.keys(EXPR_FUNC_DOCS)) out.push(item(f, CompletionItemKind.Function, signature(f), EXPR_FUNC_DOCS[f].doc, `${f}(`));
   return out;
 }

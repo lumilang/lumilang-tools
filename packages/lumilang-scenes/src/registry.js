@@ -20,7 +20,7 @@ import { ParamError, resolveCtx, resolveParams, schemaProblems } from "./params.
  * @property {"counted"} basis
  * @property {number} nodes nodes in the document with notes dropped
  * @property {string[]} boards board classes the example is verified on
- * @property {boolean} animated whether anything moves by `tick`
+ * @property {boolean} animated whether anything moves by `g.uptime`
  * @property {number|null} min_step_ms the fastest step any moving part makes at default parameters
  */
 
@@ -57,12 +57,12 @@ function entry(m, meta) {
 /** @type {Generator[]} */
 export const GENERATORS = [
   entry(energyHouse, {
-    group: "energy", version: "1.0.0",
+    group: "energy", version: "1.0.1",
     summary: "A home's solar, battery and grid as a cut-away house; each link's dots run the way the power does.",
     cost: { basis: "counted", nodes: 137, boards: ["colour", "grey", "mono", "round"], animated: true, min_step_ms: 150 },
   }),
   entry(heatpumpHouse, {
-    group: "energy", version: "1.0.1",
+    group: "energy", version: "1.0.2",
     summary: "A heat pump drawn in the energy house: two rooms, a hot-water cylinder, the outdoor unit and the pipes between.",
     cost: { basis: "counted", nodes: 202, boards: ["colour", "grey", "mono", "round"], animated: true, min_step_ms: 150 },
   }),

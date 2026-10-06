@@ -86,6 +86,7 @@ function tokenAt(c, f, target) {
   const str = target.value?.type === "string" ? target.value : val(target.value, "expr");
   if (str?.type !== "string") return null;
   const at = strRange(c.doc, str, f.token.at, f.token.end);
+  if (f.rule === "tick-deprecated") return { range: at, fixes: [{ title: "Change to 'g.uptime'", edits: [{ range: at, newText: "g.uptime" }] }] };
   if (!f.data?.code) return { range: at };
   const best = f.data.code === "function" && closest(f.data.name, Object.keys(EXPR_FUNCS));
   return {
