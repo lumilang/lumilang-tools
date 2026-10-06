@@ -17,6 +17,7 @@ export const EXPR_FUNCS = {
   cos: 1, sin: 1, min: 2, max: 2, clamp: 3,
   floor: 1, ceil: 1, round: 1, abs: 1, pow: 2, rand: 1,
   atan2: 2, hypot: 2, sqrt: 1, sign: 1, wrap: 2, map: 5, log10: 1,
+  tan: 1, asin: 1, acos: 1,
 };
 
 /** Each function's parameters and what it returns, as lumilang_expr.inc evaluates it; test_lumiexpr.mjs holds the arity to EXPR_FUNCS. */
@@ -39,6 +40,9 @@ export const EXPR_FUNC_DOCS = {
   wrap: { params: ["x", "n"], doc: "`x` modulo `n`, never negative: in [0, `n`); 0 when `n` is 0 or less" },
   map: { params: ["x", "a", "b", "c", "d"], doc: "`x` moved linearly from [`a`, `b`] to [`c`, `d`], not clamped (wrap it in `clamp`); `c` when `a` equals `b`" },
   log10: { params: ["x"], doc: "the base-10 logarithm of `x`; 0 when `x` is 0 or less" },
+  tan: { params: ["degrees"], doc: "the tangent of an angle in degrees, `sin` over `cos`; 0 where `cos` is 0" },
+  asin: { params: ["x"], doc: "the angle in degrees, [-90, 90], whose sine is `x`; 0 when `x` is outside [-1, 1]" },
+  acos: { params: ["x"], doc: "the angle in degrees, [0, 180], whose cosine is `x`; 0 when `x` is outside [-1, 1]" },
 };
 
 /** Names the compiler binds itself, before any state lookup. */
