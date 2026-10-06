@@ -124,6 +124,7 @@ function hold(where, findings) {
   for (const f of findings) {
     seen++;
     for (const fault of shapeFaults(f)) fail(`${where}: ${f.rule}: ${line(f)}\n    ${fault}`);
+    if (/[?!]\.$/.test(line(f))) fail(`${where}: ${f.rule}: '${line(f)}' doubles its closing punctuation`);
   }
 }
 const fixtures = join(HERE, "fixtures");

@@ -911,6 +911,23 @@
      ]
     }
    }
+  },
+  {
+   "name": "global typo",
+   "rule": "global",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "globals": {
+     "g.time.hours": 1
+    },
+    "root": {
+     "type": "label",
+     "text": {
+      "$": "g.time.hours"
+     }
+    }
+   }
   }
  ]
 }

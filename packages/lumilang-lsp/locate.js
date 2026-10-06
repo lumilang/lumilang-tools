@@ -40,7 +40,7 @@ function home(doc, at) {
 }
 
 /* An editor's words for a finding, as lumilangcheck's MESSAGES.md has them: "<what>: <why>. <fix>." */
-const said = (message, fix) => (fix ? `${message}. ${fix}.` : message);
+const said = (message, fix) => (fix ? `${message}. ${fix}${/[.?!]$/.test(fix) ? "" : "."}` : message);
 const REFUSED = "the document is refused";
 const rename = (c, node, best) => (best ? [{ title: `Change to "${best}"`, edits: [{ range: span(c.doc, node), newText: JSON.stringify(best) }] }] : []);
 
