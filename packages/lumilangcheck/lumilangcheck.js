@@ -1143,6 +1143,22 @@ export function checkScrollIds(doc, problems) {
   }
 }
 
+/* A cached surface is blitted only while nothing inside it moves: a list scrolling in it never lets it. @req UI-94 */
+export function checkCache(doc, problems) {
+  const cached = [];
+  for (const [path, raw] of walkDoc(doc)) {
+    const n = patched(doc, raw, null);
+    if (n.cache === true) cached.push(path);
+    const scrolls = (typeof n.scroll === "string" && n.scroll !== "none") || n.each;
+    const holder = scrolls && cached.find((p) => path === p || path.startsWith(`${p}/`));
+    if (holder) {
+      problems.push(warn("cache", here(holder), "this cached surface holds a scrolling container, which changes it "
+        + "at every step: it draws directly while it scrolls and its copy only takes PSRAM - cache the still backdrop "
+        + "under the list instead"));
+    }
+  }
+}
+
 export function checkGrowAxis(doc, problems) {
   for (const [path, raw] of walkDoc(doc)) {
     const kids = laidOut(raw.children);
@@ -3007,6 +3023,7 @@ export function check(notes, opts = {}) {
   checkFastPatch(doc, problems);
   checkPercent(doc, problems);
   checkScrollIds(doc, problems);
+  checkCache(doc, problems);
   checkGrowAxis(doc, problems);
   checkStableText(doc, problems);
   checkGrid(doc, problems);
