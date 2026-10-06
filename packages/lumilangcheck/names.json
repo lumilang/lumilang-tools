@@ -27,7 +27,7 @@
     "params", "param", "src", "alt", "fit", "tint", "data", "slop", "zone",
     "pad", "ring", "travel", "_", "while", "state", "alternate", "scale",
     "icons", "provider", "pushed", "hit", "globals", "shared", "as",
-    "start", "pressed", "release", "rest", "threshold", "past"
+    "start", "pressed", "release", "rest", "threshold", "past", "cache"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
