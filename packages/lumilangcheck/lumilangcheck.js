@@ -67,7 +67,7 @@ function styleFinding(make, rule, name, what, why, fix, extra) {
 export const label = (f) => (f.severity === "error" ? f.rule : f.severity === "warning" ? "warn" : "info");
 /** The CLI's line for a finding: where, what and why, then the fix. */
 export const line = (f) => {
-  const text = f.fix ? `${f.message}. ${f.fix}.` : f.message;
+  const text = f.fix ? `${f.message}. ${f.fix}${/[.?!]$/.test(f.fix) ? "" : "."}` : f.message;   /* "Did you mean 'x'?" ends itself */
   return f.where ? `${f.where}: ${text}` : text;
 };
 
