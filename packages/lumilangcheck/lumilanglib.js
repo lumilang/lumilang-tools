@@ -20,7 +20,9 @@ const NODE_KEYS = new Set(["root", "children", "each"]);
 /** A built library's own keys, in the order its artefact writes them. */
 export const LIB_KEYS = ["lumilang", "lib", "version", "needs", "use", "export", "classes", "looks", "meta", "components"];
 
-const err = (rule, path, message, where = path) => ({ severity: "error", rule, where, path, message });
+/* A finding worded to lumilang-tools' MESSAGES.md: `message` "<what>: <why>", `fix` one action. */
+const err = (rule, path, what, why, fix, where = path) => ({ severity: "error", rule, where, path, message: `${what}: ${why}`, fix });
+const UNUSABLE = "the document cannot be checked or sent";
 
 /** `<lib>@<major>`, `<lib>@<x.y.z>`, either `#<sha256>`: `{name, major, version, sha}`, or null. */
 export function parseSpec(s) {
@@ -93,14 +95,14 @@ class Resolver {
 
   pick(spec, lumilang) {
     const s = parseSpec(spec);
-    if (!s) return { rule: "lib-version", message: `'${spec}' is not <lib>@<major> or <lib>@<x.y.z>, with #<sha256> or without` };
+    if (!s) return { rule: "lib-version", what: `'${spec}' is not a library version`, fix: "Write it as name@1 or name@1.2.3" };
     const named = this.libs.filter((l) => l.lib === s.name);
-    if (!named.length) return { rule: "lib-missing", message: `no library '${s.name}' is held` };
+    if (!named.length) return { rule: "lib-missing", what: `the library '${s.name}' is not available`, fix: `Pass the folder holding '${s.name}' with --lib` };
     const fits = named.filter((l) => (s.version ? l.version === s.version : semver(l.version)[0] === s.major));
     const best = fits.reduce((a, l) => (!a || newer(l.version, a.version) ? l : a), null);
-    if (!best) return { rule: "lib-version", message: `no ${s.name} ${s.version ?? `${s.major}.x`} is held; held: ${named.map((l) => l.version).join(", ")}` };
-    if (s.sha && best.sha256 !== s.sha) return { rule: "lib-version", message: `${label(best)} has sha256 ${best.sha256}, not the pinned ${s.sha}` };
-    if (best.lumilang !== lumilang) return { rule: "lib-version", message: `${label(best)} is written for lumilang ${best.lumilang}, and this is lumilang ${lumilang}` };
+    if (!best) return { rule: "lib-version", what: `${s.name} ${s.version ?? `${s.major}.x`} is not available, only ${named.map((l) => l.version).join(", ")}`, fix: "Use an available version, or pass its folder with --lib" };
+    if (s.sha && best.sha256 !== s.sha) return { rule: "lib-version", what: `${label(best)} has changed since this document pinned it`, fix: "Pin the new hash, or restore the pinned version" };
+    if (best.lumilang !== lumilang) return { rule: "lib-version", what: `${label(best)} is written for lumilang ${best.lumilang}, and this document is lumilang ${lumilang}`, fix: "Use a version written for this lumilang" };
     return { lib: best };
   }
 
@@ -118,13 +120,13 @@ class Resolver {
   open(alias, entry, lumilang, at, parent, trail) {
     const o = typeof entry === "string" ? { lib: entry } : entry;
     const path = parent?.at ?? at;
-    const refuse = (rule, message) => { this.problems.push(err(rule, path, message, at)); return null; };
-    if (!ALIAS.test(alias)) return refuse("lib-scope", `'${alias}' is not an alias: ${ALIAS.source}`);
-    if (!isObj(o) || typeof o.lib !== "string") return refuse("lib-version", "`use` maps an alias to \"<lib>@<version>\" or {lib, look, import, classes}");
+    const refuse = (rule, what, fix) => { this.problems.push(err(rule, path, what, UNUSABLE, fix, at)); return null; };
+    if (!ALIAS.test(alias)) return refuse("lib-scope", `'${alias}' is not a valid alias`, "Use a short lower-case name, such as ha");
+    if (!isObj(o) || typeof o.lib !== "string") return refuse("lib-version", `the \`use\` entry '${alias}' names no library`, "Write it as \"name@1\", or {lib, look, import, classes}");
     const got = this.pick(o.lib, lumilang);
-    if (got.rule) return refuse(got.rule, got.message);
+    if (got.rule) return refuse(got.rule, got.what, got.fix);
     const lib = got.lib;
-    if (trail.includes(lib.lib)) return refuse("lib-missing", `libraries use each other in a cycle: ${[...trail, lib.lib].join(" -> ")}`);
+    if (trail.includes(lib.lib)) return refuse("lib-missing", `libraries use each other in a loop: ${[...trail, lib.lib].join(" > ")}`, "Break the loop in the libraries' `use`");
     const use = { alias, path: [...(parent?.path ?? []), alias], at: path, lib, index: this.uses.length, look: o.look ?? null,
       patches: isObj(o.classes) ? o.classes : {}, import: Array.isArray(o.import) ? o.import : [] };
     this.uses.push(use);
@@ -136,20 +138,20 @@ class Resolver {
 
   checkUse(use, at) {
     const { lib } = use;
-    const refuse = (rule, message, where = at) => this.problems.push(err(rule, use.at, message, where));
-    if (use.look !== null && !has(lib.looks, use.look)) refuse("lib-scope", `${label(lib)} has no look '${use.look}'`);
-    for (const n of use.import) if (!exported(lib, n)) refuse("lib-scope", `${label(lib)} does not export '${n}'`);
+    const refuse = (rule, what, why, fix, where = at) => this.problems.push(err(rule, use.at, what, why, fix, where));
+    if (use.look !== null && !has(lib.looks, use.look)) refuse("lib-scope", `${label(lib)} has no look '${use.look}'`, UNUSABLE, "Use one of the library's looks");
+    for (const n of use.import) if (!exported(lib, n)) refuse("lib-scope", `${label(lib)} does not offer '${n}'`, UNUSABLE, "Import only what the library exports");
     for (const [n, patch] of Object.entries(use.patches)) {
-      if (!has(lib.classes, n) || !exported(lib, n)) refuse("lib-scope", `${label(lib)} exports no class '${n}' to patch`);
-      for (const [p, k, v] of hexKeys(patch, `classes/${n}`)) refuse("lib-colour", `\`${k}\` is ${v}: a patch sets a colour token, so the theme recolours it`, `${at}/${p}`);
+      if (!has(lib.classes, n) || !exported(lib, n)) refuse("lib-scope", `${label(lib)} offers no class '${n}' to change`, UNUSABLE, "Change only a class the library exports");
+      for (const [p, k, v] of hexKeys(patch, `classes/${n}`)) refuse("lib-colour", `this change sets \`${k}\` to ${v}`, "a fixed colour ignores the panel's theme", "Use a theme colour name", `${at}/${p}`);
     }
     if (this.looked.has(label(lib))) return;
     this.looked.add(label(lib));
-    for (const n of lib.export ?? []) if (!has(lib.classes, n) && !has(lib.components, n)) refuse("lib-scope", `${label(lib)} exports '${n}', which it does not define`);
+    for (const n of lib.export ?? []) if (!has(lib.classes, n) && !has(lib.components, n)) refuse("lib-scope", `${label(lib)} exports '${n}' and does not define it`, UNUSABLE, "Fix the library: define it or drop the export");
     for (const [look, patches] of Object.entries(isObj(lib.looks) ? lib.looks : {})) {
       for (const [n, patch] of Object.entries(isObj(patches) ? patches : {})) {
-        if (!has(lib.classes, n)) refuse("lib-scope", `${label(lib)}'s look '${look}' patches '${n}', which it does not define`);
-        for (const [p, k, v] of hexKeys(patch, `looks/${look}/${n}`)) refuse("lib-colour", `${label(lib)}'s \`${k}\` is ${v}: a look sets a colour token, so the theme recolours it`, `${at}:${p}`);
+        if (!has(lib.classes, n)) refuse("lib-scope", `${label(lib)}'s look '${look}' changes '${n}', which it does not define`, UNUSABLE, "Fix the library's look");
+        for (const [p, k, v] of hexKeys(patch, `looks/${look}/${n}`)) refuse("lib-colour", `${label(lib)}'s look sets \`${k}\` to ${v}`, "a fixed colour ignores the panel's theme", "Use a theme colour name in the library", `${at}:${p}`);
       }
     }
   }
@@ -158,15 +160,15 @@ class Resolver {
     for (const use of sc.uses.values()) {
       for (const n of use.import) {
         const clash = sc.imports.has(n) ? `'${n}' is imported from ${sc.imports.get(n).alias} too`
-          : sc.locals.component.has(n) || sc.locals.class.has(n) ? `'${n}' is imported and defined here` : null;
+          : sc.locals.component.has(n) || sc.locals.class.has(n) ? `'${n}' is imported and also defined here` : null;
         const where = `${at}/${use.alias}`;
-        if (clash) this.problems.push(err("lib-clash", sc.owner ? sc.owner.at : where, `${clash}: an import never shadows`, where));
+        if (clash) this.problems.push(err("lib-clash", sc.owner ? sc.owner.at : where, clash, "an import never replaces a name", "Drop one import, or rename the local one", where));
         else sc.imports.set(n, use);
       }
     }
     for (const n of sc.owner ? [] : sc.locals.class) {
       const dot = n.indexOf(".");
-      if (dot > 0 && sc.uses.has(n.slice(0, dot))) this.problems.push(err("lib-clash", `classes/${n}`, `class '${n}' reads as ${n.slice(0, dot)}'s export: name it without the alias`));
+      if (dot > 0 && sc.uses.has(n.slice(0, dot))) this.problems.push(err("lib-clash", `classes/${n}`, `the class '${n}' looks like a ${n.slice(0, dot)} library name`, "it would be read as the library's", "Name it without the alias and the dot"));
     }
   }
 
@@ -178,15 +180,15 @@ class Resolver {
     const use = dot > 0 ? sc.uses.get(name.slice(0, dot)) : null;
     if (use) {
       const bare = name.slice(dot + 1);
-      if (!has(use.lib[KIND[kind]], bare)) return { problem: `${label(use.lib)} has no ${kind} '${bare}'` };
-      if (!exported(use.lib, bare)) return { problem: `'${bare}' is internal to ${label(use.lib)}` };
+      if (!has(use.lib[KIND[kind]], bare)) return { problem: `${label(use.lib)} has no ${kind} '${bare}'`, fix: "Correct the name" };
+      if (!exported(use.lib, bare)) return { problem: `'${bare}' is internal to ${label(use.lib)}`, fix: "Use one the library exports" };
       return { use, name: bare };
     }
-    if (dot > 0 && kind === "component") return { problem: `'${name}': no alias '${name.slice(0, dot)}' in \`use\`` };
+    if (dot > 0 && kind === "component") return { problem: `'${name}' names the alias '${name.slice(0, dot)}', which \`use\` lacks`, fix: `Add '${name.slice(0, dot)}' to \`use\`` };
     if (sc.locals[kind].has(name)) return sc.owner ? { use: sc.owner, name } : { local: true };
     const imp = sc.imports.get(name);
     if (imp && has(imp.lib[KIND[kind]], name)) return { use: imp, name };
-    if (sc.owner) return { problem: `${label(sc.owner.lib)} names ${kind} '${name}', outside its scope` };
+    if (sc.owner) return { problem: `${label(sc.owner.lib)} uses the ${kind} '${name}', which it cannot see`, fix: "Fix the library: import or define it" };
     return null;
   }
 
@@ -195,7 +197,7 @@ class Resolver {
     const got = this.lookup(sc, kind, name);
     if (got?.problem) {
       const where = sc.owner ? `${label(sc.owner.lib)} ${at}` : at;
-      this.problems.push(err("lib-scope", sc.owner ? sc.owner.at : at, got.problem, where));
+      this.problems.push(err("lib-scope", sc.owner ? sc.owner.at : at, got.problem, UNUSABLE, got.fix, where));
       return null;
     }
     if (!got?.use) return got?.local && kind === "component" ? { def: this.doc.components[name], sc } : null;
@@ -278,7 +280,7 @@ class Resolver {
       for (const it of mine) {
         it.inlined = count.get(it.name) === 1 && !reserved[kind].has(it.name) ? it.name : [...it.use.path, it.name].join("_");
         if (!NAME[kind].test(it.inlined) || taken.has(it.inlined)) {
-          this.problems.push(err("lib-clash", it.use.at, `${it.use.path.join(".")}.${it.name} has no ${kind} name of its own to inline as ('${it.inlined}' is taken or too long)`));
+          this.problems.push(err("lib-clash", it.use.at, `${it.use.path.join(".")}.${it.name} has no free name to be written in as`, `'${it.inlined}' is taken or too long`, "Rename the document's own item, or shorten the alias"));
         }
         taken.add(it.inlined);
       }
@@ -349,7 +351,7 @@ export function resolve(notes, held = []) {
   const origin = { components: new Map(), classes: new Map() };
   if (!isObj(doc) || !("use" in doc)) return { doc, lock: {}, problems: [], origin };
   const r = new Resolver(libs);
-  if (!isObj(doc.use)) return { doc, lock: {}, problems: [err("lib-version", "use", "`use` maps each alias to a library: {\"ha\": \"ha@1\"}")], origin };
+  if (!isObj(doc.use)) return { doc, lock: {}, problems: [err("lib-version", "use", "`use` is not an object", UNUSABLE, "Write it as {\"ha\": \"ha@1\"}")], origin };
   const out = structuredClone(doc);
   r.doc = out;
   const locals = { component: new Set(Object.keys(isObj(out.components) ? out.components : {})), class: new Set(Object.keys(isObj(out.classes) ? out.classes : {})) };

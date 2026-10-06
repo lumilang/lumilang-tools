@@ -54,41 +54,44 @@ const isPct = (v) => typeof v === "number" && Number.isFinite(v) && hitUnits(v) 
 const isPair = (v) => Array.isArray(v) && v.length === 2 && v.every(isPct);
 
 /**
- * The faults of one hit piece, each a sentence naming what to change; empty when the panel will build it.
+ * The faults of one hit piece, each [what is wrong, the fix] (MESSAGES.md); empty when the panel will build it.
  * @param {unknown} piece
  * @param {number} i the piece's place in the node's `hit`
+ * @returns {[string, string][]}
  */
 export function hitPieceFaults(piece, i) {
-  const at = `piece ${i}`;
-  if (!piece || typeof piece !== "object" || Array.isArray(piece)) return [`${at} is not an object with a \`shape\``];
+  const at = `hit piece ${i}`;
+  const coords = "two plain numbers from -100 to 200 (percent of the box)";
+  if (!piece || typeof piece !== "object" || Array.isArray(piece)) return [[`${at} is not an object with a \`shape\``, "Write it as {\"shape\": \"poly\", \"points\": [...]}"]];
   const { shape, points, at: centre, radius } = piece;
   if (shape === "poly") {
     if (!Array.isArray(points) || points.length < 3 || points.length > HIT_MAX_VERTS) {
-      return [`${at} has ${Array.isArray(points) ? points.length : 0} points: a poly takes 3 to ${HIT_MAX_VERTS}. A shape with more is a union of poly pieces (up to ${HIT_MAX_PIECES}), or a circle or an ellipse`];
+      return [[`${at} has ${Array.isArray(points) ? points.length : 0} points, outside 3 to ${HIT_MAX_VERTS}`, `Split it into poly pieces of up to ${HIT_MAX_VERTS} points`]];
     }
-    if (!points.every(isPair)) return [`${at} has a point that is not [x, y], two plain numbers in -100 to 200 (percent of the node's box; no expression, unit or polar form)`];
+    if (!points.every(isPair)) return [[`${at} has a point that is not [x, y]`, `Write each point as ${coords}`]];
     const why = hitRingStatus(points.map(([x, y]) => [hitUnits(x), hitUnits(y)]));
-    if (why === "concave") return [`${at} is concave: a poly must be convex. Split the outline into convex pieces (a star into a pentagon and five tips, a U into three rectangles) and list them in \`hit\``];
-    if (why === "twisted") return [`${at} crosses itself or winds twice: a poly must be one convex ring, in order round its outline. Split the outline into convex pieces`];
-    if (why === "degenerate") return [`${at} has no area (repeated or collinear points)`];
+    if (why === "concave") return [[`${at} is concave`, "Split the outline into convex pieces, such as a star into a pentagon and tips"]];
+    if (why === "twisted") return [[`${at} crosses itself`, "List the points in order round the outline, as convex pieces"]];
+    if (why === "degenerate") return [[`${at} has no area`, "Remove repeated points, or points on one straight line"]];
     return [];
   }
   if (shape === "circle" || shape === "ellipse") {
-    if (!isPair(centre)) return [`${at} needs \`at\`: [x, y], two plain numbers in -100 to 200`];
+    if (!isPair(centre)) return [[`${at} has no valid \`at\``, `Give it \`at\`: [x, y], ${coords}`]];
     const want = shape === "circle" ? typeof radius === "number" && isPct(radius) && hitUnits(radius) > 0 : isPair(radius) && hitUnits(radius[0]) > 0 && hitUnits(radius[1]) > 0;
     if (!want) {
-      return [`${at}: ${shape === "circle" ? "a circle" : "an ellipse"} needs \`radius\`: ${shape === "circle" ? "a number above 0, percent of the box's shorter side" : "[rx, ry] above 0, percent of the box's width and height"}, up to 200`];
+      return [[`${at}, ${shape === "circle" ? "a circle" : "an ellipse"}, has no valid \`radius\``, shape === "circle"
+        ? "Give it a radius above 0 and up to 200, percent of the shorter side" : "Give it [rx, ry], each above 0 and up to 200 percent"]];
     }
     return [];
   }
-  return [`${at} has shape ${JSON.stringify(shape)}: poly, circle or ellipse`];
+  return [[`${at} has the shape ${JSON.stringify(shape)}`, "Use poly, circle or ellipse"]];
 }
 
-/** The faults of a node's whole `hit` (one piece or an array), the cap on pieces first. */
+/** The faults of a node's whole `hit` (one piece or an array), the cap on pieces first: [what, fix] each. */
 export function hitFaults(hit) {
   const pieces = Array.isArray(hit) ? hit : [hit];
   if (pieces.length < 1 || pieces.length > HIT_MAX_PIECES) {
-    return [`${pieces.length} pieces: a node takes 1 to ${HIT_MAX_PIECES}. Merge pieces, or give the node a circle or an ellipse for a round part`];
+    return [[`\`hit\` has ${pieces.length} pieces, outside 1 to ${HIT_MAX_PIECES}`, "Merge pieces, or use a circle or an ellipse for a round part"]];
   }
   return pieces.flatMap((p, i) => hitPieceFaults(p, i));
 }

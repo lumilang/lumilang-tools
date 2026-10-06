@@ -28,41 +28,48 @@ export const SHAPES_MAX = 1024;
 
 // --- findings ---------------------------------------------------------------
 
-/* A finding: `severity` error, warning or info; `rule` the check; `message`;
- * `where` what the CLI prints before it, or null. For an editor: `path` (a
- * node path or a JSON pointer), `property` (JSON segments below it) and
- * `token` ({at, end} inside that property's `expr`), or the `style` or
- * `state` key it names; `related` a second place, `data` what a fix needs. */
-function finding(severity, rule, loc, message, extra = {}) {
-  const f = { severity, rule, where: loc.where ?? null, message };
+/* A finding, worded to MESSAGES.md: `severity` error, warning or info; `rule` the check, a stable code;
+ * `message` what is wrong and why it matters on the panel, `<what>: <why>`; `fix` the one action that
+ * mends it; `ref` the requirement or issue behind it, kept out of the message. `where` is what the CLI
+ * prints before it, or null. For an editor: `path` (a node path or a JSON pointer), `property` (JSON
+ * segments below it) and `token` ({at, end} inside that property's `expr`), or the `style` or `state`
+ * key it names; `related` a second place, `data` what a fix needs. */
+function finding(severity, rule, loc, what, why, fix, extra = {}) {
+  const f = { severity, rule, where: loc.where ?? null, message: `${what}: ${why}`, fix };
   for (const k of ["path", "property", "token", "style", "state"]) if (loc[k] !== undefined) f[k] = loc[k];
   return Object.assign(f, extra);
 }
-const err = (rule, loc, message, extra) => finding("error", rule, loc, message, extra);
-const warn = (rule, loc, message, extra) => finding("warning", rule, loc, message, extra);
-const info = (rule, loc, message, extra) => finding("info", rule, loc, message, extra);
+const err = (rule, loc, what, why, fix, extra) => finding("error", rule, loc, what, why, fix, extra);
+const warn = (rule, loc, what, why, fix, extra) => finding("warning", rule, loc, what, why, fix, extra);
+const info = (rule, loc, what, why, fix, extra) => finding("info", rule, loc, what, why, fix, extra);
 
 /** A node path (or pointer), printed as the CLI's location. */
 const here = (path, more = {}) => ({ path, where: path, ...more });
 
-/* A class by name; an inline `style` is the class `<node path>/style` (UI-52),
- * named in a finding by its node, the way every other finding names a place. */
-function styleLoc(name, rest) {
+/** Bytes as a reader wants them: "640 B" under a kilobyte, else "2.2 KB". */
+const kbText = (bytes) => (Math.abs(bytes) < 1024 ? `${Math.round(bytes)} B` : `${Math.round(bytes / 102.4) / 10} KB`);
+
+/* A class by name; an inline `style` is the class `<node path>/style` (UI-52), named in a finding by its
+ * node, the way every other finding names a place. `what` reads after the name: "'dot' sets ...". */
+function styleLoc(name) {
   if (name.endsWith("/style")) {
     const node = name.slice(0, -"/style".length);
-    return [{ path: node, property: ["style"], where: `${node}.style` }, rest.replace(/^:? */, "")];
+    return [{ path: node, property: ["style"], where: `${node}.style` }, "this style"];
   }
-  return [{ style: name }, `style '${name}'${rest}`];
+  return [{ style: name }, `style '${name}'`];
 }
-function styleFinding(make, rule, name, rest) {
-  const [loc, message] = styleLoc(name, rest);
-  return make(rule, loc, message);
+function styleFinding(make, rule, name, what, why, fix, extra) {
+  const [loc, subject] = styleLoc(name);
+  return make(rule, loc, `${subject} ${what}`, why, fix, extra);
 }
 
 /** The CLI's word for a finding: its rule when it refuses, else warn or info. */
 export const label = (f) => (f.severity === "error" ? f.rule : f.severity === "warning" ? "warn" : "info");
-/** The CLI's line for a finding. */
-export const line = (f) => (f.where ? `${f.where}: ${f.message}` : f.message);
+/** The CLI's line for a finding: where, what and why, then the fix. */
+export const line = (f) => {
+  const text = f.fix ? `${f.message}. ${f.fix}.` : f.message;
+  return f.where ? `${f.where}: ${text}` : text;
+};
 
 // --- motion (lumilang/motion.py) --------------------------------------------
 
@@ -356,18 +363,17 @@ export const FEATURES = {
 // --- schema ------------------------------------------------------------
 
 /** check() refuses on any finding here before running anything downstream. */
-const BARE_EXPR = "takes no bare `expr` here, so it cannot be computed: a `$` binding reads a state key as it is, "
-  + "and a pick gives `$` or `expr` a `then` and an `else`";
-
 export function checkSchema(doc, problems) {
-  for (const { pointer, message, data } of schemaErrors(doc)) {
+  for (const { pointer, what, why, fix, data } of schemaErrors(doc)) {
     const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
-    const where = (p.startsWith("/") ? p.slice(1) : p) || "root";
+    const ptr = (p.startsWith("/") ? p.slice(1) : p) || "root";
+    const where = ptr.replace(/\/(children|each)\/(?=\d)/g, "/").replace(/\/each$/, "/each");   /* printed as a node path */
     // The schema says `$` is missing where an `expr` was written: say what was written (#1142).
     const v = p.split("/").slice(1).reduce((o, k) => (isObj(o) || Array.isArray(o) ? o[k.replace(/~1/g, "/").replace(/~0/g, "~")] : undefined), doc);
-    if (message === 'missing required property "$"' && isObj(v) && "expr" in v) {
-      problems.push(err("schema", here(where), BARE_EXPR, { data: { code: "bare-expr" } }));
-    } else problems.push(err("schema", here(where), message, data ? { data } : {}));
+    if (data?.code === "required" && data.name === "$" && isObj(v) && "expr" in v) {
+      problems.push(err("schema", { path: ptr, where }, "a bare `expr` is not computed here", "the document is refused",
+        "Read the key with `$`, or give the `expr` a `then` and an `else`", { data: { code: "bare-expr" }, ref: "#1142" }));
+    } else problems.push(err("schema", { path: ptr, where }, what, why, fix, data ? { data } : {}));
   }
 }
 
@@ -404,17 +410,17 @@ export function widgetDepth(doc) {
 function checkWidgetDepth(doc, problems) {
   const depth = widgetDepth(doc);
   if (depth > LUMILANG_MAX_DEPTH) {
-    problems.push(err("depth", here("root"), `the document's widgets nest ${depth} deep, an instance counting a level, over the `
-      + `device's LUMILANG_MAX_DEPTH of ${LUMILANG_MAX_DEPTH}: the panel refuses it (F108) and keeps the screen it has`));
+    problems.push(err("depth", here("root"), `widgets nest ${depth} levels deep, past the panel's ${LUMILANG_MAX_DEPTH}`,
+      "the panel refuses it and keeps the screen it has", "Flatten the tree; a component instance counts as two levels",
+      { ref: "DEV-21" }));
   }
 }
 
 export function checkDepth(doc, problems) {
   const depth = jsonDepth(doc);
   if (depth > LUMINODE_MAX_DEPTH) {
-    problems.push(err("depth", here(deepestPath(doc).join("/")), `the document nests ${depth} JSON levels deep here, over the `
-      + `device's LUMINODE_MAX_DEPTH of ${LUMINODE_MAX_DEPTH} — the panel `
-      + `refuses this outright with 'nested deeper than LUMINODE_MAX_DEPTH'`));
+    problems.push(err("depth", here(deepestPath(doc).join("/")), `the JSON nests ${depth} levels deep here, past the panel's ${LUMINODE_MAX_DEPTH}`,
+      "the document is refused", "Flatten the nesting here"));
   }
 }
 
@@ -437,14 +443,16 @@ function swipeCapability(doc, features, actions, problems) {
   const swipes = Object.values(doc.on?.swipe || {});
   const at = here("on", { where: "on.swipe", property: ["swipe"] });
   if (swipes.length && features && !features.has("swipe")) {
-    problems.push(err("capability", at, "device has no swipe; the document's on.swipe would be ignored"));
+    problems.push(err("capability", at, "`on.swipe` needs swipes, and this panel has none", "no swipe would ever fire",
+      "Offer the same actions on buttons"));
   }
   for (const verb of new Set(swipes.flatMap((act) => Object.keys(act)))) {
-    if (!actions.has(verb)) problems.push(err("capability", at, `device has no action '${verb}'`));
+    if (!actions.has(verb)) problems.push(err("capability", at, `a swipe uses '${verb}', which this panel does not do`, "that swipe would do nothing", `Remove '${verb}', or target a panel that has it`));
   }
   /* UI-53: a panel without the cap drops the set and sends the emit alone. */
   if (swipes.some((act) => "set" in act) && features && !features.has("swipe_set")) {
-    problems.push(err("capability", at, "device has no swipe_set; a swipe's set would be ignored and only its emit sent"));
+    problems.push(err("capability", at, "a swipe's `set` needs swipe_set, which this panel lacks", "it would send the emit and skip the set",
+      "Move the state change to the server's answer to the emit", { ref: "UI-53" }));
   }
 }
 
@@ -461,7 +469,7 @@ function capabilityStyles(doc, man, problems) {
     for (const en of Array.isArray(list) ? list : []) {
       if (!isObj(en)) continue;
       if (typeof en.state === "string" && !states.has(en.state)) {
-        problems.push(styleFinding(err, "capability", name, `: device has no state '${en.state}'`));
+        problems.push(styleFinding(err, "capability", name, `looks for the state '${en.state}', which this panel lacks`, "the look never shows", "Use a state the panel lists"));
       }
       for (const [k, t] of lookProps(en)) {
         for (const v of [t.to, t.from]) if (v !== undefined) lookToken(name, k, v);
@@ -470,24 +478,24 @@ function capabilityStyles(doc, man, problems) {
   }
   function lookToken(name, k, v) {
     if (COLOUR_PROPS.has(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
-      problems.push(styleFinding(err, "capability", name, `: unknown colour token '${v}'`));
+      problems.push(styleFinding(err, "capability", name, `uses the colour '${v}', which this panel's theme lacks`, "the document is refused", "Use a theme colour name or a #rrggbb value"));
     }
   }
   function styleValue(name, k, v) {
-    if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `: device has no style key '${k}'`));
-    if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `: device has no font role '${v}'`));
+    if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `sets \`${k}\`, which this panel does not style`, "the document is refused", `Remove \`${k}\`, or target a panel that has it`));
+    if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `uses the font '${v}', which this panel lacks`, "the document is refused", "Use a font role the panel lists, such as body or title"));
     if (["background_color", "color", "border_color", "tint"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
-      problems.push(styleFinding(err, "capability", name, `: unknown colour token '${v}'`));
+      problems.push(styleFinding(err, "capability", name, `uses the colour '${v}', which this panel's theme lacks`, "the document is refused", "Use a theme colour name or a #rrggbb value"));
     }
   }
   function styleBody(name, body) {
     for (const [k, v] of Object.entries(body)) {
       if (k === "while") {
-        if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `: device has no style key '${k}'`));
+        if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, "has `while` looks, which this panel does not play", "the document is refused", "Remove the `while` list, or target a newer panel"));
         whileEntries(name, v);
       } else if (k === "when") {
         for (const [cls, patch] of Object.entries(v)) {
-          if (!classes.has(cls)) problems.push(styleFinding(info, "capability", name, `: class '${cls}' does not apply to this device`));
+          if (!classes.has(cls)) problems.push(styleFinding(info, "capability", name, `has a \`when.${cls}\` variant, which never applies on this panel`, "it costs nothing here", `Nothing to do; it applies on ${cls} panels`));
           if (patch && typeof patch === "object") styleBody(name, patch);
         }
       } else {
@@ -501,12 +509,12 @@ function capabilityStyles(doc, man, problems) {
 function capabilityRefs(doc, man, path, n, problems) {
   const actions = new Set(man.actions || []);
   const styles = doc.classes || {};
-  if (!new Set(man.types || []).has(n.type)) problems.push(err("capability", here(path), `device cannot render type '${n.type}'`));
+  if (!new Set(man.types || []).has(n.type)) problems.push(err("capability", here(path), `this panel cannot draw a ${n.type}`, "the document is refused", "Use a node type the panel lists"));
   for (const ref of styleRefs(n).filter((r) => !(r in styles))) {
-    problems.push(err("capability", here(path), `style '${ref}' is not defined`));
+    problems.push(err("capability", here(path), `the class '${ref}' is not defined`, "the document is refused", `Define '${ref}' in \`classes\`, or correct the name`));
   }
   for (const verb of Object.values(n.on || {}).flatMap(actionNames).filter((v) => !actions.has(v))) {
-    problems.push(err("capability", here(path), `device has no action '${verb}'`));
+    problems.push(err("capability", here(path), `'${verb}' is an action this panel does not do`, "the document is refused", `Remove '${verb}', or target a panel that has it`));
   }
 }
 
@@ -517,7 +525,7 @@ const IMAGE_CF = { 0x07: "I1", 0x08: "I2", 0x09: "I4", 0x0e: "A8", 0x0f: "RGB888
 /** An image's format as the device will see it, or null until a binding or a delivery says. */
 function imageFormat(man, at, src, problems, icons) {
   if (typeof src === "string" && src.startsWith("sha256:")) {
-    if (!/^sha256:[0-9a-f]{64}$/.test(src)) problems.push(err("image", at, "a `sha256:` source is 64 lower-case hex digits"));
+    if (!/^sha256:[0-9a-f]{64}$/.test(src)) problems.push(err("image", at, "this `sha256:` source is not 64 lower-case hex digits", "the panel cannot fetch the picture", "Copy the full sha256 of the image file"));
     return null;
   }
   if (typeof src === "string") {
@@ -526,16 +534,16 @@ function imageFormat(man, at, src, problems, icons) {
     if (b) return b.cf;
     // A name the `icons` block supplies is an A8 icon; only a device with an icon_store reads the block.
     if (man.icon_store && (Object.hasOwn(icons?.pushed ?? {}, src) || icons?.provider)) return "A8";
-    problems.push(err("capability", at, man.icon_store
-      ? `icon '${src}' has no source: not pushed, not built in, and the document names no provider`
-      : `device has no built-in image '${src}'`));
+    problems.push(man.icon_store
+      ? err("capability", at, `the icon '${src}' comes from nowhere`, "the panel shows no picture", "Push it in `icons`, or name an icon provider")
+      : err("capability", at, `this panel has no built-in image '${src}'`, "the document is refused", "Use an image the panel lists, or send its data"));
     return null;
   }
   if (typeof src?.data !== "string") return null;
   let head = "";
   try { head = atob(src.data.slice(0, 16)); } catch { /* reported below */ }
   if (head.charCodeAt(0) !== 0x19) {
-    problems.push(err("image", at, "`data` is not an LVGL binary image in base64"));
+    problems.push(err("image", at, "`data` is not a panel image file in base64", "the panel shows no picture", "Convert the picture with the image tool, then base64 it"));
     return null;
   }
   const cf = head.charCodeAt(1);
@@ -548,12 +556,12 @@ function capabilityImage(doc, man, path, n, problems) {
   const cfs = (picked ? [n.src.then, n.src.else].filter((s) => s !== undefined) : [n.src])
     .map((s) => imageFormat(man, at, s, problems, doc.icons));
   const cf = cfs.find(Boolean) ?? null;
-  if (cf && !(man.image_formats || []).includes(cf)) problems.push(err("capability", at, `device does not take ${cf} images`));
-  if ("tint" in n && cf && cf !== "A8") problems.push(err("image", at, `\`tint\` colours an A8 image; this one is ${cf}`));
+  if (cf && !(man.image_formats || []).includes(cf)) problems.push(err("capability", at, `this is a ${cf} image, which this panel cannot draw`, "the document is refused", "Convert it to a format the panel lists"));
+  if ("tint" in n && cf && cf !== "A8") problems.push(err("image", at, `\`tint\` is set on a ${cf} image`, "only an A8 (alpha-only) image takes a tint", "Convert the image to A8, or drop the tint"));
   // A bound tint is checked when the state is; a condition names its tokens here. @req UI-60
   const tints = typeof n.tint === "string" ? [n.tint] : [n.tint?.then, n.tint?.else].filter((t) => typeof t === "string");
   for (const t of tints.filter((x) => !x.startsWith("#") && !new Set(man.tokens || []).has(x))) {
-    problems.push(err("capability", at, `unknown colour token '${t}'`));
+    problems.push(err("capability", at, `the tint '${t}' is not a colour in this panel's theme`, "the document is refused", "Use a theme colour name or a #rrggbb value"));
   }
 }
 
@@ -562,14 +570,14 @@ function capabilityNode(doc, man, path, n, features, problems) {
   if (n.type === "image") capabilityImage(doc, man, path, n, problems);
   const classes = new Set(man.classes || []);
   for (const cls of Object.keys(n.when || {}).filter((c) => !classes.has(c))) {
-    problems.push(info("capability", here(path), `class '${cls}' does not apply to this device`));
+    problems.push(info("capability", here(path), `the \`when.${cls}\` variant never applies on this panel`, "it costs nothing here", `Nothing to do; it applies on ${cls} panels`));
   }
   const eff = features && patched(doc, n, null);
   for (const [name, uses] of features ? Object.entries(FEATURES) : []) {
-    if (uses(eff) && !features.has(name)) problems.push(err("capability", here(path), `device has no '${name}'`));
+    if (uses(eff) && !features.has(name)) problems.push(err("capability", here(path), `this node uses ${name}, which this panel lacks`, "the document is refused", `Drop the ${name} properties, or target a panel that has them`));
   }
   if ("each" in n && (n.each.limit ?? 16) > (man.each_max ?? 64)) {
-    problems.push(err("capability", here(path), `each.limit ${n.each.limit} exceeds the device's ${man.each_max ?? 64}`));
+    problems.push(err("capability", here(path), `each.limit ${n.each.limit} is past this panel's ${man.each_max ?? 64} items`, "the document is refused", `Set each.limit to ${man.each_max ?? 64} or less`));
   }
 }
 
@@ -577,21 +585,21 @@ export function checkCapability(doc, man, problems) {
   capabilityStyles(doc, man, problems);
   const features = man.features == null ? null : new Set(man.features);
   if (doc.layers && doc.layers.length && features && !features.has("layers")) {
-    problems.push(err("capability", here("layers"), "device has no layers; the document's overlays would not render"));
+    problems.push(err("capability", here("layers"), "this panel has no layers", "the sheets and pop-ups would never show", "Put the layers' content on the main screen"));
   }
   swipeCapability(doc, features, new Set(man.actions || []), problems);
   const maxLayers = man.max_layers;
   if (maxLayers && (doc.layers || []).length > maxLayers) {
-    problems.push(err("capability", here("layers"), `${doc.layers.length} layers exceeds the device's ${maxLayers}`));
+    problems.push(err("capability", here("layers"), `${doc.layers.length} layers is past this panel's ${maxLayers}`, "the document is refused", `Merge layers down to ${maxLayers}`));
   }
   for (const [path, n] of walkDoc(doc)) capabilityNode(doc, man, path, n, features, problems);
 }
 
 /** The `icons` block against the device's icon_store (icons.js); `index` a provider's icon list, or null. @req UI-85 */
 export function checkIcons(doc, man, index, problems) {
-  for (const { severity, rule, message, ...loc } of iconVerdicts(doc, man, index && !(index instanceof Map) ? iconIndex(index) : index)) {
+  for (const { severity, rule, what, why, fix, ...loc } of iconVerdicts(doc, man, index && !(index instanceof Map) ? iconIndex(index) : index)) {
     const place = loc.path ? here(loc.path, loc.property ? { property: loc.property, where: `${loc.path}.${loc.property.join(".")}` } : {}) : {};
-    problems.push(finding(severity, rule, place, message));
+    problems.push(finding(severity, rule, place, what, why, fix, { ref: "UI-85" }));
   }
 }
 
@@ -610,15 +618,15 @@ function routeIndex(path, parent) {
 
 function routeNodeRefused(path, n, problems) {
   if (n.type !== "line") {
-    problems.push(err("route", here(path), `\`route\` is a line's, not a ${n.type}'s`));
+    problems.push(err("route", here(path), `\`route\` is set on a ${n.type}`, "only a line draws a route", "Move `route` to a line node"));
     return true;
   }
   if ("points" in n) {
-    problems.push(info("route", here(path), "`points` beside `route` wins; the route is not drawn"));
+    problems.push(info("route", here(path), "this line has both `points` and `route`", "the points are drawn and the route is ignored", "Remove one of them"));
     return true;
   }
   if (!("id" in n)) {
-    problems.push(err("route", here(path), "a routed line needs an id - routes are ordered by it"));
+    problems.push(err("route", here(path), "this routed line has no `id`", "the panel orders routes by id and refuses one without", "Give the line an `id`"));
   }
   return false;
 }
@@ -627,17 +635,16 @@ function checkRouteEnd(path, parent, k, target, ids, virtualSet, problems) {
   const at = ids.get(target);
   const end = here(path, { property: ["route", k] });
   if (at == null) {
-    problems.push(err("route", end, `route ${k} '${target}' names no id in this document`));
+    problems.push(err("route", end, `route.${k} names '${target}', which no node has as its id`, "the line has nothing to attach to", "Correct the id"));
   } else if (!at.startsWith(parent + "/")) {
-    problems.push(err("route", end, `route ${k} '${target}' (${at}) is outside the `
-      + `connector's parent ${parent} - a connector is a child of `
-      + `the two elements' common ancestor`));
+    problems.push(err("route", end, `route.${k} '${target}' (${at}) is outside the line's parent`,
+      "a route only joins nodes under its own parent", "Move the line into the two nodes' common parent"));
   } else if ([...virtualSet].some((v) => at === v || at.startsWith(v + "/"))) {
-    problems.push(err("route", end, `route ${k} '${target}' is inside an \`each\` - a `
-      + `virtualised item has no stable element to anchor`));
+    problems.push(err("route", end, `route.${k} '${target}' is inside an \`each\` list`,
+      "list items come and go as it scrolls, so there is nothing fixed to attach to", "Attach the route to a node outside the list"));
   } else if (routeIndex(at, parent) < routeIndex(path, parent)) {
-    problems.push(err("route", here(path), `'${target}' is listed before its connector, so the `
-      + `line paints over it; list the connector first`));
+    problems.push(err("route", here(path), `'${target}' is listed before the line that joins it`,
+      "the line would be drawn over it", "List the line before the nodes it joins"));
   }
 }
 
@@ -655,15 +662,15 @@ export function checkRoute(doc, problems) {
     const parent = path.slice(0, path.lastIndexOf("/"));
     if (routeNodeRefused(path, n, problems)) continue;
     const ends = ["from", "to"].map((k) => routeEnd(n.route[k])[0]);
-    if (ends[0] === ends[1]) problems.push(err("route", here(path), `a route from '${ends[0]}' to itself`));
+    if (ends[0] === ends[1]) problems.push(err("route", here(path), `this route runs from '${ends[0]}' to itself`, "there is no line to draw", "Point `to` at a different node"));
     ["from", "to"].forEach((k, i) => checkRouteEnd(path, parent, k, ends[i], ids, virtualSet, problems));
     if ([...virtualSet].some((v) => path === v || path.startsWith(v + "/"))) {
-      problems.push(err("route", here(path), "a connector inside an `each` is built per item"));
+      problems.push(err("route", here(path), "this routed line is inside an `each` list", "it would be built again for every item", "Move the line outside the list"));
     }
   }
   if (routes.length > MAX_ROUTES) {
-    problems.push(err("route", here(routes[MAX_ROUTES]), `route ${MAX_ROUTES + 1} of ${routes.length} on one screen; the renderer routes `
-      + `${MAX_ROUTES} (route.json)`));
+    problems.push(err("route", here(routes[MAX_ROUTES]), `this is route ${MAX_ROUTES + 1} of ${routes.length} on one screen`,
+      `the panel draws at most ${MAX_ROUTES}`, `Cut the routes to ${MAX_ROUTES}, or draw the rest as lines with points`));
   }
 }
 
@@ -678,7 +685,7 @@ function motionWalk(doc, man, problems) {
     const kind = (n.motion && typeof n.motion === "object") ? (n.motion.kind || "none") : "none";
     const ambient = kind !== "none" && kind !== "reveal";
     if (ambient && (!animates(display) || !drawn.includes(kind))) {
-      problems.push(info("motion", here(path), `motion '${kind}' is not drawn on this device's ${display} class (it renders still)`));
+      problems.push(info("motion", here(path), `motion '${kind}' does not play on a ${display} panel`, "the node is drawn still", "Nothing to do; it plays on panels that animate"));
     }
     if (ambient) {
       const keys = new Set();
@@ -689,7 +696,7 @@ function motionWalk(doc, man, problems) {
     }
     const ms = n.transition_duration;
     if (Number.isInteger(ms) && ms > CAP_MS) {
-      problems.push(err("capability", here(path), `transition_duration ${ms} is past the model's ${CAP_MS} ms cap (UI-35)`));
+      problems.push(err("capability", here(path), `transition_duration is ${ms} ms, past the ${CAP_MS} ms limit`, "the document is refused", `Use ${CAP_MS} ms or less`, { ref: "UI-35" }));
     }
   }
   return [stillKeys, moving];
@@ -701,10 +708,10 @@ export function checkMotion(doc, man, problems, strict = false) {
   for (const [path, kind, keys] of moving) {
     const lost = [...keys].filter((k) => !stillKeys.has(k)).sort();
     if (!lost.length) continue;
-    const msg = `motion '${kind}' is the only thing on screen that reads `
-      + `${lost.map((k) => `$${k}`).join(", ")} - with nothing moving, that value is lost`;
-    if (strict) problems.push(err("motion", here(path), msg));
-    else problems.push(info("motion", here(path), `${msg} (informational; set "still": true or pass --still to hold the document to it)`));
+    const what = `only motion '${kind}' shows ${lost.join(", ")}`, why = "on a panel that does not animate, that value is never seen";
+    const fix = `Also show ${lost.join(", ")} as text or a bar`;
+    if (strict) problems.push(err("motion", here(path), what, why, fix));
+    else problems.push(info("motion", here(path), what, why, fix));
   }
 }
 
@@ -824,13 +831,13 @@ export function checkBudget(doc, man, problems) {
   bytes += 3 * layers * NODE_BYTES.box;
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
-    problems.push(err("budget", here("root"), `${nodes} nodes exceeds the device's limit of ${limit} — `
-      + `the device refuses it (CAP-1)`));
+    problems.push(err("budget", here("root"), `the document has ${nodes} widgets, past this panel's ${limit}`,
+      "the document is refused", `Cut ${nodes - limit} widgets, or use a repeat or a list`, { ref: "CAP-1" }));
   }
   const pool = man.pool_bytes;
   if (pool && bytes + BUDGET_BYTES.reserve > pool) {
-    problems.push(err("budget", here("root"), `its widgets cost about ${bytes} bytes of LVGL pool, and the device has `
-      + `${pool} for a document with ${BUDGET_BYTES.reserve} kept for the draw — the device refuses it (CAP-1)`));
+    problems.push(err("budget", here("root"), `the widgets need ${bytes} B of memory; this panel has ${Math.max(0, pool - BUDGET_BYTES.reserve)} B for them`,
+      "the document is refused", `Cut about ${kbText(bytes + BUDGET_BYTES.reserve - pool)} of widgets`, { ref: "CAP-1", data: { bytes, pool } }));
   }
 }
 
@@ -844,8 +851,8 @@ function exprFindings(src, loc, problems, points = false) {
   const e = scanExpr(src, points).error;
   if (!e) return;
   const at = { ...loc, token: tokenOf(e) };
-  if (e.code === "budget" || e.code === "depth") problems.push(err("budget", at, e.message));
-  else problems.push(err("schema", at, e.message, { data: { code: e.code, name: e.name, detail: e.detail } }));
+  if (e.code === "budget" || e.code === "depth") problems.push(err("budget", at, e.what, e.why, e.fix));
+  else problems.push(err("schema", at, e.what, e.why, e.fix, { data: { code: e.code, name: e.name, detail: e.detail } }));
 }
 
 export function checkExpr(src, where, problems) {
@@ -871,14 +878,21 @@ function boundKeys(doc) {
 const isGlobal = (k) => Object.hasOwn(globalsData.keys, k);
 class StateKeys extends Set { has(k) { return isGlobal(k) || super.has(k); } }
 
-function checkReservedNameCollisions(state, problems) {
+/* A state key named like a name a line's point expression binds (vw, vh, mm, pct, progress) is shadowed only
+ * where such an expression reads that name: elsewhere the state key reads as written. */
+function checkReservedNameCollisions(doc, state, problems) {
   const declared = new StateKeys(Object.keys(state || {}).filter((k) => !isGlobal(k)));
   for (const k of Object.keys(state || {}).filter(isGlobal).sort()) {
-    problems.push(warn("global", { state: k }, `state '${k}' is a global key: the panel reads it from the host only, never from the state`));
+    problems.push(warn("global", { state: k }, `state '${k}' is a global the panel supplies`, "the value in the state is never read",
+      `Rename the state key, or drop it and read the panel's '${k}'`, { ref: "UI-89" }));
   }
-  for (const name of [...declared].filter((n) => SHADOWING.includes(n)).sort()) {
-    problems.push(warn("binding", { state: name }, `state '${name}' collides with a reserved points-expr identifier `
-      + `(${[...SHADOWING].sort().join(", ")}) - a points-expr can never read it by that name`));
+  const shadowed = new Map();
+  for (const site of docExprs(doc)) {
+    for (const n of exprNames(site.src)) if (SHADOWING.includes(n) && site.names.has(n) && !shadowed.has(n)) shadowed.set(n, `${site.path}${site.suffix}`);
+  }
+  for (const name of [...declared].filter((n) => shadowed.has(n)).sort()) {
+    problems.push(warn("binding", { state: name }, `state '${name}' has the name a line's point expression gives its own value (${shadowed.get(name)})`,
+      "that expression reads the line's value, never the state", "Rename the state key"));
   }
   return declared;
 }
@@ -904,12 +918,12 @@ function repeatBindingNames(path, node, declared, state, problems) {
 function checkBindingArray(loc, what, key, count, declared, state, problems) {
   const arr = state[key];
   if (!declared.has(key)) {
-    problems.push(err("binding", loc, `${what} binds undeclared state '${key}'`));
+    problems.push(err("binding", loc, `${what} reads '${key}', which the state does not declare`, "the document is refused", `Declare '${key}' in the state, or correct the name`));
   } else if (!Array.isArray(arr)) {
-    problems.push(err("binding", loc, `${what} over '${key}', which is not an array in the state`));
+    problems.push(err("binding", loc, `${what} reads '${key}', which is not a list in the state`, "the document is refused", `Make '${key}' a list`));
   } else if (Number.isInteger(count) && arr.length < count) {
-    problems.push(err("binding", loc, `${what} over '${key}' has ${arr.length} element(s) `
-      + `for count ${count} - instance ${arr.length} reads nothing`));
+    problems.push(err("binding", loc, `${what} reads '${key}', a list of ${arr.length} for ${count} copies`,
+      `copies ${arr.length + 1} to ${count} read nothing`, `Give '${key}' ${count} items, or lower the count`));
   }
 }
 
@@ -925,13 +939,13 @@ function* walkNames(node, path, repeatNames, declared, state, problems) {
 
 function checkEach(path, n, declared, state, problems) {
   if ((n.children || []).length !== 1) {
-    problems.push(err("schema", here(path), "an each container has exactly one child, the template"));
+    problems.push(err("schema", here(path), `this \`each\` list has ${(n.children || []).length} children`, "it takes exactly one, the template for every item", "Keep one child and put the rest inside it"));
   }
   const key = n.each.$;
   const at = here(path, { property: ["each"] });
   if (state != null) {
-    if (!declared.has(key)) problems.push(err("binding", at, `each binds undeclared state '${key}'`));
-    else if (!Array.isArray(state[key])) problems.push(err("binding", at, `each over '${key}', which is not an array in the state`));
+    if (!declared.has(key)) problems.push(err("binding", at, `\`each\` reads '${key}', which the state does not declare`, "the document is refused", `Declare '${key}' as a list in the state`));
+    else if (!Array.isArray(state[key])) problems.push(err("binding", at, `\`each\` reads '${key}', which is not a list in the state`, "the document is refused", `Make '${key}' a list`));
   }
 }
 
@@ -952,7 +966,8 @@ function checkExprNumbers(path, n, repeatNames, problems) {
   for (const name of [...nodeExprNames(n)].sort()) {
     const arr = repeatNames.get(name);
     if (arr && arr.some((x) => typeof x !== "number")) {
-      problems.push(err("binding", here(path), `an expression reads repeat.binding.${name}, whose array holds non-numbers`));
+      problems.push(err("binding", here(path), `an expression reads '${name}', whose list holds values that are not numbers`,
+        "those copies compute nothing", `Make every item of '${name}' a number`, { ref: "UI-51" }));
     }
   }
 }
@@ -962,24 +977,24 @@ function checkNodeBindings(path, n, inside, repeatNames, declared, state, proble
   for (const { prop, key, property, token } of bindingsOf(n)) {
     const at = here(path, token ? { property, token } : { property });
     if (typeof key === "string" && key.startsWith(".")) {
-      if (!inside) problems.push(err("binding", at, `'${prop}' reads item field '${key}' outside an each`));
+      if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", "Move the node into the list's template"));
       continue;
     }
     if (repeatNames.has(key)) continue;
-    if (state != null && !declared.has(key)) problems.push(err("binding", at, `'${prop}' binds undeclared state '${key}'`));
+    if (state != null && !declared.has(key)) problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", `Declare '${key}' in the state, or correct the name`));
   }
 }
 
 export function checkBindings(doc, state, problems) {
-  const declared = checkReservedNameCollisions(state, problems);
+  const declared = checkReservedNameCollisions(doc, state, problems);
   /* A class's `while` conditions read state as a node's do. @req UI-66 */
   for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
     (Array.isArray(st?.while) ? st.while : []).forEach((en, i) => {
       const keys = !isObj(en) ? [] : typeof en.$ === "string" ? [[en.$, null]] : typeof en.expr === "string" ? [...exprNameTokens(en.expr)] : [];
       for (const [key, token] of keys) {
         if (state != null && !key.startsWith(".") && !declared.has(key)) {
-          problems.push(err("binding", { style: name, property: ["while", i], ...(token ? { token } : {}) },
-            `style '${name}': 'while.${i}' binds undeclared state '${key}'`));
+          problems.push(styleFinding(err, "binding", name, `reads '${key}' in while.${i}, which the state does not declare`,
+            "the document is refused", `Declare '${key}' in the state, or correct the name`, { property: ["while", i], ...(token ? { token } : {}) }));
         }
       }
     });
@@ -999,13 +1014,14 @@ export function checkBindings(doc, state, problems) {
     const rest = Object.fromEntries(Object.entries(layer).filter(([k]) => k !== "root"));
     for (const { prop, key, property, token } of bindingsOf(rest)) {
       if (state != null && !declared.has(key)) {
-        problems.push(err("binding", here(`layers/${i}`, token ? { property, token } : { property }), `'${prop}' binds undeclared state '${key}'`));
+        problems.push(err("binding", here(`layers/${i}`, token ? { property, token } : { property }), `'${prop}' reads '${key}', which the state does not declare`,
+          "the document is refused", `Declare '${key}' in the state, or correct the name`));
       }
     }
   });
   if (state != null) {
     for (const unused of [...declared].filter((k) => !boundKeys(doc).has(k)).sort()) {
-      problems.push(info("binding", { state: unused }, `state '${unused}' is declared but never bound`));
+      problems.push(info("binding", { state: unused }, `state '${unused}' is declared and nothing reads it`, "it is sent for nothing", `Remove '${unused}' from the state`));
     }
   }
 }
@@ -1026,7 +1042,7 @@ function editDistance(a, b) {
 const GLOBAL_KEYS = Object.keys(globalsData.keys);
 const didYouMean = (k) => {
   const near = GLOBAL_KEYS.map((g) => [editDistance(k, g), g]).sort((a, b) => a[0] - b[0])[0];
-  return near && near[0] <= 3 ? ` - did you mean '${near[1]}'?` : "";
+  return near && near[0] <= 3 ? near[1] : null;
 };
 
 /* Every key a `set` action or a drag part writes, with where. */
@@ -1052,7 +1068,7 @@ export function checkGlobals(doc, man, problems) {
   for (const k of [...read].sort()) {
     if (!(k in declared)) {
       problems.push(err("global", { path: "globals", where: "globals", property: [k] },
-        `reads global '${k}' without declaring it in \`globals\`: the panel feeds only what a document declares`));
+        `the document reads the global '${k}' and does not declare it`, "the panel supplies only declared globals", `Add '${k}' to \`globals\` with a default`, { ref: "UI-89" }));
     }
   }
   const provides = man && Array.isArray(man.globals) ? new Set(man.globals) : null;
@@ -1060,21 +1076,24 @@ export function checkGlobals(doc, man, problems) {
     const at = { path: "globals", where: `globals/${k}`, property: [k] };
     const spec = globalsData.keys[k];
     if (!spec) {
-      const why = /^g\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/.test(k) ? "a panel provides" : "- a global key is `g.` and a dotted lower-case name";
-      problems.push(err("global", at, `'${k}' is no global ${why} (globals.json v${globalsData.version})${didYouMean(k)}`));
+      const near = didYouMean(k);
+      const shaped = /^g\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/.test(k);
+      problems.push(err("global", at, shaped ? `'${k}' is not a global any panel supplies` : `'${k}' is not a global's name`,
+        "the document is refused", near ? `Did you mean '${near}'?` : shaped ? "Use a global the panel lists" : "Name a global `g.` and dotted lower-case words",
+        { ref: "UI-89" }));
       continue;
     }
     const num = typeof dflt === "number";
     if (spec.type === "integer" && !(num && Number.isInteger(dflt))) {
-      problems.push(err("global", at, `'${k}' is an integer; its default ${JSON.stringify(dflt)} is not`));
+      problems.push(err("global", at, `the default of '${k}' is ${JSON.stringify(dflt)}, not a whole number`, "the document is refused", "Give a whole-number default"));
     } else if (num && (dflt < spec.min || dflt > spec.max)) {
-      problems.push(err("global", at, `'${k}' runs ${spec.min}..${spec.max}; its default ${dflt} is outside`));
+      problems.push(err("global", at, `the default of '${k}' is ${dflt}, outside ${spec.min} to ${spec.max}`, "the document is refused", `Give a default from ${spec.min} to ${spec.max}`));
     }
-    if (!read.has(k)) problems.push(info("global", at, `'${k}' is declared but never read`));
-    if (provides && !provides.has(k)) problems.push(warn("global", at, `this panel does not provide '${k}': it shows the default ${JSON.stringify(dflt)}`));
+    if (!read.has(k)) problems.push(info("global", at, `the global '${k}' is declared and nothing reads it`, "the panel feeds it for nothing", `Remove '${k}' from \`globals\``));
+    if (provides && !provides.has(k)) problems.push(warn("global", at, `this panel does not supply '${k}'`, `it always shows the default, ${JSON.stringify(dflt)}`, "Check the default reads well, or target a panel that supplies it"));
   }
   for (const [at, key] of writtenKeys(doc)) {
-    if (isGlobal(key) || key in declared) problems.push(err("global", at, `'${key}' is a global: the host writes it, a document only reads it`));
+    if (isGlobal(key) || key in declared) problems.push(err("global", at, `this writes '${key}', a global the panel supplies`, "a document may only read a global", "Write a state key of your own instead"));
   }
 }
 
@@ -1086,9 +1105,9 @@ export function checkShared(doc, problems) {
   for (const [i, k] of doc.shared.entries()) {
     const at = { path: "shared", where: `shared/${k}`, property: [k] };
     if (typeof k !== "string") continue;
-    if (doc.shared.indexOf(k) !== i) problems.push(err("shared", at, `'${k}' is listed twice`));
-    if (isGlobal(k) || /^g\./.test(k)) problems.push(err("shared", at, `'${k}' is a global: the host writes it, it is never shared`));
-    else if (!used.has(k)) problems.push(info("shared", at, `'${k}' is declared shared but nothing reads or writes it`));
+    if (doc.shared.indexOf(k) !== i) problems.push(err("shared", at, `'${k}' is listed twice in \`shared\``, "the document is refused", "Remove the second entry"));
+    if (isGlobal(k) || /^g\./.test(k)) problems.push(err("shared", at, `'${k}' in \`shared\` is a global`, "the panel supplies globals, so no one else writes them", `Remove '${k}' from \`shared\``, { ref: "PRO-7" }));
+    else if (!used.has(k)) problems.push(info("shared", at, `'${k}' is shared and nothing reads or writes it`, "sharing it does nothing", `Remove '${k}' from \`shared\``));
   }
 }
 
@@ -1099,11 +1118,11 @@ export function checkIds(doc, problems) {
   (doc.layers || []).forEach((layer, i) => seen.set(layer.id, `layers/${i}`));
   for (const [path, n] of walkDoc(doc)) {
     if (!("id" in n)) {
-      if (n.on) problems.push(err("schema", here(path), "interactive node has no id — its events cannot be attributed"));
+      if (n.on) problems.push(err("schema", here(path), "this node has `on` actions and no `id`", "the panel cannot say which node sent an event", "Give it an `id`"));
       continue;
     }
     if (seen.has(n.id)) {
-      problems.push(err("schema", here(path, { property: ["id"] }), `id '${n.id}' already used at ${seen.get(n.id)}`,
+      problems.push(err("schema", here(path, { property: ["id"] }), `the id '${n.id}' is also used at ${seen.get(n.id)}`, "events and routes cannot tell the two apart", "Give each node its own id",
         { related: { path: seen.get(n.id), property: ["id"] }, data: { code: "duplicate-id", id: n.id } }));
     }
     seen.set(n.id, path);
@@ -1126,9 +1145,8 @@ export function checkPercent(doc, problems) {
     const total = shares.reduce((a, b) => a + b, 0);
     const gap = n.gap ?? 0;
     if (total > 100 || (total === 100 && gap)) {
-      problems.push(warn("percent", here(path), `children ask for ${total}% of the ${axis} `
-        + `plus gap ${JSON.stringify(gap)} between them - the last one `
-        + `overflows; use \`fill\` for shares`));
+      problems.push(warn("percent", here(path), `the children ask for ${total}% of the ${axis}${gap ? ` plus ${JSON.stringify(gap)} gaps` : ""}`,
+        "the last one spills past the edge", "Size them with `fill` and `grow` instead"));
     }
   }
 }
@@ -1138,8 +1156,8 @@ export function checkScrollIds(doc, problems) {
   for (const [path, raw] of walkDoc(doc)) {
     const n = patched(doc, raw, null);
     if ("id" in n || !((typeof n.scroll === "string" && n.scroll !== "none") || n.each)) continue;
-    problems.push(warn("scroll-id", here(path), `this ${n.each ? "`each`" : "scrolling container"} has no \`id\`: `
-      + "a new document finds it only by its place in the tree, so a node added before it loses its scroll - give it an id"));
+    problems.push(warn("scroll-id", here(path), `this ${n.each ? "`each` list" : "scrolling container"} has no \`id\``,
+      "if a node is added before it, a new document loses its scroll position", "Give it an `id`", { ref: "HA-2" }));
   }
 }
 
@@ -1152,9 +1170,9 @@ export function checkCache(doc, problems) {
     const scrolls = (typeof n.scroll === "string" && n.scroll !== "none") || n.each;
     const holder = scrolls && cached.find((p) => path === p || path.startsWith(`${p}/`));
     if (holder) {
-      problems.push(warn("cache", here(holder), "this cached surface holds a scrolling container, which changes it "
-        + "at every step: it draws directly while it scrolls and its copy only takes PSRAM - cache the still backdrop "
-        + "under the list instead"));
+      problems.push(warn("cache", here(holder), "this cached surface holds a scrolling list",
+        "the list changes it at every scroll step, so the cached copy only takes memory", "Cache the still backdrop under the list instead",
+        { ref: "UI-94" }));
     }
   }
 }
@@ -1174,10 +1192,8 @@ export function checkGrowAxis(doc, problems) {
       const pt = patched(doc, raw, null).type;
       if (pt === kt && k.grow != null) continue;
       if (pt === "box" || (["row", "col"].includes(pt) && pt !== kt)) continue;
-      problems.push(warn("grow", here(`${path}/${i}`), `a child states \`grow\` but this ${kt} `
-        + `states no ${axis} of its own and nothing sizes it - `
-        + `\`grow\` divides space this ${kt} does not have; `
-        + `give it \`${axis}: "fill"\` (or a length/percent)`));
+      problems.push(warn("grow", here(`${path}/${i}`), `a child has \`grow\`, and this ${kt} has no ${axis} of its own`,
+        "there is no spare space, so the child does not grow", `Give the ${kt} \`${axis}: "fill"\` or a length`));
     }
   }
 }
@@ -1203,19 +1219,20 @@ export function checkStableText(doc, problems) {
     for (const [i, kid] of kids.entries()) {
       const k = { ...patched(doc, kid, null), ...(isObj(kid.style) ? kid.style : {}) };
       const t = kid.text;
-      if (k.type !== "label" || !isObj(t) || typeof t.$ !== "string") continue;
+      /* A pick (`then`/`else`) shows one of two written strings, not a number. */
+      if (k.type !== "label" || !isObj(t) || typeof t.$ !== "string" || "then" in t || "else" in t) continue;
       const drag = dragged.has(t.$);
       if (!drag && !numeric.has(t.$) && !["min", "max", "step"].some((p) => p in t)) continue;
       const at = here(`${path}/${i}`, { property: ["text"] });
       if (drag && !("step" in t)) {
-        problems.push(warn("stable-text", at, `a drag part writes '${t.$}' but this text states no \`step\` - `
-          + "its decimals follow the value, so 20 and 20.5 differ in length; give the binding the part's `step`"));
+        problems.push(warn("stable-text", at, `this text shows '${t.$}', which a drag writes, with no \`step\``,
+          "its decimals come and go, so it jumps in width as the finger moves", "Give the binding the drag part's `step`", { ref: "UI-7" }));
       }
       const held = "reserve" in k || ("min" in t && "max" in t) || definite(k.width)
         || (kids.length === 1 && definite(pn[pn.type === "row" ? "width" : "height"]));
       if (!held) {
-        problems.push(warn("stable-text", at, `this bound number's width follows its value, so the ${pn.type} `
-          + "moves or re-centres what is beside it; give the binding `min` and `max`, or the label a `reserve` or a `width`"));
+        problems.push(warn("stable-text", at, `this number's width changes with its value`,
+          `the ${pn.type} shifts what is beside it on every change`, "Give the binding `min` and `max`, or the label a `width`", { ref: "UI-7" }));
       }
     }
   }
@@ -1258,17 +1275,14 @@ function gridRows(doc, node, cls, cols) {
 
 function gridShape(e, path, out) {
   if (e.type !== "row") {
-    out.push(err("grid", here(path), `\`columns\` on a \`${e.type}\`. It is honoured `
-      + `on a \`row\` and nowhere else — on a \`col\` it would `
-      + `have to mean a second fill order (SPEC.md section 3)`));
+    out.push(err("grid", here(path), `\`columns\` is set on a ${e.type}`, "only a row lays its children out as a grid", "Make the node a row, or drop `columns`"));
     return false;
   }
   if (e.wrap) {
-    out.push(err("grid", here(path), "`wrap` beside `columns`. `columns` IS the wrap point; delete the `wrap`"));
+    out.push(err("grid", here(path), "this grid also has `wrap`", "`columns` already sets where the rows break", "Delete `wrap`"));
   }
   if (e.justify === "space_between") {
-    out.push(err("grid", here(path), "`justify: space_between` on a grid — its columns "
-      + "are already even, so there is nothing to distribute"));
+    out.push(err("grid", here(path), "this grid has `justify: space_between`", "its columns are already even, so there is nothing to spread", "Delete the `justify`"));
   }
   return true;
 }
@@ -1281,8 +1295,7 @@ function gridFindings(doc, n, cls, path) {
 
   if (cols == null) {
     if (kids.some((k) => "span" in patched(doc, k, cls))) {
-      out.push(err("grid", here(path), "a child says `span` and this container "
-        + "has no `columns` — only a grid has cells to span"));
+      out.push(err("grid", here(path), "a child has `span`, and this container has no `columns`", "only a grid has cells to span", "Give the container `columns`, or drop the `span`"));
     }
     return out;
   }
@@ -1291,26 +1304,22 @@ function gridFindings(doc, n, cls, path) {
   kids.forEach((k, i) => {
     const span = patched(doc, k, cls).span;
     if (span != null && span > cols) {
-      out.push(err("grid", here(`${path}/${i}`), `\`span\` ${span} in a grid ${cols} columns wide`));
+      out.push(err("grid", here(`${path}/${i}`), `\`span\` is ${span} in a grid ${cols} columns wide`, "the cell cannot be wider than the grid", `Use a span of ${cols} or less`));
     }
   });
 
   const rows = gridRows(doc, e, cls, cols);
   if (rows > GRID_MAX_ROWS) {
-    out.push(err("grid", here(path), `${kids.length} children in ${cols} columns is `
-      + `${rows} rows and ${GRID_MAX_ROWS} is the bound — `
-      + `sixteen rows on the shortest panel in TOUCH.md section 13 are 11 px each `
-      + `against a 46 px target. The renderer falls back to a flow, which is not `
-      + `what this document asked for`));
+    out.push(err("grid", here(path), `${kids.length} children in ${cols} columns make ${rows} rows, past the panel's ${GRID_MAX_ROWS}`,
+      "the panel lays them out as a plain row instead", "Add columns, or split the grid"));
   }
 
   let col = 0;
   kids.forEach((k, i) => {
     const span = Math.min(Math.max(parseInt(patched(doc, k, cls).span ?? 1, 10), 1), cols);
     if (col + span > cols) {
-      out.push(warn("grid", here(`${path}/${i}`), `a \`span\` of ${span} does not fit `
-        + `the ${cols - col} column(s) left on its line, so it starts the next one `
-        + `and leaves them empty`));
+      out.push(warn("grid", here(`${path}/${i}`), `a span of ${span} does not fit the ${cols - col} ${cols - col === 1 ? "column" : "columns"} left on its row`,
+        "it starts a new row and leaves a gap", "Reorder the children, or change the span"));
       col = 0;
     }
     col = (col + span) % cols;
@@ -1319,8 +1328,7 @@ function gridFindings(doc, n, cls, path) {
   kids.forEach((k, i) => {
     for (const axis of ["width", "height"]) {
       if (pct(patched(doc, k, cls)[axis]) !== null) {
-        out.push(warn("grid", here(`${path}/${i}`), `\`${axis}\` in percent inside a `
-          + "grid is a share of the whole grid, not of the cell — `fill` is the cell"));
+        out.push(warn("grid", here(`${path}/${i}`), `\`${axis}\` is a percentage inside a grid`, "it is a share of the whole grid, not of the cell", `Use \`${axis}: "fill"\` to fill the cell`));
       }
     }
   });
@@ -1346,7 +1354,7 @@ export function checkGrid(doc, problems) {
       for (const f of gridFindings(doc, n, cls, path)) {
         if (seen.has(line(f))) continue;
         seen.add(line(f));
-        problems.push({ ...f, message: `on \`${cls}\`, ${f.message}` });
+        problems.push({ ...f, message: `on ${cls} panels, ${f.message}` });
       }
     }
   }
@@ -1381,8 +1389,8 @@ export function checkStyleDup(doc, problems) {
     const refs = plainRefs(n);
     for (const k of refs ? [...STYLE_KEYS].sort() : []) {
       if (!(k in n) || effective(styles, refs, k) !== n[k]) continue;
-      problems.push(warn("style-dup", here(path), `\`${k}: ${JSON.stringify(n[k])}\` is already what `
-        + `'${refs.join(" ")}' applies, so this copy decides nothing`));
+      problems.push(warn("style-dup", here(path), `\`${k}: ${JSON.stringify(n[k])}\` repeats what the class '${refs.join(" ")}' sets`,
+        "this copy decides nothing, and hides the class's value if it changes", `Delete \`${k}\` here`));
     }
   }
 }
@@ -1406,12 +1414,8 @@ export function checkFontRoles(doc, problems) {
       const bad = [...new Set(n.text.split(""))].filter((c) => !DIGIT_GLYPHS.has(c)).sort();
       if (bad.length) {
         const face = DIGIT_ONLY_ROLES[role];
-        problems.push(warn("font", here(path),
-          `\`${bad.join("")}\` in text drawn at role '${role}'. `
-          + `${face} carries 20 glyphs — digits and punctuation — and `
-          + `nothing else, so every one of those characters falls back `
-          + `to montserrat_14 and renders at 14 px inside the role's `
-          + `own line [esp32s3, from the face's cmap]`));
+        problems.push(warn("font", here(path), `the font '${role}' has only digits and punctuation, and this text has '${bad.join("")}'`,
+          "those letters fall back to a small 14 px font", "Use a text font such as title for words", { data: { face } }));
       }
     }
   }
@@ -1458,11 +1462,8 @@ function checkArcSweep(name, body, problems) {
     if (hasFrom === hasTo) continue;
     const one = hasFrom ? "from" : "to";
     const other = hasFrom ? "to" : "from";
-    problems.push(styleFinding(warn, "arc", name, `${where}: \`${one}\` `
-      + `without \`${other}\` leaves the other end of `
-      + "the sweep at the device default, which is "
-      + "LVGL's 135-to-45 gauge. Write both; equal "
-      + "values are the full circle"));
+    problems.push(styleFinding(warn, "arc", name, `sets \`${one}\` without \`${other}\`${where}`,
+      "the other end falls back to the panel's 135 to 45 degree gauge", `Set \`${other}\` too; equal values draw a full circle`));
   }
 }
 
@@ -1471,7 +1472,7 @@ export function checkArc(doc, problems) {
   for (const [name, body] of Object.entries(doc.classes || {})) {
     checkArcSweep(name, body, problems);
     if (ARC_KEYS.some((k) => k in body) && !arcClasses.has(name)) {
-      problems.push(styleFinding(info, "arc", name, " carries arc keys and no arc references it"));
+      problems.push(styleFinding(info, "arc", name, "sets arc properties and no arc uses it", "those properties do nothing", "Delete them, or use the class on an arc"));
     }
   }
 }
@@ -1482,23 +1483,22 @@ const hasKey = (v, key) => (Array.isArray(v) ? v.some((x) => hasKey(x, key))
   : isObj(v) && (Object.hasOwn(v, key) || Object.values(v).some((x) => hasKey(x, key))));
 
 // render.wasm and callgrind on 32x32 cells (display-fleet ~/research/nested-repeat-measured-2026-10-05.md).
-const NEST_NOTE = "a nested repeat evaluates both indexes' expressions again per instance at every state change that re-reads "
-  + "its shapes: on a 32x32 grid a patch cost +14.8% Ir nested and +4.2% as flat repeats (each against the grid written out), "
-  + "while nested held 4.4 KB less heap - flat repeats are cheaper per state change";
+const NEST_NOTE = ["this repeat holds a repeat", "each state change redraws it about 10% slower than flat repeats, for about 4 KB less memory",
+  "Keep it to save memory, or flatten it if the shapes change often"];
 
 /* A repeat in group `group`, `depth` repeats deep: its `as`, and what holding a repeat asks of it. */
 function checkGroupRepeat(node, path, depth, group, problems) {
   const at = here(path, { property: ["as"] });
-  if (typeof node.as === "string" && depth) problems.push(err("schema", at, "`as` names an outer repeat's index; an inner repeat's is `i`"));
+  if (typeof node.as === "string" && depth) problems.push(err("schema", at, "an inner repeat has `as`", "only the outer repeat names its index; the inner one is `i`", "Delete `as` here"));
   const binds = (n) => isObj(n.binding) && Object.hasOwn(n.binding, node.as);
   if (typeof node.as === "string" && (isRuleName(node.as) || binds(group) || [...walk(node)].some(([, n]) => n.type === "repeat" && binds(n)))) {
-    problems.push(err("schema", at, `\`as\` '${node.as}' is a name the grammar or a \`binding\` already gives a value`));
+    problems.push(err("schema", at, `\`as\` '${node.as}' is already a name in this expression's scope`, "the two would clash", "Pick another name for the index"));
   }
   if (depth || !(node.children || []).some((k) => isObj(k) && k.type === "repeat")) return;
-  if (typeof node.as !== "string") problems.push(err("schema", here(path), "a repeat holding a repeat names its index with `as`: inside, `i` is the inner repeat's"));
-  if ("binding" in node) problems.push(err("schema", here(path, { property: ["binding"] }), "a repeat holding a repeat takes no `binding`: the inner repeat's hides it"));
-  if (hasKey(node.children, "ease")) problems.push(err("schema", here(path), "nothing under a nested repeat eases: an ease slot is keyed by the inner index alone"));
-  problems.push(info("repeat", here(path), NEST_NOTE));
+  if (typeof node.as !== "string") problems.push(err("schema", here(path), "this repeat holds a repeat and has no `as`", "inside, `i` is the inner repeat's index, so the outer one has no name", "Name the outer index with `as`", { ref: "UI-59" }));
+  if ("binding" in node) problems.push(err("schema", here(path, { property: ["binding"] }), "this repeat holds a repeat and has a `binding`", "the inner repeat's names hide it", "Move the `binding` to the inner repeat", { ref: "UI-59" }));
+  if (hasKey(node.children, "ease")) problems.push(err("schema", here(path), "something under a nested repeat has `ease`", "the panel cannot ease a node two repeats deep", "Remove the `ease`", { ref: "UI-59" }));
+  problems.push(info("repeat", here(path), NEST_NOTE[0], NEST_NOTE[1], NEST_NOTE[2], { ref: "UI-59" }));
 }
 
 export function checkRepeat(doc, problems) {
@@ -1506,13 +1506,13 @@ export function checkRepeat(doc, problems) {
     const isRepeat = node.type === "repeat";
     // schemacheck.js checks types, not ranges: $defs/node_repeat's count, restated.
     if (isRepeat && !(nodeRepeatCount(node) !== null && node.count <= 16)) {
-      problems.push(err("schema", here(path), "a repeat's count is a literal 0..16"));
+      problems.push(err("schema", here(path), "this repeat's count is not a whole number from 0 to 16", "the document is refused", "Write the count as a number from 0 to 16"));
     }
     if (isRepeat && (inEach || (depth && !group))) {
-      const where = inEach ? "an each container's row template" : "another repeat outside a shapes group";
-      problems.push(err("schema", here(path), `a repeat nested inside ${where} is refused`));
+      problems.push(err("schema", here(path), inEach ? "this repeat is inside an `each` list's template" : "this repeat is inside another repeat, outside a shapes group",
+        "the document is refused", inEach ? "Write the copies out, or use a nested list" : "Flatten them into one repeat, or use a shapes group", { ref: "UI-51" }));
     } else if (isRepeat && depth > 1) {
-      problems.push(err("schema", here(path), "a repeat nests one level deep in a shapes group: the panel does not draw this one (F112)"));
+      problems.push(err("schema", here(path), "this repeat is two levels deep in a shapes group", "the panel draws repeats one level deep at most", "Flatten it into its parent repeat", { ref: "UI-59" }));
     }
     if (isRepeat && group) checkGroupRepeat(node, path, depth, group, problems);
     const childInEach = inEach || isObj(node.each);
@@ -1521,7 +1521,7 @@ export function checkRepeat(doc, problems) {
       childInEach, node.type === "shapes" ? node : group));
   }
   for (const [path, root] of roots(doc)) {
-    if (root.type === "repeat") problems.push(err("schema", here(path), "a repeat has no parent to expand into"));
+    if (root.type === "repeat") problems.push(err("schema", here(path), "the root is a repeat", "a repeat needs a parent to place its copies in", "Wrap the repeat in a box, row or col"));
     walkR(root, path, 0, false, null);
   }
 }
@@ -1585,16 +1585,16 @@ export function checkRepeatRuns(doc, problems) {
       if (bytes > 0 && bytes < RUN_NOTE_BYTES) { small++; smallBytes += bytes; }
       if (bytes >= RUN_NOTE_BYTES) {
         const [p, a, d] = steps[0];
-        problems.push(info("repeat", here(`${path}/${i}`), `children ${i} to ${j - 1} differ only by a constant step in `
-          + `\`${p[0]}\`: as ${reps === 1 ? "a repeat" : `${reps} repeats of up to 16`} they hold about ${aboutBytes(bytes)} less heap `
-          + `on the panel (${p.join(".")}: {"expr": "${exprNum(a)} ${d < 0 ? "-" : "+"} i * ${exprNum(Math.abs(d))}"})`));
+        problems.push(info("repeat", here(`${path}/${i}`), `children ${i} to ${j - 1} differ only by a fixed step in \`${p[0]}\``,
+          `${reps === 1 ? "a repeat" : `${reps} repeats`} would save about ${aboutBytes(bytes)} of memory`,
+          `Write them as a repeat with ${p.join(".")}: "${exprNum(a)} ${d < 0 ? "-" : "+"} i * ${exprNum(Math.abs(d))}"`, { ref: "UI-51" }));
       }
       i = j;
     }
   }
   if (smallBytes >= 1024) {
-    problems.push(info("repeat", here("root"), `${small} shorter runs of siblings differ only by a constant step too: `
-      + `as repeats they hold about ${aboutBytes(smallBytes)} less heap on the panel in all`));
+    problems.push(info("repeat", here("root"), `${small} shorter runs of siblings also differ only by a fixed step`,
+      `as repeats they would save about ${aboutBytes(smallBytes)} of memory in all`, "Write the longest runs as repeats", { ref: "UI-51" }));
   }
 }
 
@@ -1610,8 +1610,8 @@ function checkShapeClasses(doc, path, n, problems) {
     const bodies = body && typeof body === "object" ? [body, ...Object.values(body.when || {})] : [];
     const refused = [...new Set(bodies.flatMap((b) => Object.keys(b || {}).filter((k) => SHAPE_REFUSED_KEYS.includes(k))))];
     if (refused.length) {
-      problems.push(err("shapes", here(path, { property: ["class"] }), `class '${name}' states ${refused.join(", ")}, `
-        + "which a shape in a group never reads: it takes no touch and joins no layout"));
+      problems.push(err("shapes", here(path, { property: ["class"] }), `the class '${name}' sets ${refused.join(", ")} on a shape in a group`,
+        "a shape takes no touch and joins no layout, so the document is refused", `Use a class without ${refused.join(", ")} here`));
     }
   }
 }
@@ -1648,22 +1648,22 @@ export function checkShapes(doc, problems) {
   for (const [path, n, scope] of walkDoc(doc)) {
     if (n.type === "shapes") {
       if (scope.inRepeat || scope.inEach) {
-        problems.push(err("shapes", here(path), `a shapes group inside ${scope.inRepeat ? "a repeat" : "an each"} is refused - `
-          + "it updates alone, outside the instance that built it"));
+        problems.push(err("shapes", here(path), `this shapes group is inside ${scope.inRepeat ? "a repeat" : "an `each` list"}`,
+          "a group redraws on its own, apart from the copy that built it, so the document is refused", `Move the group outside, and repeat the shapes inside it`));
       }
       const { shapes, points } = shapesIn(n.children || []);
       if (shapes > SHAPES_MAX) {
-        problems.push(err("shapes", here(path, { property: ["children"] }), `a shapes group of ${shapes} shapes (${points} points, `
-          + `repeats expanded) is past the device's limit of ${SHAPES_MAX} - the panel draws none of it (CAP-1)`));
+        problems.push(err("shapes", here(path, { property: ["children"] }), `this group draws ${shapes} shapes, past the panel's ${SHAPES_MAX}`,
+          "the panel draws none of it", "Split it into two groups, or draw fewer shapes", { ref: "CAP-1" }));
       }
       const reps = repeatEntries(n.children || []);
       if (reps > REPS_MAX) {
-        problems.push(err("shapes", here(path, { property: ["children"] }), `a shapes group of ${reps} repeat instances is past `
-          + `the device's limit of ${REPS_MAX} - the panel draws none of it (F113)`));
+        problems.push(err("shapes", here(path, { property: ["children"] }), `this group's repeats make ${reps} copies, past the panel's ${REPS_MAX}`,
+          "the panel draws none of it", "Use fewer repeats, or split the group", { ref: "UI-59" }));
       }
       for (const name of Object.keys(n.binding || {}).filter((k) => isRuleName(k))) {
-        problems.push(err("shapes", here(path, { property: ["binding", name] }), `binding '${name}' is a name the `
-          + "expression grammar binds by rule; an expression would never read it"));
+        problems.push(err("shapes", here(path, { property: ["binding", name] }), `the binding '${name}' has a name expressions already use`,
+          `an expression reads the built-in '${name}', never this binding`, "Rename the binding"));
       }
     }
     if (scope.inShapes) checkShapeClasses(doc, path, n, problems);
@@ -1685,7 +1685,8 @@ export function checkAt(doc, problems) {
   function walkA(node, path, parent, inRepeat) {
     seen.set(node, [path, parent]);
     if ("at" in node && (!parent || !["box", "shapes"].includes(parent.type))) {
-      problems.push(err("schema", here(path), `\`at\` places a widget inside a box, and this one sits in ${parent ? parent.type : "no parent"}`));
+      problems.push(err("schema", here(path), `this node has \`at\` and sits in ${parent ? `a ${parent.type}` : "no parent"}`,
+        "`at` places a node only inside a box or a shapes group", "Move the node into a box, or drop `at`"));
     }
     const isRepeat = nodeRepeatCount(node) !== null;
     if (parent && !isRepeat) kids.set(parent, [...(kids.get(parent) || []), "at" in node]);
@@ -1697,11 +1698,11 @@ export function checkAt(doc, problems) {
     const sized = patched(doc, box, null);   // a size its class states is its own (#1008)
     const hugging = hugs(sized, parent, "width") || hugs(sized, parent, "height");
     if (box.type === "box" && flags.every(Boolean) && hugging) {
-      problems.push(warn("at", here(path), "this box hugs and holds only `at` children, which take "
-        + "no space - it is as small as its padding and they all sit at its centre"));
+      problems.push(warn("at", here(path), "this box sizes to its children, and they all use `at`, which takes no space",
+        "the box shrinks and stacks them at its centre", "Give the box a width and a height"));
     } else if (box.type === "shapes" && hugging) {
-      problems.push(warn("at", here(path), "this shapes group hugs, and nothing it draws has a size of its own - "
-        + "give it a width and a height"));
+      problems.push(warn("at", here(path), "this shapes group sizes to what it draws, and shapes have no size of their own",
+        "it shrinks to nothing", "Give the group a width and a height"));
     }
   }
 }
@@ -1713,10 +1714,8 @@ export function checkHExprOne(path, h, problems, inRepeat = false, prop = "heigh
   exprFindings(h.expr, here(path, where ? { where, property } : { property }), problems);
   const refused = unboundRuleNames(h.expr, names ?? new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
   for (const [name, token] of byName(refused)) {
-    problems.push(err("schema", here(path, { property, token }), `bound '${prop}' expression references `
-      + `'${name}', which has no per-frame or `
-      + "resize trigger there - it would render "
-      + "frozen between state changes"));
+    problems.push(err("schema", here(path, { property, token }), `the \`${prop}\` expression reads '${name}', which never changes here`,
+      "the value would freeze until the next state change", `Remove '${name}', or move it where it is updated`));
   }
 }
 
@@ -1732,8 +1731,7 @@ function checkSizePct(path, prop, src, problems) {
     else if (text === ")") calls.pop();
     else if (t.type === "number" && text.endsWith("%") && calls.includes(true)) {
       problems.push(err("schema", here(path, { property: [prop], token: { at: t.at, end: t.end } }),
-        `\`${text}\` inside a function - a \`${prop}\` expression reads \`%\` of the parent's `
-        + "content box as a part of its own, which a function would not scale; keep it outside"));
+        `\`${text}\` is inside a function in a \`${prop}\` expression`, "a percentage there does not follow the parent's size", `Keep the \`${text}\` outside the function`, { ref: "UI-55" }));
     }
   }
 }
@@ -1744,13 +1742,13 @@ function checkPointsExpr(site, problems) {
   exprFindings(site.src, loc, problems, true);
   if (scanExpr(site.src, true).error) return;
   for (const [name, token] of unboundRuleNames(site.src, site.names)) {
-    problems.push(err("schema", { ...loc, token }, `references '${name}', which only a \`repeat\` block's `
-      + "`period` binds - here it is always 0"));
+    problems.push(err("schema", { ...loc, token }, `this point reads '${name}' outside a repeat block with a \`period\``,
+      "it is always 0 here", `Move it into a repeat block with a \`period\`, or remove '${name}'`));
   }
   const progress = readNames(site.src, (n) => n === "progress").get("progress");
   if (progress && site.names.has("progress") && !site.node.points[site.property[1]].repeat.period) {
-    problems.push(err("schema", { ...loc, token: progress }, "references 'progress' but this "
-      + "'repeat' block states no 'period' - renders frozen at progress=0"));
+    problems.push(err("schema", { ...loc, token: progress }, "this point reads 'progress' and its repeat block has no `period`",
+      "progress stays 0, so nothing moves", "Give the repeat block a `period` in ms"));
   }
 }
 
@@ -1759,7 +1757,8 @@ function checkSetExpr(site, problems) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems);
   for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
-    problems.push(err("schema", { ...loc, token }, `a \`set\` expression is read once, at the ${site.path === "on" ? "swipe" : "tap"}: '${name}' is not bound there`));
+    problems.push(err("schema", { ...loc, token }, `this \`set\` reads '${name}', which has no value at the ${site.path === "on" ? "swipe" : "tap"}`,
+      "a `set` is computed once from the state alone", `Remove '${name}' from the expression`));
   }
 }
 
@@ -1806,8 +1805,7 @@ function checkLineShapes(doc, problems) {
         : `${stated.slice(0, -1).map((k) => `\`${k}\``).join(", ")} and \`${stated[stated.length - 1]}\``;
       const verb = losers.length === 1 ? "is" : "are";
       const losersNamed = losers.map((k) => `\`${k}\``).join(" and ");
-      problems.push(warn("line", here(path), `a line carries ${named} - `
-        + `\`${winner}\` wins, ${losersNamed} ${verb} silently unused`));
+      problems.push(warn("line", here(path), `this line has ${named}`, `only \`${winner}\` is drawn; ${losersNamed} ${verb} ignored`, `Remove ${losersNamed}`));
     }
   }
 }
@@ -1823,7 +1821,8 @@ function checkLineStyleRefs(doc, problems) {
   }
   for (const [name, body] of Object.entries(doc.classes || {})) {
     if (LINE_KEYS.some((k) => k in body) && !lineClasses.has(name)) {
-      problems.push(styleFinding(info, "line", name, " carries line keys and no line references it"));
+      problems.push(styleFinding(info, "line", name, `sets ${LINE_KEYS.filter((k) => k in body).join(", ")}, and no line or polygon uses it`,
+        "those properties do nothing", "Delete them, or use the class on a line"));
     }
   }
 }
@@ -1851,10 +1850,10 @@ function checkPositionShape(path, i, item, problems) {
   const cart = "x" in c && "y" in c, polar = "radius" in c && "angle" in c;
   if (!Array.isArray(item) && cart === polar) {
     problems.push(err("schema", here(path, { where: `${path}.points[${i}]`, property: ["points", i] }),
-      "a position is {x, y} or {radius, angle}, exactly one"));
+      "this point is neither {x, y} nor {radius, angle}", "the document is refused", "Give it x and y, or radius and angle"));
   } else if (typeof c.radius === "number" && !(c.radius >= 0 && c.radius <= 50)) {
     problems.push(err("schema", here(path, { where: `${path}.points[${i}].radius`, property: ["points", i, "radius"] }),
-      `${c.radius} is outside 0..50`));
+      `the radius ${c.radius} is outside 0 to 50`, "the document is refused", "Use a radius from 0 to 50 (percent of the box)"));
   }
 }
 
@@ -1870,16 +1869,14 @@ function checkLinePoints(doc, problems) {
     });
     const least = n.type === "polygon" ? 3 : 2;
     if (total < least) {
-      problems.push(err("schema", here(path), `points expands to ${total} vertex(es) - a ${n.type} needs at least ${least}`));
+      problems.push(err("schema", here(path), `this ${n.type} has ${total} ${total === 1 ? "point" : "points"}`, `it needs at least ${least} to draw`, `Give it ${least} points or more`));
     }
     if (total > LUMILANG_POINTS_MAX_EXPANDED) {
-      problems.push(err("budget", here(path), `points expands to ${total} vertices, exceeds the cap of ${LUMILANG_POINTS_MAX_EXPANDED}`));
+      problems.push(err("budget", here(path), `this shape has ${total} points, past the panel's ${LUMILANG_POINTS_MAX_EXPANDED}`, "the document is refused",
+        `Use ${LUMILANG_POINTS_MAX_EXPANDED} points or fewer, or split it into shapes`));
     }
     if (n.type === "line" && lineStyleHas(doc, n, "fill_color")) {
-      problems.push(warn("line", here(path), "`fill_color` resolves on this "
-        + "line, which is an open stroke and never "
-        + "fills - a closed, filled shape is a "
-        + "`polygon` (UI-50)"));
+      problems.push(warn("line", here(path), "this line gets a `fill_color`", "a line is an open stroke and never fills", "Make it a polygon to fill it", { ref: "UI-50" }));
     }
   }
 }
@@ -1890,8 +1887,7 @@ function checkShapeSize(doc, problems) {
     if (!SHAPES.includes(n.type)) continue;
     for (const axis of ["width", "height"]) {
       if (n[axis] === "hug") {
-        problems.push(err("schema", here(path), `a ${n.type} has no content to hug - `
-          + `\`${axis}\` is pixels, millimetres, \`fill\` or a percentage`));
+        problems.push(err("schema", here(path), `this ${n.type} has \`${axis}: "hug"\``, "a shape has no content to size to", `Give \`${axis}\` a length, a percentage or "fill"`));
       }
     }
   }
@@ -1912,14 +1908,14 @@ function checkCoordNumbers(doc, problems) {
         const seg = Array.isArray(item) ? ["x", "y"].indexOf(name) : name;
         const loc = here(path, { where: `${path}.${where}.${seg}`, property: [...head, seg] });
         if (typeof c === "number" && !Number.isFinite(c)) {
-          problems.push(err("schema", loc, `${c} is not a finite number`));
+          problems.push(err("schema", loc, `${c} is not a finite number`, "the document is refused", "Write a plain number"));
         } else if (typeof c === "number" && name !== "angle" && decimals(c) > 2) {
-          problems.push(err("schema", loc, `${c} has more than two decimals - the panel keeps 1/640 of a percent and draws whole pixels`));
+          problems.push(err("schema", loc, `${c} has more than two decimals`, "the panel draws whole pixels, so the rest is lost", `Round it to ${Number(c.toFixed(2))}`));
         } else if (c && typeof c === "object" && typeof c.expr === "string" && Object.keys(c).length === 1) {
           const m = PLAIN_NUMBER.exec(c.expr), v = m && Number(m[1]);
           const top = name === "radius" ? 50 : name === "angle" ? Infinity : 100;
           if (m && v <= top && decimals(m[1]) <= 2) {
-            problems.push(info("expr", loc, `constant expression {"expr": "${m[1]}"} can be written ${m[1]}`));
+            problems.push(info("expr", loc, `{"expr": "${m[1]}"} is a constant`, "an expression costs memory a number does not", `Write ${m[1]}`));
           }
         }
       }
@@ -1941,15 +1937,10 @@ export function checkGrad(doc, problems) {
   const fillClasses = classesOf(doc, "bar", "slider");
   for (const [name, body] of Object.entries(doc.classes || {})) {
     if ("gradient_direction" in body && !("gradient_to" in body)) {
-      problems.push(styleFinding(warn, "gradient", name, " sets `gradient_direction` and no "
-        + "`gradient_to`: a direction with no far stop is "
-        + "not a gradient and nothing is drawn"));
+      problems.push(styleFinding(warn, "gradient", name, "sets `gradient_direction` and no `gradient_to`", "with no far colour, no gradient is drawn", "Add `gradient_to`"));
     }
     if ("gradient_to" in body && !("background_color" in body) && !fillClasses.has(name)) {
-      problems.push(styleFinding(warn, "gradient", name, " sets `gradient_to` and no "
-        + "`background_color`: outside a `bar` or `slider` the "
-        + "near stop is `background_color`, so this ramp has "
-        + "only one end"));
+      problems.push(styleFinding(warn, "gradient", name, "sets `gradient_to` and no `background_color`", "the gradient has no near colour to start from", "Add `background_color`"));
     }
   }
 }
@@ -1994,24 +1985,23 @@ export function checkEase(doc, problems) {
     const key = keys[keys.length - 1];
     const n = easeSlots(keys, parent, mult);
     if (!easeShapeOk(binding.ease)) {
-      problems.push(err("schema", at, `\`ease\` is "follow" or {timing_function, duration}, the timing_function one of `
-        + `${EASE_PROPS.timing_function.enum.join(", ")} and duration 0..${EASE_PROPS.duration.maximum}`));
+      problems.push(err("schema", at, "this `ease` is neither \"follow\" nor {timing_function, duration}", "the document is refused",
+        `Write "follow", or a duration up to ${EASE_PROPS.duration.maximum} ms and a timing_function`));
       continue;
     }
     if (n === null) {
-      problems.push(err("ease", at, `\`ease\` on \`${key}\` - only a \`value\`, `
-        + "a `width`, a `height`, an `at` coordinate, a `rotate` or a repeat's `binding` entry sweeps (UI-49)"));
+      problems.push(err("ease", at, `\`${key}\` has an \`ease\``, "the panel eases only value, width, height, at, rotate and repeat bindings",
+        "Remove the `ease`, or move it to one of those", { ref: "UI-49" }));
       continue;
     }
     if (slots <= EASE_SLOTS && slots + n > EASE_SLOTS) {
-      problems.push(err("ease", at, `this binding takes eased slots ${slots + 1}..${slots + n}, and the renderer eases `
-        + `${EASE_SLOTS} - past that it snaps (UI-49)`));
+      problems.push(err("ease", at, `this ease brings the screen to ${slots + n} eased values, past the panel's ${EASE_SLOTS}`,
+        "the ones past it jump instead of easing", "Ease fewer values on this screen", { ref: "UI-49" }));
     }
     slots += n;
     if (key === "height" || key === "width") {
-      problems.push(warn("ease", at, `an eased \`${key}\` relayouts its parent on every `
-        + "frame of the sweep; ease a `value` or a line's points "
-        + "where the design allows (UI-49)"));
+      problems.push(warn("ease", at, `\`${key}\` is eased`, "its parent lays out again on every frame of the sweep, which is slow",
+        "Ease a `value` or a line's points instead, where the design allows", { ref: "UI-49" }));
     }
   }
 }
@@ -2026,24 +2016,24 @@ const DRAG_KEY_MAX = 15;
 /* One drag's parts: a range that runs forwards, a step inside it, one key each. */
 function checkDragParts(path, drag, problems) {
   if (("x" in drag || "y" in drag) && ("angle" in drag || "radius" in drag)) {
-    problems.push(err("drag", here(path, { property: ["drag"] }), "drag: x/y or angle/radius, not both - one finger is read one way"));
+    problems.push(err("drag", here(path, { property: ["drag"] }), "this drag has both x/y and angle/radius parts", "one finger is read one way only", "Keep x/y or angle/radius"));
   }
   const keys = new Set();
   for (const part of DRAG_PARTS.filter((p) => p in drag)) {
     const p = drag[part];
     const at = here(path, { property: ["drag", part] });
-    if (!(p.min < p.max)) problems.push(err("drag", at, `drag.${part}: min ${p.min} must be below max ${p.max}`));
-    if (p.step > p.max - p.min) problems.push(err("drag", at, `drag.${part}: step ${p.step} is larger than the range`));
+    if (!(p.min < p.max)) problems.push(err("drag", at, `drag.${part} runs from ${p.min} to ${p.max}`, "the range is empty, so the drag cannot move", "Make `min` lower than `max`"));
+    if (p.step > p.max - p.min) problems.push(err("drag", at, `drag.${part}'s step ${p.step} is larger than its range`, "the value could never move", `Use a step under ${p.max - p.min}`));
     if (p.set.length > DRAG_KEY_MAX) {
-      problems.push(err("drag", at, `drag.${part}.set '${p.set}' is over ${DRAG_KEY_MAX} bytes, the longest key the device writes locally`));
+      problems.push(err("drag", at, `drag.${part} writes '${p.set}', longer than ${DRAG_KEY_MAX} characters`, "the panel cannot hold the value locally", `Shorten the key to ${DRAG_KEY_MAX} characters`));
     }
-    if (keys.has(p.set)) problems.push(err("drag", at, `drag.${part} writes '${p.set}', which another part of this drag writes`));
+    if (keys.has(p.set)) problems.push(err("drag", at, `drag.${part} writes '${p.set}', which another part of this drag also writes`, "one value would overwrite the other", "Give each part its own key"));
     keys.add(p.set);
   }
   for (const flag of ["pressed", "past"].filter((f) => typeof drag[f] === "string")) {
-    if (keys.has(drag[flag])) problems.push(err("drag", here(path, { property: ["drag", flag] }), `drag.${flag} '${drag[flag]}' is a part's key too: the flag and the value need a key each`));
+    if (keys.has(drag[flag])) problems.push(err("drag", here(path, { property: ["drag", flag] }), `drag.${flag} '${drag[flag]}' is also a part's key`, "the flag and the value would overwrite each other", `Give drag.${flag} its own key`));
   }
-  if (drag.pressed !== undefined && drag.pressed === drag.past) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past and drag.pressed name one key"));
+  if (drag.pressed !== undefined && drag.pressed === drag.past) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past and drag.pressed write the same key", "the two flags would overwrite each other", "Give each flag its own key"));
   checkDragRelease(path, drag, problems);
   checkDragZone(path, drag, problems);
 }
@@ -2054,14 +2044,14 @@ function checkDragRelease(path, drag, problems) {
   for (const part of parts) {
     const p = drag[part];
     const at = here(path, { property: ["drag", part] });
-    if (p.rest !== undefined && drag.release !== "spring") problems.push(err("drag", at, `drag.${part}.rest is read by release: spring only`));
-    if (p.rest !== undefined && !(p.rest >= p.min && p.rest <= p.max)) problems.push(err("drag", at, `drag.${part}.rest ${p.rest} is outside ${p.min}..${p.max}`));
+    if (p.rest !== undefined && drag.release !== "spring") problems.push(err("drag", at, `drag.${part} has a \`rest\` and the drag does not spring back`, "only `release: spring` reads `rest`", "Set `release: spring`, or remove `rest`", { ref: "UI-91" }));
+    if (p.rest !== undefined && !(p.rest >= p.min && p.rest <= p.max)) problems.push(err("drag", at, `drag.${part}'s rest ${p.rest} is outside ${p.min} to ${p.max}`, "the spring would leave the range", `Put \`rest\` from ${p.min} to ${p.max}`, { ref: "UI-91" }));
     if (p.threshold !== undefined && !(p.threshold > p.min && p.threshold < p.max)) {
-      problems.push(err("drag", at, `drag.${part}.threshold ${p.threshold} must lie inside ${p.min}..${p.max}, or no finger passes it`));
+      problems.push(err("drag", at, `drag.${part}'s threshold ${p.threshold} is not inside ${p.min} to ${p.max}`, "no finger can pass it", `Put the threshold between ${p.min} and ${p.max}`, { ref: "UI-91" }));
     }
   }
-  if (parts.filter((p) => drag[p].threshold !== undefined).length > 1) problems.push(err("drag", here(path, { property: ["drag"] }), "one threshold a drag: on.threshold fires once per gesture"));
-  if (drag.past !== undefined && !parts.some((p) => drag[p].threshold !== undefined)) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past is set while a part is past its threshold, and no part has one"));
+  if (parts.filter((p) => drag[p].threshold !== undefined).length > 1) problems.push(err("drag", here(path, { property: ["drag"] }), "more than one part of this drag has a threshold", "on.threshold fires once per gesture", "Keep one threshold", { ref: "UI-91" }));
+  if (drag.past !== undefined && !parts.some((p) => drag[p].threshold !== undefined)) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past is set and no part has a threshold", "the flag would never turn on", "Give a part a `threshold`, or remove `past`", { ref: "UI-91" }));
 }
 
 /* A length's millimetres, or null for device pixels: two lengths compare only in one unit. */
@@ -2073,19 +2063,19 @@ function checkDragZone(path, drag, problems) {
   const ring = drag.zone?.ring;
   const polar = "angle" in drag || "radius" in drag;
   if ("min_radius" in drag && drag.min_radius >= (drag.max_radius ?? 50)) {
-    problems.push(err("drag", at, "drag: min_radius must be below max_radius"));
+    problems.push(err("drag", at, "the drag's min_radius is not below its max_radius", "no finger position falls inside", "Make min_radius smaller than max_radius"));
   }
   if (ring && ("min_radius" in drag || "max_radius" in drag)) {
-    problems.push(err("drag", at, "drag: zone.ring and min_radius/max_radius say the same thing twice - keep the ring, in millimetres"));
+    problems.push(err("drag", at, "the drag has both zone.ring and min_radius/max_radius", "they set the same ring twice", "Keep zone.ring, in millimetres"));
   }
-  if (ring && !polar) problems.push(err("drag", at, "drag: zone.ring is read by an angle or radius part, and this drag has neither"));
+  if (ring && !polar) problems.push(err("drag", at, "the drag has a zone.ring and no angle or radius part", "only those parts read the ring", "Remove zone.ring, or drag by angle or radius"));
   const [inner, outer] = [ring?.inner, ring?.outer];
   if (inner !== undefined && outer !== undefined && (mmOf(inner) === null) === (mmOf(outer) === null)
       && (mmOf(inner) ?? inner) >= (mmOf(outer) ?? outer)) {
-    problems.push(err("drag", at, `drag: zone.ring.inner ${inner} must be below its outer ${outer}`));
+    problems.push(err("drag", at, `the ring's inner edge ${inner} is not inside its outer edge ${outer}`, "the ring is empty", "Make inner smaller than outer"));
   }
   for (const part of ["x", "y"].filter((p) => drag[p]?.travel !== undefined && drag.mode !== "relative")) {
-    problems.push(err("drag", here(path, { property: ["drag", part] }), `drag.${part}.travel is read in mode: relative; an absolute drag maps the node itself`));
+    problems.push(err("drag", here(path, { property: ["drag", part] }), `drag.${part} has \`travel\` and the drag is not relative`, "an absolute drag maps the node's own width", "Set `mode: relative`, or remove `travel`"));
   }
 }
 
@@ -2094,28 +2084,29 @@ function checkDragZone(path, drag, problems) {
 function checkDragEvents(path, n, problems) {
   const on = n.on || {};
   for (const e of ["tap", "change"].filter((k) => k in on)) {
-    problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} beside a drag: the press is the drag's`));
+    problems.push(err("drag", here(path, { property: ["on", e] }), `this drag node also has on.${e}`, "every press belongs to the drag, so it never fires", `Move on.${e} to another node`));
   }
   if (n.drag.start === "press" && "hold" in on) {
-    problems.push(err("drag", here(path, { property: ["on", "hold"] }), "on.hold beside drag.start: press - the drag takes the press as the finger lands, so a hold never fires"));
+    problems.push(err("drag", here(path, { property: ["on", "hold"] }), "this node has on.hold and a drag that starts on press", "the drag takes the press as the finger lands, so a hold never fires", "Remove on.hold, or drop `start: press`"));
   }
   const local = ["restore", "clear", "spring"].includes(n.drag.release);
   for (const e of DRAG_EVENTS.filter((k) => local && k in on)) {
-    problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} beside drag.release: ${n.drag.release} - the value is put back on release, so it is the panel's alone`));
+    problems.push(err("drag", here(path, { property: ["on", e] }), `this drag reports on.${e} and puts its value back on release`, "the reported value would never stick", `Remove on.${e}, or use \`release: keep\``, { ref: "UI-91" }));
   }
   const crossing = DRAG_PARTS.some((p) => n.drag[p]?.threshold !== undefined);
   if (crossing !== ("threshold" in on)) {
-    problems.push(err("drag", here(path, { property: crossing ? ["drag"] : ["on", "threshold"] }), crossing
-      ? "a part's threshold fires on.threshold, and this node has none" : "on.threshold fires when a part passes its threshold, and no part has one"));
+    problems.push(crossing
+      ? err("drag", here(path, { property: ["drag"] }), "a drag part has a threshold and the node has no on.threshold", "passing it does nothing", "Add on.threshold, or remove the threshold", { ref: "UI-91" })
+      : err("drag", here(path, { property: ["on", "threshold"] }), "this node has on.threshold and no drag part has a threshold", "it never fires", "Give a part a `threshold`", { ref: "UI-91" }));
   }
   const act = on.threshold;
   if (isObj(act) && Object.keys(act).some((k) => k !== "emit" && k !== "set")) {
-    problems.push(err("drag", here(path, { property: ["on", "threshold"] }), "on.threshold takes an emit, a set, or both"));
+    problems.push(err("drag", here(path, { property: ["on", "threshold"] }), "on.threshold has an action other than emit and set", "the document is refused", "Keep only `emit` and `set`"));
   }
   for (const e of DRAG_EVENTS.filter((k) => k in on)) {
     const act = on[e];
     if (typeof act === "object" && !("emit" in act)) {
-      problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} reports a value: it takes an emit, not ${Object.keys(act)[0]}`));
+      problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} has ${Object.keys(act)[0]} and no emit`, "a drag event only reports its value", "Use `emit`"));
     }
   }
 }
@@ -2199,8 +2190,8 @@ function checkRebuiltLooks(doc, problems, why) {
   const data = [...whileLists(doc)].some((wl) => read(wl) && wl[1].some((en) => isObj(en) && ("$" in en || "expr" in en)))
     || [...walkDoc(doc)].some(([, n]) => watched(n));
   if (!data) return;
-  problems.push(info("while", here("root"), `screen '${doc.id}' has ${why}, so every state change builds it again: `
-    + "a look on a state key is carried across each build - no restart, no jump - but each change costs a build, not a patch"));
+  problems.push(info("while", here("root"), `this screen has ${why}, so every state change builds it again`,
+    "its state looks carry over smoothly, but each change costs a full build", "Nothing to do unless changes come often; then drop the list or layers", { ref: "UI-66" }));
 }
 
 /* The most a build records, every state-hidden node counted as shown. @req UI-57 */
@@ -2211,12 +2202,13 @@ export function checkFastPatch(doc, problems) {
     return;
   }
   const [classes, n] = CLASS_SETS.map((c) => [c, countPatchEntries(doc.root, c)]).reduce((a, b) => (b[1] > a[1] ? b : a));
-  const where = `screen '${doc.id}' can bind up to ${n} properties on a ${classes.join(" ")} panel`;
+  const where = `this screen has up to ${n} state-bound properties on a ${classes.join(" ")} panel`;
   if (n > FAST_PATCH_ENTRIES) {
-    problems.push(warn("budget", here("root"), `${where}, over the device's ${FAST_PATCH_ENTRIES}: every state change `
-      + "rebuilds it and a drag updates only on release"));
+    problems.push(warn("budget", here("root"), `${where}, past the panel's ${FAST_PATCH_ENTRIES}`,
+      "every state change rebuilds the screen, and a drag shows only on release", "Bind fewer properties, or use repeats and shapes groups", { ref: "UI-57" }));
   } else if (n > FAST_PATCH_NOTE) {
-    problems.push(info("budget", here("root"), `${where}: its patch table takes about ${n * FAST_PATCH_ENTRY_BYTES} B of heap while it is up`));
+    problems.push(info("budget", here("root"), where, `tracking them takes about ${kbText(n * FAST_PATCH_ENTRY_BYTES)} of memory while it shows`,
+      "Nothing to do unless memory is tight", { ref: "UI-57" }));
   }
 }
 
@@ -2227,12 +2219,12 @@ export function checkHit(doc, problems) {
     const at = here(path, { property: ["hit"] });
     const on = n.on || {};
     if (!("tap" in on || "hold" in on || "drag" in n)) {
-      problems.push(err("hit", at, "hit: this node takes no press (no on.tap, on.hold or drag), so there is nothing to shape"));
+      problems.push(err("hit", at, "this node has a `hit` shape and takes no press", "there is nothing for the shape to shape", "Add on.tap, on.hold or a drag, or remove `hit`", { ref: "UI-88" }));
     }
     if ("zone" in n || n.drag?.zone) {
-      problems.push(err("hit", at, "hit: zone.pad has no meaning on a shaped node - the shape is its whole area. Draw the shape larger instead"));
+      problems.push(err("hit", at, "this node has both a `hit` shape and a touch zone", "the shape is its whole touch area, so the zone means nothing", "Remove the zone, and draw the shape larger instead", { ref: "UI-88" }));
     }
-    for (const why of hitFaults(n.hit)) problems.push(err("hit", at, `hit: ${why}`));
+    for (const [what, fix] of hitFaults(n.hit)) problems.push(err("hit", at, what, "the document is refused", fix, { ref: "UI-88" }));
   }
 }
 
@@ -2243,49 +2235,115 @@ export function checkDrag(doc, man, problems) {
   for (const [path, n, scope] of walkDoc(doc)) {
     const on = n.on || {};
     if ("zone" in n && !("tap" in on || "hold" in on)) {
-      const why = "drag" in n ? "a drag says it in drag.zone" : "this node takes no press (no on.tap or on.hold)";
-      problems.push(err("zone", here(path, { property: ["zone"] }), `zone: ${why}`));
+      problems.push("drag" in n
+        ? err("zone", here(path, { property: ["zone"] }), "this drag node has a `zone`", "a drag reads its touch area from drag.zone", "Move it to drag.zone")
+        : err("zone", here(path, { property: ["zone"] }), "this node has a `zone` and takes no press", "a zone widens a touch area, and there is none", "Add on.tap or on.hold, or remove `zone`"));
     }
     if (!("drag" in n)) {
       for (const e of [...DRAG_EVENTS, "threshold"].filter((k) => k in on)) {
-        problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} without a drag: nothing sends it`));
+        problems.push(err("drag", here(path, { property: ["on", e] }), `this node has on.${e} and no drag`, "nothing would ever send it", `Add a drag, or remove on.${e}`));
       }
       continue;
     }
     const at = here(path, { property: ["drag"] });
-    if (scope.parents.some((p) => drags.includes(p))) problems.push(err("drag", at, "a drag inside a drag: one finger, one drag"));
-    if (scope.inEach || scope.inRepeat) problems.push(err("drag", at, "a drag inside an each or a repeat: every instance would write the same key"));
-    if (path.startsWith("layers/")) problems.push(err("drag", at, "a drag in a layer: the device cannot redraw it as the finger moves (#715)"));
+    if (scope.parents.some((p) => drags.includes(p))) problems.push(err("drag", at, "this drag is inside another drag", "one finger drives one drag", "Move one of the drags out"));
+    if (scope.inEach || scope.inRepeat) problems.push(err("drag", at, `this drag is inside ${scope.inEach ? "an `each` list" : "a repeat"}`, "every copy would write the same key", "Use a component instance per drag instead"));
+    if (path.startsWith("layers/")) problems.push(err("drag", at, "this drag is in a layer", "the panel cannot redraw a layer as the finger moves", "Move the drag to the main screen", { ref: "#715" }));
     drags.push(path);
     checkDragParts(path, n.drag, problems);
     checkDragEvents(path, n, problems);
-    if (unpatched) problems.push(info("drag", at, "this document has an each or a layer, so the device writes the drag's value on release, not as the finger moves"));
+    if (unpatched) problems.push(info("drag", at, "this document has an `each` list or a layer", "the drag's value shows on release, not as the finger moves", "Drop the list or layers to track the finger live"));
     const display = (man && man.display) || "colour";
-    if (!animates(display)) problems.push(info("drag", at, `live tracking is dropped on the ${display} class: the value is written on release`));
+    if (!animates(display)) problems.push(info("drag", at, `this drag is on a ${display} panel`, "the value shows on release, not as the finger moves", "Nothing to do; it tracks live on colour panels"));
   }
   checkFingerHidden(doc, problems);
 }
 
-/* A `hidden`, or a class picked by state outside a `shapes` group, that reads a key a finger writes while it is
- * down changes by a rebuild, which the device does not do under a finger: the screen holds still until release.
- * A `while` look shows, hides and recolours in place. @req UI-91 */
-function checkFingerHidden(doc, problems) {
-  const live = new Set();
-  for (const [, n] of walkDoc(doc)) {
-    if (!isObj(n.drag)) continue;
-    for (const part of DRAG_PARTS) if (typeof n.drag[part]?.set === "string") live.add(n.drag[part].set);
-    for (const flag of ["pressed", "past"]) if (typeof n.drag[flag] === "string") live.add(n.drag[flag]);
+/* What the panel builds or tears down in place when a `hidden` or a picked class flips (display-fleet #1639): the
+ * innermost node, the flipping one or an ancestor, that is not the root, not inside a repeat, and sits in a box, row
+ * or col whose own width and height do not follow its content (lumilang_virt.inc's gate_open, lumilang_build.inc's
+ * apply_size). `gates` maps each node path to that node's path, or to null when no node can hold the flip. */
+const CONTAINER_TYPES = new Set(["row", "col", "box", "spacer", "button"]);
+function flowOf(p) {
+  if (p.type === "row") return p.columns != null ? "grid" : "row";
+  return p.type === "col" ? "col" : p.type === "arc" ? "centre" : p.type === "shapes" ? "shapes" : "none";
+}
+/* One axis's size as the panel sets it: content (follows what is inside), pct100, pct, or len (its own). */
+function axisKind(p, axis, pflow) {
+  const v = p[axis], w = axis === "width";
+  const main = (pflow === "row" && w) || (pflow === "col" && !w);
+  if (isObj(v)) return "len";
+  if (v === undefined) {
+    if (["toggle", "line", "polygon"].includes(p.type) || (!w && ["slider", "bar"].includes(p.type))) return "len";
+    return ((pflow === "row" && !w) || (pflow === "col" && w)) && CONTAINER_TYPES.has(p.type) ? "pct100" : "content";
   }
-  if (!live.size) return;
+  if (v === "fill") return main || pflow === "grid" ? "content" : "pct100";
+  if (v === "hug") return "content";
+  if (typeof v === "string" && v.endsWith("%")) return v === "100%" ? "pct100" : "pct";
+  return "len";
+}
+function gateMap(doc, cls) {
+  const gates = new Map();
+  const visit = (node, path, ctx) => {
+    if (!isObj(node)) return;
+    if (node.type === "repeat") {
+      (node.children || []).forEach((k, i) => visit(k, `${path}/${i}`, { ...ctx, inRepeat: true }));
+      return;
+    }
+    const p = patched(doc, node, cls);
+    const gateable = ctx.depth > 0 && !ctx.inRepeat && ctx.parentSized && ["none", "row", "col"].includes(ctx.pflow);
+    const host = gateable ? path : ctx.host;
+    gates.set(path, host);
+    if (p.type === "shapes") return;
+    const sizes = {}, hug = {};
+    for (const [i, axis] of ["width", "height"].entries()) {
+      const kind = axisKind(p, axis, ctx.pflow), min = p[`min_${axis}`];
+      const cross = (ctx.pflow === "col" && i === 0) || (ctx.pflow === "row" && i === 1);
+      const floored = min === "hug" || (min === undefined && cross && ctx.hug[i] && kind === "pct100" && !isObj(p[axis]));
+      sizes[axis] = kind !== "content" && !floored;
+      const main = (ctx.pflow === "row" && i === 0) || (ctx.pflow === "col" && i === 1);
+      const grows = p.grow != null ? p.grow > 0 : p[axis] === "fill" && main;
+      const shares = (main && grows) || (ctx.pflow === "grid" && (p[axis] === "fill" || p[axis] === undefined));
+      hug[i] = min !== undefined ? false : kind.startsWith("pct") ? ctx.hug[i] : kind === "content" && (ctx.hug[i] || !shares);
+    }
+    const inner = { depth: ctx.depth + 1, inRepeat: ctx.inRepeat, parentSized: sizes.width && sizes.height, pflow: flowOf(p), hug, host };
+    (node.children || []).forEach((k, i) => visit(k, `${path}/${i}`, inner));
+  };
+  visit(doc.root, "root", { depth: 0, inRepeat: false, parentSized: true, pflow: "none", hug: [false, false], host: null });
+  return gates;
+}
+
+/* A `hidden`, or a class picked by state outside a `shapes` group, that reads a key a finger writes while it is down
+ * flips in place, unless no node around it can be rebuilt alone or the one that would be holds the dragged node:
+ * then the screen holds still until release. A `while` look shows, hides and recolours in place. @req UI-91 */
+function checkFingerHidden(doc, problems) {
+  const writers = new Map();
+  for (const [path, n] of walkDoc(doc)) {
+    if (!isObj(n.drag)) continue;
+    const keys = [...DRAG_PARTS.map((part) => n.drag[part]?.set), n.drag.pressed, n.drag.past].filter((k) => typeof k === "string");
+    for (const k of keys) writers.set(k, [...(writers.get(k) ?? []), path]);
+  }
+  if (!writers.size || (doc.layers || []).length || [...walkDoc(doc)].some(([, n]) => "each" in n)) return;
   const reads = (c) => (!isObj(c) ? [] : typeof c.$ === "string" ? [c.$] : typeof c.expr === "string" ? c.expr.match(/[A-Za-z_][\w.]*/g) || [] : []);
-  for (const [path, n, scope] of walkDoc(doc)) {
+  const within = (path, host) => path === host || path.startsWith(`${host}/`);
+  const maps = [null, ...DEVICE_CLASSES].map((cls) => [cls, gateMap(doc, cls)]);
+  for (const [path, n, scope] of walk(doc.root)) {
     const sites = [["hidden", n.hidden]];
     if (!scope.inShapes) for (const c of Array.isArray(n.class) ? n.class : [n.class]) sites.push(["class", c]);
     for (const [prop, c] of sites) {
-      const key = reads(c).find((k) => live.has(k));
+      const key = reads(c).find((k) => writers.has(k));
       if (!key) continue;
-      problems.push(warn("drag", here(path, { property: [prop] }), `${prop} reads '${key}', which a finger writes while it is down: `
-        + "a change rebuilds the screen, so it holds still until release - use a `while` look (opacity, colour) instead"));
+      const stuck = maps.map(([cls, gates]) => {
+        const host = gates.get(path);
+        if (host === undefined) return null;
+        if (host === null) return [cls, "nothing around it has a size of its own"];
+        return writers.get(key).some((d) => within(d, host)) ? [cls, "the part it rebuilds holds the dragged node"] : null;
+      }).filter(Boolean);
+      if (!stuck.length) continue;
+      const [cls, why] = stuck.find(([k]) => k === null) ?? stuck[0];
+      problems.push(warn("drag", here(path, { property: [prop] }), `\`${prop}\` reads '${key}', which a drag writes, and ${why}${cls ? ` on ${cls} panels` : ""}`,
+        "the change waits until the finger lifts", "Use a `while` look (opacity or colour), or give its parent a fixed size",
+        { ref: "UI-91" }));
     }
   }
 }
@@ -2298,13 +2356,13 @@ export function checkLayers(doc, problems) {
     const dismiss = layer.dismiss ?? "tap_outside";
     const hasTap = [...walk(layer.root)].some(([, n]) => "tap" in (n.on || {}));
     if (dismiss === "button" && !hasTap) {
-      problems.push(err("layer", at, "dismiss is 'button' and nothing inside emits on tap"));
+      problems.push(err("layer", at, "this layer closes by a button, and nothing in it has on.tap", "nothing can close it", "Add a button with on.tap inside it"));
     }
     if (dismiss === "tap_outside" && !("dismiss" in (layer.on || {}))) {
-      problems.push(err("layer", at, "dismiss is 'tap_outside' and there is no on.dismiss to emit"));
+      problems.push(err("layer", at, "this layer closes by a tap outside it, and has no on.dismiss", "the tap would tell no one to close it", "Add on.dismiss to the layer"));
     }
     if (!(layer.hidden && typeof layer.hidden === "object")) {
-      problems.push(info("layer", at, `'hidden' is not bound, so this layer is always ${layer.hidden ? "hidden" : "shown"}`));
+      problems.push(info("layer", at, "this layer's `hidden` reads no state", `it is always ${layer.hidden ? "hidden" : "shown"}`, "Bind `hidden` to a state key to open and close it"));
     }
   });
 }
@@ -2322,11 +2380,11 @@ export function checkSwipe(doc, problems) {
     const at = here("on", { where: `on.swipe.${dir}`, property: ["swipe", dir] });
     const verb = typeof act?.emit === "string" ? act.emit : "";
     if (verb.startsWith("sys.")) {
-      problems.push(err("swipe", at, `'${verb}' - the sys. prefix is the runtime's`));
+      problems.push(err("swipe", at, `the swipe sends '${verb}', a name the panel keeps for itself`, "the document is refused", "Drop the `sys.` prefix", { ref: "UI-53" }));
     } else if (verb.split(".").some((p) => SYSTEM_VERBS.has(p))) {
-      problems.push(err("swipe", at, `'${verb}' - the way out is the system's (TOUCH.md 18)`));
+      problems.push(err("swipe", at, `the swipe sends '${verb}', which leaves the app`, "leaving is the panel's own gesture", "Use another action name", { ref: "UI-53" }));
     }
-    problems.push(info("swipe", at, `takes system ${SWIPE_SHADOWS[dir]}; the settings sheet's Home is the way out`));
+    problems.push(info("swipe", at, `this swipe replaces the panel's own ${SWIPE_SHADOWS[dir]} gesture`, "users leave through the settings sheet's Home instead", "Nothing to do if that is intended", { ref: "UI-53" }));
   }
 }
 
@@ -2341,8 +2399,7 @@ export function checkSwipe(doc, problems) {
 
 // Native kinds whose pressed or checked look the renderer already draws.
 const OWN_PRESS_LOOK = new Set(["button", "toggle", "slider"]);
-const LAYER_COST = "renders the whole node through an LVGL transform layer, an offscreen buffer allocated whole "
-  + "whenever the node is drawn and redrawn every frame it changes";
+
 const W = motionData.while;
 const LAYER_PROPS = new Set(W.layer_props);
 const GLYPH_PX = W.rotation_glyph_px;
@@ -2372,15 +2429,16 @@ function* whileLists(doc) {
 /** A `while` entry with no condition or two, or with no look; an `on` motion with no action. */
 export function checkWhileShape(doc, problems) {
   const said = new Set();
-  const say = (path, msg) => { said.add(path); problems.push(err("schema", { path, where: path }, msg)); };
+  const say = (path, what, why, fix) => { said.add(path); problems.push(err("schema", { path, where: path }, what, why, fix, { ref: "UI-66" })); };
   for (const [at, list] of whileLists(doc)) {
     list.forEach((en, i) => {
       if (!isObj(en)) return;
       const which = CONDITIONS.filter((k) => k in en);
       if (which.length !== 1) {
-        say(`${at}/${i}`, `a while entry needs exactly one condition: \`state\`, \`$\` or \`expr\`${which.length ? `, not ${which.map((k) => `\`${k}\``).join(" and ")}` : ""}`);
+        say(`${at}/${i}`, which.length ? `this while entry has ${which.length} conditions, ${which.map((k) => `\`${k}\``).join(" and ")}` : "this while entry has no condition",
+          "the document is refused", "Give it exactly one of `state`, `$` or `expr`");
       } else if (!looksOf(en).length) {
-        say(`${at}/${i}`, `a while entry needs a look to hold: one of ${LOOK_PROPS.map((k) => `\`${k}\``).join(", ")}`);
+        say(`${at}/${i}`, "this while entry changes nothing", "the document is refused", `Give it a look, such as ${LOOK_PROPS.slice(0, 3).map((k) => `\`${k}\``).join(", ")}`);
       }
     });
   }
@@ -2390,10 +2448,10 @@ export function checkWhileShape(doc, problems) {
       if (!isObj(act)) continue;
       const watches = trig === "change" && ("$" in act || "expr" in act);
       if (!watches && !ACTION_KEYS.some((k) => k in act)) {
-        say(`${path}/on/${trig}`, `\`on.${trig}\` needs an action - \`emit\`, \`nav\` or \`set\` - beside its motion`
-          + (trig === "change" ? "; a motion with none watches a key: name it with `$` or `expr`" : ""));
+        say(`${path}/on/${trig}`, `on.${trig} has a motion and no action`, "the document is refused",
+          trig === "change" ? "Add `emit`, `nav` or `set`, or watch a key with `$` or `expr`" : "Add `emit`, `nav` or `set`");
       }
-      if ("nav" in act && ("emit" in act || "set" in act)) say(`${path}/on/${trig}`, "`nav` stands alone: not beside `emit` or `set` (SPEC.md section 7)");
+      if ("nav" in act && ("emit" in act || "set" in act)) say(`${path}/on/${trig}`, `on.${trig} has \`nav\` beside \`emit\` or \`set\``, "a `nav` must stand alone", "Move the `emit` or `set` to the page it opens");
     }
   }
   return said;
@@ -2403,8 +2461,7 @@ export function checkWhileShape(doc, problems) {
 function checkFrom(obj, at, problems, repeating) {
   for (const [prop, t] of lookProps(obj)) {
     if ("from" in t && !repeating) {
-      problems.push(warn("while", at, `\`${prop}.from\` is read by a repeating entry's passes only; `
-        + "a held look moves from wherever the property is"));
+      problems.push(warn("while", at, `\`${prop}.from\` is set on a look that does not repeat`, "only a repeating look starts from `from`, so it is ignored", "Remove `from`, or make the look repeat"));
     }
   }
 }
@@ -2416,12 +2473,11 @@ function checkWhileList(list, at, problems, owner = "") {
     const loc = at(i);
     const into = collapsesInto(list, i);
     if (into >= 0) {
-      problems.push(warn("while", loc, `${owner}entries ${into} and ${i} hold on the same condition (${whileCondition(en)}): `
-        + "lumilang-format writes them as one, later keys winning"));
+      problems.push(warn("while", loc, `${owner}while entries ${into} and ${i} have the same condition, ${whileCondition(en)}`, "they act as one, the later keys winning", "Merge them into one entry"));
     }
     checkFrom(en, loc, problems, repeats(en));
     if ("alternate" in en && !repeats(en)) {
-      problems.push(warn("while", loc, "`alternate` steers a repeating entry's passes; this one holds, so nothing reads it"));
+      problems.push(warn("while", loc, "`alternate` is set on a look that does not repeat", "nothing reads it", "Remove `alternate`, or make the look repeat"));
     }
   });
 }
@@ -2532,14 +2588,14 @@ export function layerBytes(w, h, hres = LAYER.hres_px) {
 function checkLayerFits(node, box, at, ctx) {
   const limit = MOTION_BUDGET[ctx.display]?.layer_max_bytes;
   if (!limit) return;
-  const over = `over the ${ctx.display} class's ${kb(limit)} KB for one layer (motion.json while.budget): it may not `
-    + "fit beside the page's widgets, and the panel then draws the node untransformed";
+  const why = "if memory is short, the panel draws the node without the effect", fix = "Give the node a fixed, smaller size, or drop the rotate or scale";
   if (!box) {
-    ctx.problems.push(warn("while", at, `a transform layer as big as layout makes this node (a tile's is 40-100 KB), likely ${over}`));
+    ctx.problems.push(warn("while", at, `this look draws the node through an off-screen copy whose size layout decides; a tile's is 40 to 100 KB, past ${kb(limit)} KB`,
+      why, fix, { ref: "#1173" }));
     return;
   }
   const bytes = layerBytes(box[0], box[1], ctx.man?.panel?.w);
-  if (bytes > limit) ctx.problems.push(warn("while", at, `a ${kb(bytes)} KB transform layer, ${over}`));
+  if (bytes > limit) ctx.problems.push(warn("while", at, `this look draws the node through a ${kb(bytes)} KB off-screen copy, past ${kb(limit)} KB`, why, fix, { ref: "#1173" }));
 }
 
 /* A node's looks: the layers they draw through, and what its motion that can run at once costs -
@@ -2562,11 +2618,14 @@ function checkNodeLooks(node, at, mult, ctx) {
     ctx.loops += mult;
     const px = glyphPx(node, ctx.classes, ctx.man);
     if (moving.has("rotate") && px !== null && px > GLYPH_PX) {
-      ctx.problems.push(warn("while", at, `a ${px} px glyph turning: past ${GLYPH_PX} px it goes soft and its cost `
-        + `rises with its area (${BENCH})`));
+      ctx.problems.push(warn("while", at, `a ${px} px glyph turns, past ${GLYPH_PX} px`, "it draws blurred, and its cost grows with its area",
+        `Turn a glyph of ${GLYPH_PX} px or less`, { data: { bench: BENCH } }));
     }
   }
-  for (const prop of layered) ctx.problems.push(warn("while", at, `\`${prop}\` in a look ${LAYER_COST}`));
+  for (const prop of layered) {
+    ctx.problems.push(warn("while", at, `a look changes \`${prop}\``, "the panel draws the whole node into an off-screen copy, each frame it changes",
+      "Prefer a colour or opacity look where the design allows"));
+  }
   /* A transform layer, held or moving, a tap's or hold's one-shot included. */
   const oneShots = ["tap", "hold", "change"].map((t) => node.on?.[t]).filter(isObj);
   let transform = false;
@@ -2583,10 +2642,10 @@ function checkOnMotion(node, at, problems) {
     checkFrom(act, loc, problems, true);
     const watches = "$" in act || "expr" in act;
     if (watches && ACTION_KEYS.some((k) => k in act)) {
-      problems.push(err("while", loc, "a watched change plays a motion only: an action here would fire on the server's own writes"));
+      problems.push(err("while", loc, `on.${trig} watches a key and also has an action`, "the action would fire on the server's own writes", "Keep the motion and move the action to on.tap"));
     }
     if (!looksOf(act).length && TIMING_KEYS.some((k) => k in act)) {
-      problems.push(warn("while", loc, "timing with no look property: nothing moves"));
+      problems.push(warn("while", loc, `on.${trig} has timing and no look`, "nothing moves", "Add a look, or remove the timing"));
     }
   }
 }
@@ -2596,50 +2655,56 @@ function checkLookDevice(list, at, man, problems) {
   const tokens = new Set(man.tokens || []), states = new Set(man.states || []);
   for (const en of list) {
     if (!isObj(en)) continue;
-    if (typeof en.state === "string" && !states.has(en.state)) problems.push(err("capability", at, `device has no state '${en.state}'`));
+    if (typeof en.state === "string" && !states.has(en.state)) problems.push(err("capability", at, `a look waits for the state '${en.state}', which this panel lacks`, "the look never shows", "Use a state the panel lists"));
     for (const [k, t] of lookProps(en)) {
       for (const v of [t.to, t.from]) {
         if (COLOUR_PROPS.has(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
-          problems.push(err("capability", at, `unknown colour token '${v}'`));
+          problems.push(err("capability", at, `a look uses the colour '${v}', which this panel's theme lacks`, "the document is refused", "Use a theme colour name or a #rrggbb value"));
         }
       }
     }
   }
 }
 
+const tappable = (n) => isObj(n) && isObj(n.on) && ("tap" in n.on || "hold" in n.on);
+
+/* A `pressed` look on the node or under it: the panel lights a node's `pressed` look while the nearest tappable
+ * node at or above it is pressed (lumilang_look.inc's look_control), so a child's look answers its parent's press. */
+function pressLookWithin(node, classes, top = true) {
+  if (!isObj(node) || (!top && (tappable(node) || OWN_PRESS_LOOK.has(node.type)))) return false;
+  if (nodeWhile(node, classes).some((en) => en?.state === "pressed")) return true;
+  return (Array.isArray(node.children) ? node.children : []).some((k) => pressLookWithin(k, classes, false));
+}
+
 /* A tap target should acknowledge the press (TOUCH.md 6). */
 function checkPressLook(node, at, classes, problems) {
   const change = isObj(node.on) ? node.on.change : undefined;
   if ("checked" in node && change !== undefined && !(isObj(change) && ("$" in change || "expr" in change))) {
-    problems.push(warn("while", here(at, { property: ["checked"] }), "`checked` beside `on.change`: a tap reports "
-      + "the requested `!checked` with `on.tap`; a change verb would report the same flip twice"));
+    problems.push(warn("while", here(at, { property: ["checked"] }), "this node has `checked` and an on.change action",
+      "a tap already reports the flip with on.tap, so it would be reported twice", "Remove the on.change action"));
   }
-  const tappable = node.on && ("tap" in node.on || "hold" in node.on);
-  if (!tappable || OWN_PRESS_LOOK.has(node.type)) return;
-  if (nodeWhile(node, classes).some((en) => en?.state === "pressed")) return;
-  problems.push(warn("while", here(at), "a tap target with no `{\"state\": \"pressed\"}` look: "
-    + "nothing acknowledges the press, and on e-paper the pressed frame is the only feedback (TOUCH.md 6)"));
+  if (!tappable(node) || OWN_PRESS_LOOK.has(node.type) || pressLookWithin(node, classes)) return;
+  problems.push(warn("while", here(at), "this tap target has no `pressed` look", "nothing shows the press, and on e-paper that is the only feedback",
+    "Add a while entry {\"state\": \"pressed\", ...} to it or a child", { ref: "TOUCH.md 6" }));
 }
 
 /** `states` and `animate` are gone: say where their looks went. */
 export function checkRetiredMotion(doc, problems) {
-  const said = (at, what) => problems.push(err("while", at, what));
+  const retired = (at, what, fix) => problems.push(err("while", at, what, "the panel no longer reads it and refuses the document", fix, { ref: "UI-66" }));
   for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
     if (isObj(st) && "states" in st) {
-      said({ style: name, property: ["states"] }, `style '${name}': \`states\` is now \`while\`: `
-        + "write each state's look as an entry, `{\"state\": \"pressed\", \"background_color\": …}` (UI-66)");
+      retired({ style: name, property: ["states"] }, `style '${name}' uses \`states\`, which is now \`while\``, "Write each state's look as a while entry, {\"state\": \"pressed\", ...}");
     }
   }
   const visit = (n, path) => {
     if (!isObj(n)) return;
     if ("animate" in n) {
-      said(here(path, { property: ["animate"] }), "`animate` is now `while` (a look held or looping while a condition "
-        + "holds) and a motion on `on` (a one-shot on tap, hold or change) (UI-66)");
+      retired(here(path, { property: ["animate"] }), "this node uses `animate`, which is now `while` and `on` motions", "Move held looks to `while` and one-shots to on.tap");
     }
     if (isObj(n.style) && "states" in n.style) {
-      said(here(path, { property: ["style", "states"] }), "`states` is now `while`: write each state's look as an entry (UI-66)");
+      retired(here(path, { property: ["style", "states"] }), "this style uses `states`, which is now `while`", "Write each state's look as a while entry");
     }
-    (Array.isArray(n.children) ? n.children : []).forEach((c, i) => visit(c, `${path}/children/${i}`));
+    (Array.isArray(n.children) ? n.children : []).forEach((c, i) => visit(c, `${path}/${i}`));
     if (isObj(n.root)) visit(n.root, `${path}/root`);
   };
   if (isObj(doc.root)) visit(doc.root, "root");
@@ -2653,12 +2718,12 @@ function motionBudget(ctx, display) {
   if (!animates(display) || !budget || !ctx.loops) return;
   const pct = Math.round(ctx.cpu * 10) / 10, kb = Math.round(ctx.bytes / 102.4) / 10;
   if (ctx.cpu > budget.cpu_pct) {
-    ctx.problems.push(warn("while", {}, `${ctx.loops} moving looks could run at once, about ${pct}% of a 160 MHz core `
-      + `a frame (motion.json while.cost, ${BENCH}); the ${display} class's budget is ${budget.cpu_pct}%`));
+    ctx.problems.push(warn("while", {}, `${ctx.loops} moving looks can run at once, using about ${pct}% of the processor`,
+      `past the ${budget.cpu_pct}% a ${display} panel allows, so animation stutters`, "Make fewer looks repeat, or keep them small", { data: { bench: BENCH } }));
   }
   if (ctx.bytes > budget.layer_bytes) {
-    ctx.problems.push(warn("while", {}, `moving looks could hold about ${kb} KB of LVGL pool in layers at once; `
-      + `the ${display} class's budget is ${budget.layer_bytes / 1024} KB of the 96 KB pool`));
+    ctx.problems.push(warn("while", {}, `moving looks can hold about ${kb} KB of off-screen copies at once`,
+      `past the ${display} panel's ${budget.layer_bytes / 1024} KB, so some draw without effects`, "Move fewer or smaller nodes at once"));
   }
 }
 
@@ -2668,15 +2733,15 @@ export function checkWhile(doc, problems, man = null) {
   for (const [name, st] of Object.entries(classes)) {
     if (!Array.isArray(st?.while)) continue;
     checkWhileList(st.while, (i) => {
-      const [loc] = styleLoc(name, "");
+      const [loc] = styleLoc(name);
       return { ...loc, property: [...(loc.property || []), "while", i] };
-    }, problems, name.endsWith("/style") ? "" : `style '${name}': `);
+    }, problems, name.endsWith("/style") ? "" : `in style '${name}', `);
   }
   const ctx = { problems, man, classes, display: man?.display ?? "colour", cpu: 0, bytes: 0, loops: 0 };
   for (const [path, root] of roots(doc)) {
     walkCopies(root, [path], {}, 1, (node, keys, parent, mult) => {
       if (!("type" in node)) return false;
-      const at = keys.join("/");
+      const at = keys.join("/").replace(/\/children\//g, "/");   /* a node path, as every finding names one */
       if (Array.isArray(node.while)) checkWhileList(node.while, (i) => here(at, { property: ["while", i] }), problems);
       if (man) {
         checkLookDevice(Array.isArray(node.while) ? node.while : [], here(at, { property: ["while"] }), man, problems);
@@ -2742,63 +2807,63 @@ function componentDepth(doc, name, trail = []) {
 }
 
 function checkParams(name, def, problems) {
-  if ("params" in def && !isObj(def.params)) problems.push(err("component", here(`components/${name}`, { property: ["params"] }), "`params` names each parameter and its default"));
+  if ("params" in def && !isObj(def.params)) problems.push(err("component", here(`components/${name}`, { property: ["params"] }), "`params` is not an object", "the document is refused", "Write `params` as {name: default, ...}"));
   for (const p of Object.keys(isObj(def.params) ? def.params : {})) {
     const pat = here(`components/${name}`, { property: ["params", p] });
-    if (!COMPONENT_NAME.test(p)) problems.push(err("component", pat, `'${p}' is not a parameter name: snake_case, at most 24 characters`));
-    if (p === "type" || p === "id" || PLACEMENT.has(p)) problems.push(err("component", pat, `\`${p}\` names or places an instance; a parameter cannot be called that`));
+    if (!COMPONENT_NAME.test(p)) problems.push(err("component", pat, `'${p}' is not a valid parameter name`, "the document is refused", "Use lower-case words joined by _, up to 24 characters"));
+    if (p === "type" || p === "id" || PLACEMENT.has(p)) problems.push(err("component", pat, `the parameter name '${p}' is taken by every instance`, "it names or places the instance, so it cannot be a parameter", "Rename the parameter"));
   }
 }
 
 /* A component's own styles: named like a parameter, qualified `<component>.<style>` in at most 32 bytes (the schema's `name`), clear of the document's. */
 function checkOwnClasses(doc, name, def, problems) {
   if (!("classes" in def)) return;
-  if (!isObj(def.classes)) { problems.push(err("component", here(`components/${name}`, { property: ["classes"] }), "`classes` names each style and its properties")); return; }
+  if (!isObj(def.classes)) { problems.push(err("component", here(`components/${name}`, { property: ["classes"] }), "this component's `classes` is not an object", "the document is refused", "Write `classes` as {name: {style...}, ...}")); return; }
   for (const cls of Object.keys(def.classes)) {
     const at = here(`components/${name}/classes/${cls}`);
-    if (!COMPONENT_NAME.test(cls)) problems.push(err("component", at, `'${cls}' is not a style name: snake_case, at most 24 characters`));
-    else if (`${name}.${cls}`.length > 32) problems.push(err("component", at, `'${name}.${cls}' is over 32 bytes, the longest style name once qualified: shorten one`));
-    else if (isObj(doc.classes) && `${name}.${cls}` in doc.classes) problems.push(err("component", at, `'${cls}' clashes with the document's style '${name}.${cls}'`));
+    if (!COMPONENT_NAME.test(cls)) problems.push(err("component", at, `'${cls}' is not a valid style name`, "the document is refused", "Use lower-case words joined by _, up to 24 characters"));
+    else if (`${name}.${cls}`.length > 32) problems.push(err("component", at, `'${name}.${cls}' is longer than 32 characters`, "the panel stores a component's style under that full name", "Shorten the component or the style name"));
+    else if (isObj(doc.classes) && `${name}.${cls}` in doc.classes) problems.push(err("component", at, `'${cls}' clashes with the document's style '${name}.${cls}'`, "both would have the same full name", "Rename one of them"));
   }
 }
 
 function checkDefRoot(doc, name, def, problems) {
   const at = here(`components/${name}/root`);
-  if ("id" in def.root) problems.push(err("component", { ...at, property: ["id"] }, "a definition's root states no id: it takes the instance's"));
-  if (componentOf(doc, def.root, NODE_TYPES)) problems.push(err("component", at, "a component's root is a core node, not another component"));
+  if ("id" in def.root) problems.push(err("component", { ...at, property: ["id"] }, "a component's root has an `id`", "the root takes each instance's id", "Remove the `id` from the root"));
+  if (componentOf(doc, def.root, NODE_TYPES)) problems.push(err("component", at, "this component's root is another component", "a root must be a core node such as a box or a row", "Wrap the inner component in a box"));
   const r = componentDepth(doc, name);
-  if (r.cycle) problems.push(err("component", here(`components/${name}`), `'${name}' uses itself: ${r.cycle.join(" -> ")}`));
-  else if (r.depth > MAX_DEPTH) problems.push(err("component", here(`components/${name}`), `'${name}' nests ${r.depth} components deep, over ${MAX_DEPTH}`));
+  if (r.cycle) problems.push(err("component", here(`components/${name}`), `'${name}' uses itself: ${r.cycle.join(" > ")}`, "it would never stop expanding", "Break the loop"));
+  else if (r.depth > MAX_DEPTH) problems.push(err("component", here(`components/${name}`), `'${name}' nests ${r.depth} components deep, past ${MAX_DEPTH}`, "the document is refused", "Flatten the nesting"));
 }
 
 function checkDefinition(doc, name, def, problems) {
   const at = here(`components/${name}`);
-  if (!COMPONENT_NAME.test(name)) problems.push(err("component", at, `'${name}' is not a component name: snake_case, at most 24 characters`));
-  if (NODE_TYPES.has(name)) problems.push(err("component", at, `'${name}' is a core node type; a component takes a name of its own`));
-  if (!isObj(def)) { problems.push(err("component", at, "a component is {params, classes, root}")); return; }
-  for (const k of Object.keys(def)) if (k !== "params" && k !== "classes" && k !== "root") problems.push(err("component", here(`components/${name}`, { property: [k] }), `\`${k}\` - a component is {params, classes, root}`));
+  if (!COMPONENT_NAME.test(name)) problems.push(err("component", at, `'${name}' is not a valid component name`, "the document is refused", "Use lower-case words joined by _, up to 24 characters"));
+  if (NODE_TYPES.has(name)) problems.push(err("component", at, `the component '${name}' has a core node type's name`, "the panel could not tell the two apart", "Rename the component"));
+  if (!isObj(def)) { problems.push(err("component", at, "this component is not an object", "the document is refused", "Write it as {params, classes, root}")); return; }
+  for (const k of Object.keys(def)) if (k !== "params" && k !== "classes" && k !== "root") problems.push(err("component", here(`components/${name}`, { property: [k] }), `\`${k}\` is not part of a component`, "the document is refused", "Keep only params, classes and root"));
   checkParams(name, def, problems);
   checkOwnClasses(doc, name, def, problems);
-  if (!isObj(def.root) || typeof def.root.type !== "string") problems.push(err("component", at, "a component needs a `root` node"));
+  if (!isObj(def.root) || typeof def.root.type !== "string") problems.push(err("component", at, "this component has no `root` node", "there is nothing to draw", "Add a `root` node"));
   else checkDefRoot(doc, name, def, problems);
 }
 
 function checkInstance(doc, path, n, scope, problems) {
   const def = componentOf(doc, n, NODE_TYPES);
   const declared = isObj(def.params) ? def.params : {};
-  if (typeof n.id !== "string") problems.push(err("component", here(path), "an instance needs an `id`: it scopes every key, verb and id inside"));
-  if (scope.inEach) problems.push(err("component", here(path), "an instance is never an `each` template: a copy per item would undo the virtualisation"));
+  if (typeof n.id !== "string") problems.push(err("component", here(path), "this component instance has no `id`", "its keys, actions and ids are named after the instance's id", "Give the instance an `id`"));
+  if (scope.inEach) problems.push(err("component", here(path), "this component instance is an `each` template", "a copy per item would build every item at once", "Write the template as plain nodes"));
   for (const [k, v] of Object.entries(n)) {
     if (k === "type" || k === "id" || PLACEMENT.has(k)) continue;
     const at = here(path, { property: [k] });
     if (!(k in declared)) {
-      problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
+      problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, "the document is refused", "Remove it, or correct its spelling", { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
     } else if (declared[k] !== null && !bindingLike(v) && kindOf(v) !== kindOf(declared[k])) {
-      problems.push(warn("component", at, `\`${k}\` is a ${kindOf(v)} here and a ${kindOf(declared[k])} by default`));
+      problems.push(warn("component", at, `\`${k}\` is a ${kindOf(v)} here and a ${kindOf(declared[k])} by default`, "the component may read it wrongly", `Pass a ${kindOf(declared[k])}`));
     }
   }
   for (const [p, dflt] of Object.entries(declared)) {
-    if (dflt === null && !(p in n)) problems.push(err("component", here(path), `'${n.type}' needs \`${p}\``, { data: { code: "missing-param", name: p } }));
+    if (dflt === null && !(p in n)) problems.push(err("component", here(path), `this '${n.type}' has no \`${p}\``, "the component requires it", `Add \`${p}\``, { data: { code: "missing-param", name: p } }));
   }
 }
 
@@ -2806,14 +2871,14 @@ function checkTree(doc, tree, path, body, problems) {
   const declared = body && isObj(doc.components[body].params) ? doc.components[body].params : {};
   for (const [p, n, scope] of walk(tree, path)) {
     if (componentOf(doc, n, NODE_TYPES)) checkInstance(doc, p, n, scope, problems);
-    if (n.type === "repeat" && scope.inRepeat && !scope.inShapes) problems.push(err("component", here(p), "a repeat inside a repeat: a repeat does not nest outside a shapes group"));
+    if (n.type === "repeat" && scope.inRepeat && !scope.inShapes) problems.push(err("component", here(p), "this repeat is inside another repeat", "repeats nest only inside a shapes group", "Flatten them into one repeat, or use a shapes group"));
     if (n.type === "repeat" && "binding" in n && (n.children || []).some((c) => [...walk(c)].some(([, m]) => componentOf(doc, m, NODE_TYPES)))) {
-      problems.push(err("component", here(p, { property: ["binding"] }), "a repeat of an instance takes no `binding`: pass each copy's values as parameters"));
+      problems.push(err("component", here(p, { property: ["binding"] }), "this repeat of a component has a `binding`", "a component reads its values from parameters", "Pass each copy's values as parameters instead"));
     }
     for (const [segs, name] of paramRefs(n, [])) {
       const at = here(p, { property: segs });
-      if (!body) problems.push(err("component", at, "`param` reads a component's parameter, and this is outside every component"));
-      else if (!(name in declared)) problems.push(err("component", at, `'${body}' has no parameter \`${name}\``));
+      if (!body) problems.push(err("component", at, "`param` is used outside a component", "there is no parameter to read here", "Use a literal value or a state key"));
+      else if (!(name in declared)) problems.push(err("component", at, `'${body}' has no parameter \`${name}\``, "it reads nothing", `Declare \`${name}\` in the component's params`));
     }
   }
 }
@@ -2853,7 +2918,8 @@ function checkStyleScope(doc, problems) {
       for (const ref of nodeStyleNames(n)) {
         if (Object.hasOwn(own, ref) || Object.hasOwn(docStyles, ref) || !owners.has(ref)) continue;
         const who = owners.get(ref);
-        problems.push(err("component", here(p), `style '${ref}' belongs to component ${who.join(" and ")}: define it in the document, or move this use into ${who.length > 1 ? "one of them" : "it"}`,
+        problems.push(err("component", here(p), `the style '${ref}' belongs to the component ${who.join(" and ")}`, "nothing outside the component can use it",
+          "Define it in the document's `classes` instead",
           { data: { code: "style-scope", name: ref, owner: who[0], owners: who } }));
       }
     }
@@ -2862,14 +2928,15 @@ function checkStyleScope(doc, problems) {
   for (const name of Object.keys(docStyles)) {
     const at = [...(users.get(name) ?? [])];
     if (at.length !== 1 || at[0] === null || Object.hasOwn(ownClasses(doc.components[at[0]]), name)) continue;
-    problems.push(warn("component", { style: name }, `style '${name}' is used only in ${at[0]}; move it there`, { data: { code: "style-only-in", name, owner: at[0] } }));
+    problems.push(warn("component", { style: name }, `style '${name}' is used only by the component ${at[0]}`, "it is visible to the whole document for nothing",
+      `Move it into ${at[0]}'s own \`classes\``, { data: { code: "style-only-in", name, owner: at[0] }, ref: "UI-69" }));
   }
 }
 
 /** A document's components: each definition, each instance's id and parameters, and every `param`. */
 export function checkComponents(doc, problems) {
   if (!isObj(doc.components)) {
-    if ("components" in doc) problems.push(err("component", here("components"), "`components` maps each name to {params, root}"));
+    if ("components" in doc) problems.push(err("component", here("components"), "`components` is not an object", "the document is refused", "Write it as {name: {params, root}, ...}"));
     return;
   }
   for (const [name, def] of Object.entries(doc.components)) checkDefinition(doc, name, def, problems);
@@ -2897,7 +2964,7 @@ function* absoluteNames(v, segs, pk = null) {
 export function checkAbsolute(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
     for (const [segs, name] of absoluteNames(n, [])) {
-      problems.push(err("component", here(path, { property: segs }), `'${name}' names a global key from inside a component; out here every key is global - write '${name.slice(1)}'`));
+      problems.push(err("component", here(path, { property: segs }), `'${name}' starts with /, outside any component`, "the / reaches past a component's scope, and there is none here", `Write '${name.slice(1)}'`));
     }
   }
 }
@@ -2945,7 +3012,7 @@ function checkWithComponents(written, opts) {
   checkWidgetDepth(written, problems);
   if (problems.some((f) => f.severity === "error")) return problems;
   const ex = expand(written, NODE_TYPES);
-  if (ex.tooBig) return [...problems, err("component", here("components"), "an instance's scope prefix is over 96 bytes: shorten its ids")];
+  if (ex.tooBig) return [...problems, err("component", here("components"), "nested instance ids add up to over 96 characters", "the panel cannot name the keys inside", "Shorten the instances' ids")];
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
   for (const f of check(ex.doc, { ...opts, expanded: true })) {
@@ -2971,7 +3038,9 @@ function relocateLib(f, origin) {
 function checkWithLibraries(written, opts) {
   const r = resolve(written, opts.libs ?? []);
   if (r.problems.length) return r.problems;
-  return check(r.doc, opts).map((f) => relocateLib(f, r.origin));
+  /* A library's class read by one of its components here is shared by others the document does not use: its place is the library's call. */
+  const own = (f) => !(f.data?.code === "style-only-in" && r.origin.classes.has(f.style));
+  return check(r.doc, opts).filter(own).map((f) => relocateLib(f, r.origin));
 }
 
 // --- entry point ------------------------------------------------------------

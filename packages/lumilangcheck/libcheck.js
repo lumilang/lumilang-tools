@@ -10,7 +10,8 @@ import { lumilangSchema, libSchema } from "#data";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const CORE = new Set(lumilangSchema.$defs.node.properties.type.enum);
-const err = (rule, where, message) => ({ severity: "error", rule, where, message });
+/* A finding worded to lumilang-tools' MESSAGES.md: `message` "<what>: <why>", `fix` one action. */
+const err = (rule, where, what, why, fix) => ({ severity: "error", rule, where, message: `${what}: ${why}`, fix });
 const label = (lib) => `${lib.lib}@${lib.version}`;
 
 /* A document holding one instance of `name`, as its example writes it, or with each required param 0. */
@@ -55,14 +56,15 @@ export function contract(lib, libs = []) {
 
 /** A library's own findings: schema, scope, each exported component's example through lumilangcheck. */
 export function checkLibrary(lib, libs = []) {
-  const problems = libraryErrors(JSON.parse(canonical(lib)), libSchema).map((e) => err("schema", `${label(lib)} ${e.pointer}`, e.message));
+  const problems = libraryErrors(JSON.parse(canonical(lib)), libSchema).map((e) => err("schema", `${label(lib)} ${e.pointer}`,
+    `this does not fit the library format (${e.message.replace(/[.]$/, "")})`, "the library does not build", "Correct the value at this place"));
   if (problems.length) return problems;
   problems.push(...scopeProblems(lib, libs));
   if (problems.length) return problems;
   for (const name of (lib.export ?? []).filter((n) => isObj(lib.components?.[n]))) {
     const def = lib.components[name];
     if (Object.values(def.params ?? {}).includes(null) && !isObj(def.example?.instance)) {
-      problems.push(err("component", `${label(lib)} ${name}`, "a required parameter needs an `example` instance to check it with"));
+      problems.push(err("component", `${label(lib)} ${name}`, "this component has a required parameter and no `example`", "it cannot be checked without one", "Add an `example` instance that sets every required parameter"));
       continue;
     }
     const doc = exampleDoc(lib, name);
@@ -78,34 +80,35 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** A minor or patch refused where it breaks what `published` promised; a new major may. */
 export function compat(next, published, libs = []) {
   const out = [];
-  const refuse = (msg) => out.push(err("lib-compat", `${label(next)} against ${label(published)}`, msg));
+  const BREAKS = "documents written for the published version would break";
+  const refuse = (what, fix = "Keep the old behaviour, or publish a new major version") => out.push(err("lib-compat", `${label(next)} against ${label(published)}`, what, BREAKS, fix));
   const [n0, p0] = [next, published].map((l) => l.version.split(".").map(Number));
   const diff = n0.findIndex((x, i) => x !== p0[i]);
   if (diff < 0 || n0[diff] < p0[diff]) {
-    refuse(`${next.version} is not above ${published.version}`);
+    out.push(err("lib-compat", `${label(next)} against ${label(published)}`, `version ${next.version} is not above ${published.version}`, "it would not replace the published one", "Raise the version number"));
     return out;
   }
   if (diff === 0) return out;  // a new major may break
   const [was, now] = [contract(published, libs), contract(next, libs)];
   for (const [name, c] of Object.entries(was)) {
     const n = now[name];
-    if (!n) { refuse(`removes or stops exporting '${name}'`); continue; }
+    if (!n) { refuse(`'${name}' is removed or no longer exported`); continue; }
     for (const [p, d] of Object.entries(c.params)) {
-      if (!(p in n.params)) refuse(`'${name}' loses parameter '${p}'`);
-      else if (d !== null && n.params[p] === null) refuse(`'${name}' '${p}' becomes required`);
-      else if (d !== null && !same(d, n.params[p])) refuse(`'${name}' changes '${p}''s default from ${JSON.stringify(d)} to ${JSON.stringify(n.params[p])}`);
+      if (!(p in n.params)) refuse(`'${name}' loses the parameter '${p}'`);
+      else if (d !== null && n.params[p] === null) refuse(`'${name}' now requires '${p}'`);
+      else if (d !== null && !same(d, n.params[p])) refuse(`'${name}' changes the default of '${p}' from ${JSON.stringify(d)} to ${JSON.stringify(n.params[p])}`);
     }
-    for (const [p, d] of Object.entries(n.params)) if (!(p in c.params) && d === null) refuse(`'${name}' adds required parameter '${p}'`);
-    if (!same(c.reads, n.reads)) refuse(`'${name}' reads [${n.reads}], was [${c.reads}]`);
-    if (!same(c.emits, n.emits)) refuse(`'${name}' emits [${n.emits}], was [${c.emits}]`);
+    for (const [p, d] of Object.entries(n.params)) if (!(p in c.params) && d === null) refuse(`'${name}' adds the required parameter '${p}'`, "Give it a default, or publish a new major version");
+    if (!same(c.reads, n.reads)) refuse(`'${name}' now reads [${n.reads}], where it read [${c.reads}]`);
+    if (!same(c.emits, n.emits)) refuse(`'${name}' now sends [${n.emits}], where it sent [${c.emits}]`);
   }
   for (const n of published.export ?? []) {
-    if (isObj(published.classes?.[n]) && !(isObj(next.classes?.[n]) && (next.export ?? []).includes(n))) refuse(`removes or stops exporting class '${n}'`);
+    if (isObj(published.classes?.[n]) && !(isObj(next.classes?.[n]) && (next.export ?? []).includes(n))) refuse(`the class '${n}' is removed or no longer exported`);
   }
-  for (const n of Object.keys(published.looks ?? {})) if (!isObj(next.looks?.[n])) refuse(`removes look '${n}'`);
+  for (const n of Object.keys(published.looks ?? {})) if (!isObj(next.looks?.[n])) refuse(`the look '${n}' is removed`);
   for (const [k, list] of Object.entries(next.needs ?? {})) {
     const more = (Array.isArray(list) ? list : []).filter((x) => !(published.needs?.[k] ?? []).includes(x));
-    if (more.length) refuse(`needs more ${k} than ${label(published)}: [${more}]`);
+    if (more.length) refuse(`it needs more ${k} than ${label(published)}: [${more}]`, "Keep the panel needs, or publish a new major version");
   }
   return out;
 }

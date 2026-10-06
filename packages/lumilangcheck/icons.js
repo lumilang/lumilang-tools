@@ -14,7 +14,7 @@ export const isLink = (s) => /^https?:\/\//.test(s);
 export const isIconName = (s) => typeof s === "string" && !isLink(s) && !s.startsWith("sha256:");
 
 const CF_A8 = 0x0e;
-const NOT_LVGL = "`data` is not an LVGL binary image in base64";
+const NOT_LVGL = "`data` is not a panel image file in base64";
 
 /** An LVGL binary image's header, base64: `{cf, w, h, bytes, key}` (`key` its content), or `{problem}`. */
 export function iconHeader(data) {
@@ -24,7 +24,7 @@ export function iconHeader(data) {
   const u16 = (i) => bin.charCodeAt(i) | (bin.charCodeAt(i + 1) << 8);
   const h = { cf: bin.charCodeAt(1), w: u16(4), h: u16(6), stride: u16(8), bytes: bin.length, key: bin };
   if (h.cf === CF_A8 && bin.length !== 12 + h.stride * h.h) {
-    return { problem: `header says ${h.w}x${h.h}, stride ${h.stride} (${12 + h.stride * h.h} B), but \`data\` is ${bin.length} B` };
+    return { problem: `the image header says ${12 + h.stride * h.h} B, but \`data\` holds ${bin.length} B` };
   }
   return h;
 }
@@ -71,18 +71,20 @@ function treeSet(path, root, provided) {
 const merge = (a, b) => ({ names: new Set([...a.names, ...b.names]), bound: a.bound + b.bound, each: a.each || b.each, scrolled: a.scrolled || b.scrolled });
 const size = (t, index) => [...t.names].reduce((sum, n) => sum + (index?.get(n)?.bytes ?? ASSUMED_ICON_BYTES), 0);
 /** How a figure is inexact: `each` rows and bound names only add to it, scrolled-out icons only take from it. */
-const why = (t) => (t.scrolled ? " (upper bound: scrolled-out icons are counted)"
-  : t.each || t.bound ? " (lower bound: `each` rows and bound names are not fully counted)" : "");
+const why = (t) => (t.scrolled ? " (at most: scrolled-out icons count)"
+  : t.each || t.bound ? " (at least: list rows and bound names are not counted)" : "");
 
-/** The verdicts on a document's `icons` block: `[{severity, rule, message, path?, property?}]`.
+/** The verdicts on a document's `icons` block: `[{severity, rule, what, why, fix, path?, property?}]`.
  * `man` may be null (figures, no verdict); `index` is `iconIndex()`'s Map or null. A name with no
  * `icons` block is the built-ins' (imageFormat in lumilangcheck.js), not this. */
 export function iconVerdicts(doc, man, index) {
   const out = [];
   if (!isObj(doc.icons)) return out;
-  const say = (severity, rule, message, extra = {}) => out.push({ severity, rule, message, ...extra });
+  const say = (severity, rule, what, why, fix, extra = {}) => out.push({ severity, rule, what, why, fix, ...extra });
+  const refused = "the document is refused";
   if (doc.icons.provider !== undefined && !/^https?:\/\/[^\s]+\/$/.test(doc.icons.provider)) {
-    say("error", "image", "`provider` is an `http(s)://` URL prefix ending in `/`", { path: "icons", property: ["provider"] });
+    say("error", "image", "`provider` is not a web address ending in `/`", "the panel cannot fetch icons from it",
+      "Write it as https://host/path/", { path: "icons", property: ["provider"] });
   }
   const pushed = new Map();
   const content = new Set();
@@ -90,9 +92,9 @@ export function iconVerdicts(doc, man, index) {
   for (const [name, entry] of Object.entries(isObj(doc.icons.pushed) ? doc.icons.pushed : {})) {
     const at = { path: "icons", property: ["pushed", name] };
     const h = iconHeader(entry.data);
-    if (h.problem) { say("error", "image", h.problem, at); continue; }
+    if (h.problem) { say("error", "image", `icon '${name}': ${h.problem}`, "the panel cannot draw it", "Convert the icon again with the image tool", at); continue; }
     pushed.set(name, h);
-    if (h.cf !== CF_A8) { say("error", "image", `a pushed icon is A8; this one is format 0x${h.cf.toString(16)}`, at); continue; }
+    if (h.cf !== CF_A8) { say("error", "image", `the pushed icon '${name}' is format 0x${h.cf.toString(16)}, not A8 (alpha-only)`, refused, "Convert it to A8", at); continue; }
     if (!content.has(h.key)) pinned += h.bytes;
     content.add(h.key);
   }
@@ -103,31 +105,34 @@ export function iconVerdicts(doc, man, index) {
   const working = trees.reduce(merge, { names: new Set(), bound: 0, each: false, scrolled: false });
   const largest = pages.reduce((a, t) => (size(t, index) > size(a, index) ? t : a), pages[0] ?? working);
   const unbound = trees.reduce((s, t) => s + t.bound, 0);
-  const figures = `${pinned} B pinned (${content.size} pushed), largest page set ${size(largest, index)} B (${largest.names.size} icons), `
-    + `working set ${size(working, index)} B (${working.names.size} icons)`;
-  if (!man) return [...out, { severity: "info", rule: "budget", message: `no manifest, no verdict: ${figures}`, path: "icons" }];
-  if (!store) return [...out, { severity: "info", rule: "budget", message: "the device declares no icon_store: it does not use the `icons` block", path: "icons" }];
+  const icons = (n) => `${n} ${n === 1 ? "icon" : "icons"}`;
+  const figures = `${pinned} B pinned (${content.size} pushed), largest page set ${size(largest, index)} B (${icons(largest.names.size)}), `
+    + `working set ${size(working, index)} B (${icons(working.names.size)})`;
+  if (!man) return [...out, { severity: "info", rule: "budget", what: `icons take ${figures}`, why: "no panel was named, so nothing was held to a limit", fix: "Pass the panel's manifest to check the icon store", path: "icons" }];
+  if (!store) return [...out, { severity: "info", rule: "budget", what: "this panel has no icon store", why: "it ignores the `icons` block", fix: "Nothing to do on this panel", path: "icons" }];
   const lacks = ["bytes", "pinned_bytes"].filter((k) => !Number.isInteger(store[k]) || store[k] < 0);
   if (!(Number.isInteger(store.max_icon?.w) && Number.isInteger(store.max_icon?.h))) lacks.push("max_icon");
-  if (lacks.length) return [...out, { severity: "error", rule: "capability", message: `the manifest's icon_store lacks a valid ${lacks.join(", ")}` }];
+  if (lacks.length) return [...out, { severity: "error", rule: "capability", what: `the panel's manifest gives no valid icon store ${lacks.join(", ")}`, why: "icons cannot be held to its limits", fix: "Correct the manifest's icon_store" }];
   const { bytes, pinned_bytes: cap, max_icon: max } = store;
   const tooBig = (w, h) => w > max.w || h > max.h;
-  const oversize = (name, w, h, at) => say("error", "capability", `icon '${name}' is ${w}x${h}, over the device's max_icon ${max.w}x${max.h}`, at);
+  const oversize = (name, w, h, at) => say("error", "capability", `icon '${name}' is ${w}x${h} px, past the panel's ${max.w}x${max.h} px`, refused, `Scale it to ${max.w}x${max.h} px or less`, at);
   for (const [name, h] of pushed) if (h.cf === CF_A8 && tooBig(h.w, h.h)) oversize(name, h.w, h.h, { path: "icons", property: ["pushed", name] });
   for (const name of working.names) {
     const e = index?.get(name);
-    if (index && !e) say("error", "capability", `the provider's index lists no icon '${name}'`);
-    else if (e && e.cf !== "A8") say("error", "capability", `icon '${name}' is ${e.cf}; an icon is A8`);
+    if (index && !e) say("error", "capability", `the icon provider has no '${name}'`, "the panel would show no picture", "Correct the name, or add the icon to the provider");
+    else if (e && e.cf !== "A8") say("error", "capability", `icon '${name}' is ${e.cf}, not A8 (alpha-only)`, refused, "Serve it as A8");
     else if (e && tooBig(e.w, e.h)) oversize(name, e.w, e.h);
   }
   const at = { path: "icons" };
-  if (pinned > cap) say("error", "budget", `pushed icons take ${pinned} B (${content.size}, deduplicated by content); the device pins at most ${cap} B`, at);
+  if (pinned > cap) say("error", "budget", `${content.size} pushed icons take ${pinned} B, past the panel's ${cap} B for them`, refused, "Serve some from a provider instead of pushing them", at);
   if (size(largest, index) + pinned > bytes) {
     say(largest.scrolled ? "warning" : "error", "budget",
-      `the largest page set takes ${size(largest, index)} B of icons + ${pinned} B pinned; the device's icon store holds ${bytes} B${why(largest)}`, at);
+      `one page's icons take ${size(largest, index)} B${pinned ? ` and pushed ones ${pinned} B` : ""}${why(largest)}, past the panel's ${bytes} B icon store`,
+      largest.scrolled ? "some icons are fetched again as the page scrolls" : refused, "Use fewer or smaller icons on that page", at);
   } else if (size(working, index) + pinned > bytes) {
-    say("warning", "budget", `will refetch on navigation: the working set takes ${size(working, index)} B + ${pinned} B pinned; the icon store holds ${bytes} B${why(working)}`, at);
-  } else say("info", "budget", `${figures}; the icon store holds ${bytes} B${why(working)}`, at);
-  if (unbound) say("info", "budget", `${unbound} icon source(s) bound to state: unknown, not counted`, at);
+    say("warning", "budget", `all pages' icons take ${size(working, index)} B${pinned ? ` and pushed ones ${pinned} B` : ""}${why(working)}, past the panel's ${bytes} B icon store`,
+      "icons are fetched again on each page change", "Share icons between pages, or use fewer", at);
+  } else say("info", "budget", `icons take ${figures}${why(working)}`, `that fits the panel's ${bytes} B icon store`, "Nothing to do", at);
+  if (unbound) say("info", "budget", `${unbound} icon ${unbound === 1 ? "source reads" : "sources read"} state`, "their size is unknown and not counted", "Nothing to do; check them on the panel", at);
   return out;
 }
