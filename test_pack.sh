@@ -34,6 +34,8 @@ node --input-type=module -e '
   await import("@lumilang/scenes/harness");
   const { resolve } = await import("@lumilang/check/lumilanglib");
   const { derive } = await import("@lumilang/theme");
+  const { isSafety } = await import("@lumilang/ha-catalog");
+  if (!isSafety("lock")) throw new Error("ha-catalog: isSafety()");
   if (derive().tokens?.bg !== "#181008") throw new Error("lumilang-theme: derive()");
   if (resolve({ lumilang: 1, id: "x", use: { d: "none@1" }, root: { type: "label" } }).problems[0]?.rule !== "lib-missing") throw new Error("resolve()");
   if (fc.check({ lumilang: 1, id: "x", root: { type: "label", text: "t" } }).some((f) => f.severity === "error")) throw new Error("check()");
