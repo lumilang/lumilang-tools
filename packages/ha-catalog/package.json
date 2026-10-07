@@ -1,0 +1,28 @@
+{
+  "name": "@lumilang/ha-catalog",
+  "version": "0.1.0",
+  "description": "Home Assistant's entity domains as data, generated from HA core's source at a pinned version: states, device classes, feature bits, attributes, services and a safety flag per device class.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./ha-catalog.json": "./ha-catalog.json"
+  },
+  "files": [
+    "index.js",
+    "ha-catalog.json"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/ha-catalog"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -9,11 +9,12 @@
     "packages/lumilang-format",
     "packages/lumilang-lsp",
     "packages/lumilang-scenes",
-    "packages/lumilang-theme"
+    "packages/lumilang-theme",
+    "packages/ha-catalog"
   ],
   "scripts": {
     "pack:check": "npm pack --dry-run --workspaces",
-    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme"
+    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog"
   },
   "devDependencies": {
     "typescript": "5.9.2"
