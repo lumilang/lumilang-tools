@@ -10,3 +10,4 @@ export * as components from "./components.js";
 export * as meter from "./meter.js";
 export * as room from "./room.js";
 export * as house from "./house.js";
+export * as meadow from "./meadow.js";
