@@ -5,6 +5,7 @@
  * node with children carries a `_comment` and some a `_role`; strip them (lumilangcheck's `dropNotes`) before anything reaches a device. */
 import * as energyHouse from "./gen/energy_house.js";
 import * as heatpumpHouse from "./gen/heatpump_house.js";
+import * as meadowCatsClock from "./gen/meadow_cats_clock.js";
 import { checkNotes, countNodes } from "./notes.js";
 import { ParamError, resolveCtx, resolveParams, schemaProblems } from "./params.js";
 
@@ -65,6 +66,11 @@ export const GENERATORS = [
     group: "energy", version: "1.0.2",
     summary: "A heat pump drawn in the energy house: two rooms, a hot-water cylinder, the outdoor unit and the pipes between.",
     cost: { basis: "counted", nodes: 202, boards: ["colour", "grey", "mono", "round"], animated: true, min_step_ms: 150 },
+  }),
+  entry(meadowCatsClock, {
+    group: "clock", version: "1.0.0",
+    summary: "An idle clock as a painted meadow: big outlined digits from the panel's clock, three cats that blink, dusk and night by the hour.",
+    cost: { basis: "counted", nodes: 313, boards: ["colour", "grey", "mono", "round"], animated: true, min_step_ms: 150 },
   }),
 ];
 

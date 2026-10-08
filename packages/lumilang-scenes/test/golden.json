@@ -17,5 +17,9 @@
       "heatpump_house-idle.state.json": "14c6e0a228d5b87748c6cdf03cbc5c24a591d0d976f1693e89ab0394c1c00d0b",
       "heatpump_house.state.json": "5686defb317ba9a6622bc4efb68a80df71181de2ee2dbb0dfd476e9ee5ec391b"
     }
+  },
+  "meadow_cats_clock": {
+    "document": "867610332fa19c5074f5b87e8386cc619c0791302720ad28bc4d1372f253431c",
+    "states": {}
   }
 }

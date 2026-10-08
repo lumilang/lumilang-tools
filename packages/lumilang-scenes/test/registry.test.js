@@ -30,7 +30,8 @@ test("golden: at default parameters the output with its notes dropped is the com
   for (const g of GENERATORS) {
     const out = g.run();
     assert.equal(sha(doc(out)), golden[g.id].document, `${g.id}.lumi.json`);
-    const states = { [`${g.id}.state.json`]: sha(stateText(out.state)) };
+    // a document that reads only the panel's globals has no state file, as plan() writes none
+    const states = out.state ? { [`${g.id}.state.json`]: sha(stateText(out.state)) } : {};
     for (const [c, s] of Object.entries(out.cases ?? {})) states[`${g.id}-${c}.state.json`] = sha(stateText(s));
     assert.deepEqual(states, golden[g.id].states, `${g.id} state files`);
   }
