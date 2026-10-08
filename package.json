@@ -11,11 +11,12 @@
     "packages/lumilang-scenes",
     "packages/lumilang-theme",
     "packages/ha-catalog",
-    "packages/board-import"
+    "packages/board-import",
+    "packages/board-fingerprint"
   ],
   "scripts": {
     "pack:check": "npm pack --dry-run --workspaces",
-    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import"
+    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import -w packages/board-fingerprint"
   },
   "devDependencies": {
     "typescript": "5.9.2"

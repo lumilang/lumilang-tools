@@ -1,0 +1,36 @@
+{
+ "board": "dlc35010r",
+ "sample": "dlc35010r-silicon",
+ "unit": "u1",
+ "prov": {
+  "origin": "bench",
+  "date": null,
+  "confidence": "high",
+  "evidence": "identified at rank 4 and drawn (fixture dlc35010r-success)"
+ },
+ "fp": {
+  "v": 1,
+  "src": "probe",
+  "fw": "unknown",
+  "chip": "ESP32-S3",
+  "rev": 2,
+  "cores": 2,
+  "blk": null,
+  "strap": null,
+  "rst": null,
+  "flash": {
+   "mb": 16.0,
+   "mfr": null,
+   "dev": null
+  },
+  "i2c": [
+   {
+    "sda": 38,
+    "scl": 39,
+    "a": [
+     "38"
+    ]
+   }
+  ]
+ }
+}

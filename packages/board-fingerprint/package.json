@@ -1,0 +1,39 @@
+{
+  "name": "@lumilang/board-fingerprint",
+  "version": "0.1.0",
+  "description": "The board fingerprint record v1, its matcher, the setup questions, the board library, the setup-record and contribution builders and the library promotion rule, for the flashing page, Home Assistant and the fleet API. Experimental: identification needs data to work. A Python twin in python/ passes the same vectors.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./library.json": "./library.json",
+    "./schema/record.v1.schema.json": "./schema/record.v1.schema.json",
+    "./schema/setup.v1.schema.json": "./schema/setup.v1.schema.json"
+  },
+  "files": [
+    "index.js",
+    "library.json",
+    "schema/",
+    "python/board_fingerprint.py",
+    "vectors/",
+    "types/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/board-fingerprint"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js && python3 python/test_board_fingerprint.py",
+    "prepack": "tsc -p ."
+  }
+}

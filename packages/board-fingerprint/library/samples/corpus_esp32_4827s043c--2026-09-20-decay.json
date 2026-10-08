@@ -1,0 +1,36 @@
+{
+ "board": "corpus:esp32_4827s043c",
+ "sample": "2026-09-20-decay",
+ "unit": "u1",
+ "prov": {
+  "origin": "bench",
+  "date": "2026-09-20",
+  "confidence": "high",
+  "evidence": "GT911 answered on 19/20 and the run named ESP32-4827S043C; 480x272 RGB drawn (fixture esp32-4827s043-band-ranking)"
+ },
+ "fp": {
+  "v": 1,
+  "src": "probe",
+  "fw": "da6f033",
+  "chip": "ESP32-S3",
+  "rev": 2,
+  "cores": 2,
+  "pkg": 0,
+  "blk": 103,
+  "strap": 8,
+  "rst": 1,
+  "flash": {
+   "mb": 4.0,
+   "mfr": null,
+   "dev": null
+  },
+  "psram": {
+   "mb": 8,
+   "mode": "oct",
+   "vid": "0d",
+   "src": "efuse"
+  },
+  "pins": "0=F-- 1=F-- 2=L-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=H-- 11=H-- 12=A-- 13=H-- 14=F-- 15=F-- 16=F-- 17=F-- 18=F-- 19=H-- 20=H-- 21=F-- 38=L-- 39=F-- 40=F-- 41=F-- 42=F-- 45=F-- 46=F-- 47=F-- 48=F--",
+  "decay": "0=dnn 1=bun 2=hnn 3=bun 4=bun 5=bun 6=bun 7=bun 8=bun 9=bun 10=hnn 11=hnn 12=bnn 13=hnn 14=bun 15=bun 16=bun 17=bun 18=bun 19=hnn 20=hnn 21=bun 38=hnm 39=bun 40=bun 41=bun 42=bun 45=dnn 46=bun 47=bun 48=bun"
+ }
+}
