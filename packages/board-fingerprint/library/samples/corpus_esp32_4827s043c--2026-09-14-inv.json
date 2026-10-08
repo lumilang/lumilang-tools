@@ -1,0 +1,44 @@
+{
+ "board": "corpus:esp32_4827s043c",
+ "sample": "2026-09-14-inv",
+ "unit": "u1",
+ "prov": {
+  "origin": "bench",
+  "date": "2026-09-14",
+  "confidence": "high",
+  "evidence": "GT911 answered on 19/20 and the run named ESP32-4827S043C; 480x272 RGB drawn (fixture esp32-4827s043-band-ranking)"
+ },
+ "fp": {
+  "v": 1,
+  "src": "probe",
+  "fw": "37c85f5",
+  "chip": "ESP32-S3",
+  "rev": 2,
+  "cores": 2,
+  "pkg": 0,
+  "blk": 103,
+  "strap": 8,
+  "rst": 1,
+  "flash": {
+   "mb": 4.0,
+   "mfr": null,
+   "dev": null
+  },
+  "psram": {
+   "mb": 8,
+   "mode": "oct",
+   "vid": "0d",
+   "src": "efuse"
+  },
+  "pins": "0=F10 1=F10:0,0 2=L00:0,0 3=F10:0,0 4=F10:0,0 5=F10:0,0 6=F10:0,0 7=F10:0,0 8=F10:0,0 9=F10:0,0 10=H11:31,31 11=H11:31,31 12=A10:27,0 13=H11:31,31 14=F10:0,0 15=F10:0,0 16=F10:0,0 17=F10:0,0 18=F10:0,0 19=H11:31,31 20=H11:31,31 21=F10 38=X00 39=F10 40=F10 41=F10 42=F10 45=F10 46=F10 47=F10 48=F10",
+  "i2c": [
+   {
+    "sda": 19,
+    "scl": 20,
+    "a": [
+     "5d"
+    ]
+   }
+  ]
+ }
+}

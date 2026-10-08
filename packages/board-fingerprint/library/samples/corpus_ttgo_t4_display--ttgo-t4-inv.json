@@ -1,0 +1,28 @@
+{
+ "board": "corpus:ttgo_t4_display",
+ "sample": "ttgo-t4-inv",
+ "unit": "u1",
+ "prov": {
+  "origin": "bench",
+  "date": null,
+  "confidence": "medium",
+  "evidence": "fixture names the board; v1.1 vs v1.3 not established"
+ },
+ "fp": {
+  "v": 1,
+  "src": "probe",
+  "fw": "unknown",
+  "chip": "ESP32",
+  "rev": 101,
+  "cores": 2,
+  "blk": null,
+  "strap": null,
+  "rst": null,
+  "flash": {
+   "mb": 4.0,
+   "mfr": null,
+   "dev": null
+  },
+  "pins": "0=A10:22,0 2=A10:22,0 4=A10:19,0 5=H11 12=A10:24,0 13=H11:31,31 14=H11:31,31 15=F10:31,0 16=F10 17=F10 18=F10 19=H11 21=H11 22=H11 23=H11 25=H11:31,31 26=A10:22,6 27=L00:0,0 32=H11:31,31 33=F10:31,0"
+ }
+}

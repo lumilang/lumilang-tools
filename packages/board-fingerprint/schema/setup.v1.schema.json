@@ -1,0 +1,312 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://display-fleet/board-fingerprint/setup.v1.schema.json",
+ "title": "Setup record of an identify session, schema setup/1 (probe/FINGERPRINT.md \u00a75.3), as buildSetupPayload() writes it",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "qs",
+  "client",
+  "record"
+ ],
+ "properties": {
+  "schema": {
+   "const": "setup/1"
+  },
+  "qs": {
+   "const": 1
+  },
+  "client": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "page",
+      "ha"
+     ]
+    },
+    "version": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 40
+    },
+    "instance": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[A-Za-z0-9_-]{8,64}$"
+    }
+   }
+  },
+  "record": {
+   "$ref": "record.v1.schema.json"
+  },
+  "detection": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "matcher": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "library": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "decision": {
+     "enum": [
+      "match",
+      "ambiguous",
+      "new",
+      "insufficient",
+      null
+     ]
+    },
+    "best": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "candidates": {
+     "type": "array",
+     "maxItems": 5,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "board": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "d": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "variant": {
+        "enum": [
+         "same",
+         "other",
+         "unknown",
+         null
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "asked": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "shape",
+     "tech",
+     "touch",
+     "diagonal",
+     "resolution"
+    ]
+   }
+  },
+  "answers": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "shape": {
+     "type": "string"
+    },
+    "tech": {
+     "type": "string"
+    },
+    "touch": {
+     "type": "string"
+    },
+    "diagonal": {
+     "type": "string"
+    },
+    "resolution": {
+     "type": "string"
+    }
+   }
+  },
+  "outcome": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "confirmed": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "board": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "variant": {
+       "enum": [
+        "same",
+        "other",
+        "unknown",
+        null
+       ]
+      },
+      "how": {
+       "enum": [
+        "accepted",
+        "picked",
+        "imported",
+        "none",
+        null
+       ]
+      }
+     }
+    },
+    "success": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "failed_stage": {
+     "enum": [
+      "connect",
+      "detect",
+      "questions",
+      "flash",
+      "setup",
+      "wifi",
+      "screen",
+      "other",
+      null
+     ]
+    }
+   }
+  },
+  "import": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "format": {
+     "enum": [
+      "esphome",
+      "openhasp",
+      "tft_espi",
+      "platformio",
+      "tasmota",
+      null
+     ]
+    },
+    "importer": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "board": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "unmapped": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "warnings": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   }
+  },
+  "versions": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "page": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "probe": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "panel": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "library": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "ha": {
+     "type": "string",
+     "maxLength": 40
+    }
+   }
+  },
+  "timing": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "connect": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    },
+    "detect": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    },
+    "questions": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    },
+    "flash": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    },
+    "setup": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    },
+    "wifi": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    },
+    "screen": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    },
+    "other": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400000
+    }
+   }
+  }
+ }
+}

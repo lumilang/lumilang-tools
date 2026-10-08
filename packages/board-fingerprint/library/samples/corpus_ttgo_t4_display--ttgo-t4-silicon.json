@@ -1,0 +1,27 @@
+{
+ "board": "corpus:ttgo_t4_display",
+ "sample": "ttgo-t4-silicon",
+ "unit": "u1",
+ "prov": {
+  "origin": "bench",
+  "date": null,
+  "confidence": "medium",
+  "evidence": "fixture names the board; v1.1 vs v1.3 not established"
+ },
+ "fp": {
+  "v": 1,
+  "src": "probe",
+  "fw": "unknown",
+  "chip": "ESP32",
+  "rev": 101,
+  "cores": 2,
+  "blk": null,
+  "strap": null,
+  "rst": null,
+  "flash": {
+   "mb": 4.0,
+   "mfr": null,
+   "dev": null
+  }
+ }
+}

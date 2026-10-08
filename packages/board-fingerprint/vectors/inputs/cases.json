@@ -1,0 +1,1472 @@
+{
+ "_note": "Hand-written conformance inputs. python/make_vectors.py turns them, the bench library and synthetic.json into vectors/*.json with the expected outputs; both implementations must give exactly those.",
+ "parse": [
+  {
+   "name": "console line with an IDF log prefix",
+   "in": "I (1234) probe: {\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"a2c4173\",\"chip\":\"ESP32-S3\",\"rev\":2,\"cores\":2,\"pkg\":0,\"blk\":104,\"strap\":24,\"rst\":1,\"flash\":{\"mb\":16,\"mfr\":\"68\",\"dev\":\"4018\"},\"psram\":{\"mb\":8,\"mode\":\"oct\",\"vid\":\"0d\",\"src\":\"mr\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=H11 1=F10:30,0 11=A10:24,0 38=X11\",\"decay\":\"1=bmn 11=sun\",\"i2c\":[{\"sda\":19,\"scl\":45,\"a\":[\"14\",\"5d\"],\"id\":{\"5d\":\"911\"}}]}"
+  },
+  {
+   "name": "minimal panel record as an object",
+   "in": {
+    "v": 1,
+    "src": "panel",
+    "fw": "1.4.0+ab12",
+    "chip": "ESP32-C3",
+    "rev": 4,
+    "flash": {
+     "mb": 4
+    }
+   }
+  },
+  {
+   "name": "page-added usb",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "usb": {
+     "vid": 6790,
+     "pid": 29987
+    },
+    "pins": "0=O-- 1=R-- 2=B-- 3=N--"
+   }
+  },
+  {
+   "name": "not JSON",
+   "in": "boot: {\"t\":\"fp\",\"v\":1,"
+  },
+  {
+   "name": "no JSON at all",
+   "in": "rst:0x15 (USB_UART_CHIP_RESET),boot:0xc"
+  },
+  {
+   "name": "unknown fields are ignored with warnings (additive within v1)",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16,
+     "jedec": "684018"
+    },
+    "mac": "02:00:00:00:00:01",
+    "ip": "192.0.2.1"
+   }
+  },
+  {
+   "name": "record version 2 is refused",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    }
+   }
+  },
+  {
+   "name": "a boolean is not a revision",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": true,
+    "flash": {
+     "mb": 16
+    }
+   }
+  },
+  {
+   "name": "a float revision that is whole is a revision",
+   "in": "{\"v\":1,\"src\":\"probe\",\"fw\":\"x\",\"chip\":\"ESP32\",\"rev\":101.0,\"flash\":{\"mb\":4.0}}"
+  },
+  {
+   "name": "unknown chip and source",
+   "in": {
+    "v": 1,
+    "src": "phone",
+    "fw": "x",
+    "chip": "ESP8266",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    }
+   }
+  },
+  {
+   "name": "pins out of order",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "2=F10 1=F10"
+   }
+  },
+  {
+   "name": "pins: mV class above 31",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=A10:32,0"
+   }
+  },
+  {
+   "name": "pins: double space",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10  2=F10"
+   }
+  },
+  {
+   "name": "decay: bad letter",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "decay": "1=bxn"
+   }
+  },
+  {
+   "name": "i2c: id for an address that did not answer",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 45,
+      "a": [
+       "5d"
+      ],
+      "id": {
+       "14": "911"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "i2c: from the panel's own driver",
+   "in": {
+    "v": 1,
+    "src": "panel",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 45,
+      "a": [
+       "5d"
+      ],
+      "src": "driver"
+     }
+    ]
+   }
+  },
+  {
+   "name": "fw with a non-printable character",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x\ny",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    }
+   }
+  },
+  {
+   "name": "psram without src",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8
+    }
+   }
+  },
+  {
+   "name": "over the size budget",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-P4",
+    "rev": 100,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "0=A10:10,10 1=A10:10,10 2=A10:10,10 3=A10:10,10 4=A10:10,10 5=A10:10,10 6=A10:10,10 7=A10:10,10 8=A10:10,10 9=A10:10,10 10=A10:10,10 11=A10:10,10 12=A10:10,10 13=A10:10,10 14=A10:10,10 15=A10:10,10 16=A10:10,10 17=A10:10,10 18=A10:10,10 19=A10:10,10 20=A10:10,10 21=A10:10,10 22=A10:10,10 23=A10:10,10 24=A10:10,10 25=A10:10,10 26=A10:10,10 27=A10:10,10 28=A10:10,10 29=A10:10,10 30=A10:10,10 31=A10:10,10 32=A10:10,10 33=A10:10,10 34=A10:10,10 35=A10:10,10 36=A10:10,10 37=A10:10,10 38=A10:10,10 39=A10:10,10 40=A10:10,10 41=A10:10,10 42=A10:10,10 43=A10:10,10 44=A10:10,10 45=A10:10,10 46=A10:10,10 47=A10:10,10 48=A10:10,10 49=A10:10,10 50=A10:10,10 51=A10:10,10 52=A10:10,10 53=A10:10,10 54=A10:10,10",
+    "decay": "0=bmn 1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bmn 12=bmn 13=bmn 14=bmn 15=bmn 16=bmn 17=bmn 18=bmn 19=bmn 20=bmn 21=bmn 22=bmn 23=bmn 24=bmn 25=bmn 26=bmn 27=bmn 28=bmn 29=bmn 30=bmn 31=bmn 32=bmn 33=bmn 34=bmn 35=bmn 36=bmn 37=bmn 38=bmn 39=bmn 40=bmn 41=bmn 42=bmn 43=bmn 44=bmn 45=bmn 46=bmn 47=bmn 48=bmn 49=bmn 50=bmn 51=bmn 52=bmn 53=bmn 54=bmn",
+    "i2c": [
+     {
+      "sda": 10,
+      "scl": 11,
+      "a": [
+       "08",
+       "09",
+       "0a",
+       "0b",
+       "0c",
+       "0d",
+       "0e",
+       "0f",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "19",
+       "1a",
+       "1b",
+       "1c",
+       "1d",
+       "1e",
+       "1f",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27"
+      ]
+     },
+     {
+      "sda": 20,
+      "scl": 21,
+      "a": [
+       "08",
+       "09",
+       "0a",
+       "0b",
+       "0c",
+       "0d",
+       "0e",
+       "0f",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "19",
+       "1a",
+       "1b",
+       "1c",
+       "1d",
+       "1e",
+       "1f",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27"
+      ]
+     },
+     {
+      "sda": 30,
+      "scl": 31,
+      "a": [
+       "08",
+       "09",
+       "0a",
+       "0b",
+       "0c",
+       "0d",
+       "0e",
+       "0f",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "19",
+       "1a",
+       "1b",
+       "1c",
+       "1d",
+       "1e",
+       "1f",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "unknown field inside an i2c entry is a warning",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 45,
+      "a": [
+       "5d"
+      ],
+      "speed_khz": 100
+     }
+    ]
+   }
+  }
+ ],
+ "distance": [
+  {
+   "name": "different chip families never match",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32",
+     "rev": 101,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10"
+    }
+   ]
+  },
+  {
+   "name": "costs: free vs loaded 1, loaded vs loaded 0.5, active is soft, unstable is active",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=H11 3=X11 4=U11 5=A10:20,0 6=L00"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=H11 2=L00 3=F10 4=X11 5=A10:24,0 6=L00"
+    }
+   ]
+  },
+  {
+   "name": "owned, reserved and missing pins are not compared",
+   "in": [
+    {
+     "v": 1,
+     "src": "panel",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=O-- 2=O-- 3=H11 4=R--"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=H11 2=L00 3=H11 4=F10 5=H11"
+    }
+   ]
+  },
+  {
+   "name": "mV differs by 3 classes or more on analog",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=A10:10,0 2=A10:10,0"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=A10:13,0 2=A10:12,0"
+    }
+   ]
+  },
+  {
+   "name": "capacity never enters the distance; usb vid and strap do",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "strap": 8,
+     "flash": {
+      "mb": 4
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "src": "efuse"
+     },
+     "usb": {
+      "vid": 6790,
+      "pid": 1
+     },
+     "pins": "1=H11"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 1,
+     "strap": 24,
+     "flash": {
+      "mb": 16
+     },
+     "psram": {
+      "mb": 2,
+      "mode": "quad",
+      "src": "efuse"
+     },
+     "usb": {
+      "vid": 12346,
+      "pid": 1
+     },
+     "pins": "1=H11"
+    }
+   ]
+  },
+  {
+   "name": "decay compared on six or more shared pins",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+     "decay": "1=bun 2=bun 3=bmn 4=bmn 5=bmn 6=bmn"
+    }
+   ]
+  },
+  {
+   "name": "decay on five shared pins is not compared",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10",
+     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10",
+     "decay": "1=bun 2=bun 3=bun 4=bun 5=bun"
+    }
+   ]
+  },
+  {
+   "name": "i2c: shared pair, an ID read on both splits one address",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10",
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 45,
+       "a": [
+        "14",
+        "5d"
+       ],
+       "id": {
+        "5d": "911"
+       }
+      },
+      {
+       "sda": 8,
+       "scl": 9,
+       "a": [
+        "38"
+       ]
+      }
+     ]
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10",
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 45,
+       "a": [
+        "5d"
+       ],
+       "id": {
+        "5d": "928"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "variant": [
+  {
+   "name": "same module",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "src": "efuse"
+     }
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "src": "mr"
+     }
+    }
+   ]
+  },
+  {
+   "name": "other module",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "src": "efuse"
+     }
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 8
+     },
+     "psram": {
+      "mb": 2,
+      "mode": "quad",
+      "src": "efuse"
+     }
+    }
+   ]
+  },
+  {
+   "name": "PSRAM unknown on one side: flash decides",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32",
+     "rev": 101,
+     "flash": {
+      "mb": 4
+     }
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32",
+     "rev": 101,
+     "flash": {
+      "mb": 4
+     },
+     "psram": {
+      "mb": null,
+      "mode": null,
+      "src": "none"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "name": "shape splits a round board from two rectangles",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 1.28,
+       "touch": true,
+       "res": "240x240"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 4.2,
+       "touch": null,
+       "res": "400x300"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "after shape, tech",
+   "in": {
+    "pool": [
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 4.2,
+       "touch": null,
+       "res": "400x300"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [
+     "shape"
+    ]
+   }
+  },
+  {
+   "name": "unknown attributes spread over every answer",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": null,
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": null,
+       "tech": null,
+       "diag_in": null,
+       "touch": null,
+       "res": null
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "three asked: nothing more",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "round"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [
+     "tech",
+     "touch",
+     "diagonal"
+    ]
+   }
+  },
+  {
+   "name": "weights from distances",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "round",
+       "touch": true
+      },
+      "w": 0.9
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "touch": false
+      },
+      "w": 0.05
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "square",
+       "touch": false
+      },
+      "w": 0.05
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "resolution offered from the pool when few",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "res": "320x240"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "res": "800x480"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "res": "480x480"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  }
+ ],
+ "contradicts": [
+  {
+   "name": "dont_know never contradicts",
+   "in": [
+    "shape",
+    "dont_know",
+    {
+     "shape": "round"
+    }
+   ]
+  },
+  {
+   "name": "round vs rect",
+   "in": [
+    "shape",
+    "rect",
+    {
+     "shape": "round"
+    }
+   ]
+  },
+  {
+   "name": "unknown attribute never contradicts",
+   "in": [
+    "tech",
+    "epaper",
+    {
+     "tech": null
+    }
+   ]
+  },
+  {
+   "name": "diagonal tolerance past the bucket",
+   "in": [
+    "diagonal",
+    "3to4",
+    {
+     "diag_in": 4.1
+    }
+   ]
+  },
+  {
+   "name": "diagonal outside the tolerance",
+   "in": [
+    "diagonal",
+    "3to4",
+    {
+     "diag_in": 4.3
+    }
+   ]
+  },
+  {
+   "name": "touch no vs yes",
+   "in": [
+    "touch",
+    "no",
+    {
+     "touch": true
+    }
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "name": "plain",
+   "in": "Sunton"
+  },
+  {
+   "name": "whitespace and control characters",
+   "in": "  Guition\t ESP32-4848S040\u0007 "
+  },
+  {
+   "name": "angle brackets dropped",
+   "in": "<script>alert(1)</script>"
+  },
+  {
+   "name": "a URL is dropped",
+   "in": "https://example.com/board"
+  },
+  {
+   "name": "www is dropped",
+   "in": "www.example.com"
+  },
+  {
+   "name": "an e-mail address is dropped",
+   "in": "someone@example.com"
+  },
+  {
+   "name": "cut to 64 code points",
+   "in": "ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJ"
+  },
+  {
+   "name": "non-ASCII kept",
+   "in": "Wiederverkäufer Größe"
+  },
+  {
+   "name": "empty",
+   "in": "   "
+  },
+  {
+   "name": "not a string",
+   "in": 42
+  }
+ ],
+ "secret_key": [
+  {
+   "name": "wifi",
+   "in": "wifi"
+  },
+  {
+   "name": "camelCase password",
+   "in": "wifiPassword"
+  },
+  {
+   "name": "snake ssid",
+   "in": "sta_ssid"
+  },
+  {
+   "name": "api_key",
+   "in": "api_key"
+  },
+  {
+   "name": "chip is not ip",
+   "in": "chip"
+  },
+  {
+   "name": "pins",
+   "in": "pins"
+  },
+  {
+   "name": "mqtt broker",
+   "in": "mqttBroker"
+  },
+  {
+   "name": "keyboard is not key",
+   "in": "keyboard"
+  },
+  {
+   "name": "ota password",
+   "in": "ota"
+  },
+  {
+   "name": "backlight",
+   "in": "backlight"
+  }
+ ],
+ "payload": [
+  {
+   "name": "everything allowed, and forbidden fields everywhere",
+   "in": {
+    "client": {
+     "kind": "page",
+     "version": "site-2026.10.08",
+     "instance": "kq3n8x0aZ2",
+     "ip": "192.0.2.7"
+    },
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "a2c4173",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "usb": {
+      "vid": 6790,
+      "pid": 29987
+     },
+     "pins": "0=H11 1=F10"
+    },
+    "result": {
+     "matcher": "0.1.0",
+     "library": "2026.10.08.1",
+     "decision": "ambiguous",
+     "best": "esp32-4848s040c",
+     "candidates": [
+      {
+       "board": "esp32-4848s040c",
+       "d": 0.1234567,
+       "variant": "same",
+       "sample": "x"
+      },
+      {
+       "board": "nm-epd-420",
+       "d": 0.15,
+       "variant": "other"
+      },
+      {
+       "board": "BAD ID!",
+       "d": "x"
+      }
+     ],
+     "pool": [
+      1,
+      2,
+      3
+     ]
+    },
+    "asked": [
+     "shape",
+     "tech",
+     "favourite_colour"
+    ],
+    "answers": {
+     "shape": "rect",
+     "tech": "maybe",
+     "resolution": "480x480",
+     "wifi": "home"
+    },
+    "outcome": {
+     "confirmed": {
+      "board": "esp32-4848s040c",
+      "variant": "same",
+      "how": "accepted"
+     },
+     "success": true,
+     "failed_stage": "screen",
+     "wifi_ssid": "home",
+     "wifi_pass": "secret"
+    },
+    "import": {
+     "format": "esphome",
+     "importer": "esphome-import 0.3.0",
+     "board": {
+      "panel": {
+       "width": 480,
+       "height": 480,
+       "pins": {
+        "de": 18
+       }
+      },
+      "wifi": {
+       "ssid": "home",
+       "password": "secret"
+      },
+      "mqtt": {
+       "broker": "203.0.113.5"
+      },
+      "api_key": "k",
+      "sensors": [
+       {
+        "name": "t",
+        "otaPassword": "p"
+       }
+      ]
+     },
+     "unmapped": [
+      "wifi:",
+      "  ssid: home"
+     ],
+     "warnings": 2,
+     "text": "wifi:\n  ssid: home\n  password: secret"
+    },
+    "versions": {
+     "page": "site-1",
+     "probe": "a2c4173",
+     "panel": "1.4.0",
+     "library": "2026.10.08.1",
+     "nvs": "deadbeef"
+    },
+    "timing": {
+     "connect": 1200,
+     "detect": 950,
+     "flash": 40000,
+     "screen": -5,
+     "wifi": 1.5
+    },
+    "nvs": "AAAA",
+    "mac": "02:00:00:00:00:01",
+    "ip": "192.0.2.7",
+    "wifi": {
+     "ssid": "home",
+     "password": "secret"
+    }
+   }
+  },
+  {
+   "name": "failure at the screen stage, picked board",
+   "in": {
+    "client": {
+     "kind": "ha",
+     "version": "0.9.0",
+     "instance": "abcdefgh12"
+    },
+    "record": {
+     "v": 1,
+     "src": "panel",
+     "fw": "1.4.0",
+     "chip": "ESP32-C3",
+     "rev": 4,
+     "flash": {
+      "mb": 4
+     },
+     "pins": "0=O-- 1=F10"
+    },
+    "outcome": {
+     "confirmed": {
+      "board": "esp32-2424s012",
+      "how": "picked"
+     },
+     "success": false,
+     "failed_stage": "screen"
+    }
+   }
+  },
+  {
+   "name": "an unknown record field is dropped, never copied",
+   "in": {
+    "client": {
+     "kind": "page"
+    },
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "mac": "02:00:00:00:00:01"
+    }
+   }
+  },
+  {
+   "name": "no client kind",
+   "in": {
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     }
+    }
+   }
+  }
+ ],
+ "label_body": [
+  {
+   "name": "both",
+   "in": [
+    "  Sunton ",
+    "ESP32-2432S028R"
+   ]
+  },
+  {
+   "name": "skip",
+   "in": [
+    null,
+    ""
+   ]
+  },
+  {
+   "name": "a URL as the model",
+   "in": [
+    "Guition",
+    "http://evil.example/x"
+   ]
+  }
+ ],
+ "contribution": [
+  {
+   "name": "skip: nothing given",
+   "in": {}
+  },
+  {
+   "name": "everything, licence accepted",
+   "in": {
+    "maker": "  Sunton ",
+    "model": "ESP32-4848S040C_I",
+    "shop_url": "https://shop.example.com/item/4848?ref=x",
+    "licence": {
+     "version": "contribution-licence-1",
+     "accepted": true
+    },
+    "photo": {
+     "type": "image/jpeg",
+     "bytes": 2400000
+    }
+   }
+  },
+  {
+   "name": "content without the tick box",
+   "in": {
+    "maker": "Sunton",
+    "licence": {
+     "version": "contribution-licence-1",
+     "accepted": false
+    }
+   }
+  },
+  {
+   "name": "an old licence version",
+   "in": {
+    "model": "x",
+    "licence": {
+     "version": "contribution-licence-0",
+     "accepted": true
+    }
+   }
+  },
+  {
+   "name": "http shop link refused",
+   "in": {
+    "shop_url": "http://shop.example.com/x",
+    "licence": {
+     "version": "contribution-licence-1",
+     "accepted": true
+    }
+   }
+  },
+  {
+   "name": "credentials in the shop link refused",
+   "in": {
+    "shop_url": "https://user:pw@shop.example.com/x",
+    "licence": {
+     "version": "contribution-licence-1",
+     "accepted": true
+    }
+   }
+  },
+  {
+   "name": "photo: wrong type and too big",
+   "in": {
+    "photo": {
+     "type": "image/gif",
+     "bytes": 20000000
+    },
+    "licence": {
+     "version": "contribution-licence-1",
+     "accepted": true
+    }
+   }
+  },
+  {
+   "name": "a URL as the maker is dropped, raw kept only when kept",
+   "in": {
+    "maker": "https://evil.example/x",
+    "model": "  ",
+    "licence": {
+     "version": "contribution-licence-1",
+     "accepted": true
+    },
+    "photo": {
+     "type": "image/png",
+     "bytes": 1000
+    }
+   }
+  }
+ ],
+ "confirmation_weight": [
+  {
+   "name": "qr, plausible",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true
+   }
+  },
+  {
+   "name": "qr, not plausible",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": false
+   }
+  },
+  {
+   "name": "digits right",
+   "in": {
+    "success": true,
+    "proof": "digits",
+    "digits_ok": true
+   }
+  },
+  {
+   "name": "digits wrong",
+   "in": {
+    "success": true,
+    "proof": "digits",
+    "digits_ok": false
+   }
+  },
+  {
+   "name": "skipped",
+   "in": {
+    "success": true,
+    "proof": "none"
+   }
+  },
+  {
+   "name": "failed",
+   "in": {
+    "success": false,
+    "proof": "qr",
+    "plausible": true
+   }
+  },
+  {
+   "name": "unknown outcome",
+   "in": {
+    "proof": "qr"
+   }
+  }
+ ]
+}

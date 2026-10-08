@@ -1,0 +1,35 @@
+{
+ "board": "nm-epd-420",
+ "sample": "2026-09-18a-inv",
+ "unit": "u1",
+ "prov": {
+  "origin": "bench",
+  "date": "2026-09-18",
+  "confidence": "medium-high",
+  "evidence": "matched its own board file in stage 3 on three sessions; e-paper never driven to an image"
+ },
+ "fp": {
+  "v": 1,
+  "src": "probe",
+  "fw": "5c0466c",
+  "chip": "ESP32-S3",
+  "rev": 2,
+  "cores": 2,
+  "pkg": 0,
+  "blk": 104,
+  "strap": 24,
+  "rst": 21,
+  "flash": {
+   "mb": 16.0,
+   "mfr": null,
+   "dev": null
+  },
+  "psram": {
+   "mb": 8,
+   "mode": "oct",
+   "vid": "0d",
+   "src": "efuse"
+  },
+  "pins": "0=H11 1=F10:31,0 2=F10:31,0 3=A11:19,19 4=F10:31,0 5=A11:31,24 6=L00:0,0 7=F10:31,31 8=X00:13,0 9=X00:13,0 10=X00:15,13 11=X00:15,13 12=A10:10,9 13=X00:10,9 14=X00:0,0 15=A10:14,5 16=L00:0,0 17=A10:14,6 18=A10:14,0 21=F10 38=H11 39=H11 40=L00 41=F10 42=F10 45=H11 46=F10 47=L00 48=F10"
+ }
+}

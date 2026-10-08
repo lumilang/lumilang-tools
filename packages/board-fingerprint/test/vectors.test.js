@@ -1,0 +1,57 @@
+// index.js against vectors/*.json, which python/make_vectors.py writes from the Python twin: the two agree case by case.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as bf from "../index.js";
+
+const load = (n) => JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, import.meta.url), "utf8")).cases;
+const rec = (x) => bf.parseRecord(x).record;
+const finite = (x) => JSON.parse(JSON.stringify(x, (_k, v) => (v === Infinity ? "inf" : v)));
+const libs = {
+  bench: JSON.parse(readFileSync(new URL("../library.json", import.meta.url), "utf8")),
+  synthetic: (() => {
+    const s = JSON.parse(readFileSync(new URL("../vectors/inputs/synthetic.json", import.meta.url), "utf8"));
+    return { ...s.library, catalogue: [] };
+  })(),
+};
+const view = (r) => {
+  const { pool, ...rest } = r;
+  return { ...rest, pool: { size: pool.length, ids: pool.map((c) => c.id).slice(0, 12) } };
+};
+
+const groups = {
+  parse: (c) => bf.parseRecord(c.in),
+  distance: (c) => finite(bf.distance(rec(c.in[0]), rec(c.in[1]))),
+  variant: (c) => bf.variant(rec(c.in[0]), rec(c.in[1])),
+  questions: (c) => ({
+    gains: Object.fromEntries(bf.QUESTIONS.map((q) => [q.id, bf.gain(q, c.in.pool)])),
+    choose: bf.chooseQuestion(c.in.pool, c.in.asked),
+  }),
+  contradicts: (c) => bf.contradicts(...c.in),
+  labels: (c) => bf.normaliseLabel(c.in),
+  label_body: (c) => bf.buildLabel(...c.in),
+  secret_key: (c) => bf.secretKey(c.in),
+  payload: (c) => bf.buildSetupPayload(c.in),
+  contribution: (c) => bf.buildContribution(c.in),
+  confirmation_weight: (c) => bf.confirmationWeight(c.in),
+  promote: (c) => bf.promote(c.in.confirmations, bf.loadLibrary(libs[c.in.library]).library),
+  match_bench: (c) => matchCase(c),
+  match_synthetic: (c) => matchCase(c),
+};
+
+function matchCase(c) {
+  const lj = structuredClone(libs[c.in.library]);
+  const ex = c.in.exclude || {};
+  if (ex.board) delete lj.boards[ex.board];
+  if (ex.sample) for (const b of Object.values(lj.boards)) b.samples = b.samples.filter((s) => s.sample !== ex.sample);
+  const lib = bf.loadLibrary(lj).library;
+  return view(bf.match(rec(c.in.record), lib, { answers: c.in.answers, asked: c.in.asked, can: c.in.can }));
+}
+
+for (const [name, run] of Object.entries(groups)) {
+  test(`vectors: ${name}`, () => {
+    const cases = load(name);
+    assert.ok(cases.length > 0);
+    for (const c of cases) assert.deepEqual(JSON.parse(JSON.stringify(run(c))), c.out, c.name);
+  });
+}
