@@ -142,6 +142,8 @@ def build():
     q.append({"name": "silicon only: pins next", "record": silicon, "exclude": {}})
     q.append({"name": "a contradicting answer demotes the right board", "record": b, "exclude": {"sample": "2026-09-18a-inv"},
               "answers": {"shape": "round"}, "can": []})
+    q.append({"name": "answers stored in the record's user section count like answers", "record": dict(b, user={"qs": 2, "shape": "round"}),
+              "exclude": {"sample": "2026-09-18a-inv"}, "can": []})
     q.append({"name": "a consistent answer changes nothing", "record": b, "exclude": {"sample": "2026-09-18a-inv"},
               "answers": {"shape": "square", "tech": "dont_know"}, "can": []})
     q.append({"name": "new board, probe can still run decay", "record": b, "exclude": {"board": "esp32-4848s040c"}})

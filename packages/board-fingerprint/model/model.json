@@ -281,12 +281,19 @@
     "rho": 0.95,
     "w": {
      "colour": {
-      "colour": 4,
-      "epaper": -64
+      "colour": 6,
+      "epaper": -110,
+      "mono": -49
      },
      "epaper": {
-      "colour": -421,
-      "epaper": 361
+      "colour": -519,
+      "epaper": 415,
+      "mono": -49
+     },
+     "mono": {
+      "colour": -519,
+      "epaper": -110,
+      "mono": 476
      }
     }
    },

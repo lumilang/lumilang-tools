@@ -44,7 +44,7 @@
    "out": {
     "gains": {
      "shape": 0.797408,
-     "tech": 0.647671,
+     "tech": 0.735706,
      "touch": 0.096747,
      "diagonal": 0.985594,
      "resolution": 0.403672
@@ -96,7 +96,7 @@
    "out": {
     "gains": {
      "shape": 0.0,
-     "tech": 0.713603,
+     "tech": 0.807264,
      "touch": 0.104816,
      "diagonal": 0.461708,
      "resolution": 0.118709
@@ -107,9 +107,10 @@
      "answers": [
       "epaper",
       "colour",
+      "mono",
       "dont_know"
      ],
-     "gain": 0.677923
+     "gain": 0.766901
     }
    }
   },

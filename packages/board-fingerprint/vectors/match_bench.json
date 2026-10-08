@@ -45,9 +45,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "corpus:esp32_4827s043c",
     "d": 0.0,
@@ -173,9 +173,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -234,7 +234,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -300,9 +300,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "corpus:esp32_4827s043c",
     "d": 0.0,
@@ -428,9 +428,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -489,7 +489,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -547,9 +547,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "corpus:esp32_4827s043c",
     "d": 0.0625,
@@ -667,9 +667,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -728,7 +728,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -778,9 +778,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "chip",
     "best": null,
@@ -796,7 +796,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.603034
+     "gain": 0.608571
     },
     "pool": {
      "size": 79,
@@ -846,9 +846,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "chip",
     "best": null,
@@ -864,7 +864,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.603034
+     "gain": 0.608571
     },
     "pool": {
      "size": 79,
@@ -921,9 +921,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1040,9 +1040,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1101,7 +1101,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -1158,9 +1158,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1277,9 +1277,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1338,7 +1338,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -1395,9 +1395,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1514,9 +1514,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1575,7 +1575,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -1633,9 +1633,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.016667,
@@ -1753,9 +1753,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1814,7 +1814,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -1872,9 +1872,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1992,9 +1992,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -2053,7 +2053,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -2111,9 +2111,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -2231,9 +2231,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -2292,7 +2292,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -2349,9 +2349,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.0,
@@ -2468,9 +2468,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -2529,7 +2529,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -2586,9 +2586,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.0,
@@ -2705,9 +2705,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -2766,7 +2766,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -2824,9 +2824,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.1,
@@ -2944,9 +2944,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -3005,7 +3005,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -3062,9 +3062,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.0,
@@ -3181,9 +3181,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -3242,7 +3242,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,
@@ -3295,9 +3295,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "insufficient",
     "reason": "pins",
     "best": null,
@@ -3362,9 +3362,131 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
+    "decision": "match",
+    "best": "esp32-4848s040c",
+    "d": 0.0,
+    "p": 1.0,
+    "unit": "seen",
+    "variant": "same",
+    "p_new": 0.0,
+    "candidates": [
+     {
+      "board": "esp32-4848s040c",
+      "L": 2976,
+      "p": 1.0,
+      "e": 3769,
+      "prior": -491,
+      "answers": -302,
+      "terms": {
+       "pins": 2511,
+       "mv": 1062,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": 196
+      },
+      "d": 0.0,
+      "loaded": 16,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-09-18b-inv"
+     },
+     {
+      "board": "nm-epd-420",
+      "L": -2219,
+      "p": 0.0,
+      "e": -1426,
+      "prior": -491,
+      "answers": -302,
+      "terms": {
+       "pins": -1622,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": 196
+      },
+      "d": 0.568182,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-09-19-decay"
+     },
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2911,
+      "p": 0.0,
+      "e": -2118,
+      "prior": -491,
+      "answers": -302,
+      "terms": {
+       "pins": -1631,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.8,
+      "loaded": 18,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-09-20-decay"
+     }
+    ],
+    "next": null,
+    "question": null,
+    "pool": {
+     "size": 0,
+     "ids": []
+    }
+   }
+  },
+  {
+   "name": "answers stored in the record's user section count like answers",
+   "in": {
+    "library": "bench",
+    "exclude": {
+     "sample": "2026-09-18a-inv"
+    },
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "a2c4173",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": 2,
+     "pkg": 0,
+     "blk": 104,
+     "strap": 24,
+     "rst": 1,
+     "flash": {
+      "mb": 16.0,
+      "mfr": "68",
+      "dev": null
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": "0d",
+      "src": "efuse"
+     },
+     "pins": "0=H11 1=F10:31,0 2=F10:30,0 3=F10:31,0 4=F10:30,0 5=F10:30,0 6=F10:30,0 7=F10:30,0 8=F10:30,0 9=F10:31,0 10=F10:30,0 11=A10:25,0 12=A10:25,0 13=A10:25,0 14=A10:25,0 15=A10:23,0 16=A10:23,0 17=A10:23,0 18=A10:23,0 19=H11:31,31 20=A10:24,0 21=F10 38=L00 39=F10 40=F10 41=H11 42=H11 45=H11 46=F10 47=H11 48=F10",
+     "user": {
+      "qs": 2,
+      "shape": "round"
+     }
+    },
+    "can": []
+   },
+   "out": {
+    "matcher": "0.2.0",
+    "qs": 2,
+    "v": 1,
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -3484,9 +3606,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -3601,9 +3723,9 @@
    },
    "out": {
     "matcher": "0.2.0",
-    "qs": 1,
+    "qs": 2,
     "v": 1,
-    "library": "2026.10.08.1",
+    "library": "2026.10.08.2",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -3662,7 +3784,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.766019
+     "gain": 0.779386
     },
     "pool": {
      "size": 104,

@@ -69,11 +69,11 @@
  },
  "answers_bg": {
   "shape": {"rect": 0.733, "square": 0.156, "round": 0.111},
-  "tech": {"colour": 0.97, "epaper": 0.03},
+  "tech": {"colour": 0.96, "epaper": 0.03, "mono": 0.01},
   "touch": {"no": 0.717, "yes": 0.283},
   "diagonal": {"lt2": 0.348, "2to3": 0.261, "3to4": 0.15, "4to5": 0.135, "5to6": 0.043, "6to8": 0.058, "gt8": 0.005}
  },
- "answers_bg_basis": "corpus: the shares over the 261 pinmaps where the attribute can be derived (reports/board-fingerprint/answers_gain.py: shape 180, touch 251, diagonal 207 maps). Not the catalogue: it records touch only as true or unknown, never false, which would make a 'yes' count against a touch board. tech: corpus 2 of 246 e-paper, raised to 0.03 for the project's own e-paper boards (estimate). resolution: the catalogue's shares (its unknowns are unbiased)",
+ "answers_bg_basis": "corpus: the shares over the 261 pinmaps where the attribute can be derived (reports/board-fingerprint/answers_gain.py: shape 180, touch 251, diagonal 207 maps). Not the catalogue: it records touch only as true or unknown, never false, which would make a 'yes' count against a touch board. tech: corpus 2 of 246 e-paper, raised to 0.03 for the project's own e-paper boards (estimate); mono (OLED) 3 of 246, about 0.01 (qs 2). resolution: the catalogue's shares (its unknowns are unbiased)",
  "answers_bg_strength": 1,
  "answers_bg_basis": "add-one smoothing of the catalogue's attribute shares (the background a board that is not in the library is drawn from)",
  "thresholds": {

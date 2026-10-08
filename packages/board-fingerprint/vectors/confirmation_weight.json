@@ -60,6 +60,14 @@
     "proof": "qr"
    },
    "out": 0
+  },
+  {
+   "name": "skipped (the outcome's word) weighs as none",
+   "in": {
+    "success": true,
+    "proof": "skipped"
+   },
+   "out": 0.25
   }
  ]
 }

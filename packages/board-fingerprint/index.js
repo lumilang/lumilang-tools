@@ -5,17 +5,19 @@
 export const VERSION = "0.2.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
 export const RECORD_V = 1;
-export const QS = 1;
+export const QS = 2;
+/** Question-set versions this build reads; qs 1 answers are a subset of qs 2's and mean the same. */
+export const QS_READ = [1, 2];
 export const SETUP_SCHEMA = "setup/1";
 /** The one line beside "Identify my board" (probe/FINGERPRINT.md §5.2); it links to the explanation. */
 export const IDENTIFY_LINK_TEXT = "What identification records";
 /** The terms-of-service usage sentence (§5.2). [lawyer] */
 export const TOS_SENTENCE =
   "Submitted fingerprints and board configurations may be stored, used to improve detection and published as part of the board library.";
-/** The contribution step's required tick box (§5.7); `{operator}` is filled in by the client. [lawyer] */
-export const CONTRIBUTION_LICENCE_VERSION = "contribution-licence-1";
+/** The contribution step's required tick box (§5.7). CC0 is a dedication: no operator is named. [lawyer] */
+export const CONTRIBUTION_LICENCE_VERSION = "contribution-licence-2";
 export const CONTRIBUTION_LICENCE_TEXT =
-  "No personal data is in the photo or the text. I took this photo, and I license it and the text to {operator} under CC0 1.0.";
+  "No personal data is in the photo or the text. The photo is only used to verify the settings and is deleted afterwards. The text is released under CC0 1.0.";
 export const EXPERIMENTAL =
   "Board identification is experimental: it only gets better with real setups, so it often says a board is new.";
 
@@ -32,7 +34,7 @@ const CLASSES = "FHLAXUORBN";
 const PSRAM_MODES = ["oct", "quad", "hex", "none"];
 const PSRAM_SRC = ["efuse", "mr", "none"];
 const RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "pkg", "blk", "strap", "rst", "flash", "psram",
-  "con", "usb", "pins", "decay", "i2c"];
+  "con", "usb", "pins", "decay", "i2c", "user"];
 const HEX2 = /^[0-9a-f]{2}$/;
 const HEX4 = /^[0-9a-f]{4}$/;
 const PRINTABLE = /^[\x20-\x7e]*$/;
@@ -98,6 +100,14 @@ export function checkRecord(r) {
   if ("pins" in r && parsePins(r.pins) === null) e.push("pins:syntax");
   if ("decay" in r && parseDecay(r.decay) === null) e.push("decay:syntax");
   if ("i2c" in r && parseI2c(r.i2c) === null) e.push("i2c:syntax");
+  if ("user" in r) {
+    if (!isObj(r.user)) e.push("user:type");
+    else {
+      if (!(isInt(r.user.qs) && r.user.qs >= 1)) e.push("user.qs:value");
+      for (const q of USER_QUESTIONS) if (q in r.user && !userAnswerOk(q, r.user[q])) w.push(`user.${q}:value`);
+    }
+  }
+  w.sort();
   if (e.length === 0 && serialise(r).length > K.RECORD_MAX_BYTES) e.push("record:size");
   return { errors: e, warnings: w };
 }
@@ -105,7 +115,13 @@ export function checkRecord(r) {
 /** The errors of checkRecord(): empty means a v1 reader accepts the record. */
 export const validateRecord = (r) => checkRecord(r).errors;
 
-const NESTED = { flash: ["mb", "mfr", "dev"], psram: ["mb", "mode", "vid", "src"], con: ["u0", "usj"], usb: ["vid", "pid"] };
+const NESTED = {
+  flash: ["mb", "mfr", "dev"], psram: ["mb", "mode", "vid", "src"], con: ["u0", "usj"], usb: ["vid", "pid"],
+  user: ["qs", "shape", "diagonal", "touch", "tech"],
+};
+/** The answers a person gave that stay with the fingerprint as attributes (`user`, src user; never firmware). */
+const USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"];
+const userAnswerOk = (q, a) => QUESTIONS.find((x) => x.id === q).answers.includes(a);
 const I2C_KEYS = ["sda", "scl", "a", "id", "src"];
 
 /** Unknown keys at the top, in the nested objects and in i2c entries, as `path:unknown`, sorted and unique. */
@@ -233,6 +249,7 @@ function normalise(r) {
     pins: "pins" in r ? parsePins(r.pins) : null,
     decay: "decay" in r ? parseDecay(r.decay) : null,
     i2c: "i2c" in r ? parseI2c(r.i2c) : null,
+    user: isObj(r.user) ? Object.fromEntries(USER_QUESTIONS.filter((q) => userAnswerOk(q, r.user[q])).map((q) => [q, r.user[q]])) : null,
   };
   return n;
 }
@@ -339,17 +356,17 @@ export function loadLibrary(json) {
 
 const DIAG = [["lt2", 0, 2], ["2to3", 2, 3], ["3to4", 3, 4], ["4to5", 4, 5], ["5to6", 5, 6], ["6to8", 6, 8], ["gt8", 8, 1000]];
 
-/** The question set (qs 1). `pdk`: estimated share of people who cannot answer. Ids are a contract. */
+/** The question set (qs 2: `tech` gains `mono`). `pdk`: estimated share of people who cannot answer. Ids are a contract. */
 export const QUESTIONS = Object.freeze([
   { id: "shape", text: "What shape is the screen?", answers: ["rect", "square", "round"], pdk: 0.02 },
-  { id: "tech", text: "What kind of screen is it?", answers: ["epaper", "colour"], pdk: 0.05 },
+  { id: "tech", text: "What kind of screen is it?", answers: ["epaper", "colour", "mono"], pdk: 0.05 },
   { id: "touch", text: "Does the screen react to touch?", answers: ["yes", "no"], pdk: 0.1 },
   { id: "diagonal", text: "How big is the screen, corner to corner?", answers: DIAG.map((x) => x[0]), pdk: 0.3 },
   { id: "resolution", text: "What resolution is the screen?", answers: null, pdk: 0.9 },
 ]);
 export const ANSWER_TEXT = Object.freeze({
   rect: "Rectangular", square: "Square", round: "Round", epaper: "E-paper (keeps its picture without power)",
-  colour: "A lit colour screen", yes: "Yes", no: "No", lt2: "Under 2 in", "2to3": "2 to 3 in", "3to4": "3 to 4 in",
+  colour: "A lit colour screen", mono: "A lit screen in one colour", yes: "Yes", no: "No", lt2: "Under 2 in", "2to3": "2 to 3 in", "3to4": "3 to 4 in",
   "4to5": "4 to 5 in", "5to6": "5 to 6 in", "6to8": "6 to 8 in", gt8: "Over 8 in", dont_know: "Don't know",
 });
 
@@ -464,7 +481,7 @@ function deepFreeze(o) {
 
 /** The model the matcher weighs by (model/model.json): integer weights in centibits, thresholds, answer channel. */
 // BEGIN MODEL (generated by python/estimate_model.py from model/model.json; do not edit)
-export const MODEL = deepFreeze({"answers":{"diagonal":{"adjacent":0.8,"pdk":0.3,"rho":0.75,"w":{"2to3":{"2to3":141,"3to4":-65,"4to5":-336,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-154},"3to4":{"2to3":-150,"3to4":226,"4to5":-36,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-454},"4to5":{"2to3":-450,"3to4":-65,"4to5":255,"5to6":72,"6to8":-226,"gt8":-76,"lt2":-454},"5to6":{"2to3":-450,"3to4":-365,"4to5":-36,"5to6":363,"6to8":74,"gt8":-76,"lt2":-454},"6to8":{"2to3":-450,"3to4":-365,"4to5":-336,"5to6":72,"6to8":365,"gt8":224,"lt2":-454},"gt8":{"2to3":-482,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":174,"gt8":515,"lt2":-486},"lt2":{"2to3":-50,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":-258,"gt8":-108,"lt2":137}}},"resolution":{"diff":-174,"pdk":0.9,"rho":0.7,"same":{"1024x600":464,"1168x540":622,"1232x568":622,"1280x720":622,"1280x800":622,"128x128":390,"128x64":564,"160x128":622,"160x80":464,"240x135":405,"240x170":622,"240x240":297,"280x240":622,"284x240":622,"294x126":622,"296x240":622,"320x170":422,"320x172":490,"320x240":193,"360x360":564,"400x300":622,"412x412":622,"448x368":622,"456x280":564,"480x222":522,"480x272":464,"480x320":352,"480x480":331,"502x410":622,"600x450":564,"640x172":622,"640x180":622,"72x40":622,"800x480":264,"960x376":622,"_":722}},"shape":{"pdk":0.02,"rho":0.97,"w":{"rect":{"rect":44,"round":-302,"square":-345},"round":{"rect":-557,"round":300,"square":-345},"square":{"rect":-557,"round":-302,"square":256}}},"tech":{"pdk":0.05,"rho":0.95,"w":{"colour":{"colour":4,"epaper":-64},"epaper":{"colour":-421,"epaper":361}}},"touch":{"pdk":0.1,"rho":0.85,"w":{"no":{"no":38,"yes":-122},"yes":{"no":-212,"yes":129}}}},"decay":{"diff":-78,"same":79},"format":"board-fingerprint-model","i2c":{"diff":-272,"same":140},"mv":{"diff":-304,"same":118},"pins":{"diff":{"AF":-268,"AH":-292,"AL":-308,"AX":-235,"FA":-284,"FH":-280,"FL":-304,"FX":-284,"HA":-293,"HF":-268,"HL":-307,"HX":-304,"LA":-300,"LF":-268,"LH":-297,"LX":-243,"XA":-135,"XF":-190,"XH":-297,"XL":-226},"lam":{"ESP32":{"0":[-24,-90],"12":[-41,-60],"13":[-40,-62],"14":[-42,-59],"15":[-37,-66],"16":[-18,-110],"17":[-18,-110],"18":[-28,-81],"19":[-35,-70],"2":[-41,-60],"21":[-34,-70],"22":[-29,-79],"23":[-40,-62],"25":[-32,-74],"26":[-28,-82],"27":[-40,-62],"32":[-35,-69],"33":[-25,-87],"36":[-19,-105],"38":[-17,-112],"39":[-20,-103],"4":[-34,-70],"5":[-32,-73],"9":[-16,-115],"_":[-16,-116]},"ESP32-C3":{"0":[-28,-82],"1":[-24,-91],"10":[-37,-65],"2":[-33,-73],"3":[-33,-73],"4":[-28,-82],"5":[-48,-52],"6":[-43,-58],"7":[-37,-65],"8":[-28,-82],"9":[-20,-103],"_":[-16,-116]},"ESP32-C5":{"10":[-39,-63],"2":[-27,-85],"23":[-39,-63],"24":[-39,-63],"25":[-27,-85],"26":[-39,-63],"3":[-27,-85],"5":[-27,-85],"6":[-39,-63],"7":[-39,-63],"8":[-27,-85],"9":[-27,-85],"_":[-16,-116]},"ESP32-C6":{"11":[-24,-91],"12":[-24,-91],"14":[-43,-58],"15":[-43,-58],"16":[-24,-91],"17":[-24,-91],"19":[-24,-91],"20":[-24,-91],"21":[-33,-73],"22":[-33,-73],"4":[-24,-91],"5":[-33,-73],"6":[-33,-73],"7":[-33,-73],"_":[-16,-116]},"ESP32-H2":{"_":[-16,-116]},"ESP32-P4":{"12":[-19,-106],"15":[-19,-106],"16":[-19,-106],"17":[-19,-106],"18":[-19,-106],"19":[-19,-106],"20":[-19,-106],"22":[-25,-89],"23":[-31,-76],"26":[-19,-106],"27":[-22,-97],"31":[-25,-89],"32":[-22,-97],"41":[-19,-106],"51":[-19,-106],"7":[-22,-97],"8":[-22,-97],"_":[-16,-116]},"ESP32-S2":{"10":[-27,-85],"11":[-35,-69],"12":[-27,-85],"13":[-31,-77],"14":[-27,-85],"15":[-35,-69],"16":[-27,-85],"21":[-23,-94],"3":[-19,-104],"33":[-23,-94],"34":[-23,-94],"35":[-31,-77],"36":[-31,-77],"37":[-23,-94],"38":[-19,-104],"39":[-27,-85],"4":[-19,-104],"40":[-31,-77],"41":[-23,-94],"42":[-19,-104],"45":[-27,-85],"5":[-19,-104],"6":[-23,-94],"7":[-23,-94],"8":[-23,-94],"9":[-27,-85],"_":[-16,-116]},"ESP32-S3":{"0":[-31,-77],"1":[-20,-103],"10":[-35,-68],"11":[-47,-53],"12":[-48,-52],"13":[-45,-55],"14":[-41,-61],"15":[-37,-66],"16":[-36,-67],"17":[-33,-73],"18":[-36,-68],"19":[-32,-74],"2":[-27,-84],"20":[-33,-73],"21":[-23,-95],"3":[-30,-79],"33":[-17,-112],"34":[-18,-109],"35":[-19,-106],"36":[-19,-106],"37":[-18,-109],"38":[-44,-56],"39":[-29,-79],"4":[-23,-93],"40":[-29,-80],"41":[-26,-86],"42":[-26,-85],"43":[-17,-114],"44":[-17,-113],"45":[-39,-63],"46":[-19,-105],"47":[-38,-64],"48":[-22,-95],"5":[-33,-72],"50":[-16,-115],"51":[-16,-115],"6":[-31,-75],"7":[-25,-90],"8":[-32,-74],"9":[-31,-76],"_":[-16,-116]}},"phi":{"A":-75,"H":-65,"L":-154,"X":-152},"same":{"A":-7,"F":-6,"H":-5,"L":-7,"X":-24}},"prior":{"new_max":0.9,"new_min":0.1},"strap":{"diff":-487,"same":196},"thresholds":{"MIN_DECAY":6,"MIN_LOADED":4,"T_MARGIN":200,"T_MATCH":300,"T_NEW":0},"unit":"centibit","usb":{"diff":{"1027":-417,"12346":-391,"4292":-400,"6790":-358,"_":-425},"same":{"1027":325,"12346":193,"4292":225,"6790":125,"_":425}},"v":1});
+export const MODEL = deepFreeze({"answers":{"diagonal":{"adjacent":0.8,"pdk":0.3,"rho":0.75,"w":{"2to3":{"2to3":141,"3to4":-65,"4to5":-336,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-154},"3to4":{"2to3":-150,"3to4":226,"4to5":-36,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-454},"4to5":{"2to3":-450,"3to4":-65,"4to5":255,"5to6":72,"6to8":-226,"gt8":-76,"lt2":-454},"5to6":{"2to3":-450,"3to4":-365,"4to5":-36,"5to6":363,"6to8":74,"gt8":-76,"lt2":-454},"6to8":{"2to3":-450,"3to4":-365,"4to5":-336,"5to6":72,"6to8":365,"gt8":224,"lt2":-454},"gt8":{"2to3":-482,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":174,"gt8":515,"lt2":-486},"lt2":{"2to3":-50,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":-258,"gt8":-108,"lt2":137}}},"resolution":{"diff":-174,"pdk":0.9,"rho":0.7,"same":{"1024x600":464,"1168x540":622,"1232x568":622,"1280x720":622,"1280x800":622,"128x128":390,"128x64":564,"160x128":622,"160x80":464,"240x135":405,"240x170":622,"240x240":297,"280x240":622,"284x240":622,"294x126":622,"296x240":622,"320x170":422,"320x172":490,"320x240":193,"360x360":564,"400x300":622,"412x412":622,"448x368":622,"456x280":564,"480x222":522,"480x272":464,"480x320":352,"480x480":331,"502x410":622,"600x450":564,"640x172":622,"640x180":622,"72x40":622,"800x480":264,"960x376":622,"_":722}},"shape":{"pdk":0.02,"rho":0.97,"w":{"rect":{"rect":44,"round":-302,"square":-345},"round":{"rect":-557,"round":300,"square":-345},"square":{"rect":-557,"round":-302,"square":256}}},"tech":{"pdk":0.05,"rho":0.95,"w":{"colour":{"colour":6,"epaper":-110,"mono":-49},"epaper":{"colour":-519,"epaper":415,"mono":-49},"mono":{"colour":-519,"epaper":-110,"mono":476}}},"touch":{"pdk":0.1,"rho":0.85,"w":{"no":{"no":38,"yes":-122},"yes":{"no":-212,"yes":129}}}},"decay":{"diff":-78,"same":79},"format":"board-fingerprint-model","i2c":{"diff":-272,"same":140},"mv":{"diff":-304,"same":118},"pins":{"diff":{"AF":-268,"AH":-292,"AL":-308,"AX":-235,"FA":-284,"FH":-280,"FL":-304,"FX":-284,"HA":-293,"HF":-268,"HL":-307,"HX":-304,"LA":-300,"LF":-268,"LH":-297,"LX":-243,"XA":-135,"XF":-190,"XH":-297,"XL":-226},"lam":{"ESP32":{"0":[-24,-90],"12":[-41,-60],"13":[-40,-62],"14":[-42,-59],"15":[-37,-66],"16":[-18,-110],"17":[-18,-110],"18":[-28,-81],"19":[-35,-70],"2":[-41,-60],"21":[-34,-70],"22":[-29,-79],"23":[-40,-62],"25":[-32,-74],"26":[-28,-82],"27":[-40,-62],"32":[-35,-69],"33":[-25,-87],"36":[-19,-105],"38":[-17,-112],"39":[-20,-103],"4":[-34,-70],"5":[-32,-73],"9":[-16,-115],"_":[-16,-116]},"ESP32-C3":{"0":[-28,-82],"1":[-24,-91],"10":[-37,-65],"2":[-33,-73],"3":[-33,-73],"4":[-28,-82],"5":[-48,-52],"6":[-43,-58],"7":[-37,-65],"8":[-28,-82],"9":[-20,-103],"_":[-16,-116]},"ESP32-C5":{"10":[-39,-63],"2":[-27,-85],"23":[-39,-63],"24":[-39,-63],"25":[-27,-85],"26":[-39,-63],"3":[-27,-85],"5":[-27,-85],"6":[-39,-63],"7":[-39,-63],"8":[-27,-85],"9":[-27,-85],"_":[-16,-116]},"ESP32-C6":{"11":[-24,-91],"12":[-24,-91],"14":[-43,-58],"15":[-43,-58],"16":[-24,-91],"17":[-24,-91],"19":[-24,-91],"20":[-24,-91],"21":[-33,-73],"22":[-33,-73],"4":[-24,-91],"5":[-33,-73],"6":[-33,-73],"7":[-33,-73],"_":[-16,-116]},"ESP32-H2":{"_":[-16,-116]},"ESP32-P4":{"12":[-19,-106],"15":[-19,-106],"16":[-19,-106],"17":[-19,-106],"18":[-19,-106],"19":[-19,-106],"20":[-19,-106],"22":[-25,-89],"23":[-31,-76],"26":[-19,-106],"27":[-22,-97],"31":[-25,-89],"32":[-22,-97],"41":[-19,-106],"51":[-19,-106],"7":[-22,-97],"8":[-22,-97],"_":[-16,-116]},"ESP32-S2":{"10":[-27,-85],"11":[-35,-69],"12":[-27,-85],"13":[-31,-77],"14":[-27,-85],"15":[-35,-69],"16":[-27,-85],"21":[-23,-94],"3":[-19,-104],"33":[-23,-94],"34":[-23,-94],"35":[-31,-77],"36":[-31,-77],"37":[-23,-94],"38":[-19,-104],"39":[-27,-85],"4":[-19,-104],"40":[-31,-77],"41":[-23,-94],"42":[-19,-104],"45":[-27,-85],"5":[-19,-104],"6":[-23,-94],"7":[-23,-94],"8":[-23,-94],"9":[-27,-85],"_":[-16,-116]},"ESP32-S3":{"0":[-31,-77],"1":[-20,-103],"10":[-35,-68],"11":[-47,-53],"12":[-48,-52],"13":[-45,-55],"14":[-41,-61],"15":[-37,-66],"16":[-36,-67],"17":[-33,-73],"18":[-36,-68],"19":[-32,-74],"2":[-27,-84],"20":[-33,-73],"21":[-23,-95],"3":[-30,-79],"33":[-17,-112],"34":[-18,-109],"35":[-19,-106],"36":[-19,-106],"37":[-18,-109],"38":[-44,-56],"39":[-29,-79],"4":[-23,-93],"40":[-29,-80],"41":[-26,-86],"42":[-26,-85],"43":[-17,-114],"44":[-17,-113],"45":[-39,-63],"46":[-19,-105],"47":[-38,-64],"48":[-22,-95],"5":[-33,-72],"50":[-16,-115],"51":[-16,-115],"6":[-31,-75],"7":[-25,-90],"8":[-32,-74],"9":[-31,-76],"_":[-16,-116]}},"phi":{"A":-75,"H":-65,"L":-154,"X":-152},"same":{"A":-7,"F":-6,"H":-5,"L":-7,"X":-24}},"prior":{"new_max":0.9,"new_min":0.1},"strap":{"diff":-487,"same":196},"thresholds":{"MIN_DECAY":6,"MIN_LOADED":4,"T_MARGIN":200,"T_MATCH":300,"T_NEW":0},"unit":"centibit","usb":{"diff":{"1027":-417,"12346":-391,"4292":-400,"6790":-358,"_":-425},"same":{"1027":325,"12346":193,"4292":225,"6790":125,"_":425}},"v":1});
 // END MODEL
 
 /** log2(x) in centibits, rounded half up: the one rounding of a probability both implementations use. */
@@ -579,7 +596,7 @@ function priors(play, model) {
 export function match(record, library, opts = {}) {
   const m = opts.model || MODEL;
   const T = m.thresholds;
-  const answers = opts.answers || {};
+  const answers = { ...(record.user || {}), ...(opts.answers || {}) };
   const asked = opts.asked || Object.keys(answers);
   const can = (opts.can || ["decay", "i2c"]).filter((s) => record[s] === null);
   const cat = library.catalogue || {};
@@ -859,7 +876,7 @@ export function confirmationWeight(c) {
   if (!isObj(c) || c.success !== true) return isObj(c) && c.success === false ? PROMOTE.W_FAILED : 0;
   if (c.proof === "qr") return c.plausible === true ? PROMOTE.W_QR : 0;
   if (c.proof === "digits") return c.digits_ok === true ? PROMOTE.W_DIGITS : 0;
-  if (c.proof === "none") return PROMOTE.W_NONE;
+  if (c.proof === "none" || c.proof === "skipped") return PROMOTE.W_NONE;
   return 0;
 }
 
@@ -867,7 +884,7 @@ export function confirmationWeight(c) {
  * Cluster confirmations per board and say which clusters may enter the library.
  * confirmations: [{id, board, variant, fp (raw record), success, proof, plausible, digits_ok, day, approved}]
  * library: a loaded library (for the `first` and `outlier` flags), or null.
- * -> [{board, rep, fp, variant, score, sessions, days, qr, approved, first, outlier, promotable}] sorted by board, then
+ * -> [{board, rep, fp, variant, score, sessions, days, qr, approved, first, outlier, promotable, members}] sorted by board, then
  * cluster order. A single confirmation is never promotable without a maintainer's approval.
  */
 export function promote(confirmations, library = null) {
@@ -899,7 +916,7 @@ export function promote(confirmations, library = null) {
       const byRule = score >= PROMOTE.SCORE && sessions >= PROMOTE.SESSIONS && days >= PROMOTE.DAYS && qr >= 1 && !outlier;
       out.push({
         board, rep: cl.rep.id, fp: isObj(cl.rep.fp) ? knownRecord(cl.rep.fp) : null, variant: cl.rep.variant ?? null, score, sessions, days, qr,
-        approved, first, outlier, promotable: byRule || (approved && qr >= 1),
+        approved, first, outlier, promotable: byRule || (approved && qr >= 1), members: cl.items.map((x) => x.id ?? null),
       });
     }
   }

@@ -108,8 +108,8 @@ test("the payload carries nothing forbidden", () => {
 test("the identify step carries one link, the terms one sentence, the contribution the licence grant", () => {
   assert.equal(bf.IDENTIFY_LINK_TEXT, "What identification records");
   assert.ok(bf.TOS_SENTENCE.includes("published as part of the board library"));
-  assert.ok(bf.CONTRIBUTION_LICENCE_TEXT.includes("license") && bf.CONTRIBUTION_LICENCE_TEXT.includes("CC0"));
-  assert.ok(!/waive/i.test(bf.CONTRIBUTION_LICENCE_TEXT));
+  assert.ok(bf.CONTRIBUTION_LICENCE_TEXT.includes("CC0 1.0") && bf.CONTRIBUTION_LICENCE_TEXT.includes("deleted afterwards"));
+  assert.ok(!/operator|waive/i.test(bf.CONTRIBUTION_LICENCE_TEXT));
 });
 
 test("a single confirmation is never promoted without a maintainer, and an approval needs a QR scan", () => {

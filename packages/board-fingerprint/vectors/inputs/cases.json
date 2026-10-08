@@ -389,6 +389,62 @@
      }
     ]
    }
+  },
+  {
+   "name": "user attributes (additive v1 section)",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "0=H11 1=F10",
+    "user": {
+     "qs": 2,
+     "shape": "round",
+     "diagonal": "lt2",
+     "touch": "yes",
+     "tech": "mono"
+    }
+   }
+  },
+  {
+   "name": "user: an answer outside its list is a warning and ignored",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "user": {
+     "qs": 1,
+     "shape": "oval",
+     "touch": "yes",
+     "resolution": "480x480"
+    }
+   }
+  },
+  {
+   "name": "user without qs is an error",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "user": {
+     "shape": "round"
+    }
+   }
   }
  ],
  "distance": [
@@ -1336,7 +1392,7 @@
     "model": "ESP32-4848S040C_I",
     "shop_url": "https://shop.example.com/item/4848?ref=x",
     "licence": {
-     "version": "contribution-licence-1",
+     "version": "contribution-licence-2",
      "accepted": true
     },
     "photo": {
@@ -1350,7 +1406,7 @@
    "in": {
     "maker": "Sunton",
     "licence": {
-     "version": "contribution-licence-1",
+     "version": "contribution-licence-2",
      "accepted": false
     }
    }
@@ -1360,7 +1416,7 @@
    "in": {
     "model": "x",
     "licence": {
-     "version": "contribution-licence-0",
+     "version": "contribution-licence-1",
      "accepted": true
     }
    }
@@ -1370,7 +1426,7 @@
    "in": {
     "shop_url": "http://shop.example.com/x",
     "licence": {
-     "version": "contribution-licence-1",
+     "version": "contribution-licence-2",
      "accepted": true
     }
    }
@@ -1380,7 +1436,7 @@
    "in": {
     "shop_url": "https://user:pw@shop.example.com/x",
     "licence": {
-     "version": "contribution-licence-1",
+     "version": "contribution-licence-2",
      "accepted": true
     }
    }
@@ -1393,7 +1449,7 @@
      "bytes": 20000000
     },
     "licence": {
-     "version": "contribution-licence-1",
+     "version": "contribution-licence-2",
      "accepted": true
     }
    }
@@ -1404,7 +1460,7 @@
     "maker": "https://evil.example/x",
     "model": "  ",
     "licence": {
-     "version": "contribution-licence-1",
+     "version": "contribution-licence-2",
      "accepted": true
     },
     "photo": {
@@ -1466,6 +1522,13 @@
    "name": "unknown outcome",
    "in": {
     "proof": "qr"
+   }
+  },
+  {
+   "name": "skipped (the outcome's word) weighs as none",
+   "in": {
+    "success": true,
+    "proof": "skipped"
    }
   }
  ],
