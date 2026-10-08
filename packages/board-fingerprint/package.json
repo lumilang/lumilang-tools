@@ -1,6 +1,6 @@
 {
   "name": "@lumilang/board-fingerprint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The board fingerprint record v1, its matcher, the setup questions, the board library, the setup-record and contribution builders and the library promotion rule, for the flashing page, Home Assistant and the fleet API. Experimental: identification needs data to work. A Python twin in python/ passes the same vectors.",
   "private": true,
   "license": "UNLICENSED",

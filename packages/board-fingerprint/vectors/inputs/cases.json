@@ -1468,5 +1468,191 @@
     "proof": "qr"
    }
   }
+ ],
+ "answer_evidence": [
+  {
+   "name": "shape agrees",
+   "in": [
+    "shape",
+    "square",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 4.0,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "shape contradicts",
+   "in": [
+    "shape",
+    "round",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 4.0,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "don't know is no evidence",
+   "in": [
+    "shape",
+    "dont_know",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 4.0,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "unknown attribute is no evidence",
+   "in": [
+    "touch",
+    "no",
+    {
+     "shape": "rect",
+     "tech": "colour",
+     "diag_in": null,
+     "touch": null,
+     "res": null
+    }
+   ]
+  },
+  {
+   "name": "diagonal: the right bucket",
+   "in": [
+    "diagonal",
+    "3to4",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 3.5,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "diagonal: the next bucket costs less than a far one",
+   "in": [
+    "diagonal",
+    "4to5",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 3.5,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "diagonal: a far bucket",
+   "in": [
+    "diagonal",
+    "6to8",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 3.5,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "resolution agrees",
+   "in": [
+    "resolution",
+    "480x480",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 4.0,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "resolution contradicts",
+   "in": [
+    "resolution",
+    "800x480",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 4.0,
+     "touch": true,
+     "res": "480x480"
+    }
+   ]
+  },
+  {
+   "name": "resolution never seen in the catalogue",
+   "in": [
+    "resolution",
+    "1234x567",
+    {
+     "shape": "square",
+     "tech": "colour",
+     "diag_in": 4.0,
+     "touch": true,
+     "res": "1234x567"
+    }
+   ]
+  },
+  {
+   "name": "an answer outside the question's list is ignored",
+   "in": [
+    "shape",
+    "hexagon",
+    {
+     "shape": "round",
+     "tech": "colour",
+     "diag_in": 1.28,
+     "touch": true,
+     "res": "240x240"
+    }
+   ]
+  },
+  {
+   "name": "a non-string answer is ignored",
+   "in": [
+    "tech",
+    [
+     "colour"
+    ],
+    {
+     "shape": "round",
+     "tech": "colour",
+     "diag_in": 1.28,
+     "touch": true,
+     "res": "240x240"
+    }
+   ]
+  },
+  {
+   "name": "an unknown question is ignored",
+   "in": [
+    "colour_count",
+    "3",
+    {
+     "shape": "round",
+     "tech": "colour",
+     "diag_in": 1.28,
+     "touch": true,
+     "res": "240x240"
+    }
+   ]
+  }
  ]
 }

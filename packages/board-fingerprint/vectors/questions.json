@@ -43,26 +43,22 @@
    },
    "out": {
     "gains": {
-     "shape": 0.918296,
-     "tech": 0.918296,
-     "touch": 0.316689,
-     "diagonal": 1.584963,
-     "resolution": 1.584963
+     "shape": 0.797408,
+     "tech": 0.647671,
+     "touch": 0.096747,
+     "diagonal": 0.985594,
+     "resolution": 0.403672
     },
     "choose": {
-     "id": "diagonal",
-     "text": "How big is the screen, corner to corner?",
+     "id": "shape",
+     "text": "What shape is the screen?",
      "answers": [
-      "lt2",
-      "2to3",
-      "3to4",
-      "4to5",
-      "5to6",
-      "6to8",
-      "gt8",
+      "rect",
+      "square",
+      "round",
       "dont_know"
      ],
-     "gain": 1.109474
+     "gain": 0.78146
     }
    }
   },
@@ -100,10 +96,10 @@
    "out": {
     "gains": {
      "shape": 0.0,
-     "tech": 1.0,
-     "touch": 0.311278,
-     "diagonal": 1.0,
-     "resolution": 1.0
+     "tech": 0.713603,
+     "touch": 0.104816,
+     "diagonal": 0.461708,
+     "resolution": 0.118709
     },
     "choose": {
      "id": "tech",
@@ -113,7 +109,7 @@
       "colour",
       "dont_know"
      ],
-     "gain": 0.95
+     "gain": 0.677923
     }
    }
   },
@@ -178,7 +174,7 @@
    },
    "out": {
     "gains": {
-     "shape": 1.0,
+     "shape": 0.872969,
      "tech": 0.0,
      "touch": 0.0,
      "diagonal": 0.0,
@@ -220,9 +216,9 @@
    },
    "out": {
     "gains": {
-     "shape": 0.568996,
+     "shape": 0.446075,
      "tech": 0.0,
-     "touch": 0.468996,
+     "touch": 0.150327,
      "diagonal": 0.0,
      "resolution": 0
     },
@@ -235,7 +231,7 @@
       "round",
       "dont_know"
      ],
-     "gain": 0.557616
+     "gain": 0.437154
     }
    }
   },
@@ -280,20 +276,9 @@
      "tech": 0.0,
      "touch": 0.0,
      "diagonal": 0.0,
-     "resolution": 2.0
+     "resolution": 0.64322
     },
-    "choose": {
-     "id": "resolution",
-     "text": "What resolution is the screen?",
-     "answers": [
-      "320x240",
-      "480x320",
-      "480x480",
-      "800x480",
-      "dont_know"
-     ],
-     "gain": 0.2
-    }
+    "choose": null
    }
   }
  ]

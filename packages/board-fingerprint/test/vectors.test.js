@@ -23,6 +23,8 @@ const groups = {
   parse: (c) => bf.parseRecord(c.in),
   distance: (c) => finite(bf.distance(rec(c.in[0]), rec(c.in[1]))),
   variant: (c) => bf.variant(rec(c.in[0]), rec(c.in[1])),
+  evidence: (c) => bf.evidence(rec(c.in[0]), rec(c.in[1])),
+  answer_evidence: (c) => bf.answerEvidence(...c.in),
   questions: (c) => ({
     gains: Object.fromEntries(bf.QUESTIONS.map((q) => [q.id, bf.gain(q, c.in.pool)])),
     choose: bf.chooseQuestion(c.in.pool, c.in.asked),

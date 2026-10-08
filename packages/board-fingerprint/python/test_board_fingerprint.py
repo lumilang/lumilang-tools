@@ -32,6 +32,8 @@ class Vectors(unittest.TestCase):
             "parse": lambda c: bf.parse_record(c["in"]),
             "distance": lambda c: bf.distance(rec(c["in"][0]), rec(c["in"][1])),
             "variant": lambda c: bf.variant(rec(c["in"][0]), rec(c["in"][1])),
+            "evidence": lambda c: bf.evidence(rec(c["in"][0]), rec(c["in"][1])),
+            "answer_evidence": lambda c: bf.answer_evidence(*c["in"]),
             "questions": lambda c: {"gains": {q["id"]: bf.gain(q, c["in"]["pool"]) for q in bf.QUESTIONS},
                                     "choose": bf.choose_question(c["in"]["pool"], c["in"]["asked"])},
             "contradicts": lambda c: bf.contradicts(*c["in"]),
@@ -59,7 +61,7 @@ class Vectors(unittest.TestCase):
                 self.assertEqual(norm(got), c["out"], c["name"])
 
     def test_generated_files_are_current(self):
-        for script in ("make_vectors.py", "build_library.py"):
+        for script in ("make_vectors.py", "build_library.py", "estimate_model.py"):
             r = subprocess.run([sys.executable, os.path.join(HERE, script), "--check"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
 
@@ -74,6 +76,32 @@ class Rules(unittest.TestCase):
         a = bf.parse_record({"v": 1, "src": "probe", "fw": "x", "chip": "ESP32", "rev": 1, "flash": {"mb": 4}})["record"]
         b = dict(a, chip="ESP32-S3")
         self.assertTrue(math.isinf(bf.distance(a, b)["d"]))
+
+    def test_learns_only_from_proven(self):
+        import tempfile
+        import estimate_model as em
+        rows = [{"state": "proven", "board": "x", "answers": {"shape": "round"}},
+                {"state": "user_picked", "board": "x", "answers": {"shape": "rect"}},
+                {"state": "detected", "board": "x", "answers": {}}, {"board": "x", "answers": {}}]
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(rows, f)
+        used, refused = em.load_setups(f.name)
+        os.unlink(f.name)
+        self.assertEqual((len(used), refused), (1, 3))
+        samples, refused = em.load_samples()
+        self.assertEqual(refused, [])
+        self.assertTrue(all(s["board"] for s in samples))
+
+    def test_answer_reliability_needs_min_data(self):
+        import estimate_model as em
+        priors = json.load(open(os.path.join(ROOT, "model", "priors.json")))
+        cat = [{"id": "b", "attrs": {"shape": "round"}}]
+        n = priors["min_data"]["answer_n"]
+        few = [{"state": "proven", "board": "b", "answers": {"shape": "rect"}}] * (n - 1)
+        many = few + few[:1]
+        basis = {}
+        self.assertEqual(em.reliability(priors, cat, few, basis)["shape"], priors["answers"]["shape"]["rho"])
+        self.assertLess(em.reliability(priors, cat, many, basis)["shape"], priors["answers"]["shape"]["rho"])
 
     def test_no_samples_carry_identity(self):
         text = open(os.path.join(ROOT, "library.json")).read().lower()
