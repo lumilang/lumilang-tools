@@ -1,0 +1,80 @@
+{
+  "_comment": "Where each fixture came from, its licence and what was changed. Fetched 2026-10-08.",
+  "fixtures": {
+    "esphome/guition-4848s040.yaml": {
+      "source": "https://github.com/esphome/esphome-devices/blob/751dffa5cfa5155862306e5209e94f4e0dea7f83/src/docs/devices/Guition-ESP32-S3-4848S040/index.md",
+      "license": "GPL-3.0",
+      "changes": "the page's yaml block, unchanged"
+    },
+    "esphome/guition-4848s040-secrets.yaml": {
+      "source": "https://github.com/esphome/esphome-devices/blob/751dffa5cfa5155862306e5209e94f4e0dea7f83/src/docs/devices/Guition-ESP32-S3-4848S040/index.md",
+      "license": "GPL-3.0",
+      "changes": "synthetic: the same block with fake literal credentials, an mqtt URL and addresses (RFC 5737) added"
+    },
+    "esphome/m5stack-dial.yaml": {
+      "source": "https://github.com/esphome/esphome-devices/blob/751dffa5cfa5155862306e5209e94f4e0dea7f83/src/docs/devices/M5Stack-Dial/index.md",
+      "license": "GPL-3.0",
+      "changes": "the page's yaml block, unchanged"
+    },
+    "esphome/cyd-2432s028r.yaml": {
+      "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/0564a140c76de76ef34a8b7115044e7c6c852695/Examples/ESPHome/4-TouchDemo/yellowtft1.yaml",
+      "license": "MIT",
+      "changes": "author lines removed"
+    },
+    "openhasp/esp32-s3-4848S040.ini": {
+      "source": "https://github.com/HASwitchPlate/openHASP/blob/e896407c5ecc81299b90ab0e0e9ba0d41dddc1ba/user_setups/esp32s3/esp32-s3-4848S040.ini",
+      "license": "MIT",
+      "changes": "unchanged"
+    },
+    "openhasp/esp32-terminal.ini": {
+      "source": "https://github.com/HASwitchPlate/openHASP/blob/e896407c5ecc81299b90ab0e0e9ba0d41dddc1ba/user_setups/esp32s3/esp32-terminal.ini",
+      "license": "MIT",
+      "changes": "unchanged"
+    },
+    "openhasp/esp32-2432s028.ini": {
+      "source": "https://github.com/HASwitchPlate/openHASP/blob/e896407c5ecc81299b90ab0e0e9ba0d41dddc1ba/user_setups/esp32/esp32-2432s028.ini",
+      "license": "MIT",
+      "changes": "first two environments"
+    },
+    "tft_espi/cyd-User_Setup.h": {
+      "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/0564a140c76de76ef34a8b7115044e7c6c852695/DisplayConfig/User_Setup.h",
+      "license": "MIT",
+      "changes": "its #define lines only, live and commented"
+    },
+    "lovyangfx/cyd-LovyanGFX_CYD_Settings.h": {
+      "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/0564a140c76de76ef34a8b7115044e7c6c852695/Examples/AlternativeLibraries/LovyanGFX/1-LovyanGFX/LovyanGFX_CYD_Settings.h",
+      "license": "MIT",
+      "changes": "unchanged"
+    },
+    "platformio/esp32-4848S040CIY1.json": {
+      "source": "https://github.com/rzeldent/platformio-espressif32-sunton/blob/e49cbfed45800d22e3d38c3dfd7b4a1e5a3b3e47/esp32-4848S040CIY1.json",
+      "license": "GPL-3.0",
+      "changes": "unchanged"
+    },
+    "platformio/esp32-2424S012C.json": {
+      "source": "https://github.com/rzeldent/platformio-espressif32-sunton/blob/e49cbfed45800d22e3d38c3dfd7b4a1e5a3b3e47/esp32-2424S012C.json",
+      "license": "GPL-3.0",
+      "changes": "unchanged"
+    },
+    "platformio/esp32-2432S028R.json": {
+      "source": "https://github.com/rzeldent/platformio-espressif32-sunton/blob/e49cbfed45800d22e3d38c3dfd7b4a1e5a3b3e47/esp32-2432S028R.json",
+      "license": "GPL-3.0",
+      "changes": "unchanged"
+    },
+    "tasmota/ESP32S3-4848S040_display.ini": {
+      "source": "https://github.com/arendst/Tasmota/blob/0427a73d083fb4a151f9aac4ad9a94e50b619e6c/tasmota/displaydesc/ESP32S3-4848S040_display.ini",
+      "license": "GPL-3.0",
+      "changes": "init sequence cut to its first six commands"
+    },
+    "tasmota/M5Stack_Dial_display.ini": {
+      "source": "https://github.com/arendst/Tasmota/blob/0427a73d083fb4a151f9aac4ad9a94e50b619e6c/tasmota/displaydesc/M5Stack_Dial_display.ini",
+      "license": "GPL-3.0",
+      "changes": "init sequence cut to its first six commands"
+    },
+    "tasmota/Elecrow_Terminal_ILI9488_p16_display.ini": {
+      "source": "https://github.com/arendst/Tasmota/blob/0427a73d083fb4a151f9aac4ad9a94e50b619e6c/tasmota/displaydesc/Elecrow_Terminal_ILI9488_p16_display.ini",
+      "license": "GPL-3.0",
+      "changes": "unchanged"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+// @req HW-40. Each importer on real public configs (test/fixtures/sources.json): what it reads, what it says it could not.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { imp, fixture } from "./helpers.js";
+import { detectFormat, importBoard, toBoardYaml } from "../src/index.js";
+
+const ALL = {
+  "esphome/guition-4848s040.yaml": "esphome", "esphome/m5stack-dial.yaml": "esphome", "esphome/cyd-2432s028r.yaml": "esphome",
+  "openhasp/esp32-s3-4848S040.ini": "openhasp", "openhasp/esp32-terminal.ini": "openhasp", "openhasp/esp32-2432s028.ini": "openhasp",
+  "tft_espi/cyd-User_Setup.h": "tft_espi", "lovyangfx/cyd-LovyanGFX_CYD_Settings.h": "lovyangfx",
+  "platformio/esp32-4848S040CIY1.json": "platformio", "platformio/esp32-2424S012C.json": "platformio", "platformio/esp32-2432S028R.json": "platformio",
+  "tasmota/ESP32S3-4848S040_display.ini": "tasmota", "tasmota/M5Stack_Dial_display.ini": "tasmota", "tasmota/Elecrow_Terminal_ILI9488_p16_display.ini": "tasmota",
+};
+
+test("every fixture is detected as its own format", () => {
+  for (const [f, fmt] of Object.entries(ALL)) assert.equal(detectFormat(fixture(f)), fmt, f);
+  assert.equal(detectFormat("hello: world\n"), null);
+  assert.equal(importBoard("not a board").ok, false);
+});
+
+test("every import is unverified, provenanced and boards/*.yml shaped", () => {
+  for (const f of Object.keys(ALL)) {
+    const r = imp(f, { chip: f.includes("2432") ? "ESP32" : f.includes("2424") ? "ESP32-C3" : "ESP32-S3", uartConsole: true });
+    const b = r.board;
+    assert.equal(b.unverified, true, f);
+    assert.equal(b.panel.unverified, true, f);
+    assert.equal(b.mcu.unverified, true, f);
+    if (b.touch) assert.equal(b.touch.unverified, true, f);
+    assert.equal(b.status, "imported");
+    assert.match(b.id, /^[a-z0-9][a-z0-9-]{0,30}$/, f);
+    assert.ok(["rect", "round"].includes(b.panel.shape), f);
+    assert.equal(r.provenance.format, ALL[f]);
+    assert.match(r.provenance.input_sha256, /^[0-9a-f]{64}$/);
+    assert.equal(b.import.input_sha256, r.provenance.input_sha256);
+    assert.ok(r.provenance.mapped.length > 5, `${f}: ${r.provenance.mapped.length} mapped`);
+    assert.doesNotThrow(() => toBoardYaml(b));
+  }
+});
+
+test("ESPHome 4848S040: RGB pins in esp_lcd order, the 3-wire bus from spi:, timing as written", () => {
+  const r = imp("esphome/guition-4848s040.yaml", { uartConsole: true });
+  assert.deepEqual(r.errors, []);
+  const p = r.board.panel;
+  assert.equal(p.interface, "rgb");
+  assert.equal(p.controller, "ST7701S");
+  assert.deepEqual(p.pins.data, [4, 5, 6, 7, 15, 8, 20, 3, 46, 9, 10, 11, 12, 13, 14, 0]);
+  assert.deepEqual(p.pins.init_spi, { cs: 39, sck: 48, mosi: 47 });
+  assert.equal(p.pins.backlight, 38);
+  assert.deepEqual(p.timing, { pclk_hz: 12000000, hsync_pulse: 8, hsync_back: 20, hsync_front: 10, vsync_pulse: 8, vsync_back: 10, vsync_front: 10, hsync_active_low: true, vsync_active_low: true, pclk_active_neg: false });
+  assert.deepEqual(r.board.touch.pins, { sda: 19, scl: 45 });
+  assert.equal(r.board.mcu.chip, "ESP32-S3");
+  assert.equal(r.hint.friendly_name, "4848s040");
+  assert.ok(r.unmapped.some((u) => u.path === "display[0].init_sequence"));
+  assert.ok(r.provenance.ignored.includes("wifi") && r.provenance.ignored.includes("switch"));
+});
+
+test("ESPHome: substitutions resolve, a light's ledc output is the backlight, xpt2046 is SPI touch", () => {
+  const r = imp("esphome/cyd-2432s028r.yaml");
+  assert.equal(r.board.id, "yellowtft1");
+  assert.equal(r.board.panel.pins.backlight, 21);
+  assert.deepEqual(r.board.touch.pins, { int: 36, cs: 33, sck: 25, mosi: 32, miso: 39 });
+  assert.ok(r.warnings.some((w) => w.code === "touch-unsupported"));
+  assert.equal(r.board.mcu.chip, "ESP32");
+  assert.ok(r.unmapped.some((u) => u.path === "display[0].rotation"));
+  assert.deepEqual(r.errors, []);
+});
+
+test("openHASP: extends and ${section.key} resolve, the chosen env wins", () => {
+  const rgb = imp("openhasp/esp32-terminal.ini", { env: "esp32-terminal-rgb_16MB" });
+  assert.equal(rgb.board.panel.interface, "i80");
+  assert.equal(rgb.board.panel.pins.data.length, 16);
+  assert.equal(rgb.hint.model, "ESP32-Terminal RGB");
+  const spi = imp("openhasp/esp32-terminal.ini");
+  assert.equal(spi.board.panel.interface, "spi");
+  assert.ok(spi.warnings.some((w) => w.code === "env-choice"));
+  assert.ok(spi.warnings.some((w) => w.code === "ini-include"));
+});
+
+test("Tasmota RGB: :B's swap bit undoes uDisplay's byte-swapped read; :V, :IS and :UTI map", () => {
+  const r = imp("tasmota/ESP32S3-4848S040_display.ini", { uartConsole: true });
+  const p = r.board.panel;
+  assert.deepEqual(p.pins.data, [4, 5, 6, 7, 15, 8, 20, 3, 46, 9, 10, 11, 12, 13, 14, 0]);
+  assert.deepEqual(p.pins.init_spi, { cs: 39, sck: 48, mosi: 47 });
+  assert.equal(p.timing.pclk_hz, 6000000);
+  assert.equal(r.board.touch.controller, "GT911");
+  assert.equal(r.board.touch.pins.sda, "unknown");
+  assert.ok(r.unmapped.some((u) => /GPIO template/.test(u.why)));
+  // A descriptor with the swap bit clear reads the second eight pins as D0..D7.
+  const flipped = importBoard(fixture("tasmota/ESP32S3-4848S040_display.ini").replace(":B,120,02", ":B,120,00"), { uartConsole: true });
+  assert.deepEqual(flipped.board.panel.pins.data, [46, 9, 10, 11, 12, 13, 14, 0, 4, 5, 6, 7, 15, 8, 20, 3]);
+});
+
+test("Tasmota SPI: a * pin is the template's, never a guess", () => {
+  const gc = importBoard(":H,GC9A01,240,240,16,SPI,*,*,*,*,*,*,*,*,40\n:S,2,1,0,1,80,80\n#\n", { chip: "ESP32-S3" });
+  assert.equal(gc.board.panel.pins.sck, "unknown");
+  assert.equal(gc.ok, false);
+  assert.ok(gc.unmapped.filter((u) => u.value === "*").length >= 5);
+});
+
+test("PlatformIO smartdisplay: BGR colour space with R listed first is the same glass as B first", () => {
+  const r = imp("platformio/esp32-4848S040CIY1.json", { uartConsole: true });
+  assert.deepEqual(r.board.panel.pins.data, [4, 5, 6, 7, 15, 8, 20, 3, 46, 9, 10, 11, 12, 13, 14, 0]);
+  assert.ok(r.uncertain.some((u) => u.path === "panel.pins.data"));
+  assert.equal(r.hint.vendor, "Sunton");
+  assert.equal(r.board.mcu.flash_mb, 16);
+  assert.ok(r.unmapped.some((u) => u.path.endsWith("RELAY_1")));
+  assert.ok(!JSON.stringify(r).includes("aliexpress"), "the url is never kept");
+});
+
+test("LovyanGFX: member types give the parts, config blocks the pins", () => {
+  const r = imp("lovyangfx/cyd-LovyanGFX_CYD_Settings.h");
+  assert.equal(r.board.panel.controller, "ILI9341");
+  assert.equal(r.board.panel.rgb_order, "bgr");
+  assert.equal(r.board.mcu.chip, "ESP32");
+  assert.deepEqual(r.board.touch.pins, { int: "none", cs: 33, sck: 25, mosi: 32, miso: 39 });
+});
+
+test("TFT_eSPI: commented-out alternatives are not read", () => {
+  const r = imp("tft_espi/cyd-User_Setup.h", { chip: "ESP32" });
+  const p = r.board.panel.pins;
+  assert.deepEqual([p.sck, p.mosi, p.miso, p.cs, p.dc, p.rst, p.backlight], [14, 13, 12, 15, 2, "none", 21]);
+  assert.equal(r.board.panel.controller, "ILI9341");
+  assert.deepEqual(r.errors, []);
+});

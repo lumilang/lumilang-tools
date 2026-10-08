@@ -1,0 +1,41 @@
+{
+  "name": "@lumilang/board-import",
+  "version": "0.1.0",
+  "description": "Pure importers from ESPHome, openHASP, TFT_eSPI, LovyanGFX, PlatformIO board JSON and Tasmota uDisplay into a boards/*.yml board, with what was unmapped, uncertain or refused, and a redacted provenance record.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./fixtures/*": "./test/fixtures/*"
+  },
+  "bin": {
+    "board-import": "./bin/board-import.js"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "types/",
+    "test/fixtures/"
+  ],
+  "dependencies": {
+    "yaml": "2.9.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/board-import"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepack": "tsc -p ."
+  }
+}

@@ -25,6 +25,7 @@ npx --no-install lumilang-format ok.lumi.json > fmt.lumi.json && npx --no-instal
   || fail "npx lumilang-format did not lay out a document it then accepts"
 npx --no-install lumilang-lsp --help | grep -q "^usage: lumilang-lsp --stdio" || fail "npx lumilang-lsp --help"
 npx --no-install lumilanglib --help | grep -q "^usage: lumilanglib resolve" || fail "npx lumilanglib --help"
+npx --no-install board-import --help | grep -q "^usage: board-import" || fail "npx board-import --help"
 node --input-type=module -e '
   const fc = await import("@lumilang/check");
   const { formatJson } = await import("@lumilang/format");
@@ -35,6 +36,8 @@ node --input-type=module -e '
   const { resolve } = await import("@lumilang/check/lumilanglib");
   const { derive } = await import("@lumilang/theme");
   const { isSafety } = await import("@lumilang/ha-catalog");
+  const { importBoard } = await import("@lumilang/board-import");
+  if (importBoard(":H,GC9A01,240,240,16,SPI,1,7,6,5,4,9,8,-1,40\n#\n", { chip: "ESP32-S3" }).board?.panel?.pins?.sck !== 6) throw new Error("board-import: importBoard()");
   if (!isSafety("lock")) throw new Error("ha-catalog: isSafety()");
   if (derive().tokens?.bg !== "#181008") throw new Error("lumilang-theme: derive()");
   if (resolve({ lumilang: 1, id: "x", use: { d: "none@1" }, root: { type: "label" } }).problems[0]?.rule !== "lib-missing") throw new Error("resolve()");
