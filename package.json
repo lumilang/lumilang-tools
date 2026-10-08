@@ -10,11 +10,12 @@
     "packages/lumilang-lsp",
     "packages/lumilang-scenes",
     "packages/lumilang-theme",
-    "packages/ha-catalog"
+    "packages/ha-catalog",
+    "packages/board-import"
   ],
   "scripts": {
     "pack:check": "npm pack --dry-run --workspaces",
-    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog"
+    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import"
   },
   "devDependencies": {
     "typescript": "5.9.2"

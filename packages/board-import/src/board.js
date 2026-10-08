@@ -1,0 +1,303 @@
+// @req HW-40. One board under construction: every value an importer sets names the source field it came from,
+// so what was mapped, what was not and what was refused are facts of the result rather than of a log.
+import { judgePin } from "./safety.js";
+import { redact } from "./redact.js";
+import { sha256 } from "./sha256.js";
+
+export const VERSION = "0.1.0";
+export const IMPORTER = `@lumilang/board-import@${VERSION}`;
+
+/** Pin roles per bus, as boards/*.yml names them (tools/boardgen.py BUS_PINS). */
+export const BUS_ROLES = {
+  spi: ["sck", "mosi", "miso", "cs", "dc", "rst", "backlight", "busy"],
+  i80: ["wr", "rd", "dc", "cs", "rst", "backlight"],
+  rgb: ["de", "vsync", "hsync", "pclk", "backlight", "rst"],
+  mipi_dsi: ["rst", "backlight"],
+};
+/** The roles a bus cannot work without. */
+const REQUIRED = { spi: ["sck", "mosi", "dc"], i80: ["wr", "dc"], rgb: ["de", "vsync", "hsync", "pclk"], mipi_dsi: [] };
+/** Roles the chip only reads: an input-only pad may serve them. */
+const INPUT_ROLES = new Set(["miso", "busy", "int"]);
+
+/** What the panel firmware drives today (panel/main/panel_display.c): anything else falls back or does not start. */
+export const FIRMWARE = {
+  buses: ["spi", "i80", "rgb", "mipi_dsi"],
+  controllers: { spi: /ILI9341|ILI9488|GC9A01|ST7789|SSD1683|UC8179/i, i80: /ILI9341|ILI9488|ST7789/i, rgb: /.*/, mipi_dsi: /EK79007/i },
+  touch: /^(GT911|FT5x06|FT5206|FT6206|FT6236|FT6336|FT3267|CST816)/i,
+};
+
+const ROUND = /^(GC9A01|GC9D01|ST77916|CO5300|SH8601R)/i;
+
+/**
+ * A GPIO from any source spelling: 38, "38", "GPIO38", "GPIO_NUM_38", {number: 38}. -1, NC and GPIO_NUM_NC are "none";
+ * an IO-expander line or a name we cannot resolve is null (the caller records why).
+ * @returns {number|"none"|null}
+ */
+export function gpio(v) {
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const expander = Object.keys(v).find((k) => !["number", "inverted", "mode", "ignore_strapping_warning", "allow_other_uses", "drive_strength", "id"].includes(k));
+    if (expander) return null;
+    return gpio(v.number);
+  }
+  if (typeof v === "number") return Number.isInteger(v) && v >= 0 ? v : v === -1 ? "none" : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim().replace(/^\((.*)\)$/, "$1");
+  if (/^(-1|NC|GPIO_NUM_NC|none|NOT_USED|-)$/i.test(s)) return "none";
+  const m = /^(?:GPIO_NUM_|GPIO|IO|P)?(\d{1,2})$/i.exec(s);
+  return m ? Number(m[1]) : null;
+}
+
+/** "12MHz", "12.5MHz", "40000000", 40e6, "(12.5*1000000)", "400kHz" → Hz, else null. */
+export function hz(v, unitIfBare = 1) {
+  if (typeof v === "number") return Math.round(v * unitIfBare);
+  if (typeof v !== "string") return null;
+  const s = v.replace(/\s+/g, "");
+  let m = /^\(?([\d.]+)\*(1000000|1e6|1000)\)?$/.exec(s);
+  if (m) return Math.round(Number(m[1]) * Number(m[2]));
+  m = /^([\d.]+)(MHz|kHz|Hz)?L?$/i.exec(s);
+  if (!m) return null;
+  const mult = { mhz: 1e6, khz: 1e3, hz: 1 }[(m[2] || "").toLowerCase()] ?? unitIfBare;
+  return Math.round(Number(m[1]) * mult);
+}
+
+/** A controller name as board files spell it: upper case, vendor suffixes that do not change the driver dropped. */
+export function controllerName(s) {
+  if (!s) return null;
+  let c = String(s).trim().toUpperCase().replace(/^(PANEL_|LGFX::PANEL_)/, "");
+  c = c.replace(/_2$/, "").replace(/^ILI9341_.*$/, "ILI9341").replace(/^GC9A01A?$/, "GC9A01").replace(/^ST7789V\d?$/, "ST7789");
+  return c;
+}
+
+const TOUCH_BY_ADDR = { 0x5d: "GT911", 0x14: "GT911", 0x15: "CST816", 0x38: "FT5x06" };
+export function touchByAddr(addr) {
+  return TOUCH_BY_ADDR[addr] || null;
+}
+
+export class Builder {
+  /** @param {string} format @param {import("./index.js").ImportOptions} opts */
+  constructor(format, opts = {}) {
+    this.format = format;
+    this.opts = opts;
+    this.formatVersion = null;
+    /** @type {any} */
+    this.b = { panel: { pins: {}, timing: {} }, touch: { pins: {} }, mcu: {} };
+    this.chip = null;
+    this.chipFrom = null;
+    this.hint = {};
+    this.mappedPaths = new Set();
+    /** @type {{path: string, value: string, why: string}[]} */
+    this.unmappedList = [];
+    /** @type {{path: string, why: string}[]} */
+    this.uncertainList = [];
+    /** @type {{code: string, message: string, fix: string, path?: string}[]} */
+    this.warningList = [];
+    /** @type {{path: string, board_path: string, role: string, gpio: number, why: string}[]} */
+    this.refusedList = [];
+    this.ignoredList = [];
+    /** source path per board path, for refusals and conflicts */
+    this.from = {};
+  }
+
+  mapped(path) { if (path) this.mappedPaths.add(path); }
+  unmapped(path, value, why) { this.unmappedList.push({ path, value: value === undefined ? "" : redact(value, path.split(".").pop()), why }); }
+  uncertain(path, why) { this.uncertainList.push({ path, why }); }
+  /** A message held to lumilang-tools/MESSAGES.md: what and why in `message`, one action in `fix`. */
+  warn(code, message, fix, path) { this.warningList.push(path ? { code, message, fix, path } : { code, message, fix }); }
+  ignore(path) { this.ignoredList.push(path); }
+
+  setChip(name, path) {
+    const c = chipName(name);
+    if (!c) { this.unmapped(path, name, "not a chip this importer knows"); return; }
+    this.chip = c;
+    this.chipFrom = path;
+    this.b.mcu.chip = c;
+    this.mapped(path);
+  }
+
+  /** Set board path `where` (dotted, under the board) from source `path`. */
+  set(where, value, path) {
+    if (value === undefined || value === null) return;
+    const keys = where.split(".");
+    let o = this.b;
+    for (const k of keys.slice(0, -1)) o = o[k] ??= {};
+    o[keys.at(-1)] = value;
+    this.from[where] = path;
+    this.mapped(path);
+  }
+
+  /** A pin of the panel ("panel.pins.cs"), the init bus ("panel.pins.init_spi.cs") or the touch ("touch.pins.sda"). */
+  pin(where, raw, path) {
+    if (raw === undefined) return;
+    const g = gpio(raw);
+    if (g === null) {
+      this.set(where, "unknown", path);
+      this.unmapped(path, raw, "not a native GPIO (an IO-expander line or an unresolved name)");
+      return;
+    }
+    this.set(where, g, path);
+    if (raw && typeof raw === "object" && raw.inverted && where.endsWith(".backlight")) this.set(where.replace(/backlight$/, "backlight_active"), "low", path);
+  }
+
+  /** The RGB data bus D0..D15 in esp_lcd order, from colour groups and the source's own MADCTL colour order. */
+  rgbData(r, g, b, { d0 = "b", bgr = false } = {}, path) {
+    // A source that tells the controller BGR swaps R and B in what it sends; panel/main's ST7701 init sends no
+    // MADCTL (RGB), so the same glass needs the groups swapped back here.
+    const lowIsBlue = (d0 === "b") !== bgr;
+    const data = lowIsBlue ? [...b, ...g, ...r] : [...r, ...g, ...b];
+    if (bgr) this.uncertain("panel.pins.data", "the source sets BGR in the controller; R and B groups swapped to suit an RGB init");
+    this.set("panel.pins.data", data.map((x) => gpio(x) ?? "unknown"), path);
+  }
+
+  /** The finished result. @param {string} input the source text, hashed and never kept */
+  finish(input) {
+    const b = this.b, p = b.panel, o = this.opts, errors = [];
+    const err = (code, message, fix) => errors.push({ code, message, fix });
+    // Chip: the caller's word (the page has read the silicon) over the source's over an inference.
+    if (o.chip) {
+      const c = chipName(o.chip);
+      if (c && this.chip && c !== this.chip) this.warn("chip-mismatch", `The file says ${this.chip} and the device is an ${c}: the device was used.`, "Check this file was written for this board.");
+      if (c) { this.chip = c; b.mcu.chip = c; }
+    }
+    if (!this.chip && p.interface === "rgb") {
+      this.chip = "ESP32-S3"; b.mcu.chip = "ESP32-S3";
+      this.uncertain("mcu.chip", "inferred: only the ESP32-S3 has an RGB LCD peripheral here");
+    }
+    if (!this.chip) this.warn("chip-unknown", "The file does not say which ESP32: pins any ESP32 reserves were refused.", "Connect the board so its chip is read.");
+
+    if (Array.isArray(p.pins.data)) p.pins.data = Array.from(p.pins.data, (x) => x ?? "unknown");
+    this.judgePins(this.chip);
+    this.finishShape();
+    this.finishTouch();
+    if (!p.interface) err("no-bus", "The file names no display bus: there is no panel to configure.", "Import the config that drives the screen.");
+    else if (!BUS_ROLES[p.interface]) err("bus-unsupported", `The panel firmware cannot drive a ${p.interface} display.`, "Use a board with an SPI, parallel or RGB panel.");
+    else {
+      for (const r of REQUIRED[p.interface]) if (typeof p.pins[r] !== "number") err("pin-missing", `The ${r} pin is ${p.pins[r] ?? "not stated"}: a ${p.interface} display cannot run without it.`, `Add the ${r} pin from the board's documentation.`);
+      if (p.interface === "rgb" && (!Array.isArray(p.pins.data) || p.pins.data.length !== 16 || p.pins.data.some((x) => typeof x !== "number"))) err("data-missing", "Some of the 16 data pins are unknown: an RGB display needs all of them.", "Add the missing data pins.");
+      if (p.interface === "i80" && (!Array.isArray(p.pins.data) || ![8, 16].includes(p.pins.data.length) || p.pins.data.some((x) => typeof x !== "number"))) err("data-missing", "The parallel data pins are incomplete: the display needs 8 or 16.", "Add the missing data pins.");
+      if (p.interface === "rgb" && typeof p.timing.pclk_hz !== "number") err("pclk-missing", "No pixel clock is stated: an RGB display cannot scan without one.", "Add the pixel clock from the panel's documentation.");
+      if (p.interface === "rgb" && /^ST7701/i.test(p.controller || "")) {
+        const s = p.pins.init_spi || {};
+        if (!["cs", "sck", "mosi"].every((k) => typeof s[k] === "number")) err("init-bus-missing", "The ST7701's setup bus pins are incomplete: it shows nothing until set up.", "Add its cs, sck and mosi pins.");
+      }
+      if (p.controller && !FIRMWARE.controllers[p.interface].test(p.controller))
+        this.warn("controller-unsupported", `The panel firmware has no ${p.controller} driver: it would start an ILI9341 driver instead.`, "Check the controller name against the board.");
+    }
+    if (!(p.width > 0 && p.height > 0)) err("size-missing", "The file states no resolution: the screen cannot be laid out.", "Add the width and height in pixels.");
+    for (const r of this.refusedList) err("pin-refused", `${r.path}: ${r.why}.`, "Correct the pin, or say which chip the board has.");
+
+    const name = this.hint.name || this.hint.model;
+    const id = slug(o.id || name || [p.controller, p.width && `${p.width}x${p.height}`].filter(Boolean).join("-") || "imported");
+    const inputSha = sha256(input);
+    const board = order({
+      id, name: name ? redact(name) : `Imported ${p.controller || "panel"} ${p.width || "?"}x${p.height || "?"}`,
+      ...(this.hint.vendor ? { vendor: redact(this.hint.vendor) } : {}),
+      unverified: true,
+      status: "imported",
+      import: { format: this.format, ...(this.formatVersion ? { format_version: this.formatVersion } : {}), importer: IMPORTER, input_sha256: inputSha },
+      panel: { ...p, unverified: true },
+      ...(b.touch.controller || Object.keys(b.touch.pins).length ? { touch: { ...b.touch, unverified: true } } : {}),
+      mcu: { ...b.mcu, unverified: true },
+    });
+    const unmappedPaths = [...new Set(this.unmappedList.map((u) => u.path))];
+    return {
+      ok: errors.length === 0,
+      format: this.format,
+      board,
+      unmapped: this.unmappedList,
+      uncertain: this.uncertainList,
+      warnings: this.warningList,
+      refused: this.refusedList,
+      errors,
+      hint: Object.fromEntries(Object.entries(this.hint).map(([k, v]) => [k, redact(v)])),
+      provenance: {
+        format: this.format,
+        format_version: this.formatVersion,
+        importer: IMPORTER,
+        input_sha256: inputSha,
+        mapped: [...this.mappedPaths].sort(),
+        unmapped: unmappedPaths.sort(),
+        ignored: [...new Set(this.ignoredList)].sort(),
+      },
+    };
+  }
+
+  /** Every pin through judgePin(); a refused pin becomes "unknown", which boardgen and the page never drive. */
+  judgePins(chip) {
+    const seen = new Map();
+    const visit = (where, v, role) => {
+      if (typeof v !== "number") return v;
+      const j = judgePin(chip, v, { input: INPUT_ROLES.has(role), uartConsole: !!this.opts.uartConsole, pkgVer: this.opts.pkgVer });
+      const path = this.from[where.replace(/\[\d+\]$/, "")] || where;
+      if (!j.ok) { this.refusedList.push({ path, board_path: where, role, gpio: v, why: j.why || "reserved" }); return "unknown"; }
+      if (j.warn) this.warn("strap-pin", `${path} uses GPIO ${v}, a strapping pin: the chip reads its level at reset.`, "Check the board holds it at its boot level.", path);
+      if (!INPUT_ROLES.has(role) || where.startsWith("touch.")) {
+        const prev = seen.get(v);
+        if (prev && !sharedOk(prev, where)) this.warn("pin-conflict", `GPIO ${v} is both ${this.from[prev] || prev} and ${path}: one of them is wrong.`, "Correct the pin that is not on the board.");
+        seen.set(v, where);
+      }
+      return v;
+    };
+    const walk = (obj, base) => {
+      for (const [k, v] of Object.entries(obj || {})) {
+        const where = `${base}.${k}`;
+        if (Array.isArray(v)) obj[k] = v.map((x, i) => visit(`${where}[${i}]`, x, "data"));
+        else if (v && typeof v === "object") walk(v, where);
+        else obj[k] = visit(where, v, k);
+      }
+    };
+    walk(this.b.panel.pins, "panel.pins");
+    walk(this.b.touch.pins, "touch.pins");
+  }
+
+  finishShape() {
+    const p = this.b.panel;
+    if (p.shape) return;
+    const round = ROUND.test(p.controller || "") && p.width === p.height;
+    p.shape = round ? "round" : "rect";
+    this.uncertain("panel.shape", round ? `${p.controller} is a round-glass controller` : "no source states the glass shape; rect assumed");
+  }
+
+  finishTouch() {
+    const t = this.b.touch;
+    if (!t.controller && !Object.keys(t.pins).length) return;
+    t.type ??= /XPT2046|NS2009|TSC2007/i.test(t.controller || "") ? "resistive" : "capacitive";
+    t.bus ??= t.pins.cs !== undefined ? "spi" : "i2c";
+    if (t.controller && !FIRMWARE.touch.test(t.controller)) this.warn("touch-unsupported", `The panel firmware has no ${t.controller} driver: touch will not respond.`, "Use the panel without touch.");
+    else if (t.bus !== "i2c") this.warn("touch-unsupported", "The panel firmware reads I2C touch only: this touch will not respond.", "Use the panel without touch.");
+  }
+}
+
+/** Two roles that may legitimately share a pin. */
+function sharedOk(a, b) {
+  const ab = [a, b].map((x) => x.split(".").pop()).sort().join("+");
+  return ab === "mosi+mosi" || ab === "sck+sck" || ab === "miso+miso" || /init_spi/.test(a + b) && /panel\.pins\.(cs|rst)/.test(a + b);
+}
+
+/** esp32s3, ESP32-S3, esp32-s3-devkitc-1, ESP32S3 → "ESP32-S3". */
+export function chipName(s) {
+  if (!s) return null;
+  const t = String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const [k, v] of [["esp32s3", "ESP32-S3"], ["esp32s2", "ESP32-S2"], ["esp32c3", "ESP32-C3"], ["esp32p4", "ESP32-P4"]]) if (t.includes(k)) return v;
+  if (/esp32c[56]|esp32h2|esp8266/.test(t)) return null;
+  if (t.startsWith("esp32") || t === "esp32dev") return "ESP32";
+  return null;
+}
+
+/** The id a board file and the panel's 32-byte id field can hold. */
+export function slug(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31).replace(/-+$/, "") || "imported";
+}
+
+/** Board keys in the order boards/*.yml uses, empty blocks dropped. */
+function order(board) {
+  const p = board.panel;
+  const panelOrder = ["width", "height", "interface", "controller", "model", "type", "color_mode", "invert", "rgb_order", "rotation", "unverified", "readback", "shape", "width_mm", "height_mm", "diagonal_mm", "pins", "timing"];
+  const timingOrder = ["freq_write_hz", "pclk_hz", "hsync_pulse", "hsync_back", "hsync_front", "vsync_pulse", "vsync_back", "vsync_front", "hsync_active_low", "vsync_active_low", "pclk_active_neg"];
+  const pins = p.pins || {};
+  const pinOrder = ["sck", "mosi", "miso", "cs", "dc", "wr", "rd", "de", "vsync", "hsync", "pclk", "rst", "busy", "backlight", "backlight_active", "data", "init_spi"];
+  const sorted = (o, keys) => Object.fromEntries([...keys.filter((k) => k in o), ...Object.keys(o).filter((k) => !keys.includes(k))].map((k) => [k, o[k]]));
+  board.panel = sorted({ ...p, pins: sorted(pins, pinOrder), timing: sorted(p.timing || {}, timingOrder) }, panelOrder);
+  if (!Object.keys(board.panel.timing || {}).length) delete board.panel.timing;
+  if (board.touch) board.touch = sorted({ ...board.touch, pins: sorted(board.touch.pins, ["sda", "scl", "int", "rst", "cs", "sck", "mosi", "miso"]) }, ["controller", "addr", "type", "bus", "unverified", "poll_only", "freq_hz", "pins"]);
+  return board;
+}

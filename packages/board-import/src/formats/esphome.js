@@ -1,0 +1,266 @@
+// @req HW-40. An ESPHome device YAML: esp32/psram for the MCU, spi/i2c for buses, display for the panel,
+// touchscreen for touch, and the light whose output drives the backlight.
+import { parseDocument } from "yaml";
+import { Builder, controllerName, gpio, hz, touchByAddr } from "../board.js";
+
+export function detect(text) {
+  return /^(esphome|esp32|display|touchscreen|substitutions):/m.test(text);
+}
+
+/** ESPHome's tags, kept as {tag, value} so nothing behind them is resolved or followed. */
+const TAGS = ["!secret", "!lambda", "!include", "!extend", "!remove", "!env_var", "!include_dir_list", "!include_dir_named", "!include_dir_merge_list", "!include_dir_merge_named", "!force"].map((tag) => ({
+  tag, identify: () => false,
+  resolve: (v) => ({ tag, value: typeof v === "string" ? v : "" }),
+}));
+
+/** Defaults ESPHome applies when the YAML is silent, per platform (its display.py schemas). */
+const RGB_DEFAULTS = {
+  st7701s: { pclk: "16MHz", inverted: true, hpw: 10, hbp: 10, hfp: 20, vpw: 10, vbp: 10, vfp: 10, order: "BGR" },
+  rpi_dpi_rgb: { pclk: "16MHz", inverted: true, hpw: 10, hbp: 10, hfp: 20, vpw: 10, vbp: 10, vfp: 10, order: "BGR" },
+  mipi_rgb: { pclk: "16MHz", inverted: true, hpw: 10, hbp: 10, hfp: 20, vpw: 10, vbp: 10, vfp: 10, order: "RGB" },
+};
+/** ili9xxx models' native size, for a config that states no dimensions (ili9xxx/display.py MODELS). */
+const ILI_SIZE = { ILI9341: [240, 320], ILI9342: [320, 240], ILI9481: [320, 480], ILI9486: [320, 480], ILI9488: [320, 480], ILI9488_A: [320, 480], ST7796: [320, 480], ST7789V: [240, 320], GC9A01A: [240, 240], GC9D01N: [160, 160], M5STACK: [320, 240], M5CORE: [320, 240], S3BOX: [320, 240], S3BOX_LITE: [320, 240], ST7735: [128, 160], "TFT_2.4": [240, 320], "TFT_2.4R": [240, 320], WAVESHARE_RES_3_5: [320, 480] };
+const SPI_PLATFORMS = new Set(["ili9xxx", "st7789v", "mipi_spi", "ili9341", "st7735", "gc9a01", "waveshare_epaper", "ssd1351_spi", "st7567_spi"]);
+const RGB_PLATFORMS = new Set(Object.keys(RGB_DEFAULTS));
+const QSPI_PLATFORMS = new Set(["qspi_dbi", "qspi_amoled"]);
+
+/** @param {string} text @param {import("../index.js").ImportOptions} [opts] */
+export function importEsphome(text, opts = {}) {
+  const B = new Builder("esphome", opts);
+  const doc = parseDocument(text, { customTags: TAGS, uniqueKeys: false, prettyErrors: false, version: "1.1" });
+  if (doc.errors.length) B.warn("parse", `The YAML has an error near line ${doc.errors[0].linePos?.[0]?.line ?? "?"}: some of it was not read.`, "Paste the config as ESPHome accepts it.");
+  const raw = doc.toJS({ maxAliasCount: 50 }) || {};
+  const subs = raw.substitutions && typeof raw.substitutions === "object" ? raw.substitutions : {};
+  const y = substitute(raw, subs);
+  if (raw.packages) B.warn("packages", "This config pulls in packages: only what is written in it was read.", "Paste the package that holds the display, too.");
+
+  const e = y.esphome || {};
+  for (const [k, v] of [["name", e.name], ["friendly_name", e.friendly_name]]) if (typeof v === "string") { B.hint[k === "name" ? "name" : "friendly_name"] = v; B.mapped(`esphome.${k}`); }
+  if (e.project?.name) { B.hint.model = String(e.project.name); B.mapped("esphome.project.name"); }
+  if (e.min_version) { B.formatVersion = String(e.min_version); B.mapped("esphome.min_version"); }
+
+  const esp = y.esp32;
+  if (esp) {
+    if (esp.variant) B.setChip(esp.variant, "esp32.variant");
+    else if (esp.board) B.setChip(esp.board, "esp32.board");
+    const fs = /^(\d+)MB$/i.exec(esp.flash_size || "");
+    if (fs) B.set("mcu.flash_mb", Number(fs[1]), "esp32.flash_size");
+  } else if (y.esp8266 || y.rp2040 || y.libretiny || y.bk72xx || y.host) {
+    B.warn("not-esp32", "This config is not for an ESP32: the panel runs on ESP32 boards only.", "Import a config for an ESP32 board.");
+  }
+  if (y.psram) {
+    const m = (y.psram || {}).mode;
+    B.set("mcu.psram_mode", m === "octal" ? "oct" : m === "quad" ? "quad" : undefined, "psram.mode");
+    B.uncertain("mcu.psram_mb", "psram: is present; ESPHome does not state its size");
+    B.mapped("psram");
+  }
+
+  const spis = list(y.spi), i2cs = list(y.i2c);
+  const displays = list(y.display);
+  const pick = opts.display ?? displays.findIndex((d) => SPI_PLATFORMS.has(d.platform) || RGB_PLATFORMS.has(d.platform) || QSPI_PLATFORMS.has(d.platform) || d.platform === "mipi_dsi");
+  if (displays.length > 1) B.warn("display-choice", `The config has ${displays.length} displays: display ${pick + 1} was imported.`, "Choose another display if that one is wrong.");
+  const d = displays[pick];
+  const dp = `display[${pick}]`;
+  if (!d) {
+    B.warn("no-display", displays.length ? `No display platform here can be imported (${displays.map((x) => x.platform).join(", ")}).` : "The config has no display section: there is no panel to import.", "Import the config that drives the screen.");
+  } else {
+    mapDisplay(B, d, dp, spis);
+  }
+
+  mapBacklight(B, y, d, dp);
+  mapTouch(B, y, i2cs, spis);
+
+  // Every other top-level component is not display hardware; its name is kept, never its body.
+  const used = new Set(["esphome", "esp32", "psram", "spi", "i2c", "display", "touchscreen", "output", "light", "substitutions"]);
+  for (const k of Object.keys(y)) if (!used.has(k)) B.ignore(k);
+  return B.finish(text);
+}
+
+function mapDisplay(B, d, dp, spis) {
+  const p = d.platform;
+  const at = (k) => `${dp}.${k}`;
+  const model = d.model ? String(d.model) : null;
+  const ctrl = p === "ili9xxx" ? model : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? model : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
+  if (ctrl) B.set("panel.controller", controllerName(ctrl), at(p === "ili9xxx" || p === "mipi_rgb" ? "model" : "platform"));
+  if (model && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
+    B.unmapped(at("model"), model, "a board preset: its pins live in ESPHome's model table, not in this file");
+    B.hint.model ??= model;
+  }
+
+  const dim = d.dimensions;
+  if (dim && typeof dim === "object") {
+    B.set("panel.width", Number(dim.width), at("dimensions.width"));
+    B.set("panel.height", Number(dim.height), at("dimensions.height"));
+    if (dim.offset_width || dim.offset_height) B.unmapped(at("dimensions.offset"), `${dim.offset_width || 0},${dim.offset_height || 0}`, "a RAM offset board files do not carry");
+  } else if (typeof dim === "string" && /^\d+x\d+$/.test(dim)) {
+    const [w, h] = dim.split("x").map(Number);
+    B.set("panel.width", w, at("dimensions")); B.set("panel.height", h, at("dimensions"));
+  } else if (d.width && d.height) {
+    B.set("panel.width", Number(d.width), at("width")); B.set("panel.height", Number(d.height), at("height"));
+  } else if (model && ILI_SIZE[model.toUpperCase()]) {
+    const [w, h] = ILI_SIZE[model.toUpperCase()];
+    B.set("panel.width", w, at("model")); B.set("panel.height", h, at("model"));
+    B.uncertain("panel.width", `${model}'s native size; the config states none`);
+  }
+
+  if (d.invert_colors !== undefined) B.set("panel.invert", !!d.invert_colors, at("invert_colors"));
+  const order = d.color_order ? String(d.color_order).toUpperCase() : null;
+  const tr = d.transform;
+  if (tr && typeof tr === "object") {
+    const rot = Object.fromEntries(["swap_xy", "mirror_x", "mirror_y"].filter((k) => tr[k]).map((k) => [k, true]));
+    if (Object.keys(rot).length) B.set("panel.rotation", rot, at("transform")); else B.mapped(at("transform"));
+  }
+  if (d.rotation !== undefined) B.unmapped(at("rotation"), d.rotation, "a software rotation; the orientation is chosen on the page");
+  if (d.init_sequence) B.unmapped(at("init_sequence"), `${list(d.init_sequence).length} entries`, "an init sequence; board files carry none");
+  for (const k of ["lambda", "pages", "update_interval", "auto_clear_enabled", "id", "show_test_card", "color_palette", "draw_rounding", "byte_order", "pixel_mode", "buffer_size"]) if (d[k] !== undefined) B.ignore(at(k));
+
+  if (RGB_PLATFORMS.has(p)) {
+    const def = RGB_DEFAULTS[p];
+    B.set("panel.interface", "rgb", at("platform"));
+    for (const [k, role] of [["de_pin", "de"], ["vsync_pin", "vsync"], ["hsync_pin", "hsync"], ["pclk_pin", "pclk"], ["reset_pin", "rst"]]) if (d[k] !== undefined) B.pin(`panel.pins.${role}`, d[k], at(k));
+    const dpins = d.data_pins;
+    if (dpins && !Array.isArray(dpins)) {
+      // ESPHome orders blue, green, red from D0 and tells the controller the colour order in its MADCTL;
+      // rpi_dpi_rgb has no controller to tell, so it puts red first for BGR instead. Same pins either way.
+      const o = order || def.order;
+      B.rgbData(list(dpins.red), list(dpins.green), list(dpins.blue), { d0: "b", bgr: o === "BGR" }, at("data_pins"));
+      if (!order) B.uncertain("panel.pins.data", `color_order not stated; ESPHome's ${p} default ${def.order} applied`);
+    } else if (Array.isArray(dpins)) {
+      B.set("panel.pins.data", dpins.map((x) => gpio(x) ?? "unknown"), at("data_pins"));
+    }
+    const num = (k, dflt, f) => {
+      const v = d[k] ?? dflt;
+      B.set(`panel.timing.${f}`, Number(v), d[k] !== undefined ? at(k) : undefined);
+      if (d[k] === undefined) B.uncertain(`panel.timing.${f}`, `ESPHome's ${p} default`);
+    };
+    B.set("panel.timing.pclk_hz", hz(d.pclk_frequency ?? def.pclk), d.pclk_frequency !== undefined ? at("pclk_frequency") : undefined);
+    if (d.pclk_frequency === undefined) B.uncertain("panel.timing.pclk_hz", `ESPHome's ${p} default`);
+    num("hsync_pulse_width", def.hpw, "hsync_pulse"); num("hsync_back_porch", def.hbp, "hsync_back"); num("hsync_front_porch", def.hfp, "hsync_front");
+    num("vsync_pulse_width", def.vpw, "vsync_pulse"); num("vsync_back_porch", def.vbp, "vsync_back"); num("vsync_front_porch", def.vfp, "vsync_front");
+    // ESPHome leaves esp_lcd's hsync/vsync_idle_low at 0: both idle high, an active-low pulse.
+    B.set("panel.timing.hsync_active_low", d.hsync_idle_low === undefined ? true : !d.hsync_idle_low, d.hsync_idle_low !== undefined ? at("hsync_idle_low") : undefined);
+    B.set("panel.timing.vsync_active_low", d.vsync_idle_low === undefined ? true : !d.vsync_idle_low, d.vsync_idle_low !== undefined ? at("vsync_idle_low") : undefined);
+    B.set("panel.timing.pclk_active_neg", !!(d.pclk_inverted ?? def.inverted), d.pclk_inverted !== undefined ? at("pclk_inverted") : undefined);
+    if (d.pclk_inverted === undefined) B.uncertain("panel.timing.pclk_active_neg", `ESPHome's ${p} default`);
+    if (p !== "rpi_dpi_rgb" && d.cs_pin !== undefined) {
+      B.pin("panel.pins.init_spi.cs", d.cs_pin, at("cs_pin"));
+      const bus = findSpi(spis, d.spi_id);
+      if (bus) {
+        B.pin("panel.pins.init_spi.sck", bus.clk_pin, `spi[${bus.__i}].clk_pin`);
+        B.pin("panel.pins.init_spi.mosi", bus.mosi_pin, `spi[${bus.__i}].mosi_pin`);
+      }
+      for (const k of ["spi_mode", "data_rate"]) if (d[k] !== undefined) B.ignore(at(k));
+    }
+    if (d.enable_pin !== undefined) B.unmapped(at("enable_pin"), d.enable_pin, "a panel enable line board files do not carry");
+    return;
+  }
+
+  if (QSPI_PLATFORMS.has(p) || (p === "mipi_spi" && d.bus_mode && d.bus_mode !== "single")) {
+    B.set("panel.interface", "qspi", at(p === "mipi_spi" ? "bus_mode" : "platform"));
+    B.unmapped(at("platform"), p, "a quad-SPI panel; the panel firmware drives single-line SPI only");
+    return;
+  }
+  if (p === "mipi_dsi") {
+    B.set("panel.interface", "mipi_dsi", at("platform"));
+    if (d.reset_pin !== undefined) B.pin("panel.pins.rst", d.reset_pin, at("reset_pin"));
+    B.unmapped(at("platform"), p, "DSI lanes and timing are not mapped yet");
+    return;
+  }
+  if (SPI_PLATFORMS.has(p)) {
+    B.set("panel.interface", "spi", at("platform"));
+    for (const [k, role] of [["cs_pin", "cs"], ["dc_pin", "dc"], ["reset_pin", "rst"], ["busy_pin", "busy"], ["backlight_pin", "backlight"]]) if (d[k] !== undefined) B.pin(`panel.pins.${role}`, d[k], at(k));
+    const bus = findSpi(spis, d.spi_id);
+    if (bus) {
+      B.pin("panel.pins.sck", bus.clk_pin, `spi[${bus.__i}].clk_pin`);
+      B.pin("panel.pins.mosi", bus.mosi_pin, `spi[${bus.__i}].mosi_pin`);
+      if (bus.miso_pin !== undefined) B.pin("panel.pins.miso", bus.miso_pin, `spi[${bus.__i}].miso_pin`);
+      else B.set("panel.pins.miso", "none", `spi[${bus.__i}]`);
+    } else B.warn("no-spi", "The display's SPI bus is not in this file: its clock and data pins are unknown.", "Paste the spi section too.");
+    if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
+    if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
+    if (p === "waveshare_epaper") {
+      B.set("panel.model", model, at("model"));
+      B.uncertain("panel.controller", `waveshare_epaper model ${model}: the controller IC is not named in the config`);
+    }
+    for (const k of ["spi_mode", "full_update_every", "reset_duration", "eightbitcolor"]) if (d[k] !== undefined) B.ignore(at(k));
+    return;
+  }
+  B.unmapped(at("platform"), p, "a display platform this importer does not map");
+}
+
+/** The backlight: a light whose output names a ledc/gpio output with a pin. */
+function mapBacklight(B, y, d, dp) {
+  if (B.b.panel.pins.backlight !== undefined) return;
+  const outs = list(y.output).map((o, i) => ({ ...o, __i: i }));
+  const lights = list(y.light).map((l, i) => ({ ...l, __i: i }));
+  const cand = lights.map((l) => ({ l, o: outs.find((o) => o.id && o.id === l.output && o.pin !== undefined) })).filter((x) => x.o);
+  const named = (x) => /back.?light|display|lcd|tft|screen|\bbl\b/i.test(`${x.l.id || ""} ${x.l.name || ""} ${x.o.id || ""}`);
+  let hit = cand.find(named);
+  if (!hit && cand.length === 1 && d) { hit = cand[0]; B.uncertain("panel.pins.backlight", "the only light with an output pin; nothing names it the backlight"); }
+  if (!hit) {
+    const o = outs.find((x) => x.pin !== undefined && /back.?light|\bbl\b|lcd|tft/i.test(x.id || ""));
+    if (o) hit = { o, l: null };
+  }
+  if (!hit) return;
+  B.pin("panel.pins.backlight", hit.o.pin, `output[${hit.o.__i}].pin`);
+  const inv = hit.o.inverted || (hit.o.pin && typeof hit.o.pin === "object" && hit.o.pin.inverted);
+  B.set("panel.pins.backlight_active", inv ? "low" : "high", `output[${hit.o.__i}]${hit.o.inverted !== undefined ? ".inverted" : ".pin"}`);
+  if (hit.l) B.mapped(`light[${hit.l.__i}].output`);
+}
+
+function mapTouch(B, y, i2cs, spis) {
+  const ts = list(y.touchscreen);
+  if (!ts.length) return;
+  const t = ts[0];
+  const at = (k) => `touchscreen[0].${k}`;
+  if (ts.length > 1) B.warn("touch-choice", `The config has ${ts.length} touchscreens: the first was imported.`, "Remove the others if the first is wrong.");
+  const names = { gt911: "GT911", ft5x06: "FT5x06", ft63x6: "FT6336", cst816: "CST816", cst226: "CST226", xpt2046: "XPT2046", tt21100: "TT21100", chsc6x: "CHSC6X", ektf2232: "EKTF2232", axs15231: "AXS15231" };
+  const name = names[t.platform] || String(t.platform).toUpperCase();
+  B.set("touch.controller", name, at("platform"));
+  for (const [k, role] of [["interrupt_pin", "int"], ["reset_pin", "rst"]]) if (t[k] !== undefined) B.pin(`touch.pins.${role}`, t[k], at(k));
+  if (t.platform === "xpt2046") {
+    B.set("touch.bus", "spi", at("platform"));
+    if (t.cs_pin !== undefined) B.pin("touch.pins.cs", t.cs_pin, at("cs_pin"));
+    const bus = findSpi(spis, t.spi_id);
+    if (bus) {
+      B.pin("touch.pins.sck", bus.clk_pin, `spi[${bus.__i}].clk_pin`);
+      B.pin("touch.pins.mosi", bus.mosi_pin, `spi[${bus.__i}].mosi_pin`);
+      if (bus.miso_pin !== undefined) B.pin("touch.pins.miso", bus.miso_pin, `spi[${bus.__i}].miso_pin`);
+    }
+  } else {
+    B.set("touch.bus", "i2c", at("platform"));
+    const bus = (t.i2c_id ? i2cs.find((b) => b.id === t.i2c_id) : i2cs[0]);
+    if (bus) {
+      const i = i2cs.indexOf(bus);
+      B.pin("touch.pins.sda", bus.sda, `i2c[${i}].sda`);
+      B.pin("touch.pins.scl", bus.scl, `i2c[${i}].scl`);
+      if (bus.frequency !== undefined) B.set("touch.freq_hz", hz(bus.frequency, 1), `i2c[${i}].frequency`);
+    } else B.warn("no-i2c", "The touchscreen's I2C bus is not in this file: its pins are unknown.", "Paste the i2c section too.");
+    const addr = t.address !== undefined ? Number(t.address) : null;
+    const dflt = { gt911: 0x5d, ft5x06: 0x38, ft63x6: 0x38, cst816: 0x15 }[t.platform];
+    const a = addr ?? dflt;
+    if (a) B.set("touch.addr", "0x" + a.toString(16).toUpperCase(), addr !== null ? at("address") : at("platform"));
+    if (addr === null && dflt) B.uncertain("touch.addr", `${name}'s default address; a GT911 may also answer at 0x14`);
+    if (addr !== null && touchByAddr(addr) && touchByAddr(addr) !== name && !(name.startsWith("FT") && touchByAddr(addr) === "FT5x06")) B.uncertain("touch.controller", `address 0x${addr.toString(16)} is usually a ${touchByAddr(addr)}`);
+  }
+  if (t.transform) B.unmapped(at("transform"), JSON.stringify(t.transform), "a touch transform; board files derive touch orientation from the panel");
+  if (t.calibration) B.unmapped(at("calibration"), "", "resistive calibration values");
+  for (const k of ["id", "display", "update_interval", "threshold", "on_touch", "on_release", "i2c_id", "spi_id"]) if (t[k] !== undefined) B.ignore(at(k));
+}
+
+function list(v) {
+  return v === undefined || v === null ? [] : Array.isArray(v) ? v : [v];
+}
+function findSpi(spis, id) {
+  const all = spis.map((s, i) => ({ ...s, __i: i }));
+  return id ? all.find((s) => s.id === id) : all[0];
+}
+
+/** ${name} and $name substituted through every string, as ESPHome does before validation. */
+function substitute(v, subs) {
+  if (typeof v === "string") return v.replace(/\$\{(\w+)\}|\$(\w+)/g, (m, a, b) => (subs[a || b] !== undefined ? String(subs[a || b]) : m));
+  if (Array.isArray(v)) return v.map((x) => substitute(x, subs));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, substitute(x, subs)]));
+  return v;
+}
