@@ -46,7 +46,7 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
 - Record v1 is additive: fields are only added within v1, all optional. `parseRecord` ignores a field it does not
   know and lists it in `warnings`; `knownRecord` is what is stored and sent on. Anything else is v2.
 - `buildContribution` checks the optional contribution (maker, model, shop link, photo type and size) and requires
-  the `CONTRIBUTION_LICENCE_VERSION` tick box. `confirmationWeight` and `promote` score soft confirmations and say
+  the `CONTRIBUTION_LICENCE_VERSION` tick box (text under CC0 1.0; the photo only verifies and is deleted). `confirmationWeight` and `promote` score soft confirmations and say
   which fingerprint → board clusters may enter the library (`PROMOTE`: QR 1.0, digits 0.5, skipped 0.25, failed
   -1.0; >= 3.0 from >= 3 sessions on >= 2 days with a QR scan, or one QR scan plus a maintainer's approval).
 - `buildSetupPayload` is an allowlist. Wi-Fi, NVS, MAC, IP, host names and the like are never copied. An imported

@@ -72,20 +72,59 @@ def build(samples, catalogue, version):
 
 # ------------------------------------------------------------------------------------------------- the catalogue
 
-def _attrs(width, height, shape, controller, diag, touch):
-    ctl = controller if isinstance(controller, str) else None
-    if shape not in ("round", "rect", "square"):
-        shape = None
-    if shape is None and ctl and ctl.upper().startswith("GC9A01"):
+RESISTIVE = re.compile(r"XPT2046|STMPE610|ADS7846|TSC2046|NS2009|resistive", re.I)
+ROUND_CTL = {"GC9A01", "SPD2010"}
+KNOWN = json.load(open(os.path.join(LIB, "attributes.json")))
+
+
+def diagonal(bid, stated=None):
+    """Inches: the board file's, the product table's (library/attributes.json), or parsed from a Sunton/Guition or
+    x_y-style name; else None."""
+    if isinstance(stated, (int, float)):
+        return float(stated)
+    if bid in KNOWN["diag_in"]:
+        return KNOWN["diag_in"][bid]
+    m = re.search(r"(\d{4})[sa](\d{3})", bid)  # Sunton/Guition ESP32-WWHHsDDD: DDD = inches x 10 (012 = 1.28)
+    if m:
+        d = m.group(2)
+        return 1.28 if d == "012" else 5.0 if d == "550" else int(d) / 10
+    m = re.search(r"jc\d{4}w\d(\d{2})", bid)  # Guition JCWWHHWxDD: DD = inches x 10
+    if m:
+        return int(m.group(1)) / 10
+    m = re.search(r"(?:lcd|amoled|tft)_?(\d)[_p](\d{1,2})(?!\d)", bid) or re.search(r"lcd(\d)p(\d)", bid)
+    if m:
+        return float(f"{m.group(1)}.{m.group(2)}")
+    m = re.search(r"lcd_?(\d)(\d{1,2})(?!\d)", bid)
+    if m:
+        return float(f"{m.group(1)}.{m.group(2)}")
+    m = re.search(r"(?:touch_lcd|touchlcd)_?(\d)(?![\d_p])", bid)
+    return float(m.group(1)) if m else None
+
+
+def _attrs(bid, names, panel, touch, stated_diag=None, stated_shape=None):
+    """Shape, technology, touch, diagonal and resolution a person could answer about this board, or None each."""
+    ctl = panel.get("controller")
+    ctls = [c for c in (ctl if isinstance(ctl, list) else [ctl]) if isinstance(c, str)]
+    c0 = ctls[0].split()[0].upper() if ctls else None
+    w, h = panel.get("width"), panel.get("height")
+    res = (w, h) if isinstance(w, int) and isinstance(h, int) else None
+    shape = stated_shape if stated_shape == "round" else None
+    if shape is None and (c0 in ROUND_CTL or "round" in names or bid in KNOWN["round"]):
         shape = "round"
-    if shape in (None, "rect") and isinstance(width, int) and isinstance(height, int):
-        shape = "square" if width == height else "rect"
+    elif shape is None and res:
+        shape = "square" if w == h else "rect"
     tech = None
-    if ctl:
-        tech = "epaper" if EPD.match(ctl) else None if ctl.upper() in MONO else "colour"
-    res = f"{max(width, height)}x{min(width, height)}" if isinstance(width, int) and isinstance(height, int) else None
-    return {"shape": shape, "tech": tech, "diag_in": diag if isinstance(diag, (int, float)) else None,
-            "touch": touch, "res": res}
+    if c0:
+        tech = "epaper" if EPD.match(c0) else "mono" if c0 in MONO else "colour"
+    elif panel.get("bus") in ("rgb", "mipi_dsi", "qspi", "i80") or panel.get("interface") in ("rgb", "mipi_dsi", "qspi", "i80"):
+        tech = "colour"
+    if not touch:
+        has_touch = False
+    else:
+        tc = str(touch.get("controller") or touch.get("type") or "")
+        has_touch = None if "-or-" in tc or not tc else True
+    return {"shape": shape, "tech": tech, "diag_in": diagonal(bid, stated_diag), "touch": has_touch,
+            "res": f"{max(res)}x{min(res)}" if res else None}
 
 
 def catalogue_from(boards_dir):
@@ -100,25 +139,21 @@ def catalogue_from(boards_dir):
             continue  # an inert board file is deliberately not in play
         panel = b.get("panel") or {}
         mcu = b.get("mcu") or {}
+        names = " ".join([b["id"], str(b.get("name") or "")]).lower()
         out.append({"id": b["id"], "chip": mcu.get("chip"), "vendor": b.get("vendor"), "name": b.get("name"),
                     "sku": b.get("sku"),
-                    "attrs": _attrs(panel.get("width"), panel.get("height"), panel.get("shape"),
-                                    panel.get("controller"), b.get("diagonal_inch"),
-                                    True if b.get("touch") else None)})
+                    "attrs": _attrs(b["id"], names, panel, b.get("touch"), b.get("diagonal_inch"), panel.get("shape"))})
         seen.add(b["id"])
     corpus = yaml.safe_load(open(os.path.join(boards_dir, "reference", "esp32-display-pinmaps.yaml")))["boards"]
     for b in corpus:
         if b["id"] in seen:
             continue
         seen.add(b["id"])
-        panel = b.get("panel") or {}
-        ctl = panel.get("controller")
-        shape = "round" if "round" in b["id"] else None
         aliases = b.get("aliases") or []
+        names = " ".join([b["id"]] + [str(x) for x in aliases]).lower()
         out.append({"id": f"corpus:{b['id']}", "chip": b.get("mcu") if b.get("mcu") in bf.CHIPS else None,
                     "vendor": b.get("vendor"), "name": aliases[0] if aliases else None, "sku": None,
-                    "attrs": _attrs(panel.get("width"), panel.get("height"), shape, ctl, None,
-                                    True if b.get("touch") else None)})
+                    "attrs": _attrs(b["id"], names, b.get("panel") or {}, b.get("touch"))})
     return out
 
 

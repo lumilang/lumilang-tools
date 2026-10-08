@@ -81,7 +81,8 @@
         "5d": "911"
        }
       }
-     ]
+     ],
+     "user": null
     }
    }
   },
@@ -122,7 +123,8 @@
      "usb": null,
      "pins": null,
      "decay": null,
-     "i2c": null
+     "i2c": null,
+     "user": null
     }
    }
   },
@@ -200,7 +202,8 @@
       }
      },
      "decay": null,
-     "i2c": null
+     "i2c": null,
+     "user": null
     }
    }
   },
@@ -272,7 +275,8 @@
      "usb": null,
      "pins": null,
      "decay": null,
-     "i2c": null
+     "i2c": null,
+     "user": null
     }
    }
   },
@@ -346,7 +350,8 @@
      "usb": null,
      "pins": null,
      "decay": null,
-     "i2c": null
+     "i2c": null,
+     "user": null
     }
    }
   },
@@ -550,7 +555,8 @@
        "id": {},
        "src": "driver"
       }
-     ]
+     ],
+     "user": null
     }
    }
   },
@@ -796,8 +802,156 @@
        ],
        "id": {}
       }
-     ]
+     ],
+     "user": null
     }
+   }
+  },
+  {
+   "name": "user attributes (additive v1 section)",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "0=H11 1=F10",
+    "user": {
+     "qs": 2,
+     "shape": "round",
+     "diagonal": "lt2",
+     "touch": "yes",
+     "tech": "mono"
+    }
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": null,
+     "pkg": null,
+     "blk": null,
+     "strap": null,
+     "rst": null,
+     "flash": {
+      "mb": 16,
+      "mfr": null,
+      "dev": null
+     },
+     "psram": null,
+     "con": null,
+     "usb": null,
+     "pins": {
+      "0": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mvu": null,
+       "mvd": null
+      },
+      "1": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "decay": null,
+     "i2c": null,
+     "user": {
+      "shape": "round",
+      "diagonal": "lt2",
+      "touch": "yes",
+      "tech": "mono"
+     }
+    }
+   }
+  },
+  {
+   "name": "user: an answer outside its list is a warning and ignored",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "user": {
+     "qs": 1,
+     "shape": "oval",
+     "touch": "yes",
+     "resolution": "480x480"
+    }
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+     "user.resolution:unknown",
+     "user.shape:value"
+    ],
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": null,
+     "pkg": null,
+     "blk": null,
+     "strap": null,
+     "rst": null,
+     "flash": {
+      "mb": 16,
+      "mfr": null,
+      "dev": null
+     },
+     "psram": null,
+     "con": null,
+     "usb": null,
+     "pins": null,
+     "decay": null,
+     "i2c": null,
+     "user": {
+      "touch": "yes"
+     }
+    }
+   }
+  },
+  {
+   "name": "user without qs is an error",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "user": {
+     "shape": "round"
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "user.qs:value"
+    ],
+    "warnings": [],
+    "record": null
    }
   }
  ]

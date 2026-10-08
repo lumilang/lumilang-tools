@@ -245,6 +245,51 @@
      }
     }
    }
+  },
+  "user": {
+   "type": "object",
+   "additionalProperties": true,
+   "description": "Optional. What the person said about the board (src user): written by the page or HA, never by firmware, like usb. Values are the question set's answer ids; dont_know and unanswered questions are omitted; an unknown value is a warning and is ignored. Weighted by the model's answer reliability, never treated as measured.",
+   "required": [
+    "qs"
+   ],
+   "properties": {
+    "qs": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "shape": {
+     "enum": [
+      "rect",
+      "square",
+      "round"
+     ]
+    },
+    "diagonal": {
+     "enum": [
+      "lt2",
+      "2to3",
+      "3to4",
+      "4to5",
+      "5to6",
+      "6to8",
+      "gt8"
+     ]
+    },
+    "touch": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    },
+    "tech": {
+     "enum": [
+      "colour",
+      "epaper",
+      "mono"
+     ]
+    }
+   }
   }
  }
 }

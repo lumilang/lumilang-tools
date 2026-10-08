@@ -1,8 +1,8 @@
 {
  "format": "board-fingerprint-library",
  "v": 1,
- "version": "2026.10.08.1",
- "sha256": "116b3a43785f8cde71310d6304360d8e7c7bb4d9ccf1cd414724672ef056b4fd",
+ "version": "2026.10.08.2",
+ "sha256": "01b813ed29fdfaa0b91a2a69d979a1ce0731032120e7aeb6db732e6d7294c4b9",
  "boards": {
   "corpus:esp32_4827s043c": {
    "samples": [
@@ -729,7 +729,7 @@
     "shape": "rect",
     "tech": "epaper",
     "diag_in": 4.2,
-    "touch": null,
+    "touch": false,
     "res": "400x300"
    }
   },
@@ -743,7 +743,7 @@
     "shape": "rect",
     "tech": "epaper",
     "diag_in": 7.5,
-    "touch": null,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -771,7 +771,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -784,7 +784,7 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.5,
     "touch": true,
     "res": null
    }
@@ -799,7 +799,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -812,8 +812,8 @@
    "attrs": {
     "shape": null,
     "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": null
    }
   },
@@ -826,8 +826,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -840,8 +840,8 @@
    "attrs": {
     "shape": null,
     "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": null
    }
   },
@@ -854,8 +854,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -868,8 +868,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.54,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -881,9 +881,9 @@
    "sku": null,
    "attrs": {
     "shape": null,
-    "tech": null,
+    "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -896,8 +896,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": null
    }
   },
@@ -910,8 +910,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 0.85,
+    "touch": false,
     "res": null
    }
   },
@@ -924,8 +924,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.0,
+    "touch": false,
     "res": null
    }
   },
@@ -939,7 +939,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -952,8 +952,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": null
    }
   },
@@ -967,7 +967,7 @@
     "shape": "square",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -981,7 +981,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -995,7 +995,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1009,7 +1009,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1023,7 +1023,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1036,7 +1036,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -1051,7 +1051,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1065,7 +1065,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": true,
+    "touch": null,
     "res": null
    }
   },
@@ -1078,8 +1078,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.0,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -1093,7 +1093,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1104,8 +1104,8 @@
    "name": "tft_espi_dustin_ili9341_esp32",
    "sku": null,
    "attrs": {
-    "shape": "square",
-    "tech": null,
+    "shape": "round",
+    "tech": "colour",
     "diag_in": null,
     "touch": true,
     "res": "240x240"
@@ -1121,7 +1121,7 @@
     "shape": "square",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -1134,8 +1134,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 7.0,
+    "touch": false,
     "res": "1024x600"
    }
   },
@@ -1148,8 +1148,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": true,
+    "diag_in": 1.9,
+    "touch": null,
     "res": "320x170"
    }
   },
@@ -1162,7 +1162,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 1.9,
     "touch": true,
     "res": "320x170"
    }
@@ -1176,8 +1176,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.9,
+    "touch": false,
     "res": "320x170"
    }
   },
@@ -1190,8 +1190,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.28,
+    "touch": false,
     "res": null
    }
   },
@@ -1204,7 +1204,7 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 1.28,
     "touch": true,
     "res": "240x240"
    }
@@ -1218,8 +1218,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.28,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -1232,7 +1232,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.2,
     "touch": true,
     "res": "320x240"
    }
@@ -1246,8 +1246,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.2,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -1260,8 +1260,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": true,
+    "diag_in": 2.4,
+    "touch": null,
     "res": "320x240"
    }
   },
@@ -1274,7 +1274,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.4,
     "touch": true,
     "res": "320x240"
    }
@@ -1288,8 +1288,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -1302,7 +1302,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.4,
     "touch": true,
     "res": "320x240"
    }
@@ -1316,8 +1316,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.8,
+    "touch": false,
     "res": null
    }
   },
@@ -1330,7 +1330,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -1344,7 +1344,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -1358,7 +1358,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -1372,8 +1372,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.8,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -1386,7 +1386,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -1400,7 +1400,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -1414,7 +1414,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -1428,7 +1428,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.2,
     "touch": true,
     "res": "320x240"
    }
@@ -1442,8 +1442,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.2,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -1456,7 +1456,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.2,
     "touch": true,
     "res": "320x240"
    }
@@ -1470,8 +1470,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": null
    }
   },
@@ -1484,7 +1484,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.5,
     "touch": true,
     "res": "480x320"
    }
@@ -1498,7 +1498,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.5,
     "touch": true,
     "res": "480x320"
    }
@@ -1512,8 +1512,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.3,
+    "touch": false,
     "res": null
    }
   },
@@ -1526,8 +1526,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.3,
+    "touch": false,
     "res": null
    }
   },
@@ -1539,9 +1539,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 4.3,
+    "touch": false,
     "res": "480x272"
    }
   },
@@ -1554,7 +1554,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "480x272"
    }
@@ -1568,8 +1568,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.3,
+    "touch": false,
     "res": "480x272"
    }
   },
@@ -1582,7 +1582,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "480x272"
    }
@@ -1596,8 +1596,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.0,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -1610,7 +1610,7 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.0,
     "touch": true,
     "res": "480x480"
    }
@@ -1624,7 +1624,7 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.0,
     "touch": true,
     "res": "480x480"
    }
@@ -1637,9 +1637,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 4.3,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -1652,7 +1652,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "800x480"
    }
@@ -1666,8 +1666,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.3,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -1680,7 +1680,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "800x480"
    }
@@ -1694,7 +1694,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 5.0,
     "touch": true,
     "res": "800x480"
    }
@@ -1708,8 +1708,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 5.0,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -1722,7 +1722,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 5.0,
     "touch": true,
     "res": "800x480"
    }
@@ -1735,9 +1735,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 7.0,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -1750,7 +1750,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 7.0,
     "touch": true,
     "res": "800x480"
    }
@@ -1764,8 +1764,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 7.0,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -1778,7 +1778,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 7.0,
     "touch": true,
     "res": "800x480"
    }
@@ -1792,7 +1792,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 5.0,
     "touch": true,
     "res": "800x480"
    }
@@ -1805,9 +1805,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "mono",
+    "diag_in": 0.96,
+    "touch": false,
     "res": "128x64"
    }
   },
@@ -1820,8 +1820,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.28,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -1833,9 +1833,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "mono",
+    "diag_in": 0.96,
+    "touch": false,
     "res": "128x64"
    }
   },
@@ -1847,9 +1847,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "mono",
+    "diag_in": 0.42,
+    "touch": false,
     "res": "72x40"
    }
   },
@@ -1863,7 +1863,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1877,7 +1877,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1891,7 +1891,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1905,7 +1905,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -1918,8 +1918,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.54,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -1932,7 +1932,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 7.0,
     "touch": true,
     "res": "1024x600"
    }
@@ -1946,8 +1946,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.2,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -1960,8 +1960,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.2,
+    "touch": false,
     "res": null
    }
   },
@@ -1974,7 +1974,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "800x480"
    }
@@ -1988,8 +1988,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.13,
+    "touch": false,
     "res": "960x376"
    }
   },
@@ -2001,8 +2001,8 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
+    "tech": "colour",
+    "diag_in": 2.4,
     "touch": true,
     "res": "320x240"
    }
@@ -2016,8 +2016,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": null
    }
   },
@@ -2030,8 +2030,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -2044,8 +2044,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": null
    }
   },
@@ -2058,8 +2058,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -2072,7 +2072,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.4,
     "touch": true,
     "res": "320x240"
    }
@@ -2086,7 +2086,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.4,
     "touch": true,
     "res": "320x240"
    }
@@ -2100,8 +2100,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.3,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -2114,7 +2114,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.4,
     "touch": true,
     "res": "320x240"
    }
@@ -2127,8 +2127,8 @@
    "sku": null,
    "attrs": {
     "shape": "square",
-    "tech": null,
-    "diag_in": null,
+    "tech": "colour",
+    "diag_in": 3.95,
     "touch": true,
     "res": "480x480"
    }
@@ -2142,8 +2142,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.0,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -2155,9 +2155,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
+    "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "1024x600"
    }
   },
@@ -2170,8 +2170,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.3,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -2184,7 +2184,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -2198,7 +2198,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "800x480"
    }
@@ -2212,7 +2212,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 7.0,
     "touch": true,
     "res": "800x480"
    }
@@ -2225,9 +2225,9 @@
    "sku": null,
    "attrs": {
     "shape": null,
-    "tech": null,
+    "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -2238,10 +2238,10 @@
    "name": null,
    "sku": null,
    "attrs": {
-    "shape": "square",
+    "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.1,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -2253,9 +2253,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
+    "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "480x320"
    }
   },
@@ -2282,7 +2282,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 1.83,
     "touch": true,
     "res": "284x240"
    }
@@ -2294,9 +2294,9 @@
    "name": null,
    "sku": null,
    "attrs": {
-    "shape": "square",
+    "shape": "round",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 1.85,
     "touch": true,
     "res": "360x360"
    }
@@ -2309,8 +2309,8 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
+    "tech": "colour",
+    "diag_in": 3.2,
     "touch": true,
     "res": "320x240"
    }
@@ -2324,8 +2324,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.0,
+    "touch": false,
     "res": "296x240"
    }
   },
@@ -2338,8 +2338,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.0,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -2352,8 +2352,8 @@
    "attrs": {
     "shape": "rect",
     "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.9,
+    "touch": false,
     "res": "320x170"
    }
   },
@@ -2366,8 +2366,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.69,
+    "touch": false,
     "res": "280x240"
    }
   },
@@ -2380,8 +2380,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 7.0,
+    "touch": false,
     "res": "1024x600"
    }
   },
@@ -2394,7 +2394,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -2408,7 +2408,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.8,
     "touch": true,
     "res": "320x240"
    }
@@ -2422,8 +2422,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": "480x320"
    }
   },
@@ -2436,8 +2436,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": "480x320"
    }
   },
@@ -2448,10 +2448,10 @@
    "name": null,
    "sku": null,
    "attrs": {
-    "shape": "square",
+    "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.8,
+    "touch": false,
     "res": "360x360"
    }
   },
@@ -2464,7 +2464,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "480x272"
    }
@@ -2478,8 +2478,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.3,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -2492,8 +2492,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 10.1,
+    "touch": false,
     "res": "1280x800"
    }
   },
@@ -2505,9 +2505,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 5.0,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -2520,7 +2520,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 5.0,
     "touch": true,
     "res": "800x480"
    }
@@ -2534,8 +2534,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.0,
+    "touch": false,
     "res": "502x410"
    }
   },
@@ -2548,8 +2548,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.41,
+    "touch": false,
     "res": "600x450"
    }
   },
@@ -2562,8 +2562,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.8,
+    "touch": false,
     "res": null
    }
   },
@@ -2576,8 +2576,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.8,
+    "touch": false,
     "res": null
    }
   },
@@ -2590,8 +2590,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -2604,8 +2604,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.1,
+    "touch": false,
     "res": "1232x568"
    }
   },
@@ -2618,8 +2618,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.05,
+    "touch": false,
     "res": "1168x540"
    }
   },
@@ -2632,8 +2632,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": true,
+    "diag_in": 1.9,
+    "touch": null,
     "res": "320x170"
    }
   },
@@ -2646,8 +2646,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.91,
+    "touch": false,
     "res": null
    }
   },
@@ -2660,8 +2660,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.64,
+    "touch": false,
     "res": "456x280"
    }
   },
@@ -2674,8 +2674,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.91,
+    "touch": false,
     "res": null
    }
   },
@@ -2688,8 +2688,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.4,
+    "touch": false,
     "res": "640x180"
    }
   },
@@ -2702,8 +2702,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.33,
+    "touch": false,
     "res": "480x222"
    }
   },
@@ -2716,8 +2716,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.9,
+    "touch": false,
     "res": "240x170"
    }
   },
@@ -2730,8 +2730,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 0.85,
+    "touch": false,
     "res": null
    }
   },
@@ -2744,8 +2744,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.1,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -2758,8 +2758,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.1,
+    "touch": false,
     "res": "294x126"
    }
   },
@@ -2772,8 +2772,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.54,
+    "touch": false,
     "res": null
    }
   },
@@ -2786,8 +2786,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.44,
+    "touch": false,
     "res": "128x128"
    }
   },
@@ -2799,8 +2799,8 @@
    "sku": null,
    "attrs": {
     "shape": "square",
-    "tech": null,
-    "diag_in": null,
+    "tech": "colour",
+    "diag_in": 1.44,
     "touch": true,
     "res": "128x128"
    }
@@ -2815,7 +2815,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -2827,8 +2827,8 @@
    "sku": null,
    "attrs": {
     "shape": "square",
-    "tech": null,
-    "diag_in": null,
+    "tech": "colour",
+    "diag_in": 1.44,
     "touch": true,
     "res": "128x128"
    }
@@ -2842,8 +2842,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 0.85,
+    "touch": false,
     "res": "128x128"
    }
   },
@@ -2856,8 +2856,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 0.85,
+    "touch": false,
     "res": "128x128"
    }
   },
@@ -2869,8 +2869,8 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
+    "tech": "colour",
+    "diag_in": 2.0,
     "touch": true,
     "res": "320x240"
    }
@@ -2883,9 +2883,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 2.0,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -2898,7 +2898,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.0,
     "touch": true,
     "res": "320x240"
    }
@@ -2912,7 +2912,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.0,
     "touch": true,
     "res": "320x240"
    }
@@ -2926,7 +2926,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 5.0,
     "touch": true,
     "res": "1280x720"
    }
@@ -2940,7 +2940,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 2.0,
     "touch": true,
     "res": "320x240"
    }
@@ -2954,8 +2954,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -2967,9 +2967,9 @@
    "sku": null,
    "attrs": {
     "shape": null,
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "mono",
+    "diag_in": 1.3,
+    "touch": false,
     "res": null
    }
   },
@@ -2982,8 +2982,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 0.96,
+    "touch": false,
     "res": "160x80"
    }
   },
@@ -2996,8 +2996,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -3010,8 +3010,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -3024,8 +3024,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 4.0,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -3037,9 +3037,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 4.3,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -3052,7 +3052,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.5,
     "touch": true,
     "res": "480x320"
    }
@@ -3066,8 +3066,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": true,
+    "diag_in": 3.5,
+    "touch": null,
     "res": "480x320"
    }
   },
@@ -3080,7 +3080,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.5,
     "touch": true,
     "res": "480x320"
    }
@@ -3094,7 +3094,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.5,
     "touch": true,
     "res": "480x320"
    }
@@ -3108,8 +3108,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.3,
+    "touch": false,
     "res": null
    }
   },
@@ -3122,8 +3122,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": null
    }
   },
@@ -3135,9 +3135,9 @@
    "sku": null,
    "attrs": {
     "shape": null,
-    "tech": null,
+    "tech": "colour",
     "diag_in": null,
-    "touch": true,
+    "touch": null,
     "res": null
    }
   },
@@ -3150,8 +3150,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": null
    }
   },
@@ -3165,7 +3165,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3192,8 +3192,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -3207,7 +3207,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3221,7 +3221,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3235,7 +3235,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3249,7 +3249,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3263,7 +3263,7 @@
     "shape": "round",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3276,8 +3276,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.5,
+    "touch": false,
     "res": "128x128"
    }
   },
@@ -3305,7 +3305,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3318,8 +3318,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.8,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -3332,8 +3332,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 0.96,
+    "touch": false,
     "res": "160x80"
    }
   },
@@ -3347,7 +3347,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3360,8 +3360,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.9,
+    "touch": false,
     "res": "320x170"
    }
   },
@@ -3374,8 +3374,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 0.85,
+    "touch": false,
     "res": "128x128"
    }
   },
@@ -3388,8 +3388,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.33,
+    "touch": false,
     "res": "480x222"
    }
   },
@@ -3402,8 +3402,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.33,
+    "touch": false,
     "res": "480x222"
    }
   },
@@ -3416,8 +3416,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": true,
+    "diag_in": 2.2,
+    "touch": null,
     "res": null
    }
   },
@@ -3430,8 +3430,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": null
    }
   },
@@ -3444,8 +3444,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": true,
+    "diag_in": 2.4,
+    "touch": null,
     "res": "320x240"
    }
   },
@@ -3458,7 +3458,7 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.0,
     "touch": true,
     "res": null
    }
@@ -3472,8 +3472,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.28,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -3486,7 +3486,7 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.0,
     "touch": true,
     "res": null
    }
@@ -3501,7 +3501,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3515,7 +3515,7 @@
     "shape": "rect",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "160x80"
    }
   },
@@ -3528,8 +3528,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.3,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -3543,7 +3543,7 @@
     "shape": "round",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3557,7 +3557,7 @@
     "shape": "square",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "128x128"
    }
   },
@@ -3571,7 +3571,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3585,7 +3585,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3599,7 +3599,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3613,7 +3613,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3627,7 +3627,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3641,7 +3641,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3655,7 +3655,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3669,7 +3669,7 @@
     "shape": "rect",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "160x80"
    }
   },
@@ -3683,7 +3683,7 @@
     "shape": "round",
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -3697,7 +3697,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3710,8 +3710,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.47,
+    "touch": false,
     "res": "320x172"
    }
   },
@@ -3724,7 +3724,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 3.5,
     "touch": true,
     "res": "480x320"
    }
@@ -3739,7 +3739,7 @@
     "shape": "rect",
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -3752,8 +3752,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.3,
+    "touch": false,
     "res": null
    }
   },
@@ -3767,7 +3767,7 @@
     "shape": null,
     "tech": null,
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -3780,8 +3780,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.4,
+    "touch": false,
     "res": "320x240"
    }
   },
@@ -3794,8 +3794,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.14,
+    "touch": false,
     "res": "240x135"
    }
   },
@@ -3808,7 +3808,7 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 1.54,
     "touch": true,
     "res": "240x240"
    }
@@ -3821,9 +3821,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 0.96,
+    "touch": false,
     "res": "160x80"
    }
   },
@@ -3836,8 +3836,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.8,
+    "touch": false,
     "res": "160x128"
    }
   },
@@ -3850,8 +3850,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.47,
+    "touch": false,
     "res": "320x172"
    }
   },
@@ -3864,8 +3864,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.47,
+    "touch": false,
     "res": "320x172"
    }
   },
@@ -3878,8 +3878,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.9,
+    "touch": false,
     "res": "320x170"
    }
   },
@@ -3892,8 +3892,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.69,
+    "touch": false,
     "res": null
    }
   },
@@ -3906,8 +3906,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.3,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -3920,8 +3920,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.3,
+    "touch": false,
     "res": "240x240"
    }
   },
@@ -3932,10 +3932,10 @@
    "name": null,
    "sku": null,
    "attrs": {
-    "shape": "square",
+    "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.46,
+    "touch": false,
     "res": "412x412"
    }
   },
@@ -3948,8 +3948,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.47,
+    "touch": false,
     "res": "320x172"
    }
   },
@@ -3962,8 +3962,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.8,
+    "touch": false,
     "res": null
    }
   },
@@ -3990,8 +3990,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.64,
+    "touch": false,
     "res": "456x280"
    }
   },
@@ -4004,8 +4004,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.8,
+    "touch": false,
     "res": "448x368"
    }
   },
@@ -4018,8 +4018,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.41,
+    "touch": false,
     "res": "600x450"
    }
   },
@@ -4032,8 +4032,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.49,
+    "touch": false,
     "res": "640x172"
    }
   },
@@ -4046,7 +4046,7 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": null
    }
@@ -4059,8 +4059,8 @@
    "sku": null,
    "attrs": {
     "shape": null,
-    "tech": null,
-    "diag_in": null,
+    "tech": "colour",
+    "diag_in": 7.0,
     "touch": true,
     "res": null
    }
@@ -4074,8 +4074,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.8,
+    "touch": false,
     "res": null
    }
   },
@@ -4088,8 +4088,8 @@
    "attrs": {
     "shape": null,
     "tech": null,
-    "diag_in": null,
-    "touch": true,
+    "diag_in": 1.28,
+    "touch": null,
     "res": null
    }
   },
@@ -4102,8 +4102,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.44,
+    "touch": false,
     "res": "128x128"
    }
   },
@@ -4117,7 +4117,7 @@
     "shape": null,
     "tech": "colour",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -4130,8 +4130,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": null
    }
   },
@@ -4144,8 +4144,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": null
    }
   },
@@ -4158,8 +4158,8 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": "480x320"
    }
   },
@@ -4171,9 +4171,9 @@
    "sku": null,
    "attrs": {
     "shape": null,
-    "tech": null,
-    "diag_in": null,
-    "touch": true,
+    "tech": "colour",
+    "diag_in": 3.5,
+    "touch": null,
     "res": null
    }
   },
@@ -4186,7 +4186,7 @@
    "attrs": {
     "shape": "rect",
     "tech": "colour",
-    "diag_in": null,
+    "diag_in": 4.3,
     "touch": true,
     "res": "800x480"
    }
@@ -4199,9 +4199,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 5.0,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -4214,8 +4214,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.28,
+    "touch": false,
     "res": null
    }
   },
@@ -4228,8 +4228,8 @@
    "attrs": {
     "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 1.28,
+    "touch": false,
     "res": null
    }
   },
@@ -4240,10 +4240,10 @@
    "name": null,
    "sku": null,
    "attrs": {
-    "shape": "square",
+    "shape": "round",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 2.1,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -4256,8 +4256,8 @@
    "attrs": {
     "shape": null,
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.5,
+    "touch": false,
     "res": null
    }
   },
@@ -4270,8 +4270,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.95,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -4284,8 +4284,8 @@
    "attrs": {
     "shape": "square",
     "tech": "colour",
-    "diag_in": null,
-    "touch": null,
+    "diag_in": 3.95,
+    "touch": false,
     "res": "480x480"
    }
   },
@@ -4297,9 +4297,9 @@
    "sku": null,
    "attrs": {
     "shape": "rect",
-    "tech": null,
-    "diag_in": null,
-    "touch": null,
+    "tech": "colour",
+    "diag_in": 7.0,
+    "touch": false,
     "res": "800x480"
    }
   },
@@ -4313,7 +4313,7 @@
     "shape": null,
     "tech": "epaper",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   },
@@ -4327,7 +4327,7 @@
     "shape": null,
     "tech": "epaper",
     "diag_in": null,
-    "touch": null,
+    "touch": false,
     "res": null
    }
   }

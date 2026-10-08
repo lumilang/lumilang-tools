@@ -78,7 +78,10 @@
      "approved": false,
      "first": false,
      "outlier": false,
-     "promotable": false
+     "promotable": false,
+     "members": [
+      "s1"
+     ]
     }
    ]
   },
@@ -227,7 +230,12 @@
      "approved": false,
      "first": false,
      "outlier": false,
-     "promotable": false
+     "promotable": false,
+     "members": [
+      "s1",
+      "s2",
+      "s3"
+     ]
     }
    ]
   },
@@ -410,7 +418,13 @@
      "approved": false,
      "first": false,
      "outlier": false,
-     "promotable": false
+     "promotable": false,
+     "members": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ]
     }
    ]
   },
@@ -627,7 +641,14 @@
      "approved": false,
      "first": false,
      "outlier": false,
-     "promotable": true
+     "promotable": true,
+     "members": [
+      "s1",
+      "s5",
+      "s2",
+      "s3",
+      "s4"
+     ]
     }
    ]
   },
@@ -709,7 +730,10 @@
      "approved": true,
      "first": false,
      "outlier": false,
-     "promotable": true
+     "promotable": true,
+     "members": [
+      "s1"
+     ]
     }
    ]
   },
@@ -791,7 +815,10 @@
      "approved": true,
      "first": false,
      "outlier": false,
-     "promotable": false
+     "promotable": false,
+     "members": [
+      "s1"
+     ]
     }
    ]
   },
@@ -1042,7 +1069,15 @@
      "approved": false,
      "first": false,
      "outlier": false,
-     "promotable": false
+     "promotable": false,
+     "members": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s6"
+     ]
     }
    ]
   },
@@ -1163,7 +1198,12 @@
      "approved": false,
      "first": false,
      "outlier": true,
-     "promotable": false
+     "promotable": false,
+     "members": [
+      "s1",
+      "s2",
+      "s3"
+     ]
     }
    ]
   },
@@ -1348,7 +1388,12 @@
      "approved": false,
      "first": true,
      "outlier": false,
-     "promotable": true
+     "promotable": true,
+     "members": [
+      "s1",
+      "s2",
+      "s3"
+     ]
     }
    ]
   },
@@ -1531,7 +1576,12 @@
      "approved": false,
      "first": false,
      "outlier": false,
-     "promotable": true
+     "promotable": true,
+     "members": [
+      "s1",
+      "s3",
+      "s4"
+     ]
     },
     {
      "board": "esp32-4848s040c",
@@ -1568,7 +1618,10 @@
      "approved": false,
      "first": false,
      "outlier": false,
-     "promotable": false
+     "promotable": false,
+     "members": [
+      "s2"
+     ]
     }
    ]
   }

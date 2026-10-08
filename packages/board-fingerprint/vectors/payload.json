@@ -135,7 +135,7 @@
     "errors": [],
     "payload": {
      "schema": "setup/1",
-     "qs": 1,
+     "qs": 2,
      "client": {
       "kind": "page",
       "version": "site-2026.10.08",
@@ -263,7 +263,7 @@
     "errors": [],
     "payload": {
      "schema": "setup/1",
-     "qs": 1,
+     "qs": 2,
      "client": {
       "kind": "ha",
       "version": "0.9.0",
@@ -317,7 +317,7 @@
     "errors": [],
     "payload": {
      "schema": "setup/1",
-     "qs": 1,
+     "qs": 2,
      "client": {
       "kind": "page",
       "version": null,
@@ -359,7 +359,7 @@
     ],
     "payload": {
      "schema": "setup/1",
-     "qs": 1,
+     "qs": 2,
      "client": {
       "kind": null,
       "version": null,
