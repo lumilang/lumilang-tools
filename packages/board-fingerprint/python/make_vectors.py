@@ -107,6 +107,10 @@ def build():
                       "out": finite(bf.distance(*(bf.parse_record(x)["record"] for x in c["in"])))} for c in cases["distance"]]
     v["variant"] = [{"name": c["name"], "in": c["in"],
                      "out": bf.variant(*(bf.parse_record(x)["record"] for x in c["in"]))} for c in cases["variant"]]
+    v["evidence"] = [{"name": c["name"], "in": c["in"],
+                      "out": bf.evidence(*(bf.parse_record(x)["record"] for x in c["in"]))} for c in cases["distance"]]
+    v["answer_evidence"] = [{"name": c["name"], "in": c["in"], "out": bf.answer_evidence(*c["in"])}
+                            for c in cases["answer_evidence"]]
     v["questions"] = []
     for c in cases["questions"]:
         v["questions"].append({"name": c["name"], "in": c["in"], "out": {

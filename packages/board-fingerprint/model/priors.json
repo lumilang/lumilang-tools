@@ -1,0 +1,94 @@
+{
+ "_note": "Hand-held inputs of python/estimate_model.py. Every number names its basis: measured (the bench scans, reports/board-fingerprint 2026-10-08), corpus (boards/reference/esp32-display-pinmaps.yaml via model/corpus-pins.json) or estimate. A rate given as [prior, strength] is a Beta prior: the estimator adds the library's own counts to it, so data moves it and an empty library leaves it.",
+ "pins": {
+  "eps_rescan": {
+   "F": [0.01, 20], "H": [0.01, 20], "L": [0.01, 20], "A": [0.01, 20], "X": [0.2, 20],
+   "basis": "estimate as the prior; the estimator adds every same-unit sample pair in the library (bench: 0/304 same build, 14/428 across builds, all from or to X)"
+  },
+  "rescan_to": {
+   "F": {"X": 1.0}, "H": {"X": 1.0}, "L": {"X": 1.0}, "A": {"X": 1.0}, "X": {"A": 0.64, "F": 0.22, "L": 0.14},
+   "basis": "measured: every bench flip was from or to active (X->A 9, X->F 3, X->L 2)"
+  },
+  "eps_unit": [0.02, 50],
+  "eps_unit_basis": "estimate: two units of one model have never been scanned (the simulation's realistic knob). Re-estimated only from different-unit pairs, see min_data.unit_boards",
+  "eps_contamination": 0.05,
+  "eps_contamination_basis": "measured: the worst cross-build change, 5 of 91 pins (bench). Added to every class and spread evenly over the other four, so one pin nothing explains cannot veto a board (a robust likelihood); the simulation's flip rate uses the same figure",
+  "unit_to_free": 0.6,
+  "unit_to_free_basis": "estimate: a unit difference on a loaded pin reads free 60% of the time, otherwise another loaded class by phi",
+  "p_display_loaded": 0.41,
+  "p_display_loaded_basis": "measured: 26 of 64 display pins of the bench boards read loaded (panel inputs are high-impedance)",
+  "offdisplay": 0.2,
+  "offdisplay_basis": "measured-ish: off-display loaded pins per bench board 2, 4, 8, 17 of about 30 (median 0.2 per pin)",
+  "phi": {"H": 0.40, "A": 0.35, "L": 0.12, "X": 0.13},
+  "phi_basis": "measured: the loaded classes of the bench boards (H 23, A 20, L 7, X 7)",
+  "lam_strength": 10,
+  "lam_strength_basis": "estimate: the corpus-derived load rate counts as 10 boards; each distinct library board adds one observation per GPIO"
+ },
+ "mv": {
+  "eps": [0.05, 20],
+  "eps_basis": "estimate prior (resistor tolerance across units); the estimator adds same-board A/X pairs (bench: 0 of 64 pairs differ by >= 3)",
+  "p_bg": [0.2, 20],
+  "p_bg_basis": "estimate prior (mvu spread 3..29 on loaded pins); the estimator adds different-board A/X pairs"
+ },
+ "decay": {
+  "eps_rescan": [0.03, 20],
+  "eps_rescan_basis": "estimate prior; the estimator adds same-unit pairs (bench: 2 of 90 pin classes differ)",
+  "eps_unit": [0.15, 50],
+  "eps_unit_basis": "estimate: decay across units has never been measured (the simulation's realistic knob)",
+  "p_bg": [0.2, 10],
+  "p_bg_basis": "prior; the estimator adds different-board pairs (bench: 16 of 86 agree)"
+ },
+ "i2c": {
+  "eps": 0.1,
+  "eps_basis": "estimate: an answering device set that changes between scans (GT911 address on INT at reset). A side with nothing answering is treated as missing (bench B answered on 1 of 4 runs)",
+  "p_bg": 0.34,
+  "p_bg_basis": "corpus: chance that two touch boards have the same touch address set (sum of squared shares, 45 maps)"
+ },
+ "usb": {
+  "eps": 0.05,
+  "eps_basis": "estimate: the bridge is on the PCB; a board with two USB ports can be plugged into the other one",
+  "bg": {"6790": 0.4, "4292": 0.2, "1027": 0.1, "12346": 0.25, "_": 0.05},
+  "bg_basis": "estimate (DETECTION-STRATEGY §4 row 3): CH340/CH9102 0x1A86, CP210x 0x10C4, FTDI 0x0403, native 0x303A, other"
+ },
+ "strap": {
+  "eps": [0, 13],
+  "eps_basis": "measured: changed 0 times in 13 boots (A 3/3, B 5/5, C 5/5); the estimator adds same-unit library pairs and takes Laplace (k+1)/(n+2)",
+  "bg": 0.25,
+  "bg_basis": "estimate: four common strap words"
+ },
+ "alpha": {
+  "pins": 0.5, "mv": 0.5, "decay": 0.35, "i2c": 1.0, "usb": 1.0, "strap": 1.0, "answers": 1.0,
+  "basis": "dependence correction of naive Bayes (a weighted naive Bayes): pins of one bus, one decay regime and the strap word (which latches GPIO 0/3/45/46) are not independent. Chosen by the calibration sweep in reports/board-fingerprint/model.md; re-fit only by that rule (min_data.calibration)"
+ },
+ "answers": {
+  "shape": {"rho": 0.97, "pdk": 0.02, "basis": "estimate: round is unmistakable; square vs a near-square rectangle is the error"},
+  "tech": {"rho": 0.95, "pdk": 0.05, "basis": "estimate: an unpowered e-paper keeps its picture; a dark LCD can be mistaken for an empty e-paper"},
+  "touch": {"rho": 0.85, "pdk": 0.1, "basis": "estimate: asked before the firmware runs, so the person knows it from the listing or the box, not from trying"},
+  "diagonal": {"rho": 0.75, "adjacent": 0.8, "pdk": 0.3, "basis": "estimate: the listing's size is usually right; measuring the board instead of the glass gives the next bucket up"},
+  "resolution": {"rho": 0.7, "pdk": 0.9, "basis": "estimate: few people know it; those who do copy it from the listing, sometimes the wrong orientation or the module's rather than the panel's"}
+ },
+ "answers_bg": {
+  "shape": {"rect": 0.733, "square": 0.156, "round": 0.111},
+  "tech": {"colour": 0.97, "epaper": 0.03},
+  "touch": {"no": 0.717, "yes": 0.283},
+  "diagonal": {"lt2": 0.348, "2to3": 0.261, "3to4": 0.15, "4to5": 0.135, "5to6": 0.043, "6to8": 0.058, "gt8": 0.005}
+ },
+ "answers_bg_basis": "corpus: the shares over the 261 pinmaps where the attribute can be derived (reports/board-fingerprint/answers_gain.py: shape 180, touch 251, diagonal 207 maps). Not the catalogue: it records touch only as true or unknown, never false, which would make a 'yes' count against a touch board. tech: corpus 2 of 246 e-paper, raised to 0.03 for the project's own e-paper boards (estimate). resolution: the catalogue's shares (its unknowns are unbiased)",
+ "answers_bg_strength": 1,
+ "answers_bg_basis": "add-one smoothing of the catalogue's attribute shares (the background a board that is not in the library is drawn from)",
+ "thresholds": {
+  "T_MATCH": 3.0, "T_MARGIN": 2.0, "T_NEW": 0.0, "MIN_LOADED": 4, "MIN_DECAY": 6,
+  "basis": "bits. T_MATCH: the best board is at least 2^T_MATCH times likelier than an unseen board; T_MARGIN: and 2^T_MARGIN (10x) likelier than the next board; T_NEW: an unseen board leads by this much before decay is skipped. Chosen by the calibration sweep (model.md)"
+ },
+ "prior": {
+  "new_min": 0.1, "new_max": 0.9,
+  "basis": "P(the board is not in the library) = Good-Turing missing mass, boards seen with one unit / all units, clipped to [new_min, new_max]; a board's prior is proportional to its units + 1"
+ },
+ "min_data": {
+  "unit_boards": 5,
+  "unit_boards_basis": "unit-to-unit rates move off their estimate only when at least 5 boards each have samples from 2 or more units",
+  "answer_n": 30,
+  "answer_n_basis": "an answer's reliability moves off its estimate only with at least 30 proven setups that answered it about a board whose attribute is known",
+  "calibration": "alpha and the thresholds are re-fit by a person (a minor version) when at least 200 proven setups over at least 30 boards exist; estimate_model.py --calibration prints the table to decide by"
+ }
+}

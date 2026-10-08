@@ -2,7 +2,7 @@
 // loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific. python/board_fingerprint.py
 // is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
 export const RECORD_V = 1;
 export const QS = 1;
@@ -22,8 +22,8 @@ export const EXPERIMENTAL =
 /** Matcher constants (probe/FINGERPRINT.md §2.2). A change is a minor version. */
 export const K = Object.freeze({
   T_PINS: 0.4, T_DECAY: 0.8, T_UNIT: 0.15, MARGIN_X: 1.5, MARGIN_ADD: 0.1, MIN_LOADED: 4, MIN_DECAY: 6,
-  ANSWER_PENALTY: 1.0, MV_DIFF: 3, W_DECAY: 0.5, W_I2C: 0.3, W_USB: 0.1, W_STRAP: 0.05,
-  Q_MIN_GAIN: 0.2, Q_MAX: 3, Q_MAX_OPTIONS: 8, Q_TAU: 0.2, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 1536,
+  MV_DIFF: 3, W_DECAY: 0.5, W_I2C: 0.3, W_USB: 0.1, W_STRAP: 0.05,
+  Q_MIN_GAIN: 0.2, Q_MAX: 3, Q_MAX_OPTIONS: 8, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 1536,
 });
 
 export const CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"];
@@ -381,13 +381,6 @@ export function contradicts(qid, answer, attrs) {
   return o !== answer;
 }
 
-const entropy = (ws) => {
-  const t = ws.reduce((s, w) => s + w, 0);
-  let h = 0;
-  for (const w of ws) if (w > 0) h -= (w / t) * Math.log2(w / t);
-  return h;
-};
-
 /** The answers a question offers over a candidate pool (resolution: the pool's own), always ending in dont_know. */
 function answersFor(q, pool) {
   if (q.answers) return q.answers;
@@ -399,35 +392,62 @@ function answersFor(q, pool) {
   return seen.length > K.Q_MAX_OPTIONS ? [] : seen.sort();
 }
 
-/** Expected information gain of a question over a weighted pool [{attrs, w}], in bits, rounded to 6 decimals. */
-export function gain(q, pool) {
-  const answers = answersFor(q, pool);
-  if (answers.length < 2) return 0;
-  const W = pool.reduce((s, c) => s + c.w, 0);
-  if (!(W > 0)) return 0;
-  const H = entropy(pool.map((c) => c.w));
-  let cond = 0;
-  for (const a of answers) {
-    const ws = pool.map((c) => {
-      const o = outcome(q.id, c.attrs);
-      return o === null ? c.w / answers.length : o === a ? c.w : 0;
-    });
-    const pa = ws.reduce((s, w) => s + w, 0) / W;
-    if (pa > 0) cond += pa * entropy(ws);
+const own = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
+
+/** P(the person answers a | the board's attribute is t): the answer channel of the model (rho, adjacency). */
+function pAnswer(qid, t, a, answers, model) {
+  if (t === null) return 1 / answers.length;
+  const A = model.answers[qid];
+  const rho = A.rho;
+  if (a === t) return rho;
+  if (!answers.includes(t)) return (1 - rho) / answers.length;
+  if (qid === "diagonal" && own(A, "adjacent")) {
+    const i = answers.indexOf(t), j = answers.indexOf(a);
+    const near = [i - 1, i + 1].filter((x) => x >= 0 && x < answers.length);
+    const far = answers.length - 1 - near.length;
+    if (near.includes(j)) return ((1 - rho) * (far ? A.adjacent : 1)) / near.length;
+    return ((1 - rho) * (1 - A.adjacent)) / far;
   }
-  return r6(H - cond);
+  return (1 - rho) / (answers.length - 1);
 }
 
 /**
- * The question to ask next, or null: the highest gain × (1 − pdk) over questions not yet asked, if ≥ Q_MIN_GAIN
- * and fewer than Q_MAX were asked. `pool` is a match result's `pool`.
+ * Expected information gain of a question over a weighted pool [{attrs, w}], in bits, rounded to 6 decimals: the
+ * mutual information between the board and the answer when answers are as reliable as the model says.
  */
-export function chooseQuestion(pool, asked = []) {
+export function gain(q, pool, model = MODEL) {
+  const answers = answersFor(q, pool);
+  if (answers.length < 2) return 0;
+  let W = 0;
+  for (const c of pool) W += c.w;
+  if (!(W > 0)) return 0;
+  const rows = pool.map((c) => answers.map((a) => pAnswer(q.id, outcome(q.id, c.attrs), a, answers, model)));
+  const pa = [];
+  for (let j = 0; j < answers.length; j++) {
+    let s = 0;
+    for (let i = 0; i < pool.length; i++) s += (pool[i].w / W) * rows[i][j];
+    pa.push(s);
+  }
+  let info = 0;
+  for (let i = 0; i < pool.length; i++) {
+    for (let j = 0; j < answers.length; j++) {
+      const p = rows[i][j];
+      if (p > 0 && pa[j] > 0) info += (pool[i].w / W) * p * Math.log2(p / pa[j]);
+    }
+  }
+  return r6(Math.max(0, info));
+}
+
+/**
+ * The question to ask next, or null: the highest gain × (1 − p(don't know)) over questions not yet asked, if
+ * ≥ Q_MIN_GAIN and fewer than Q_MAX were asked. `pool` is a match result's `pool`.
+ */
+export function chooseQuestion(pool, asked = [], model = MODEL) {
   if (!pool || pool.length < 2 || asked.length >= K.Q_MAX) return null;
   let best = null;
   for (const q of QUESTIONS) {
     if (asked.includes(q.id)) continue;
-    const g = r6(gain(q, pool) * (1 - q.pdk));
+    const g = r6(gain(q, pool, model) * (1 - model.answers[q.id].pdk));
     if (g >= K.Q_MIN_GAIN && (best === null || g > best.gain)) {
       best = { id: q.id, text: q.text, answers: [...answersFor(q, pool), "dont_know"], gain: g };
     }
@@ -437,81 +457,206 @@ export function chooseQuestion(pool, asked = []) {
 
 // ---------------------------------------------------------------------------------------------- the matcher
 
+function deepFreeze(o) {
+  for (const v of Object.values(o)) if (v !== null && typeof v === "object") deepFreeze(v);
+  return Object.freeze(o);
+}
+
+/** The model the matcher weighs by (model/model.json): integer weights in centibits, thresholds, answer channel. */
+// BEGIN MODEL (generated by python/estimate_model.py from model/model.json; do not edit)
+export const MODEL = deepFreeze({"answers":{"diagonal":{"adjacent":0.8,"pdk":0.3,"rho":0.75,"w":{"2to3":{"2to3":141,"3to4":-65,"4to5":-336,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-154},"3to4":{"2to3":-150,"3to4":226,"4to5":-36,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-454},"4to5":{"2to3":-450,"3to4":-65,"4to5":255,"5to6":72,"6to8":-226,"gt8":-76,"lt2":-454},"5to6":{"2to3":-450,"3to4":-365,"4to5":-36,"5to6":363,"6to8":74,"gt8":-76,"lt2":-454},"6to8":{"2to3":-450,"3to4":-365,"4to5":-336,"5to6":72,"6to8":365,"gt8":224,"lt2":-454},"gt8":{"2to3":-482,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":174,"gt8":515,"lt2":-486},"lt2":{"2to3":-50,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":-258,"gt8":-108,"lt2":137}}},"resolution":{"diff":-174,"pdk":0.9,"rho":0.7,"same":{"1024x600":464,"1168x540":622,"1232x568":622,"1280x720":622,"1280x800":622,"128x128":390,"128x64":564,"160x128":622,"160x80":464,"240x135":405,"240x170":622,"240x240":297,"280x240":622,"284x240":622,"294x126":622,"296x240":622,"320x170":422,"320x172":490,"320x240":193,"360x360":564,"400x300":622,"412x412":622,"448x368":622,"456x280":564,"480x222":522,"480x272":464,"480x320":352,"480x480":331,"502x410":622,"600x450":564,"640x172":622,"640x180":622,"72x40":622,"800x480":264,"960x376":622,"_":722}},"shape":{"pdk":0.02,"rho":0.97,"w":{"rect":{"rect":44,"round":-302,"square":-345},"round":{"rect":-557,"round":300,"square":-345},"square":{"rect":-557,"round":-302,"square":256}}},"tech":{"pdk":0.05,"rho":0.95,"w":{"colour":{"colour":4,"epaper":-64},"epaper":{"colour":-421,"epaper":361}}},"touch":{"pdk":0.1,"rho":0.85,"w":{"no":{"no":38,"yes":-122},"yes":{"no":-212,"yes":129}}}},"decay":{"diff":-78,"same":79},"format":"board-fingerprint-model","i2c":{"diff":-272,"same":140},"mv":{"diff":-304,"same":118},"pins":{"diff":{"AF":-268,"AH":-292,"AL":-308,"AX":-235,"FA":-284,"FH":-280,"FL":-304,"FX":-284,"HA":-293,"HF":-268,"HL":-307,"HX":-304,"LA":-300,"LF":-268,"LH":-297,"LX":-243,"XA":-135,"XF":-190,"XH":-297,"XL":-226},"lam":{"ESP32":{"0":[-24,-90],"12":[-41,-60],"13":[-40,-62],"14":[-42,-59],"15":[-37,-66],"16":[-18,-110],"17":[-18,-110],"18":[-28,-81],"19":[-35,-70],"2":[-41,-60],"21":[-34,-70],"22":[-29,-79],"23":[-40,-62],"25":[-32,-74],"26":[-28,-82],"27":[-40,-62],"32":[-35,-69],"33":[-25,-87],"36":[-19,-105],"38":[-17,-112],"39":[-20,-103],"4":[-34,-70],"5":[-32,-73],"9":[-16,-115],"_":[-16,-116]},"ESP32-C3":{"0":[-28,-82],"1":[-24,-91],"10":[-37,-65],"2":[-33,-73],"3":[-33,-73],"4":[-28,-82],"5":[-48,-52],"6":[-43,-58],"7":[-37,-65],"8":[-28,-82],"9":[-20,-103],"_":[-16,-116]},"ESP32-C5":{"10":[-39,-63],"2":[-27,-85],"23":[-39,-63],"24":[-39,-63],"25":[-27,-85],"26":[-39,-63],"3":[-27,-85],"5":[-27,-85],"6":[-39,-63],"7":[-39,-63],"8":[-27,-85],"9":[-27,-85],"_":[-16,-116]},"ESP32-C6":{"11":[-24,-91],"12":[-24,-91],"14":[-43,-58],"15":[-43,-58],"16":[-24,-91],"17":[-24,-91],"19":[-24,-91],"20":[-24,-91],"21":[-33,-73],"22":[-33,-73],"4":[-24,-91],"5":[-33,-73],"6":[-33,-73],"7":[-33,-73],"_":[-16,-116]},"ESP32-H2":{"_":[-16,-116]},"ESP32-P4":{"12":[-19,-106],"15":[-19,-106],"16":[-19,-106],"17":[-19,-106],"18":[-19,-106],"19":[-19,-106],"20":[-19,-106],"22":[-25,-89],"23":[-31,-76],"26":[-19,-106],"27":[-22,-97],"31":[-25,-89],"32":[-22,-97],"41":[-19,-106],"51":[-19,-106],"7":[-22,-97],"8":[-22,-97],"_":[-16,-116]},"ESP32-S2":{"10":[-27,-85],"11":[-35,-69],"12":[-27,-85],"13":[-31,-77],"14":[-27,-85],"15":[-35,-69],"16":[-27,-85],"21":[-23,-94],"3":[-19,-104],"33":[-23,-94],"34":[-23,-94],"35":[-31,-77],"36":[-31,-77],"37":[-23,-94],"38":[-19,-104],"39":[-27,-85],"4":[-19,-104],"40":[-31,-77],"41":[-23,-94],"42":[-19,-104],"45":[-27,-85],"5":[-19,-104],"6":[-23,-94],"7":[-23,-94],"8":[-23,-94],"9":[-27,-85],"_":[-16,-116]},"ESP32-S3":{"0":[-31,-77],"1":[-20,-103],"10":[-35,-68],"11":[-47,-53],"12":[-48,-52],"13":[-45,-55],"14":[-41,-61],"15":[-37,-66],"16":[-36,-67],"17":[-33,-73],"18":[-36,-68],"19":[-32,-74],"2":[-27,-84],"20":[-33,-73],"21":[-23,-95],"3":[-30,-79],"33":[-17,-112],"34":[-18,-109],"35":[-19,-106],"36":[-19,-106],"37":[-18,-109],"38":[-44,-56],"39":[-29,-79],"4":[-23,-93],"40":[-29,-80],"41":[-26,-86],"42":[-26,-85],"43":[-17,-114],"44":[-17,-113],"45":[-39,-63],"46":[-19,-105],"47":[-38,-64],"48":[-22,-95],"5":[-33,-72],"50":[-16,-115],"51":[-16,-115],"6":[-31,-75],"7":[-25,-90],"8":[-32,-74],"9":[-31,-76],"_":[-16,-116]}},"phi":{"A":-75,"H":-65,"L":-154,"X":-152},"same":{"A":-7,"F":-6,"H":-5,"L":-7,"X":-24}},"prior":{"new_max":0.9,"new_min":0.1},"strap":{"diff":-487,"same":196},"thresholds":{"MIN_DECAY":6,"MIN_LOADED":4,"T_MARGIN":200,"T_MATCH":300,"T_NEW":0},"unit":"centibit","usb":{"diff":{"1027":-417,"12346":-391,"4292":-400,"6790":-358,"_":-425},"same":{"1027":325,"12346":193,"4292":225,"6790":125,"_":425}},"v":1});
+// END MODEL
+
+/** log2(x) in centibits, rounded half up: the one rounding of a probability both implementations use. */
+const cb = (x) => Math.floor(100 * Math.log2(x) + 0.5);
+const r3 = (x) => Math.floor(x * 1e3 + 0.5) / 1e3;
+
+/** Pins whose decay classes are compared: decay read on both, and not held on both (implied by the pin class). */
+export function decayPins(a, b, G) {
+  return G.filter((g) => g in a.decay && g in b.decay
+    && !((a.pins[g].c === "H" || a.pins[g].c === "L") && a.pins[g].c === b.pins[g].c));
+}
+
+function i2cTokens(p, q) {
+  const tok = (x, mine, other) => (x in mine.id && x in other.id ? `${p.sda}/${p.scl}/${x}:${mine.id[x]}` : `${p.sda}/${p.scl}/${x}`);
+  return [p.a.map((x) => tok(x, p, q)).sort(), q.a.map((x) => tok(x, q, p)).sort()];
+}
+
 /**
- * Match a normalised record against a loaded library (probe/FINGERPRINT.md §2.2-2.3, §4).
- * opts: {answers: {qid: answer}, asked: [qid], can: ["decay","i2c"]} — `can` is what this client may still collect.
+ * How much likelier record x is as a scan of the board library sample s was taken from than as a scan of a board not
+ * in the library: log2 of the likelihood ratio in centibits, per attribute (probe/FINGERPRINT.md §2). Integer sums
+ * only. null across chip families. Capacity (flash, PSRAM) is never in it.
+ */
+export function evidence(x, s, model = MODEL) {
+  if (x.chip !== s.chip) return null;
+  const px = x.pins || {}, ps = s.pins || {};
+  const G = Object.keys(px).filter((g) => MEASURED.includes(px[g].c) && ps[g] && MEASURED.includes(ps[g].c))
+    .sort((a, b) => Number(a) - Number(b));
+  const W = model.pins;
+  const lam = own(W.lam, x.chip) ? W.lam[x.chip] : {};
+  const def = own(lam, "_") ? lam._ : [0, 0];
+  let pins = 0, mv = 0, nload = 0;
+  for (const g of G) {
+    const r = soft(ps[g].c), o = soft(px[g].c);
+    if (r !== "F" || o !== "F") nload += 1;
+    const bg = own(lam, g) ? lam[g] : def;
+    pins += (r === o ? W.same[r] : W.diff[r + o]) - (o === "F" ? bg[0] : bg[1] + W.phi[o]);
+    if (r === o && (r === "A" || r === "X") && ps[g].mvu !== null && px[g].mvu !== null) {
+      mv += Math.abs(ps[g].mvu - px[g].mvu) < K.MV_DIFF ? model.mv.same : model.mv.diff;
+    }
+  }
+  let decay = 0, decayCompared = false;
+  if (x.decay && s.decay) {
+    const D = decayPins(x, s, G);
+    if (D.length >= model.thresholds.MIN_DECAY) {
+      decayCompared = true;
+      for (const g of D) decay += x.decay[g] === s.decay[g] ? model.decay.same : model.decay.diff;
+    }
+  }
+  let i2c = 0;
+  if (x.i2c && s.i2c) {
+    const pairs = new Map(s.i2c.map((p) => [`${p.sda}/${p.scl}`, p]));
+    for (const p of x.i2c) {
+      const q = pairs.get(`${p.sda}/${p.scl}`);
+      if (!q || !p.a.length || !q.a.length) continue;
+      const [A, B] = i2cTokens(p, q);
+      i2c += A.length === B.length && A.every((t, i) => t === B[i]) ? model.i2c.same : model.i2c.diff;
+    }
+  }
+  let usb = 0;
+  if (x.usb && s.usb) {
+    const k = String(s.usb.vid);
+    const t = x.usb.vid === s.usb.vid ? model.usb.same : model.usb.diff;
+    usb = own(t, k) ? t[k] : t._;
+  }
+  let strap = 0;
+  if (x.strap !== null && s.strap !== null) strap = x.strap === s.strap ? model.strap.same : model.strap.diff;
+  return { e: pins + mv + decay + i2c + usb + strap, pins, mv, decay, i2c, usb, strap, loaded: nload, compared: G.length, decayCompared };
+}
+
+/**
+ * An answer's evidence for a board with these catalogue attributes, centibits: log2 P(answer | board) / P(answer |
+ * a board not in the library). 0 for dont_know, an unknown attribute or an unknown answer.
+ */
+export function answerEvidence(qid, answer, attrs, model = MODEL) {
+  if (typeof answer !== "string" || answer === "dont_know" || !own(model.answers, qid)) return 0;
+  const t = outcome(qid, attrs);
+  if (t === null) return 0;
+  const A = model.answers[qid];
+  if (own(A, "w")) {
+    const row = own(A.w, t) ? A.w[t] : {};
+    return own(row, answer) ? row[answer] : 0;
+  }
+  if (!/^[0-9]{2,5}x[0-9]{2,5}$/.test(answer)) return 0;
+  if (answer === t) return own(A.same, answer) ? A.same[answer] : A.same._;
+  return A.diff;
+}
+
+/**
+ * Prior log-odds in centibits: P(new) is the Good-Turing missing mass of the chip family's library (boards with one
+ * unit / all units, clipped), and a board's prior is proportional to its units + 1.
+ */
+function priors(play, model) {
+  const units = new Map(play.map(([b, ss]) => [b, new Set(ss.map((s) => s.unit)).size]));
+  let n = 0, n1 = 0, z = 0;
+  for (const u of units.values()) {
+    n += u;
+    if (u === 1) n1 += 1;
+    z += u + 1;
+  }
+  const pn = Math.min(Math.max(n1 / n, model.prior.new_min), model.prior.new_max);
+  const prior = {};
+  for (const [b, u] of units) prior[b] = cb(((1 - pn) * (u + 1)) / z);
+  return [prior, cb(pn)];
+}
+
+/**
+ * Match a normalised record against a loaded library (probe/FINGERPRINT.md §2.2-2.3, §4): each board's log-odds
+ * L = prior + evidence of its best sample + evidence of the answers, against an unseen board's prior.
+ * opts: {answers: {qid: answer}, asked: [qid], can: ["decay","i2c"], model} — `can` is what this client may still
+ * collect; `model` defaults to MODEL.
  */
 export function match(record, library, opts = {}) {
+  const m = opts.model || MODEL;
+  const T = m.thresholds;
   const answers = opts.answers || {};
   const asked = opts.asked || Object.keys(answers);
   const can = (opts.can || ["decay", "i2c"]).filter((s) => record[s] === null);
   const cat = library.catalogue || {};
-  const penalty = (id) => {
-    let p = 0;
-    for (const q of QUESTIONS) if (contradicts(q.id, answers[q.id], cat[id]?.attrs)) p += K.ANSWER_PENALTY;
-    return p;
-  };
   const base = { matcher: VERSION, qs: QS, v: RECORD_V, library: library.version ?? null };
-  const cands = [];
-  let chipKnown = false;
+  const play = [];
   for (const id of Object.keys(library.boards).sort()) {
-    let best = null;
-    for (const s of library.boards[id].samples) {
-      if (s.fp.chip !== record.chip || !s.fp.pins) continue;
-      chipKnown = true;
-      if (!record.pins) continue;
-      const c = distance(record, s.fp);
-      if (best === null || c.d < best.c.d) best = { c, s };
-    }
-    if (!best) continue;
-    const p = penalty(id);
-    cands.push({
-      board: id, d: r6(best.c.d + p), pcb: best.c.d, penalty: p, loaded: best.c.loaded, decay: best.c.decayCompared,
-      variant: variant(record, best.s.fp), sample: best.s.sample,
-    });
+    const ss = library.boards[id].samples.filter((s) => s.fp.chip === record.chip && s.fp.pins);
+    if (ss.length) play.push([id, ss]);
   }
-  cands.sort((x, y) => x.d - y.d || (x.board < y.board ? -1 : 1));
-  const top = cands.slice(0, K.MAX_CANDIDATES);
+  const cands = [];
+  let pNew = null, lNew = null;
+  if (record.pins && play.length) {
+    const [prior, ln] = priors(play, m);
+    lNew = ln;
+    for (const [id, ss] of play) {
+      let best = null;
+      for (const s of ss) {
+        const ev = evidence(record, s.fp, m);
+        if (best === null || ev.e > best.ev.e) best = { ev, s };
+      }
+      const { ev, s } = best;
+      const attrs = own(cat, id) ? cat[id].attrs ?? null : null;
+      let ans = 0;
+      for (const q of QUESTIONS) ans += answerEvidence(q.id, answers[q.id], attrs, m);
+      cands.push({
+        board: id, L: prior[id] + ev.e + ans, p: 0, e: ev.e, prior: prior[id], answers: ans,
+        terms: { pins: ev.pins, mv: ev.mv, decay: ev.decay, i2c: ev.i2c, usb: ev.usb, strap: ev.strap },
+        d: distance(record, s.fp).d, loaded: ev.loaded, decay: ev.decayCompared, variant: variant(record, s.fp), sample: s.sample,
+      });
+    }
+    cands.sort((x, y) => y.L - x.L || (x.board < y.board ? -1 : 1));
+    const top = Math.max(cands[0].L, lNew);
+    let z = 2 ** ((lNew - top) / 100);
+    for (const c of cands) z += 2 ** ((c.L - top) / 100);
+    for (const c of cands) c.p = r3(2 ** ((c.L - top) / 100) / z);
+    pNew = r3(2 ** ((lNew - top) / 100) / z);
+  }
+  const shown = cands.slice(0, K.MAX_CANDIDATES);
   const done = (decision, extra, next) => {
-    const pool = questionPool(record, library, cands, decision, extra.group || []);
+    const pool = questionPool(record, library, cands, decision, extra.group || [], m);
     let n = next;
     let question = null;
     if (n === "questions") {
-      question = chooseQuestion(pool, asked);
+      question = chooseQuestion(pool, asked, m);
       if (!question) n = null;
     }
-    return { ...base, decision, ...extra, candidates: top, next: n, question, pool };
+    return { ...base, decision, ...extra, p_new: pNew, candidates: shown, next: n, question, pool };
   };
   const collect = (fallback) => (can.includes("decay") ? "decay" : fallback);
   if (!record.pins) return done("insufficient", { reason: "pins", best: null }, "pins");
-  if (!chipKnown) return done("new", { reason: "chip", best: null }, "questions");
+  if (!play.length) return done("new", { reason: "chip", best: null }, "questions");
   const b = cands[0];
-  if (b.loaded < K.MIN_LOADED) return done("insufficient", { reason: "evidence", best: b.board }, collect("questions"));
-  const T = b.decay ? K.T_DECAY : K.T_PINS;
-  if (b.d >= T) {
-    const more = b.d < K.T_DECAY && can.includes("decay");
-    return done("new", { reason: "distance", best: b.board }, more ? "decay" : "questions");
+  if (b.loaded < T.MIN_LOADED) return done("insufficient", { reason: "evidence", best: b.board }, collect("questions"));
+  if (b.L - lNew < T.T_MATCH) {
+    const more = lNew - b.L < T.T_NEW && can.includes("decay");
+    return done("new", { reason: "evidence", best: b.board }, more ? "decay" : "questions");
   }
-  const lim = Math.max(K.MARGIN_X * b.d, b.d + K.MARGIN_ADD);
-  const group = cands.filter((c) => c.d < lim).map((c) => c.board);
+  const group = cands.filter((c) => c.L > b.L - T.T_MARGIN).map((c) => c.board);
   if (group.length > 1) {
     const next = can.includes("decay") ? "decay" : can.includes("i2c") ? "i2c" : "questions";
     return done("ambiguous", { best: b.board, group }, next);
   }
-  return done("match", { best: b.board, d: b.d, unit: b.d < K.T_UNIT ? "seen" : "new", variant: b.variant }, null);
+  return done("match", { best: b.board, d: b.d, p: b.p, unit: b.d < K.T_UNIT ? "seen" : "new", variant: b.variant }, null);
 }
 
 /**
- * Weighted candidates for questions: an ambiguous group, else (insufficient) the boards within T_DECAY when two or
- * more are, else the catalogue entries of the record's chip. A confident match asks nothing.
+ * Weighted candidates for questions, weight = posterior relative to the best: an ambiguous group; for insufficient,
+ * the boards within T_MATCH of the best when two or more are; else the catalogue entries of the record's chip. A
+ * confident match asks nothing.
  */
-function questionPool(record, library, cands, decision, group) {
+function questionPool(record, library, cands, decision, group, model) {
   if (decision === "match") return [];
   const cat = library.catalogue || {};
-  const weigh = (cs) => cs.map((c) => ({ id: c.board, attrs: cat[c.board]?.attrs ?? null, w: Math.exp(-c.d / K.Q_TAU) }));
+  const weigh = (cs) => cs.map((c) => ({ id: c.board, attrs: cat[c.board]?.attrs ?? null, w: 2 ** ((c.L - cs[0].L) / 100) }));
   if (decision === "ambiguous") return weigh(cands.filter((c) => group.includes(c.board)));
-  if (decision === "insufficient") {
-    const inPlay = cands.filter((c) => c.d < K.T_DECAY);
+  if (decision === "insufficient" && cands.length) {
+    const inPlay = cands.filter((c) => c.L > cands[0].L - model.thresholds.T_MATCH);
     if (inPlay.length >= 2) return weigh(inPlay);
   }
   return Object.keys(cat).sort().filter((id) => cat[id].chip === record.chip)

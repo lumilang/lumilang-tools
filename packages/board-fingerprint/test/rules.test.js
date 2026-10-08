@@ -24,10 +24,63 @@ test("every bench scan matches its own board, and a board left out is never matc
   }
 });
 
-test("a contradicting answer moves the right board out of a match", () => {
-  const c = cases("match_bench").find((x) => x.name === "a contradicting answer demotes the right board");
-  assert.notEqual(c.out.decision, "match");
-  assert.equal(c.out.candidates.find((x) => x.board === "esp32-4848s040c").penalty, 1);
+test("an answer adds exactly its likelihood ratio to a board, and a contradiction lowers it", () => {
+  const all = cases("match_bench");
+  const base = all.find((x) => x.name === "bench esp32-4848s040c 2026-09-18a-inv, its sample left out");
+  const contra = all.find((x) => x.name === "a contradicting answer demotes the right board");
+  const attrs = lib.library.catalogue["esp32-4848s040c"].attrs;
+  const L = (c) => c.out.candidates.find((x) => x.board === "esp32-4848s040c").L;
+  const w = bf.answerEvidence("shape", "round", attrs);
+  assert.ok(w < 0);
+  assert.equal(L(contra), L(base) + w);
+});
+
+// Two boards with identical wiring (a glass-size group, DETECTION-STRATEGY §4) that only the diagonal tells apart.
+function twins() {
+  const raw = JSON.parse(readFileSync(new URL("../library.json", import.meta.url), "utf8"));
+  const s = raw.boards["esp32-4848s040c"].samples[0];
+  const attrs = (d) => ({ shape: "rect", tech: "colour", diag_in: d, touch: true, res: "800x480" });
+  return {
+    record: bf.parseRecord(raw.boards["esp32-4848s040c"].samples[1].fp).record,
+    library: bf.loadLibrary({
+      format: "board-fingerprint-library", v: 1, version: "twins",
+      boards: { "corpus:a43": { samples: [{ ...s, unit: "u1" }] }, "corpus:b70": { samples: [{ ...s, unit: "u1" }] } },
+      catalogue: [{ id: "corpus:a43", chip: "ESP32-S3", attrs: attrs(4.3) }, { id: "corpus:b70", chip: "ESP32-S3", attrs: attrs(7.0) }],
+    }).library,
+  };
+}
+
+test("glass-size twins are ambiguous, the diagonal is the question asked, and its answer decides", () => {
+  const { record, library } = twins();
+  const r = bf.match(record, library, { can: [] });
+  assert.equal(r.decision, "ambiguous");
+  assert.deepEqual(r.group, ["corpus:a43", "corpus:b70"]);
+  assert.equal(r.question.id, "diagonal");
+  const a = bf.match(record, library, { can: [], answers: { diagonal: "6to8" } });
+  assert.equal(a.decision, "match");
+  assert.equal(a.best, "corpus:b70");
+  const dk = bf.match(record, library, { can: [], answers: { diagonal: "dont_know" } });
+  assert.equal(dk.decision, "ambiguous");
+});
+
+test("the embedded model is model/model.json, and every weight is an integer", () => {
+  const m = JSON.parse(readFileSync(new URL("../model/model.json", import.meta.url), "utf8")).model;
+  assert.deepEqual(JSON.parse(JSON.stringify(bf.MODEL)), m);
+  const ints = (x) => (typeof x === "number" ? true : Array.isArray(x) ? x.every(ints) : Object.values(x).every(ints));
+  for (const k of ["pins", "mv", "decay", "i2c", "usb", "strap", "thresholds"]) {
+    const v = { ...m[k] };
+    if (k === "thresholds") delete v.MIN_LOADED;
+    assert.ok(ints(v) && JSON.stringify(v).match(/\d\.\d/) === null, k);
+  }
+});
+
+test("capacity never changes the evidence", () => {
+  const raw = JSON.parse(readFileSync(new URL("../library.json", import.meta.url), "utf8"));
+  const a = raw.boards["esp32-4848s040c"].samples[0].fp;
+  const b = { ...a, flash: { mb: 4, mfr: "c8", dev: null }, psram: { mb: 2, mode: "quad", vid: null, src: "efuse" } };
+  const x = bf.parseRecord(a).record, y = bf.parseRecord(b).record, s = bf.parseRecord(raw.boards["esp32-4848s040c"].samples[1].fp).record;
+  assert.deepEqual(bf.evidence(x, s), bf.evidence(y, s));
+  assert.equal(bf.variant(y, s), "other");
 });
 
 test("synthetic: no unseen model is matched, and known ones match only their own", () => {
