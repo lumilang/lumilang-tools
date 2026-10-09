@@ -1685,7 +1685,7 @@ function dollarNames(v, out = []) {
 function outerNamesRead(group, path, scope) {
   const outer = new Set(scope.bindings.keys());
   const bound = isObj(group.binding) ? group.binding : {};
-  const names = (node) => [...nodeExprs(node).flatMap((site) => scanExpr(site.src, site.points).refs.map((r) => r.name)), ...dollarNames(node)];
+  const names = (node) => [...[...nodeExprs(node)].flatMap((site) => scanExpr(site.src, site.points).refs.map((r) => r.name)), ...dollarNames(node)];
   const unseen = (list, own) => [...new Set(list)].filter((name) => outer.has(name) && !own.has(name) && !Object.hasOwn(bound, name));
   const flag = (at, name, what) => err("shapes", here(at), `${what} reads '${name}', which the repeat around the group binds`,
     "only the group's own shapes can read it, so the document is refused", "Read it in a shape of the group itself, or hide the whole group by it");
