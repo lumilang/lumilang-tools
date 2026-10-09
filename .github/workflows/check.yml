@@ -34,6 +34,7 @@ jobs:
       - run: node packages/lumilangcheck/test_widget_depth.mjs
       - run: node packages/lumilangcheck/test_repeat_runs.mjs
       - run: node packages/lumilangcheck/test_nested_repeat.mjs
+      - run: node packages/lumilangcheck/test_shapes_in_repeat.mjs
       - run: node packages/lumilangcheck/test_messages.mjs
       - run: node packages/lumilangcheck/test_accuracy.mjs
       - run: npm test

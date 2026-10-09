@@ -4,7 +4,7 @@
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
 import { hitBytes, hitFaults } from "./hitshape.js";
-import { classConditions, componentTrees, docExprs, dropNotes, indexNames, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
+import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
@@ -1669,13 +1669,46 @@ const repeatEntries = (kids) => kids.filter((k) => nodeRepeatCount(k) !== null).
   return sum + (typeof k.as === "string" ? k.count : 1) * (parts + (inside.length > parts ? 1 : 0));
 }, 0);
 
+
+/** Every `{"$": name}` under `v`. */
+function dollarNames(v, out = []) {
+  if (Array.isArray(v)) v.forEach((x) => dollarNames(x, out));
+  else if (isObj(v)) {
+    if (typeof v.$ === "string") out.push(v.$);
+    Object.values(v).forEach((x) => dollarNames(x, out));
+  }
+  return out;
+}
+
+/** A shapes group in a repeat reads that repeat's names in its own shapes; the panel resolves them for those shapes
+ * alone, so a repeat the group holds, or the group's own `binding`, reading one of them would read no value (UI-59). */
+function outerNamesRead(group, path, scope) {
+  const outer = new Set(scope.bindings.keys());
+  const bound = isObj(group.binding) ? group.binding : {};
+  const names = (node) => [...nodeExprs(node).flatMap((site) => scanExpr(site.src, site.points).refs.map((r) => r.name)), ...dollarNames(node)];
+  const unseen = (list, own) => [...new Set(list)].filter((name) => outer.has(name) && !own.has(name) && !Object.hasOwn(bound, name));
+  const flag = (at, name, what) => err("shapes", here(at), `${what} reads '${name}', which the repeat around the group binds`,
+    "only the group's own shapes can read it, so the document is refused", "Read it in a shape of the group itself, or hide the whole group by it");
+  const out = unseen([...names({ type: "shapes", binding: bound }), ...dollarNames(bound)], new Set())
+    .map((name) => flag(`${path}/binding`, name, "this group's `binding`"));
+  for (const [i, kid] of (Array.isArray(group.children) ? group.children : []).entries()) {
+    if (kid?.type !== "repeat") continue;
+    const own = new Set([...Object.keys(isObj(kid.binding) ? kid.binding : {}), ...indexNames(kid)]);
+    const read = [...walk(kid, `${path}/${i}`)].flatMap(([, n]) => names(n));
+    out.push(...unseen(read, own).map((name) => flag(`${path}/${i}`, name, "this repeat in the group")));
+  }
+  return out;
+}
+
 // @req UI-59
 export function checkShapes(doc, problems) {
   for (const [path, n, scope] of walkDoc(doc)) {
     if (n.type === "shapes") {
-      if (scope.inRepeat || scope.inEach) {
-        problems.push(err("shapes", here(path), `this shapes group is inside ${scope.inRepeat ? "a repeat" : "an `each` list"}`,
-          "a group redraws on its own, apart from the copy that built it, so the document is refused", `Move the group outside, and repeat the shapes inside it`));
+      if (scope.inEach) {
+        problems.push(err("shapes", here(path), "this shapes group is inside an `each` list",
+          "a group redraws apart from the row that built it, so the document is refused", `Move the group outside, and repeat the shapes inside it`));
+      } else if (scope.inRepeat) {
+        problems.push(...outerNamesRead(n, path, scope));
       }
       const { shapes, points } = shapesIn(n.children || []);
       if (shapes > SHAPES_MAX) {
