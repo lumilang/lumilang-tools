@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/ci_hosted.py check  # every job on a self-hosted pool (display-fleet CI-28)
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
