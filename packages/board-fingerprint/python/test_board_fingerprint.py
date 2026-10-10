@@ -114,7 +114,7 @@ class Rules(unittest.TestCase):
                 chip = s["fp"]["chip"]
                 full = bf.derive_decay(sc, chip)
                 self.assertEqual(full, bf.parse_decay(s["fp"]["decay"]), f)
-                quick = bf.derive_decay(sc, chip, cap_us=300, trials=1, skip_held=True)
+                quick = bf.derive_decay(sc, chip, cap_us=1000, trials=1, skip_held=True)
                 folded = bf.fold_decay(full)
                 n += len(quick)
                 agree += sum(folded[g] == c for g, c in quick.items())

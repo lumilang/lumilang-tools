@@ -363,8 +363,8 @@ def derive_decay(sc, chip, cap_us=None, trials=None, skip_held=False):
         if not tr or (skip_held and p["state"] in SCAN_HELD):
             continue
         rp = [t[0] for t in tr if t[0] >= 0]
-        fall = [t[3] for t in tr if 0 < t[3] < cap]
-        rise = [t[2] for t in tr if 0 < t[2] < cap]
+        fall = [t[3] for t in tr if 0 <= t[3] < cap]
+        rise = [t[2] for t in tr if 0 <= t[2] < cap]
         obs[int(g)] = {"declined": tr[0][0] == -3, "rp": min(rp) if rp else -1, "fall": min(fall) if fall else -1,
                        "rise": min(rise) if rise else -1}
 

@@ -173,7 +173,7 @@ test("scans rederive the recorded classes, and read as the quick sweep they agre
     for (const sc of Object.values(s.scan || {})) {
       const full = bf.deriveDecay(sc, s.fp.chip);
       assert.deepEqual(full, bf.parseDecay(s.fp.decay), f);
-      const quick = bf.deriveDecay(sc, s.fp.chip, { capUs: 300, trials: 1, skipHeld: true });
+      const quick = bf.deriveDecay(sc, s.fp.chip, { capUs: 1000, trials: 1, skipHeld: true });
       const folded = bf.foldDecay(full);
       for (const [g, c] of Object.entries(quick)) {
         n++;
