@@ -196,8 +196,37 @@
   },
   "decay": {
    "type": "string",
-   "description": "space-separated <gpio>=<pull b s v h d><fall u m n><rise u m n>, ascending GPIO",
+   "description": "space-separated <gpio>=<pull b s v h d><fall u m n><rise u m n>, ascending GPIO; the quick sweep writes only u and n, and a reader compares m as n",
    "pattern": "^[0-9]{1,2}=[bsvhd][umn][umn]( [0-9]{1,2}=[bsvhd][umn][umn])*$"
+  },
+  "decay_mode": {
+   "enum": [
+    "quick",
+    "full"
+   ],
+   "description": "which sweep wrote decay: quick (cap 300 us, u and n only, the identify scan) or full (7 s, u m n); absent on records from before the quick sweep means full"
+  },
+  "decay_quick": {
+   "type": "string",
+   "description": "the quick sweep's classes beside a full decay, taken on the same boot (probe `fingerprint collect`); same grammar as decay, no m",
+   "pattern": "^[0-9]{1,2}=[bsvhd][umn][umn]( [0-9]{1,2}=[bsvhd][umn][umn])*$"
+  },
+  "temp_dc": {
+   "type": "integer",
+   "minimum": -400,
+   "maximum": 1500,
+   "description": "die temperature in tenths of a degree C when the decay section was taken; floating times roughly halve per +10 C"
+  },
+  "temp_dc_quick": {
+   "type": "integer",
+   "minimum": -400,
+   "maximum": 1500,
+   "description": "die temperature in tenths of a degree C when the quick sweep was taken"
+  },
+  "scan": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "the id of the fpscan console lines (the raw per-trial times) this record's decay was taken from, one per collect on a boot"
   },
   "i2c": {
    "type": "array",

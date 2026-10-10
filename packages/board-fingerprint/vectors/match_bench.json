@@ -47,7 +47,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "corpus:esp32_4827s043c",
     "d": 0.0,
@@ -175,7 +175,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -302,7 +302,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "corpus:esp32_4827s043c",
     "d": 0.0,
@@ -430,7 +430,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -541,7 +541,9 @@
       "src": "efuse"
      },
      "pins": "0=F-- 1=F-- 2=L-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=H-- 11=H-- 12=A-- 13=H-- 14=F-- 15=F-- 16=F-- 17=F-- 18=F-- 19=H-- 20=H-- 21=F-- 38=L-- 39=F-- 40=F-- 41=F-- 42=F-- 45=F-- 46=F-- 47=F-- 48=F--",
-     "decay": "0=dnn 1=bun 2=hnn 3=bun 4=bun 5=bun 6=bun 7=bun 8=bun 9=bun 10=hnn 11=hnn 12=bnn 13=hnn 14=bun 15=bun 16=bun 17=bun 18=bun 19=hnn 20=hnn 21=bun 38=hnm 39=bun 40=bun 41=bun 42=bun 45=dnn 46=bun 47=bun 48=bun"
+     "decay": "0=dnn 1=bun 2=hnn 3=bun 4=bun 5=bun 6=bun 7=bun 8=bun 9=bun 10=hnn 11=hnn 12=bnn 13=hnn 14=bun 15=bun 16=bun 17=bun 18=bun 19=hnn 20=hnn 21=bun 38=hnm 39=bun 40=bun 41=bun 42=bun 45=dnn 46=bun 47=bun 48=bun",
+     "decay_mode": "full",
+     "temp_dc": 233
     },
     "can": []
    },
@@ -549,7 +551,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "corpus:esp32_4827s043c",
     "d": 0.0625,
@@ -661,7 +663,9 @@
       "src": "efuse"
      },
      "pins": "0=F-- 1=F-- 2=L-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=H-- 11=H-- 12=A-- 13=H-- 14=F-- 15=F-- 16=F-- 17=F-- 18=F-- 19=H-- 20=H-- 21=F-- 38=L-- 39=F-- 40=F-- 41=F-- 42=F-- 45=F-- 46=F-- 47=F-- 48=F--",
-     "decay": "0=dnn 1=bun 2=hnn 3=bun 4=bun 5=bun 6=bun 7=bun 8=bun 9=bun 10=hnn 11=hnn 12=bnn 13=hnn 14=bun 15=bun 16=bun 17=bun 18=bun 19=hnn 20=hnn 21=bun 38=hnm 39=bun 40=bun 41=bun 42=bun 45=dnn 46=bun 47=bun 48=bun"
+     "decay": "0=dnn 1=bun 2=hnn 3=bun 4=bun 5=bun 6=bun 7=bun 8=bun 9=bun 10=hnn 11=hnn 12=bnn 13=hnn 14=bun 15=bun 16=bun 17=bun 18=bun 19=hnn 20=hnn 21=bun 38=hnm 39=bun 40=bun 41=bun 42=bun 45=dnn 46=bun 47=bun 48=bun",
+     "decay_mode": "full",
+     "temp_dc": 233
     },
     "can": []
    },
@@ -669,7 +673,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -780,7 +784,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "chip",
     "best": null,
@@ -848,7 +852,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "chip",
     "best": null,
@@ -923,7 +927,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1042,7 +1046,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1160,7 +1164,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1279,7 +1283,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1397,7 +1401,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1516,7 +1520,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1627,7 +1631,8 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=F-- 11=A-- 12=A-- 13=A-- 14=A-- 15=A-- 16=A-- 17=A-- 18=A-- 19=H-- 20=A-- 21=F-- 38=L-- 39=F-- 40=F-- 41=H-- 42=H-- 45=H-- 46=F-- 47=H-- 48=F--",
-     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full"
     },
     "can": []
    },
@@ -1635,10 +1640,10 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
-    "d": 0.016667,
+    "d": 0.0,
     "p": 1.0,
     "unit": "seen",
     "variant": "same",
@@ -1646,20 +1651,20 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 3955,
+      "L": 3944,
       "p": 1.0,
-      "e": 4446,
+      "e": 4435,
       "prior": -491,
       "answers": 0,
       "terms": {
        "pins": 2511,
        "mv": 0,
-       "decay": 1739,
+       "decay": 1728,
        "i2c": 0,
        "usb": 0,
        "strap": 196
       },
-      "d": 0.016667,
+      "d": 0.0,
       "loaded": 16,
       "decay": true,
       "variant": "same",
@@ -1747,7 +1752,8 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=F-- 11=A-- 12=A-- 13=A-- 14=A-- 15=A-- 16=A-- 17=A-- 18=A-- 19=H-- 20=A-- 21=F-- 38=L-- 39=F-- 40=F-- 41=H-- 42=H-- 45=H-- 46=F-- 47=H-- 48=F--",
-     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full"
     },
     "can": []
    },
@@ -1755,7 +1761,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -1866,7 +1872,8 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=F-- 11=A-- 12=A-- 13=A-- 14=A-- 15=A-- 16=A-- 17=A-- 18=A-- 19=H-- 20=A-- 21=F-- 38=L-- 39=F-- 40=F-- 41=H-- 42=H-- 45=H-- 46=F-- 47=H-- 48=F--",
-     "decay": "1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full"
     },
     "can": []
    },
@@ -1874,7 +1881,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -1885,15 +1892,15 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 4112,
+      "L": 3944,
       "p": 1.0,
-      "e": 4603,
+      "e": 4435,
       "prior": -491,
       "answers": 0,
       "terms": {
        "pins": 2511,
        "mv": 0,
-       "decay": 1896,
+       "decay": 1728,
        "i2c": 0,
        "usb": 0,
        "strap": 196
@@ -1902,7 +1909,7 @@
       "loaded": 16,
       "decay": true,
       "variant": "same",
-      "sample": "2026-09-20-decay"
+      "sample": "2026-09-19a-decay"
      },
      {
       "board": "nm-epd-420",
@@ -1986,7 +1993,8 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=F-- 11=A-- 12=A-- 13=A-- 14=A-- 15=A-- 16=A-- 17=A-- 18=A-- 19=H-- 20=A-- 21=F-- 38=L-- 39=F-- 40=F-- 41=H-- 42=H-- 45=H-- 46=F-- 47=H-- 48=F--",
-     "decay": "1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full"
     },
     "can": []
    },
@@ -1994,7 +2002,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -2105,7 +2113,9 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=F-- 11=A-- 12=A-- 13=A-- 14=A-- 15=A-- 16=A-- 17=A-- 18=A-- 19=H-- 20=A-- 21=F-- 38=L-- 39=F-- 40=F-- 41=H-- 42=H-- 45=H-- 46=F-- 47=H-- 48=F--",
-     "decay": "0=dnn 1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "0=dnn 1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full",
+     "temp_dc": 243
     },
     "can": []
    },
@@ -2113,7 +2123,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -2124,15 +2134,15 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 4112,
+      "L": 3944,
       "p": 1.0,
-      "e": 4603,
+      "e": 4435,
       "prior": -491,
       "answers": 0,
       "terms": {
        "pins": 2511,
        "mv": 0,
-       "decay": 1896,
+       "decay": 1728,
        "i2c": 0,
        "usb": 0,
        "strap": 196
@@ -2141,7 +2151,7 @@
       "loaded": 16,
       "decay": true,
       "variant": "same",
-      "sample": "2026-09-19b-decay"
+      "sample": "2026-09-19a-decay"
      },
      {
       "board": "nm-epd-420",
@@ -2225,7 +2235,9 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=F-- 4=F-- 5=F-- 6=F-- 7=F-- 8=F-- 9=F-- 10=F-- 11=A-- 12=A-- 13=A-- 14=A-- 15=A-- 16=A-- 17=A-- 18=A-- 19=H-- 20=A-- 21=F-- 38=L-- 39=F-- 40=F-- 41=H-- 42=H-- 45=H-- 46=F-- 47=H-- 48=F--",
-     "decay": "0=dnn 1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "0=dnn 1=bmn 2=bmn 3=bnn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bnn 12=bnn 13=bnn 14=bnn 15=bnn 16=bnn 17=bnn 18=bnn 19=hnn 20=bnn 21=bnn 38=hnn 39=bnn 40=bmn 41=hnn 42=hnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full",
+     "temp_dc": 243
     },
     "can": []
    },
@@ -2233,7 +2245,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",
@@ -2351,7 +2363,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.0,
@@ -2470,7 +2482,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -2588,7 +2600,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.0,
@@ -2707,7 +2719,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -2818,7 +2830,8 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=A-- 4=F-- 5=A-- 6=L-- 7=F-- 8=X-- 9=A-- 10=A-- 11=A-- 12=A-- 13=X-- 14=F-- 15=A-- 16=L-- 17=A-- 18=A-- 21=F-- 38=H-- 39=H-- 40=L-- 41=F-- 42=F-- 45=H-- 46=F-- 47=L-- 48=F--",
-     "decay": "1=bnn 2=bmn 3=hmn 4=bmn 5=hnn 6=hnn 7=bnu 8=vnn 9=vnn 10=hnu 11=vnu 12=bun 13=hnn 14=hnn 15=bun 16=hnn 17=bun 18=bmn 21=bnn 38=hnn 39=hnn 40=hnn 41=bun 42=bnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "1=bnn 2=bmn 3=hmn 4=bmn 5=hnn 6=hnn 7=bnu 8=vnn 9=vnn 10=hnu 11=vnu 12=bun 13=hnn 14=hnn 15=bun 16=hnn 17=bun 18=bmn 21=bnn 38=hnn 39=hnn 40=hnn 41=bun 42=bnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full"
     },
     "can": []
    },
@@ -2826,7 +2839,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.1,
@@ -2938,7 +2951,8 @@
       "src": "efuse"
      },
      "pins": "0=H-- 1=F-- 2=F-- 3=A-- 4=F-- 5=A-- 6=L-- 7=F-- 8=X-- 9=A-- 10=A-- 11=A-- 12=A-- 13=X-- 14=F-- 15=A-- 16=L-- 17=A-- 18=A-- 21=F-- 38=H-- 39=H-- 40=L-- 41=F-- 42=F-- 45=H-- 46=F-- 47=L-- 48=F--",
-     "decay": "1=bnn 2=bmn 3=hmn 4=bmn 5=hnn 6=hnn 7=bnu 8=vnn 9=vnn 10=hnu 11=vnu 12=bun 13=hnn 14=hnn 15=bun 16=hnn 17=bun 18=bmn 21=bnn 38=hnn 39=hnn 40=hnn 41=bun 42=bnn 45=dnn 46=bnn 47=hnn 48=bnn"
+     "decay": "1=bnn 2=bmn 3=hmn 4=bmn 5=hnn 6=hnn 7=bnu 8=vnn 9=vnn 10=hnu 11=vnu 12=bun 13=hnn 14=hnn 15=bun 16=hnn 17=bun 18=bmn 21=bnn 38=hnn 39=hnn 40=hnn 41=bun 42=bnn 45=dnn 46=bnn 47=hnn 48=bnn",
+     "decay_mode": "full"
     },
     "can": []
    },
@@ -2946,7 +2960,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -3064,7 +3078,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "nm-epd-420",
     "d": 0.0,
@@ -3183,7 +3197,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
@@ -3297,7 +3311,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "insufficient",
     "reason": "pins",
     "best": null,
@@ -3364,7 +3378,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -3486,7 +3500,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -3608,7 +3622,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "match",
     "best": "esp32-4848s040c",
     "d": 0.0,
@@ -3725,7 +3739,7 @@
     "matcher": "0.2.0",
     "qs": 2,
     "v": 1,
-    "library": "2026.10.08.2",
+    "library": "2026.10.10.1",
     "decision": "new",
     "reason": "evidence",
     "best": "nm-epd-420",

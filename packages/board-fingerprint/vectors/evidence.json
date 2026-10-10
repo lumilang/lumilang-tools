@@ -234,10 +234,10 @@
     }
    ],
    "out": {
-    "e": 288,
+    "e": 252,
     "pins": 128,
     "mv": 0,
-    "decay": 160,
+    "decay": 124,
     "i2c": 0,
     "usb": 0,
     "strap": 0,
@@ -356,6 +356,93 @@
     "loaded": 0,
     "compared": 1,
     "decayCompared": false
+   }
+  },
+  {
+   "name": "a stored full-sweep m compares as the quick form's n, at compare time only",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+     "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+     "decay": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu",
+     "decay_mode": "quick",
+     "temp_dc": 243
+    }
+   ],
+   "out": {
+    "e": 560,
+    "pins": 128,
+    "mv": 0,
+    "decay": 432,
+    "i2c": 0,
+    "usb": 0,
+    "strap": 0,
+    "loaded": 0,
+    "compared": 6,
+    "decayCompared": true
+   }
+  },
+  {
+   "name": "a record with both sweeps compares by its quick classes",
+   "in": [
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+     "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
+     "decay_mode": "full",
+     "decay_quick": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu"
+    },
+    {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+     "decay": "1=bnn 2=bnn 3=bnn 4=bnn 5=bnn 6=bnn",
+     "decay_mode": "quick"
+    }
+   ],
+   "out": {
+    "e": 98,
+    "pins": 128,
+    "mv": 0,
+    "decay": -30,
+    "i2c": 0,
+    "usb": 0,
+    "strap": 0,
+    "loaded": 0,
+    "compared": 6,
+    "decayCompared": true
    }
   }
  ]

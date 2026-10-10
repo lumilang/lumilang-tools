@@ -42,21 +42,21 @@
   },
   "decay": {
    "basis": "rescan and background measured on library pairs; unit estimate",
-   "eps_rescan": 0.0283,
+   "eps_rescan": 0.0065,
    "eps_unit": 0.15,
    "n_cross": [
-    14,
+    17,
     83
    ],
    "n_rescan": [
-    2,
+    0,
     72
    ],
    "n_unit": [
     0,
     0
    ],
-   "p_bg": 0.172
+   "p_bg": 0.2043
   },
   "mv": {
    "basis": "measured: library pairs, Beta priors",
@@ -313,8 +313,8 @@
    }
   },
   "decay": {
-   "diff": -78,
-   "same": 79
+   "diff": -82,
+   "same": 72
   },
   "format": "board-fingerprint-model",
   "i2c": {

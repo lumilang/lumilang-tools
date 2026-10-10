@@ -22,6 +22,15 @@ const view = (r) => {
 const groups = {
   parse: (c) => bf.parseRecord(c.in),
   distance: (c) => finite(bf.distance(rec(c.in[0]), rec(c.in[1]))),
+  decay_agreement: (c) => bf.decayAgreement(rec(c.in)),
+  scan: (c) => {
+    const scan = bf.buildScan(c.in);
+    return { scan, errors: scan ? bf.checkScan(scan) : [] };
+  },
+  derive: (c) => {
+    const o = c.in.opts || {};
+    return bf.deriveDecay(c.in.scan, c.in.chip, { capUs: o.cap_us, trials: o.trials, skipHeld: o.skip_held });
+  },
   variant: (c) => bf.variant(rec(c.in[0]), rec(c.in[1])),
   evidence: (c) => bf.evidence(rec(c.in[0]), rec(c.in[1])),
   answer_evidence: (c) => bf.answerEvidence(...c.in),

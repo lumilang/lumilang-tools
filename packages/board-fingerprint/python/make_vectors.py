@@ -105,6 +105,12 @@ def build():
     v["parse"] = [{"name": c["name"], "in": c["in"], "out": bf.parse_record(c["in"])} for c in cases["parse"]]
     v["distance"] = [{"name": c["name"], "in": c["in"],
                       "out": finite(bf.distance(*(bf.parse_record(x)["record"] for x in c["in"])))} for c in cases["distance"]]
+    v["decay_agreement"] = [{"name": c["name"], "in": c["in"], "out": bf.decay_agreement(bf.parse_record(c["in"])["record"])}
+                            for c in cases["decay_agreement"]]
+    v["scan"] = [{"name": c["name"], "in": c["in"], "out": (lambda sc: {"scan": sc, "errors": bf.check_scan(sc) if sc else []})(
+        bf.build_scan(c["in"]))} for c in cases["scan"]]
+    v["derive"] = [{"name": c["name"], "in": c["in"], "out": bf.derive_decay(c["in"]["scan"], c["in"]["chip"], **c["in"].get("opts", {}))}
+                   for c in cases["derive"]]
     v["variant"] = [{"name": c["name"], "in": c["in"],
                      "out": bf.variant(*(bf.parse_record(x)["record"] for x in c["in"]))} for c in cases["variant"]]
     v["evidence"] = [{"name": c["name"], "in": c["in"],
