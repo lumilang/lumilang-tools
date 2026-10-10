@@ -266,8 +266,8 @@ export function deriveDecay(sc, chip, { capUs = sc.cap_us, trials = sc.trials, s
     obs[Number(g)] = {
       declined: tr[0][0] === -3,
       rp: least(tr.map((t) => t[0]).filter((x) => x >= 0)),
-      fall: least(tr.map((t) => t[3]).filter((x) => x > 0 && x < capUs)),
-      rise: least(tr.map((t) => t[2]).filter((x) => x > 0 && x < capUs)),
+      fall: least(tr.map((t) => t[3]).filter((x) => x >= 0 && x < capUs)),
+      rise: least(tr.map((t) => t[2]).filter((x) => x >= 0 && x < capUs)),
     };
   }
   const grp = (g) => (chip === "ESP32-S3" && g >= 26 ? 1 : 0);

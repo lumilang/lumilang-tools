@@ -135,7 +135,7 @@
    }
   },
   {
-   "name": "the same scan read as the quick form: cap 300 us, one trial, held pins left out",
+   "name": "the same scan read as the quick form: cap 1000 us, one trial, held pins left out",
    "in": {
     "scan": {
      "v": 1,
@@ -258,7 +258,7 @@
     },
     "chip": "ESP32-S3",
     "opts": {
-     "cap_us": 300,
+     "cap_us": 1000,
      "trials": 1,
      "skip_held": true
     }
