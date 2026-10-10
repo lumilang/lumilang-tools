@@ -65,10 +65,19 @@
        "mvd": null
       }
      },
-     "decay": {
+     "decay_mode": "full",
+     "decay_full": {
       "1": "bmn",
       "11": "sun"
      },
+     "decay_quick": null,
+     "decay": {
+      "1": "bnn",
+      "11": "sun"
+     },
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": [
       {
        "sda": 19,
@@ -122,7 +131,13 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": null,
      "user": null
     }
@@ -201,7 +216,13 @@
        "mvd": null
       }
      },
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": null,
      "user": null
     }
@@ -274,7 +295,13 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": null,
      "user": null
     }
@@ -349,7 +376,13 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": null,
      "user": null
     }
@@ -544,7 +577,13 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": [
       {
        "sda": 19,
@@ -792,7 +831,13 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": [
       {
        "sda": 19,
@@ -866,7 +911,13 @@
        "mvd": null
       }
      },
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": null,
      "user": {
       "shape": "round",
@@ -922,7 +973,13 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "decay_mode": null,
+     "decay_full": null,
+     "decay_quick": null,
      "decay": null,
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
      "i2c": null,
      "user": {
       "touch": "yes"
@@ -949,6 +1006,418 @@
     "ok": false,
     "errors": [
      "user.qs:value"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "a quick record: mode, die temperature, u and n only",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "decay": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu",
+    "decay_mode": "quick",
+    "temp_dc": 243
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": null,
+     "pkg": null,
+     "blk": null,
+     "strap": null,
+     "rst": null,
+     "flash": {
+      "mb": 16,
+      "mfr": null,
+      "dev": null
+     },
+     "psram": null,
+     "con": null,
+     "usb": null,
+     "pins": {
+      "1": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "2": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "3": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "4": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "5": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "6": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "decay_mode": "quick",
+     "decay_full": null,
+     "decay_quick": {
+      "1": "bnn",
+      "2": "bun",
+      "3": "bnn",
+      "4": "sun",
+      "5": "bnn",
+      "6": "bnu"
+     },
+     "decay": {
+      "1": "bnn",
+      "2": "bun",
+      "3": "bnn",
+      "4": "sun",
+      "5": "bnn",
+      "6": "bnu"
+     },
+     "temp_dc": 243,
+     "temp_dc_quick": null,
+     "scan": null,
+     "i2c": null,
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "a collect record holds the full sweep as written beside the quick one, with a temperature each",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
+    "decay_mode": "full",
+    "decay_quick": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu",
+    "temp_dc": 243,
+    "temp_dc_quick": 245,
+    "scan": 1
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": null,
+     "pkg": null,
+     "blk": null,
+     "strap": null,
+     "rst": null,
+     "flash": {
+      "mb": 16,
+      "mfr": null,
+      "dev": null
+     },
+     "psram": null,
+     "con": null,
+     "usb": null,
+     "pins": {
+      "1": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "2": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "3": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "4": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "5": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "6": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "decay_mode": "full",
+     "decay_full": {
+      "1": "bmn",
+      "2": "bum",
+      "3": "bmm",
+      "4": "sun",
+      "5": "bnn",
+      "6": "bmu"
+     },
+     "decay_quick": {
+      "1": "bnn",
+      "2": "bun",
+      "3": "bnn",
+      "4": "sun",
+      "5": "bnn",
+      "6": "bnu"
+     },
+     "decay": {
+      "1": "bnn",
+      "2": "bun",
+      "3": "bnn",
+      "4": "sun",
+      "5": "bnn",
+      "6": "bnu"
+     },
+     "temp_dc": 243,
+     "temp_dc_quick": 245,
+     "scan": 1,
+     "i2c": null,
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "decay without a mode is a full sweep",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu"
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 1,
+     "src": "probe",
+     "fw": "x",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": null,
+     "pkg": null,
+     "blk": null,
+     "strap": null,
+     "rst": null,
+     "flash": {
+      "mb": 16,
+      "mfr": null,
+      "dev": null
+     },
+     "psram": null,
+     "con": null,
+     "usb": null,
+     "pins": {
+      "1": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "2": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "3": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "4": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "5": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "6": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "decay_mode": "full",
+     "decay_full": {
+      "1": "bmn",
+      "2": "bum",
+      "3": "bmm",
+      "4": "sun",
+      "5": "bnn",
+      "6": "bmu"
+     },
+     "decay_quick": null,
+     "decay": {
+      "1": "bnn",
+      "2": "bun",
+      "3": "bnn",
+      "4": "sun",
+      "5": "bnn",
+      "6": "bnu"
+     },
+     "temp_dc": null,
+     "temp_dc_quick": null,
+     "scan": null,
+     "i2c": null,
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "a quick record cannot hold m",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
+    "decay_mode": "quick"
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay:alphabet"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "a quick section cannot hold m, nor sit beside a quick main section",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
+    "decay_mode": "quick",
+    "decay_quick": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu"
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay:alphabet",
+     "decay_quick:alphabet",
+     "decay_quick:mode"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "unknown decay mode and a die temperature out of range",
+   "in": {
+    "v": 1,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
+    "decay_mode": "slow",
+    "temp_dc": 2000
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay_mode:value",
+     "temp_dc:value"
     ],
     "warnings": [],
     "record": null

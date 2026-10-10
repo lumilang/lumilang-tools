@@ -34,7 +34,7 @@ const CLASSES = "FHLAXUORBN";
 const PSRAM_MODES = ["oct", "quad", "hex", "none"];
 const PSRAM_SRC = ["efuse", "mr", "none"];
 const RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "pkg", "blk", "strap", "rst", "flash", "psram",
-  "con", "usb", "pins", "decay", "i2c", "user"];
+  "con", "usb", "pins", "decay", "decay_mode", "decay_quick", "temp_dc", "temp_dc_quick", "scan", "i2c", "user"];
 const HEX2 = /^[0-9a-f]{2}$/;
 const HEX4 = /^[0-9a-f]{4}$/;
 const PRINTABLE = /^[\x20-\x7e]*$/;
@@ -98,7 +98,18 @@ export function checkRecord(r) {
     }
   }
   if ("pins" in r && parsePins(r.pins) === null) e.push("pins:syntax");
-  if ("decay" in r && parseDecay(r.decay) === null) e.push("decay:syntax");
+  const dec = "decay" in r ? parseDecay(r.decay) : null;
+  if ("decay" in r && dec === null) e.push("decay:syntax");
+  if ("decay_mode" in r && !(["quick", "full"].includes(r.decay_mode) && "decay" in r)) e.push("decay_mode:value");
+  if (r.decay_mode === "quick" && dec && Object.values(dec).some((c) => c.includes("m"))) e.push("decay:alphabet");
+  if ("decay_quick" in r) {
+    const q = parseDecay(r.decay_quick);
+    if (q === null) e.push("decay_quick:syntax");
+    else if (Object.values(q).some((c) => c.includes("m"))) e.push("decay_quick:alphabet");
+    if (r.decay_mode === "quick" || !("decay" in r)) e.push("decay_quick:mode");
+  }
+  if ("scan" in r && !(isInt(r.scan) && r.scan >= 1)) e.push("scan:value");
+  for (const k of ["temp_dc", "temp_dc_quick"]) if (k in r && !intOrNull(r[k], -400, 1500)) e.push(`${k}:value`);
   if ("i2c" in r && parseI2c(r.i2c) === null) e.push("i2c:syntax");
   if ("user" in r) {
     if (!isObj(r.user)) e.push("user:type");
@@ -178,7 +189,7 @@ export function parsePins(s) {
   return ascending(gs) ? out : null;
 }
 
-/** `decay` string -> {gpio: "bmn"}, or null. */
+/** `decay` string -> {gpio: "bmn"}, or null. Classes are kept as written: stored records keep the full sweep's m. */
 export function parseDecay(s) {
   if (typeof s !== "string" || s.length === 0) return null;
   const out = {};
@@ -192,6 +203,94 @@ export function parseDecay(s) {
     out[String(g)] = m[2] + m[3] + m[4];
   }
   return ascending(gs) ? out : null;
+}
+
+/** The quick sweep cannot tell m from n, so the matcher reads m as n on both sides, at compare time only. */
+export const foldDecay = (d) => (d === null ? null : Object.fromEntries(Object.entries(d).map(([g, c]) => [g, c.replace(/m/g, "n")])));
+
+// ---------------------------------------------------------------------------------------------- the raw scan
+// A scan is what a decay sweep measured, per pin and per trial: [pulled rise cycles, pulled fall cycles, first rise
+// crossing us, first fall crossing us]; a negative number is a code (-1 no crossing, -2 no start, -3 declined). Classes
+// are derived from it with whatever thresholds the reader wants and are never what is stored.
+
+const SCAN_HELD = ["held_high", "held_low"];
+const PULL_B_PCT = 105; // percent of the pad group's median pulled rise that still counts as the median's class b
+
+/** The `fpscan` console lines of one sweep (objects) -> the scan, or null when begin or done is missing. */
+export function buildScan(lines) {
+  let begin = null, done = null;
+  const pins = {};
+  for (const ln of lines) {
+    if (!isObj(ln) || ln.t !== "fpscan") continue;
+    if (ln.phase === "begin") begin = ln;
+    else if (ln.phase === "done") done = ln;
+    else if ("g" in ln) pins[String(ln.g)] = { seq: ln.seq, state: ln.state, tr: ln.tr };
+  }
+  if (begin === null || done === null) return null;
+  const out = { v: 1 };
+  for (const k of ["sweep", "cap_us", "trials", "pull_cap_us", "watch_us", "order", "cpu_mhz"]) out[k] = begin[k];
+  out.temp_dc = [begin.temp_dc ?? null, done.temp_dc ?? null];
+  out.ms = done.ms;
+  out.pins = Object.fromEntries(Object.entries(pins).sort((a, b) => Number(a[0]) - Number(b[0])));
+  return out;
+}
+
+/** -> `field:code` strings; empty means a reader accepts the scan. */
+export function checkScan(sc) {
+  if (!isObj(sc) || sc.v !== 1 || !["quick", "full"].includes(sc.sweep)) return ["scan:type"];
+  const e = [];
+  for (const k of ["cap_us", "trials", "pull_cap_us", "watch_us", "cpu_mhz", "ms"]) if (!isInt(sc[k])) e.push(`${k}:value`);
+  if (!["up", "down"].includes(sc.order)) e.push("order:value");
+  const t = sc.temp_dc;
+  if (!(Array.isArray(t) && t.length === 2 && t.every((x) => intOrNull(x, -400, 1500)))) e.push("temp_dc:value");
+  if (!isObj(sc.pins)) return [...e, "pins:type"];
+  for (const [g, p] of Object.entries(sc.pins)) {
+    const ok = /^\d+$/.test(g) && Number(g) <= 63 && isObj(p) && isInt(p.seq) && typeof p.state === "string"
+      && Array.isArray(p.tr) && p.tr.every((x) => Array.isArray(x) && x.length === 4 && x.every(isInt));
+    if (!ok) e.push(`pins.${g}:value`);
+  }
+  return e;
+}
+
+/**
+ * Decay classes from a scan, as the record's `decay` string form {gpio: "bmn"}. `capUs` counts a crossing at or after it
+ * as none, `trials` uses the first trials only, `skipHeld` leaves out the pins the inventory found held. The defaults
+ * are the sweep's own settings, which reproduce what the firmware wrote.
+ */
+export function deriveDecay(sc, chip, { capUs = sc.cap_us, trials = sc.trials, skipHeld = false } = {}) {
+  const obs = {};
+  for (const [g, p] of Object.entries(sc.pins)) {
+    const tr = p.tr.slice(0, trials);
+    if (tr.length === 0 || (skipHeld && SCAN_HELD.includes(p.state))) continue;
+    const least = (xs) => (xs.length ? Math.min(...xs) : -1);
+    obs[Number(g)] = {
+      declined: tr[0][0] === -3,
+      rp: least(tr.map((t) => t[0]).filter((x) => x >= 0)),
+      fall: least(tr.map((t) => t[3]).filter((x) => x > 0 && x < capUs)),
+      rise: least(tr.map((t) => t[2]).filter((x) => x > 0 && x < capUs)),
+    };
+  }
+  const grp = (g) => (chip === "ESP32-S3" && g >= 26 ? 1 : 0);
+  const med = {};
+  for (const gr of [0, 1]) {
+    const v = Object.entries(obs).filter(([g, o]) => !o.declined && o.rp >= 0 && grp(Number(g)) === gr).map(([, o]) => o.rp)
+      .sort((a, b) => a - b);
+    const n = v.length;
+    med[gr] = n === 0 ? 0 : n % 2 ? v[(n - 1) / 2] : Math.floor((v[n / 2 - 1] + v[n / 2]) / 2);
+  }
+  const cross = (us) => (us < 0 ? "n" : us < 1000 ? "u" : "m");
+  const out = {};
+  for (const g of Object.keys(obs).map(Number).sort((a, b) => a - b)) {
+    const o = obs[g];
+    if (o.declined) {
+      out[String(g)] = "dnn";
+      continue;
+    }
+    const m = med[grp(g)];
+    const pull = o.rp < 0 ? "h" : o.rp * 100 < m * PULL_B_PCT ? "b" : o.rp < m * 3 ? "s" : "v";
+    out[String(g)] = pull + cross(o.fall) + cross(o.rise);
+  }
+  return out;
 }
 
 /** `i2c` array -> normalised copy, or null. */
@@ -238,6 +337,26 @@ export function parseRecord(input) {
   return { ok: true, errors: [], warnings, record: normalise(obj) };
 }
 
+/**
+ * `decay_mode` (absent means full: every record before the quick sweep), `decay_full` and `decay_quick` as written,
+ * and `decay`, the form the matcher compares: the quick classes where the record has them, else the full ones, m as n.
+ */
+function normaliseDecay(r) {
+  const mode = "decay" in r ? r.decay_mode ?? "full" : null;
+  const written = "decay" in r ? parseDecay(r.decay) : null;
+  const full = mode === "full" ? written : null;
+  const quick = "decay_quick" in r ? parseDecay(r.decay_quick) : mode === "quick" ? written : null;
+  return { decay_mode: mode, decay_full: full, decay_quick: quick, decay: foldDecay(quick ?? full) };
+}
+
+/** Where one record holds both sweeps: {pins, agree}, the pins whose full class, m read as n, equals the quick one. */
+export function decayAgreement(r) {
+  const f = foldDecay(r.decay_full), q = r.decay_quick;
+  if (!f || !q) return { pins: 0, agree: 0 };
+  const G = Object.keys(f).filter((g) => g in q);
+  return { pins: G.length, agree: G.filter((g) => f[g] === q[g]).length };
+}
+
 function normalise(r) {
   const n = {
     v: r.v, src: r.src, fw: r.fw, chip: r.chip, rev: r.rev,
@@ -247,7 +366,10 @@ function normalise(r) {
     con: r.con ? { u0: r.con.u0 ?? null, usj: r.con.usj ?? null } : null,
     usb: r.usb ? { vid: r.usb.vid, pid: r.usb.pid } : null,
     pins: "pins" in r ? parsePins(r.pins) : null,
-    decay: "decay" in r ? parseDecay(r.decay) : null,
+    ...normaliseDecay(r),
+    temp_dc: r.temp_dc ?? null,
+    temp_dc_quick: r.temp_dc_quick ?? null,
+    scan: r.scan ?? null,
     i2c: "i2c" in r ? parseI2c(r.i2c) : null,
     user: isObj(r.user) ? Object.fromEntries(USER_QUESTIONS.filter((q) => userAnswerOk(q, r.user[q])).map((q) => [q, r.user[q]])) : null,
   };
@@ -481,7 +603,7 @@ function deepFreeze(o) {
 
 /** The model the matcher weighs by (model/model.json): integer weights in centibits, thresholds, answer channel. */
 // BEGIN MODEL (generated by python/estimate_model.py from model/model.json; do not edit)
-export const MODEL = deepFreeze({"answers":{"diagonal":{"adjacent":0.8,"pdk":0.3,"rho":0.75,"w":{"2to3":{"2to3":141,"3to4":-65,"4to5":-336,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-154},"3to4":{"2to3":-150,"3to4":226,"4to5":-36,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-454},"4to5":{"2to3":-450,"3to4":-65,"4to5":255,"5to6":72,"6to8":-226,"gt8":-76,"lt2":-454},"5to6":{"2to3":-450,"3to4":-365,"4to5":-36,"5to6":363,"6to8":74,"gt8":-76,"lt2":-454},"6to8":{"2to3":-450,"3to4":-365,"4to5":-336,"5to6":72,"6to8":365,"gt8":224,"lt2":-454},"gt8":{"2to3":-482,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":174,"gt8":515,"lt2":-486},"lt2":{"2to3":-50,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":-258,"gt8":-108,"lt2":137}}},"resolution":{"diff":-174,"pdk":0.9,"rho":0.7,"same":{"1024x600":464,"1168x540":622,"1232x568":622,"1280x720":622,"1280x800":622,"128x128":390,"128x64":564,"160x128":622,"160x80":464,"240x135":405,"240x170":622,"240x240":297,"280x240":622,"284x240":622,"294x126":622,"296x240":622,"320x170":422,"320x172":490,"320x240":193,"360x360":564,"400x300":622,"412x412":622,"448x368":622,"456x280":564,"480x222":522,"480x272":464,"480x320":352,"480x480":331,"502x410":622,"600x450":564,"640x172":622,"640x180":622,"72x40":622,"800x480":264,"960x376":622,"_":722}},"shape":{"pdk":0.02,"rho":0.97,"w":{"rect":{"rect":44,"round":-302,"square":-345},"round":{"rect":-557,"round":300,"square":-345},"square":{"rect":-557,"round":-302,"square":256}}},"tech":{"pdk":0.05,"rho":0.95,"w":{"colour":{"colour":6,"epaper":-110,"mono":-49},"epaper":{"colour":-519,"epaper":415,"mono":-49},"mono":{"colour":-519,"epaper":-110,"mono":476}}},"touch":{"pdk":0.1,"rho":0.85,"w":{"no":{"no":38,"yes":-122},"yes":{"no":-212,"yes":129}}}},"decay":{"diff":-78,"same":79},"format":"board-fingerprint-model","i2c":{"diff":-272,"same":140},"mv":{"diff":-304,"same":118},"pins":{"diff":{"AF":-268,"AH":-292,"AL":-308,"AX":-235,"FA":-284,"FH":-280,"FL":-304,"FX":-284,"HA":-293,"HF":-268,"HL":-307,"HX":-304,"LA":-300,"LF":-268,"LH":-297,"LX":-243,"XA":-135,"XF":-190,"XH":-297,"XL":-226},"lam":{"ESP32":{"0":[-24,-90],"12":[-41,-60],"13":[-40,-62],"14":[-42,-59],"15":[-37,-66],"16":[-18,-110],"17":[-18,-110],"18":[-28,-81],"19":[-35,-70],"2":[-41,-60],"21":[-34,-70],"22":[-29,-79],"23":[-40,-62],"25":[-32,-74],"26":[-28,-82],"27":[-40,-62],"32":[-35,-69],"33":[-25,-87],"36":[-19,-105],"38":[-17,-112],"39":[-20,-103],"4":[-34,-70],"5":[-32,-73],"9":[-16,-115],"_":[-16,-116]},"ESP32-C3":{"0":[-28,-82],"1":[-24,-91],"10":[-37,-65],"2":[-33,-73],"3":[-33,-73],"4":[-28,-82],"5":[-48,-52],"6":[-43,-58],"7":[-37,-65],"8":[-28,-82],"9":[-20,-103],"_":[-16,-116]},"ESP32-C5":{"10":[-39,-63],"2":[-27,-85],"23":[-39,-63],"24":[-39,-63],"25":[-27,-85],"26":[-39,-63],"3":[-27,-85],"5":[-27,-85],"6":[-39,-63],"7":[-39,-63],"8":[-27,-85],"9":[-27,-85],"_":[-16,-116]},"ESP32-C6":{"11":[-24,-91],"12":[-24,-91],"14":[-43,-58],"15":[-43,-58],"16":[-24,-91],"17":[-24,-91],"19":[-24,-91],"20":[-24,-91],"21":[-33,-73],"22":[-33,-73],"4":[-24,-91],"5":[-33,-73],"6":[-33,-73],"7":[-33,-73],"_":[-16,-116]},"ESP32-H2":{"_":[-16,-116]},"ESP32-P4":{"12":[-19,-106],"15":[-19,-106],"16":[-19,-106],"17":[-19,-106],"18":[-19,-106],"19":[-19,-106],"20":[-19,-106],"22":[-25,-89],"23":[-31,-76],"26":[-19,-106],"27":[-22,-97],"31":[-25,-89],"32":[-22,-97],"41":[-19,-106],"51":[-19,-106],"7":[-22,-97],"8":[-22,-97],"_":[-16,-116]},"ESP32-S2":{"10":[-27,-85],"11":[-35,-69],"12":[-27,-85],"13":[-31,-77],"14":[-27,-85],"15":[-35,-69],"16":[-27,-85],"21":[-23,-94],"3":[-19,-104],"33":[-23,-94],"34":[-23,-94],"35":[-31,-77],"36":[-31,-77],"37":[-23,-94],"38":[-19,-104],"39":[-27,-85],"4":[-19,-104],"40":[-31,-77],"41":[-23,-94],"42":[-19,-104],"45":[-27,-85],"5":[-19,-104],"6":[-23,-94],"7":[-23,-94],"8":[-23,-94],"9":[-27,-85],"_":[-16,-116]},"ESP32-S3":{"0":[-31,-77],"1":[-20,-103],"10":[-35,-68],"11":[-47,-53],"12":[-48,-52],"13":[-45,-55],"14":[-41,-61],"15":[-37,-66],"16":[-36,-67],"17":[-33,-73],"18":[-36,-68],"19":[-32,-74],"2":[-27,-84],"20":[-33,-73],"21":[-23,-95],"3":[-30,-79],"33":[-17,-112],"34":[-18,-109],"35":[-19,-106],"36":[-19,-106],"37":[-18,-109],"38":[-44,-56],"39":[-29,-79],"4":[-23,-93],"40":[-29,-80],"41":[-26,-86],"42":[-26,-85],"43":[-17,-114],"44":[-17,-113],"45":[-39,-63],"46":[-19,-105],"47":[-38,-64],"48":[-22,-95],"5":[-33,-72],"50":[-16,-115],"51":[-16,-115],"6":[-31,-75],"7":[-25,-90],"8":[-32,-74],"9":[-31,-76],"_":[-16,-116]}},"phi":{"A":-75,"H":-65,"L":-154,"X":-152},"same":{"A":-7,"F":-6,"H":-5,"L":-7,"X":-24}},"prior":{"new_max":0.9,"new_min":0.1},"strap":{"diff":-487,"same":196},"thresholds":{"MIN_DECAY":6,"MIN_LOADED":4,"T_MARGIN":200,"T_MATCH":300,"T_NEW":0},"unit":"centibit","usb":{"diff":{"1027":-417,"12346":-391,"4292":-400,"6790":-358,"_":-425},"same":{"1027":325,"12346":193,"4292":225,"6790":125,"_":425}},"v":1});
+export const MODEL = deepFreeze({"answers":{"diagonal":{"adjacent":0.8,"pdk":0.3,"rho":0.75,"w":{"2to3":{"2to3":141,"3to4":-65,"4to5":-336,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-154},"3to4":{"2to3":-150,"3to4":226,"4to5":-36,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-454},"4to5":{"2to3":-450,"3to4":-65,"4to5":255,"5to6":72,"6to8":-226,"gt8":-76,"lt2":-454},"5to6":{"2to3":-450,"3to4":-365,"4to5":-36,"5to6":363,"6to8":74,"gt8":-76,"lt2":-454},"6to8":{"2to3":-450,"3to4":-365,"4to5":-336,"5to6":72,"6to8":365,"gt8":224,"lt2":-454},"gt8":{"2to3":-482,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":174,"gt8":515,"lt2":-486},"lt2":{"2to3":-50,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":-258,"gt8":-108,"lt2":137}}},"resolution":{"diff":-174,"pdk":0.9,"rho":0.7,"same":{"1024x600":464,"1168x540":622,"1232x568":622,"1280x720":622,"1280x800":622,"128x128":390,"128x64":564,"160x128":622,"160x80":464,"240x135":405,"240x170":622,"240x240":297,"280x240":622,"284x240":622,"294x126":622,"296x240":622,"320x170":422,"320x172":490,"320x240":193,"360x360":564,"400x300":622,"412x412":622,"448x368":622,"456x280":564,"480x222":522,"480x272":464,"480x320":352,"480x480":331,"502x410":622,"600x450":564,"640x172":622,"640x180":622,"72x40":622,"800x480":264,"960x376":622,"_":722}},"shape":{"pdk":0.02,"rho":0.97,"w":{"rect":{"rect":44,"round":-302,"square":-345},"round":{"rect":-557,"round":300,"square":-345},"square":{"rect":-557,"round":-302,"square":256}}},"tech":{"pdk":0.05,"rho":0.95,"w":{"colour":{"colour":6,"epaper":-110,"mono":-49},"epaper":{"colour":-519,"epaper":415,"mono":-49},"mono":{"colour":-519,"epaper":-110,"mono":476}}},"touch":{"pdk":0.1,"rho":0.85,"w":{"no":{"no":38,"yes":-122},"yes":{"no":-212,"yes":129}}}},"decay":{"diff":-82,"same":72},"format":"board-fingerprint-model","i2c":{"diff":-272,"same":140},"mv":{"diff":-304,"same":118},"pins":{"diff":{"AF":-268,"AH":-292,"AL":-308,"AX":-235,"FA":-284,"FH":-280,"FL":-304,"FX":-284,"HA":-293,"HF":-268,"HL":-307,"HX":-304,"LA":-300,"LF":-268,"LH":-297,"LX":-243,"XA":-135,"XF":-190,"XH":-297,"XL":-226},"lam":{"ESP32":{"0":[-24,-90],"12":[-41,-60],"13":[-40,-62],"14":[-42,-59],"15":[-37,-66],"16":[-18,-110],"17":[-18,-110],"18":[-28,-81],"19":[-35,-70],"2":[-41,-60],"21":[-34,-70],"22":[-29,-79],"23":[-40,-62],"25":[-32,-74],"26":[-28,-82],"27":[-40,-62],"32":[-35,-69],"33":[-25,-87],"36":[-19,-105],"38":[-17,-112],"39":[-20,-103],"4":[-34,-70],"5":[-32,-73],"9":[-16,-115],"_":[-16,-116]},"ESP32-C3":{"0":[-28,-82],"1":[-24,-91],"10":[-37,-65],"2":[-33,-73],"3":[-33,-73],"4":[-28,-82],"5":[-48,-52],"6":[-43,-58],"7":[-37,-65],"8":[-28,-82],"9":[-20,-103],"_":[-16,-116]},"ESP32-C5":{"10":[-39,-63],"2":[-27,-85],"23":[-39,-63],"24":[-39,-63],"25":[-27,-85],"26":[-39,-63],"3":[-27,-85],"5":[-27,-85],"6":[-39,-63],"7":[-39,-63],"8":[-27,-85],"9":[-27,-85],"_":[-16,-116]},"ESP32-C6":{"11":[-24,-91],"12":[-24,-91],"14":[-43,-58],"15":[-43,-58],"16":[-24,-91],"17":[-24,-91],"19":[-24,-91],"20":[-24,-91],"21":[-33,-73],"22":[-33,-73],"4":[-24,-91],"5":[-33,-73],"6":[-33,-73],"7":[-33,-73],"_":[-16,-116]},"ESP32-H2":{"_":[-16,-116]},"ESP32-P4":{"12":[-19,-106],"15":[-19,-106],"16":[-19,-106],"17":[-19,-106],"18":[-19,-106],"19":[-19,-106],"20":[-19,-106],"22":[-25,-89],"23":[-31,-76],"26":[-19,-106],"27":[-22,-97],"31":[-25,-89],"32":[-22,-97],"41":[-19,-106],"51":[-19,-106],"7":[-22,-97],"8":[-22,-97],"_":[-16,-116]},"ESP32-S2":{"10":[-27,-85],"11":[-35,-69],"12":[-27,-85],"13":[-31,-77],"14":[-27,-85],"15":[-35,-69],"16":[-27,-85],"21":[-23,-94],"3":[-19,-104],"33":[-23,-94],"34":[-23,-94],"35":[-31,-77],"36":[-31,-77],"37":[-23,-94],"38":[-19,-104],"39":[-27,-85],"4":[-19,-104],"40":[-31,-77],"41":[-23,-94],"42":[-19,-104],"45":[-27,-85],"5":[-19,-104],"6":[-23,-94],"7":[-23,-94],"8":[-23,-94],"9":[-27,-85],"_":[-16,-116]},"ESP32-S3":{"0":[-31,-77],"1":[-20,-103],"10":[-35,-68],"11":[-47,-53],"12":[-48,-52],"13":[-45,-55],"14":[-41,-61],"15":[-37,-66],"16":[-36,-67],"17":[-33,-73],"18":[-36,-68],"19":[-32,-74],"2":[-27,-84],"20":[-33,-73],"21":[-23,-95],"3":[-30,-79],"33":[-17,-112],"34":[-18,-109],"35":[-19,-106],"36":[-19,-106],"37":[-18,-109],"38":[-44,-56],"39":[-29,-79],"4":[-23,-93],"40":[-29,-80],"41":[-26,-86],"42":[-26,-85],"43":[-17,-114],"44":[-17,-113],"45":[-39,-63],"46":[-19,-105],"47":[-38,-64],"48":[-22,-95],"5":[-33,-72],"50":[-16,-115],"51":[-16,-115],"6":[-31,-75],"7":[-25,-90],"8":[-32,-74],"9":[-31,-76],"_":[-16,-116]}},"phi":{"A":-75,"H":-65,"L":-154,"X":-152},"same":{"A":-7,"F":-6,"H":-5,"L":-7,"X":-24}},"prior":{"new_max":0.9,"new_min":0.1},"strap":{"diff":-487,"same":196},"thresholds":{"MIN_DECAY":6,"MIN_LOADED":4,"T_MARGIN":200,"T_MATCH":300,"T_NEW":0},"unit":"centibit","usb":{"diff":{"1027":-417,"12346":-391,"4292":-400,"6790":-358,"_":-425},"same":{"1027":325,"12346":193,"4292":225,"6790":125,"_":425}},"v":1});
 // END MODEL
 
 /** log2(x) in centibits, rounded half up: the one rounding of a probability both implementations use. */

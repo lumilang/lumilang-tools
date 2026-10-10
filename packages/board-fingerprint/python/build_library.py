@@ -26,7 +26,7 @@ ROOT = os.path.dirname(HERE)
 LIB = os.path.join(ROOT, "library")
 SAMPLES = os.path.join(LIB, "samples")
 OUT = os.path.join(ROOT, "library.json")
-SAMPLE_KEYS = ["board", "sample", "unit", "prov", "fp"]
+SAMPLE_KEYS = ["board", "sample", "unit", "prov", "fp"]  # a sample may add `scan`; library.json leaves it out
 ORIGINS = ["bench", "confirmed"]
 EPD = re.compile(r"^(EPD|SSD16|SSD1675|SSD1677|SSD1619|SSD1608|UC81|IL03|IL38|IT8951|JD79|GDE)", re.I)
 MONO = {"SSD1306", "SH1106", "SH1107", "SSD1309", "ST7567"}
@@ -42,9 +42,13 @@ def load_samples():
         if not f.endswith(".json"):
             continue
         s = json.load(open(os.path.join(SAMPLES, f)))
-        if list(s) != SAMPLE_KEYS:
-            problems.append(f"{f}: keys must be {SAMPLE_KEYS}")
+        if list(s) not in (SAMPLE_KEYS, SAMPLE_KEYS + ["scan"]):
+            problems.append(f"{f}: keys must be {SAMPLE_KEYS}, then optionally scan")
             continue
+        for sweep, sc in (s.get("scan") or {}).items():
+            bad = bf.check_scan(sc) if sc.get("sweep") == sweep else ["scan:sweep"]
+            if bad:
+                problems.append(f"{f}: scan.{sweep}: {bad}")
         if f != f"{s['board'].replace(':', '_')}--{s['sample']}.json":
             problems.append(f"{f}: file name must be <board>--<sample>.json")
         if s["prov"].get("origin") not in ORIGINS:

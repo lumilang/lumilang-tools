@@ -42,7 +42,7 @@ MEASURED = "FHLAXU"
 PSRAM_MODES = ["oct", "quad", "hex", "none"]
 PSRAM_SRC = ["efuse", "mr", "none"]
 RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "pkg", "blk", "strap", "rst", "flash", "psram",
-               "con", "usb", "pins", "decay", "i2c", "user"]
+               "con", "usb", "pins", "decay", "decay_mode", "decay_quick", "temp_dc", "temp_dc_quick", "scan", "i2c", "user"]
 HEX2 = re.compile(r"[0-9a-f]{2}")
 HEX4 = re.compile(r"[0-9a-f]{4}")
 PRINTABLE = re.compile(r"[\x20-\x7e]*")
@@ -188,8 +188,26 @@ def check_record(r):
                     e.append(f"usb.{k}:value")
     if "pins" in r and parse_pins(r["pins"]) is None:
         e.append("pins:syntax")
-    if "decay" in r and parse_decay(r["decay"]) is None:
+    dec = parse_decay(r["decay"]) if "decay" in r else None
+    if "decay" in r and dec is None:
         e.append("decay:syntax")
+    if "decay_mode" in r and not (r["decay_mode"] in ("quick", "full") and "decay" in r):
+        e.append("decay_mode:value")
+    if r.get("decay_mode") == "quick" and dec and any("m" in c for c in dec.values()):
+        e.append("decay:alphabet")
+    if "decay_quick" in r:
+        q = parse_decay(r["decay_quick"])
+        if q is None:
+            e.append("decay_quick:syntax")
+        elif any("m" in c for c in q.values()):
+            e.append("decay_quick:alphabet")
+        if r.get("decay_mode") == "quick" or "decay" not in r:
+            e.append("decay_quick:mode")
+    if "scan" in r and not (_is_int(r["scan"]) and r["scan"] >= 1):
+        e.append("scan:value")
+    for k in ("temp_dc", "temp_dc_quick"):
+        if k in r and not _int_or_null(r[k], -400, 1500):
+            e.append(f"{k}:value")
     if "i2c" in r and parse_i2c(r["i2c"]) is None:
         e.append("i2c:syntax")
     if "user" in r:
@@ -255,7 +273,7 @@ def parse_pins(s):
 
 
 def parse_decay(s):
-    """`decay` string -> {gpio: "bmn"}, or None."""
+    """`decay` string -> {gpio: "bmn"}, or None. Classes are kept as written: stored records keep the full sweep's m."""
     if not isinstance(s, str) or not s:
         return None
     out, gs = {}, []
@@ -269,6 +287,109 @@ def parse_decay(s):
         gs.append(g)
         out[str(g)] = m.group(2) + m.group(3) + m.group(4)
     return out if _ascending(gs) else None
+
+
+def fold_decay(d):
+    """The quick sweep cannot tell m from n, so the matcher reads m as n on both sides, at compare time only."""
+    return None if d is None else {g: c.replace("m", "n") for g, c in d.items()}
+
+
+# ------------------------------------------------------------------------------------------------- the raw scan
+# A scan is what a decay sweep measured, per pin and per trial: [pulled rise cycles, pulled fall cycles, first rise
+# crossing us, first fall crossing us]; a negative number is a code (-1 no crossing, -2 no start, -3 declined). Classes
+# are derived from it with whatever thresholds the reader wants and are never what is stored.
+
+SCAN_HELD = ("held_high", "held_low")
+PULL_B_PCT = 105  # percent of the pad group's median pulled rise that still counts as the median's class b
+
+
+def build_scan(lines):
+    """The `fpscan` console lines of one sweep (a list of objects) -> the scan, or None when begin or done is missing."""
+    begin = done = None
+    pins = {}
+    for ln in lines:
+        if not _is_obj(ln) or ln.get("t") != "fpscan":
+            continue
+        if ln.get("phase") == "begin":
+            begin = ln
+        elif ln.get("phase") == "done":
+            done = ln
+        elif "g" in ln:
+            pins[str(ln["g"])] = {"seq": ln["seq"], "state": ln["state"], "tr": ln["tr"]}
+    if begin is None or done is None:
+        return None
+    out = {"v": 1}
+    for k in ("sweep", "cap_us", "trials", "pull_cap_us", "watch_us", "order", "cpu_mhz"):
+        out[k] = begin[k]
+    out["temp_dc"] = [begin.get("temp_dc"), done.get("temp_dc")]
+    out["ms"] = done["ms"]
+    out["pins"] = dict(sorted(pins.items(), key=lambda kv: int(kv[0])))
+    return out
+
+
+def check_scan(sc):
+    """-> `field:code` strings; empty means a reader accepts the scan."""
+    if not _is_obj(sc) or sc.get("v") != 1 or sc.get("sweep") not in ("quick", "full"):
+        return ["scan:type"]
+    e = []
+    for k in ("cap_us", "trials", "pull_cap_us", "watch_us", "cpu_mhz", "ms"):
+        if not _is_int(sc.get(k)):
+            e.append(f"{k}:value")
+    if sc.get("order") not in ("up", "down"):
+        e.append("order:value")
+    t = sc.get("temp_dc")
+    if not (isinstance(t, list) and len(t) == 2 and all(_int_or_null(x, -400, 1500) for x in t)):
+        e.append("temp_dc:value")
+    if not _is_obj(sc.get("pins")):
+        return e + ["pins:type"]
+    for g, p in sc["pins"].items():
+        ok = (g.isdigit() and int(g) <= 63 and _is_obj(p) and _is_int(p.get("seq")) and isinstance(p.get("state"), str)
+              and isinstance(p.get("tr"), list) and all(isinstance(x, list) and len(x) == 4 and all(_is_int(y) for y in x)
+                                                          for x in p["tr"]))
+        if not ok:
+            e.append(f"pins.{g}:value")
+    return e
+
+
+def derive_decay(sc, chip, cap_us=None, trials=None, skip_held=False):
+    """Decay classes from a scan: the record's `decay` string form {gpio: "bmn"}. `cap_us` counts a crossing at or after
+    it as none, `trials` uses the first trials only, `skip_held` leaves out the pins the inventory found held. The
+    defaults are the sweep's own settings, which reproduce what the firmware wrote."""
+    cap = sc["cap_us"] if cap_us is None else cap_us
+    k = sc["trials"] if trials is None else trials
+    obs = {}
+    for g, p in sc["pins"].items():
+        tr = p["tr"][:k]
+        if not tr or (skip_held and p["state"] in SCAN_HELD):
+            continue
+        rp = [t[0] for t in tr if t[0] >= 0]
+        fall = [t[3] for t in tr if 0 < t[3] < cap]
+        rise = [t[2] for t in tr if 0 < t[2] < cap]
+        obs[int(g)] = {"declined": tr[0][0] == -3, "rp": min(rp) if rp else -1, "fall": min(fall) if fall else -1,
+                       "rise": min(rise) if rise else -1}
+
+    def grp(g):
+        return 1 if chip == "ESP32-S3" and g >= 26 else 0
+
+    med = {}
+    for gr in (0, 1):
+        v = sorted(o["rp"] for g, o in obs.items() if not o["declined"] and o["rp"] >= 0 and grp(g) == gr)
+        n = len(v)
+        med[gr] = 0 if not n else v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) // 2
+
+    def cross(us):
+        return "n" if us < 0 else "u" if us < 1000 else "m"
+
+    out = {}
+    for g in sorted(obs):
+        o = obs[g]
+        if o["declined"]:
+            out[str(g)] = "dnn"
+            continue
+        m = med[grp(g)]
+        pull = ("h" if o["rp"] < 0 else "b" if o["rp"] * 100 < m * PULL_B_PCT else "s" if o["rp"] < m * 3 else "v")
+        out[str(g)] = pull + cross(o["fall"]) + cross(o["rise"])
+    return out
 
 
 def parse_i2c(a):
@@ -324,6 +445,26 @@ def _no_constant(name):
     raise ValueError(name)
 
 
+def _normalise_decay(r):
+    """`decay_mode` (absent means full: every record before the quick sweep), `decay_full` and `decay_quick` as written,
+    and `decay`, the form the matcher compares: the quick classes where the record has them, else the full ones, m as n."""
+    mode = r.get("decay_mode", "full") if "decay" in r else None
+    written = parse_decay(r["decay"]) if "decay" in r else None
+    full = written if mode == "full" else None
+    quick = parse_decay(r["decay_quick"]) if "decay_quick" in r else written if mode == "quick" else None
+    return {"decay_mode": mode, "decay_full": full, "decay_quick": quick,
+            "decay": fold_decay(quick if quick is not None else full)}
+
+
+def decay_agreement(r):
+    """Where one record holds both sweeps: {pins, agree}, the pins whose full class, m read as n, equals the quick one."""
+    f, q = fold_decay(r["decay_full"]), r["decay_quick"]
+    if not f or not q:
+        return {"pins": 0, "agree": 0}
+    g = [k for k in f if k in q]
+    return {"pins": len(g), "agree": sum(1 for k in g if f[k] == q[k])}
+
+
 def _normalise(r):
     ps, cn, us = r.get("psram"), r.get("con"), r.get("usb")
     return {
@@ -334,7 +475,10 @@ def _normalise(r):
         "con": {"u0": cn.get("u0"), "usj": cn.get("usj")} if cn else None,
         "usb": {"vid": us["vid"], "pid": us["pid"]} if us else None,
         "pins": parse_pins(r["pins"]) if "pins" in r else None,
-        "decay": parse_decay(r["decay"]) if "decay" in r else None,
+        **_normalise_decay(r),
+        "temp_dc": r.get("temp_dc"),
+        "temp_dc_quick": r.get("temp_dc_quick"),
+        "scan": r.get("scan"),
         "i2c": parse_i2c(r["i2c"]) if "i2c" in r else None,
         "user": {q: r["user"][q] for q in USER_QUESTIONS if _user_answer_ok(q, r["user"].get(q))}
         if _is_obj(r.get("user")) else None,
@@ -586,7 +730,7 @@ def choose_question(pool, asked=(), model=None):
 # ------------------------------------------------------------------------------------------------- the matcher
 
 # BEGIN MODEL (generated by python/estimate_model.py from model/model.json; do not edit)
-MODEL = json.loads(r'''{"answers":{"diagonal":{"adjacent":0.8,"pdk":0.3,"rho":0.75,"w":{"2to3":{"2to3":141,"3to4":-65,"4to5":-336,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-154},"3to4":{"2to3":-150,"3to4":226,"4to5":-36,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-454},"4to5":{"2to3":-450,"3to4":-65,"4to5":255,"5to6":72,"6to8":-226,"gt8":-76,"lt2":-454},"5to6":{"2to3":-450,"3to4":-365,"4to5":-36,"5to6":363,"6to8":74,"gt8":-76,"lt2":-454},"6to8":{"2to3":-450,"3to4":-365,"4to5":-336,"5to6":72,"6to8":365,"gt8":224,"lt2":-454},"gt8":{"2to3":-482,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":174,"gt8":515,"lt2":-486},"lt2":{"2to3":-50,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":-258,"gt8":-108,"lt2":137}}},"resolution":{"diff":-174,"pdk":0.9,"rho":0.7,"same":{"1024x600":464,"1168x540":622,"1232x568":622,"1280x720":622,"1280x800":622,"128x128":390,"128x64":564,"160x128":622,"160x80":464,"240x135":405,"240x170":622,"240x240":297,"280x240":622,"284x240":622,"294x126":622,"296x240":622,"320x170":422,"320x172":490,"320x240":193,"360x360":564,"400x300":622,"412x412":622,"448x368":622,"456x280":564,"480x222":522,"480x272":464,"480x320":352,"480x480":331,"502x410":622,"600x450":564,"640x172":622,"640x180":622,"72x40":622,"800x480":264,"960x376":622,"_":722}},"shape":{"pdk":0.02,"rho":0.97,"w":{"rect":{"rect":44,"round":-302,"square":-345},"round":{"rect":-557,"round":300,"square":-345},"square":{"rect":-557,"round":-302,"square":256}}},"tech":{"pdk":0.05,"rho":0.95,"w":{"colour":{"colour":6,"epaper":-110,"mono":-49},"epaper":{"colour":-519,"epaper":415,"mono":-49},"mono":{"colour":-519,"epaper":-110,"mono":476}}},"touch":{"pdk":0.1,"rho":0.85,"w":{"no":{"no":38,"yes":-122},"yes":{"no":-212,"yes":129}}}},"decay":{"diff":-78,"same":79},"format":"board-fingerprint-model","i2c":{"diff":-272,"same":140},"mv":{"diff":-304,"same":118},"pins":{"diff":{"AF":-268,"AH":-292,"AL":-308,"AX":-235,"FA":-284,"FH":-280,"FL":-304,"FX":-284,"HA":-293,"HF":-268,"HL":-307,"HX":-304,"LA":-300,"LF":-268,"LH":-297,"LX":-243,"XA":-135,"XF":-190,"XH":-297,"XL":-226},"lam":{"ESP32":{"0":[-24,-90],"12":[-41,-60],"13":[-40,-62],"14":[-42,-59],"15":[-37,-66],"16":[-18,-110],"17":[-18,-110],"18":[-28,-81],"19":[-35,-70],"2":[-41,-60],"21":[-34,-70],"22":[-29,-79],"23":[-40,-62],"25":[-32,-74],"26":[-28,-82],"27":[-40,-62],"32":[-35,-69],"33":[-25,-87],"36":[-19,-105],"38":[-17,-112],"39":[-20,-103],"4":[-34,-70],"5":[-32,-73],"9":[-16,-115],"_":[-16,-116]},"ESP32-C3":{"0":[-28,-82],"1":[-24,-91],"10":[-37,-65],"2":[-33,-73],"3":[-33,-73],"4":[-28,-82],"5":[-48,-52],"6":[-43,-58],"7":[-37,-65],"8":[-28,-82],"9":[-20,-103],"_":[-16,-116]},"ESP32-C5":{"10":[-39,-63],"2":[-27,-85],"23":[-39,-63],"24":[-39,-63],"25":[-27,-85],"26":[-39,-63],"3":[-27,-85],"5":[-27,-85],"6":[-39,-63],"7":[-39,-63],"8":[-27,-85],"9":[-27,-85],"_":[-16,-116]},"ESP32-C6":{"11":[-24,-91],"12":[-24,-91],"14":[-43,-58],"15":[-43,-58],"16":[-24,-91],"17":[-24,-91],"19":[-24,-91],"20":[-24,-91],"21":[-33,-73],"22":[-33,-73],"4":[-24,-91],"5":[-33,-73],"6":[-33,-73],"7":[-33,-73],"_":[-16,-116]},"ESP32-H2":{"_":[-16,-116]},"ESP32-P4":{"12":[-19,-106],"15":[-19,-106],"16":[-19,-106],"17":[-19,-106],"18":[-19,-106],"19":[-19,-106],"20":[-19,-106],"22":[-25,-89],"23":[-31,-76],"26":[-19,-106],"27":[-22,-97],"31":[-25,-89],"32":[-22,-97],"41":[-19,-106],"51":[-19,-106],"7":[-22,-97],"8":[-22,-97],"_":[-16,-116]},"ESP32-S2":{"10":[-27,-85],"11":[-35,-69],"12":[-27,-85],"13":[-31,-77],"14":[-27,-85],"15":[-35,-69],"16":[-27,-85],"21":[-23,-94],"3":[-19,-104],"33":[-23,-94],"34":[-23,-94],"35":[-31,-77],"36":[-31,-77],"37":[-23,-94],"38":[-19,-104],"39":[-27,-85],"4":[-19,-104],"40":[-31,-77],"41":[-23,-94],"42":[-19,-104],"45":[-27,-85],"5":[-19,-104],"6":[-23,-94],"7":[-23,-94],"8":[-23,-94],"9":[-27,-85],"_":[-16,-116]},"ESP32-S3":{"0":[-31,-77],"1":[-20,-103],"10":[-35,-68],"11":[-47,-53],"12":[-48,-52],"13":[-45,-55],"14":[-41,-61],"15":[-37,-66],"16":[-36,-67],"17":[-33,-73],"18":[-36,-68],"19":[-32,-74],"2":[-27,-84],"20":[-33,-73],"21":[-23,-95],"3":[-30,-79],"33":[-17,-112],"34":[-18,-109],"35":[-19,-106],"36":[-19,-106],"37":[-18,-109],"38":[-44,-56],"39":[-29,-79],"4":[-23,-93],"40":[-29,-80],"41":[-26,-86],"42":[-26,-85],"43":[-17,-114],"44":[-17,-113],"45":[-39,-63],"46":[-19,-105],"47":[-38,-64],"48":[-22,-95],"5":[-33,-72],"50":[-16,-115],"51":[-16,-115],"6":[-31,-75],"7":[-25,-90],"8":[-32,-74],"9":[-31,-76],"_":[-16,-116]}},"phi":{"A":-75,"H":-65,"L":-154,"X":-152},"same":{"A":-7,"F":-6,"H":-5,"L":-7,"X":-24}},"prior":{"new_max":0.9,"new_min":0.1},"strap":{"diff":-487,"same":196},"thresholds":{"MIN_DECAY":6,"MIN_LOADED":4,"T_MARGIN":200,"T_MATCH":300,"T_NEW":0},"unit":"centibit","usb":{"diff":{"1027":-417,"12346":-391,"4292":-400,"6790":-358,"_":-425},"same":{"1027":325,"12346":193,"4292":225,"6790":125,"_":425}},"v":1}''')
+MODEL = json.loads(r'''{"answers":{"diagonal":{"adjacent":0.8,"pdk":0.3,"rho":0.75,"w":{"2to3":{"2to3":141,"3to4":-65,"4to5":-336,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-154},"3to4":{"2to3":-150,"3to4":226,"4to5":-36,"5to6":-228,"6to8":-226,"gt8":-76,"lt2":-454},"4to5":{"2to3":-450,"3to4":-65,"4to5":255,"5to6":72,"6to8":-226,"gt8":-76,"lt2":-454},"5to6":{"2to3":-450,"3to4":-365,"4to5":-36,"5to6":363,"6to8":74,"gt8":-76,"lt2":-454},"6to8":{"2to3":-450,"3to4":-365,"4to5":-336,"5to6":72,"6to8":365,"gt8":224,"lt2":-454},"gt8":{"2to3":-482,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":174,"gt8":515,"lt2":-486},"lt2":{"2to3":-50,"3to4":-397,"4to5":-368,"5to6":-260,"6to8":-258,"gt8":-108,"lt2":137}}},"resolution":{"diff":-174,"pdk":0.9,"rho":0.7,"same":{"1024x600":464,"1168x540":622,"1232x568":622,"1280x720":622,"1280x800":622,"128x128":390,"128x64":564,"160x128":622,"160x80":464,"240x135":405,"240x170":622,"240x240":297,"280x240":622,"284x240":622,"294x126":622,"296x240":622,"320x170":422,"320x172":490,"320x240":193,"360x360":564,"400x300":622,"412x412":622,"448x368":622,"456x280":564,"480x222":522,"480x272":464,"480x320":352,"480x480":331,"502x410":622,"600x450":564,"640x172":622,"640x180":622,"72x40":622,"800x480":264,"960x376":622,"_":722}},"shape":{"pdk":0.02,"rho":0.97,"w":{"rect":{"rect":44,"round":-302,"square":-345},"round":{"rect":-557,"round":300,"square":-345},"square":{"rect":-557,"round":-302,"square":256}}},"tech":{"pdk":0.05,"rho":0.95,"w":{"colour":{"colour":6,"epaper":-110,"mono":-49},"epaper":{"colour":-519,"epaper":415,"mono":-49},"mono":{"colour":-519,"epaper":-110,"mono":476}}},"touch":{"pdk":0.1,"rho":0.85,"w":{"no":{"no":38,"yes":-122},"yes":{"no":-212,"yes":129}}}},"decay":{"diff":-82,"same":72},"format":"board-fingerprint-model","i2c":{"diff":-272,"same":140},"mv":{"diff":-304,"same":118},"pins":{"diff":{"AF":-268,"AH":-292,"AL":-308,"AX":-235,"FA":-284,"FH":-280,"FL":-304,"FX":-284,"HA":-293,"HF":-268,"HL":-307,"HX":-304,"LA":-300,"LF":-268,"LH":-297,"LX":-243,"XA":-135,"XF":-190,"XH":-297,"XL":-226},"lam":{"ESP32":{"0":[-24,-90],"12":[-41,-60],"13":[-40,-62],"14":[-42,-59],"15":[-37,-66],"16":[-18,-110],"17":[-18,-110],"18":[-28,-81],"19":[-35,-70],"2":[-41,-60],"21":[-34,-70],"22":[-29,-79],"23":[-40,-62],"25":[-32,-74],"26":[-28,-82],"27":[-40,-62],"32":[-35,-69],"33":[-25,-87],"36":[-19,-105],"38":[-17,-112],"39":[-20,-103],"4":[-34,-70],"5":[-32,-73],"9":[-16,-115],"_":[-16,-116]},"ESP32-C3":{"0":[-28,-82],"1":[-24,-91],"10":[-37,-65],"2":[-33,-73],"3":[-33,-73],"4":[-28,-82],"5":[-48,-52],"6":[-43,-58],"7":[-37,-65],"8":[-28,-82],"9":[-20,-103],"_":[-16,-116]},"ESP32-C5":{"10":[-39,-63],"2":[-27,-85],"23":[-39,-63],"24":[-39,-63],"25":[-27,-85],"26":[-39,-63],"3":[-27,-85],"5":[-27,-85],"6":[-39,-63],"7":[-39,-63],"8":[-27,-85],"9":[-27,-85],"_":[-16,-116]},"ESP32-C6":{"11":[-24,-91],"12":[-24,-91],"14":[-43,-58],"15":[-43,-58],"16":[-24,-91],"17":[-24,-91],"19":[-24,-91],"20":[-24,-91],"21":[-33,-73],"22":[-33,-73],"4":[-24,-91],"5":[-33,-73],"6":[-33,-73],"7":[-33,-73],"_":[-16,-116]},"ESP32-H2":{"_":[-16,-116]},"ESP32-P4":{"12":[-19,-106],"15":[-19,-106],"16":[-19,-106],"17":[-19,-106],"18":[-19,-106],"19":[-19,-106],"20":[-19,-106],"22":[-25,-89],"23":[-31,-76],"26":[-19,-106],"27":[-22,-97],"31":[-25,-89],"32":[-22,-97],"41":[-19,-106],"51":[-19,-106],"7":[-22,-97],"8":[-22,-97],"_":[-16,-116]},"ESP32-S2":{"10":[-27,-85],"11":[-35,-69],"12":[-27,-85],"13":[-31,-77],"14":[-27,-85],"15":[-35,-69],"16":[-27,-85],"21":[-23,-94],"3":[-19,-104],"33":[-23,-94],"34":[-23,-94],"35":[-31,-77],"36":[-31,-77],"37":[-23,-94],"38":[-19,-104],"39":[-27,-85],"4":[-19,-104],"40":[-31,-77],"41":[-23,-94],"42":[-19,-104],"45":[-27,-85],"5":[-19,-104],"6":[-23,-94],"7":[-23,-94],"8":[-23,-94],"9":[-27,-85],"_":[-16,-116]},"ESP32-S3":{"0":[-31,-77],"1":[-20,-103],"10":[-35,-68],"11":[-47,-53],"12":[-48,-52],"13":[-45,-55],"14":[-41,-61],"15":[-37,-66],"16":[-36,-67],"17":[-33,-73],"18":[-36,-68],"19":[-32,-74],"2":[-27,-84],"20":[-33,-73],"21":[-23,-95],"3":[-30,-79],"33":[-17,-112],"34":[-18,-109],"35":[-19,-106],"36":[-19,-106],"37":[-18,-109],"38":[-44,-56],"39":[-29,-79],"4":[-23,-93],"40":[-29,-80],"41":[-26,-86],"42":[-26,-85],"43":[-17,-114],"44":[-17,-113],"45":[-39,-63],"46":[-19,-105],"47":[-38,-64],"48":[-22,-95],"5":[-33,-72],"50":[-16,-115],"51":[-16,-115],"6":[-31,-75],"7":[-25,-90],"8":[-32,-74],"9":[-31,-76],"_":[-16,-116]}},"phi":{"A":-75,"H":-65,"L":-154,"X":-152},"same":{"A":-7,"F":-6,"H":-5,"L":-7,"X":-24}},"prior":{"new_max":0.9,"new_min":0.1},"strap":{"diff":-487,"same":196},"thresholds":{"MIN_DECAY":6,"MIN_LOADED":4,"T_MARGIN":200,"T_MATCH":300,"T_NEW":0},"unit":"centibit","usb":{"diff":{"1027":-417,"12346":-391,"4292":-400,"6790":-358,"_":-425},"same":{"1027":325,"12346":193,"4292":225,"6790":125,"_":425}},"v":1}''')
 # END MODEL
 
 

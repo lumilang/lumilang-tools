@@ -103,6 +103,24 @@ class Rules(unittest.TestCase):
         self.assertEqual(em.reliability(priors, cat, few, basis)["shape"], priors["answers"]["shape"]["rho"])
         self.assertLess(em.reliability(priors, cat, many, basis)["shape"], priors["answers"]["shape"]["rho"])
 
+    def test_scans_rederive_the_recorded_classes_and_the_quick_form_agrees(self):
+        # HW-12: the raw scan rebuilds every recorded class; read as the quick sweep it agrees with the full one,
+        # m read as n, on at least 97% of the pins (5 real transcripts).
+        d = os.path.join(ROOT, "library", "samples")
+        n = agree = 0
+        for f in sorted(os.listdir(d)):
+            s = json.load(open(os.path.join(d, f)))
+            for sc in (s.get("scan") or {}).values():
+                chip = s["fp"]["chip"]
+                full = bf.derive_decay(sc, chip)
+                self.assertEqual(full, bf.parse_decay(s["fp"]["decay"]), f)
+                quick = bf.derive_decay(sc, chip, cap_us=300, trials=1, skip_held=True)
+                folded = bf.fold_decay(full)
+                n += len(quick)
+                agree += sum(folded[g] == c for g, c in quick.items())
+        self.assertGreaterEqual(n, 100)
+        self.assertGreaterEqual(agree / n, 0.97, f"{agree}/{n}")
+
     def test_no_samples_carry_identity(self):
         text = open(os.path.join(ROOT, "library.json")).read().lower()
         for bad in ("mac", "board_hash", "serial"):

@@ -27,7 +27,11 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
 ```
 
 - The record (`pins` and `decay` are compact strings, so a record fits on one console line): `validateRecord` lists
-  every problem as `field:code`, and unknown keys are refused. `parseRecord` also accepts a line with a log prefix.
+  every problem as `field:code`, and unknown keys are refused. `parseRecord` also accepts a line with a log prefix. Decay: `decay_mode` says which sweep wrote `decay` (`quick`, the 0.3 s identify scan, u and n only; `full`, the 7 s scan; absent
+  means full), `decay_quick` holds the quick classes beside a full one from the same boot, and `temp_dc` / `temp_dc_quick` the die
+  temperature. Classes are stored as written; only the matcher reads `m` as `n`, at compare time, and compares the quick classes
+  where a record has them. `buildScan`, `checkScan` and `deriveDecay` keep and re-derive from the raw per-trial times
+  (`schema/scan.v1.schema.json`); a library sample may carry that scan beside its record, and `library.json` leaves it out.
 - The matcher (0.2) weighs each attribute by its likelihood ratio: `evidence(x, sample)` is log2 P(x | that board) /
   P(x | a board not in the library) per attribute (pins, mV, decay, I2C, USB bridge, strap), in integer centibits, so
   both languages add the same integers. A board's `L` is its prior (units in the library; an unseen board's prior is

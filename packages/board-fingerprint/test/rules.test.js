@@ -1,7 +1,7 @@
 // The rules of probe/FINGERPRINT.md that the vectors only record: these say the recorded outputs are right.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import * as bf from "../index.js";
 
 const lib = bf.loadLibrary(JSON.parse(readFileSync(new URL("../library.json", import.meta.url), "utf8")));
@@ -163,4 +163,24 @@ test("the schemas name the same vocabulary as the code", () => {
     for (const k of Object.keys(obj)) assert.ok(k in rs.properties || c.out.warnings.includes(`${k}:unknown`), `${c.name}: ${k}`);
     if (obj.pins) assert.match(obj.pins, new RegExp(rs.properties.pins.pattern));
   }
+});
+
+test("scans rederive the recorded classes, and read as the quick sweep they agree with the full one (m as n) on 97%", () => {
+  const dir = new URL("../library/samples/", import.meta.url);
+  let n = 0, agree = 0;
+  for (const f of readdirSync(dir)) {
+    const s = JSON.parse(readFileSync(new URL(f, dir), "utf8"));
+    for (const sc of Object.values(s.scan || {})) {
+      const full = bf.deriveDecay(sc, s.fp.chip);
+      assert.deepEqual(full, bf.parseDecay(s.fp.decay), f);
+      const quick = bf.deriveDecay(sc, s.fp.chip, { capUs: 300, trials: 1, skipHeld: true });
+      const folded = bf.foldDecay(full);
+      for (const [g, c] of Object.entries(quick)) {
+        n++;
+        if (folded[g] === c) agree++;
+      }
+    }
+  }
+  assert.ok(n >= 100);
+  assert.ok(agree / n >= 0.97, `${agree}/${n}`);
 });

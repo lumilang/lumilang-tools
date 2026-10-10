@@ -14,7 +14,8 @@
     },
     "./library.json": "./library.json",
     "./schema/record.v1.schema.json": "./schema/record.v1.schema.json",
-    "./schema/setup.v1.schema.json": "./schema/setup.v1.schema.json"
+    "./schema/setup.v1.schema.json": "./schema/setup.v1.schema.json",
+    "./schema/scan.v1.schema.json": "./schema/scan.v1.schema.json"
   },
   "files": [
     "index.js",

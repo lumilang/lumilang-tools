@@ -1,0 +1,100 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "board-fingerprint decay scan v1",
+ "description": "What a decay sweep measured, kept beside a library sample (never in library.json). The validator in index.js / python/board_fingerprint.py (checkScan) is normative.",
+ "type": "object",
+ "required": [
+  "v",
+  "sweep",
+  "cap_us",
+  "trials",
+  "pull_cap_us",
+  "watch_us",
+  "order",
+  "cpu_mhz",
+  "temp_dc",
+  "ms",
+  "pins"
+ ],
+ "properties": {
+  "v": {
+   "const": 1
+  },
+  "sweep": {
+   "enum": [
+    "quick",
+    "full"
+   ]
+  },
+  "cap_us": {
+   "type": "integer",
+   "description": "float phase ceiling; a crossing at or after it is none"
+  },
+  "trials": {
+   "type": "integer"
+  },
+  "pull_cap_us": {
+   "type": "integer"
+  },
+  "watch_us": {
+   "type": "integer"
+  },
+  "order": {
+   "enum": [
+    "up",
+    "down"
+   ]
+  },
+  "cpu_mhz": {
+   "type": "integer"
+  },
+  "temp_dc": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": -400,
+    "maximum": 1500
+   },
+   "description": "die temperature, tenths of a degree, at begin and at done; null where the chip has no sensor"
+  },
+  "ms": {
+   "type": "integer"
+  },
+  "pins": {
+   "type": "object",
+   "description": "per GPIO: seq (position in the sweep, -1 unrecorded), state (the inventory word), tr (per trial [pulled rise cycles, pulled fall cycles, first rise crossing us, first fall crossing us]; negative is a code: -1 no crossing, -2 no start, -3 declined)",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "seq",
+     "state",
+     "tr"
+    ],
+    "properties": {
+     "seq": {
+      "type": "integer"
+     },
+     "state": {
+      "type": "string"
+     },
+     "tr": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "minItems": 4,
+       "maxItems": 4,
+       "items": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
