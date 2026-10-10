@@ -103,6 +103,8 @@ def build():
     bench = json.load(open(os.path.join(ROOT, "library.json")))
     v = {}
     v["parse"] = [{"name": c["name"], "in": c["in"], "out": bf.parse_record(c["in"])} for c in cases["parse"]]
+    v["transcript"] = [{"name": c["name"], "in": c["in"], "out": bf.session_from_transcript(c["in"])}
+                       for c in cases["transcript"]]
     v["distance"] = [{"name": c["name"], "in": c["in"],
                       "out": finite(bf.distance(*(bf.parse_record(x)["record"] for x in c["in"])))} for c in cases["distance"]]
     v["decay_agreement"] = [{"name": c["name"], "in": c["in"], "out": bf.decay_agreement(bf.parse_record(c["in"])["record"])}

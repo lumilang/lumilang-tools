@@ -165,6 +165,15 @@ test("the schemas name the same vocabulary as the code", () => {
   }
 });
 
+test("a transcript keeps every line outside the credential rule, in order, and stops at the byte bound", () => {
+  const text = ["a", "setup ssid=x pass=y", "b", "c"].join("\n");
+  const s = bf.sessionFromTranscript(text);
+  assert.deepEqual(s.log, ["a", "b", "c"]);
+  assert.equal(s.dropped, 1);
+  const cut = bf.sessionFromTranscript(text, { maxBytes: 4 });
+  assert.deepEqual([cut.log, cut.truncated], [["a", "b"], true]);
+});
+
 test("scans rederive the recorded classes, and read as the quick sweep they agree with the full one (m as n) on 97%", () => {
   const dir = new URL("../library/samples/", import.meta.url);
   let n = 0, agree = 0;

@@ -2681,5 +2681,47 @@
     "chip": "ESP32"
    }
   }
+ ],
+ "transcript": [
+  {
+   "name": "kept verbatim and in order",
+   "in": "hello\n{\"t\":\"note\",\"msg\":\"a  b\"}\nplain  text\n\n{not json\n"
+  },
+  {
+   "name": "verb echoes are dropped and counted",
+   "in": "> setup ssid=home pass=hunter2\nwifi scan\n{\"t\":\"wifi\",\"aps\":[\"x\"]}\n{\"t\":\"note\",\"msg\":\"ok\"}\n"
+  },
+  {
+   "name": "key value credentials and tokens are dropped",
+   "in": "a\nmqtt password: s3cret\n{\"t\":\"x\",\"token\":\"abc\"}\nbearer=zz\nid eyJhbGciOi.eyJzdWIi.sig\nb\n"
+  },
+  {
+   "name": "a word that only contains a credential word is kept",
+   "in": "passage of time\nssids found: none\nauthority\n"
+  },
+  {
+   "name": "an fp line after a log prefix is indexed and parsed",
+   "in": "I (1234) fp: {\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\r\nnext\r\n"
+  },
+  {
+   "name": "an unknown field is a warning on the record",
+   "in": "\u001b[0;32mI (5) x\u001b[0m\n{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\",\"future\":1}\n"
+  },
+  {
+   "name": "a truncated fp line is kept, indexed as not ok, and the next line still parses",
+   "in": "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4\n{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n"
+  },
+  {
+   "name": "a log line spliced into an fp line is malformed",
+   "in": "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"reI (9) wifi: up\nv\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n"
+  },
+  {
+   "name": "no final newline",
+   "in": "one\ntwo"
+  },
+  {
+   "name": "empty",
+   "in": ""
+  }
  ]
 }
