@@ -104,14 +104,16 @@ export const hitBytes = (hit) => (hit === undefined ? 0 : HIT_BYTES_BASE + HIT_P
 
 /**
  * Whether the pixel (px, py) of a w x h box is in `hit`: the panel's own test, for a generator or a test to ask.
- * A pixel counts by its centre; edges are inside; a circle's radius is of the shorter side.
+ * A pixel counts by its centre; edges are inside; a circle's radius is of the shorter side. Rounds toward zero as the panel's C does:
+ * lumilang/test_hit_golden.mjs in display-fleet holds this to it.
  */
 export function hitContains(hit, w, h, px, py) {
-  const u = [Math.floor(((2 * px + 1) * (HIT_ONE / 2)) / w), Math.floor(((2 * py + 1) * (HIT_ONE / 2)) / h)];
+  if (!(w >= 1 && h >= 1)) return false;
+  const u = [Math.trunc(((2 * px + 1) * (HIT_ONE / 2)) / w), Math.trunc(((2 * py + 1) * (HIT_ONE / 2)) / h)];
   for (const p of Array.isArray(hit) ? hit : [hit]) {
     if (p.shape === "poly") {
       const ring = p.points.map(([x, y]) => [hitUnits(x), hitUnits(y)]);
-      const sign = Math.sign(ring.reduce((a, q, i) => a + q[0] * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * q[1], 0));
+      const sign = Math.sign(ring.reduce((a, q, i) => a + q[0] * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * q[1], 0)) || 1;
       if (ring.every((q, i) => cross(q, ring[(i + 1) % ring.length], u) * sign >= 0)) return true;
     } else {
       const cx = hitUnits(p.at[0]), cy = hitUnits(p.at[1]);
