@@ -30,6 +30,7 @@ class Vectors(unittest.TestCase):
         rec = lambda x: bf.parse_record(x)["record"]  # noqa: E731
         run = {
             "parse": lambda c: bf.parse_record(c["in"]),
+            "transcript": lambda c: bf.session_from_transcript(c["in"]),
             "distance": lambda c: bf.distance(rec(c["in"][0]), rec(c["in"][1])),
             "variant": lambda c: bf.variant(rec(c["in"][0]), rec(c["in"][1])),
             "evidence": lambda c: bf.evidence(rec(c["in"][0]), rec(c["in"][1])),
@@ -125,6 +126,15 @@ class Rules(unittest.TestCase):
         text = open(os.path.join(ROOT, "library.json")).read().lower()
         for bad in ("mac", "board_hash", "serial"):
             self.assertNotIn(f'"{bad}"', text)
+
+
+class Transcript(unittest.TestCase):
+    def test_bound_and_credentials(self):
+        text = "\n".join(["a", "setup ssid=x pass=y", "b", "c"])
+        s = bf.session_from_transcript(text)
+        self.assertEqual((s["log"], s["dropped"]), (["a", "b", "c"], 1))
+        cut = bf.session_from_transcript(text, max_bytes=4)
+        self.assertEqual((cut["log"], cut["truncated"]), (["a", "b"], True))
 
 
 if __name__ == "__main__":

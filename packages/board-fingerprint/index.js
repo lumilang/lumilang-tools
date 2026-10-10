@@ -337,6 +337,60 @@ export function parseRecord(input) {
   return { ok: true, errors: [], warnings, record: normalise(obj) };
 }
 
+// ---------------------------------------------------------------------------------------------- the probe's console
+// What a probe session uploads is its whole console, line by line, in order. Only a line that carries a credential is
+// dropped (and counted); everything else is kept verbatim, JSON or not. The typed lines are indexed, not rewritten.
+
+const CRED_VERB = /^\s*(?:>\s*)?(?:setup|wifi)(?:\s|$)/i;
+const CRED_T = /"t"\s*:\s*"(?:setup|wifi)"/;
+const CRED_KV = /\b(?:ssid|pass|passwd|password|psk|pwd|token|secret|apikey|api_key|auth|bearer|credentials?)\b["']?\s*[:=]\s*\S/i;
+const CRED_JWT = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]*)?/;
+export const LOG_MAX_BYTES = 1048576;
+
+/** True for a line that echoes a `setup` or `wifi` verb, holds a credential-shaped `key=value`, or looks like a JWT. */
+export const credentialLine = (s) => CRED_VERB.test(s) || CRED_T.test(s) || CRED_KV.test(s) || CRED_JWT.test(s);
+
+/**
+ * A console transcript -> {v, log, dropped, truncated, index, records, malformed}. `log` is every line outside the
+ * credential rule, verbatim and in order, up to `maxBytes`; `dropped` counts the credential lines. `index` points into
+ * `log` at each typed line `{line, t}` (a `fp` line adds `ok`); `records` holds each accepted fp line's record and
+ * warnings, so a field the firmware added and this version does not know shows as an `:unknown` warning.
+ */
+export function sessionFromTranscript(text, { maxBytes = LOG_MAX_BYTES } = {}) {
+  const lines = String(text).split(/\r?\n/);
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  const out = { v: 1, log: [], dropped: 0, truncated: false, index: [], records: [], malformed: 0 };
+  let bytes = 0;
+  for (const ln of lines) {
+    if (credentialLine(ln)) {
+      out.dropped++;
+      continue;
+    }
+    bytes += new TextEncoder().encode(ln).length + 1;
+    if (bytes > maxBytes) {
+      out.truncated = true;
+      break;
+    }
+    const at = out.log.length;
+    out.log.push(ln);
+    if (ln.includes('{"t":"fp"')) {
+      const p = parseRecord(ln);
+      out.index.push({ line: at, t: "fp", ok: p.ok });
+      if (p.ok) out.records.push({ line: at, record: p.record, warnings: p.warnings });
+      else out.malformed++;
+    } else if (ln.trimStart().startsWith("{")) {
+      let o = null;
+      try {
+        o = JSON.parse(ln.trim());
+      } catch {
+        o = null;
+      }
+      if (isObj(o) && typeof o.t === "string") out.index.push({ line: at, t: o.t });
+    }
+  }
+  return out;
+}
+
 /**
  * `decay_mode` (absent means full: every record before the quick sweep), `decay_full` and `decay_quick` as written,
  * and `decay`, the form the matcher compares: the quick classes where the record has them, else the full ones, m as n.

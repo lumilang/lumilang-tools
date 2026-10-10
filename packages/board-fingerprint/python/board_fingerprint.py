@@ -441,6 +441,57 @@ def parse_record(inp):
     return {"ok": True, "errors": [], "warnings": chk["warnings"], "record": _normalise(obj)}
 
 
+# ------------------------------------------------------------------------------------------------- the probe's console
+# What a probe session uploads is its whole console, line by line, in order. Only a line that carries a credential is
+# dropped (and counted); everything else is kept verbatim, JSON or not. The typed lines are indexed, not rewritten.
+
+_CRED_VERB = re.compile(r"^\s*(?:>\s*)?(?:setup|wifi)(?:\s|$)", re.I | re.A)
+_CRED_T = re.compile(r'"t"\s*:\s*"(?:setup|wifi)"', re.A)
+_CRED_KV = re.compile(r"""\b(?:ssid|pass|passwd|password|psk|pwd|token|secret|apikey|api_key|auth|bearer|credentials?)\b["']?\s*[:=]\s*\S""",
+                      re.I | re.A)
+_CRED_JWT = re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]*)?", re.A)
+LOG_MAX_BYTES = 1048576
+
+
+def credential_line(s):
+    """True for a line that echoes a `setup` or `wifi` verb, holds a credential-shaped `key=value`, or looks like a JWT."""
+    return bool(_CRED_VERB.search(s) or _CRED_T.search(s) or _CRED_KV.search(s) or _CRED_JWT.search(s))
+
+
+def session_from_transcript(text, max_bytes=LOG_MAX_BYTES):
+    """A console transcript -> {v, log, dropped, truncated, index, records, malformed}; see index.js sessionFromTranscript."""
+    lines = re.split(r"\r?\n", str(text))
+    if lines and lines[-1] == "":
+        lines.pop()
+    out = {"v": 1, "log": [], "dropped": 0, "truncated": False, "index": [], "records": [], "malformed": 0}
+    size = 0
+    for ln in lines:
+        if credential_line(ln):
+            out["dropped"] += 1
+            continue
+        size += len(ln.encode("utf-8")) + 1
+        if size > max_bytes:
+            out["truncated"] = True
+            break
+        at = len(out["log"])
+        out["log"].append(ln)
+        if '{"t":"fp"' in ln:
+            p = parse_record(ln)
+            out["index"].append({"line": at, "t": "fp", "ok": p["ok"]})
+            if p["ok"]:
+                out["records"].append({"line": at, "record": p["record"], "warnings": p["warnings"]})
+            else:
+                out["malformed"] += 1
+        elif ln.lstrip().startswith("{"):
+            try:
+                o = json.loads(ln.strip(), parse_constant=_no_constant)
+            except ValueError:
+                o = None
+            if _is_obj(o) and isinstance(o.get("t"), str):
+                out["index"].append({"line": at, "t": o["t"]})
+    return out
+
+
 def _no_constant(name):
     raise ValueError(name)
 
