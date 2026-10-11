@@ -36,6 +36,8 @@ function unknownStyle(c, str, comp, own) {
   ]);
 }
 
+const SCENE = new Set(["cuboid", "prism", "extrusion", "face"]);
+
 /* Styles some component owns: used outside it, lumilangcheck reports them, so no "no style named" here. */
 const ownedStyles = (data) => new Set(Object.values(data.components || {}).flatMap((d) => Object.keys(ownClasses(d))));
 
@@ -81,7 +83,10 @@ export function references(c) {
     for (const str of nodeStyleRefs(node)) {
       const mine = own.includes(str.value);
       used.add(mine ? `${comp}.${str.value}` : str.value);
-      if (!mine && !c.styles.includes(str.value) && !owned.has(str.value)) out.push(unknownStyle(c, str, comp, own));
+      const ramp = SCENE.has(val(node, "type")?.value)   /* a 3D item's class may name a shade ramp, `wall0`.. (UI-104) */
+        ? c.styles.filter((s) => s.startsWith(str.value) && /^\d$/.test(s.slice(str.value.length))) : [];
+      ramp.forEach((s) => used.add(s));
+      if (!mine && !ramp.length && !c.styles.includes(str.value) && !owned.has(str.value)) out.push(unknownStyle(c, str, comp, own));
     }
     if (!scope.body) out.push(...bindingRefs(c, node, scope));   // a body's keys are its instance's
     const low = contrast(c, node, scope);
