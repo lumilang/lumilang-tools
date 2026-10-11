@@ -358,6 +358,7 @@ export const FEATURES = {
   grid: (n) => "columns" in n || "span" in n,
   checked: (n) => "checked" in n,
   drag: (n) => "drag" in n,
+  scene3d: (n) => "camera" in n || "hit_items" in n,
 };
 
 // --- schema ------------------------------------------------------------
@@ -510,7 +511,8 @@ function capabilityRefs(doc, man, path, n, problems) {
   const actions = new Set(man.actions || []);
   const styles = doc.classes || {};
   if (!new Set(man.types || []).has(n.type)) problems.push(err("capability", here(path), `this panel cannot draw a ${n.type}`, "the document is refused", "Use a node type the panel lists"));
-  for (const ref of styleRefs(n).filter((r) => !(r in styles))) {
+  const ramp = (r) => SCENE_TYPES.has(n.type) && isRamp(styles, r);   /* a 3D item's class may name a shade ramp (UI-104) */
+  for (const ref of styleRefs(n).filter((r) => !(r in styles) && !ramp(r))) {
     problems.push(err("capability", here(path), `the class '${ref}' is not defined`, "the document is refused", `Define '${ref}' in \`classes\`, or correct the name`));
   }
   for (const verb of Object.values(n.on || {}).flatMap(actionNames).filter((v) => !actions.has(v))) {
@@ -1076,6 +1078,7 @@ function* writtenKeys(doc) {
     for (const [trig, act] of Object.entries(isObj(n.on) ? n.on : {})) {
       for (const key of Object.keys(isObj(act?.set) ? act.set : {})) yield [here(path, { property: ["on", trig, "set", key] }), key];
     }
+    if (isObj(n.side) && typeof n.side.set === "string") yield [here(path, { property: ["side", "set"] }), n.side.set];
   }
 }
 
@@ -1726,6 +1729,78 @@ export function checkShapes(doc, problems) {
       }
     }
     if (scope.inShapes) checkShapeClasses(doc, path, n, problems);
+  }
+}
+
+// --- 3D scenes (UI-104) -------------------------------------------------------
+
+/* What a `camera` group draws; lumilang_scene3d.inc's limits (SCENE3D_*), past which it draws none of the scene. */
+const SCENE_SOLIDS = new Set(["cuboid", "prism", "extrusion"]);
+export const SCENE_TYPES = new Set([...SCENE_SOLIDS, "face", "polyline"]);
+/** A class name that is a shade ramp: `name0`, `name1`, ... are classes (lumilang_scene3d.inc's s3_ramp_of). */
+const isRamp = (styles, r) => r.length <= 30 && `${r}0` in styles;
+/** Whether `v` holds an `ease` anywhere: a scene reads its bindings' targets and runs no ease. */
+const hasEase = (v) => Array.isArray(v) ? v.some(hasEase) : isObj(v) && ("ease" in v || Object.values(v).some(hasEase));
+const SCENE_ITEMS_MAX = 4096, SCENE_VERTICES_MAX = 1024 * 2 * 16, SCENE_FACES_MAX = 1024 * (16 + 2), SCENE_RAMPS_MAX = 16;
+
+/** What one item and its children add to a scene, as lumilang_scene3d.inc's scene_count() sizes it. */
+function sceneCount(k, sum) {
+  const p = Array.isArray(k.points) ? Math.min(k.points.length, 16) : 0;
+  const [v, f] = k.cast && SCENE_SOLIDS.has(k.type) ? [k.type === "cuboid" ? 8 : k.type === "prism" ? 6 : 2 * p, 1]
+    : { cuboid: [8, 5], prism: [6, 2], extrusion: [2 * p, p + 2], face: [p, 1], box: [1, 0] }[k.type] ?? [p, 0];
+  sum.items++;
+  sum.vertices += v + (k.type === "polyline" && Array.isArray(k.lead) ? 2 : 0);
+  sum.faces += f;
+  for (const c of k.children || []) sceneCount(c, sum);
+}
+
+/** A `camera` group holds only 3D items and boxes, within the panel's limits; a 3D item sits in one; a `hit_items`
+ * target names a 3D item and takes a press. @req UI-104 */
+export function checkScene3d(doc, problems) {
+  const styles = doc.classes || {}, items = new Set();
+  const inner = (kids, path, fn) => (kids || []).forEach((k, i) => { fn(k, `${path}/${i}`); inner(k.children, `${path}/${i}`, fn); });
+  const scenes = [...walkDoc(doc)].filter(([, n]) => n.type === "shapes" && isObj(n.camera)).map(([path]) => `${path}/`);
+  for (const [path, n] of walkDoc(doc)) {
+    if (SCENE_TYPES.has(n.type) && !scenes.some((s) => path.startsWith(s))) {
+      problems.push(err("scene3d", here(path), `a ${n.type} is drawn only in a shapes group with a \`camera\``, "the document is refused", "Move it into a 3D scene's group", { ref: "UI-104" }));
+    }
+    if (n.type !== "shapes" || !isObj(n.camera)) continue;
+    const sum = { items: 0, vertices: 0, faces: 0 }, ramps = new Set();
+    (n.children || []).forEach((k, i) => {
+      if (!SCENE_TYPES.has(k.type) && k.type !== "box") {
+        problems.push(err("scene3d", here(`${path}/${i}`), `a 3D scene draws cuboid, prism, extrusion, face, polyline and box, not ${k.type}`, "the panel leaves it out", "Draw it as one of those, or in a group of its own", { ref: "UI-104" }));
+      }
+      sceneCount(k, sum);
+    });
+    inner(n.children, path, (k, at) => {
+      if (typeof k.id === "string") items.add(k.id);
+      if (k.type !== "polyline" && k.type !== "box") for (const r of styleRefs(k)) if (isRamp(styles, r)) ramps.add(r);
+      if (k.type === "polyline" && !("lead" in k) && (k.points || []).length < 2) {
+        problems.push(err("scene3d", here(at, { property: ["points"] }), "this polyline has one point and no `lead`", "nothing is drawn", "Give it a second point, or a `lead`", { ref: "UI-104" }));
+      }
+      if (k.type === "polyline" && "side" in k && !("lead" in k)) {
+        problems.push(err("scene3d", here(at, { property: ["side"] }), "this polyline publishes a side and has no `lead`", "the key is never written", "Add a `lead`, or remove `side`", { ref: "UI-104" }));
+      }
+    });
+    const own = isObj(n.camera.ramps) ? n.camera.ramps : {};
+    for (const r of [...ramps].filter((r) => `${r}1` in styles && !Array.isArray(n.camera.levels) && !Array.isArray(own[r]))) {
+      problems.push(err("scene3d", here(path, { property: ["camera"] }), `the ramp '${r}' has several colours and the camera no \`levels\``, `every face draws '${r}0'`, `Give the camera \`levels\`, or \`ramps.${r}\``, { ref: "UI-104" }));
+    }
+    if (hasEase(n.camera) || hasEase(n.children)) {
+      problems.push(err("scene3d", here(path), "a 3D scene has a binding with `ease`", "the scene jumps to each value; it runs no ease", "Remove the `ease`", { ref: "UI-104" }));
+    }
+    for (const [what, count, max] of [["items", sum.items, SCENE_ITEMS_MAX], ["corners", sum.vertices, SCENE_VERTICES_MAX], ["faces", sum.faces, SCENE_FACES_MAX], ["shade ramps", ramps.size, SCENE_RAMPS_MAX]]) {
+      if (count > max) problems.push(err("scene3d", here(path, { property: ["children"] }), `this scene has ${count} ${what}, past the panel's ${max}`, what === "shade ramps" ? "the items past it draw in a flat colour" : "the panel draws none of it", "Split the scene, or draw it with fewer", { ref: "UI-104" }));
+    }
+  }
+  for (const [path, n] of walkDoc(doc)) {
+    if (!("hit_items" in n)) continue;
+    const at = here(path, { property: ["hit_items"] }), on = n.on || {};
+    if (!("tap" in on || "hold" in on || "drag" in n)) problems.push(err("scene3d", at, "this node has `hit_items` and takes no press", "there is nothing to aim", "Add on.tap, on.hold or a drag, or remove `hit_items`", { ref: "UI-104" }));
+    if ("hit" in n || "zone" in n || n.drag?.zone) problems.push(err("scene3d", at, "this node has `hit_items` beside a `hit` shape or a touch zone", "the 3D items are its whole touch area", "Remove the `hit` or the zone", { ref: "UI-104" }));
+    for (const id of [n.hit_items].flat().filter((x) => !items.has(x))) {
+      problems.push(err("scene3d", at, `'${id}' is no 3D item's id`, "a press here lands nowhere", "Name a cuboid, prism, extrusion, face or box in a `camera` group", { ref: "UI-104" }));
+    }
   }
 }
 
@@ -3163,6 +3238,7 @@ export function check(notes, opts = {}) {
   checkSwipe(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
   checkHit(doc, problems);
+  checkScene3d(doc, problems);
   checkFastPatch(doc, problems);
   checkPercent(doc, problems);
   checkScrollIds(doc, problems);
