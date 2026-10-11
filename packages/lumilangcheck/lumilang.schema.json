@@ -1510,6 +1510,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -1742,6 +1758,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -1968,6 +2000,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -2088,6 +2136,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -2242,6 +2306,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -2429,6 +2509,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -2566,6 +2662,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -2693,6 +2805,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -2820,6 +2948,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -2943,6 +3087,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -3114,6 +3274,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -3374,6 +3550,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -3521,6 +3713,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         },
         "drag": {
           "$ref": "#/$defs/drag"
@@ -3677,6 +3885,22 @@
         },
         "hit": {
           "$ref": "#/$defs/hit"
+        },
+        "hit_items": {
+          "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          ]
         }
       }
     },
@@ -4869,6 +5093,91 @@
           "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `g.uptime`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
           "type": "boolean"
         },
+        "camera": {
+          "description": "This group is a 3D scene (UI-104). Its children are solids (`cuboid`, `prism`, `extrusion`), `face`s and `polyline`s in world units, and `box`es placed at a `position` world point; the panel projects them through an orthographic camera turned by `angle`, culls back faces, shades each face by its normal against `light` along a class ramp (`name0`, `name1`, ... reached at `levels`), sorts each run of consecutive solids and boxes back to front by a separating plane, else centroid depth, and fills them with the one-pass rasteriser. Needs the panel's `scene3d` feature.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scale",
+            "at"
+          ],
+          "properties": {
+            "angle": {
+              "description": "The camera's turn about the vertical axis, degrees: a number, a `$` binding or an `expr`.",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                },
+                {
+                  "$ref": "#/$defs/expr_binding"
+                }
+              ]
+            },
+            "pitch": {
+              "description": "Elevation, degrees above the ground plane.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "scale": {
+              "description": "Percent of the group's width and height one world unit spans.",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "at": {
+              "description": "Where the world origin lands, percent of the group's box.",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
+            "light": {
+              "description": "Toward the light in the camera's frame (right, toward the viewer, up); normalised by the panel.",
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            },
+            "levels": {
+              "description": "Lambert thresholds between a ramp's colours, ascending; each colour is reached mid-way between its two and a turning face blends between them.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 7,
+              "items": {
+                "type": "number"
+              }
+            },
+            "ramps": {
+              "description": "A ramp's own `levels`, by ramp name.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 7,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "shadow": {
+              "description": "A cast shadow's length per unit of height, along the light.",
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
         "children": {
           "type": "array",
           "maxItems": 1024,
@@ -4908,7 +5217,7 @@
       ]
     },
     "shape": {
-      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, or a `repeat` of them. Paint comes from `class`/`style` as anywhere else; no child takes an `id`, an action, a drag or a layout key.",
+      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline` or `box` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
       "type": "object",
       "required": [
         "type"
@@ -4919,11 +5228,65 @@
             "box",
             "polygon",
             "line",
-            "repeat"
+            "repeat",
+            "cuboid",
+            "prism",
+            "extrusion",
+            "face",
+            "polyline"
           ]
         }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "cuboid",
+                  "prism",
+                  "extrusion"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_solid"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "face"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_face"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "polyline"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_polyline"
+          }
+        },
         {
           "if": {
             "properties": {
@@ -4986,12 +5349,266 @@
         }
       ]
     },
+    "shape_solid": {
+      "type": "object",
+      "required": [
+        "position",
+        "size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "cuboid",
+            "prism",
+            "extrusion"
+          ]
+        },
+        "id": {
+          "description": "A name a `hit_items` target lists: a press lands on this item where it shows.",
+          "$ref": "#/$defs/name"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "position": {
+          "description": "The solid's bottom centre in world units (x, y, z).",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "size": {
+          "description": "cuboid [width, depth, height, top width, top depth] (the top tapers when given); prism (a gable roof along x) [length, depth, eave, ridge, overhang]; extrusion [length].",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "number"
+          }
+        },
+        "points": {
+          "description": "An extrusion's profile, (y, z) pairs across its length.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "open": {
+          "description": "Face indices the solid leaves undrawn.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 17
+          }
+        },
+        "cast": {
+          "description": "Draw only the solid's shadow on the ground: the hull of its corners moved along the light.",
+          "type": "boolean"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/shape_face"
+              },
+              {
+                "$ref": "#/$defs/shape_polyline"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "shape_face": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "face"
+        },
+        "id": {
+          "description": "A name a `hit_items` target lists: a press lands on this item where it shows.",
+          "$ref": "#/$defs/name"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                },
+                {
+                  "$ref": "#/$defs/expr_binding"
+                }
+              ]
+            }
+          }
+        },
+        "on_face": {
+          "description": "Drawn right after its solid's face of this index, and only while that face is.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 17
+        }
+      }
+    },
+    "shape_polyline": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "polyline"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "points": {
+          "description": "World points (x, y, z), each coordinate a number or a binding; one point is enough with a `lead`.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                },
+                {
+                  "$ref": "#/$defs/expr_binding"
+                }
+              ]
+            }
+          }
+        },
+        "lead": {
+          "description": "A leader line on from the last point to a screen point, percent of the group: the first while that point projects left of the camera's axis, else the second (UI-104).",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/at"
+          }
+        },
+        "side": {
+          "description": "A lead's side as a state key the panel writes: 1 while its last point projects left of the camera's axis, 0 right. A label beside the lead reads it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "set"
+          ],
+          "properties": {
+            "set": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 31
+            }
+          }
+        },
+        "motion": {
+          "description": "`{kind: flow}`: dots run along the projected points, as on a `line` (SPEC 9).",
+          "$ref": "#/$defs/motion"
+        },
+        "on_face": {
+          "description": "Drawn right after its solid's face of this index, and only while that face is.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 17
+        }
+      }
+    },
     "shape_box": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "type": {
           "const": "box"
+        },
+        "id": {
+          "description": "A name a `hit_items` target lists: a press lands on this item where it shows.",
+          "$ref": "#/$defs/name"
+        },
+        "position": {
+          "description": "In a `camera` group: the box's centre is this world point (x, y, z), each a number or a binding, projected.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/binding"
+              },
+              {
+                "$ref": "#/$defs/expr_binding"
+              }
+            ]
+          }
+        },
+        "children": {
+          "description": "In a `camera` group: boxes drawn right after this one, each at its own `position`.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/shape_box"
+          }
         },
         "at": {
           "$ref": "#/$defs/at"
