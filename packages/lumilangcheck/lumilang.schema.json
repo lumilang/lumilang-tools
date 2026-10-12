@@ -5094,7 +5094,7 @@
           "type": "boolean"
         },
         "camera": {
-          "description": "This group is a 3D scene (UI-104). Its children are solids (`cuboid`, `prism`, `extrusion`), `face`s and `polyline`s in world units, and `box`es placed at a `position` world point; the panel projects them through an orthographic camera turned by `angle`, culls back faces, shades each face by its normal against `light` along a class ramp (`name0`, `name1`, ... reached at `levels`), sorts each run of consecutive solids and boxes back to front by a separating plane, else centroid depth, and fills them with the one-pass rasteriser. Needs the panel's `scene3d` feature.",
+          "description": "This group is a 3D scene (UI-104). Its children are solids (`cuboid`, `prism`, `extrusion`), `face`s and `polyline`s in world units, and `box`es placed at a `position` world point; the panel projects them through an orthographic camera turned by `angle`, culls back faces, shades each face by its normal against `light` along a class ramp (`name0`, `name1`, ... reached at `levels`), sorts each run of consecutive solids, faces and boxes back to front by a separating plane, else centroid depth, and fills them with the one-pass rasteriser. Needs the panel's `scene3d` feature.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -5117,28 +5117,77 @@
               ]
             },
             "pitch": {
-              "description": "Elevation, degrees above the ground plane.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 90
+              "description": "Elevation, degrees above the ground plane: a number, a `$` binding or an `expr`; a change lays the scene out once.",
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 90
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                },
+                {
+                  "$ref": "#/$defs/expr_binding"
+                }
+              ]
             },
             "scale": {
-              "description": "Percent of the group's width and height one world unit spans.",
+              "description": "Percent of the group's width and height one world unit spans; each a number or a binding.",
               "type": "array",
               "minItems": 2,
               "maxItems": 2,
               "items": {
-                "type": "number",
-                "exclusiveMinimum": 0
+                "oneOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "$ref": "#/$defs/binding"
+                  },
+                  {
+                    "$ref": "#/$defs/expr_binding"
+                  }
+                ]
               }
             },
             "at": {
-              "description": "Where the world origin lands, percent of the group's box.",
+              "description": "Where the world origin lands, percent of the group's box; each a number or a binding.",
               "type": "array",
               "minItems": 2,
               "maxItems": 2,
               "items": {
-                "type": "number"
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/binding"
+                  },
+                  {
+                    "$ref": "#/$defs/expr_binding"
+                  }
+                ]
+              }
+            },
+            "position": {
+              "description": "The whole scene moved by [x, y, z] world units (a floor raised); each a number or a binding.",
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/binding"
+                  },
+                  {
+                    "$ref": "#/$defs/expr_binding"
+                  }
+                ]
               }
             },
             "light": {
