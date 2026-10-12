@@ -3863,6 +3863,10 @@
           "minLength": 1,
           "maxLength": 120
         },
+        "cache": {
+          "description": "`false` scales the picture through LVGL on every draw. By default a still picture drawn at another size than its own is scaled once into a copy the panel keeps, as its platform's cache policy allows, and drawn 1:1 after, with the same pixels. SPEC.md section 5.",
+          "type": "boolean"
+        },
         "fit": {
           "description": "How the picture meets its box: `contain` (the default) shows all of it, `cover` fills the box and crops, `fill` stretches, `none` draws it at its own size, centred.",
           "enum": [
