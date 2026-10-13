@@ -48,4 +48,8 @@ assert.deepEqual(findings(doc(field({ kind: "multiselect", options: modes, value
 assert.deepEqual(findings(doc(field({ kind: "multiselect", options: modes, value: "" }))), [], "nothing ticked");
 assert.ok(findings(doc(field({ kind: "multiselect", options: ["a,b", "c"] }))).some((e) => e.includes("holds a comma")));
 assert.ok(findings(doc(field({ kind: "multiselect", options: modes, value: "heat,auto" }))).some((e) => e.includes("\"auto\" is not one")));
+assert.deepEqual(findings(doc(field({ pattern: "email", value: "user363a17@example.invalid" }))), [], "an e-mail field");
+assert.ok(findings(doc(field({ pattern: "email", value: "a@b" }))).some((e) => e.includes("does not match pattern email")));
+assert.ok(findings(doc(field({ pattern: "regex" }))).some((e) => e.startsWith("schema")), "pattern is a closed set");
+assert.ok(findings(doc(field({ kind: "pin", pattern: "digits" })), "warning").some((e) => e.includes("on a pin field")));
 console.log("test_input: ok");
