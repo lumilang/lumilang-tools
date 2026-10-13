@@ -5407,7 +5407,7 @@
               ]
             },
             "scale": {
-              "description": "Percent of the group's width and height one world unit spans; each a number or a binding.",
+              "description": "Percent of the group's width and height one world unit spans, at most 1000; each a number or a binding (a bound one past it is held at 1000 and counted).",
               "type": "array",
               "minItems": 2,
               "maxItems": 2,
@@ -5415,7 +5415,8 @@
                 "oneOf": [
                   {
                     "type": "number",
-                    "exclusiveMinimum": 0
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000
                   },
                   {
                     "$ref": "#/$defs/binding"
@@ -5427,14 +5428,16 @@
               }
             },
             "at": {
-              "description": "Where the world origin lands, percent of the group's box; each a number or a binding.",
+              "description": "Where the world origin lands, percent of the group's box, -1000 to 1000; each a number or a binding (a bound one past it is held at the edge and counted).",
               "type": "array",
               "minItems": 2,
               "maxItems": 2,
               "items": {
                 "oneOf": [
                   {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
                   },
                   {
                     "$ref": "#/$defs/binding"
