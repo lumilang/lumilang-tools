@@ -2291,9 +2291,10 @@
             "pin",
             "number",
             "select",
-            "segmented"
+            "segmented",
+            "multiselect"
           ],
-          "description": "What the field takes: `text` (default) any printable character from the text keyboard; `password` the same, shown as bullets and never echoed; `pin` digits only, from the number pad, kept as a string so a leading zero stays; `number` a number from the number pad (sign and decimal point only where `min` and `decimals` allow), reported as a number and refused outside `min`..`max`; `select` one of `options`, picked from a list the field opens; `segmented` one of up to 5 `options` drawn side by side in the field itself (SPEC.md section 7, Text entry)."
+          "description": "What the field takes: `text` (default) any printable character from the text keyboard; `password` the same, shown as bullets and never echoed; `pin` digits only, from the number pad, kept as a string so a leading zero stays; `number` a number from the number pad (sign and decimal point only where `min` and `decimals` allow), reported as a number and refused outside `min`..`max`; `select` one of `options`, picked from a list the field opens; `segmented` one of up to 5 `options` drawn side by side in the field itself; `multiselect` any of `options`, ticked in a list the field opens and reported on its OK key as the chosen values joined by commas (SPEC.md section 7, Text entry)."
         },
         "value": {
           "oneOf": [
@@ -2368,7 +2369,7 @@
               }
             ]
           },
-          "description": "A `select` or `segmented` field's choices, 2 to 12 (segmented: 5): each a value, or a value with the label shown for it. Enter reports the chosen value as text."
+          "description": "A `select`, `segmented` or `multiselect` field's choices, 2 to 12 (segmented: 5): each a value, or a value with the label shown for it. Enter reports the chosen value as text."
         },
         "decimals": {
           "type": "integer",

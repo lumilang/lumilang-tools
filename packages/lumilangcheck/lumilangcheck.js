@@ -1217,7 +1217,7 @@ export function checkInput(doc, problems) {
  * one of them, a segmented row holds at most 5, and only these kinds read options. */
 export const SEGMENTED_MAX = 5;
 function checkChoiceField(n, at, problems) {
-  const choice = n.kind === "select" || n.kind === "segmented";
+  const choice = n.kind === "select" || n.kind === "segmented" || n.kind === "multiselect";
   if (!choice) {
     if ("options" in n) problems.push(warn("input", at("options"), `\`options\` on a ${n.kind ?? "text"} field`, "only a `select` or `segmented` field reads them", "Remove them, or make the field `kind: \"select\"`"));
     return;
@@ -1230,6 +1230,13 @@ function checkChoiceField(n, at, problems) {
   const twice = values.find((v, i) => values.indexOf(v) !== i);
   if (twice !== undefined) problems.push(err("input", at("options"), `the option "${twice}" is there twice`, "two choices would report the same value", "Give each option its own value"));
   if (n.kind === "segmented" && values.length > SEGMENTED_MAX) problems.push(err("input", at("options"), `a segmented field has ${values.length} options, past ${SEGMENTED_MAX}`, "the segments would be too narrow to hit", "Use `kind: \"select\"`, or fewer options"));
+  if (n.kind === "multiselect") {
+    const comma = values.find((v) => typeof v === "string" && v.includes(","));
+    if (comma !== undefined) problems.push(err("input", at("options"), `the option "${comma}" holds a comma`, "a multiselect reports its values joined by commas, so this one would read as two", "Use a value without a comma"));
+    const unknown = typeof n.value === "string" && n.value ? n.value.split(",").find((v) => !values.includes(v)) : undefined;
+    if (unknown !== undefined) problems.push(err("input", at("value"), `the value "${unknown}" is not one of the options`, "the field would show it unticked", "Use the options' values, joined by commas"));
+    return;
+  }
   if (typeof n.value === "string" && !values.includes(n.value)) problems.push(err("input", at("value"), `the value "${n.value}" is not one of the options`, "the field would show nothing chosen", "Use one of the options' values"));
 }
 

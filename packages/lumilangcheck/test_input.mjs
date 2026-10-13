@@ -44,4 +44,8 @@ assert.ok(findings(doc(field({ kind: "segmented", options: ["a", "b", "c", "d", 
 assert.ok(findings(doc(field({ kind: "select", options: modes, value: "auto" }))).some((e) => e.includes("not one of the options")));
 assert.ok(findings(doc(field({ kind: "select", options: ["only"] }))).some((e) => e.startsWith("schema")), "two options at least");
 assert.ok(findings(doc(field({ options: modes })), "warning").some((e) => e.includes("on a text field")));
+assert.deepEqual(findings(doc(field({ kind: "multiselect", options: modes, value: "heat,cool" }))), [], "a multiselect");
+assert.deepEqual(findings(doc(field({ kind: "multiselect", options: modes, value: "" }))), [], "nothing ticked");
+assert.ok(findings(doc(field({ kind: "multiselect", options: ["a,b", "c"] }))).some((e) => e.includes("holds a comma")));
+assert.ok(findings(doc(field({ kind: "multiselect", options: modes, value: "heat,auto" }))).some((e) => e.includes("\"auto\" is not one")));
 console.log("test_input: ok");
