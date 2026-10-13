@@ -746,7 +746,7 @@ function eachWindow(node, classes = {}) {
 /* Bytes of LVGL pool per widget kind, and the fixed charges: panel/main/lumilang_budget.inc's
  * node_bytes() and lumilang.h's LUMILANG_*_BYTES, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
-  bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896 };
+  bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
 export const BUDGET_BYTES = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64 };
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
@@ -1168,6 +1168,46 @@ export function checkIds(doc, problems) {
         { related: { path: seen.get(n.id), property: ["id"] }, data: { code: "duplicate-id", id: n.id } }));
     }
     seen.set(n.id, path);
+  }
+}
+
+/* A text field (SPEC 7, Text entry; UI-106): its text is the device's, so a document cannot ask for more than a
+ * field holds, preload a password, put a field where its id is not one node's, or leave enter doing nothing. */
+export const INPUT_MAX_FIELDS = 8;
+const INPUT_DEFAULT_LENGTH = 32;
+export function checkInput(doc, problems) {
+  let fields = 0;
+  for (const [path, n, scope] of walkDoc(doc)) {
+    if (n.type !== "input") continue;
+    fields++;
+    const at = (property) => here(path, property ? { property: [property] } : {});
+    const most = n.max_length ?? INPUT_DEFAULT_LENGTH, least = n.min_length ?? 0;
+    if (scope.inRepeat || scope.inEach) {
+      problems.push(err("input", at(), "this text field sits inside a `repeat` or an `each`", "every copy would share one id, and what one typed would show in another", "Write each field out with its own id"));
+    }
+    if (least > most) {
+      problems.push(err("input", at("min_length"), `min_length ${least} is more than max_length ${most}`, "enter could never submit", "Make min_length at most max_length"));
+    }
+    if (n.kind === "password" && "value" in n) {
+      problems.push(err("input", at("value"), "a password field has a `value`", "a password is never sent to the panel, and would sit in its state for anything to read", "Remove `value`; the field starts empty"));
+    }
+    if (typeof n.value === "string") {
+      if ([...n.value].length > most) {
+        problems.push(err("input", at("value"), `the value has ${[...n.value].length} characters, past max_length ${most}`, "the panel keeps the first ones only", "Shorten the value or raise max_length"));
+      }
+      if (n.kind === "pin" && !/^[0-9]*$/.test(n.value)) {
+        problems.push(err("input", at("value"), "a pin's value is not digits only", "the panel keeps its digits and drops the rest", "Use digits only"));
+      }
+    }
+    const submit = n.on?.submit;
+    if (submit === undefined) {
+      problems.push(warn("input", at("on"), "this text field has no on.submit", "enter closes the keyboard and nobody hears what was typed", "Add on.submit with the emit that takes the text"));
+    } else if (isObj(submit) && "set" in submit && "emit" in submit) {
+      problems.push(err("input", here(path, { property: ["on", "submit"] }), "on.submit has both `set` and `emit`", "the emit carries the field's text, not the numbers the set wrote", "Keep the emit, and set the other keys from the server's answer"));
+    }
+  }
+  if (fields > INPUT_MAX_FIELDS) {
+    problems.push(err("input", here("root"), `the document has ${fields} text fields, past ${INPUT_MAX_FIELDS}`, "each holds up to 257 bytes of text on the panel", `Split it into documents of at most ${INPUT_MAX_FIELDS} fields`));
   }
 }
 
@@ -3286,6 +3326,7 @@ export function check(notes, opts = {}) {
   checkGrad(doc, problems);
   checkRoute(doc, problems);
   checkLayers(doc, problems);
+  checkInput(doc, problems);
   checkSwipe(doc, problems);
   checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
