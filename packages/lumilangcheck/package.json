@@ -52,6 +52,10 @@
       "types": "./types/libload.d.ts",
       "default": "./libload.js"
     },
+    "./storefetch": {
+      "types": "./types/storefetch.d.ts",
+      "default": "./storefetch.js"
+    },
     "./libcheck": {
       "types": "./types/libcheck.d.ts",
       "default": "./libcheck.js"

@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run pack:check
       - run: node packages/lumilangcheck/test_lumilanglib.mjs
+      - run: node packages/lumilangcheck/test_storefetch.mjs
       - run: node packages/lumilangcheck/test_coords.mjs
       - run: node packages/lumilangcheck/test_caps.mjs
       - run: node packages/lumilangcheck/test_swipe.mjs

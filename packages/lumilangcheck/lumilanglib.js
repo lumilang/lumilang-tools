@@ -24,6 +24,33 @@ export const LIB_KEYS = ["lumilang", "lib", "version", "needs", "use", "export",
 const err = (rule, path, what, why, fix, where = path) => ({ severity: "error", rule, where, path, message: `${what}: ${why}`, fix });
 const UNUSABLE = "the document cannot be checked or sent";
 
+const STORE = /^store:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})@([1-9]\d{0,8})#([0-9a-f]{64})$/;
+
+/** `store:<item id>@<version number>#<sha256>`, a store version pinned by number and content (FMT-13): `{item, seq,
+ * sha}`, or null. The sha256 is the version's `content_sha256`, so the pin is the store's own address of the bytes. */
+export function parseStoreRef(s) {
+  const m = typeof s === "string" ? STORE.exec(s) : null;
+  return m && { item: m[1], seq: Number(m[2]), sha: m[3] };
+}
+const storeSpec = (st) => `store:${st.item}@${st.seq}#${st.sha256}`;
+
+/** A store version's document as the library a `use` resolves: a library artefact as it is, or a screen's
+ * `components` and `classes`, with its `root` as the component `screen`; stamped `store` with the pin and the
+ * licence and attribution it was published under (CLD-19). null when it holds nothing to use. @req FMT-13 */
+export function storeLib(doc, ref, meta = {}) {
+  if (!isObj(doc)) return null;
+  const store = { item: ref.item, seq: ref.seq, sha256: ref.sha, license: meta.license ?? null,
+    attribution: Array.isArray(meta.attribution) ? meta.attribution : [], kind: meta.kind ?? null };
+  if (typeof doc.lib === "string" && isObj(doc.components)) return { ...doc, store };
+  const components = { ...(isObj(doc.components) ? doc.components : {}) };
+  if (isObj(doc.root) && !("screen" in components)) components.screen = { root: doc.root };
+  if (!Object.keys(components).length) return null;
+  const lib = { lumilang: doc.lumilang, lib: `store_${ref.item.replace(/-/g, "").slice(0, 12)}`, version: `${ref.seq}.0.0`,
+    ...(isObj(doc.use) ? { use: doc.use } : {}), export: Object.keys(components).sort(),
+    ...(isObj(doc.classes) ? { classes: doc.classes } : {}), ...(typeof meta.license === "string" ? { meta: { license: meta.license } } : {}) };
+  return { ...assemble(lib, components), store };
+}
+
 /** `<lib>@<major>`, `<lib>@<x.y.z>`, either `#<sha256>`: `{name, major, version, sha}`, or null. */
 export function parseSpec(s) {
   const m = typeof s === "string" ? SPEC.exec(s) : null;
@@ -93,7 +120,19 @@ class Resolver {
     this.setters = [];
   }
 
+  pickStore(spec, lumilang) {
+    const ref = parseStoreRef(spec);
+    if (!ref) return { rule: "lib-version", what: `'${spec}' is not a store reference`, fix: "Write it as store:<item id>@<version number>#<sha256>, the version and its sha256 both pinned" };
+    const held = this.libs.filter((l) => l.store?.item === ref.item && l.store.seq === ref.seq);
+    if (!held.length) return { rule: "lib-missing", what: `the store item ${ref.item} version ${ref.seq} has not been fetched`, fix: "Fetch it with `lumilanglib fetch`, or pass the cache with --lib" };
+    const lib = held.find((l) => l.store.sha256 === ref.sha);
+    if (!lib) return { rule: "lib-version", what: `the store item ${ref.item} version ${ref.seq} is not the bytes this document pinned`, fix: "Pin the sha256 the store answers, after reading what changed" };
+    if (lib.lumilang !== lumilang) return { rule: "lib-version", what: `${label(lib)} is written for lumilang ${lib.lumilang}, and this document is lumilang ${lumilang}`, fix: "Use a version written for this lumilang" };
+    return { lib };
+  }
+
   pick(spec, lumilang) {
+    if (typeof spec === "string" && spec.startsWith("store:")) return this.pickStore(spec, lumilang);
     const s = parseSpec(spec);
     if (!s) return { rule: "lib-version", what: `'${spec}' is not a library version`, fix: "Write it as name@1 or name@1.2.3" };
     const named = this.libs.filter((l) => l.lib === s.name);
@@ -341,7 +380,7 @@ function styleSingles(out, inlined) {
   }
 }
 
-/** `doc` with its `use` inlined: `{doc, lock, problems, origin}`. `libs`: the built
+/** `doc` with its `use` inlined: `{doc, lock, problems, origin, attribution}`. `libs`: the built
  * libraries held, each with its `sha256`. `lock` pins each alias path to
  * "<version> <sha256>"; `origin` maps an inlined name, by `components`/`classes`,
  * to `{name, at, lib}`: its qualified name, the `use` entry and the library. */
@@ -349,7 +388,7 @@ export function resolve(notes, held = []) {
   const doc = dropNotes(notes);
   const libs = held.map(dropNotes);
   const origin = { components: new Map(), classes: new Map() };
-  if (!isObj(doc) || !("use" in doc)) return { doc, lock: {}, problems: [], origin };
+  if (!isObj(doc) || !("use" in doc)) return { doc, lock: {}, problems: [], origin, attribution: [] };
   const r = new Resolver(libs);
   if (!isObj(doc.use)) return { doc, lock: {}, problems: [err("lib-version", "use", "`use` is not an object", UNUSABLE, "Write it as {\"ha\": \"ha@1\"}")], origin };
   const out = structuredClone(doc);
@@ -364,11 +403,12 @@ export function resolve(notes, held = []) {
     r.tree(def.root, inner, `components/${n}/root`);
   }
   const items = r.name(locals);
-  const lock = Object.fromEntries(r.uses.map((u) => [u.path.join("/"), `${u.lib.version} ${u.lib.sha256}`]));
+  const lock = Object.fromEntries(r.uses.map((u) => [u.path.join("/"), u.lib.store ? storeSpec(u.lib.store) : `${u.lib.version} ${u.lib.sha256}`]));
   for (const it of items) origin[KIND[it.kind]].set(it.inlined, { name: `${it.use.path.join(".")}.${it.name}`, at: it.use.at, lib: label(it.use.lib) });
   const written = assembleDoc(out, items);
   styleSingles(written, items.filter((it) => it.kind === "class").map((it) => it.inlined));
-  return { doc: written, lock, problems: r.problems, origin };
+  const attribution = r.uses.filter((u) => u.lib.store).map((u) => ({ ref: storeSpec(u.lib.store), license: u.lib.store.license, attribution: u.lib.store.attribution }));
+  return { doc: written, lock, problems: r.problems, origin, attribution };
 }
 
 /** A library's own scope checked whole, every component and look, not only what a document reaches. */
