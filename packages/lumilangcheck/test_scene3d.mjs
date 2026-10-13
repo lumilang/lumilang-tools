@@ -47,4 +47,10 @@ const eased = doc(house); eased.root.children[0].camera.angle = { $: "yaw", ease
 assert.ok(errors(eased).some((m) => m.includes("with `ease`")), "a scene runs no ease");
 const moving = doc([{ type: "box", position: [0, 0, { $: "lift" }], width: 4, height: 4 }]);
 assert.deepEqual(errors(moving), [], "a box's position may be bound");
+const far = doc(house); far.root.children[0].camera.scale = [2e9, 3];
+assert.ok(errors(far).some((m) => m.includes("above the greatest value, 1000")), "a camera scale past 1000 (display-fleet SEC-22, A-crafted F6)");
+const off = doc(house); off.root.children[0].camera.at = [50, -2e6];
+assert.ok(errors(off).some((m) => m.includes("below the least value, -1000")), "an `at` past -1000");
+const edge = doc(house); edge.root.children[0].camera.scale = [1000, 1000]; edge.root.children[0].camera.at = [-1000, 1000];
+assert.deepEqual(errors(edge), [], "1000 and -1000 are the edges, allowed");
 console.log("test_scene3d: ok");
