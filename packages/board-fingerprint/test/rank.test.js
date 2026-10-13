@@ -36,3 +36,12 @@ test("USB-Serial-JTAG in use rules the native USB pins out of the touch-bus gues
   assert.ok(usj.every((p) => ![19, 20].includes(p.sda) && ![19, 20].includes(p.scl)));
   assert.deepEqual([ch340[0].sda, ch340[0].scl], [19, 20]);
 });
+
+test("by pin readings alone every repeat of a board is the same model and every two designs on one chip differ", () => {
+  const lib = read("../library.json");
+  const runs = Object.entries(lib.boards).flatMap(([b, x]) => x.samples.filter((s) => s.fp.pins).map((s) => ({ b, fp: s.fp })));
+  for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
+    const v = br.electricalDistance(runs[i].fp, runs[j].fp).verdict, chip = runs[i].fp.chip === runs[j].fp.chip;
+    assert.equal(v, !chip ? "different_chip" : runs[i].b === runs[j].b ? "same_model" : "different_design", `${runs[i].b} / ${runs[j].b}`);
+  }
+});

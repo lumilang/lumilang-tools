@@ -284,7 +284,13 @@ def _design_signature(r, quick):
     return out
 
 
+def _different_chip(a, b):
+    return bool((a or {}).get("chip")) and bool((b or {}).get("chip")) and a["chip"] != b["chip"]
+
+
 def design_distance(a, b):
+    if _different_chip(a, b):
+        return {"version": DESIGN_VERSION, "n": 0, "differ": 0, "d": None, "verdict": "different_chip"}
     quick = (a or {}).get("decay_mode") == "quick" or (b or {}).get("decay_mode") == "quick"
     sa = _design_signature(a, quick) if a else None
     sb = _design_signature(b, quick) if b else None
@@ -327,3 +333,35 @@ def i2c_pairs(record, corpus):
     ch340 = u.get("vid") == 0x1A86 and u.get("pid") == 0x7523
     first = lambda p: 0 if ch340 and p["sda"] == 19 and p["scl"] == 20 else 1  # noqa: E731
     return sorted(by.values(), key=lambda p: (first(p), -len(p["boards"]), p["sda"], p["scl"]))
+
+
+# ---------------------------------------------------------------------------------------------- electrical distance
+
+ELECTRICAL_VERSION = "electrical/1"
+ELECTRICAL = {"MIN_PINS": 6, "SAME_MODEL": 0.15, "DIFFERENT": 0.48, "FULL_SCALE_MV": 1650}
+MEASURED = {"F", "H", "L", "A", "X", "U"}
+SOFT = {"A", "X", "U"}
+
+
+def electrical_distance(a, b):
+    if _different_chip(a, b):
+        return {"version": ELECTRICAL_VERSION, "n": 0, "d": None, "mv": 0, "verdict": "different_chip"}
+    pa = parse_pins((a or {}).get("pins"))
+    pb = parse_pins((b or {}).get("pins"))
+    shared = [g for g in pa if g in pb and pa[g]["c"] in MEASURED and pb[g]["c"] in MEASURED] if pa and pb else []
+    same_path = bool(a) and bool(b) and a.get("src") == b.get("src") and a.get("fw") == b.get("fw")
+    total, mv_pins = 0.0, 0
+    for g in shared:
+        x, y = pa[g], pb[g]
+        parts = [0 if x["c"] == y["c"] else 0.5 if x["c"] in SOFT and y["c"] in SOFT else 1]
+        if same_path and None not in (x["mvu"], y["mvu"], x["mvd"], y["mvd"]):
+            mv_pins += 1
+            for p, q in ((x["mvu"], y["mvu"]), (x["mvd"], y["mvd"])):
+                parts.append(min(1, abs(p - q) * 100 / ELECTRICAL["FULL_SCALE_MV"]))
+        total += sum(parts) / len(parts)
+    n = len(shared)
+    if n < ELECTRICAL["MIN_PINS"]:
+        return {"version": ELECTRICAL_VERSION, "n": n, "d": None, "mv": mv_pins, "verdict": "insufficient"}
+    d = math.floor((total / n) * 1e6 + 0.5) / 1e6
+    verdict = "same_model" if d < ELECTRICAL["SAME_MODEL"] else "different_design" if d >= ELECTRICAL["DIFFERENT"] else "unsure"
+    return {"version": ELECTRICAL_VERSION, "n": n, "d": d, "mv": mv_pins, "verdict": verdict}
