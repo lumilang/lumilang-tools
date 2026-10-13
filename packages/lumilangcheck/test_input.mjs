@@ -35,4 +35,13 @@ assert.ok(findings(doc(field({ kind: "number", value: "12" }))).some((e) => e.in
 assert.ok(findings(doc(field({ value: 12 }))).some((e) => e.includes("text field has a number")));
 assert.ok(findings(doc(field({ kind: "pin", max: 9 })), "warning").some((e) => e.includes("on a pin field")));
 assert.ok(findings(doc(field({ kind: "number", min_length: 2 })), "warning").some((e) => e.includes("min_length on a number field")));
+const modes = ["off", { value: "heat", label: "Heat" }, { value: "cool", label: "Cool" }];
+assert.deepEqual(findings(doc(field({ kind: "select", options: modes, value: { $: "mode" } }))), [], "a select");
+assert.deepEqual(findings(doc(field({ kind: "segmented", options: modes, value: "heat" }))), [], "a segmented row");
+assert.ok(findings(doc(field({ kind: "select" }))).some((e) => e.includes("has no `options`")));
+assert.ok(findings(doc(field({ kind: "select", options: ["a", "a"] }))).some((e) => e.includes("is there twice")));
+assert.ok(findings(doc(field({ kind: "segmented", options: ["a", "b", "c", "d", "e", "f"] }))).some((e) => e.includes("past 5")));
+assert.ok(findings(doc(field({ kind: "select", options: modes, value: "auto" }))).some((e) => e.includes("not one of the options")));
+assert.ok(findings(doc(field({ kind: "select", options: ["only"] }))).some((e) => e.startsWith("schema")), "two options at least");
+assert.ok(findings(doc(field({ options: modes })), "warning").some((e) => e.includes("on a text field")));
 console.log("test_input: ok");

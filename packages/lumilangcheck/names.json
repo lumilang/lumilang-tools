@@ -30,7 +30,7 @@
     "start", "pressed", "release", "rest", "threshold", "past", "cache",
     "camera", "pitch", "light", "levels", "ramps", "shadow", "position", "size", "on_face", "open", "cast",
     "lead", "side", "hit_items",
-    "placeholder", "max_length", "min_length", "submit", "decimals"
+    "placeholder", "max_length", "min_length", "submit", "decimals", "options", "label"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
@@ -53,6 +53,6 @@
     "checked", "disabled", "focused", "dragging", "poly", "circle", "ellipse",
     "press", "slop", "keep", "restore", "clear", "spring", "fling",
     "cuboid", "prism", "extrusion", "face", "polyline",
-    "input", "text", "password", "pin", "edited", "number"
+    "input", "text", "password", "pin", "edited", "number", "select", "segmented"
   ]
 }
