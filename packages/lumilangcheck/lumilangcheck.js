@@ -1191,6 +1191,7 @@ export function checkInput(doc, problems) {
     if (n.kind === "password" && "value" in n) {
       problems.push(err("input", at("value"), "a password field has a `value`", "a password is never sent to the panel, and would sit in its state for anything to read", "Remove `value`; the field starts empty"));
     }
+    checkNumberField(n, at, problems);
     if (typeof n.value === "string") {
       if ([...n.value].length > most) {
         problems.push(err("input", at("value"), `the value has ${[...n.value].length} characters, past max_length ${most}`, "the panel keeps the first ones only", "Shorten the value or raise max_length"));
@@ -1209,6 +1210,26 @@ export function checkInput(doc, problems) {
   if (fields > INPUT_MAX_FIELDS) {
     problems.push(err("input", here("root"), `the document has ${fields} text fields, past ${INPUT_MAX_FIELDS}`, "each holds up to 257 bytes of text on the panel", `Split it into documents of at most ${INPUT_MAX_FIELDS} fields`));
   }
+}
+
+/* A number field (kind `number`): its range must hold a value, its literal must be a number inside it, and the
+ * number words mean nothing on another kind. */
+export const INPUT_NUMBER_RANGE = { min: 0, max: 100 };
+function checkNumberField(n, at, problems) {
+  const numeric = n.kind === "number";
+  if (!numeric) {
+    const stray = ["min", "max", "decimals"].filter((key) => key in n);
+    if (stray.length) problems.push(warn("input", at(stray[0]), `\`${stray.join("`, `")}\` on a ${n.kind ?? "text"} field`, "only a `number` field reads them; this one ignores them", "Remove them, or make the field `kind: \"number\"`"));
+    if (typeof n.value === "number") problems.push(err("input", at("value"), `a ${n.kind ?? "text"} field has a number as its value`, "its value is text; the panel would show nothing", `Write it as text ("${n.value}"), or make the field \`kind: "number"\``));
+    return;
+  }
+  const min = n.min ?? INPUT_NUMBER_RANGE.min, max = n.max ?? INPUT_NUMBER_RANGE.max;
+  if (min >= max) problems.push(err("input", at("min"), `min ${min} is not below max ${max}`, "no number could ever be entered", "Make min less than max"));
+  if (typeof n.value === "string") problems.push(err("input", at("value"), "a number field has text as its value", "the panel reads a number and would show nothing", "Write the value as a number"));
+  else if (typeof n.value === "number" && (n.value < min || n.value > max)) {
+    problems.push(err("input", at("value"), `the value ${n.value} is outside min ${min} to max ${max}`, "enter would refuse the field's own starting value", "Move the value into the range, or widen it"));
+  }
+  if ("min_length" in n) problems.push(warn("input", at("min_length"), "min_length on a number field", "a number field is held to min and max, not to a count of characters", "Remove min_length; min says the least value"));
 }
 
 // --- layout -----------------------------------------------------------------

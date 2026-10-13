@@ -2272,9 +2272,10 @@
           "enum": [
             "text",
             "password",
-            "pin"
+            "pin",
+            "number"
           ],
-          "description": "What the field takes: `text` (default) any printable character from the text keyboard; `password` the same, shown as bullets and never echoed; `pin` digits only, from the number pad, kept as a string so a leading zero stays (SPEC.md section 7, Text entry)."
+          "description": "What the field takes: `text` (default) any printable character from the text keyboard; `password` the same, shown as bullets and never echoed; `pin` digits only, from the number pad, kept as a string so a leading zero stays; `number` a number from the number pad (sign and decimal point only where `min` and `decimals` allow), reported as a number and refused outside `min`..`max` (SPEC.md section 7, Text entry)."
         },
         "value": {
           "oneOf": [
@@ -2283,10 +2284,13 @@
               "maxLength": 64
             },
             {
+              "type": "number"
+            },
+            {
               "$ref": "#/$defs/binding"
             }
           ],
-          "description": "The text the field starts with: a literal or a `$` state key (the server's current value). A server change shows while the field is not being edited. Refused on a `password` field."
+          "description": "The text the field starts with: a literal or a `$` state key (the server's current value); a `number` field's is a number, shown with `decimals` places. A server change shows while the field is not being edited. Refused on a `password` field."
         },
         "placeholder": {
           "type": "string",
@@ -2305,6 +2309,20 @@
           "minimum": 0,
           "maximum": 64,
           "description": "Characters needed before enter submits, default 0; below it enter does nothing and the count shows in `danger`."
+        },
+        "min": {
+          "type": "number",
+          "description": "A `number` field's least value, default 0; a negative one gives the pad its sign key. Enter below it does nothing and the range shows in `danger`."
+        },
+        "max": {
+          "type": "number",
+          "description": "A `number` field's greatest value, default 100. Enter above it does nothing and the range shows in `danger`."
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "A `number` field's places after the point, default 0: the pad has a point key only above 0, and takes no more places than this."
         },
         "on": {
           "type": "object",

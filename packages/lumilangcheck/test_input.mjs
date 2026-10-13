@@ -25,4 +25,14 @@ const many = doc(...Array.from({ length: INPUT_MAX_FIELDS + 1 }, (_, index) => f
 assert.ok(findings(many).some((e) => e.includes(`past ${INPUT_MAX_FIELDS}`)));
 assert.deepEqual(findings({ ...doc(field({})), classes: { f: { border_color: "accent" } }, root: { type: "col", children: [
   field({ while: [{ state: "edited", border_color: "accent" }] })] } }), [], "the edited look");
+assert.deepEqual(findings(doc(field({ kind: "number", value: 21.5, min: 5, max: 30, decimals: 1 }))), [], "a number field");
+assert.deepEqual(findings(doc(field({ kind: "number", value: { $: "setpoint" }, min: -20, max: 40 }))), [], "a bound, signed number field");
+assert.deepEqual(findings(doc(field({ kind: "number" })), "warning"), [], "a number field with the default range");
+assert.ok(findings(doc(field({ kind: "number", decimals: 4 }))).some((e) => e.startsWith("schema")), "decimals is at most 3");
+assert.ok(findings(doc(field({ kind: "number", min: 10, max: 10 }))).some((e) => e.includes("min 10 is not below max 10")));
+assert.ok(findings(doc(field({ kind: "number", value: 120 }))).some((e) => e.includes("outside min 0 to max 100")));
+assert.ok(findings(doc(field({ kind: "number", value: "12" }))).some((e) => e.includes("number field has text")));
+assert.ok(findings(doc(field({ value: 12 }))).some((e) => e.includes("text field has a number")));
+assert.ok(findings(doc(field({ kind: "pin", max: 9 })), "warning").some((e) => e.includes("on a pin field")));
+assert.ok(findings(doc(field({ kind: "number", min_length: 2 })), "warning").some((e) => e.includes("min_length on a number field")));
 console.log("test_input: ok");
