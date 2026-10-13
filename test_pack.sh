@@ -38,6 +38,11 @@ node --input-type=module -e '
   const { isSafety } = await import("@lumilang/ha-catalog");
   const bfp = await import("@lumilang/board-fingerprint");
   if (bfp.IDENTIFY_LINK_TEXT !== "What identification records" || bfp.promote([]).length !== 0 || !bfp.parseRecord({v: 1, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: {mb: 16}}).ok) throw new Error("board-fingerprint: parseRecord()");
+  const { nextLine } = await import("@lumilang/board-fingerprint/setup");
+  const { rankPinMaps } = await import("@lumilang/board-fingerprint/rank");
+  const { default: probeCorpus } = await import("@lumilang/board-fingerprint/corpus.json", { with: { type: "json" } });
+  if (!Array.isArray(rankPinMaps({ chip: "ESP32-S3", pins: {} }, probeCorpus).candidates)) throw new Error("board-fingerprint/rank: rankPinMaps()");
+  if (nextLine("id=x invert=0", [{ kind: "colour.inverted", value: true, origin: "user" }]).line !== "id=x invert=1") throw new Error("board-fingerprint/setup: nextLine()");
   const { importBoard } = await import("@lumilang/board-import");
   if (importBoard(":H,GC9A01,240,240,16,SPI,1,7,6,5,4,9,8,-1,40\n#\n", { chip: "ESP32-S3" }).board?.panel?.pins?.sck !== 6) throw new Error("board-import: importBoard()");
   if (!isSafety("lock")) throw new Error("ha-catalog: isSafety()");

@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as bf from "../index.js";
+import * as bs from "../setup.js";
+import * as br from "../rank.js";
 
 const load = (n) => JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, import.meta.url), "utf8")).cases;
 const rec = (x) => bf.parseRecord(x).record;
@@ -14,6 +16,7 @@ const libs = {
     return { ...s.library, catalogue: [] };
   })(),
 };
+const corpus = JSON.parse(readFileSync(new URL("../corpus.json", import.meta.url), "utf8"));
 const view = (r) => {
   const { pool, ...rest } = r;
   return { ...rest, pool: { size: pool.length, ids: pool.map((c) => c.id).slice(0, 12) } };
@@ -47,6 +50,13 @@ const groups = {
   contribution: (c) => bf.buildContribution(c.in),
   confirmation_weight: (c) => bf.confirmationWeight(c.in),
   promote: (c) => bf.promote(c.in.confirmations, bf.loadLibrary(libs[c.in.library]).library),
+  setup_line: (c) => ({ parse: bs.parseLine(c.in.line, "pins" in c.in ? bf.parsePins(c.in.pins) : null), normalised: bs.normaliseLine(c.in.line) }),
+  observations: (c) => bs.checkObservations(c.in),
+  setup_rules: (c) => bs.nextLine(c.in.line, c.in.observations),
+  touch_evidence: (c) => bs.checkEvidence(c.in),
+  touch_fit: (c) => ({ fit: bs.fitTouch(c.in.evidence, c.in.line), observations: bs.evidenceObservations(c.in.evidence, c.in.line) }),
+  rank_inventory: (c) => ("lines" in c.in ? br.inventoryFromLines(c.in.lines) : br.inventoryFromRecord(c.in.record, c.in.answers)),
+  rank: (c) => br.rankPinMaps(c.in, corpus),
   match_bench: (c) => matchCase(c),
   match_synthetic: (c) => matchCase(c),
 };

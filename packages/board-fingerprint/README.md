@@ -63,3 +63,54 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
 - `vectors/*.json` are written by `python3 python/make_vectors.py` from `vectors/inputs/` (hand-written cases and
   synthetic scans from display-fleet's `probe/test/fingerprint_sim.py`) and the bench library. `npm test` runs both
   implementations against them.
+
+## Setup sessions (`@lumilang/board-fingerprint/setup`, `python/board_setup.py`)
+
+What an attempt saw and what to try next (display-fleet `research/setup-sessions-2026-10/DESIGN.md`, SRV-35, SRV-36, HW-75).
+Both implementations give exactly `vectors/{setup_line,observations,setup_rules,touch_evidence,touch_fit}.json`.
+
+```js
+import { parseLine, normaliseLine, checkObservations, nextLine, checkEvidence, fitTouch, evidenceObservations }
+  from "@lumilang/board-fingerprint/setup";
+nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origin: "user" }]);
+// {ok, line: "id=x bus=spi invert=1", rules: ["invert"], flip: ["invert"], blocked: [], unruled: []}
+```
+
+- **The line.** `SETUP_FIELDS` is panel_setup.c's field table; `parseLine(line, pins?)` refuses an unknown, repeated or
+  ill-typed key, `mac`/`ssid`/`pass` and secret-like keys, and with a record's parsed pins a GPIO the chip lacks
+  (`pin_absent`) or one the record marks `R` (`pin_reserved`). `normaliseLine` orders the fields as the table does, one
+  space apart: a configuration's content address is the sha256 of that string.
+- **`obs/1`.** `OBS_KINDS` maps each kind to its value type and origins: one-tap `user` symptoms (`screen.blank`,
+  `colour.inverted`, `image.rotated` 90/180/270, `touch.offset`, `ok`, ...), `measured` counters (`panel.frames`,
+  `touch.samples`, ...) and `derived` touch kinds, which carry the version of what derived them (`rule`). Free text
+  (`text`) is a person's, once per attempt, at most 200 code points. A kind is only ever added within obs/1.
+- **Rules (`rules/1`).** `RULES` maps a symptom to the boolean fields to flip; `nextLine` flips each named field once
+  and answers the next line, the rules used, the touch kinds it cannot fix (`BLOCKED`: the panel turns touch with
+  the picture's own swap and mirror flags, so the line has no touch-only field) and the symptoms with no rule.
+- **Touch evidence (HW-75).** `checkEvidence` reads the panel's `result.evidence` (screen/1): events as
+  `[shown, down, up, raw x, raw y, x, y, strength, corner, hit]`, at most 24, -1 where unknown. `fitTouch(evidence,
+  line?)` picks the one swap/mirror combination that puts the presses' controller points in their targets' quadrants
+  (esp_lcd_touch's mirror-then-swap, `touchMap`/`touchUnmap`); a press without a raw point is unmapped through the
+  line's flags. `evidenceObservations` turns the counters into `measured` observations and the fit, against an
+  upright line, into `derived` ones (`touch-fit/1`).
+
+## The probe's shortlist, on the server (`@lumilang/board-fingerprint/rank`, `python/board_rank.py`)
+
+Decided 2026-10-13: the probe measures and the API ranks. `rankPinMaps(inventory, corpus)` is display-fleet's
+probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c's board-file matching, over
+`corpus.json` (the probe's 157 harvested maps, 7 board files and 38 touch-bus references, built by
+`python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`).
+
+- The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight}`:
+  `inventoryFromLines` reads it from the probe's console lines (`board`, `pin`, `panel_class`, `verdict`, `touch_bus`),
+  `inventoryFromRecord` from a record's pins (millivolts at their stored hundreds, so a backlight tier near a bound may
+  differ; a session with the lines ranks on them).
+- A map is impossible on a reserved or unmeasured pin, a pin an answer took, a data line held low, a bus the chip
+  cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin. E-paper cuts
+  the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
+  files every pin of which reads wired go next (`pin inventory`), then the corpus by score, a touch-bus reference
+  breaking ties; a found backlight keeps only maps that put it there unless that empties the field. At most
+  `TRY_LIMIT` (6). With nothing drivable left, `out_of_reach` names the best map on a bus the chip cannot drive.
+- `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,
+  console lines and record without the MAC), and `vectors/rank.json` holds both languages to each other.
+

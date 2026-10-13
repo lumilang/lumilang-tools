@@ -5,6 +5,8 @@
     "outDir": "types"
   },
   "files": [
-    "index.js"
+    "index.js",
+    "setup.js",
+    "rank.js"
   ]
 }

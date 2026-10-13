@@ -16,6 +16,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
+import board_rank as br  # noqa: E402
+import board_setup as bs  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 VEC = os.path.join(ROOT, "vectors")
@@ -97,6 +99,88 @@ def promote_cases(bench):
     return [{"name": n, "in": {"library": "bench", "confirmations": cs}, "out": bf.promote(cs, lib)} for n, cs in cases]
 
 
+def flags(name):
+    """"xy" names the set flags: s swap_xy, x mirror_x, y mirror_y."""
+    return {"swap_xy": "s" in name, "mirror_x": "x" in name, "mirror_y": "y" in name}
+
+
+def tapped(w, h, target, round_, wired, configured, corners, shift=(0, 0), raw=True):
+    """Evidence of a person pressing each target's centre (plus `shift`) on glass whose controller is `wired`,
+    read by a panel set to `configured`: the controller's point, and the panel's mapping of it kept on screen."""
+    g = {"w": w, "h": h, "target": target, "round": round_}
+    events = []
+    for i, corner in enumerate(corners):
+        box = bs.corner_box(g, corner)
+        press = {"x": box["x"] + target // 2 + shift[0] + i, "y": box["y"] + target // 2 + shift[1] - i}
+        r = bs.touch_unmap(flags(wired), w, h, press)
+        m = bs.touch_map(flags(configured), w, h, r)
+        m = {"x": min(max(m["x"], 0), w - 1), "y": min(max(m["y"], 0), h - 1)}
+        hit = int(box["x"] <= m["x"] < box["x"] + target and box["y"] <= m["y"] < box["y"] + target)
+        rx, ry = (r["x"], r["y"]) if raw else (-1, -1)
+        events.append([400 * i, 400 * i + 350 + 7 * i, 400 * i + 430 + 3 * i, rx, ry, m["x"], m["y"], -1, corner, hit])
+    order = list(corners) + [c for c in range(4) if c not in corners]
+    return {"w": w, "h": h, "dpi": 160, "target": target, "round": round_, "rotation": 0, "order": order,
+            "counters": {"frames": 12, "touch_samples": 40, "touch_errors": 0}, "events": events, "dropped": 0}
+
+
+def line_of(w, h, configured, extra=""):
+    f = flags(configured)
+    return (f"id=t bus=spi w={w} h={h} swap_xy={int(f['swap_xy'])} mirror_x={int(f['mirror_x'])} "
+            f"mirror_y={int(f['mirror_y'])}{extra}")
+
+
+def touch_inputs():
+    all4 = [2, 0, 3, 1]
+    cases = [
+        ("wired as configured: the configured transform, nothing derived", tapped(320, 240, 60, False, "", "", all4), line_of(320, 240, "")),
+        ("the controller mirrors x: touch.mirrored_x", tapped(320, 240, 60, False, "x", "", all4), line_of(320, 240, "")),
+        ("portrait, swapped and mirrored in y, configured swapped only: touch.mirrored_y", tapped(240, 320, 50, False, "sy", "s", all4),
+         line_of(240, 320, "s")),
+        ("landscape configured as not swapped, wired swapped: touch.swapped", tapped(320, 240, 60, False, "s", "", all4), line_of(320, 240, "")),
+        ("round glass, no raw point: the mapped point unmapped through the line's flags", tapped(240, 240, 40, True, "xy", "", all4, raw=False),
+         line_of(240, 240, "")),
+        ("two diagonal corners leave two transforms: no fit", tapped(320, 240, 60, False, "", "", [0, 2]), line_of(320, 240, "")),
+        ("one press is too few", tapped(320, 240, 60, False, "", "", [1]), line_of(320, 240, "")),
+        ("every press 45 px right of its target: touch.offset", tapped(480, 480, 60, False, "", "", all4, shift=(45, 0)), line_of(480, 480, "")),
+        ("presses 20 px off stay inside half a target: no offset", tapped(480, 480, 60, False, "", "", all4, shift=(20, -20)), line_of(480, 480, "")),
+        ("a line turned to 90 degrees: the fit, but nothing to compare it with", tapped(320, 240, 60, False, "x", "", all4), line_of(320, 240, "", " rot=90")),
+        ("no line: the fit from raw points alone", tapped(320, 240, 60, False, "sx", "", all4), None),
+        ("no line and no raw point: nothing to fit", tapped(320, 240, 60, False, "", "", all4, raw=False), None),
+    ]
+    out = [{"name": n, "in": {"evidence": e, "line": ln}} for n, e, ln in cases]
+    bad = tapped(320, 240, 60, False, "", "", all4)
+    out += [
+        {"name": "an event of nine values", "in": {"evidence": dict(bad, events=[bad["events"][0][:9]]), "line": None}},
+        {"name": "order repeats a corner", "in": {"evidence": dict(bad, order=[0, 0, 1, 2]), "line": None}},
+        {"name": "an unknown key and a missing one", "in": {"evidence": dict({k: v for k, v in bad.items() if k != "dpi"}, mac="02:00:00:00:00:01"), "line": None}},
+        {"name": "25 events", "in": {"evidence": dict(bad, events=bad["events"] * 6 + [bad["events"][0]]), "line": None}},
+        {"name": "a raw point beyond 16 bits and a corner 4", "in": {"evidence": dict(bad, events=[[0, 1, 2, 70000, 1, 1, 1, -1, 4, 0]]), "line": None}},
+        {"name": "counters missing one", "in": {"evidence": dict(bad, counters={"frames": 1, "touch_samples": 0}), "line": None}},
+        {"name": "a rotation of 45", "in": {"evidence": dict(bad, rotation=45), "line": None}},
+        {"name": "an invalid line is refused with valid evidence", "in": {"evidence": bad, "line": "id=t mac=1"}},
+    ]
+    return out
+
+
+def rank_inputs(corpus_inv):
+    """The owner's run, then the same inventory with one input changed per case."""
+    run = corpus_inv
+    lines = br.inventory_from_lines(run["lines"])
+    v = lambda **kw: dict(lines, **kw)  # noqa: E731
+    return [
+        (run["name"] + ", from its console lines", lines),
+        (run["name"] + ", from its fingerprint record alone", br.inventory_from_record(run["record"])),
+        ("declared e-paper: parallel maps are cut", v(panel_class="epaper")),
+        ("the touch bus names one board file: it is tried first and maps disagreeing with it are cut", v(touch_bus={"sda": 11, "scl": 12})),
+        ("the named board file's bus is out of this chip's reach: refused, nothing ranked", v(chip="ESP32", touch_bus={"sda": 19, "scl": 45})),
+        ("a found backlight keeps only maps that put it there", v(backlight=9)),
+        ("a backlight no map uses empties the field, so the filter is backed out", v(backlight=40)),
+        ("a pin an answer took rules out every map using it", v(taken=[6])),
+        ("on a C3 only spi maps are drivable", v(chip="ESP32-C3")),
+        ("on a P4 nothing is drivable: the best off-bus map is named", v(chip="ESP32-P4")),
+    ]
+
+
 def build():
     cases = json.load(open(os.path.join(VEC, "inputs", "cases.json")))
     syn = json.load(open(os.path.join(VEC, "inputs", "synthetic.json")))
@@ -134,6 +218,31 @@ def build():
     v["confirmation_weight"] = [{"name": c["name"], "in": c["in"], "out": bf.confirmation_weight(c["in"])}
                                 for c in cases["confirmation_weight"]]
     v["promote"] = promote_cases(bench)
+    setup = json.load(open(os.path.join(VEC, "inputs", "setup.json")))
+
+    def line_case(c):
+        pins = bf.parse_pins(c["in"]["pins"]) if "pins" in c["in"] else None
+        return {"parse": bs.parse_line(c["in"]["line"], pins), "normalised": bs.normalise_line(c["in"]["line"])}
+
+    v["setup_line"] = [{"name": c["name"], "in": c["in"], "out": line_case(c)} for c in setup["setup_line"]]
+    v["observations"] = [{"name": c["name"], "in": c["in"], "out": bs.check_observations(c["in"])} for c in setup["observations"]]
+    v["setup_rules"] = [{"name": c["name"], "in": c["in"], "out": bs.next_line(c["in"]["line"], c["in"]["observations"])}
+                        for c in setup["setup_rules"]]
+    corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
+    run = json.load(open(os.path.join(VEC, "inputs", "rank_run.json")))
+    v["rank_inventory"] = [{"name": "console lines", "in": {"lines": run["lines"]}, "out": br.inventory_from_lines(run["lines"])},
+                           {"name": "record", "in": {"record": run["record"]}, "out": br.inventory_from_record(run["record"])},
+                           {"name": "record with an e-paper answer", "in": {"record": run["record"], "answers": {"tech": "epaper"}},
+                            "out": br.inventory_from_record(run["record"], {"tech": "epaper"})},
+                           {"name": "a pin line whose millivolts are null or text reads them as not measured",
+                            "in": {"lines": [{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}]},
+                            "out": br.inventory_from_lines([{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}])}]
+    v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs(run)]
+    touch = setup["touch_real"] + touch_inputs()
+    v["touch_evidence"] = [{"name": c["name"], "in": c["in"]["evidence"], "out": bs.check_evidence(c["in"]["evidence"])} for c in touch]
+    v["touch_fit"] = [{"name": c["name"], "in": c["in"], "out": {
+        "fit": bs.fit_touch(c["in"]["evidence"], c["in"]["line"]),
+        "observations": bs.evidence_observations(c["in"]["evidence"], c["in"]["line"])}} for c in touch]
     # the bench: every sample with pins, against the library without that sample and without its whole board,
     # with no further step possible; plus answers on one board and the staged first step.
     q = []

@@ -1,0 +1,340 @@
+// What a setup attempt saw and what to try next (display-fleet research/setup-sessions-2026-10/DESIGN.md §2, §3):
+// the setup line's fields, the `obs/1` observation vocabulary, the rule table from observations to the next line,
+// the touch test's raw evidence (HW-75) and the touch transform it implies. No dependencies; python/board_setup.py
+// is its twin and both are held to vectors/{setup_line,observations,setup_rules,touch_evidence,touch_fit}.json.
+// @req SRV-35 @req SRV-36 @req HW-75
+import { secretKey } from "./index.js";
+
+export const OBS_SCHEMA = "obs/1";
+export const RULES_VERSION = "rules/1";
+export const FIT_VERSION = "touch-fit/1";
+export const OBS_MAX = 32;
+export const OBS_TEXT_MAX = 200;
+export const EVENTS_MAX = 24;
+export const LINE_MAX = 1024;
+
+// ---------------------------------------------------------------------------------------------- the setup line
+
+const B = "bool", I = "int", L = "list", S = "str", R = "rot";
+/** display-fleet panel/main/panel_setup.c FIELDS, in its order: key -> [kind, list length or allowed words]. */
+export const SETUP_FIELDS = Object.freeze({
+  id: [S], ctrl: [S], bus: [S, ["spi", "rgb", "qspi", "dsi", "i80"]], w: [I], h: [I], dw: [I], sig: [L, 8], data: [L, 16],
+  bl_low: [B], swap_xy: [B], mirror_x: [B], mirror_y: [B], bgr: [B], swap_bytes: [B], invert: [B],
+  rot: [R], rotm: [R], rotby: [S, ["auto", "controller", "cpu"]], madctl: [I],
+  tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I],
+  wmm: [I], hmm: [I], dmm: [I], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
+  rgb: [L, 8], rgbrst: [B], bb: [I], gap: [L, 2], ispi: [L, 3], keys: [L, 6], dsi: [L, 4],
+  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 4], explow: [I],
+});
+const KEYS = Object.keys(SETUP_FIELDS);
+/** Fields that hold GPIOs of the chip (-1: none); expander pins (`expio`) are the expander's. */
+export const PIN_FIELDS = Object.freeze(["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus"]);
+const FORBIDDEN = new Set(["mac", "ssid", "pass"]);
+const WORD = /^[\x21-\x7e]{1,64}$/;
+const INT = /^-?(?:[0-9]{1,9}|0x[0-9a-fA-F]{1,8})$/;
+const BOARD = /^[A-Za-z0-9:_.-]{1,32}$/;
+
+const toInt = (v) => (v.includes("x") ? parseInt(v, 16) : parseInt(v, 10));
+
+function valueOk(key, v) {
+  const [kind, arg] = SETUP_FIELDS[key];
+  if (kind === B) return v === "0" || v === "1";
+  if (kind === I) return INT.test(v);
+  if (kind === R) return ["0", "90", "180", "270"].includes(v);
+  if (kind === L) {
+    const parts = v.split(",");
+    return parts.length <= arg && parts.every((p) => INT.test(p));
+  }
+  return Array.isArray(arg) ? arg.includes(v) : WORD.test(v) && !v.includes('"') && !v.includes("\\");
+}
+
+/**
+ * A setup line -> {ok, errors, fields, board}: only the panel's own keys, each once, each value of its kind; `mac`,
+ * `ssid`, `pass` and secret-like keys are `forbidden`. `pins` (a record's parsed pins) adds the chip's check: a
+ * GPIO the chip lacks is `pin_absent`, one the record marks `R` (flash, PSRAM, console, native USB) `pin_reserved`.
+ * @param {unknown} line
+ * @param {Record<string, {c: string}> | null} [pins]
+ */
+export function parseLine(line, pins = null) {
+  const errors = [], fields = {};
+  // ASCII only, so a length is the same in both languages.
+  if (typeof line !== "string" || line.length > LINE_MAX || !/^[\x20-\x7e]*$/.test(line)) return { ok: false, errors: ["line:value"], fields: {}, board: null };
+  for (const word of line.split(" ").filter(Boolean)) {
+    const at = word.indexOf("="), key = at > 0 ? word.slice(0, at) : word, value = at > 0 ? word.slice(at + 1) : "";
+    const k = key.slice(0, 16);
+    if (FORBIDDEN.has(key.toLowerCase())) errors.push(`line.${k}:forbidden`);
+    else if (!Object.hasOwn(SETUP_FIELDS, key)) errors.push(`line.${k}:${secretKey(key) ? "forbidden" : "unknown"}`);
+    else if (Object.hasOwn(fields, key)) errors.push(`line.${key}:repeated`);
+    else if (!valueOk(key, value)) errors.push(`line.${key}:value`);
+    else fields[key] = value;
+  }
+  if (!fields.id || !BOARD.test(fields.id)) errors.push("line.id:required");
+  if (pins) {
+    for (const key of PIN_FIELDS) {
+      if (!Object.hasOwn(fields, key)) continue;
+      const gpios = fields[key].split(",").map(toInt).filter((g) => g >= 0);
+      if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
+      else if (gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
+    }
+  }
+  const unique = [...new Set(errors)];
+  return { ok: unique.length === 0, errors: unique, fields, board: fields.id ?? null };
+}
+
+/** The fields in panel_setup.c's order, one space apart: the form a configuration's content address is taken of. */
+export function normaliseLine(line) {
+  const p = parseLine(line);
+  return p.ok ? KEYS.filter((k) => Object.hasOwn(p.fields, k)).map((k) => `${k}=${p.fields[k]}`).join(" ") : null;
+}
+
+/** A line with `edits` ({key: value}) applied, normalised; an absent bool reads as 0 (panel_setup.c's defaults). */
+export function applyEdits(line, edits) {
+  const p = parseLine(line);
+  if (!p.ok) return null;
+  return normaliseLine(Object.entries({ ...p.fields, ...edits }).map(([k, v]) => `${k}=${v}`).join(" "));
+}
+
+// ---------------------------------------------------------------------------------------------- observations
+
+const FLAG = "flag", DEG = "deg", COUNT = "count", BOOLV = "bool", TEXT = "text", OFFSET = "offset";
+const U = ["user"], M = ["measured"], UD = ["user", "derived"];
+/** obs/1: kind -> [value type, origins]. A kind is only ever added; its meaning never changes within obs/1. */
+export const OBS_KINDS = Object.freeze({
+  "screen.blank": [FLAG, U], "screen.white": [FLAG, U], "screen.black": [FLAG, U],
+  "backlight.on": [FLAG, U], "backlight.off": [FLAG, U],
+  "colour.inverted": [FLAG, U], "colour.swapped": [FLAG, U],
+  "image.mirrored_x": [FLAG, U], "image.mirrored_y": [FLAG, U], "image.rotated": [DEG, U],
+  "image.shifted": [FLAG, U], "image.garbled": [FLAG, U], "image.partial": [FLAG, U],
+  "touch.none": [FLAG, UD], "touch.offset": [OFFSET, UD], "touch.mirrored_x": [FLAG, UD], "touch.mirrored_y": [FLAG, UD],
+  "touch.swapped": [FLAG, UD], "ok": [FLAG, U], "text": [TEXT, U],
+  "panel.frames": [COUNT, M], "panel.init_errors": [COUNT, M], "panel.flush_errors": [COUNT, M],
+  "touch.samples": [COUNT, M], "touch.errors": [COUNT, M], "touch.answering": [BOOLV, M], "test.elapsed_ms": [COUNT, M],
+});
+const OBS_FIELDS = ["kind", "value", "origin", "rule"];
+const RULE_ID = /^[a-z-]{1,24}\/\d{1,4}$/;
+const isInt = (x) => typeof x === "number" && Number.isInteger(x);
+const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+const codePoints = (s) => [...s].length;
+
+function obsValueOk(type, v, origin) {
+  if (type === FLAG) return v === true;
+  if (type === DEG) return v === 90 || v === 180 || v === 270;
+  if (type === COUNT) return isInt(v) && v >= 0 && v <= 2147483647;
+  if (type === BOOLV) return typeof v === "boolean";
+  if (type === TEXT) return typeof v === "string" && codePoints(v) >= 1 && codePoints(v) <= OBS_TEXT_MAX && !/[\x00-\x1f\x7f]/.test(v);
+  if (origin === "user") return v === true;
+  return isObj(v) && Object.keys(v).sort().join() === "dx,dy" && [v.dx, v.dy].every((d) => isInt(d) && Math.abs(d) <= 65535);
+}
+
+/**
+ * An attempt's observations -> {ok, errors, observations}: each `{kind, value, origin, rule?}` of obs/1, `rule`
+ * exactly on derived ones; an unknown kind or key is refused, one kind per origin, one free text, at most OBS_MAX.
+ */
+export function checkObservations(list) {
+  if (!Array.isArray(list)) return { ok: false, errors: ["observations:value"], observations: [] };
+  if (list.length > OBS_MAX) return { ok: false, errors: ["observations:too_many"], observations: [] };
+  const errors = [], out = [], seen = new Set();
+  list.forEach((o, i) => {
+    if (!isObj(o)) return void errors.push(`${i}:value`);
+    const extra = Object.keys(o).filter((k) => !OBS_FIELDS.includes(k)).sort();
+    if (extra.length) return void errors.push(`${i}.${extra[0].slice(0, 16)}:unknown`);
+    const spec = typeof o.kind === "string" && Object.hasOwn(OBS_KINDS, o.kind) ? OBS_KINDS[o.kind] : null;
+    if (!spec) return void errors.push(`${i}.kind:unknown`);
+    if (!spec[1].includes(o.origin)) return void errors.push(`${i}.origin:value`);
+    if (!obsValueOk(spec[0], o.value, o.origin)) return void errors.push(`${i}.value:value`);
+    if ((o.origin === "derived") !== ("rule" in o)) return void errors.push(`${i}.rule:${o.origin === "derived" ? "required" : "unknown"}`);
+    if ("rule" in o && !(typeof o.rule === "string" && RULE_ID.test(o.rule))) return void errors.push(`${i}.rule:value`);
+    const id = `${o.kind}/${o.origin}`;
+    if (seen.has(id)) return void errors.push(`${i}.kind:repeated`);
+    seen.add(id);
+    out.push({ kind: o.kind, value: o.value, origin: o.origin, ...("rule" in o ? { rule: o.rule } : {}) });
+  });
+  return { ok: errors.length === 0, errors, observations: errors.length ? [] : out };
+}
+
+// ---------------------------------------------------------------------------------------------- the rule table
+
+/**
+ * rules/1: an observation (and its value) -> the fields to flip. Every rule names fields the panel has; the touch
+ * kinds have no rule, because the panel turns touch with the same three flags as the picture, so flipping one for
+ * touch would turn a right picture wrong (BLOCKED says so).
+ */
+export const RULES = Object.freeze([
+  { id: "invert", kind: "colour.inverted", flip: ["invert"] },
+  { id: "bgr", kind: "colour.swapped", flip: ["bgr"] },
+  { id: "mirror-x", kind: "image.mirrored_x", flip: ["mirror_x"] },
+  { id: "mirror-y", kind: "image.mirrored_y", flip: ["mirror_y"] },
+  { id: "rotated-90", kind: "image.rotated", value: 90, flip: ["swap_xy", "mirror_x"] },
+  { id: "rotated-180", kind: "image.rotated", value: 180, flip: ["mirror_x", "mirror_y"] },
+  { id: "rotated-270", kind: "image.rotated", value: 270, flip: ["swap_xy", "mirror_y"] },
+  { id: "backlight-off", kind: "backlight.off", flip: ["bl_low"] },
+  { id: "blank", kind: "screen.blank", flip: ["bl_low"] },
+  { id: "swap-bytes", kind: "image.garbled", bus: ["spi", "qspi", "i80"], flip: ["swap_bytes"] },
+]);
+const TOUCH_BLOCKED = "touch turns with the picture's swap_xy/mirror_x/mirror_y; the setup line has no touch-only field";
+export const BLOCKED = Object.freeze({
+  "touch.mirrored_x": TOUCH_BLOCKED, "touch.mirrored_y": TOUCH_BLOCKED, "touch.swapped": TOUCH_BLOCKED, "touch.offset": TOUCH_BLOCKED,
+});
+const NOT_SYMPTOMS = new Set(["ok", "text"]);
+
+/**
+ * The next line to try after an attempt on `line` with these (checked) observations -> {ok, errors, line, rules,
+ * flip, blocked, unruled}: every matching rule's fields flipped once (a field two rules name flips once), `line`
+ * null when nothing applies; `blocked` the observed kinds no field can fix, `unruled` the symptoms with no rule.
+ */
+export function nextLine(line, observations) {
+  const p = parseLine(line), c = checkObservations(observations);
+  const errors = [...p.errors, ...c.errors.map((e) => `observations.${e}`)];
+  if (errors.length) return { ok: false, errors, line: null, rules: [], flip: [], blocked: [], unruled: [] };
+  const bus = p.fields.bus ?? null;
+  const rules = [], flip = new Set(), blocked = [], unruled = [];
+  for (const o of c.observations) {
+    if (OBS_KINDS[o.kind][1] === M || NOT_SYMPTOMS.has(o.kind)) continue;
+    const hit = RULES.filter((r) => r.kind === o.kind && (r.value === undefined || r.value === o.value) && (!r.bus || r.bus.includes(bus)));
+    for (const r of hit) if (!rules.includes(r.id)) { rules.push(r.id); r.flip.forEach((f) => flip.add(f)); }
+    if (!hit.length && Object.hasOwn(BLOCKED, o.kind)) { if (!blocked.some((b) => b.kind === o.kind)) blocked.push({ kind: o.kind, why: BLOCKED[o.kind] }); }
+    else if (!hit.length && !unruled.includes(o.kind)) unruled.push(o.kind);
+  }
+  const fields = KEYS.filter((k) => flip.has(k));
+  const edits = Object.fromEntries(fields.map((k) => [k, p.fields[k] === "1" ? "0" : "1"]));
+  return { ok: true, errors: [], line: fields.length ? applyEdits(line, edits) : null, rules, flip: fields, blocked, unruled };
+}
+
+// ---------------------------------------------------------------------------------------------- touch evidence
+
+/** HW-75's corners, in the panel's numbering (screen_confirm.h confirm_corner_t). */
+export const CORNERS = Object.freeze(["top-left", "top-right", "bottom-right", "bottom-left"]);
+const EVIDENCE_KEYS = ["w", "h", "dpi", "target", "round", "rotation", "order", "counters", "events", "dropped"];
+const COUNTER_KEYS = ["frames", "touch_samples", "touch_errors"];
+const intIn = (x, lo, hi) => isInt(x) && x >= lo && x <= hi;
+
+/**
+ * The panel's touch-test evidence (screen/1 `result.evidence`, HW-75) -> {ok, errors, events}: events as
+ * `{target, shown_ms, down_ms, up_ms, raw: {x, y} | null, mapped: {x, y}, strength | null, hit}` from the panel's
+ * tuples [shown, down, up, raw x, raw y, x, y, strength, corner, hit] (-1: not known).
+ */
+export function checkEvidence(e) {
+  if (!isObj(e)) return { ok: false, errors: ["evidence:value"], events: [] };
+  const errors = [];
+  for (const k of Object.keys(e).sort()) if (!EVIDENCE_KEYS.includes(k)) errors.push(`evidence.${k.slice(0, 16)}:unknown`);
+  for (const k of EVIDENCE_KEYS) if (!(k in e)) errors.push(`evidence.${k}:required`);
+  if (errors.length) return { ok: false, errors, events: [] };
+  if (!intIn(e.w, 1, 4096)) errors.push("evidence.w:value");
+  if (!intIn(e.h, 1, 4096)) errors.push("evidence.h:value");
+  if (!intIn(e.dpi, 0, 2000)) errors.push("evidence.dpi:value");
+  if (!intIn(e.target, 1, 1024)) errors.push("evidence.target:value");
+  if (typeof e.round !== "boolean") errors.push("evidence.round:value");
+  if (![0, 90, 180, 270].includes(e.rotation)) errors.push("evidence.rotation:value");
+  if (!Array.isArray(e.order) || e.order.length !== 4 || !e.order.every((x) => intIn(x, 0, 3)) || new Set(e.order).size !== 4)
+    errors.push("evidence.order:value");
+  if (!isObj(e.counters) || Object.keys(e.counters).sort().join() !== [...COUNTER_KEYS].sort().join() ||
+      !COUNTER_KEYS.every((k) => intIn(e.counters[k], 0, 4294967295))) errors.push("evidence.counters:value");
+  if (!intIn(e.dropped, 0, 100000)) errors.push("evidence.dropped:value");
+  if (!Array.isArray(e.events) || e.events.length > EVENTS_MAX) errors.push("evidence.events:value");
+  else e.events.forEach((t, i) => {
+    if (!Array.isArray(t) || t.length !== 10 || !t.slice(0, 8).every((x) => intIn(x, -1, 65535)) || !intIn(t[8], 0, 3) || !intIn(t[9], 0, 1))
+      errors.push(`evidence.events.${i}:value`);
+  });
+  if (errors.length) return { ok: false, errors, events: [] };
+  const events = e.events.map((t) => ({
+    target: t[8], shown_ms: t[0], down_ms: t[1], up_ms: t[2], raw: t[3] >= 0 && t[4] >= 0 ? { x: t[3], y: t[4] } : null,
+    mapped: { x: t[5], y: t[6] }, strength: t[7] >= 0 ? t[7] : null, hit: t[9] === 1,
+  }));
+  return { ok: true, errors: [], events };
+}
+
+/** The top-left of a corner's target box: screen_confirm.c confirm_corner_box(), integer for integer. */
+export function cornerBox(g, corner) {
+  const t = g.target;
+  let left = 0, top = 0, right = g.w - t, bottom = g.h - t;
+  if (g.round) {
+    const radius = Math.trunc(Math.min(g.w, g.h) / 2);
+    const along = Math.trunc(Math.trunc(Math.trunc(radius * 72 / 100) * 7071) / 10000);
+    left = Math.trunc(g.w / 2) - along - Math.trunc(t / 2);
+    top = Math.trunc(g.h / 2) - along - Math.trunc(t / 2);
+    right = Math.trunc(g.w / 2) + along - Math.trunc(t / 2);
+    bottom = Math.trunc(g.h / 2) + along - Math.trunc(t / 2);
+  }
+  return { x: corner === 0 || corner === 3 ? left : right, y: corner === 0 || corner === 1 ? top : bottom };
+}
+
+/**
+ * esp_lcd_touch's software transform of a controller point: mirror against the controller frame's maxima, then
+ * swap. A frame w x h on screen is h x w in the controller when swapped (panel_display.c open_touch()).
+ */
+export function touchMap(t, w, h, p) {
+  const xMax = t.swap_xy ? h : w, yMax = t.swap_xy ? w : h;
+  const x = t.mirror_x ? xMax - p.x : p.x, y = t.mirror_y ? yMax - p.y : p.y;
+  return t.swap_xy ? { x: y, y: x } : { x, y };
+}
+
+/** touchMap undone (screen_confirm.c confirm_touch_unmap): the controller's point for a mapped one. */
+export function touchUnmap(t, w, h, p) {
+  const xMax = t.swap_xy ? h : w, yMax = t.swap_xy ? w : h;
+  const s = t.swap_xy ? { x: p.y, y: p.x } : p;
+  return { x: t.mirror_x ? xMax - s.x : s.x, y: t.mirror_y ? yMax - s.y : s.y };
+}
+
+const TRANSFORMS = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({ swap_xy: (n & 4) > 0, mirror_x: (n & 2) > 0, mirror_y: (n & 1) > 0 }));
+const quadrant = (w, h, p) => (p.y * 2 < h ? (p.x * 2 < w ? 0 : 1) : (p.x * 2 < w ? 3 : 2));
+const lowerMedian = (xs) => [...xs].sort((a, b) => a - b)[Math.trunc((xs.length - 1) / 2)];
+const flagsOf = (f) => ({ swap_xy: f.swap_xy === "1", mirror_x: f.mirror_x === "1", mirror_y: f.mirror_y === "1" });
+
+/**
+ * The touch transform the evidence implies, from where each press landed in the controller's frame against the
+ * corner shown -> {ok, errors, used, hits, transform, ties, offset, configured}. A press without a raw point is
+ * unmapped through the line's flags when the test ran at rotation 0 on a line without rot/rotm. `transform` is the
+ * one of the eight swap/mirror combinations that puts the most presses in their target's quadrant, null unless
+ * it is the only one and at least two presses fit; `offset` the lower-median distance from the target centres.
+ * @param {any} evidence
+ * @param {string | null} [line]
+ */
+export function fitTouch(evidence, line = null) {
+  const c = checkEvidence(evidence);
+  const p = line === null ? null : parseLine(line);
+  const errors = [...c.errors, ...(p && !p.ok ? p.errors : [])];
+  const none = { used: 0, hits: 0, transform: null, ties: 0, offset: null, configured: null };
+  if (errors.length) return { ok: false, errors, ...none };
+  const { w, h } = evidence;
+  const upright = p && evidence.rotation === 0 && (p.fields.rot ?? "0") === "0" && (p.fields.rotm ?? "0") === "0";
+  const configured = upright ? flagsOf(p.fields) : null;
+  const presses = c.events.map((e) => ({ target: e.target, raw: e.raw ?? (configured ? touchUnmap(configured, w, h, e.mapped) : null) }))
+    .filter((e) => e.raw);
+  const scores = TRANSFORMS.map((t) => presses.filter((e) => quadrant(w, h, touchMap(t, w, h, e.raw)) === e.target).length);
+  const hits = Math.max(0, ...scores), ties = scores.filter((s) => s === hits).length;
+  if (hits < 2 || ties > 1) return { ok: true, errors: [], ...none, used: presses.length, hits, ties, configured };
+  const transform = TRANSFORMS[scores.indexOf(hits)];
+  const fit = presses.filter((e) => quadrant(w, h, touchMap(transform, w, h, e.raw)) === e.target).map((e) => {
+    const m = touchMap(transform, w, h, e.raw), box = cornerBox(evidence, e.target), half = Math.trunc(evidence.target / 2);
+    return { dx: m.x - box.x - half, dy: m.y - box.y - half };
+  });
+  const offset = { dx: lowerMedian(fit.map((d) => d.dx)), dy: lowerMedian(fit.map((d) => d.dy)) };
+  return { ok: true, errors: [], used: presses.length, hits, transform, ties, offset, configured };
+}
+
+/**
+ * The observations the evidence gives on its own: `measured` from the panel's counters and, where fitTouch found
+ * one transform against an upright line, `derived` touch kinds for each flag it contradicts and for an offset
+ * past half a target. Measured kinds are always valid obs/1; this never invents a user observation.
+ * @param {any} evidence
+ * @param {string | null} [line]
+ */
+export function evidenceObservations(evidence, line = null) {
+  const c = checkEvidence(evidence);
+  if (!c.ok) return { ok: false, errors: c.errors, observations: [] };
+  const n = evidence.counters, out = [
+    { kind: "panel.frames", value: n.frames, origin: "measured" },
+    { kind: "touch.samples", value: n.touch_samples, origin: "measured" },
+    { kind: "touch.errors", value: n.touch_errors, origin: "measured" },
+  ];
+  const f = fitTouch(evidence, line);
+  if (!f.ok) return { ok: false, errors: f.errors, observations: [] };
+  const d = (kind, value = true) => out.push({ kind, value, origin: "derived", rule: FIT_VERSION });
+  if (f.transform && f.configured) {
+    if (f.transform.swap_xy !== f.configured.swap_xy) d("touch.swapped");
+    if (f.transform.mirror_x !== f.configured.mirror_x) d("touch.mirrored_x");
+    if (f.transform.mirror_y !== f.configured.mirror_y) d("touch.mirrored_y");
+  }
+  if (f.offset && (Math.abs(f.offset.dx) * 2 > evidence.target || Math.abs(f.offset.dy) * 2 > evidence.target)) d("touch.offset", f.offset);
+  return { ok: true, errors: [], observations: out };
+}

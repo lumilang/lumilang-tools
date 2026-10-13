@@ -1,0 +1,258 @@
+"""rank.js's twin: the probe's shortlist of corpus.json's pin maps against a pin inventory, as display-fleet
+probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held to vectors/rank.json. @req SRV-36
+"""
+
+import re
+
+RANK_VERSION = "probe-rank/1"
+TRY_LIMIT = 6
+DECIDES_PINS, ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV = 8, 150, 2000, 250, 2900
+STATES = {"F": "free", "H": "held_high", "L": "held_low", "A": "analog", "X": "active", "U": "unstable", "O": "owned",
+          "R": "reserved", "B": "busy", "N": "none"}
+PIN = re.compile(r"(\d{1,2})=([FHLAXUORBN])[01-][01-](?::(\d{1,2}|-),(\d{1,2}|-))?")
+
+
+def _chip_kind(chip):
+    return {"ESP32": "esp32", "ESP32-S2": "s2s3", "ESP32-S3": "s3", "ESP32-P4": "p4"}.get(chip, "spi-only")
+
+
+def bus_drivable(bus, chip):
+    k = _chip_kind(chip)
+    if k == "p4":
+        return False
+    if bus == "spi":
+        return True
+    if bus == "i80":
+        return k != "spi-only"
+    if bus == "rgb":
+        return k == "s3"
+    return False
+
+
+def _bl_slot(bus):
+    return 6 if bus == "spi" else 4 if bus == "rgb" else 5
+
+
+def _measured_loaded(s):
+    return bool(s) and s not in ("free", "reserved")
+
+
+def _wired(s):
+    return s not in ("free", "reserved", "unusable")
+
+
+def backlight_tier(state, mv, mv_up):
+    if not state or state in ("reserved", "unusable", "busy", "active"):
+        return "never"
+    if DIVIDER_FLOOR_MV < mv < DIVIDER_CEIL_MV:
+        return "never"
+    if state == "held_high" and mv >= DIVIDER_CEIL_MV:
+        return "never"
+    if state == "free":
+        return "free"
+    if mv_up < 0:
+        return "unknown"
+    if mv_up >= PULLUP_LIFT_MV:
+        return "free"
+    return "pulled" if mv_up > ADC_GROUND_MV else "driven"
+
+
+def _map_drivable(c):
+    if len({p for p in c["sig"] if p >= 0}) < 2:
+        return False
+    data = c["data"][:c["data_width"]]
+    sig = c["sig"]
+    if c["bus"] == "spi":
+        return sig[0] >= 0 and sig[1] >= 0 and sig[4] >= 0
+    if c["bus"] == "i80":
+        return sig[0] >= 0 and sig[2] >= 0 and c["data_width"] in (8, 16) and all(p >= 0 for p in data)
+    if c["bus"] == "rgb":
+        return all(p >= 0 for p in sig[:4]) and c["data_width"] == 16 and all(p >= 0 for p in data)
+    return False
+
+
+def _state(inv, pin, missing=None):
+    p = inv["pins"].get(str(pin))
+    return p["state"] if p else missing
+
+
+def _score(c, inv, gate_bus):
+    def no(why, pin=-1):
+        return {"score": -1, "why": why, "pin": pin}
+    if not _map_drivable(c):
+        return no("degenerate")
+    if gate_bus and not bus_drivable(c["bus"], inv["chip"]):
+        return no("bus")
+    taken = set(inv.get("taken") or [])
+    s = 0
+    for pins, data in ((c["sig"][:8], False), (c["data"][:c["data_width"]], True)):
+        for pin in pins:
+            if pin < 0 or pin > 48:
+                continue
+            st = _state(inv, pin)
+            if st in (None, "reserved", "unusable"):
+                return no("reserved", pin)
+            if pin in taken:
+                return no("taken", pin)
+            if data and st == "held_low":
+                return no("data_grounded", pin)
+            if _measured_loaded(st):
+                s += 1 if data else 2
+    return {"score": s, "why": "ok", "pin": -1}
+
+
+def _agrees(c, f):
+    if c["bus"] != "unknown" and f["bus"] != "unknown" and c["bus"] != f["bus"]:
+        return False
+    if f["w"] > 0 and f["h"] > 0 and c["w"] > 0 and c["h"] > 0:
+        return (c["w"], c["h"]) in ((f["w"], f["h"]), (f["h"], f["w"]))
+    return True
+
+
+def _listed(lst, name):
+    return bool(name) and name in [x.strip() for x in lst.split(",")]
+
+
+def _named_by_ref(c, ref):
+    return bool(ref) and (ref["id"] == c["id"] or _listed(ref["aliases"], c["id"]) or _listed(c["aliases"], ref["id"]))
+
+
+def _pin_matches(inv, corpus):
+    out, ruled_out, kept = [], [], []
+    for b in corpus["boards"]:
+        if b["sig"][0] == -1:
+            continue
+        claimed = [p for p in b["sig"] + b["data"][:b["data_width"]] if p >= 0]
+        bad = [p for p in claimed if _state(inv, p, "unusable") in ("reserved", "unusable")]
+        if bad:
+            ruled_out.append({"id": b["id"], "by": "pin", "pin": bad[0], "pins": len(bad), "of": len(claimed)})
+            continue
+        loaded = sum(1 for p in claimed if _wired(_state(inv, p, "unusable")))
+        bl = b["sig"][_bl_slot(b["bus"])]
+        r = inv["pins"].get(str(bl)) or {}
+        tier = backlight_tier(_state(inv, bl, "unusable"), r.get("mv", -1), r.get("mv_up", -1)) if bl >= 0 else "never"
+        agreed = loaded == len(claimed) and tier != "never"
+        out.append({"id": b["id"], "loaded": loaded, "of": len(claimed), "backlight": bl, "bl_tier": tier, "agreed": agreed})
+        if agreed or len(claimed) <= DECIDES_PINS:
+            kept.append(b)
+    return out, ruled_out, kept
+
+
+def _touch_bus(lst, sda, scl, get):
+    hit = [x for x in lst if get(x)[0] == sda and get(x)[1] == scl] if sda >= 0 else []
+    return (hit[0] if len(hit) == 1 else None), len(hit)
+
+
+def rank_pin_maps(inv, corpus):
+    tb = inv.get("touch_bus") or {"sda": -1, "scl": -1}
+    matched, count = _touch_bus(corpus["boards"], tb["sda"], tb["scl"], lambda b: b["touch"])
+    ref, _ = _touch_bus(corpus["refs"], tb["sda"], tb["scl"], lambda r: [r["sda"], r["scl"]])
+    base = {"version": RANK_VERSION, "matched": matched["id"] if matched else None, "matched_count": count, "refused": None,
+            "pin_matches": [], "ruled_out": [], "candidates": [], "out_of_reach": None, "backlight_filter": None}
+    if matched and matched["sig"][0] != -1 and not bus_drivable(matched["bus"], inv["chip"]):
+        return dict(base, refused={"id": matched["id"], "bus": matched["bus"],
+                                   "why": "the board file this touch bus names is on a bus this chip cannot drive"})
+    matches, pm_ruled_out, kept = _pin_matches(inv, corpus)
+    C = corpus["candidates"]
+    fits = [_score(c, inv, True) for c in C]
+    ruled_out = [dict(r, source="pin inventory") for r in pm_ruled_out] + [
+        {"id": c["id"], "by": "taken", "pin": f["pin"], "source": "answer"} for c, f in zip(C, fits) if f["why"] == "taken"]
+    score = [f["score"] for f in fits]
+    if inv.get("panel_class") == "epaper":
+        score = [-1 if s >= 0 and C[i]["bus"] in ("i80", "rgb") else s for i, s in enumerate(score)]
+    matched_ci = -1
+    if matched:
+        matched_ci = next((i for i, c in enumerate(C) if c["id"] == matched["id"]), -1)
+        score = [-1 if s >= 0 and not _agrees(C[i], matched) else s for i, s in enumerate(score)]
+    filtered, before = None, score
+    bl = inv.get("backlight")
+    if isinstance(bl, int) and not isinstance(bl, bool):
+        score = [-1 if s >= 0 and C[i]["sig"][_bl_slot(C[i]["bus"])] != bl else s for i, s in enumerate(score)]
+        filtered = "applied"
+
+    def shortlist():
+        order, src = [], []
+        if matched_ci >= 0 and score[matched_ci] >= 0 and matched["sig"][0] != -1:
+            order.append(matched_ci)
+            src.append("board file")
+        if not order:
+            for b in kept:
+                i = next((k for k, c in enumerate(C) if c["id"] == b["id"]), -1)
+                if i < 0 or score[i] < 0 or i in order or len(order) >= TRY_LIMIT:
+                    continue
+                pos = len(order)
+                while pos > 0 and score[order[pos - 1]] < score[i]:
+                    pos -= 1
+                order.insert(pos, i)
+                src.insert(pos, "pin inventory")
+        while len(order) < TRY_LIMIT:
+            best = -1
+            for i, c in enumerate(C):
+                if i in order or score[i] < 0:
+                    continue
+                if best < 0 or score[i] > score[best] or (
+                        score[i] == score[best] and _named_by_ref(c, ref) and not _named_by_ref(C[best], ref)):
+                    best = i
+            if best < 0:
+                break
+            order.append(best)
+            src.append("corpus")
+        return [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
+                 "source": src[k], "also_known_as": C[i]["aliases"]} for k, i in enumerate(order)]
+
+    candidates = shortlist()
+    if not candidates and filtered:
+        score, filtered = before, "backed_out"
+        candidates = shortlist()
+    out_of_reach = None
+    if not candidates:
+        best = -1
+        for c in C:
+            if bus_drivable(c["bus"], inv["chip"]) or (matched and not _agrees(c, matched)):
+                continue
+            s = _score(c, inv, False)["score"]
+            if s > best:
+                best, out_of_reach = s, {"id": c["id"], "bus": c["bus"], "score": s}
+    return dict(base, pin_matches=matches, ruled_out=ruled_out, candidates=candidates, out_of_reach=out_of_reach,
+                backlight_filter=filtered)
+
+
+def _is_int(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _mv(x):
+    return x if _is_int(x) else -1
+
+
+def inventory_from_lines(lines):
+    inv = {"chip": None, "pins": {}, "panel_class": None, "taken": [], "touch_bus": None, "backlight": None}
+    for ln in lines:
+        if not isinstance(ln, dict):
+            continue
+        t = ln.get("t")
+        if t == "board" and isinstance(ln.get("chip"), str):
+            inv["chip"] = ln["chip"]
+        elif t == "pin" and _is_int(ln.get("gpio")):
+            inv["pins"][str(ln["gpio"])] = {"state": str(ln.get("state")), "mv": _mv(ln.get("mv")), "mv_up": _mv(ln.get("mv_up"))}
+        elif t == "panel_class" and isinstance(ln.get("declared"), str):
+            inv["panel_class"] = ln["declared"]
+        elif t == "verdict" and _is_int(ln.get("backlight")):
+            inv["backlight"] = ln["backlight"]
+        elif t == "touch_bus" and _is_int(ln.get("sda")) and _is_int(ln.get("scl")):
+            inv["touch_bus"] = {"sda": ln["sda"], "scl": ln["scl"]}
+    return inv
+
+
+def inventory_from_record(record, answers=None):
+    answers = answers or {}
+    record = record or {}
+    inv = {"chip": record.get("chip"), "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
+           "taken": [], "touch_bus": None, "backlight": None}
+    for part in [p for p in str(record.get("pins") or "").split(" ") if p]:
+        m = PIN.fullmatch(part)
+        if not m:
+            continue
+        mv = lambda x: -1 if x is None or x == "-" else int(x) * 100  # noqa: E731
+        inv["pins"][m[1]] = {"state": STATES[m[2]], "mv": mv(m[4]), "mv_up": mv(m[3])}
+    return inv
