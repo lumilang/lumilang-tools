@@ -53,6 +53,6 @@
     "checked", "disabled", "focused", "dragging", "poly", "circle", "ellipse",
     "press", "slop", "keep", "restore", "clear", "spring", "fling",
     "cuboid", "prism", "extrusion", "face", "polyline",
-    "input", "text", "password", "pin", "edited", "number", "select", "segmented"
+    "input", "text", "password", "pin", "edited", "number", "select", "segmented", "multiselect"
   ]
 }
