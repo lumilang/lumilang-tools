@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import * as bf from "../index.js";
 import * as bs from "../setup.js";
 import * as br from "../rank.js";
+import * as bl from "../rail.js";
 
 const load = (n) => JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, import.meta.url), "utf8")).cases;
 const rec = (x) => bf.parseRecord(x).record;
@@ -58,6 +59,7 @@ const groups = {
   rank_inventory: (c) => ("lines" in c.in ? br.inventoryFromLines(c.in.lines) : br.inventoryFromRecord(c.in.record, c.in.answers)),
   rank: (c) => br.rankPinMaps(c.in, corpus),
   design: (c) => br.designDistance(c.in[0], c.in[1]),
+  rail: (c) => bl.railStep(c.in),
   electrical: (c) => br.electricalDistance(c.in[0], c.in[1]),
   i2c_pairs: (c) => br.i2cPairs(c.in, corpus),
   match_bench: (c) => matchCase(c),

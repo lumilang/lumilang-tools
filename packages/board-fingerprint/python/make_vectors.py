@@ -16,6 +16,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
+import board_rail as bl  # noqa: E402
 import board_rank as br  # noqa: E402
 import board_setup as bs  # noqa: E402
 
@@ -181,6 +182,34 @@ def rank_inputs(corpus_inv):
     ]
 
 
+def rail_inputs(run):
+    """The owner's S3 inventory with a predicted touch pair, step by step as a probe would report it."""
+    inv = br.inventory_from_lines(run["lines"])
+    base = {"chip": "ESP32-S3", "con": {"usj": True}, "pins": inv["pins"], "display": [39, 40, 41, 42], "lines": []}
+    pair = {"t": "i2c_pair", "sda": 8, "scl": 18, "sda_mv": 640, "scl_mv": 700, "clamped": True, "ack": []}
+    first = bl.rail_step(dict(base, lines=[pair]))["test"]["pins"]
+    lost = {"t": "rail_test", "sda": 8, "scl": 18, "pins": first, "ok": False}
+    second = bl.rail_step(dict(base, lines=[pair, lost]))["test"]["pins"]
+    won = {"t": "rail_test", "sda": 8, "scl": 18, "pins": second, "ok": True}
+    narrow = bl.rail_step(dict(base, lines=[pair, lost, won]))["test"]["pins"]
+    one = {"t": "rail_test", "sda": 8, "scl": 18, "pins": narrow[:1], "ok": True}
+    high = dict(pair, clamped=False, sda_mv=3100, scl_mv=3100)
+    c = lambda **kw: dict(base, **kw)  # noqa: E731
+    return [
+        ("nothing read yet", c()),
+        ("a device answers: done", c(lines=[dict(pair, clamped=False, ack=[0x5D])])),
+        ("a clamped pair: halve the safe pins, straps, USB, the display bus and stiff pins left out", c(lines=[pair])),
+        ("the first half did not raise it: the other half", c(lines=[pair, lost])),
+        ("a group raised it: halve inside the group", c(lines=[pair, lost, won])),
+        ("one pin raised it: found", c(lines=[pair, lost, won, one])),
+        ("a learned enable goes first", c(lines=[pair], learned=[{"gpio": 47, "level": 1}])),
+        ("a board file's power enable goes first", c(lines=[pair], power_enable=[{"gpio": 21, "level": 0, "board": "x"}])),
+        ("a named enable on a strap is never driven", c(lines=[pair], power_enable=[{"gpio": 45, "level": 1}])),
+        ("high and silent with a known reset: pulse it", c(lines=[high], touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
+        ("high and silent, no reset known: exhausted", c(lines=[high])),
+    ]
+
+
 def build():
     cases = json.load(open(os.path.join(VEC, "inputs", "cases.json")))
     syn = json.load(open(os.path.join(VEC, "inputs", "synthetic.json")))
@@ -245,6 +274,7 @@ def build():
     pinned = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("pins")]
     epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]
     epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
+    v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs(run)]
     v["electrical"] = [{"name": n, "in": [a, b], "out": br.electrical_distance(a, b)} for n, a, b in epairs]
     s3 = run["record"]
     i2c = [("ESP32-S3 with USB-Serial-JTAG in use: no pair on 19/20", s3),

@@ -7,6 +7,7 @@
   "files": [
     "index.js",
     "setup.js",
-    "rank.js"
+    "rank.js",
+    "rail.js"
   ]
 }

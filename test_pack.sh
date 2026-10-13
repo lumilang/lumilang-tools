@@ -40,6 +40,8 @@ node --input-type=module -e '
   if (bfp.IDENTIFY_LINK_TEXT !== "What identification records" || bfp.promote([]).length !== 0 || !bfp.parseRecord({v: 1, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: {mb: 16}}).ok) throw new Error("board-fingerprint: parseRecord()");
   const { nextLine } = await import("@lumilang/board-fingerprint/setup");
   const { rankPinMaps } = await import("@lumilang/board-fingerprint/rank");
+  const { railStep } = await import("@lumilang/board-fingerprint/rail");
+  if (railStep({ lines: [] }).kind !== "none") throw new Error("board-fingerprint/rail: railStep()");
   const { default: probeCorpus } = await import("@lumilang/board-fingerprint/corpus.json", { with: { type: "json" } });
   if (!Array.isArray(rankPinMaps({ chip: "ESP32-S3", pins: {} }, probeCorpus).candidates)) throw new Error("board-fingerprint/rank: rankPinMaps()");
   if (nextLine("id=x invert=0", [{ kind: "colour.inverted", value: true, origin: "user" }]).line !== "id=x invert=1") throw new Error("board-fingerprint/setup: nextLine()");
