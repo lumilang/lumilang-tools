@@ -1,4 +1,4 @@
-/* A `%` child of a parent sized by its content is warned of, not refused (display-fleet SEC-21). `node packages/lumilangcheck/test_percent_of_hug.mjs` */
+/* A `%` child of a parent sized by its content is warned of, not refused (display-fleet SEC-22). `node packages/lumilangcheck/test_percent_of_hug.mjs` */
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
