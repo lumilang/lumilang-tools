@@ -24,6 +24,7 @@ jobs:
       - run: node packages/lumilangcheck/test_coords.mjs
       - run: node packages/lumilangcheck/test_caps.mjs
       - run: node packages/lumilangcheck/test_swipe.mjs
+      - run: node packages/lumilangcheck/test_system_verbs.mjs
       - run: node packages/lumilangcheck/test_layer_ground.mjs
       - run: node packages/lumilangcheck/test_cache.mjs
       - run: node packages/lumilangcheck/test_globals.mjs
