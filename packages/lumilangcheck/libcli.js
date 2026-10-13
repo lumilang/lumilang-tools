@@ -6,14 +6,15 @@ import { label as ruleOf, line } from "./lumilangcheck.js";
 import { canonical, resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibrary, loadLibs } from "./libload.js";
-import { DEFAULT_HOSTS, fetchStore } from "./storefetch.js";
+import { envHosts, fetchStore } from "./storefetch.js";
 
 const USAGE = `usage: lumilanglib resolve <document> --lib <path>... [--lock]
        lumilanglib fetch <document> --cache <dir> [--store <host>] [--allow <host>]... [--offline]
        lumilanglib build <library-dir> [--out <dir>]
        lumilanglib check <library-dir> [--lib <path>]... [--against <published.lib.json>]
 
-fetch    fetches every store:<item>@<version>#<sha256> the document's \`use\` reaches from an allowed store over https,
+fetch    fetches every store:<item>@<version>#<sha256> the document's \`use\` reaches from --store (or the first of
+         LUMILANG_STORE_HOSTS) over https,
          checks it against its sha256 and writes it into --cache, which --lib then reads (the toolchain's one network step)
 resolve  prints the document with its \`use\` inlined (or, with --lock, what each alias resolved to)
 build    writes <lib>-<version>.lib.json into --out (default: the working directory) and prints its sha256
@@ -45,7 +46,7 @@ async function main(argv) {
   if (!target || !["fetch", "resolve", "build", "check"].includes(verb)) { console.error(USAGE); return 2; }
   if (verb === "fetch") {
     if (!opt.cache) { console.error(USAGE); return 2; }
-    const hosts = [...DEFAULT_HOSTS, ...opt.allow];
+    const hosts = [...envHosts(), ...opt.allow, ...(opt.store ? [opt.store] : [])];
     const r = await fetchStore(JSON.parse(readFileSync(target, "utf8")), { cache: opt.cache, hosts, host: opt.store ?? hosts[0], offline: opt.offline });
     if (report(r.problems)) return 1;
     for (const l of r.libs) console.log(`store:${l.store.item}@${l.store.seq}#${l.store.sha256} ${l.store.license ?? "no licence"} -> ${l.lib}@${l.version}`);

@@ -97,6 +97,10 @@ try {
   ok(resolve(doc(`store:${ITEM}@2`), got.libs).problems.some((p) => p.rule === "lib-version"), "resolve refuses a store reference with no sha256");
   ok(resolve(doc(`store:${ITEM}@2#${"a".repeat(64)}`), got.libs).problems.some((p) => p.rule === "lib-version"), "resolve refuses a pin the held version is not");
   ok(resolve(doc(), []).problems.some((p) => p.rule === "lib-missing"), "resolve says lib-missing for a reference not fetched");
+  const bare = mkdtempSync(join(tmpdir(), "storefetch-"));
+  const none = await fetchStore(doc(), { cache: bare, hosts: [] });
+  rmSync(bare, { recursive: true });
+  ok(none.problems.some((p) => p.rule === "lib-store" && /no store is named/.test(p.message)), "with no store named, nothing is fetched");
   ok(storeBase(HOST, [HOST]) === `https://${HOST}` && !storeBase("user@store.test", ["user@store.test"]) && !storeBase("x.test", [HOST]), "a store is https, named exactly, with no credentials");
   ok(fromLink(`https://${HOST}/v1/items/${ITEM}/versions/2#${SHA}`)?.ref === REF && !fromLink(`http://${HOST}/v1/items/${ITEM}/versions/2#${SHA}`), "a pasted https link becomes the reference; http is not one");
   ok(parseStoreRef(REF)?.seq === 2 && !parseStoreRef(`store:${ITEM}@0#${SHA}`), "a version number starts at 1");
