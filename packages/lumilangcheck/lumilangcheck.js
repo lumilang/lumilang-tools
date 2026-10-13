@@ -1232,6 +1232,19 @@ function checkNumberField(n, at, problems) {
   if ("min_length" in n) problems.push(warn("input", at("min_length"), "min_length on a number field", "a number field is held to min and max, not to a count of characters", "Remove min_length; min says the least value"));
 }
 
+/* A held stepper (on.repeat, display-fleet UI-108): the run repeats a tap, so it needs one, and a drag that
+ * takes the press would never let the hold start. */
+export function checkHeldRepeat(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    const on = isObj(n.on) ? n.on : null;
+    if (!on || !("repeat" in on)) continue;
+    const at = here(path, { property: ["on", "repeat"] });
+    if (!("tap" in on)) problems.push(err("repeat", at, "on.repeat without on.tap", "a short press would do nothing, and only a hold would step", "Add on.tap with the same step"));
+    if ("hold" in on) problems.push(err("repeat", at, "this node has on.repeat and on.hold", "the hold answers the long press and ends it, so the run never starts", "Keep one: on.repeat for a stepper, on.hold for a second action"));
+    if (n.drag?.start === "press") problems.push(err("repeat", at, "this node has on.repeat and a drag that starts on press", "the drag takes the press as the finger lands, so the hold never starts", "Remove on.repeat, or drop `start: press`"));
+  }
+}
+
 // --- layout -----------------------------------------------------------------
 
 function pct(v) { return (typeof v === "string" && v.endsWith("%")) ? parseInt(v, 10) : null; }
@@ -3383,7 +3396,7 @@ export function check(notes, opts = {}) {
   checkLine(doc, problems);
   checkExprs(doc, problems);
   checkEase(doc, problems);
-  checkRepeat(doc, problems);
+  checkHeldRepeat(doc, problems);
   checkRepeatRuns(written, problems);
   checkShapes(doc, problems);
   checkAt(doc, problems);
@@ -3391,6 +3404,7 @@ export function check(notes, opts = {}) {
   checkRoute(doc, problems);
   checkLayers(doc, problems);
   checkInput(doc, problems);
+  checkRepeat(doc, problems);
   checkSwipe(doc, problems);
   checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);

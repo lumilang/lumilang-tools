@@ -1368,6 +1368,10 @@
             "hold": {
               "$ref": "#/$defs/motion_action"
             },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
             "change": {
               "$ref": "#/$defs/change_action"
             },
@@ -1609,6 +1613,10 @@
             },
             "hold": {
               "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
             },
             "change": {
               "$ref": "#/$defs/change_action"
@@ -1858,6 +1866,10 @@
             "hold": {
               "$ref": "#/$defs/motion_action"
             },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
             "change": {
               "$ref": "#/$defs/change_action"
             },
@@ -2095,6 +2107,10 @@
             },
             "hold": {
               "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
             },
             "change": {
               "$ref": "#/$defs/change_action"
@@ -2401,6 +2417,10 @@
             "hold": {
               "$ref": "#/$defs/motion_action"
             },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
             "change": {
               "$ref": "#/$defs/change_action"
             }
@@ -2570,6 +2590,10 @@
             },
             "hold": {
               "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
             },
             "change": {
               "$ref": "#/$defs/change_action"
@@ -2774,6 +2798,10 @@
             "hold": {
               "$ref": "#/$defs/motion_action"
             },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
             "change": {
               "$ref": "#/$defs/change_action"
             }
@@ -2927,6 +2955,10 @@
             "hold": {
               "$ref": "#/$defs/motion_action"
             },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
             "change": {
               "$ref": "#/$defs/change_action"
             }
@@ -3070,6 +3102,10 @@
             "hold": {
               "$ref": "#/$defs/motion_action"
             },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
             "change": {
               "$ref": "#/$defs/change_action"
             }
@@ -3208,6 +3244,10 @@
             },
             "hold": {
               "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
             },
             "change": {
               "$ref": "#/$defs/change_action"
@@ -3351,6 +3391,10 @@
             },
             "hold": {
               "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
             },
             "change": {
               "$ref": "#/$defs/change_action"
@@ -3538,6 +3582,10 @@
             },
             "hold": {
               "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
             },
             "change": {
               "$ref": "#/$defs/change_action"
@@ -3816,6 +3864,10 @@
             "hold": {
               "$ref": "#/$defs/motion_action"
             },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
             "change": {
               "$ref": "#/$defs/change_action"
             },
@@ -3983,6 +4035,10 @@
             },
             "hold": {
               "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
             },
             "change": {
               "$ref": "#/$defs/change_action"
