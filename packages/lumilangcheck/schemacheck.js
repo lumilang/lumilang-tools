@@ -30,11 +30,34 @@ const Draft07 = jsonSchemaLibrary.Draft07 || jsonSchemaLibrary.default.Draft07;
 // already-parsed schema instead, each caller loading it however suits its
 // own environment (@req WEB-8).
 let draft = null;
+/* step()'s answers by `$ref` of a parent's `children` items, then by the child's `type`: the `$defs` typeOnly() holds for. */
+let steps = new Map();
+/* valueError()'s `$ref` targets, by the schema object naming them. */
+let refs = new WeakMap();
+const PATTERNS = new Map();
+const pattern = (src) => PATTERNS.get(src) ?? PATTERNS.set(src, new RegExp(src, "u")).get(src);
 
 /** Must be called once, with lumilang.schema.json's parsed contents, before any
  * other export here is used. */
 export function init(schema) {
   draft = new Draft07(schema);
+  const defs = schema.$defs ?? {};
+  steps = new Map(Object.keys(defs).filter((k) => typeOnly(defs[k], defs)).map((k) => [`#/$defs/${k}`, new Map()]));
+  refs = new WeakMap();
+}
+
+const COMBINATORS = ["if", "allOf", "anyOf", "oneOf", "not", "dependencies", "dependentSchemas", "$ref"];
+
+/* True when a child of this `$defs` entry (a node, a shape) resolves by its `type` alone: every `allOf`
+ * entry an `if` on `type` and nothing else, each branch a kind with no condition of its own. step() then
+ * answers each `type` once, whichever parent holds the child. */
+function typeOnly(def, defs) {
+  const keys = (o) => Object.keys(o || {}).sort().join();
+  const onType = (t) => keys(t) === "const" || (keys(t) === "enum" && Array.isArray(t.enum));
+  if (!Array.isArray(def?.allOf) || keys(def.properties) !== "type" || COMBINATORS.some((k) => k !== "allOf" && k in def)) return false;
+  return def.allOf.every((e) => keys(e) === "if,then" && keys(e.if) === "properties,required" && keys(e.if.properties) === "type"
+    && onType(e.if.properties.type) && JSON.stringify(e.if.required) === '["type"]' && keys(e.then) === "$ref"
+    && e.then.$ref.startsWith("#/$defs/") && !COMBINATORS.some((k) => k in (defs[e.then.$ref.slice(8)] ?? { if: 1 })));
 }
 
 /* Draft07 against a 2020-12 schema, deliberately: json-schema-library 9
@@ -197,13 +220,20 @@ function typeOk(v, want) {
  * `children/0` or `each`. */
 function step(parentSchema, parentNode, seg, childValue) {
   if (!parentSchema) return null;
+  const kids = parentSchema.properties?.children;
+  const memo = kids && seg.startsWith("children/") && typeOf(childValue) === "object" && !COMBINATORS.some((k) => k in parentSchema || k in kids)
+    ? steps.get(kids.items?.$ref) : null;
+  const key = memo && ("type" in childValue ? JSON.stringify(childValue.type) : "");
+  if (memo?.has(key)) return memo.get(key);
+  let s;
   try {
-    let s = draft.getSchema({ schema: parentSchema, data: parentNode, pointer: `#/${seg}` }) || null;
+    s = draft.getSchema({ schema: parentSchema, data: parentNode, pointer: `#/${seg}` }) || null;
     if (s && s.allOf) s = draft.resolveAllOf(childValue, s) || s;
-    return s;
   } catch {
-    return null;
+    s = null;
   }
+  memo?.set(key, s);
+  return s;
 }
 
 // Node-valued keys: walkNodes() validates what they hold, each against its own branch.
@@ -244,7 +274,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * or null: the draft 2020-12 subset lumilang.schema.json uses. `deep` false stops
  * at the value's own type; `data` ({code, ...}) is what a fix needs. */
 function valueError(val, p, deep = true) {
-  p = p && p.$ref ? draft.resolveRef(p) : p;
+  if (p && p.$ref) {
+    if (!refs.has(p)) refs.set(p, draft.resolveRef(p));
+    p = refs.get(p);
+  }
   if (!p || typeof p !== "object") return null;
   const own = ownError(val, p);
   if (own || !deep) return own;
@@ -262,7 +295,7 @@ function ownError(val, p) {
     const want = [].concat(p.type).map(a).join(" or ");
     return ["", `this is ${a(typeOf(val))} where ${want} goes`, `Write ${want}`];
   }
-  if (p.pattern && typeof val === "string" && !new RegExp(p.pattern, "u").test(val)) {
+  if (p.pattern && typeof val === "string" && !pattern(p.pattern).test(val)) {
     return ["", `${JSON.stringify(val)} is not in the form this takes`, `Write it to match ${p.pattern}`];
   }
   return null;
