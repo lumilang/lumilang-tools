@@ -1192,6 +1192,7 @@ export function checkInput(doc, problems) {
       problems.push(err("input", at("value"), "a password field has a `value`", "a password is never sent to the panel, and would sit in its state for anything to read", "Remove `value`; the field starts empty"));
     }
     checkNumberField(n, at, problems);
+    checkChoiceField(n, at, problems);
     if (typeof n.value === "string") {
       if ([...n.value].length > most) {
         problems.push(err("input", at("value"), `the value has ${[...n.value].length} characters, past max_length ${most}`, "the panel keeps the first ones only", "Shorten the value or raise max_length"));
@@ -1210,6 +1211,26 @@ export function checkInput(doc, problems) {
   if (fields > INPUT_MAX_FIELDS) {
     problems.push(err("input", here("root"), `the document has ${fields} text fields, past ${INPUT_MAX_FIELDS}`, "each holds up to 257 bytes of text on the panel", `Split it into documents of at most ${INPUT_MAX_FIELDS} fields`));
   }
+}
+
+/* A choice field (kind `select` or `segmented`, display-fleet UI-109): its options are distinct, a literal value is
+ * one of them, a segmented row holds at most 5, and only these kinds read options. */
+export const SEGMENTED_MAX = 5;
+function checkChoiceField(n, at, problems) {
+  const choice = n.kind === "select" || n.kind === "segmented";
+  if (!choice) {
+    if ("options" in n) problems.push(warn("input", at("options"), `\`options\` on a ${n.kind ?? "text"} field`, "only a `select` or `segmented` field reads them", "Remove them, or make the field `kind: \"select\"`"));
+    return;
+  }
+  const values = (n.options ?? []).map((o) => (typeof o === "string" ? o : o?.value));
+  if (!Array.isArray(n.options)) {
+    problems.push(err("input", at(), `a ${n.kind} field has no \`options\``, "there is nothing to choose", "Add 2 to 12 options"));
+    return;
+  }
+  const twice = values.find((v, i) => values.indexOf(v) !== i);
+  if (twice !== undefined) problems.push(err("input", at("options"), `the option "${twice}" is there twice`, "two choices would report the same value", "Give each option its own value"));
+  if (n.kind === "segmented" && values.length > SEGMENTED_MAX) problems.push(err("input", at("options"), `a segmented field has ${values.length} options, past ${SEGMENTED_MAX}`, "the segments would be too narrow to hit", "Use `kind: \"select\"`, or fewer options"));
+  if (typeof n.value === "string" && !values.includes(n.value)) problems.push(err("input", at("value"), `the value "${n.value}" is not one of the options`, "the field would show nothing chosen", "Use one of the options' values"));
 }
 
 /* A number field (kind `number`): its range must hold a value, its literal must be a number inside it, and the
