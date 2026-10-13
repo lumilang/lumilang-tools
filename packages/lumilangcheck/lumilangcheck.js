@@ -2555,7 +2555,7 @@ export function checkSwipe(doc, problems) {
   }
 }
 
-// --- layout resolution order (display-fleet SEC-21) --------------------------
+// --- layout resolution order (display-fleet SEC-22) --------------------------
 
 const CONTAINERS = new Set(["box", "row", "col"]);
 
@@ -2577,7 +2577,7 @@ export function checkPercentOfHug(doc, problems) {
         problems.push(warn("percent-of-hug", here(`${path}/${i}`, { property: [axis] }),
           `${axis} ${JSON.stringify(v ?? "fill")} is a share of a parent sized by its content`,
           "the parent is measured without it first", `Give the parent a ${axis}`,
-          { ref: "SEC-21" }));
+          { ref: "SEC-22" }));
       }
     });
     kids.forEach((child, i) => visit(child, `${path}/${i}`, node));
