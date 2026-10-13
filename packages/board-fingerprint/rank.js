@@ -1,0 +1,209 @@
+// The probe's shortlist, moved to the server (decided 2026-10-13: the API ranks, the probe measures): the candidate pin
+// maps of corpus.json scored against a pin inventory exactly as display-fleet probe/main/logic.c pl_score_candidate(),
+// discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
+// are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
+
+export const RANK_VERSION = "probe-rank/1";
+/** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
+export const TRY_LIMIT = 6;
+const DECIDES_PINS = 8, ADC_GROUND_MV = 150, PULLUP_LIFT_MV = 2000, DIVIDER_FLOOR_MV = 250, DIVIDER_CEIL_MV = 2900;
+const STATES = { F: "free", H: "held_high", L: "held_low", A: "analog", X: "active", U: "unstable", O: "owned", R: "reserved", B: "busy", N: "none" };
+
+/** The probe's chip kinds: which buses its silicon can drive (logic.c pl_bus_drivable). */
+function chipKind(chip) {
+  return { ESP32: "esp32", "ESP32-S2": "s2s3", "ESP32-S3": "s3", "ESP32-P4": "p4" }[chip] ?? "spi-only";
+}
+export function busDrivable(bus, chip) {
+  const k = chipKind(chip);
+  if (k === "p4") return false;
+  if (bus === "spi") return true;
+  if (bus === "i80") return k !== "spi-only";
+  if (bus === "rgb") return k === "s3";
+  return false;
+}
+const blSlot = (bus) => (bus === "spi" ? 6 : bus === "rgb" ? 4 : 5);
+const measuredLoaded = (s) => !!s && s !== "free" && s !== "reserved";
+const wired = (s) => s !== "free" && s !== "reserved" && s !== "unusable";
+
+/** logic.c pl_backlight_tier(): never, driven, unknown, pulled or free. */
+export function backlightTier(state, mv, mvUp) {
+  if (!state || ["reserved", "unusable", "busy", "active"].includes(state)) return "never";
+  if (mv > DIVIDER_FLOOR_MV && mv < DIVIDER_CEIL_MV) return "never";
+  if (state === "held_high" && mv >= DIVIDER_CEIL_MV) return "never";
+  if (state === "free") return "free";
+  if (mvUp < 0) return "unknown";
+  if (mvUp >= PULLUP_LIFT_MV) return "free";
+  return mvUp > ADC_GROUND_MV ? "pulled" : "driven";
+}
+
+function degenerate(sig) {
+  return new Set(sig.filter((p) => p >= 0)).size < 2;
+}
+
+/** logic.c pl_map_drivable(): enough of a map to send a pixel with. */
+function mapDrivable(c) {
+  if (degenerate(c.sig)) return false;
+  const known = () => c.data.slice(0, c.data_width).every((p) => p >= 0);
+  if (c.bus === "spi") return c.sig[0] >= 0 && c.sig[1] >= 0 && c.sig[4] >= 0;
+  if (c.bus === "i80") return c.sig[0] >= 0 && c.sig[2] >= 0 && (c.data_width === 8 || c.data_width === 16) && known();
+  if (c.bus === "rgb") return c.sig.slice(0, 4).every((p) => p >= 0) && c.data_width === 16 && known();
+  return false;
+}
+
+/** logic.c score_impl(): {score, why, pin}; score -1 when the map is impossible here. */
+function scoreMap(c, inv, gateBus) {
+  const no = (why, pin = -1) => ({ score: -1, why, pin });
+  if (!mapDrivable(c)) return no("degenerate");
+  if (gateBus && !busDrivable(c.bus, inv.chip)) return no("bus");
+  const taken = new Set(inv.taken ?? []);
+  let s = 0;
+  for (const [pins, data] of [[c.sig.slice(0, 8), false], [c.data.slice(0, c.data_width), true]]) {
+    for (const pin of pins) {
+      if (pin < 0 || pin > 48) continue;
+      const st = inv.pins[String(pin)]?.state ?? null;
+      if (st === null || st === "reserved" || st === "unusable") return no("reserved", pin);
+      if (taken.has(pin)) return no("taken", pin);
+      if (data && st === "held_low") return no("data_grounded", pin);
+      if (measuredLoaded(st)) s += data ? 1 : 2;
+    }
+  }
+  return { score: s, why: "ok", pin: -1 };
+}
+
+const agrees = (c, f) => (c.bus === "unknown" || f.bus === "unknown" || c.bus === f.bus) &&
+  (!(f.w > 0 && f.h > 0 && c.w > 0 && c.h > 0) || (c.w === f.w && c.h === f.h) || (c.w === f.h && c.h === f.w));
+const listed = (list, name) => !!name && list.split(",").map((x) => x.trim()).includes(name);
+const namedByRef = (c, ref) => !!ref && (ref.id === c.id || listed(ref.aliases, c.id) || listed(c.aliases, ref.id));
+
+/** pins.c probe_match_boards_by_pins(): board files every claimed pin of which the chip has, and those tried first. */
+function pinMatches(inv, corpus) {
+  const out = [], ruledOut = [], kept = [];
+  for (const b of corpus.boards) {
+    if (b.sig[0] === -1) continue;
+    const claimed = [...b.sig, ...b.data.slice(0, b.data_width)].filter((p) => p >= 0);
+    const st = (p) => inv.pins[String(p)]?.state ?? "unusable";
+    const bad = claimed.filter((p) => ["reserved", "unusable"].includes(st(p)));
+    if (bad.length) { ruledOut.push({ id: b.id, by: "pin", pin: bad[0], pins: bad.length, of: claimed.length }); continue; }
+    const loaded = claimed.filter((p) => wired(st(p))).length;
+    const bl = b.sig[blSlot(b.bus)], r = inv.pins[String(bl)];
+    const tier = bl >= 0 ? backlightTier(st(bl), r?.mv ?? -1, r?.mv_up ?? -1) : "never";
+    const agreed = loaded === claimed.length && tier !== "never";
+    out.push({ id: b.id, loaded, of: claimed.length, backlight: bl, bl_tier: tier, agreed });
+    if (agreed || claimed.length <= DECIDES_PINS) kept.push(b);
+  }
+  return { matches: out, ruledOut, kept };
+}
+
+function touchBus(list, sda, scl, get) {
+  const hit = sda >= 0 ? list.filter((x) => get(x)[0] === sda && get(x)[1] === scl) : [];
+  return { one: hit.length === 1 ? hit[0] : null, count: hit.length };
+}
+
+/**
+ * The probe's shortlist for an inventory {chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus,
+ * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
+ * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
+ * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`.
+ */
+export function rankPinMaps(inv, corpus) {
+  const tb = inv.touch_bus ?? { sda: -1, scl: -1 };
+  const file = touchBus(corpus.boards, tb.sda, tb.scl, (b) => b.touch);
+  const ref = touchBus(corpus.refs, tb.sda, tb.scl, (r) => [r.sda, r.scl]).one;
+  const matched = file.one, statesPins = (b) => b.sig[0] !== -1;
+  const base = { version: RANK_VERSION, matched: matched?.id ?? null, matched_count: file.count, refused: null,
+    pin_matches: [], ruled_out: [], candidates: [], out_of_reach: null, backlight_filter: null };
+  if (matched && statesPins(matched) && !busDrivable(matched.bus, inv.chip))
+    return { ...base, refused: { id: matched.id, bus: matched.bus, why: "the board file this touch bus names is on a bus this chip cannot drive" } };
+
+  const pm = pinMatches(inv, corpus);
+  const C = corpus.candidates;
+  const fits = C.map((c) => scoreMap(c, inv, true));
+  const ruledOut = [...pm.ruledOut.map((r) => ({ ...r, source: "pin inventory" })),
+    ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
+  let score = fits.map((f) => f.score);
+  if (inv.panel_class === "epaper") score = score.map((s, i) => (s >= 0 && ["i80", "rgb"].includes(C[i].bus) ? -1 : s));
+  let matchedCi = -1;
+  if (matched) {
+    matchedCi = C.findIndex((c) => c.id === matched.id);
+    score = score.map((s, i) => (s >= 0 && !agrees(C[i], matched) ? -1 : s));
+  }
+  let filtered = null;
+  const before = score;
+  if (Number.isInteger(inv.backlight)) {
+    score = score.map((s, i) => (s >= 0 && C[i].sig[blSlot(C[i].bus)] !== inv.backlight ? -1 : s));
+    filtered = "applied";
+  }
+
+  const shortlist = () => {
+    const order = [], src = [];
+    if (matchedCi >= 0 && score[matchedCi] >= 0 && statesPins(matched)) { order.push(matchedCi); src.push("board file"); }
+    if (!order.length) {
+      for (const b of pm.kept) {
+        const i = C.findIndex((c) => c.id === b.id);
+        if (i < 0 || score[i] < 0 || order.includes(i) || order.length >= TRY_LIMIT) continue;
+        let pos = order.length;
+        while (pos > 0 && score[order[pos - 1]] < score[i]) pos--;
+        order.splice(pos, 0, i); src.splice(pos, 0, "pin inventory");
+      }
+    }
+    while (order.length < TRY_LIMIT) {
+      let best = -1;
+      C.forEach((c, i) => {
+        if (order.includes(i) || score[i] < 0) return;
+        if (best < 0 || score[i] > score[best] || (score[i] === score[best] && namedByRef(c, ref) && !namedByRef(C[best], ref))) best = i;
+      });
+      if (best < 0) break;
+      order.push(best); src.push("corpus");
+    }
+    return order.map((i, k) => ({ rank: k + 1, id: C[i].id, controller: C[i].controller, bus: C[i].bus, score: score[i], source: src[k],
+      also_known_as: C[i].aliases }));
+  };
+  let candidates = shortlist();
+  if (!candidates.length && filtered) { score = before; filtered = "backed_out"; candidates = shortlist(); }
+  let outOfReach = null;
+  if (!candidates.length) {
+    let best = -1;
+    for (const c of C) {
+      if (busDrivable(c.bus, inv.chip) || (matched && !agrees(c, matched))) continue;
+      const s = scoreMap(c, inv, false).score;
+      if (s > best) { best = s; outOfReach = { id: c.id, bus: c.bus, score: s }; }
+    }
+  }
+  return { ...base, pin_matches: pm.matches, ruled_out: ruledOut, candidates, out_of_reach: outOfReach, backlight_filter: filtered };
+}
+
+/**
+ * An inventory from the probe's own console lines (parsed JSON objects): the chip from `board`, each `pin`, the
+ * declared panel class, a backlight `verdict`, and a touch bus from `touch_bus` {sda, scl} when the run found one.
+ */
+const mvOf = (x) => (Number.isInteger(x) ? x : -1);
+export function inventoryFromLines(lines) {
+  const inv = { chip: null, pins: {}, panel_class: null, taken: [], touch_bus: null, backlight: null };
+  for (const l of lines) {
+    if (!l || typeof l !== "object") continue;
+    if (l.t === "board" && typeof l.chip === "string") inv.chip = l.chip;
+    else if (l.t === "pin" && Number.isInteger(l.gpio)) inv.pins[String(l.gpio)] = { state: String(l.state), mv: mvOf(l.mv), mv_up: mvOf(l.mv_up) };
+    else if (l.t === "panel_class" && typeof l.declared === "string") inv.panel_class = l.declared;
+    else if (l.t === "verdict" && Number.isInteger(l.backlight)) inv.backlight = l.backlight;
+    else if (l.t === "touch_bus" && Number.isInteger(l.sda) && Number.isInteger(l.scl)) inv.touch_bus = { sda: l.sda, scl: l.scl };
+  }
+  return inv;
+}
+
+/**
+ * An inventory from a fingerprint record v1 alone: its pin classes, millivolts at their stored hundreds, and the
+ * person's `tech` answer as the panel class. Coarser than the console's lines: a backlight tier near a bound may
+ * differ, so a session that has the lines ranks on them.
+ * @param {any} record
+ * @param {Record<string, string>} [answers]
+ */
+export function inventoryFromRecord(record, answers = {}) {
+  const inv = { chip: record?.chip ?? null, pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: null, backlight: null };
+  for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
+    const m = /^(\d{1,2})=([FHLAXUORBN])[01-][01-](?::(\d{1,2}|-),(\d{1,2}|-))?$/.exec(part);
+    if (!m) continue;
+    const mv = (x) => (x === undefined || x === "-" ? -1 : Number(x) * 100);
+    inv.pins[m[1]] = { state: STATES[m[2]], mv: mv(m[4]), mv_up: mv(m[3]) };
+  }
+  return inv;
+}

@@ -1,0 +1,845 @@
+{
+ "setup_line": [
+  {
+   "name": "a catalogue line parses and normalises in panel_setup.c's order",
+   "in": {
+    "line": "mirror_x=1 id=a ctrl=ST7789 w=240 h=240 bus=spi"
+   }
+  },
+  {
+   "name": "extra spaces are one separator",
+   "in": {
+    "line": "  id=a   w=1  "
+   }
+  },
+  {
+   "name": "mac, ssid and pass are forbidden, a secret-like key too, an unknown key is unknown",
+   "in": {
+    "line": "id=a mac=02:00:00:00:00:01 ssid=home pass=x api_token=y colour=red"
+   }
+  },
+  {
+   "name": "a repeated key, a bool that is not 0/1, a list too long, a bad rotation and an unknown bus",
+   "in": {
+    "line": "id=a w=1 w=2 invert=yes gap=1,2,3 rot=45 bus=usb"
+   }
+  },
+  {
+   "name": "hex integers and negative list entries are integers",
+   "in": {
+    "line": "id=a tadr=0x5d madctl=-1 sig=1,-1,0x10"
+   }
+  },
+  {
+   "name": "no id",
+   "in": {
+    "line": "w=240 h=240"
+   }
+  },
+  {
+   "name": "an id with a space-free but invalid character",
+   "in": {
+    "line": "id=a/b"
+   }
+  },
+  {
+   "name": "a quote or backslash in a free value",
+   "in": {
+    "line": "id=a ctrl=\"x\" exp=a\\b"
+   }
+  },
+  {
+   "name": "not a string",
+   "in": {
+    "line": 42
+   }
+  },
+  {
+   "name": "a real experimental board line",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1"
+   }
+  },
+  {
+   "name": "pins: a GPIO the chip lacks and a reserved flash pin, against a C3 record",
+   "in": {
+    "line": "id=a sig=4,30,-1 tsda=12 tscl=5",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
+   "name": "pins: free GPIOs pass and -1 is none",
+   "in": {
+    "line": "id=c3_board ctrl=ST7789 bus=spi w=240 h=240 sig=4,6,-1,2,7,8,3",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
+   "name": "pins: expander pins are the expander's, not the chip's",
+   "in": {
+    "line": "id=a expio=30,31,-1,-1",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
+   "name": "a non-ASCII byte anywhere refuses the line, the same length in both languages",
+   "in": {
+    "line": "id=a ctrl=éxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  }
+ ],
+ "observations": [
+  {
+   "name": "one tap of each user kind",
+   "in": [
+    {
+     "kind": "screen.blank",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "colour.inverted",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "image.rotated",
+     "value": 90,
+     "origin": "user"
+    },
+    {
+     "kind": "touch.offset",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "text",
+     "value": "Bild steht Kopf, Farben 🙃",
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "measured counters and a derived touch transform",
+   "in": [
+    {
+     "kind": "panel.frames",
+     "value": 7,
+     "origin": "measured"
+    },
+    {
+     "kind": "touch.answering",
+     "value": false,
+     "origin": "measured"
+    },
+    {
+     "kind": "touch.mirrored_x",
+     "value": true,
+     "origin": "derived",
+     "rule": "touch-fit/1"
+    },
+    {
+     "kind": "touch.offset",
+     "value": {
+      "dx": -40,
+      "dy": 3
+     },
+     "origin": "derived",
+     "rule": "touch-fit/1"
+    }
+   ]
+  },
+  {
+   "name": "the same kind from a person and derived is two observations",
+   "in": [
+    {
+     "kind": "touch.mirrored_x",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "touch.mirrored_x",
+     "value": true,
+     "origin": "derived",
+     "rule": "touch-fit/1"
+    }
+   ]
+  },
+  {
+   "name": "an unknown kind is refused",
+   "in": [
+    {
+     "kind": "colour.wrong",
+     "value": true,
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "a user kind cannot be measured, a measured one cannot be from a person",
+   "in": [
+    {
+     "kind": "colour.inverted",
+     "value": true,
+     "origin": "measured"
+    },
+    {
+     "kind": "panel.frames",
+     "value": 3,
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "values of the wrong type",
+   "in": [
+    {
+     "kind": "image.rotated",
+     "value": 45,
+     "origin": "user"
+    },
+    {
+     "kind": "screen.blank",
+     "value": false,
+     "origin": "user"
+    },
+    {
+     "kind": "panel.frames",
+     "value": -1,
+     "origin": "measured"
+    },
+    {
+     "kind": "touch.offset",
+     "value": {
+      "dx": 1,
+      "dy": 2
+     },
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "derived needs its rule version, others must not carry one",
+   "in": [
+    {
+     "kind": "touch.swapped",
+     "value": true,
+     "origin": "derived"
+    }
+   ]
+  },
+  {
+   "name": "a rule on a user observation",
+   "in": [
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user",
+     "rule": "rules/1"
+    }
+   ]
+  },
+  {
+   "name": "a bad rule id",
+   "in": [
+    {
+     "kind": "touch.swapped",
+     "value": true,
+     "origin": "derived",
+     "rule": "Fit 1"
+    }
+   ]
+  },
+  {
+   "name": "an unknown key",
+   "in": [
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user",
+     "mac": "02:00:00:00:00:01"
+    }
+   ]
+  },
+  {
+   "name": "free text: once, at most 200 code points, no control characters",
+   "in": [
+    {
+     "kind": "text",
+     "value": "a",
+     "origin": "user"
+    },
+    {
+     "kind": "text",
+     "value": "b",
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "free text of 201 code points",
+   "in": [
+    {
+     "kind": "text",
+     "value": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "free text of 200 emoji is 200 code points",
+   "in": [
+    {
+     "kind": "text",
+     "value": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "free text with a newline",
+   "in": [
+    {
+     "kind": "text",
+     "value": "two\nlines",
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "not a list",
+   "in": {
+    "kind": "ok"
+   }
+  },
+  {
+   "name": "too many",
+   "in": [
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    },
+    {
+     "kind": "ok",
+     "value": true,
+     "origin": "user"
+    }
+   ]
+  },
+  {
+   "name": "an item that is not an object",
+   "in": [
+    "ok"
+   ]
+  }
+ ],
+ "setup_rules": [
+  {
+   "name": "inverted colours flip invert",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "colour.inverted",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "swapped colours flip bgr",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "colour.swapped",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a mirrored picture flips its axis; an absent field reads 0 and becomes 1",
+   "in": {
+    "line": "id=a bus=spi w=240 h=240 mirror_x=1",
+    "observations": [
+     {
+      "kind": "image.mirrored_x",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "image.mirrored_y",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "turned 180: both mirrors",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "image.rotated",
+      "value": 180,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "turned 90: swap and mirror x; 270: swap and mirror y",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "image.rotated",
+      "value": 90,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "turned 270",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "image.rotated",
+      "value": 270,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a mirror and a 180 turn name mirror_x twice: it flips once",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "image.mirrored_x",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "image.rotated",
+      "value": 180,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "blank or backlight off: backlight polarity, flipped once",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "screen.blank",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "backlight.off",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "garbled on spi: byte order",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "image.garbled",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "garbled on rgb: no rule",
+   "in": {
+    "line": "id=a bus=rgb w=480 h=480",
+    "observations": [
+     {
+      "kind": "image.garbled",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "garbled without a bus: no rule",
+   "in": {
+    "line": "id=a w=480 h=480",
+    "observations": [
+     {
+      "kind": "image.garbled",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "touch alone is blocked: no touch-only field",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "touch.mirrored_x",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "touch.mirrored_x",
+      "value": true,
+      "origin": "derived",
+      "rule": "touch-fit/1"
+     },
+     {
+      "kind": "touch.swapped",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "white, black, shifted, partial, touch none: no rule",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "screen.white",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "screen.black",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "image.shifted",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "image.partial",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "touch.none",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "backlight.on",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "ok, text and measured kinds are not symptoms",
+   "in": {
+    "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
+    "observations": [
+     {
+      "kind": "ok",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "text",
+      "value": "fine",
+      "origin": "user"
+     },
+     {
+      "kind": "panel.frames",
+      "value": 0,
+      "origin": "measured"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an invalid line and observation are refused together",
+   "in": {
+    "line": "id=a mac=1",
+    "observations": [
+     {
+      "kind": "colour.wrong",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  }
+ ],
+ "touch_real": [
+  {
+   "name": "display-fleet tools/testdata/screen-report-qemu.json: QEMU clicks, no raw point, the line's flags unmapped",
+   "in": {
+    "evidence": {
+     "w": 320,
+     "h": 240,
+     "dpi": 167,
+     "target": 60,
+     "round": false,
+     "rotation": 0,
+     "order": [
+      2,
+      1,
+      3,
+      0
+     ],
+     "counters": {
+      "frames": 7,
+      "touch_samples": 0,
+      "touch_errors": 0
+     },
+     "events": [
+      [
+       0,
+       195,
+       342,
+       -1,
+       -1,
+       160,
+       120,
+       -1,
+       2,
+       0
+      ],
+      [
+       0,
+       557,
+       713,
+       -1,
+       -1,
+       290,
+       210,
+       -1,
+       2,
+       1
+      ],
+      [
+       557,
+       902,
+       1058,
+       -1,
+       -1,
+       290,
+       30,
+       -1,
+       1,
+       1
+      ],
+      [
+       902,
+       1225,
+       1380,
+       -1,
+       -1,
+       30,
+       210,
+       -1,
+       3,
+       1
+      ],
+      [
+       1225,
+       1564,
+       0,
+       -1,
+       -1,
+       30,
+       30,
+       -1,
+       0,
+       1
+      ]
+     ],
+     "dropped": 0
+    },
+    "line": "id=qemu ctrl=ST7789 bus=spi w=320 h=240 sig=1,2,3,4,5,6,7,-1 rot=0"
+   }
+  }
+ ]
+}

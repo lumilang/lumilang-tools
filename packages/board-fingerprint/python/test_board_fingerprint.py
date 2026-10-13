@@ -14,6 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
+import board_rank as br  # noqa: E402
+import board_setup as bs  # noqa: E402
 import make_vectors as mv  # noqa: E402
 
 
@@ -45,8 +47,19 @@ class Vectors(unittest.TestCase):
             "contribution": lambda c: bf.build_contribution(c["in"]),
             "confirmation_weight": lambda c: bf.confirmation_weight(c["in"]),
             "promote": lambda c: bf.promote(c["in"]["confirmations"], bench),
+            "setup_line": lambda c: {"parse": bs.parse_line(c["in"]["line"], bf.parse_pins(c["in"]["pins"]) if "pins" in c["in"] else None),
+                                     "normalised": bs.normalise_line(c["in"]["line"])},
+            "rank_inventory": lambda c: (br.inventory_from_lines(c["in"]["lines"]) if "lines" in c["in"]
+                                         else br.inventory_from_record(c["in"]["record"], c["in"].get("answers"))),
+            "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
+            "observations": lambda c: bs.check_observations(c["in"]),
+            "setup_rules": lambda c: bs.next_line(c["in"]["line"], c["in"]["observations"]),
+            "touch_evidence": lambda c: bs.check_evidence(c["in"]),
+            "touch_fit": lambda c: {"fit": bs.fit_touch(c["in"]["evidence"], c["in"]["line"]),
+                                    "observations": bs.evidence_observations(c["in"]["evidence"], c["in"]["line"])},
         }
         bench = bf.load_library(json.load(open(os.path.join(ROOT, "library.json"))))["library"]
+        corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
         for name, f in run.items():
             for c in cases(name):
                 self.assertEqual(norm(f(c)), c["out"], f"{name}: {c['name']}")
@@ -62,7 +75,7 @@ class Vectors(unittest.TestCase):
                 self.assertEqual(norm(got), c["out"], c["name"])
 
     def test_generated_files_are_current(self):
-        for script in ("make_vectors.py", "build_library.py", "estimate_model.py"):
+        for script in ("make_vectors.py", "build_library.py", "estimate_model.py", "build_corpus.py"):
             r = subprocess.run([sys.executable, os.path.join(HERE, script), "--check"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
 

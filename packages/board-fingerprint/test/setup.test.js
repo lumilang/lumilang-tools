@@ -1,0 +1,71 @@
+// What the setup vectors only record, said as properties: the fit finds every wiring, the rules only edit the
+// panel's fields and undo themselves, and the table covers every symptom a person can report.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as bs from "../setup.js";
+
+const ALL = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({ swap_xy: (n & 4) > 0, mirror_x: (n & 2) > 0, mirror_y: (n & 1) > 0 }));
+const bit = (b) => (b ? 1 : 0);
+const lineOf = (w, h, t) => `id=t bus=spi w=${w} h=${h} swap_xy=${bit(t.swap_xy)} mirror_x=${bit(t.mirror_x)} mirror_y=${bit(t.mirror_y)}`;
+
+function pressed(w, h, target, round, wired, configured, raw) {
+  const events = [2, 0, 3, 1].map((corner, i) => {
+    const box = bs.cornerBox({ w, h, target, round }, corner);
+    const r = bs.touchUnmap(wired, w, h, { x: box.x + (target >> 1) + i, y: box.y + (target >> 1) - i });
+    const t = bs.touchMap(configured, w, h, r), m = { x: Math.min(Math.max(t.x, 0), w - 1), y: Math.min(Math.max(t.y, 0), h - 1) };
+    return [i * 400, i * 400 + 300, i * 400 + 380, raw ? r.x : -1, raw ? r.y : -1, m.x, m.y, -1, corner, 0];
+  });
+  return { w, h, dpi: 160, target, round, rotation: 0, order: [2, 0, 3, 1], counters: { frames: 1, touch_samples: 4, touch_errors: 0 }, events, dropped: 0 };
+}
+
+test("map and unmap are inverses for every swap and mirror (HW-75: raw is the inverse transform of mapped)", () => {
+  for (const t of ALL) for (const [w, h] of [[320, 240], [240, 320], [480, 480]])
+    for (const p of [{ x: 0, y: 0 }, { x: 17, y: 203 }, { x: w, y: h }]) {
+      assert.deepEqual(bs.touchUnmap(t, w, h, bs.touchMap(t, w, h, p)), p);
+    }
+});
+
+// Without raw points the screen's clamp loses what the wrong swap put off a non-square screen, so only square glass.
+test("the fit names the wiring, whatever the panel was configured to, from raw points or unmapped ones", () => {
+  for (const [w, h, round] of [[320, 240, false], [240, 320, false], [240, 240, true], [480, 480, false]])
+    for (const wired of ALL) for (const configured of ALL) for (const raw of w === h ? [true, false] : [true]) {
+      const f = bs.fitTouch(pressed(w, h, 40, round, wired, configured, raw), lineOf(w, h, configured));
+      const what = `${w}x${h} wired ${JSON.stringify(wired)} configured ${JSON.stringify(configured)} raw ${raw}`;
+      assert.equal(f.ok, true, what);
+      assert.deepEqual(f.transform, wired, what);
+      assert.equal(f.hits, 4, what);
+      const kinds = bs.evidenceObservations(pressed(w, h, 40, round, wired, configured, raw), lineOf(w, h, configured)).observations
+        .filter((o) => o.origin === "derived").map((o) => o.kind);
+      const want = [["swap_xy", "touch.swapped"], ["mirror_x", "touch.mirrored_x"], ["mirror_y", "touch.mirrored_y"]]
+        .filter(([k]) => wired[k] !== configured[k]).map(([, kind]) => kind);
+      assert.deepEqual(kinds, want, what);
+      assert.equal(bs.checkObservations(bs.evidenceObservations(pressed(w, h, 40, round, wired, configured, raw)).observations).ok, true);
+    }
+});
+
+test("every rule flips bool fields the panel has, and applying its answer twice returns the line", () => {
+  const line = "id=t bus=spi w=240 h=320 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0";
+  for (const r of bs.RULES) {
+    for (const f of r.flip) assert.equal(bs.SETUP_FIELDS[f][0], "bool", `${r.id}: ${f}`);
+    assert.ok(bs.OBS_KINDS[r.kind][1].includes("user"), `${r.id} answers a kind a person reports`);
+    const o = [{ kind: r.kind, value: r.value ?? true, origin: "user" }];
+    const once = bs.nextLine(line, o);
+    assert.deepEqual(once.rules, [r.id]);
+    assert.equal(bs.nextLine(once.line, o).line, bs.normaliseLine(line), r.id);
+  }
+});
+
+test("every symptom a person can report has a rule, is blocked with a reason, or is knowingly without a rule", () => {
+  const known = new Set(["screen.white", "screen.black", "backlight.on", "image.shifted", "image.partial", "touch.none"]);
+  for (const [kind, [, origins]] of Object.entries(bs.OBS_KINDS)) {
+    if (!origins.includes("user") || kind === "ok" || kind === "text") continue;
+    const covered = bs.RULES.some((r) => r.kind === kind) || kind in bs.BLOCKED || known.has(kind);
+    assert.ok(covered, kind);
+  }
+});
+
+test("a normalised line is a fixed point, and its order does not depend on the input's", () => {
+  const a = "invert=1 w=240 id=t mirror_x=0 h=240", b = "id=t h=240 w=240 mirror_x=0 invert=1";
+  assert.equal(bs.normaliseLine(a), bs.normaliseLine(b));
+  assert.equal(bs.normaliseLine(bs.normaliseLine(a)), bs.normaliseLine(a));
+});
