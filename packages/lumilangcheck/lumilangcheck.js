@@ -3283,6 +3283,49 @@ function checkWithLibraries(written, opts) {
   return check(r.doc, opts).filter(own).map((f) => relocateLib(f, r.origin));
 }
 
+// --- a member name once (display-fleet SEC-7) --------------------------------
+
+const pointer = (path, name) => `${path}/${String(name).replace(/~/g, "~0").replace(/\//g, "~1")}`;
+
+/** Every member name said twice in one object of the JSON `text`, decoded (`"ty\u0070e"` is `type`), as
+ * `{ path, name }`. JSON.parse keeps the last; the panel refuses the document, so a reader keeping either one
+ * would have checked another document. `text` must parse. */
+export function duplicateKeys(text) {
+  const found = [], open = [];
+  let key = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], top = open[open.length - 1];
+    const at = () => (!top ? "" : top.names ? pointer(top.path, key) : pointer(top.path, top.index));
+    if (ch === "{" || ch === "[") open.push({ path: at(), names: ch === "{" ? new Set() : null, index: 0, expectKey: ch === "{" });
+    else if (ch === "}" || ch === "]") open.pop();
+    else if (ch === ",") { if (top.names) top.expectKey = true; else top.index++; }
+    else if (ch === '"') {
+      const start = i++;
+      while (text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+      if (top?.names && top.expectKey) {
+        key = JSON.parse(text.slice(start, i + 1));
+        if (top.names.has(key)) found.push({ path: pointer(top.path, key), name: key });
+        top.names.add(key);
+        top.expectKey = false;
+      }
+    }
+  }
+  return found;
+}
+
+const twiceFindings = (text, what) => duplicateKeys(text).map(({ path, name }) => err("duplicate-key", here(path),
+  `'${name}' is named twice in one object of the ${what}`, "the panel refuses it, so the one checked is not the one drawn",
+  "Keep one of the two", { ref: "SEC-7" }));
+
+/** check() on a document's text and, as `opts.stateText`, its state's: a member name said twice in either is
+ * refused before anything else, since a parsed object can no longer show it. */
+export function checkText(text, opts = {}) {
+  const { stateText, ...rest } = opts;
+  const twice = [...twiceFindings(text, "document"), ...(stateText ? twiceFindings(stateText, "state") : [])];
+  if (twice.length) return twice;
+  return check(JSON.parse(text), stateText ? { ...rest, state: JSON.parse(stateText) } : rest);
+}
+
 // --- entry point ------------------------------------------------------------
 
 /** Every check, schema first, as findings (see finding()). `opts`: `manifest`, `state` (parsed), `still`,

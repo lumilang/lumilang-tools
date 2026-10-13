@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The lumilangcheck command: check() on one document, printed; exit 0 accepted, 1 refused, 2 usage. */
 import { readFileSync } from "node:fs";
-import { check, label, line } from "./lumilangcheck.js";
+import { checkText, label, line } from "./lumilangcheck.js";
 import { iconIndex } from "./icons.js";
 import { loadLibs } from "./libload.js";
 import { contractProblems } from "./themecontract.js";
@@ -52,9 +52,10 @@ function main(argv) {
   const themeContract = json(args.themeContract);
   const bad = themeContract ? contractProblems(themeContract) : [];
   if (bad.length) { console.error(`lumilangcheck: --theme-contract: ${bad.join("; ")}`); return 2; }
-  const opts = { manifest: json(args.manifest), state: json(args.state), still: args.still, libs: loadLibs(args.libs), icons,
+  const text = (p) => (p ? readFileSync(p, "utf8") : undefined);
+  const opts = { manifest: json(args.manifest), stateText: text(args.state), still: args.still, libs: loadLibs(args.libs), icons,
     ...(themeContract ? { themeContract } : {}) };
-  return report(check(json(args.document), opts));
+  return report(checkText(text(args.document), opts));
 }
 
 process.exitCode = main(process.argv.slice(2));
