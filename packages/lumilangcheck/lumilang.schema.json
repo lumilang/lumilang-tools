@@ -1040,7 +1040,8 @@
             "polygon",
             "image",
             "repeat",
-            "shapes"
+            "shapes",
+            "input"
           ]
         }
       },
@@ -1283,6 +1284,21 @@
           },
           "then": {
             "$ref": "#/$defs/node_shapes"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "input"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node_input"
           }
         }
       ]
@@ -2152,6 +2168,153 @@
               }
             }
           ]
+        }
+      }
+    },
+    "node_input": {
+      "type": "object",
+      "required": [
+        "type",
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "A single-line text field (SPEC.md section 7, Text entry): a tap opens the device's on-screen keyboard over the screen, enter submits.",
+      "properties": {
+        "type": {
+          "const": "input"
+        },
+        "id": {
+          "$ref": "#/$defs/name",
+          "description": "Required: the field's text survives a rebuild of the same document under it, and a key board focuses it by it."
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        },
+        "min_width": {
+          "$ref": "#/$defs/bound"
+        },
+        "min_height": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_width": {
+          "$ref": "#/$defs/bound"
+        },
+        "max_height": {
+          "$ref": "#/$defs/bound"
+        },
+        "grow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "disabled": {
+          "$ref": "#/$defs/flag"
+        },
+        "when": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/patch"
+          },
+          "propertyNames": {
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
+          }
+        },
+        "note": {
+          "description": "Why this node breaks a rule in lumilang/TOUCH.md, in the author's own words. Rule 17's only sanctioned exemption: a checker demotes or excuses a finding on a node that carries one, and reports it even when it passes, so the trade is visible in a diff rather than worked around silently. Prose for a person - nothing parses it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "span": {
+          "description": "How many of the grid's columns this child covers - the `0` or the `=` that is two keys wide. Columns only: there is no row span, because a column span consumes cells in reading order and can never leave a hole a later child should have filled. A child whose span does not fit what is left of the line starts the next one and the tail of the line it left stays empty, which is the only hole the placement rule can produce and the one `lumilangcheck` warns about. Read on a direct child of a container with `columns` and nowhere else. SPEC.md section 3.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "transition_property": {
+          "$ref": "#/$defs/transition_property"
+        },
+        "transition_duration": {
+          "$ref": "#/$defs/transition_duration"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        },
+        "while": {
+          "$ref": "#/$defs/while"
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "password",
+            "pin"
+          ],
+          "description": "What the field takes: `text` (default) any printable character from the text keyboard; `password` the same, shown as bullets and never echoed; `pin` digits only, from the number pad, kept as a string so a leading zero stays (SPEC.md section 7, Text entry)."
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "$ref": "#/$defs/binding"
+            }
+          ],
+          "description": "The text the field starts with: a literal or a `$` state key (the server's current value). A server change shows while the field is not being edited. Refused on a `password` field."
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Shown, muted, while the field is empty."
+        },
+        "max_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Characters the field holds, default 32: a key past it is refused and the keyboard's count says so."
+        },
+        "min_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Characters needed before enter submits, default 0; below it enter does nothing and the count shows in `danger`."
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "submit": {
+              "$ref": "#/$defs/action",
+              "description": "What enter does: an `emit` reports the verb with `value` = the text (a string), a `nav` or a `set` of literals. `set` and `emit` together are refused here: the emit carries the text, not the numbers the set wrote."
+            }
+          }
         }
       }
     },
@@ -6370,9 +6533,10 @@
                 "checked",
                 "disabled",
                 "focused",
+                "edited",
                 "dragging"
               ],
-              "description": "An interaction state, LVGL's own, of the node or its control - the nearest tappable node, itself or an ancestor. `dragging` holds for every node inside a drag."
+              "description": "An interaction state, LVGL's own, of the node or its control - the nearest tappable node, itself or an ancestor. `dragging` holds for every node inside a drag; `edited` on a text field while its keyboard is open, and on a slider or arc in key edit mode."
             },
             "background_color": {
               "$ref": "#/$defs/look_background_color"
