@@ -120,4 +120,9 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 - `i2cPairs(record, corpus)`: the touch-bus pairs the corpus's references use on this chip, most boards first; USB-Serial-JTAG in
   use drops pairs on the native USB pins, a CH340 bridge (1a86:7523) puts 19/20 first. Only as good as the references in
   `corpus.json`.
+- `electricalDistance(a, b)` (`electrical/1`): the other, independent stream (research/scan-overlay-2026-10-13/electrical): per pin
+  both measured, the state class (H/L carry the held direction; analog, active and unstable are half apart), and millivolts only
+  when both records share source and firmware (another read path moves them by up to 0.9 V). `ELECTRICAL`: same model under 0.15
+  (proxy), different design from 0.48. Bench: repeats 0-0.086, designs 0.48-0.92. Never summed with `designDistance`; both answer
+  `different_chip` across chips. Idle level and pull-strength bins need the raw scan and are not in a v1 record.
 

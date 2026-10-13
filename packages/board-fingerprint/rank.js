@@ -234,9 +234,11 @@ function designSignature(r, quick) {
 /**
  * How far two records' boards are apart by decay alone -> {n, differ, d, verdict}: the share of shared pins (straps 0
  * and 45 left out) whose folded class or held direction differs; quick classes when either record has only those.
- * Verdict same_unit, same_model, unsure, different_design, or insufficient under DESIGN.MIN_PINS shared pins.
+ * Verdict same_unit, same_model, unsure, different_design, insufficient under DESIGN.MIN_PINS shared pins, or
+ * different_chip: a GPIO number names another pin on other silicon.
  */
 export function designDistance(a, b) {
+  if (a?.chip && b?.chip && a.chip !== b.chip) return { version: DESIGN_VERSION, n: 0, differ: 0, d: null, verdict: "different_chip" };
   const quick = a?.decay_mode === "quick" || b?.decay_mode === "quick";
   const sa = a && designSignature(a, quick), sb = b && designSignature(b, quick);
   const shared = sa && sb ? Object.keys(sa).filter((g) => g in sb) : [];
@@ -269,4 +271,40 @@ export function i2cPairs(record, corpus) {
   const ch340 = record?.usb?.vid === 0x1a86 && record?.usb?.pid === 0x7523;
   const first = (p) => (ch340 && p.sda === 19 && p.scl === 20 ? 0 : 1);
   return [...by.values()].sort((x, y) => first(x) - first(y) || y.boards.length - x.boards.length || x.sda - y.sda || x.scl - y.scl);
+}
+
+// ---------------------------------------------------------------------------------------------- electrical distance
+
+export const ELECTRICAL_VERSION = "electrical/1";
+/** Provisional (research/scan-overlay-2026-10-13/electrical: repeats 0.000-0.086, designs 0.48-0.76; same model is a proxy). */
+export const ELECTRICAL = Object.freeze({ MIN_PINS: 6, SAME_MODEL: 0.15, DIFFERENT: 0.48, FULL_SCALE_MV: 1650 });
+const MEASURED = new Set(["F", "H", "L", "A", "X", "U"]);
+const SOFT = new Set(["A", "X", "U"]);
+
+/**
+ * How far two records' boards are apart by their pin readings -> {n, d, mv, verdict}: per pin both measured, the state
+ * class (H and L carry the held direction; analog, active and unstable are half apart), and the millivolts under both
+ * pulls only when both records share a source and firmware, since another read path moves them by up to 0.9 V. A
+ * separate stream from designDistance, never summed with it.
+ */
+export function electricalDistance(a, b) {
+  if (a?.chip && b?.chip && a.chip !== b.chip) return { version: ELECTRICAL_VERSION, n: 0, d: null, mv: 0, verdict: "different_chip" };
+  const pa = parsePins(a?.pins), pb = parsePins(b?.pins);
+  const shared = pa && pb ? Object.keys(pa).filter((g) => g in pb && MEASURED.has(pa[g].c) && MEASURED.has(pb[g].c)) : [];
+  const samePath = !!a && !!b && a.src === b.src && a.fw === b.fw;
+  let sum = 0, mvPins = 0;
+  for (const g of shared) {
+    const x = pa[g], y = pb[g];
+    const parts = [x.c === y.c ? 0 : SOFT.has(x.c) && SOFT.has(y.c) ? 0.5 : 1];
+    if (samePath && x.mvu !== null && y.mvu !== null && x.mvd !== null && y.mvd !== null) {
+      mvPins++;
+      for (const [p, q] of [[x.mvu, y.mvu], [x.mvd, y.mvd]]) parts.push(Math.min(1, (Math.abs(p - q) * 100) / ELECTRICAL.FULL_SCALE_MV));
+    }
+    sum += parts.reduce((s, v) => s + v, 0) / parts.length;
+  }
+  const n = shared.length;
+  if (n < ELECTRICAL.MIN_PINS) return { version: ELECTRICAL_VERSION, n, d: null, mv: mvPins, verdict: "insufficient" };
+  const d = Math.floor((sum / n) * 1e6 + 0.5) / 1e6;
+  const verdict = d < ELECTRICAL.SAME_MODEL ? "same_model" : d >= ELECTRICAL.DIFFERENT ? "different_design" : "unsure";
+  return { version: ELECTRICAL_VERSION, n, d, mv: mvPins, verdict };
 }

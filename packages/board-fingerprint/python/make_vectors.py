@@ -242,6 +242,10 @@ def build():
     pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
     pairs.append(("a record without decay is insufficient", run["record"], decayed[0][2]))
     v["design"] = [{"name": n, "in": [a, b], "out": br.design_distance(a, b)} for n, a, b in pairs]
+    pinned = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("pins")]
+    epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]
+    epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
+    v["electrical"] = [{"name": n, "in": [a, b], "out": br.electrical_distance(a, b)} for n, a, b in epairs]
     s3 = run["record"]
     i2c = [("ESP32-S3 with USB-Serial-JTAG in use: no pair on 19/20", s3),
            ("ESP32-S3 on a UART bridge: 19/20 allowed", dict(s3, con={"u0": True, "usj": False})),

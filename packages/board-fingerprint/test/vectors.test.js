@@ -58,6 +58,7 @@ const groups = {
   rank_inventory: (c) => ("lines" in c.in ? br.inventoryFromLines(c.in.lines) : br.inventoryFromRecord(c.in.record, c.in.answers)),
   rank: (c) => br.rankPinMaps(c.in, corpus),
   design: (c) => br.designDistance(c.in[0], c.in[1]),
+  electrical: (c) => br.electricalDistance(c.in[0], c.in[1]),
   i2c_pairs: (c) => br.i2cPairs(c.in, corpus),
   match_bench: (c) => matchCase(c),
   match_synthetic: (c) => matchCase(c),
