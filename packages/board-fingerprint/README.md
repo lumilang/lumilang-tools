@@ -125,6 +125,11 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
   when both records share source and firmware (another read path moves them by up to 0.9 V). `ELECTRICAL`: same model under 0.15
   (proxy), different design from 0.48. Bench: repeats 0-0.086, designs 0.48-0.92. Never summed with `designDistance`; both answer
   `different_chip` across chips. Idle level and pull-strength bins need the raw scan and are not in a v1 record.
+- `sameBoard(a, b)` (`same-board/1`): the fleet API's perfect match: chip, flash size, PSRAM size and mode agree, decay says same
+  unit or model and the pin readings same model, each stream on its own; `unit` adds decay same unit at most `SAME_BOARD.UNIT_MAX`
+  (0.03) apart. `why` names the first difference.
+- `lineFit(fields, inventory)` (`line-fit/1`): a setup line's display pins scored against the probe's inventory as the shortlist
+  scores a map, plus the measured touch bus and backlight; how the API checks a candidate it did not rank itself (an AI hypothesis).
 
 ## The rail phase's next step (`@lumilang/board-fingerprint/rail`, `python/board_rail.py`)
 

@@ -45,3 +45,24 @@ test("by pin readings alone every repeat of a board is the same model and every 
     assert.equal(v, !chip ? "different_chip" : runs[i].b === runs[j].b ? "same_model" : "different_design", `${runs[i].b} / ${runs[j].b}`);
   }
 });
+
+test("on the bench a board is the same board as its own repeats with decay and never as another design", () => {
+  const lib = read("../library.json");
+  const runs = Object.entries(lib.boards).flatMap(([b, x]) => x.samples.filter((s) => s.fp.decay && s.fp.pins).map((s) => ({ b, fp: s.fp })));
+  let same = 0;
+  for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
+    const v = br.sameBoard(runs[i].fp, runs[j].fp);
+    if (runs[i].b !== runs[j].b) assert.equal(v.same, false, `${runs[i].b} / ${runs[j].b}`);
+    else if (v.same) { same++; assert.equal(v.unit, true, `${runs[i].b} repeats are one unit`); }
+  }
+  assert.ok(same >= 2, `the bench holds ${same} same-board repeat pairs`);
+});
+
+test("a line whose touch bus or backlight differs from what the probe measured does not fit", () => {
+  const inv = { chip: "ESP32-S3", pins: { 1: { state: "held_high" }, 2: { state: "free" }, 3: { state: "analog" } }, touch_bus: { sda: 8, scl: 9 }, backlight: 3 };
+  const line = { id: "x", bus: "spi", sig: "1,2,-1,-1,-1,-1,3" };
+  assert.deepEqual([br.lineFit(line, inv).fit, br.lineFit(line, inv).score], [true, 4]);
+  assert.equal(br.lineFit({ ...line, tsda: "10", tscl: "11" }, inv).why, "touch_bus");
+  assert.equal(br.lineFit(line, { ...inv, backlight: 2 }).why, "backlight");
+  assert.equal(br.lineFit({ ...line, sig: "1,2,5" }, inv).why, "reserved");
+});
