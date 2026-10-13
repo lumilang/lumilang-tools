@@ -20,3 +20,19 @@ test("from the fingerprint record alone, the same shortlist", () => {
 test("the corpus is the one the probe compiled: its counts", () => {
   assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 157, 38]);
 });
+
+test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
+  const lib = read("../library.json");
+  const runs = Object.entries(lib.boards).flatMap(([b, x]) => x.samples.filter((s) => s.fp.decay).map((s) => ({ b, fp: s.fp })));
+  assert.ok(runs.length >= 5);
+  for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
+    const v = br.designDistance(runs[i].fp, runs[j].fp).verdict;
+    assert.equal(v, runs[i].b === runs[j].b ? "same_unit" : "different_design", `${runs[i].b} / ${runs[j].b}`);
+  }
+});
+
+test("USB-Serial-JTAG in use rules the native USB pins out of the touch-bus guesses, and a CH340 puts 19/20 first", () => {
+  const usj = br.i2cPairs({ chip: "ESP32-S3", con: { usj: true } }, corpus), ch340 = br.i2cPairs({ chip: "ESP32-S3", usb: { vid: 0x1a86, pid: 0x7523 } }, corpus);
+  assert.ok(usj.every((p) => ![19, 20].includes(p.sda) && ![19, 20].includes(p.scl)));
+  assert.deepEqual([ch340[0].sda, ch340[0].scl], [19, 20]);
+});

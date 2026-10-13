@@ -113,4 +113,11 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
   `TRY_LIMIT` (6). With nothing drivable left, `out_of_reach` names the best map on a bus the chip cannot drive.
 - `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,
   console lines and record without the MAC), and `vectors/rank.json` holds both languages to each other.
+- `designDistance(a, b)` (`design/1`): how far two records' boards are apart by decay alone, as the share of shared pins (straps 0
+  and 45 left out, at least 6) whose class differs with `m` read as `n` and a held pin split by its pin class's direction (H/L).
+  `DESIGN` holds provisional cuts from research/scan-overlay-2026-10-13: same unit at most 1 pin in 29, same model 0.1 (a proxy:
+  no two units of one model were scanned), different design 0.4. The bench: repeats 0, designs 0.74-0.90.
+- `i2cPairs(record, corpus)`: the touch-bus pairs the corpus's references use on this chip, most boards first; USB-Serial-JTAG in
+  use drops pairs on the native USB pins, a CH340 bridge (1a86:7523) puts 19/20 first. Only as good as the references in
+  `corpus.json`.
 

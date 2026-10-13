@@ -238,6 +238,18 @@ def build():
                             "in": {"lines": [{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}]},
                             "out": br.inventory_from_lines([{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}])}]
     v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs(run)]
+    decayed = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("decay")]
+    pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
+    pairs.append(("a record without decay is insufficient", run["record"], decayed[0][2]))
+    v["design"] = [{"name": n, "in": [a, b], "out": br.design_distance(a, b)} for n, a, b in pairs]
+    s3 = run["record"]
+    i2c = [("ESP32-S3 with USB-Serial-JTAG in use: no pair on 19/20", s3),
+           ("ESP32-S3 on a UART bridge: 19/20 allowed", dict(s3, con={"u0": True, "usj": False})),
+           ("behind a CH340 (1a86:7523): 19/20 first", dict(s3, con={"u0": True, "usj": False}, usb={"vid": 0x1A86, "pid": 0x7523})),
+           ("classic ESP32", dict(s3, chip="ESP32", con={"u0": True, "usj": False})),
+           ("ESP32-C3", dict(s3, chip="ESP32-C3")),
+           ("ESP32-P4", dict(s3, chip="ESP32-P4"))]
+    v["i2c_pairs"] = [{"name": n, "in": r, "out": br.i2c_pairs(r, corpus)} for n, r in i2c]
     touch = setup["touch_real"] + touch_inputs()
     v["touch_evidence"] = [{"name": c["name"], "in": c["in"]["evidence"], "out": bs.check_evidence(c["in"]["evidence"])} for c in touch]
     v["touch_fit"] = [{"name": c["name"], "in": c["in"], "out": {

@@ -3,6 +3,8 @@
 // discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
+import { foldDecay, parseDecay, parsePins } from "./index.js";
+
 export const RANK_VERSION = "probe-rank/1";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
 export const TRY_LIMIT = 6;
@@ -206,4 +208,65 @@ export function inventoryFromRecord(record, answers = {}) {
     inv.pins[m[1]] = { state: STATES[m[2]], mv: mv(m[4]), mv_up: mv(m[3]) };
   }
   return inv;
+}
+
+// ---------------------------------------------------------------------------------------------- design distance
+
+
+export const DESIGN_VERSION = "design/1";
+/** Provisional (research/scan-overlay-2026-10-13: 0/87 folded flips on repeats, 15-26 of 27-29 pins between designs; same model is a proxy). */
+export const DESIGN = Object.freeze({ MIN_PINS: 6, SAME_UNIT: 0.035, SAME_MODEL: 0.1, DIFFERENT: 0.4 });
+const STRAPS = new Set(["0", "45"]);
+
+/** A record's decay classes per pin, m read as n, a held pin split by the direction its pin class shows (H or L); quick or full. */
+function designSignature(r, quick) {
+  const d = parseDecay(quick ? (r.decay_mode === "quick" ? r.decay : r.decay_quick) : r.decay_mode === "quick" ? null : r.decay);
+  if (!d) return null;
+  const pins = parsePins(r.pins) ?? {}, out = {};
+  for (const [g, c] of Object.entries(foldDecay(d))) {
+    if (STRAPS.has(g)) continue;
+    const dir = pins[g]?.c;
+    out[g] = c[0] === "h" ? `h${dir === "H" || dir === "L" ? dir : "?"}${c.slice(1)}` : c;
+  }
+  return out;
+}
+
+/**
+ * How far two records' boards are apart by decay alone -> {n, differ, d, verdict}: the share of shared pins (straps 0
+ * and 45 left out) whose folded class or held direction differs; quick classes when either record has only those.
+ * Verdict same_unit, same_model, unsure, different_design, or insufficient under DESIGN.MIN_PINS shared pins.
+ */
+export function designDistance(a, b) {
+  const quick = a?.decay_mode === "quick" || b?.decay_mode === "quick";
+  const sa = a && designSignature(a, quick), sb = b && designSignature(b, quick);
+  const shared = sa && sb ? Object.keys(sa).filter((g) => g in sb) : [];
+  const differ = shared.filter((g) => sa[g] !== sb[g]).length, n = shared.length;
+  if (n < DESIGN.MIN_PINS) return { version: DESIGN_VERSION, n, differ, d: null, verdict: "insufficient" };
+  const d = Math.floor((differ / n) * 1e6 + 0.5) / 1e6;
+  const verdict = d <= DESIGN.SAME_UNIT ? "same_unit" : d <= DESIGN.SAME_MODEL ? "same_model" : d >= DESIGN.DIFFERENT ? "different_design" : "unsure";
+  return { version: DESIGN_VERSION, n, differ, d, verdict };
+}
+
+// ---------------------------------------------------------------------------------------------- I2C pairs
+
+const USJ_PINS = { "ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13], "ESP32-C5": [13, 14] };
+const MCU = (s) => String(s ?? "").toUpperCase().replace(/^ESP32S/, "ESP32-S").replace(/^ESP32C/, "ESP32-C").replace(/^ESP32P/, "ESP32-P");
+
+/**
+ * Where to look for a touch bus first, from the corpus's references on this chip -> [{sda, scl, boards}] most boards first:
+ * a pair on the native USB pins is dropped while USB-Serial-JTAG is in use (`con.usj`), and the pair 19/20 goes first
+ * behind a CH340 bridge (USB 1a86:7523, the Sunton family).
+ */
+export function i2cPairs(record, corpus) {
+  const chip = MCU(record?.chip), usb = USJ_PINS[chip] ?? [];
+  const by = new Map();
+  for (const r of corpus.refs) {
+    if (MCU(r.mcu) !== chip || r.sda < 0 || r.scl < 0) continue;
+    if (record?.con?.usj === true && (usb.includes(r.sda) || usb.includes(r.scl))) continue;
+    const k = `${r.sda},${r.scl}`;
+    by.set(k, { sda: r.sda, scl: r.scl, boards: [...(by.get(k)?.boards ?? []), r.id] });
+  }
+  const ch340 = record?.usb?.vid === 0x1a86 && record?.usb?.pid === 0x7523;
+  const first = (p) => (ch340 && p.sda === 19 && p.scl === 20 ? 0 : 1);
+  return [...by.values()].sort((x, y) => first(x) - first(y) || y.boards.length - x.boards.length || x.sda - y.sda || x.scl - y.scl);
 }

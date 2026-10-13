@@ -52,6 +52,8 @@ class Vectors(unittest.TestCase):
             "rank_inventory": lambda c: (br.inventory_from_lines(c["in"]["lines"]) if "lines" in c["in"]
                                          else br.inventory_from_record(c["in"]["record"], c["in"].get("answers"))),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
+            "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
+            "i2c_pairs": lambda c: br.i2c_pairs(c["in"], corpus),
             "observations": lambda c: bs.check_observations(c["in"]),
             "setup_rules": lambda c: bs.next_line(c["in"]["line"], c["in"]["observations"]),
             "touch_evidence": lambda c: bs.check_evidence(c["in"]),
