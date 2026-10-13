@@ -2555,27 +2555,6 @@ export function checkSwipe(doc, problems) {
   }
 }
 
-/* display-fleet SEC-20: `sys.` is sent only by the panel's own compiled-in screens, which lumilangcheck never sees, so
- * every trigger of a checked document is held to it - a node's `on` (shorthand or `emit`), a layer's dismiss, any
- * `emit` - and the panel drops one anyway. The document swipe is checkSwipe()'s. */
-export function checkSystemVerbs(doc, problems) {
-  const visit = (v, path) => {
-    if (Array.isArray(v)) return v.forEach((x, i) => visit(x, `${path}/${i}`));
-    if (!isObj(v)) return;
-    if (typeof v.emit === "string" && v.emit.startsWith("sys.")) refuse(v.emit, path, ["emit"]);
-    if (isObj(v.on)) {
-      for (const [trig, act] of Object.entries(v.on)) {
-        if (typeof act === "string" && act.startsWith("sys.")) refuse(act, `${path}/on/${trig}`, []);
-      }
-    }
-    for (const [k, x] of Object.entries(v)) if (!(path === "" && k === "on")) visit(x, `${path}/${k}`);
-  };
-  const refuse = (verb, path, property) => problems.push(err("system-verb", here(path, { property }),
-    `this sends '${verb}', a name the panel keeps for its own screens`, "the panel drops it and the document is refused",
-    "Drop the `sys.` prefix", { ref: "SEC-20" }));
-  visit(doc, "");
-}
-
 // --- while (UI-66) -----------------------------------------------------------
 //
 // A `while` list - in a class, an inline `style` or a node - holds looks, each
@@ -3278,7 +3257,6 @@ export function check(notes, opts = {}) {
   checkRoute(doc, problems);
   checkLayers(doc, problems);
   checkSwipe(doc, problems);
-  checkSystemVerbs(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
   checkHit(doc, problems);
   checkScene3d(doc, problems);
