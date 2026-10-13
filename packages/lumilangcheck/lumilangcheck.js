@@ -1193,6 +1193,7 @@ export function checkInput(doc, problems) {
     }
     checkNumberField(n, at, problems);
     checkChoiceField(n, at, problems);
+    checkPattern(n, at, problems);
     if (typeof n.value === "string") {
       if ([...n.value].length > most) {
         problems.push(err("input", at("value"), `the value has ${[...n.value].length} characters, past max_length ${most}`, "the panel keeps the first ones only", "Shorten the value or raise max_length"));
@@ -1210,6 +1211,25 @@ export function checkInput(doc, problems) {
   }
   if (fields > INPUT_MAX_FIELDS) {
     problems.push(err("input", here("root"), `the document has ${fields} text fields, past ${INPUT_MAX_FIELDS}`, "each holds up to 257 bytes of text on the panel", `Split it into documents of at most ${INPUT_MAX_FIELDS} fields`));
+  }
+}
+
+/* A text field's pattern (display-fleet UI-112): only a text field reads it, and a literal value must already match. */
+export const INPUT_PATTERNS = {
+  email: /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/,
+  digits: /^[0-9]*$/,
+  hostname: /^[A-Za-z0-9.-]*$/,
+  hexadecimal: /^[0-9A-Fa-f]*$/,
+};
+function checkPattern(n, at, problems) {
+  if (!("pattern" in n)) return;
+  if ((n.kind ?? "text") !== "text") {
+    problems.push(warn("input", at("pattern"), `\`pattern\` on a ${n.kind} field`, "only a text field reads it", "Remove it"));
+    return;
+  }
+  const rule = INPUT_PATTERNS[n.pattern];
+  if (rule && typeof n.value === "string" && n.value && !rule.test(n.value)) {
+    problems.push(err("input", at("value"), `the value "${n.value}" does not match pattern ${n.pattern}`, "enter would refuse the field's own starting text", "Fix the value, or the pattern"));
   }
 }
 

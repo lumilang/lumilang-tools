@@ -2337,6 +2337,15 @@
           "type": "number",
           "description": "A `number` field's greatest value, default 100. Enter above it does nothing and the range shows in `danger`."
         },
+        "pattern": {
+          "enum": [
+            "email",
+            "digits",
+            "hostname",
+            "hexadecimal"
+          ],
+          "description": "What a `text` field's text must look like before enter submits: `email` (name@host.tld), `digits` (0-9), `hostname` (letters, digits, `.` and `-`), `hexadecimal` (0-9, a-f). Short of it, enter does nothing and the keyboard shows the pattern's hint in `danger`; a closed set, not a regular expression."
+        },
         "options": {
           "type": "array",
           "minItems": 2,
