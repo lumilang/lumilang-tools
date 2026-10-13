@@ -6,11 +6,15 @@ import { label as ruleOf, line } from "./lumilangcheck.js";
 import { canonical, resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibrary, loadLibs } from "./libload.js";
+import { DEFAULT_HOSTS, fetchStore } from "./storefetch.js";
 
 const USAGE = `usage: lumilanglib resolve <document> --lib <path>... [--lock]
+       lumilanglib fetch <document> --cache <dir> [--store <host>] [--allow <host>]... [--offline]
        lumilanglib build <library-dir> [--out <dir>]
        lumilanglib check <library-dir> [--lib <path>]... [--against <published.lib.json>]
 
+fetch    fetches every store:<item>@<version>#<sha256> the document's \`use\` reaches from an allowed store over https,
+         checks it against its sha256 and writes it into --cache, which --lib then reads (the toolchain's one network step)
 resolve  prints the document with its \`use\` inlined (or, with --lock, what each alias resolved to)
 build    writes <lib>-<version>.lib.json into --out (default: the working directory) and prints its sha256
 check    the library's schema, scope and examples; with --against, refuses a minor or patch that breaks it
@@ -22,19 +26,31 @@ function report(problems) {
   return problems.some((f) => f.severity === "error") ? 1 : 0;
 }
 
-function main(argv) {
+async function main(argv) {
   const [verb, target, ...rest] = argv;
   if (verb === "-h" || verb === "--help") { console.log(USAGE); return 0; }
-  const opt = { lib: [], lock: false, out: ".", against: null };
+  const opt = { lib: [], lock: false, out: ".", against: null, cache: null, store: null, allow: [], offline: false };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--lib") opt.lib.push(rest[++i]);
     else if (a === "--lock") opt.lock = true;
     else if (a === "--out") opt.out = rest[++i];
     else if (a === "--against") opt.against = rest[++i];
+    else if (a === "--cache") opt.cache = rest[++i];
+    else if (a === "--store") opt.store = rest[++i];
+    else if (a === "--allow") opt.allow.push(rest[++i]);
+    else if (a === "--offline") opt.offline = true;
     else { console.error(`lumilanglib: unrecognized argument '${a}'`); return 2; }
   }
-  if (!target || !["resolve", "build", "check"].includes(verb)) { console.error(USAGE); return 2; }
+  if (!target || !["fetch", "resolve", "build", "check"].includes(verb)) { console.error(USAGE); return 2; }
+  if (verb === "fetch") {
+    if (!opt.cache) { console.error(USAGE); return 2; }
+    const hosts = [...DEFAULT_HOSTS, ...opt.allow];
+    const r = await fetchStore(JSON.parse(readFileSync(target, "utf8")), { cache: opt.cache, hosts, host: opt.store ?? hosts[0], offline: opt.offline });
+    if (report(r.problems)) return 1;
+    for (const l of r.libs) console.log(`store:${l.store.item}@${l.store.seq}#${l.store.sha256} ${l.store.license ?? "no licence"} -> ${l.lib}@${l.version}`);
+    return 0;
+  }
   if (verb === "resolve") {
     const r = resolve(JSON.parse(readFileSync(target, "utf8")), loadLibs(opt.lib));
     if (report(r.problems)) return 1;
@@ -56,4 +72,4 @@ function main(argv) {
   return 0;
 }
 
-process.exitCode = main(process.argv.slice(2));
+process.exitCode = await main(process.argv.slice(2));

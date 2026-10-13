@@ -6,6 +6,7 @@ Refuses a LumiLang document the panel would refuse or draw wrong, before it is s
 lumilangcheck doc.lumi.json [--manifest device.json] [--state state.json] [--lib dir]... [--icons index.json] [--still]   # exit 0 accepted, 1 refused, 2 usage
 lumilanglib resolve doc.lumi.json --lib dir... [--lock]      # the document with its `use` inlined, or its lock (FMT-5)
 lumilanglib build lib-dir [--out dir] | lumilanglib check lib-dir [--lib dir]... [--against published.lib.json]
+lumilanglib fetch doc.lumi.json --cache dir [--store host]    # each `store:<item>@<seq>#<sha256>` fetched, checked, cached; then --lib dir (FMT-13)
 ```
 
 ```js
@@ -16,7 +17,7 @@ for (const f of check(doc, { manifest, state })) console.log(f.severity, f.rule,
 `check()` returns findings: `severity` (error, warning, info), `rule` (a stable code), `message` (`<what>: <why>`), `fix` (one action), `ref` (the requirement or issue, when there is one), and where it is - `path` and `property`, `token` inside an `expr`, or `style` / `state`. Messages follow [MESSAGES.md](../../MESSAGES.md); `node test_messages.mjs` holds them to it and `node test_accuracy.mjs` holds the warnings that were once wrong about the panel.
 
 - `./lumiexpr` the expression grammar and which names an expression may read where; `./lumilangwalk` the document walk; `./lumilangnames` the words grouped by role; `./schemacheck` schema lookups (`describe`, `propertiesAt`).
-- `./lumilanglib` component libraries (`resolve`, `visible`), browser-safe; `./libload` reads them off a disk (`loadLibs`, `libsNear`); `./libcheck` holds a library to its importers (`checkLibrary`, `compat`, `contract`). `node test_lumilanglib.mjs` tests them on `fixtures/`.
+- `./lumilanglib` component libraries (`resolve`, `visible`), browser-safe; `./libload` reads them off a disk (`loadLibs`, `libsNear`); `./libcheck` holds a library to its importers (`checkLibrary`, `compat`, `contract`). `node test_lumilanglib.mjs` tests them on `fixtures/`. `./storefetch` (node only) is the toolchain's one network step: a store reference fetched from an allow-listed https store, checked against its pin and cached as a library (`node test_storefetch.mjs`).
 - `./data` the parsed schema, motion, route and globals models; `./lumilang.schema.json`, `./names.json`, `./motion.json`, `./route.json`, `./globals.json` the files.
 - `./globals.json` the globals a panel provides, the published firmware/document contract (UI-89): `checkGlobals` holds a document's `globals` to it; bump `version` and add a `changelog` entry on any change. `./contract.schema.json` is the shape of such a contract file (keys, groups, versioning), for any firmware/document contract.
 - A document's top-level `shared` lists up to four state keys that more than one party writes (PRO-7); `checkShared` refuses a global or a repeat and notes a key nothing uses. Additive within `"lumilang": 1`.
