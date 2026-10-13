@@ -65,7 +65,7 @@ export function layoutExpr(src, col, width = WIDTH, esc = (s) => s) {
   const flat = formatExpr(src);
   const ps = pieces(flat);
   const cuts = ps.filter((p) => p.cut >= 0).map((p) => p.cut);
-  if (col + esc(flat).length <= width || !cuts.length || ps.map((p) => p.text).join("").trim() !== flat) return esc(flat);
+  if (col >= width || col + esc(flat).length <= width || !cuts.length || ps.map((p) => p.text).join("").trim() !== flat) return esc(flat);
   const min = Math.min(...cuts);
   const segs = [""];
   for (const p of ps) {
