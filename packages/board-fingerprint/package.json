@@ -20,6 +20,10 @@
       "types": "./types/rank.d.ts",
       "default": "./rank.js"
     },
+    "./rail": {
+      "types": "./types/rail.d.ts",
+      "default": "./rail.js"
+    },
     "./corpus.json": "./corpus.json",
     "./library.json": "./library.json",
     "./schema/record.v1.schema.json": "./schema/record.v1.schema.json",
@@ -30,12 +34,14 @@
     "index.js",
     "setup.js",
     "rank.js",
+    "rail.js",
     "library.json",
     "corpus.json",
     "schema/",
     "python/board_fingerprint.py",
     "python/board_setup.py",
     "python/board_rank.py",
+    "python/board_rail.py",
     "vectors/",
     "types/"
   ],

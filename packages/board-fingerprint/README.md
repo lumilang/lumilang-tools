@@ -126,3 +126,19 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
   (proxy), different design from 0.48. Bench: repeats 0-0.086, designs 0.48-0.92. Never summed with `designDistance`; both answer
   `different_chip` across chips. Idle level and pull-strength bins need the raw scan and are not in a v1 record.
 
+## The rail phase's next step (`@lumilang/board-fingerprint/rail`, `python/board_rail.py`)
+
+`railStep(ctx)` answers the one test the probe runs next, from its lines so far (decided 2026-10-13: the API decides, the probe
+executes). `ctx`: `{chip, con, pins (an inventory), lines, display, learned, power_enable, touch}`. The probe reports
+`{"t": "i2c_pair", sda, scl, sda_mv, scl_mv, clamped, ack: [addr]}` for a predicted pair and `{"t": "rail_test", sda, scl,
+pins: [{gpio, level}], ok}` for each test it ran (`ok`: the pair rose above V_IH and a device answered with a valid identity).
+
+- A pair that answers: `done`. A clamped pair (below V_IH under the internal pull-ups): `power_search`. High and silent: `reset_search`
+  over the resets board files name for that bus. One pin that raised it: `found`. Nothing safe left: `exhausted`.
+- Never driven: the pair itself, reserved/unmeasured pins, the chip's risky straps (S3 0/3/45/46), native USB while in use, the display
+  bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never` (held stiffly, dividers, rails, mid-voltage
+  nodes). Each exclusion is listed with its reason.
+- Levels from the rest state: pulled low is tested high, pulled high low, free both. Order: learned enables, then board files' power
+  enables (the re-harvest's `power_enable`), then halving over the safe pins one level at a time, then halving inside a group that raised
+  the pair. Every test is held `HOLD_MS`, released, and the baseline read again.
+

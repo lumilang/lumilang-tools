@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
+import board_rail as bl  # noqa: E402
 import board_rank as br  # noqa: E402
 import board_setup as bs  # noqa: E402
 import make_vectors as mv  # noqa: E402
@@ -53,6 +54,7 @@ class Vectors(unittest.TestCase):
                                          else br.inventory_from_record(c["in"]["record"], c["in"].get("answers"))),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
+            "rail": lambda c: bl.rail_step(c["in"]),
             "electrical": lambda c: br.electrical_distance(c["in"][0], c["in"][1]),
             "i2c_pairs": lambda c: br.i2c_pairs(c["in"], corpus),
             "observations": lambda c: bs.check_observations(c["in"]),
