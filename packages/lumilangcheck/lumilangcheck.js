@@ -2555,6 +2555,36 @@ export function checkSwipe(doc, problems) {
   }
 }
 
+// --- layout resolution order (display-fleet SEC-21) --------------------------
+
+const CONTAINERS = new Set(["box", "row", "col"]);
+
+/** A `%` child of a parent sized by its content resolves against the parent measured without it (SPEC.md "Layout
+ * resolution order"), and a wrapping row's `fill` across its lines too: said, since the author likely meant a share
+ * of something else. */
+export function checkPercentOfHug(doc, problems) {
+  const visit = (node, path, parent) => {
+    if (!isObj(node)) return;
+    const kids = Array.isArray(node.children) ? node.children : [];
+    const wraps = node.type === "row" && node.wrap === true;
+    kids.forEach((child, i) => {
+      if (!isObj(child) || !CONTAINERS.has(node.type)) return;
+      for (const axis of ["width", "height"]) {
+        const v = child[axis];
+        const share = typeof v === "string" && /%$/.test(v) && v !== "100%";
+        const across = wraps && axis === "height" && (v === "fill" || (v === undefined && CONTAINERS.has(child.type)));
+        if (!(share || across) || !hugs(node, parent ?? { type: "box" }, axis)) continue;   // the root hugs, as in a box
+        problems.push(warn("percent-of-hug", here(`${path}/${i}`, { property: [axis] }),
+          `${axis} ${JSON.stringify(v ?? "fill")} is a share of a parent sized by its content`,
+          "the parent is measured without it first", `Give the parent a ${axis}`,
+          { ref: "SEC-21" }));
+      }
+    });
+    kids.forEach((child, i) => visit(child, `${path}/${i}`, node));
+  };
+  for (const [path, root] of roots(doc)) visit(root, path, null);
+}
+
 // --- while (UI-66) -----------------------------------------------------------
 //
 // A `while` list - in a class, an inline `style` or a node - holds looks, each
@@ -3257,6 +3287,7 @@ export function check(notes, opts = {}) {
   checkRoute(doc, problems);
   checkLayers(doc, problems);
   checkSwipe(doc, problems);
+  checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
   checkHit(doc, problems);
   checkScene3d(doc, problems);
