@@ -221,9 +221,21 @@ function readNames(src, keep) {
   return out;
 }
 
-/** The state names an expression reads: rule names the compiler binds and functions are not state. */
-const exprNameTokens = (src) => readNames(src, (n) => !EXPR_BUILTINS.includes(n) && !isExprFunc(n));
-const exprNames = (src) => new Set(exprNameTokens(src).keys());
+/** The state names an expression reads: rule names the compiler binds and functions are not state.
+ * Memoised per source string, read-only to callers: a document repeats its expressions and several checks re-read them. */
+const NAME_MEMO = new Map();
+function exprRead(src) {
+  let r = NAME_MEMO.get(src);
+  if (!r) {
+    if (NAME_MEMO.size > 50000) NAME_MEMO.clear();
+    const tokens = readNames(src, (n) => !EXPR_BUILTINS.includes(n) && !isExprFunc(n));
+    r = { tokens, names: new Set(tokens.keys()) };
+    NAME_MEMO.set(src, r);
+  }
+  return r;
+}
+const exprNameTokens = (src) => exprRead(src).tokens;
+const exprNames = (src) => exprRead(src).names;
 
 function keysRead(v, out) {
   if (Array.isArray(v)) { v.forEach((x) => keysRead(x, out)); return; }
@@ -1041,7 +1053,8 @@ export function checkBindings(doc, state, problems) {
     }
   });
   if (state != null) {
-    for (const unused of [...declared].filter((k) => !boundKeys(doc).has(k)).sort()) {
+    const bound = boundKeys(doc);
+    for (const unused of [...declared].filter((k) => !bound.has(k)).sort()) {
       problems.push(info("binding", { state: unused }, `state '${unused}' is declared and nothing reads it`, "it is sent for nothing", `Remove '${unused}' from the state`));
     }
   }
@@ -2295,19 +2308,23 @@ function patchedFor(node, classes) {
   return out;
 }
 
-/* The entries a build on a device in `classes` records; a node hidden outright records none. */
-export function countPatchEntries(node, classes) {
+/* The entries a build on a device in `classes` records; a node hidden outright records none.
+ * `shapes` holds a `shapes` group's answer for the next class set to ask. */
+export function countPatchEntries(node, classes, shapes = new Map()) {
   if (!isObj(node)) return 0;
   const n = patchedFor(node, classes);
   if (n.hidden === true) return 0;
   const kids = Array.isArray(n.children) ? n.children : [];
-  const inner = kids.reduce((sum, k) => sum + countPatchEntries(k, classes), 0);
+  const inner = kids.reduce((sum, k) => sum + countPatchEntries(k, classes, shapes), 0);
   const c = nodeRepeatCount(n);
   if (c !== null) return c * inner;
   if (n.type === "shapes") {
-    const names = new Set();
-    keysRead(n, names);
-    return names.size ? 1 : 0;
+    if (!shapes.has(n)) {
+      const names = new Set();
+      keysRead(n, names);
+      shapes.set(n, names.size ? 1 : 0);
+    }
+    return shapes.get(n);
   }
   return ownPatchEntries(n) + inner;
 }
@@ -2335,7 +2352,8 @@ export function checkFastPatch(doc, problems) {
     checkRebuiltLooks(doc, problems, why.filter(Boolean).join(" and "));
     return;
   }
-  const [classes, n] = CLASS_SETS.map((c) => [c, countPatchEntries(doc.root, c)]).reduce((a, b) => (b[1] > a[1] ? b : a));
+  const shapes = new Map();
+  const [classes, n] = CLASS_SETS.map((c) => [c, countPatchEntries(doc.root, c, shapes)]).reduce((a, b) => (b[1] > a[1] ? b : a));
   const where = `this screen has up to ${n} state-bound properties on a ${classes.join(" ")} panel`;
   if (n > FAST_PATCH_ENTRIES) {
     problems.push(warn("budget", here("root"), `${where}, past the panel's ${FAST_PATCH_ENTRIES}`,
@@ -3150,7 +3168,10 @@ function relocateOwn(f, written, owned) {
     const { style, ...rest } = f;
     out = { ...rest, path, where: path + (q && String(f.where).startsWith(f.path) ? f.where.slice(f.path.length) : "") };
   }
-  for (const [c, cls] of owned) out = { ...out, message: out.message.split(`'${c}.${cls}'`).join(`'${cls}' (in ${c})`) };
+  for (const [c, cls] of owned) {
+    const as = `'${c}.${cls}'`;
+    if (out.message.includes(as)) out = { ...out, message: out.message.split(as).join(`'${cls}' (in ${c})`) };
+  }
   return out;
 }
 
