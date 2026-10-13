@@ -365,3 +365,80 @@ def electrical_distance(a, b):
     d = math.floor((total / n) * 1e6 + 0.5) / 1e6
     verdict = "same_model" if d < ELECTRICAL["SAME_MODEL"] else "different_design" if d >= ELECTRICAL["DIFFERENT"] else "unsure"
     return {"version": ELECTRICAL_VERSION, "n": n, "d": d, "mv": mv_pins, "verdict": verdict}
+
+
+SAME_BOARD_VERSION = "same-board/1"
+SAME_BOARD = {"UNIT_MAX": 0.03}
+SAME_DESIGN = {"same_unit", "same_model"}
+
+
+def same_board(a, b):
+    decay, electrical = design_distance(a, b), electrical_distance(a, b)
+
+    def psram(r):
+        p = (r or {}).get("psram") or {}
+        size = p.get("mb") if p.get("mb") is not None else 0
+        return (size, p.get("mode") if p.get("mode") is not None else "none")
+
+    a, b = a or {}, b or {}
+    if a.get("chip") != b.get("chip"):
+        why = "chip"
+    elif (a.get("flash") or {}).get("mb") != (b.get("flash") or {}).get("mb"):
+        why = "flash"
+    elif psram(a) != psram(b):
+        why = "psram"
+    elif decay["verdict"] not in SAME_DESIGN:
+        why = "decay"
+    elif electrical["verdict"] != "same_model":
+        why = "electrical"
+    else:
+        why = "ok"
+    same = why == "ok"
+    unit = same and decay["verdict"] == "same_unit" and decay["d"] is not None and decay["d"] <= SAME_BOARD["UNIT_MAX"]
+    return {"version": SAME_BOARD_VERSION, "same": same, "unit": unit, "why": why, "decay": decay, "electrical": electrical}
+
+
+LINE_FIT_VERSION = "line-fit/1"
+
+
+def _integer(x):
+    return int(x, 16) if "x" in x else int(x, 10)
+
+
+def _list_of(v, length):
+    out = [_integer(x) for x in str(v if v is not None else "").split(",") if x != ""]
+    return (out + [-1] * max(0, length - len(out)))[:length]
+
+
+def line_fit(fields, inv):
+    def no(why, pin=-1):
+        return {"version": LINE_FIT_VERSION, "fit": False, "score": -1, "why": why, "pin": pin}
+
+    bus = fields.get("bus", "spi")
+    if bus in ("spi", "i80", "rgb") and not bus_drivable(bus, inv.get("chip")):
+        return no("bus")
+    sig = _list_of(fields.get("sig"), 8)
+    data = _list_of(fields.get("data"), 16)[:max(0, _integer(fields.get("dw", "0")))]
+    taken = set(inv.get("taken") or [])
+    score = 0
+    for pins, is_data in ((sig, False), (data, True)):
+        for pin in pins:
+            if pin < 0:
+                continue
+            state = (inv["pins"].get(str(pin)) or {}).get("state")
+            if state is None or state in ("reserved", "unusable"):
+                return no("reserved", pin)
+            if pin in taken:
+                return no("taken", pin)
+            if is_data and state == "held_low":
+                return no("data_grounded", pin)
+            if _measured_loaded(state):
+                score += 1 if is_data else 2
+    sda, scl = _integer(fields.get("tsda", "-1")), _integer(fields.get("tscl", "-1"))
+    touch = inv.get("touch_bus")
+    if touch and sda >= 0 and (sda != touch["sda"] or scl != touch["scl"]):
+        return no("touch_bus", sda)
+    backlight = sig[_bl_slot(bus)]
+    if isinstance(inv.get("backlight"), int) and not isinstance(inv.get("backlight"), bool) and backlight >= 0 and backlight != inv["backlight"]:
+        return no("backlight", backlight)
+    return {"version": LINE_FIT_VERSION, "fit": True, "score": score, "why": "ok", "pin": -1}

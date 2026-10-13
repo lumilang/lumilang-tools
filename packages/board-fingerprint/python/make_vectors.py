@@ -276,6 +276,27 @@ def build():
     epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
     v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs(run)]
     v["electrical"] = [{"name": n, "in": [a, b], "out": br.electrical_distance(a, b)} for n, a, b in epairs]
+    first = pinned[0][2]
+    spairs = pairs[:-1] + epairs[-1:] + [("flash size differs", first, dict(first, flash=dict(first["flash"], mb=16.0))),
+                       ("PSRAM mode differs", first, dict(first, psram=dict(first.get("psram") or {}, mode="quad", src="efuse"))),
+                       ("PSRAM absent on one side", first, {k: x for k, x in first.items() if k != "psram"})]
+    v["same_board"] = [{"name": n, "in": [a, b], "out": br.same_board(a, b)} for n, a, b in spairs]
+    inv = br.inventory_from_lines(run["lines"])
+
+    def fields_of(c, **extra):
+        f = {"id": c["id"], "bus": c["bus"], "sig": ",".join(map(str, c["sig"])), "data": ",".join(map(str, c["data"])),
+             "dw": str(c["data_width"])}
+        return dict(f, **extra)
+
+    fits = [(f"{c['id']} ({c['bus']}) on {run['name']}", fields_of(c), inv) for c in corpus["candidates"][:24]]
+    spi = next(c for c in corpus["candidates"] if c["bus"] == "spi")
+    fits += [("a touch bus the probe measured elsewhere", fields_of(spi, tsda="11", tscl="12"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
+             ("the measured touch bus", fields_of(spi, tsda="19", tscl="20"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
+             ("a backlight the probe found elsewhere", fields_of(spi), dict(inv, backlight=47)),
+             ("a pin an answer took", fields_of(spi), dict(inv, taken=[spi["sig"][0]])),
+             ("rgb on a C3 is out of reach", {"id": "x", "bus": "rgb", "sig": "1,2,3,4", "dw": "16"}, dict(inv, chip="ESP32-C3")),
+             ("qspi is not gated by the probe's bus table; hex pins read", {"id": "x", "bus": "qspi", "sig": "0x9,0xa", "dw": "0x0"}, inv)]
+    v["line_fit"] = [{"name": n, "in": {"fields": f, "inventory": i}, "out": br.line_fit(f, i)} for n, f, i in fits]
     s3 = run["record"]
     i2c = [("ESP32-S3 with USB-Serial-JTAG in use: no pair on 19/20", s3),
            ("ESP32-S3 on a UART bridge: 19/20 allowed", dict(s3, con={"u0": True, "usj": False})),

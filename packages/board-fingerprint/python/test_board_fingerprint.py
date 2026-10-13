@@ -56,6 +56,8 @@ class Vectors(unittest.TestCase):
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
             "rail": lambda c: bl.rail_step(c["in"]),
             "electrical": lambda c: br.electrical_distance(c["in"][0], c["in"][1]),
+            "same_board": lambda c: br.same_board(c["in"][0], c["in"][1]),
+            "line_fit": lambda c: br.line_fit(c["in"]["fields"], c["in"]["inventory"]),
             "i2c_pairs": lambda c: br.i2c_pairs(c["in"], corpus),
             "observations": lambda c: bs.check_observations(c["in"]),
             "setup_rules": lambda c: bs.next_line(c["in"]["line"], c["in"]["observations"]),

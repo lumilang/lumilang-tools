@@ -308,3 +308,61 @@ export function electricalDistance(a, b) {
   const verdict = d < ELECTRICAL.SAME_MODEL ? "same_model" : d >= ELECTRICAL.DIFFERENT ? "different_design" : "unsure";
   return { version: ELECTRICAL_VERSION, n, d, mv: mvPins, verdict };
 }
+
+// ---------------------------------------------------------------------------------------------- same board, line fit
+
+export const SAME_BOARD_VERSION = "same-board/1";
+/** A same unit is decay `same_unit` at most this far apart: tighter than DESIGN.SAME_UNIT, since it authorises a deletion. */
+export const SAME_BOARD = Object.freeze({ UNIT_MAX: 0.03 });
+const SAME_DESIGN = new Set(["same_unit", "same_model"]);
+
+/**
+ * Whether two records are the same board -> {version, same, unit, why, decay, electrical}: chip, flash size and PSRAM
+ * size and mode agree, decay says same unit or model and the pin readings say same model, both streams on their own.
+ * `unit` adds decay same unit at most SAME_BOARD.UNIT_MAX apart. `why` names the first thing that differs, else "ok".
+ */
+export function sameBoard(a, b) {
+  const decay = designDistance(a, b), electrical = electricalDistance(a, b);
+  const psram = (r) => `${r?.psram?.mb ?? 0}/${r?.psram?.mode ?? "none"}`;
+  const why = a?.chip !== b?.chip ? "chip" : a?.flash?.mb !== b?.flash?.mb ? "flash" : psram(a) !== psram(b) ? "psram"
+    : !SAME_DESIGN.has(decay.verdict) ? "decay" : electrical.verdict !== "same_model" ? "electrical" : "ok";
+  const same = why === "ok";
+  const unit = same && decay.verdict === "same_unit" && decay.d !== null && decay.d <= SAME_BOARD.UNIT_MAX;
+  return { version: SAME_BOARD_VERSION, same, unit, why, decay, electrical };
+}
+
+export const LINE_FIT_VERSION = "line-fit/1";
+const integer = (x) => (x.includes("x") ? parseInt(x, 16) : parseInt(x, 10));
+const listOf = (v, length) => {
+  const out = String(v ?? "").split(",").filter((x) => x !== "").map(integer);
+  return [...out, ...Array(Math.max(0, length - out.length)).fill(-1)].slice(0, length);
+};
+
+/**
+ * A setup line's fields (parseLine().fields) against an inventory -> {version, fit, score, why, pin}: as the probe's
+ * map scoring, every display pin must be measured and not reserved, taken or (a data line) held low; the bus must be
+ * drivable on the chip; a measured touch bus and backlight must be the line's. Score: 2 a loaded signal, 1 a data line.
+ */
+export function lineFit(fields, inv) {
+  const no = (why, pin = -1) => ({ version: LINE_FIT_VERSION, fit: false, score: -1, why, pin });
+  const bus = fields.bus ?? "spi";
+  if (["spi", "i80", "rgb"].includes(bus) && !busDrivable(bus, inv.chip)) return no("bus");
+  const sig = listOf(fields.sig, 8), data = listOf(fields.data, 16).slice(0, Math.max(0, integer(fields.dw ?? "0")));
+  const taken = new Set(inv.taken ?? []);
+  let score = 0;
+  for (const [pins, isData] of [[sig, false], [data, true]]) {
+    for (const pin of pins) {
+      if (pin < 0) continue;
+      const state = inv.pins[String(pin)]?.state ?? null;
+      if (state === null || state === "reserved" || state === "unusable") return no("reserved", pin);
+      if (taken.has(pin)) return no("taken", pin);
+      if (isData && state === "held_low") return no("data_grounded", pin);
+      if (measuredLoaded(state)) score += isData ? 1 : 2;
+    }
+  }
+  const sda = integer(fields.tsda ?? "-1"), scl = integer(fields.tscl ?? "-1");
+  if (inv.touch_bus && sda >= 0 && (sda !== inv.touch_bus.sda || scl !== inv.touch_bus.scl)) return no("touch_bus", sda);
+  const backlight = sig[blSlot(bus)];
+  if (Number.isInteger(inv.backlight) && backlight >= 0 && backlight !== inv.backlight) return no("backlight", backlight);
+  return { version: LINE_FIT_VERSION, fit: true, score, why: "ok", pin: -1 };
+}
