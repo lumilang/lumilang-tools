@@ -9,8 +9,9 @@ import { join } from "node:path";
 import { parseStoreRef, storeLib } from "./lumilanglib.js";
 import { sha256 as libSha } from "./libload.js";
 
-/** The store the official tools answer to unless told otherwise: DEV's fleet API (store/DESIGN.md 5). */
-export const DEFAULT_HOSTS = ["lumilang-fleet-api.host88b11b.example.invalid"];
+/** The stores allowed when the caller names none: `LUMILANG_STORE_HOSTS`, comma-separated host names. No store is
+ * built in; the integration that deploys names its own. */
+export const envHosts = (env = process.env) => (env.LUMILANG_STORE_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean);
 /** The store's own limits (CLD-58, store/DESIGN.md 3.7), so a hostile host cannot make a fetch larger. */
 export const LIMITS = { jsonBytes: 1024 * 1024, fileBytes: 256 * 1024, files: 200, refs: 32 };
 
@@ -34,7 +35,7 @@ export function contentSha(files) {
 }
 
 /** `https://<host>` for an allowed host, or null: https only, no credentials, no path, the host named exactly. */
-export function storeBase(host, allowed = DEFAULT_HOSTS) {
+export function storeBase(host, allowed = envHosts()) {
   if (typeof host !== "string" || !allowed.includes(host)) return null;
   let u;
   try { u = new URL(`https://${host}`); } catch { return null; }
@@ -105,7 +106,7 @@ function* refsIn(use, at) {
 
 /** Every `store:` reference `doc` reaches, its libraries' own included, fetched into `cache` (a directory) unless
  * held there already: `{libs, problems}`. `offline` reads the cache alone. `fetch` is injectable for tests. */
-export async function fetchStore(doc, { cache, hosts = DEFAULT_HOSTS, host = hosts[0], offline = false, fetch: fetcher = globalThis.fetch, limits = LIMITS } = {}) {
+export async function fetchStore(doc, { cache, hosts = envHosts(), host = hosts[0], offline = false, fetch: fetcher = globalThis.fetch, limits = LIMITS } = {}) {
   const problems = [], libs = [], seen = new Set();
   const base = storeBase(host, hosts);
   const queue = [...refsIn(doc?.use, "use")];
@@ -124,7 +125,10 @@ export async function fetchStore(doc, { cache, hosts = DEFAULT_HOSTS, host = hos
       if (held?.store?.sha256 === ref.sha && held.store.item === ref.item && held.store.seq === ref.seq) lib = held;
     }
     if (!lib && offline) { problems.push(err("lib-missing", at, `the store item ${ref.item} version ${ref.seq} is not in the cache`, "Fetch it once with `lumilanglib fetch`, online")); continue; }
-    if (!lib && !base) { problems.push(err("lib-store", at, `'${host}' is not an allowed store`, `Name one of ${hosts.join(", ")}`)); continue; }
+    if (!lib && !base) {
+      problems.push(err("lib-store", at, host ? `'${host}' is not an allowed store` : "no store is named", hosts.length ? `Name one of ${hosts.join(", ")}` : "Name the store with --store, or in LUMILANG_STORE_HOSTS"));
+      continue;
+    }
     if (!lib) {
       try {
         lib = await fetchRef(ref, { base, fetcher, limits });
