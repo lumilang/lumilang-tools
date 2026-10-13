@@ -2,7 +2,10 @@
 probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held to vectors/rank.json. @req SRV-36
 """
 
+import math
 import re
+
+from board_fingerprint import fold_decay, parse_decay, parse_pins
 
 RANK_VERSION = "probe-rank/1"
 TRY_LIMIT = 6
@@ -256,3 +259,71 @@ def inventory_from_record(record, answers=None):
         mv = lambda x: -1 if x is None or x == "-" else int(x) * 100  # noqa: E731
         inv["pins"][m[1]] = {"state": STATES[m[2]], "mv": mv(m[4]), "mv_up": mv(m[3])}
     return inv
+
+
+# ---------------------------------------------------------------------------------------------- design distance
+
+DESIGN_VERSION = "design/1"
+DESIGN = {"MIN_PINS": 6, "SAME_UNIT": 0.035, "SAME_MODEL": 0.1, "DIFFERENT": 0.4}
+STRAPS = {"0", "45"}
+
+
+def _design_signature(r, quick):
+    src = (r.get("decay") if r.get("decay_mode") == "quick" else r.get("decay_quick")) if quick else (
+        None if r.get("decay_mode") == "quick" else r.get("decay"))
+    d = parse_decay(src)
+    if not d:
+        return None
+    pins = parse_pins(r.get("pins")) or {}
+    out = {}
+    for g, c in fold_decay(d).items():
+        if g in STRAPS:
+            continue
+        direction = (pins.get(g) or {}).get("c")
+        out[g] = f"h{direction if direction in ('H', 'L') else '?'}{c[1:]}" if c[0] == "h" else c
+    return out
+
+
+def design_distance(a, b):
+    quick = (a or {}).get("decay_mode") == "quick" or (b or {}).get("decay_mode") == "quick"
+    sa = _design_signature(a, quick) if a else None
+    sb = _design_signature(b, quick) if b else None
+    shared = [g for g in sa if g in sb] if sa and sb else []
+    differ, n = sum(1 for g in shared if sa[g] != sb[g]), len(shared)
+    if n < DESIGN["MIN_PINS"]:
+        return {"version": DESIGN_VERSION, "n": n, "differ": differ, "d": None, "verdict": "insufficient"}
+    d = math.floor((differ / n) * 1e6 + 0.5) / 1e6
+    verdict = ("same_unit" if d <= DESIGN["SAME_UNIT"] else "same_model" if d <= DESIGN["SAME_MODEL"]
+               else "different_design" if d >= DESIGN["DIFFERENT"] else "unsure")
+    return {"version": DESIGN_VERSION, "n": n, "differ": differ, "d": d, "verdict": verdict}
+
+
+# ---------------------------------------------------------------------------------------------- I2C pairs
+
+USJ_PINS = {"ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13], "ESP32-C5": [13, 14]}
+
+
+def _mcu(s):
+    s = str(s or "").upper()
+    for a, b in (("ESP32S", "ESP32-S"), ("ESP32C", "ESP32-C"), ("ESP32P", "ESP32-P")):
+        if s.startswith(a):
+            return b + s[len(a):]
+    return s
+
+
+def i2c_pairs(record, corpus):
+    record = record or {}
+    chip = _mcu(record.get("chip"))
+    usb = USJ_PINS.get(chip, [])
+    by = {}
+    for r in corpus["refs"]:
+        if _mcu(r["mcu"]) != chip or r["sda"] < 0 or r["scl"] < 0:
+            continue
+        if (record.get("con") or {}).get("usj") is True and (r["sda"] in usb or r["scl"] in usb):
+            continue
+        k = (r["sda"], r["scl"])
+        by.setdefault(k, {"sda": r["sda"], "scl": r["scl"], "boards": []})["boards"].append(r["id"])
+    u = record.get("usb") or {}
+    ch340 = u.get("vid") == 0x1A86 and u.get("pid") == 0x7523
+    first = lambda p: 0 if ch340 and p["sda"] == 19 and p["scl"] == 20 else 1  # noqa: E731
+    return sorted(by.values(), key=lambda p: (first(p), -len(p["boards"]), p["sda"], p["scl"]))
