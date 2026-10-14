@@ -1199,8 +1199,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp white=1 hold=20000"
       ],
       "command": "lamp white=1 hold=20000",
@@ -2499,8 +2499,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp pins=2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1 white=1 hold=20000"
       ],
       "command": "lamp pins=2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1 white=1 hold=20000",
@@ -2851,8 +2851,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp pins=18:1,1:1,11:1 white=1 hold=20000"
       ],
       "command": "lamp pins=18:1,1:1,11:1 white=1 hold=20000",
@@ -3198,8 +3198,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp pins=2:1,21:1,4:1,14:1 white=1 hold=20000"
       ],
       "command": "lamp pins=2:1,21:1,4:1,14:1 white=1 hold=20000",
@@ -3553,8 +3553,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp pins=10:1,12:1 white=1 hold=20000"
       ],
       "command": "lamp pins=10:1,12:1 white=1 hold=20000",
@@ -3948,8 +3948,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp pins=17:1 white=1 hold=20000"
       ],
       "command": "lamp pins=17:1 white=1 hold=20000",
@@ -5623,8 +5623,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp white=1 hold=20000"
       ],
       "command": "lamp white=1 hold=20000",
@@ -5959,8 +5959,8 @@
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
-       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
-       "lamp map pwr=15:1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
+       "lamp map swap_bytes=0 invert=0 pwr=15:1",
        "lamp white=1 hold=20000"
       ],
       "command": "lamp white=1 hold=20000",

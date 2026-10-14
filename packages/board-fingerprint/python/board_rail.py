@@ -264,7 +264,8 @@ def rail_step(ctx):
     return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"{_key(pair)} is {level} and silent, and no safe reset candidate is left")
 
 
-LAMP_KEYS = ["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr"]
+LAMP_KEYS = ["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr",
+             "bgr", "swap_bytes", "gap"]
 CONSOLE_LINE_MAX = 95
 LAMP_HOLD_MS = 20000
 LAMP_QUESTION = {"id": "lamp.lit", "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
