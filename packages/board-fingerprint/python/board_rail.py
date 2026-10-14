@@ -9,7 +9,7 @@ import re
 from board_rank import backlight_tier
 from board_setup import line_roles
 
-RAIL_VERSION = "rail/2"
+RAIL_VERSION = "rail/3"
 V_IH_MV = 2310
 HOLD_MS = 1000
 GROUP_MAX = 8
@@ -248,6 +248,107 @@ def rail_step(ctx):
     return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"no safe pin is left to try for {_key(pair)}")
 
 
+LAMP_KEYS = ["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr"]
+CONSOLE_LINE_MAX = 95
+LAMP_HOLD_MS = 20000
+LAMP_QUESTION = {"id": "lamp.lit", "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+                 "options": [{"value": "lit", "label": "Lit: white, or a faint grey glow"}, {"value": "dark", "label": "Dark"}]}
+MAP_ID = re.compile(r"^[A-Za-z0-9_.-]{1,39}$")
+NO_LAMP = ["oled", "amoled", "epaper"]
+
+
+def lamp_map_lines(map_):
+    """rail.js lampMapLines()."""
+    if not MAP_ID.match((map_ or {}).get("id") or ""):
+        return None
+    words = ["id=" + map_["id"]] + [w for w in str(map_.get("line") or "").split() if w.split("=")[0] in LAMP_KEYS]
+    lines, at = ["lamp map clear"], "lamp map"
+    for word in words:
+        if len("lamp map " + word) > CONSOLE_LINE_MAX:
+            return None
+        if len(at + " " + word) > CONSOLE_LINE_MAX:
+            lines.append(at)
+            at = "lamp map"
+        at += " " + word
+    return lines + [at]
+
+
+def map_pins(line):
+    """rail.js mapPins()."""
+    out = set()
+    for word in str(line or "").split():
+        key, equals, value = word.partition("=")
+        if key not in ("sig", "data", "ispi", "pwr") or not equals:
+            continue
+        for item in value.split(","):
+            head = item.split(":")[0]
+            if re.fullmatch(r"\d+", head):
+                out.add(int(head))
+    return sorted(out)
+
+
+def _lamp_pins(l):
+    return [int(w.split(":")[0]) for w in str(l.get("asked") or "").split(",") if w]
+
+
+def _answered(l):
+    return l.get("answer") in ("lit", "dark")
+
+
+def _narrowed(group, later):
+    left = _lamp_pins(group)
+    for l in later:
+        pins = _lamp_pins(l)
+        if not pins or not all(g in left for g in pins):
+            continue
+        if len(pins) == len(left):
+            left = [] if l.get("answer") == "dark" else left
+        else:
+            left = pins if l.get("answer") == "lit" else [g for g in left if g not in pins]
+    return left
+
+
+def _lamp_search(map_, groups, records):
+    staged = lamp_map_lines(map_)
+    done = {"test": None, "found": None}
+    if not staged:
+        return dict(done, kind="no_map", why="the map's id or a word of its line does not fit the probe's console line")
+
+    def step(pins, white, kind, why):
+        command = "lamp" + (" pins=" + ",".join(f"{g}:1" for g in pins) if pins else "") + (" white=1" if white else "") + f" hold={LAMP_HOLD_MS}"
+        return {"kind": kind, "found": None, "why": why, "test": {"commands": (staged if white else []) + [command], "command": command, "pins": pins,
+                                                                  "white": white, "hold_ms": LAMP_HOLD_MS, "question": LAMP_QUESTION, "why": why}}
+
+    mine = [l for l in records if l.get("map") == map_["id"]]
+    if any(l.get("white") == "failed" for l in mine):
+        return dict(done, kind="no_frame", why=f"{map_['id']} did not come up on the probe, so no white frame shows a lamp; the board-settings test decides")
+    tried = [l for l in mine if _answered(l)]
+    alone = next((l for l in tried if not _lamp_pins(l)), None)
+    if alone is None:
+        return step([], True, "map_trial", f"{map_['id']} drawn white with its own pins: does it light the screen?")
+    if alone.get("answer") == "lit":
+        bare = next((l for l in records if l.get("white") is False and not _lamp_pins(l) and _answered(l)), None)
+        if bare is None:
+            return step([], False, "always_on_check", f"{map_['id']} lights the screen: is it lit with nothing driven at all?")
+        if bare.get("answer") == "lit":
+            return dict(done, kind="always_on", why="lit with nothing driven: the lamp is always on")
+        return dict(done, kind="map_lamp", why=f"the lamp is a pin {map_['id']} drives")
+    groups_tried = [l for l in tried if _lamp_pins(l)]
+    lit = next((l for l in groups_tried if l.get("answer") == "lit"), None)
+    if lit is None:
+        seen = {",".join(map(str, _lamp_pins(l))) for l in groups_tried}
+        nxt = next((i for i, g in enumerate(groups) if ",".join(map(str, g)) not in seen), -1)
+        if nxt >= 0:
+            return step(groups[nxt], True, "group_search", f"{map_['id']} white with group {nxt + 1} of {len(groups)} held")
+        return dict(done, kind="exhausted", why=f"every safe group was held with {map_['id']} white and the screen stayed dark")
+    left = _narrowed(lit, groups_tried[groups_tried.index(lit) + 1:])
+    if not left:
+        return dict(done, kind="lost", why="the answers contradict each other: no pin of the lit group is left")
+    if len(left) == 1 and any(l.get("answer") == "lit" and _lamp_pins(l) == left for l in groups_tried):
+        return dict(done, kind="found", found={"gpio": left[0], "level": 1}, why=f"GPIO {left[0]} lights the screen with {map_['id']} white")
+    half = left if len(left) == 1 else left[:math.ceil(len(left) / 2)]
+    return step(half, True, "halving", f"GPIO {left[0]} alone, to confirm" if len(left) == 1 else f"halving the lit group: {len(half)} of {len(left)}")
+
 def lamp_step(ctx, corpus):
     """rail.js lampStep()."""
     live = [ctx["touch_bus"]] if ctx.get("touch_bus") else []
@@ -255,6 +356,9 @@ def lamp_step(ctx, corpus):
     for e in ctx.get("power_enable") or []:
         if _is_int(e.get("gpio")) and not any(x["gpio"] == e["gpio"] for x in excluded):
             excluded.append({"gpio": e["gpio"], "why": "the map's power enable"})
+    for gpio in map_pins((ctx.get("map") or {}).get("line")):
+        if not any(x["gpio"] == gpio for x in excluded):
+            excluded.append({"gpio": gpio, "why": "a pin of the map drawn white"})
     no = {e["gpio"] for e in excluded}
     shortlist, prior = set(ctx.get("shortlist") or []), {}
     for c in (corpus or {}).get("candidates") or []:
@@ -267,6 +371,13 @@ def lamp_step(ctx, corpus):
     rows = [(int(g), tier.get(backlight_tier(p.get("state"), p.get("mv", -1), p.get("mv_up", -1)), 3)) for g, p in (ctx.get("pins") or {}).items()]
     pins = [gpio for gpio, rank in sorted((r for r in rows if r[0] not in no and r[1] < 3), key=lambda r: (-prior.get(r[0], 0), r[1], r[0]))]
     groups = [pins[at:at + GROUP_MAX] for at in range(0, len(pins), GROUP_MAX)]
+    if ctx.get("tech") in NO_LAMP:
+        search = {"kind": "skip", "test": None, "found": None, "why": f"{ctx['tech']} glass has no lamp to find"}
+    elif ctx.get("map"):
+        search = _lamp_search(ctx["map"], groups, [l for l in ctx.get("lines") or [] if l.get("t") == "lamp"])
+    else:
+        search = {"kind": "no_map", "test": None, "found": None, "why": "no map to draw white through: an undriven IPS panel stays black whatever its lamp does"}
     return {"version": RAIL_VERSION, "pins": pins, "groups": groups, "prior": {str(g): prior[g] for g in pins if prior.get(g)},
             "excluded": excluded,
-            "why": "every safe pin, the ones corpus maps name as a backlight first" if pins else "no safe pin is left for the lamp"}
+            "why": "every safe pin, the ones corpus maps name as a backlight first" if pins else "no safe pin is left for the lamp",
+            "search": search}

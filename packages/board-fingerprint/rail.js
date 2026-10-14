@@ -8,7 +8,7 @@
 import { backlightTier } from "./rank.js";
 import { lineRoles } from "./setup.js";
 
-export const RAIL_VERSION = "rail/2";
+export const RAIL_VERSION = "rail/3";
 /** 0.7 x 3.3 V: the I2C high level a pair must reach for a test to have powered it. */
 export const V_IH_MV = 2310;
 export const HOLD_MS = 1000;
@@ -226,17 +226,117 @@ export function railStep(ctx) {
     : { ...base, kind: "exhausted", pair: at, excluded, why: `no safe pin is left to try for ${pairKey(pair)}` };
 }
 
+/** The setup-line keys the probe's `lamp map` stages (probe HW-86); it would only name the others as ignored. */
+const LAMP_KEYS = Object.freeze(["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr"]);
+/** The probe's console reads at most this many bytes a line. */
+export const CONSOLE_LINE_MAX = 95;
+export const LAMP_HOLD_MS = 20000;
+/** The lamp step's question, as the person reads it: an IPS panel shows only a faint glow behind an uninitialised frame. */
+export const LAMP_QUESTION = Object.freeze({ id: "lamp.lit", text: "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+  options: [{ value: "lit", label: "Lit: white, or a faint grey glow" }, { value: "dark", label: "Dark" }] });
+const MAP_ID = /^[A-Za-z0-9_.-]{1,39}$/;
+/** Glass without a lamp behind it: the search is skipped. */
+const NO_LAMP = Object.freeze(["oled", "amoled", "epaper"]);
+
+/** The console lines that stage `map` {id, line} on the probe, `lamp map clear` first; null when its id or a word cannot be sent. */
+export function lampMapLines(map) {
+  if (!MAP_ID.test(map?.id ?? "")) return null;
+  const words = [`id=${map.id}`, ...String(map.line ?? "").split(/\s+/).filter((word) => LAMP_KEYS.includes(word.split("=")[0]))];
+  const lines = ["lamp map clear"];
+  let at = "lamp map";
+  for (const word of words) {
+    if (`lamp map ${word}`.length > CONSOLE_LINE_MAX) return null;
+    if (`${at} ${word}`.length > CONSOLE_LINE_MAX) {
+      lines.push(at);
+      at = "lamp map";
+    }
+    at += ` ${word}`;
+  }
+  return [...lines, at];
+}
+
+/** Every GPIO a map's line drives or holds: sig, data, ispi and pwr. */
+export function mapPins(line) {
+  const out = new Set();
+  for (const word of String(line ?? "").split(/\s+/)) {
+    const [key, value] = word.split("=");
+    if (!["sig", "data", "ispi", "pwr"].includes(key) || value === undefined) continue;
+    for (const item of value.split(",")) {
+      const head = item.split(":")[0];
+      if (/^\d+$/.test(head)) out.add(Number(head));
+    }
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+const lampPins = (l) => String(l.asked ?? "").split(",").filter(Boolean).map((word) => Number(word.split(":")[0]));
+const answered = (l) => l.answer === "lit" || l.answer === "dark";
+
+/** What is left of a lit group after the halving records that followed it; [] when the answers contradict each other. */
+function narrowed(group, later) {
+  let left = lampPins(group);
+  for (const l of later) {
+    const pins = lampPins(l);
+    if (!pins.length || !pins.every((gpio) => left.includes(gpio))) continue;
+    if (pins.length === left.length) left = l.answer === "dark" ? [] : left;
+    else left = l.answer === "lit" ? pins : left.filter((gpio) => !pins.includes(gpio));
+  }
+  return left;
+}
+
+/**
+ * The white-first lamp search's next step through `map` {id, line} (HW-76): the map alone drawn white; lit, then nothing driven at
+ * all tells always_on from the map's own pin; dark, the groups in order held with the white frame, then the lit group halved, one
+ * half at a time, until one pin is lit alone. `records` are the probe's `{"t":"lamp"}` lines.
+ */
+function lampSearch(map, groups, records) {
+  const staged = lampMapLines(map);
+  const done = { test: null, found: null };
+  if (!staged) return { ...done, kind: "no_map", why: "the map's id or a word of its line does not fit the probe's console line" };
+  const step = (pins, white, kind, why) => {
+    const command = `lamp${pins.length ? ` pins=${pins.map((gpio) => `${gpio}:1`).join(",")}` : ""}${white ? " white=1" : ""} hold=${LAMP_HOLD_MS}`;
+    return { kind, found: null, why, test: { commands: [...(white ? staged : []), command], command, pins, white, hold_ms: LAMP_HOLD_MS, question: LAMP_QUESTION, why } };
+  };
+  const mine = records.filter((l) => l.map === map.id);
+  if (mine.some((l) => l.white === "failed")) return { ...done, kind: "no_frame", why: `${map.id} did not come up on the probe, so no white frame shows a lamp; the board-settings test decides` };
+  const tried = mine.filter(answered);
+  const alone = tried.find((l) => !lampPins(l).length);
+  if (!alone) return step([], true, "map_trial", `${map.id} drawn white with its own pins: does it light the screen?`);
+  if (alone.answer === "lit") {
+    const bare = records.find((l) => l.white === false && !lampPins(l).length && answered(l));
+    if (!bare) return step([], false, "always_on_check", `${map.id} lights the screen: is it lit with nothing driven at all?`);
+    return bare.answer === "lit" ? { ...done, kind: "always_on", why: "lit with nothing driven: the lamp is always on" }
+      : { ...done, kind: "map_lamp", why: `the lamp is a pin ${map.id} drives` };
+  }
+  const groupsTried = tried.filter((l) => lampPins(l).length);
+  const lit = groupsTried.find((l) => l.answer === "lit");
+  if (!lit) {
+    const seen = new Set(groupsTried.map((l) => lampPins(l).join(",")));
+    const next = groups.findIndex((g) => !seen.has(g.join(",")));
+    return next >= 0 ? step(groups[next], true, "group_search", `${map.id} white with group ${next + 1} of ${groups.length} held`)
+      : { ...done, kind: "exhausted", why: `every safe group was held with ${map.id} white and the screen stayed dark` };
+  }
+  const left = narrowed(lit, groupsTried.slice(groupsTried.indexOf(lit) + 1));
+  if (!left.length) return { ...done, kind: "lost", why: "the answers contradict each other: no pin of the lit group is left" };
+  if (left.length === 1 && groupsTried.some((l) => l.answer === "lit" && lampPins(l).join(",") === String(left[0])))
+    return { ...done, kind: "found", found: { gpio: left[0], level: 1 }, why: `GPIO ${left[0]} lights the screen with ${map.id} white` };
+  const half = left.length === 1 ? left : left.slice(0, Math.ceil(left.length / 2));
+  return step(half, true, "halving", left.length === 1 ? `GPIO ${left[0]} alone, to confirm` : `halving the lit group: ${half.length} of ${left.length}`);
+}
+
 /**
  * The lamp search's candidates (HW-76, decided 2026-10-13): every safe pin, not only pins a map names, ordered by the catalogue
  * prior - how many corpus maps put their backlight there, a shortlisted map counting ten - then free, pulled and unknown tiers and
  * pin number; never the shown map's bus pins (`display`), its power enable, the live touch bus or what unsafePins excludes. Groups
  * of at most GROUP_MAX in that order. ctx {chip, con, pins, display, power_enable: [{gpio}], touch_bus: {sda, scl} | null,
- * shortlist: [map id]} with `corpus` the probe corpus -> {version, pins, groups, prior, excluded, why}.
+ * shortlist: [map id], map: {id, line} | null, lines: [probe records], tech} with `corpus` the probe corpus -> {version, pins,
+ * groups, prior, excluded, why, search: {kind, test, found, why}}; `search.test.commands` are the console lines the probe runs.
  */
 export function lampStep(ctx, corpus) {
   const live = ctx.touch_bus ? [ctx.touch_bus] : [];
   const excluded = unsafePins(ctx, live);
   for (const e of ctx.power_enable ?? []) if (Number.isInteger(e.gpio) && !excluded.some((x) => x.gpio === e.gpio)) excluded.push({ gpio: e.gpio, why: "the map's power enable" });
+  for (const gpio of mapPins(ctx.map?.line)) if (!excluded.some((x) => x.gpio === gpio)) excluded.push({ gpio, why: "a pin of the map drawn white" });
   const no = new Set(excluded.map((e) => e.gpio));
   const shortlist = new Set(ctx.shortlist ?? []), prior = {};
   for (const c of corpus?.candidates ?? []) {
@@ -249,6 +349,9 @@ export function lampStep(ctx, corpus) {
     .sort((a, b) => (prior[b.gpio] ?? 0) - (prior[a.gpio] ?? 0) || a.tier - b.tier || a.gpio - b.gpio).map((p) => p.gpio);
   const groups = [];
   for (let at = 0; at < pins.length; at += GROUP_MAX) groups.push(pins.slice(at, at + GROUP_MAX));
+  const search = NO_LAMP.includes(ctx.tech) ? { kind: "skip", test: null, found: null, why: `${ctx.tech} glass has no lamp to find` }
+    : ctx.map ? lampSearch(ctx.map, groups, (ctx.lines ?? []).filter((l) => l.t === "lamp"))
+    : { kind: "no_map", test: null, found: null, why: "no map to draw white through: an undriven IPS panel stays black whatever its lamp does" };
   return { version: RAIL_VERSION, pins, groups, prior: Object.fromEntries(pins.filter((g) => prior[g]).map((g) => [g, prior[g]])), excluded,
-    why: pins.length ? "every safe pin, the ones corpus maps name as a backlight first" : "no safe pin is left for the lamp" };
+    why: pins.length ? "every safe pin, the ones corpus maps name as a backlight first" : "no safe pin is left for the lamp", search };
 }

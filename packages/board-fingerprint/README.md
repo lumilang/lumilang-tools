@@ -142,7 +142,7 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 `railStep(ctx)` answers the one test the probe runs next, from its records so far (decided 2026-10-13: the API decides, the probe
 executes). `ctx`: `{chip, con, pins (an inventory), lines, display, learned, power_enable, touch, setup_lines}`. It reads the records
 as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2cscan` per pair, `step` (with `asked` and `pairs`),
-`touch_reset`, `expander_step`, and `expander` blacklists. `test.command` is the console line the probe runs (rail/2).
+`touch_reset`, `expander_step`, and `expander` blacklists. `test.command` is the console line the probe runs (rail/3).
 
 - A pair where something other than an expander answers: `done`. One test that brought the pair up: `found`.
 - An expander (PCA/TCA9554, TCA9555/XL95xx, AW9523, CH422G) on any read pair comes first: `expander_search` switches its pins one at a
@@ -157,4 +157,9 @@ as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2
 
 `lampStep(ctx, corpus)` orders the lamp search (HW-76, decided 2026-10-13): every safe pin, not only pins a map names, by the catalogue
 prior (corpus maps with their backlight on that pin, a shortlisted map counting ten), then free, pulled and unknown tier and pin
-number; never the shown map's bus, its power enable or the live touch bus; `groups` of at most eight. vectors/rail.json and lamp.json.
+number; never the shown map's bus, its power enable or the live touch bus; `groups` of at most eight. With `ctx.map` {id, line} and
+the probe's `lamp` records in `ctx.lines`, `search` is the white-first step (probe HW-86): the map alone drawn white (`map_trial`);
+lit, nothing driven tells `always_on` from `map_lamp`; dark, the groups held with it white (`group_search`), then the lit group
+halved to one pin (`halving`, `found`); `exhausted`, `lost` (answers contradict), `no_frame` (the map did not come up), `no_map`,
+`skip` (`ctx.tech` oled, amoled or e-paper). `search.test.commands` are the console lines, `lampMapLines` staging the map in 95-byte
+lines, and `search.test.question` the person's question. vectors/rail.json and lamp.json.
