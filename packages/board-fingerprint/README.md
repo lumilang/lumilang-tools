@@ -36,7 +36,7 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
   `decay_raw`. `buildScan`, `checkScan` and `deriveDecay` keep and re-derive from the raw per-trial times
   (`schema/scan.v1.schema.json`); a library sample may carry that scan beside its record, and `library.json` leaves it out.
 - The matcher (0.2) weighs each attribute by its likelihood ratio: `evidence(x, sample)` is log2 P(x | that board) /
-  P(x | a board not in the library) per attribute (pins, mV, decay, I2C, USB bridge, strap), in integer centibits, so
+  P(x | a board not in the library) per attribute (pins, mV, decay, I2C with a GT911's 0x14 read as 0x5D, USB bridge, strap), in integer centibits, so
   both languages add the same integers. A board's `L` is its prior (units in the library; an unseen board's prior is
   the Good-Turing missing mass) plus the evidence of its best sample plus `answerEvidence` of each answer. `match` when
   the best board beats an unseen board by `T_MATCH` and the next board by `T_MARGIN`; `new` when it does not beat an
@@ -107,10 +107,11 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 `corpus.json` (the probe's 157 harvested maps, 7 board files and 38 touch-bus references, built by
 `python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`).
 
-- The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight}`:
-  `inventoryFromLines` reads it from the probe's console lines (`board`, `pin`, `panel_class`, `verdict`, `touch_bus`),
+- The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
+  `inventoryFromLines(lines, record?)` reads it from the probe's console lines (`board`, `pin`, `panel_class`, `verdict`),
   `inventoryFromRecord` from a record's pins (millivolts at their stored hundreds, so a backlight tier near a bound may
-  differ; a session with the lines ranks on them).
+  differ; a session with the lines ranks on them). `i2c` is the scans (`./device`) and `touch_bus` the pair a touch part
+  answered on (an expander, RTC or PMU alone is no touch bus).
 - A map is impossible on a reserved or unmeasured pin, a pin an answer took, a data line held low, a bus the chip
   cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin. E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
@@ -134,8 +135,22 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 - `sameBoard(a, b)` (`same-board/1`): the fleet API's perfect match: chip, flash size, PSRAM size and mode agree, decay says same
   unit or model and the pin readings same model, each stream on its own; `unit` adds decay same unit at most `SAME_BOARD.UNIT_MAX`
   (0.03) apart. `why` names the first difference.
-- `lineFit(fields, inventory)` (`line-fit/1`): a setup line's display pins scored against the probe's inventory as the shortlist
+- `lineFit(fields, inventory)` (`line-fit/2`): a setup line's display pins scored against the probe's inventory as the shortlist
   scores a map, plus the measured touch bus and backlight; how the API checks a candidate it did not rank itself (an AI hypothesis).
+  A line with no touch pair on a board whose touch part answered fits less `LINE_TOUCH_PENALTY` (a resistive variant shares its map).
+
+## I2C answers as board evidence (`@lumilang/board-fingerprint/device`, `python/board_device.py`)
+
+`device/1`, held to `vectors/device_evidence.json` (corpus boards and recorded runs in `vectors/inputs/device.json`). Ranking only.
+
+- `i2cScans(lines, record?)`: one scan per pair from the last `i2cscan`, else stage-2 `i2c` hits, else the record's `i2c`; addresses
+  as a record writes them (`5d`), `tried` the rail tests run on the pair before its scan. `touchBus(scans)`: the pair a touch part answered on.
+- `deviceEvidence(scans, board)` against a reference-corpus board (display-fleet `board-corpus.json`): agree when a pair it uses
+  answers, its touch part or another part it names (expander, PMU, RTC, codec, IMU) answers where it puts it, an identity read agrees;
+  contradict when another touch part answers on its touch pair, a touch part answers on a pair it does not use while its touch is
+  elsewhere or on SPI, or its touch pair scans clean with no reset, supply or expander left untried (`DEVICE_WEIGHT`: silence counts
+  least). Refused scans are unknown. GT911 0x14 and 0x5D are one part. `addressTable(corpus)` names the parts an address could be
+  and the boards that place one there.
 
 ## The rail phase's next step (`@lumilang/board-fingerprint/rail`, `python/board_rail.py`)
 
@@ -148,10 +163,11 @@ as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2
 - An expander (PCA/TCA9554, TCA9555/XL95xx, AW9523, CH422G) on any read pair comes first: `expander_search` switches its pins one at a
   time, ordered by `expanderPrior(setup_lines)` (the pins catalogue lines' `expio=` give lcd power, then touch reset, lcd reset,
   backlight), skipping pins tried and pins a latch reset blacklisted.
-- A clamped pair: `power_search` (learned and board-file enables, then halving the safe pins at one level, at most `GROUP_MAX` (8)
-  at once, then halving inside a group that raised it). High and silent: `reset_search` with `touchrst`, the resets board files give
-  on this pair, then on any pair, then every safe pin, INT from the board file held low (a GT911 then answers at 0x5D). Nothing safe
-  left: `exhausted`.
+- A clamped pair, or one stuck low that no ADC read near ground (without an ADC an unpowered part's clamp reads 0): `power_search` (learned and
+  board-file enables, those whose `pairs` name this pair first, then halving the safe pins at one level, at most `GROUP_MAX` (8) at
+  once, then halving inside a group that raised it). High and silent, or such a low pair once its supplies are spent: `reset_search`
+  with `touchrst`, the resets board files give on this pair, then on any pair, then safe pins a pull-up holds high, INT from the board
+  file held low (a GT911 then answers at 0x5D). Nothing safe left: `exhausted`.
 - Never driven (`unsafePins`): the pairs under test, reserved or unmeasured pins, the chip's risky straps (S3 0/3/45/46), native USB in
   use, the display bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never`.
 

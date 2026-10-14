@@ -617,10 +617,11 @@ def distance(a, b):
     if a["i2c"] and b["i2c"]:
         pairs = {f"{p['sda']}/{p['scl']}": p for p in b["i2c"]}
         A, B = set(), set()
-        for p in a["i2c"]:
-            q = pairs.get(f"{p['sda']}/{p['scl']}")
-            if q is None:
+        for raw in a["i2c"]:
+            found = pairs.get(f"{raw['sda']}/{raw['scl']}")
+            if found is None:
                 continue
+            p, q = fold_goodix(raw), fold_goodix(found)
 
             def tok(x, own, other, p=p):
                 if x in own["id"] and x in other["id"]:
@@ -843,6 +844,17 @@ def decay_pins(a, b, G):
             and not (a["pins"][g]["c"] in ("H", "L") and a["pins"][g]["c"] == b["pins"][g]["c"])]
 
 
+def fold_goodix(p):
+    """index.js foldGoodix(): 0x14 read as 0x5D when its id says "911" or 0x5D did not answer."""
+    if "14" not in p["a"] or (p["id"].get("14") != "911" and "5d" in p["a"]):
+        return p
+    identity = dict(p["id"])
+    if "14" in identity and "5d" not in identity:
+        identity["5d"] = identity["14"]
+    identity.pop("14", None)
+    return dict(p, a=sorted({"5d" if x == "14" else x for x in p["a"]}), id=identity)
+
+
 def _i2c_tokens(p, q):
     def tok(x, own, other):
         if x in own["id"] and x in other["id"]:
@@ -886,7 +898,7 @@ def evidence(x, s, model=None):
             q = pairs.get(f"{p['sda']}/{p['scl']}")
             if q is None or not p["a"] or not q["a"]:
                 continue
-            A, B = _i2c_tokens(p, q)
+            A, B = _i2c_tokens(fold_goodix(p), fold_goodix(q))
             i2c += m["i2c"]["same"] if A == B else m["i2c"]["diff"]
     usb = 0
     if x["usb"] and s["usb"]:

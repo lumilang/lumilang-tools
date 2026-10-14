@@ -6,6 +6,7 @@ import * as bf from "../index.js";
 import * as bs from "../setup.js";
 import * as br from "../rank.js";
 import * as bl from "../rail.js";
+import * as bd from "../device.js";
 
 const load = (n) => JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, import.meta.url), "utf8")).cases;
 const rec = (x) => bf.parseRecord(x).record;
@@ -55,7 +56,12 @@ const groups = {
   setup_rules: (c) => bs.nextLine(c.in.line, c.in.observations),
   touch_evidence: (c) => bs.checkEvidence(c.in),
   touch_fit: (c) => ({ fit: bs.fitTouch(c.in.evidence, c.in.line), observations: bs.evidenceObservations(c.in.evidence, c.in.line) }),
-  rank_inventory: (c) => ("lines" in c.in ? br.inventoryFromLines(c.in.lines) : br.inventoryFromRecord(c.in.record, c.in.answers)),
+  rank_inventory: (c) => ("lines" in c.in ? br.inventoryFromLines(c.in.lines, c.in.record ?? null) : br.inventoryFromRecord(c.in.record, c.in.answers)),
+  device_evidence: (c) => {
+    if (!("lines" in c.in)) return { table: bd.addressTable({ boards: c.in.boards }) };
+    const scans = bd.i2cScans(c.in.lines, c.in.record);
+    return { scans, touch_bus: bd.touchBus(scans), evidence: c.in.boards.map((board) => bd.deviceEvidence(scans, board)) };
+  },
   rank: (c) => br.rankPinMaps(c.in, corpus),
   design: (c) => br.designDistance(c.in[0], c.in[1]),
   rail: (c) => bl.railStep(c.in),

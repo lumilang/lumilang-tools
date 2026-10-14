@@ -164,7 +164,7 @@
     "lines": []
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "none",
     "pair": null,
     "test": null,
@@ -349,7 +349,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "done",
     "pair": {
      "sda": 8,
@@ -537,7 +537,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "expander_search",
     "pair": {
      "sda": 8,
@@ -734,7 +734,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "power_search",
     "pair": {
      "sda": 8,
@@ -1026,7 +1026,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "power_search",
     "pair": {
      "sda": 8,
@@ -1327,7 +1327,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "power_search",
     "pair": {
      "sda": 8,
@@ -1637,7 +1637,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "found",
     "pair": {
      "sda": 8,
@@ -1827,7 +1827,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "power_search",
     "pair": {
      "sda": 8,
@@ -2085,7 +2085,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "power_search",
     "pair": {
      "sda": 8,
@@ -2342,7 +2342,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "power_search",
     "pair": {
      "sda": 8,
@@ -2627,7 +2627,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "reset_search",
     "pair": {
      "sda": 8,
@@ -2694,7 +2694,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 15,
+    "remaining": 2,
     "why": "a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)"
    }
   },
@@ -2888,18 +2888,18 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "reset_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
-     "command": "touchrst rst=1 pair=8/18 int=5 level=0",
-     "rst": 1,
+     "command": "touchrst rst=38 pair=8/18 int=5 level=0",
+     "rst": 38,
      "int": 5,
      "level": 0,
-     "why": "no named reset is left: the safe pins, one at a time"
+     "why": "no named reset is left: the safe pins a pull-up holds high, one at a time"
     },
     "excluded": [
      {
@@ -2955,8 +2955,8 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 14,
-    "why": "no named reset is left: the safe pins, one at a time"
+    "remaining": 1,
+    "why": "no named reset is left: the safe pins a pull-up holds high, one at a time"
    }
   },
   {
@@ -3141,7 +3141,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "found",
     "pair": {
      "sda": 8,
@@ -3327,18 +3327,18 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "reset_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
-     "command": "touchrst rst=1 pair=8/18",
-     "rst": 1,
+     "command": "touchrst rst=38 pair=8/18",
+     "rst": 38,
      "int": -1,
      "level": 0,
-     "why": "no named reset is left: the safe pins, one at a time"
+     "why": "no named reset is left: the safe pins a pull-up holds high, one at a time"
     },
     "excluded": [
      {
@@ -3394,8 +3394,8 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 15,
-    "why": "no named reset is left: the safe pins, one at a time"
+    "remaining": 1,
+    "why": "no named reset is left: the safe pins a pull-up holds high, one at a time"
    }
   },
   {
@@ -3584,7 +3584,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "expander_search",
     "pair": {
      "sda": 8,
@@ -3814,7 +3814,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "expander_search",
     "pair": {
      "sda": 8,
@@ -4029,7 +4029,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "expander_search",
     "pair": {
      "sda": 8,
@@ -4278,7 +4278,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "found",
     "pair": {
      "sda": 8,
@@ -4624,7 +4624,7 @@
     ]
    },
    "out": {
-    "version": "rail/3",
+    "version": "rail/4",
     "kind": "power_search",
     "pair": {
      "sda": 8,
@@ -4729,6 +4729,2719 @@
     ],
     "remaining": 16,
     "why": "halving the safe pins at level 1, at most 8 at once"
+   }
+  },
+  {
+   "name": "stuck low without an ADC: the supply first, not eleven resets",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": {
+     "0": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "3": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "4": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "8": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "12": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "14": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "15": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "16": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "17": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "18": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "19": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "21": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 20,
+      "sda": 19,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 9,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 17,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 10,
+      "sda": 11,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/4",
+    "kind": "power_search",
+    "pair": {
+     "sda": 19,
+     "scl": 20
+    },
+    "test": {
+     "command": "step pins=1:1,2:1,4:1,5:1,6:1,7:1,12:1,13:1 hold=1000 pairs=19/20",
+     "pins": [
+      {
+       "gpio": 1,
+       "level": 1
+      },
+      {
+       "gpio": 2,
+       "level": 1
+      },
+      {
+       "gpio": 4,
+       "level": 1
+      },
+      {
+       "gpio": 5,
+       "level": 1
+      },
+      {
+       "gpio": 6,
+       "level": 1
+      },
+      {
+       "gpio": 7,
+       "level": 1
+      },
+      {
+       "gpio": 12,
+       "level": 1
+      },
+      {
+       "gpio": 13,
+       "level": 1
+      }
+     ],
+     "hold_ms": 1000,
+     "success": {
+      "above_mv": 2310,
+      "ack": true
+     },
+     "why": "halving the safe pins at level 1, at most 8 at once"
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 9,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 10,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 11,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 17,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 20,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
+     },
+     {
+      "gpio": 41,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 42,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 9,
+    "why": "halving the safe pins at level 1, at most 8 at once"
+   }
+  },
+  {
+   "name": "the session as recorded: the supply first still",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": {
+     "0": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "3": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "4": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "8": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "12": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "14": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "15": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "16": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "17": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "18": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "19": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "21": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [],
+    "lines": [
+     {
+      "t": "board",
+      "rev": 0,
+      "rst": 1,
+      "chip": "ESP32-S3",
+      "cores": 2,
+      "strap": 4,
+      "flash_mb": 4,
+      "psram_kb": 4096,
+      "flash_dev": "4016",
+      "flash_mfr": "c8",
+      "flash_src": "physical",
+      "psram_mode": "quad",
+      "free_heap_kb": 4441
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 20,
+      "sda": 19,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 9,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 17,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 10,
+      "sda": 11,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 38,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 2,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 21,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 13,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 1,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 12,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 14,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 15,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 16,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 39,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 40,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 47,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 48,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/4",
+    "kind": "power_search",
+    "pair": {
+     "sda": 19,
+     "scl": 20
+    },
+    "test": {
+     "command": "step pins=1:1,2:1,4:1,5:1,6:1,7:1,12:1,13:1 hold=1000 pairs=19/20",
+     "pins": [
+      {
+       "gpio": 1,
+       "level": 1
+      },
+      {
+       "gpio": 2,
+       "level": 1
+      },
+      {
+       "gpio": 4,
+       "level": 1
+      },
+      {
+       "gpio": 5,
+       "level": 1
+      },
+      {
+       "gpio": 6,
+       "level": 1
+      },
+      {
+       "gpio": 7,
+       "level": 1
+      },
+      {
+       "gpio": 12,
+       "level": 1
+      },
+      {
+       "gpio": 13,
+       "level": 1
+      }
+     ],
+     "hold_ms": 1000,
+     "success": {
+      "above_mv": 2310,
+      "ack": true
+     },
+     "why": "halving the safe pins at level 1, at most 8 at once"
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 9,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 10,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 11,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 17,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 20,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
+     },
+     {
+      "gpio": 41,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 42,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 9,
+    "why": "halving the safe pins at level 1, at most 8 at once"
+   }
+  },
+  {
+   "name": "stuck low where an ADC reads it near ground: the reset search",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": {
+     "0": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "3": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "4": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "8": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "12": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "14": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "15": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "16": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "17": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "18": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "19": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "21": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 20,
+      "sda": 19,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 9,
+      "sda": 8,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 17,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 8,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 10,
+      "sda": 11,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/4",
+    "kind": "exhausted",
+    "pair": {
+     "sda": 41,
+     "scl": 42
+    },
+    "test": null,
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 9,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 10,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 11,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 17,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 20,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
+     },
+     {
+      "gpio": 41,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 42,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 0,
+    "why": "41,42 is low and silent, and no safe reset candidate is left"
+   }
+  },
+  {
+   "name": "the reset search is capped to named resets and pins a pull-up holds high",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": {
+     "0": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "3": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "4": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "8": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "12": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "14": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "15": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "16": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "17": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "18": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "19": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "21": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 20,
+      "sda": 19,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 9,
+      "sda": 8,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 17,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 8,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 10,
+      "sda": 11,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": 3100,
+      "sda_mv": 120,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     }
+    ],
+    "touch": [
+     {
+      "sda": 19,
+      "scl": 20,
+      "rst": 38,
+      "int": -1
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/4",
+    "kind": "reset_search",
+    "pair": {
+     "sda": 41,
+     "scl": 42
+    },
+    "test": {
+     "command": "touchrst rst=38 pair=41/42",
+     "rst": 38,
+     "int": -1,
+     "level": 0,
+     "why": "a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)"
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 9,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 10,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 11,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 17,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 20,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
+     },
+     {
+      "gpio": 41,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 42,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 1,
+    "why": "a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)"
+   }
+  },
+  {
+   "name": "an enable a board ties to this pair goes first",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": {
+     "0": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "3": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "4": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "8": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "12": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "14": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "15": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "16": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "17": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "18": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "19": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "21": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 20,
+      "sda": 19,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 9,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 17,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 10,
+      "sda": 11,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     }
+    ],
+    "power_enable": [
+     {
+      "gpio": 15,
+      "level": 1
+     },
+     {
+      "gpio": 21,
+      "level": 0,
+      "pairs": [
+       [
+        19,
+        20
+       ]
+      ]
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/4",
+    "kind": "power_search",
+    "pair": {
+     "sda": 19,
+     "scl": 20
+    },
+    "test": {
+     "command": "step pins=21:0 hold=1000 pairs=19/20",
+     "pins": [
+      {
+       "gpio": 21,
+       "level": 0
+      }
+     ],
+     "hold_ms": 1000,
+     "success": {
+      "above_mv": 2310,
+      "ack": true
+     },
+     "why": "a board file's power enable"
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 9,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 10,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 11,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 17,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 20,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
+     },
+     {
+      "gpio": 41,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 42,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 1,
+    "why": "a board file's power enable"
    }
   }
  ]

@@ -494,9 +494,10 @@ export function distance(a, b) {
   if (a.i2c && b.i2c) {
     const pairs = new Map(b.i2c.map((p) => [`${p.sda}/${p.scl}`, p]));
     const A = new Set(), B = new Set();
-    for (const p of a.i2c) {
-      const q = pairs.get(`${p.sda}/${p.scl}`);
-      if (!q) continue;
+    for (const raw of a.i2c) {
+      const p = foldGoodix(raw), found = pairs.get(`${raw.sda}/${raw.scl}`);
+      if (!found) continue;
+      const q = foldGoodix(found);
       const tok = (x, own, other) => (x in own.id && x in other.id ? `${p.sda}/${p.scl}/${x}:${own.id[x]}` : `${p.sda}/${p.scl}/${x}`);
       for (const x of p.a) A.add(tok(x, p, q));
       for (const x of q.a) B.add(tok(x, q, p));
@@ -695,6 +696,15 @@ export function decayPins(a, b, G) {
     && !((a.pins[g].c === "H" || a.pins[g].c === "L") && a.pins[g].c === b.pins[g].c));
 }
 
+/** A GT911 answers at 0x14 or 0x5D by its INT level at reset: 0x14 reads as 0x5D when its id says "911" or 0x5D did not answer. */
+export function foldGoodix(p) {
+  if (!p.a.includes("14") || (p.id["14"] !== "911" && p.a.includes("5d"))) return p;
+  const id = { ...p.id };
+  if ("14" in id && !("5d" in id)) id["5d"] = id["14"];
+  delete id["14"];
+  return { ...p, a: [...new Set(p.a.map((x) => (x === "14" ? "5d" : x)))].sort(), id };
+}
+
 function i2cTokens(p, q) {
   const tok = (x, mine, other) => (x in mine.id && x in other.id ? `${p.sda}/${p.scl}/${x}:${mine.id[x]}` : `${p.sda}/${p.scl}/${x}`);
   return [p.a.map((x) => tok(x, p, q)).sort(), q.a.map((x) => tok(x, q, p)).sort()];
@@ -737,7 +747,7 @@ export function evidence(x, s, model = MODEL) {
     for (const p of x.i2c) {
       const q = pairs.get(`${p.sda}/${p.scl}`);
       if (!q || !p.a.length || !q.a.length) continue;
-      const [A, B] = i2cTokens(p, q);
+      const [A, B] = i2cTokens(foldGoodix(p), foldGoodix(q));
       i2c += A.length === B.length && A.every((t, i) => t === B[i]) ? model.i2c.same : model.i2c.diff;
     }
   }

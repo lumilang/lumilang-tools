@@ -15,6 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import board_device as bd  # noqa: E402
 import board_fingerprint as bf  # noqa: E402
 import board_rail as bl  # noqa: E402
 import board_rank as br  # noqa: E402
@@ -247,6 +248,71 @@ def rail_inputs(run):
     ]
 
 
+def device_inputs():
+    """Recorded probe lines and corpus boards (vectors/inputs/device.json), and the cases each I2C rule is named after."""
+    d = json.load(open(os.path.join(VEC, "inputs", "device.json")))
+    board = {b["id"]: b for b in d["boards"]}
+    s3 = [b for b in d["boards"] if b.get("mcu") == "ESP32-S3"]
+
+    def scan(sda, scl, outcome="ok", confirmed=None, acked=None, **extra):
+        return dict({"t": "i2cscan", "sda": sda, "scl": scl, "outcome": outcome, "sda_mv": 3100, "scl_mv": 3100,
+                     "recovered": False, "confirmed": confirmed or {}, "acked_only": acked or []}, **extra)
+    gt911 = scan(19, 20, confirmed={"0x14": "911"})
+    ft = scan(19, 20, acked=["0x38"])
+    cst = scan(33, 32, confirmed={"0x15": "b5"})
+    silent_tds3 = scan(18, 17)
+    reset_tds3 = {"t": "touch_reset", "rst": 21, "int": 16, "sda": 18, "scl": 17, "kept": 0}
+    ch422g = scan(8, 9, confirmed={"0x23": "CH422G", "0x24": "CH422G", "0x26": "CH422G", "0x38": "CH422G"})
+    cores3 = scan(12, 11, confirmed={"0x58": "AW9523"}, acked=["0x34", "0x38", "0x51"])
+    record = {"i2c": [{"sda": 19, "scl": 45, "a": ["14", "5d"]}]}
+    cases = [
+        ("the 4827S043 run's stage-2 GT911 on 19/20", d["run_4827s043"], None, s3),
+        ("DEV session 740c506e (QEMU): every pair stuck low, nothing is evidence", d["dev_740c506e"], None, s3),
+        ("a GT911 at 0x14 with its id read: the 0x5D boards agree", [gt911], None, s3),
+        ("an FT part at 0x38 on 19/20: another touch part on the GT911 boards' pair", [ft], None, s3),
+        ("a CST816 on 33/32: the capacitive variant agrees, the resistive one has SPI touch", [cst], None,
+         [board["esp32_2432s024c"], board["esp32_2432s024r"], board["esp32_2432s024"]]),
+        ("the T-Display-S3's pair high and silent: its reset may still wake it", [silent_tds3], None, [board["lilygo_t_display_s3"], board["m5dial"]]),
+        ("silent after its reset and supply were tried: weak evidence against", [{"t": "step", "group": "test", "asked": "15:1", "pairs": [[18, 17]],
+                                                                                  "kept_before": [-1], "kept_during": [-1]}, reset_tds3, silent_tds3], None,
+         [board["lilygo_t_display_s3"]]),
+        ("a CH422G alone on 8/9 with the GT911 asleep: unknown, not against", [ch422g], None, [board["esp32_s3touchlcd4p3"], board["esp32_4827s043c"]]),
+        ("an expander, a PMU and FT on 12/11: CoreS3's parts agree", [cores3], None, s3),
+        ("the record's i2c section: 0x14 and 0x5D both on 19/45", [], record, s3),
+        ("a clamped pair is unknown, never against", [scan(18, 17, "clamped", sda_mv=640, scl_mv=700)], None, [board["lilygo_t_display_s3"]]),
+    ]
+    return [(name, lines, rec, boards) for name, lines, rec, boards in cases]
+
+
+def device_case(given):
+    """device_evidence.json's output: the scans, the touch bus and the boards ranked, or the address table."""
+    if "lines" not in given:
+        return {"table": bd.address_table({"boards": given["boards"]})}
+    scans = bd.i2c_scans(given["lines"], given["record"])
+    return {"scans": scans, "touch_bus": bd.touch_bus(scans), "evidence": [bd.device_evidence(scans, board) for board in given["boards"]]}
+
+
+def device_rail_inputs():
+    """The rail step on DEV session 740c506e's records (QEMU): every pair stuck low on pins without an ADC."""
+    d = json.load(open(os.path.join(VEC, "inputs", "device.json")))
+    inv = br.inventory_from_record(d["dev_740c506e_record"])
+    base = {"chip": "ESP32-S3", "con": d["dev_740c506e_record"].get("con"), "pins": inv["pins"], "display": [], "lines": []}
+    scans = [line for line in d["dev_740c506e"] if line["t"] == "i2cscan"]
+    first = scans[:6]
+    low_adc = [dict(line, sda_mv=120, scl_mv=3100) for line in first]
+    pins = {g: dict(p, state="held_high") if g in ("38", "21") else p for g, p in inv["pins"].items()}
+    tied = [{"gpio": 15, "level": 1}, {"gpio": 21, "level": 0, "pairs": [[19, 20]]}]
+    c = lambda **kw: dict(base, **kw)  # noqa: E731
+    return [
+        ("stuck low without an ADC: the supply first, not eleven resets", c(lines=first)),
+        ("the session as recorded: the supply first still", c(lines=d["dev_740c506e"])),
+        ("stuck low where an ADC reads it near ground: the reset search", c(lines=low_adc)),
+        ("the reset search is capped to named resets and pins a pull-up holds high",
+         c(lines=low_adc, pins=pins, touch=[{"sda": 19, "scl": 20, "rst": 38, "int": -1}])),
+        ("an enable a board ties to this pair goes first", c(lines=first, power_enable=tied)),
+    ]
+
+
 def lamp_inputs(run):
     """The lamp search over the owner's S3 inventory (HW-76): every safe pin, the corpus's backlight pins first."""
     inv = br.inventory_from_lines(run["lines"])
@@ -349,7 +415,18 @@ def build():
                            {"name": "a pin line whose millivolts are null or text reads them as not measured",
                             "in": {"lines": [{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}]},
                             "out": br.inventory_from_lines([{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}])}]
-    v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs(run)]
+    dev = json.load(open(os.path.join(VEC, "inputs", "device.json")))
+    v["rank_inventory"] += [{"name": n, "in": i, "out": br.inventory_from_lines(i["lines"], i.get("record")) if "lines" in i
+                             else br.inventory_from_record(i["record"])} for n, i in [
+        ("the 4827S043 run: its stage-2 GT911 names the touch bus", {"lines": dev["run_4827s043"]}),
+        ("DEV session 740c506e: every pair scanned stuck low, no touch bus", {"lines": dev["dev_740c506e"]}),
+        ("a record's i2c section names the touch bus", {"record": dict(run["record"], i2c=[{"sda": 19, "scl": 45, "a": ["5d"]}])}),
+        ("an expander alone is no touch bus; lines and record together", {"lines": [{"t": "i2cscan", "sda": 8, "scl": 9, "outcome": "ok",
+                                                                                   "confirmed": {"0x20": "PCA9554 defaults"}, "acked_only": []}],
+                                                                        "record": {"i2c": [{"sda": 19, "scl": 45, "a": ["5d"]}]}})]]
+    run4827 = {"name": "the 4827S043 run", "lines": dev["run_4827s043"]}
+    v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs(run) + [
+        ("the 4827S043 run: its GT911 on 19/20 puts the reference's map first among equals", br.inventory_from_lines(run4827["lines"]))]]
     decayed = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("decay")]
     pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
     undecayed = {k: x for k, x in run["record"].items() if k not in ("decay", "temp_dc", "cpu_mhz")}
@@ -358,7 +435,11 @@ def build():
     pinned = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("pins")]
     epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]
     epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
-    v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs(run)]
+    v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs(run) + device_rail_inputs()]
+    subset = json.load(open(os.path.join(VEC, "inputs", "device.json")))["boards"]
+    v["device_evidence"] = [{"name": n, "in": i, "out": device_case(i)} for n, i in
+                            [(n, {"lines": lines, "record": rec, "boards": boards}) for n, lines, rec, boards in device_inputs()]
+                            + [("the corpus subset's address table", {"boards": subset})]]
     v["lamp"] = [{"name": n, "in": c, "out": bl.lamp_step(c, corpus)} for n, c in lamp_inputs(run)]
     v["line_roles"] = [{"name": n, "in": f, "out": bs.line_roles(f)} for n, f, _chip, _con in line_inputs()]
     v["line_risks"] = [{"name": n, "in": {"fields": f, "chip": chip, "con": con}, "out": bl.line_risks(f, chip, con)} for n, f, chip, con in line_inputs()]
@@ -379,6 +460,7 @@ def build():
     spi = next(c for c in corpus["candidates"] if c["bus"] == "spi")
     fits += [("a touch bus the probe measured elsewhere", fields_of(spi, tsda="11", tscl="12"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
              ("the measured touch bus", fields_of(spi, tsda="19", tscl="20"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
+             ("a touch part answered and the line names no touch pair: a penalty, not a refusal", fields_of(spi), dict(inv, touch_bus={"sda": 19, "scl": 20})),
              ("a backlight the probe found elsewhere", fields_of(spi), dict(inv, backlight=47)),
              ("a pin an answer took", fields_of(spi), dict(inv, taken=[spi["sig"][0]])),
              ("rgb on a C3 is out of reach", {"id": "x", "bus": "rgb", "sig": "1,2,3,4", "dw": "16"}, dict(inv, chip="ESP32-C3")),

@@ -155,10 +155,11 @@
     "panel_class": "lcd",
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -516,10 +517,11 @@
     "panel_class": null,
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -797,10 +799,11 @@
     "panel_class": "epaper",
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -1081,10 +1084,11 @@
      "sda": 11,
      "scl": 12
     },
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": "m5dial",
     "matched_count": 1,
     "refused": null,
@@ -1365,10 +1369,11 @@
      "sda": 19,
      "scl": 45
     },
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": "esp32-4848s040c",
     "matched_count": 1,
     "refused": {
@@ -1537,10 +1542,11 @@
     "panel_class": "lcd",
     "taken": [],
     "touch_bus": null,
-    "backlight": 9
+    "backlight": 9,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -1782,10 +1788,11 @@
     "panel_class": "lcd",
     "taken": [],
     "touch_bus": null,
-    "backlight": 40
+    "backlight": 40,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -2065,10 +2072,11 @@
      6
     ],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -2514,10 +2522,11 @@
     "panel_class": "lcd",
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -2795,10 +2804,11 @@
     "panel_class": "lcd",
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    },
    "out": {
-    "version": "probe-rank/1",
+    "version": "probe-rank/2",
     "matched": null,
     "matched_count": 0,
     "refused": null,
@@ -2869,6 +2879,313 @@
      "score": 17
     },
     "backlight_filter": null
+   }
+  },
+  {
+   "name": "the 4827S043 run: its GT911 on 19/20 puts the reference's map first among equals",
+   "in": {
+    "chip": "ESP32-S3",
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "free",
+      "mv": 1,
+      "mv_up": 32
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
+     },
+     "3": {
+      "state": "free",
+      "mv": 1,
+      "mv_up": 3
+     },
+     "4": {
+      "state": "free",
+      "mv": 1,
+      "mv_up": 1
+     },
+     "5": {
+      "state": "free",
+      "mv": 2,
+      "mv_up": 5
+     },
+     "6": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 2
+     },
+     "7": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 2
+     },
+     "8": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 0
+     },
+     "9": {
+      "state": "free",
+      "mv": 5,
+      "mv_up": 0
+     },
+     "10": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "11": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "12": {
+      "state": "analog",
+      "mv": 18,
+      "mv_up": 2674
+     },
+     "13": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "14": {
+      "state": "free",
+      "mv": 18,
+      "mv_up": 28
+     },
+     "15": {
+      "state": "free",
+      "mv": 15,
+      "mv_up": 17
+     },
+     "16": {
+      "state": "free",
+      "mv": 21,
+      "mv_up": 14
+     },
+     "17": {
+      "state": "free",
+      "mv": 21,
+      "mv_up": 21
+     },
+     "18": {
+      "state": "free",
+      "mv": 22,
+      "mv_up": 26
+     },
+     "19": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "20": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "active",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 20
+    },
+    "backlight": 2,
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
+      "a": [
+       "5d"
+      ],
+      "id": {},
+      "source": "i2c",
+      "tried": []
+     }
+    ]
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "dlc35010r",
+      "loaded": 4,
+      "of": 20,
+      "backlight": 46,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "esp32-2424s012",
+      "loaded": 2,
+      "of": 5,
+      "backlight": 3,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "esp32-4848s040c",
+      "loaded": 6,
+      "of": 21,
+      "backlight": 38,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "m5dial",
+      "loaded": 0,
+      "of": 6,
+      "backlight": 9,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "nm-epd-420",
+      "loaded": 1,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [
+     {
+      "id": "trmnl-og-75",
+      "by": "pin",
+      "pin": 44,
+      "pins": 1,
+      "of": 6,
+      "source": "pin inventory"
+     },
+     {
+      "id": "waveshare-p4-7b",
+      "by": "pin",
+      "pin": 33,
+      "pins": 2,
+      "of": 2,
+      "source": "pin inventory"
+     }
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": ""
+     },
+     {
+      "rank": 2,
+      "id": "esp32_4827s043c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 2,
+      "source": "corpus",
+      "also_known_as": "ESP32-4827S043C"
+     },
+     {
+      "rank": 3,
+      "id": "esp32_8048s070",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 2,
+      "source": "corpus",
+      "also_known_as": ""
+     },
+     {
+      "rank": 4,
+      "id": "esp32_8048s070c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 2,
+      "source": "corpus",
+      "also_known_as": "ESP32-8048S070C"
+     },
+     {
+      "rank": 5,
+      "id": "esp32_4827a043",
+      "controller": "NV3041A",
+      "bus": "i80",
+      "score": 2,
+      "source": "corpus",
+      "also_known_as": ""
+     },
+     {
+      "rank": 6,
+      "id": "esp32_4827s043",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 2,
+      "source": "corpus",
+      "also_known_as": ""
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": "applied"
    }
   }
  ]

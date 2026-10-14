@@ -546,7 +546,8 @@
     "panel_class": "lcd",
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    }
   },
   {
@@ -825,7 +826,8 @@
     "panel_class": null,
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    }
   },
   {
@@ -1107,7 +1109,8 @@
     "panel_class": "epaper",
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
    }
   },
   {
@@ -1135,7 +1138,1504 @@
     "panel_class": null,
     "taken": [],
     "touch_bus": null,
-    "backlight": null
+    "backlight": null,
+    "i2c": []
+   }
+  },
+  {
+   "name": "the 4827S043 run: its stage-2 GT911 names the touch bus",
+   "in": {
+    "lines": [
+     {
+      "t": "board",
+      "chip": "ESP32-S3",
+      "rev": 2,
+      "cores": 2,
+      "flash_mb": 4.0,
+      "psram_kb": 8192,
+      "psram_mode": "oct",
+      "flash_src": "physical",
+      "free_heap_kb": 8533
+     },
+     {
+      "t": "i2c",
+      "sda": 19,
+      "scl": 20,
+      "addr": "0x5D",
+      "likely": "GT911 (capacitive)",
+      "confirmed": true
+     },
+     {
+      "t": "pin",
+      "gpio": 0,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 1,
+      "state": "free",
+      "mv": 1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 32,
+      "mv_dn": 1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 2,
+      "state": "held_low",
+      "mv": 0,
+      "up": 0,
+      "dn": 0,
+      "mv_up": 0,
+      "mv_dn": 0,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "driven"
+     },
+     {
+      "t": "pin",
+      "gpio": 3,
+      "state": "free",
+      "mv": 1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 3,
+      "mv_dn": 1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 4,
+      "state": "free",
+      "mv": 1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 1,
+      "mv_dn": 1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 5,
+      "state": "free",
+      "mv": 2,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 5,
+      "mv_dn": 2,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 6,
+      "state": "free",
+      "mv": 0,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 2,
+      "mv_dn": 0,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 7,
+      "state": "free",
+      "mv": 0,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 2,
+      "mv_dn": 0,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 8,
+      "state": "free",
+      "mv": 0,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 0,
+      "mv_dn": 0,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 9,
+      "state": "free",
+      "mv": 5,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 0,
+      "mv_dn": 5,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 10,
+      "state": "held_high",
+      "mv": 3100,
+      "up": 1,
+      "dn": 1,
+      "mv_up": 3100,
+      "mv_dn": 3100,
+      "driven": false,
+      "bl_ok": false,
+      "bl_tier": "never"
+     },
+     {
+      "t": "pin",
+      "gpio": 11,
+      "state": "held_high",
+      "mv": 3100,
+      "up": 1,
+      "dn": 1,
+      "mv_up": 3100,
+      "mv_dn": 3100,
+      "driven": false,
+      "bl_ok": false,
+      "bl_tier": "never"
+     },
+     {
+      "t": "pin",
+      "gpio": 12,
+      "state": "analog",
+      "mv": 18,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 2674,
+      "mv_dn": 18,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 13,
+      "state": "held_high",
+      "mv": 3100,
+      "up": 1,
+      "dn": 1,
+      "mv_up": 3100,
+      "mv_dn": 3100,
+      "driven": false,
+      "bl_ok": false,
+      "bl_tier": "never"
+     },
+     {
+      "t": "pin",
+      "gpio": 14,
+      "state": "free",
+      "mv": 18,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 28,
+      "mv_dn": 18,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 15,
+      "state": "free",
+      "mv": 15,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 17,
+      "mv_dn": 15,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 16,
+      "state": "free",
+      "mv": 21,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 14,
+      "mv_dn": 21,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 17,
+      "state": "free",
+      "mv": 21,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 21,
+      "mv_dn": 21,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 18,
+      "state": "free",
+      "mv": 22,
+      "up": 1,
+      "dn": 0,
+      "mv_up": 26,
+      "mv_dn": 22,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 19,
+      "state": "held_high",
+      "mv": 3100,
+      "up": 1,
+      "dn": 1,
+      "mv_up": 3100,
+      "mv_dn": 3100,
+      "driven": false,
+      "bl_ok": false,
+      "bl_tier": "never"
+     },
+     {
+      "t": "pin",
+      "gpio": 20,
+      "state": "held_high",
+      "mv": 3100,
+      "up": 1,
+      "dn": 1,
+      "mv_up": 3100,
+      "mv_dn": 3100,
+      "driven": false,
+      "bl_ok": false,
+      "bl_tier": "never"
+     },
+     {
+      "t": "pin",
+      "gpio": 21,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 38,
+      "state": "active",
+      "mv": -1,
+      "up": 0,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": true,
+      "bl_ok": false,
+      "bl_tier": "never"
+     },
+     {
+      "t": "pin",
+      "gpio": 39,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 40,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 41,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 42,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 45,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 46,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 47,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "pin",
+      "gpio": 48,
+      "state": "free",
+      "mv": -1,
+      "up": 1,
+      "dn": 0,
+      "mv_up": -1,
+      "mv_dn": -1,
+      "driven": false,
+      "bl_ok": true,
+      "bl_tier": "free"
+     },
+     {
+      "t": "verdict",
+      "backlight": 2,
+      "active": "high",
+      "rest_state": "dark",
+      "tier": "driven",
+      "note": "polarity was measured, not assumed - found by turning it on"
+     },
+     {
+      "t": "verdict",
+      "found": "esp32_4827s043",
+      "controller": "unknown",
+      "exact": false,
+      "note": "pixels are landing where they were addressed, so the pin map is the board - a wrong pixel clock or DE shows nothing at all. What is left is colour order or a timing number, neither of which is a wiring fault"
+     },
+     {
+      "t": "verdict",
+      "orientation": "correct",
+      "mirror_x": false,
+      "mirror_y": false
+     }
+    ]
+   },
+   "out": {
+    "chip": "ESP32-S3",
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "free",
+      "mv": 1,
+      "mv_up": 32
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
+     },
+     "3": {
+      "state": "free",
+      "mv": 1,
+      "mv_up": 3
+     },
+     "4": {
+      "state": "free",
+      "mv": 1,
+      "mv_up": 1
+     },
+     "5": {
+      "state": "free",
+      "mv": 2,
+      "mv_up": 5
+     },
+     "6": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 2
+     },
+     "7": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 2
+     },
+     "8": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 0
+     },
+     "9": {
+      "state": "free",
+      "mv": 5,
+      "mv_up": 0
+     },
+     "10": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "11": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "12": {
+      "state": "analog",
+      "mv": 18,
+      "mv_up": 2674
+     },
+     "13": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "14": {
+      "state": "free",
+      "mv": 18,
+      "mv_up": 28
+     },
+     "15": {
+      "state": "free",
+      "mv": 15,
+      "mv_up": 17
+     },
+     "16": {
+      "state": "free",
+      "mv": 21,
+      "mv_up": 14
+     },
+     "17": {
+      "state": "free",
+      "mv": 21,
+      "mv_up": 21
+     },
+     "18": {
+      "state": "free",
+      "mv": 22,
+      "mv_up": 26
+     },
+     "19": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "20": {
+      "state": "held_high",
+      "mv": 3100,
+      "mv_up": 3100
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "active",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 20
+    },
+    "backlight": 2,
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
+      "a": [
+       "5d"
+      ],
+      "id": {},
+      "source": "i2c",
+      "tried": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "DEV session 740c506e: every pair scanned stuck low, no touch bus",
+   "in": {
+    "lines": [
+     {
+      "t": "board",
+      "rev": 0,
+      "rst": 1,
+      "chip": "ESP32-S3",
+      "cores": 2,
+      "strap": 4,
+      "flash_mb": 4,
+      "psram_kb": 4096,
+      "flash_dev": "4016",
+      "flash_mfr": "c8",
+      "flash_src": "physical",
+      "psram_mode": "quad",
+      "free_heap_kb": 4441
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 20,
+      "sda": 19,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 9,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 17,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 210,
+      "scl": 18,
+      "sda": 8,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 10,
+      "sda": 11,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 38,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 2,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 21,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 13,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 1,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 12,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 14,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 15,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 16,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 39,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 40,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 47,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     },
+     {
+      "t": "i2cscan",
+      "hz": 10000,
+      "ms": 200,
+      "scl": 42,
+      "sda": 41,
+      "scl_mv": -1,
+      "sda_mv": -1,
+      "half_us": 50,
+      "outcome": "stuck_low",
+      "recovered": false,
+      "scl_rise_us": -1,
+      "sda_rise_us": -1
+     },
+     {
+      "t": "touch_reset",
+      "int": -1,
+      "rst": 48,
+      "scl": 42,
+      "sda": 41,
+      "kept": -1,
+      "pulsed": true,
+      "selects": "none",
+      "int_level": 0
+     }
+    ]
+   },
+   "out": {
+    "chip": "ESP32-S3",
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 20,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 8,
+      "scl": 9,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 17,
+      "scl": 18,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 8,
+      "scl": 18,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 11,
+      "scl": 10,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 41,
+      "scl": 42,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": [
+       "reset"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a record's i2c section names the touch bus",
+   "in": {
+    "record": {
+     "t": "fp",
+     "v": 2,
+     "src": "probe",
+     "fw": "bdbb3ff",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 104,
+     "strap": 24,
+     "rst": 21,
+     "flash": {
+      "mb": 16,
+      "mfr": "ba",
+      "dev": "4018"
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": null,
+      "src": "efuse"
+     },
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "pins": "0=F10 1=L00:4,0 2=L00:4,0 3=A10:15,0 4=A10:29,0 5=L00:11,0 6=L00:10,8 7=L00:9,7 8=A10:25,0 9=L00:11,0 10=L00:12,0 11=L00:10,0 12=A10:18,0 13=L00:9,7 14=A10:24,0 15=A10:15,0 16=A10:15,0 17=A10:15,0 18=A10:14,0 19=R-- 20=R-- 21=F10 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=H11 39=H11 40=F10 41=H11 42=H11 43=R-- 44=R-- 45=H11 46=F10 47=F10 48=H11",
+     "temp_dc": 318,
+     "decay": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "pins": "0=dnn 1=hnn0:-1,-2,-1,-2,0,0,- 2=hnn0:-1,-2,-1,-2,0,0,- 3=hnn0:-1,-2,-1,-2,0,0,- 4=bnn0:3952,3956,-1,-1,0,0,- 5=hnn0:-1,-2,-1,-2,0,0,- 6=hnn0:-1,-2,-1,-2,0,0,- 7=hnn0:-1,-2,-1,-2,0,0,- 8=bnn0:3954,3956,-1,-1,0,0,- 9=hnn0:-1,-2,-1,-2,0,0,- 10=hnn0:-1,-2,-1,-2,0,0,- 11=hun0:-1,-2,-1,28,0,0,-! 12=bnn0:3954,3956,-1,-1,0,0,- 13=hnn0:-1,-2,-1,-2,0,0,- 14=bmn0:3954,3956,-1,18269,0,9,9 15=bnn0:3954,3956,-1,-1,0,0,- 16=bnn0:3954,3956,-1,-1,0,0,- 17=bmn0:3954,3956,-1,10456,0,0,-! 18=bnn0:3954,3956,-1,-1,0,0,- 21=bmn0:3950,3958,-1,4084,0,67,3 38=hnn1:-2,-1,-2,-1,0,0,- 39=hnn1:-2,-1,-2,-1,0,0,- 40=bnu1:3749,3755,26,-1,1,0,0 41=hnn1:-2,-1,-2,-1,0,0,- 42=hnn1:-2,-1,-2,-1,0,0,- 45=dnn 46=bun0:3749,3755,-1,25,0,1,0 47=bnn0:3749,3755,-1,-1,0,0,- 48=hnn1:-2,-1,-2,-1,0,0,-"
+     },
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 45,
+       "a": [
+        "5d"
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "chip": "ESP32-S3",
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 400
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 400
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1500
+     },
+     "4": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 2900
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1100
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 800,
+      "mv_up": 1000
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 700,
+      "mv_up": 900
+     },
+     "8": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 2500
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1100
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1200
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1000
+     },
+     "12": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1800
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 700,
+      "mv_up": 900
+     },
+     "14": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 2400
+     },
+     "15": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1500
+     },
+     "16": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1500
+     },
+     "17": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1500
+     },
+     "18": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1400
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 45
+    },
+    "backlight": null,
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 45,
+      "outcome": "ok",
+      "a": [
+       "5d"
+      ],
+      "id": {},
+      "source": "record",
+      "tried": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an expander alone is no touch bus; lines and record together",
+   "in": {
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 9,
+      "outcome": "ok",
+      "confirmed": {
+       "0x20": "PCA9554 defaults"
+      },
+      "acked_only": []
+     }
+    ],
+    "record": {
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 45,
+       "a": [
+        "5d"
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "chip": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 45
+    },
+    "backlight": null,
+    "i2c": [
+     {
+      "sda": 8,
+      "scl": 9,
+      "outcome": "ok",
+      "a": [
+       "20"
+      ],
+      "id": {
+       "20": "PCA9554 defaults"
+      },
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 45,
+      "outcome": "ok",
+      "a": [
+       "5d"
+      ],
+      "id": {},
+      "source": "record",
+      "tried": []
+     }
+    ]
    }
   }
  ]
