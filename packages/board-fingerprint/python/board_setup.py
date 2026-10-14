@@ -17,7 +17,7 @@ LINE_MAX = 1024
 
 # ---------------------------------------------------------------------------------------------- the setup line
 
-B, I, L, S, R, P = "bool", "int", "list", "str", "rot", "power"
+B, I, L, S, R, P, H = "bool", "int", "list", "str", "rot", "power", "holds"
 SETUP_FIELDS = {
     "id": [S], "ctrl": [S], "bus": [S, ["spi", "rgb", "qspi", "dsi", "i80"]], "w": [I], "h": [I], "dw": [I],
     "sig": [L, 8], "data": [L, 16],
@@ -26,12 +26,16 @@ SETUP_FIELDS = {
     "tsda": [I], "tscl": [I], "trst": [I], "tctrl": [S], "tirq": [I], "tadr": [I], "tcs": [I], "tmiso": [I],
     "wmm": [I], "hmm": [I], "dmm": [I], "shape": [S, ["rect", "round"]], "epd": [S, ["proven", "tricolour"]],
     "epdopt": [S], "rgb": [L, 8], "rgbrst": [B], "bb": [I], "gap": [L, 2], "ispi": [L, 3], "keys": [L, 6],
-    "dsi": [L, 4], "exp": [S], "expa": [I], "expbus": [L, 2], "expio": [L, 4], "explow": [I], "pwr": [P],
+    "dsi": [L, 4], "exp": [S], "expa": [I], "expbus": [L, 2], "expio": [L, 7], "explow": [I], "expup": [I], "exhold": [H],
+    "pwr": [P], "sdio": [L, 7],
 }
 KEYS = list(SETUP_FIELDS)
-PIN_FIELDS = ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr"]
+PIN_FIELDS = ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio"]
 # panel_setup.c's pwr= (board_io_power_parse): 1-4 GPIO:level pairs, GPIO 0-48 without a leading zero, each GPIO once.
 POWER = re.compile(r"(?:[0-9]|[1-3][0-9]|4[0-8]):[01](?:,(?:[0-9]|[1-3][0-9]|4[0-8]):[01]){0,3}")
+# panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once.
+HOLD = r"0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]"
+HOLDS = re.compile(rf"{HOLD}(?:,{HOLD}){{0,3}}")
 FORBIDDEN = {"mac", "ssid", "pass"}
 WORD = re.compile(r"[\x21-\x7e]{1,64}")
 INT = re.compile(r"-?(?:[0-9]{1,9}|0x[0-9a-fA-F]{1,8})")
@@ -54,6 +58,9 @@ def _value_ok(key, v):
     if kind == P:
         gpios = [pair.split(":")[0] for pair in v.split(",")]
         return POWER.fullmatch(v) is not None and len(set(gpios)) == len(gpios)
+    if kind == H:
+        holds = [":".join(hold.split(":")[:2]) for hold in v.lower().split(",")]
+        return HOLDS.fullmatch(v) is not None and len(set(holds)) == len(holds)
     if kind == L:
         parts = v.split(",")
         return len(parts) <= arg and all(INT.fullmatch(p) for p in parts)
@@ -99,7 +106,8 @@ def parse_line(line, pins=None):
 SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i80": ["wr", "rd", "dc", "cs", "rst", "bl"],
              "rgb": ["de", "vsync", "hsync", "pclk", "bl"], "dsi": ["rst", "bl"]}
 ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso"}
-LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"]}
+LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
+              "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"]}
 READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6))}
 PIN_ROLES = list(dict.fromkeys([r for rs in SIG_ROLES.values() for r in rs] + [f"sig{i}" for i in range(8)] + [f"d{i}" for i in range(16)]
                                + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)]))

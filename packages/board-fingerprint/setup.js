@@ -15,7 +15,7 @@ export const LINE_MAX = 1024;
 
 // ---------------------------------------------------------------------------------------------- the setup line
 
-const B = "bool", I = "int", L = "list", S = "str", R = "rot", P = "power";
+const B = "bool", I = "int", L = "list", S = "str", R = "rot", P = "power", H = "holds";
 /** display-fleet panel/main/panel_setup.c FIELDS, in its order: key -> [kind, list length or allowed words]. */
 export const SETUP_FIELDS = Object.freeze({
   id: [S], ctrl: [S], bus: [S, ["spi", "rgb", "qspi", "dsi", "i80"]], w: [I], h: [I], dw: [I], sig: [L, 8], data: [L, 16],
@@ -24,11 +24,11 @@ export const SETUP_FIELDS = Object.freeze({
   tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I],
   wmm: [I], hmm: [I], dmm: [I], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
   rgb: [L, 8], rgbrst: [B], bb: [I], gap: [L, 2], ispi: [L, 3], keys: [L, 6], dsi: [L, 4],
-  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 4], explow: [I], pwr: [P],
+  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 7], explow: [I], expup: [I], exhold: [H], pwr: [P], sdio: [L, 7],
 });
 const KEYS = Object.keys(SETUP_FIELDS);
 /** Fields that hold GPIOs of the chip (-1: none); expander pins (`expio`) are the expander's. */
-export const PIN_FIELDS = Object.freeze(["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr"]);
+export const PIN_FIELDS = Object.freeze(["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio"]);
 const FORBIDDEN = new Set(["mac", "ssid", "pass"]);
 const WORD = /^[\x21-\x7e]{1,64}$/;
 const INT = /^-?(?:[0-9]{1,9}|0x[0-9a-fA-F]{1,8})$/;
@@ -38,6 +38,10 @@ const toInt = (v) => (v.includes("x") ? parseInt(v, 16) : parseInt(v, 10));
 /** panel_setup.c's pwr= (board_io_power_parse): 1-4 GPIO:level pairs, GPIO 0-48 without a leading zero, each GPIO once. */
 const POWER = /^(?:[0-9]|[1-3][0-9]|4[0-8]):[01](?:,(?:[0-9]|[1-3][0-9]|4[0-8]):[01]){0,3}$/;
 const powerOk = (v) => POWER.test(v) && new Set(v.split(",").map((pair) => pair.split(":")[0])).size === v.split(",").length;
+/** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
+const HOLD = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]";
+const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
+const holdsOk = (v) => HOLDS.test(v) && new Set(v.toLowerCase().split(",").map((hold) => hold.split(":").slice(0, 2).join(":"))).size === v.split(",").length;
 
 function valueOk(key, v) {
   const [kind, arg] = SETUP_FIELDS[key];
@@ -45,6 +49,7 @@ function valueOk(key, v) {
   if (kind === I) return INT.test(v);
   if (kind === R) return ["0", "90", "180", "270"].includes(v);
   if (kind === P) return powerOk(v);
+  if (kind === H) return holdsOk(v);
   if (kind === L) {
     const parts = v.split(",");
     return parts.length <= arg && parts.every((p) => INT.test(p));
@@ -95,7 +100,8 @@ export function normaliseLine(line) {
 const SIG_ROLES = Object.freeze({ spi: ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], i80: ["wr", "rd", "dc", "cs", "rst", "bl"],
   rgb: ["de", "vsync", "hsync", "pclk", "bl"], dsi: ["rst", "bl"] });
 const ONE_ROLE = Object.freeze({ tsda: "touch_sda", tscl: "touch_scl", trst: "touch_rst", tirq: "touch_int", tcs: "touch_cs", tmiso: "touch_miso" });
-const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], expbus: ["exp_sda", "exp_scl"] });
+const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], expbus: ["exp_sda", "exp_scl"],
+  sdio: ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"] });
 const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
 /** Roles the panel only reads; every other role is driven by the chip. */
 const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6)]);
