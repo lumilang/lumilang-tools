@@ -4,7 +4,7 @@
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
 import { i2cScans, touchBus as touchBusOf } from "./device.js";
-import { RISKY_STRAPS, decayClasses, foldDecay, parseDecayPins, parsePins } from "./index.js";
+import { RISKY_STRAPS, decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
@@ -199,8 +199,8 @@ export function inventoryFromLines(lines, record = null) {
 }
 
 /**
- * An inventory from a fingerprint record alone, v2 or v3: each pin's class, millivolts (v2's hundreds as mV, -1 unread) and decay
- * entry, the sweep's settings, the `adc` block, the `i2c` section and the person's `tech` answer as the panel class. Coarser than
+ * An inventory from a fingerprint record alone, v2, v3 or v4: each pin's class, millivolts (v2's hundreds as mV, -1 unread) and decay
+ * entry, the sweep's settings, the `adc` block, `race` as written (nothing ranks on it), the `i2c` section and the person's `tech` answer as the panel class. Coarser than
  * the console's lines: a backlight tier near a bound may differ, so a session that has the lines ranks on them.
  * @param {any} record
  * @param {Record<string, string>} [answers]
@@ -209,9 +209,9 @@ export function inventoryFromRecord(record, answers = {}) {
   const i2c = i2cScans([], record);
   const sweep = record?.decay && typeof record.decay === "object" ? record.decay : null;
   const { pins: decayText = null, ...settings } = sweep ?? {};
-  const decay = parseDecayPins(decayText) ?? {};
+  const decay = parseDecayPins(decayText, record?.v) ?? {};
   const inv = { chip: record?.chip ?? null, pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
-    backlight: null, i2c, adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null };
+    backlight: null, i2c, adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
   const millivolts = (full, hundreds = null) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
   // Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.
   for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
@@ -236,7 +236,7 @@ function designSignature(r) {
   if (!r.decay) return null;
   const pins = parsePins(r.pins) ?? {}, out = {};
   const straps = new Set((/** @type {Record<string, number[]>} */ (RISKY_STRAPS)[r.chip ?? ""] ?? []).map(String));
-  for (const [g, c] of Object.entries(foldDecay(decayClasses(r.decay, r.chip)))) {
+  for (const [g, c] of Object.entries(foldDecay(decayClass(r)))) {
     if (straps.has(g)) continue;
     const dir = pins[g]?.c;
     out[g] = c[0] === "h" ? `h${dir === "H" || dir === "L" ? dir : "?"}${c.slice(1)}` : c;

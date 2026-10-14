@@ -983,7 +983,8 @@
      "order": "up",
      "cpu_mhz": 160,
      "temp_dc": 318
-    }
+    },
+    "race": null
    },
    "out": {
     "version": "probe-rank/2",
