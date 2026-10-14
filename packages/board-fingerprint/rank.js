@@ -179,8 +179,9 @@ const mvOf = (x) => (Number.isInteger(x) ? x : -1);
 
 /**
  * An inventory from the probe's own console lines (parsed JSON objects): the chip from `board`, each `pin`, the
- * declared panel class, a backlight `verdict`, `i2c` the pairs it scanned (device.js i2cScans: `i2cscan`, stage-2 `i2c`,
- * `record` the session's fingerprint) and `touch_bus` the pair a touch part answered on, else a `touch_bus` line's.
+ * declared panel class, a backlight `verdict` (those three from the guided-run firmware's recorded runs; today's probe prints
+ * none), `i2c` the pairs it scanned (device.js i2cScans: `i2cscan`, stage-2 `i2c`, `record` the session's fingerprint) and
+ * `touch_bus` the pair a touch part answered on.
  * @param {any[]} lines
  * @param {any} [record]
  */
@@ -192,9 +193,8 @@ export function inventoryFromLines(lines, record = null) {
     else if (l.t === "pin" && Number.isInteger(l.gpio)) inv.pins[String(l.gpio)] = { state: String(l.state), mv: mvOf(l.mv), mv_up: mvOf(l.mv_up) };
     else if (l.t === "panel_class" && typeof l.declared === "string") inv.panel_class = l.declared;
     else if (l.t === "verdict" && Number.isInteger(l.backlight)) inv.backlight = l.backlight;
-    else if (l.t === "touch_bus" && Number.isInteger(l.sda) && Number.isInteger(l.scl)) inv.touch_bus = { sda: l.sda, scl: l.scl };
   }
-  inv.touch_bus = touchBusOf(inv.i2c) ?? inv.touch_bus;
+  inv.touch_bus = touchBusOf(inv.i2c);
   return inv;
 }
 
