@@ -68,3 +68,16 @@ test("a line whose touch bus or backlight differs from what the probe measured d
   assert.equal(br.lineFit(line, { ...inv, backlight: 2 }).why, "backlight");
   assert.equal(br.lineFit({ ...line, sig: "1,2,5" }, inv).why, "reserved");
 });
+
+test("a v3 record's measured pins reach the inventory: the ESP32 classic run of 2026-10-14 keeps all 34", () => {
+  const pins = "0=F10:3139,128,1468~1 1=R-- 2=F10:3139,128,1464~0 3=R-- 4=F10:3139,128,1466~1 5=H11 6=R-- 7=R-- 8=R-- 9=R-- 10=R-- 11=R-- " +
+    "12=H11:3139,3139,3139~0 13=H11:3139,3139,3139~0 14=H11:3139,3139,3139~0 15=F10:3139,128,1441~0 16=F10 17=F10 18=F10 19=H11 21=H11 " +
+    "22=H11 23=H11 25=H11:3139,3139,3139~0 26=F10:3127,221,1440~228 27=L00:751,128,473~0 32=H11:3155,3155,3155~0 33=F10:3155,142,1451~0 " +
+    "34=R-- 35=R-- 36=R-- 37=R-- 38=R-- 39=R--";
+  const inventory = br.inventoryFromRecord({ v: 3, chip: "ESP32", pins });
+  assert.equal(Object.keys(inventory.pins).length, 34);
+  assert.deepEqual(inventory.pins["0"], { state: "free", mv: 128, mv_up: 3139 });
+  assert.deepEqual(inventory.pins["27"], { state: "held_low", mv: 128, mv_up: 751 });
+  assert.deepEqual(br.inventoryFromRecord({ v: 2, chip: "ESP32", pins: "12=H11:31,30 5=H11" }).pins,
+    { 12: { state: "held_high", mv: 3000, mv_up: 3100 }, 5: { state: "held_high", mv: -1, mv_up: -1 } }, "v2 as before");
+});
