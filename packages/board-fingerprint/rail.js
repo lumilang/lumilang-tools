@@ -1,17 +1,38 @@
 // The rail phase's next step (decided 2026-10-13: the API decides, the probe executes): when a predicted touch bus reads
 // clamped (its lines cannot reach V_IH under the internal pull-ups) a rail feeding it is off, so find the pin that enables
 // it; when the lines are high but nothing answers, find its reset. Stateless: every answer is computed from the probe's
-// lines so far (`i2c_pair` readings and `rail_test` results). python/board_rail.py is its twin; vectors/rail.json. @req SRV-36
+// lines so far (`i2c_pair` readings and `rail_test` results). The same table judges a setup line from outside the catalogue
+// (`lineRisks`). python/board_rail.py is its twin; vectors/rail.json and line_risks.json. @req SRV-36
 
 import { backlightTier } from "./rank.js";
+import { lineRoles } from "./setup.js";
 
 export const RAIL_VERSION = "rail/1";
 /** 0.7 x 3.3 V: the I2C high level a pair must reach for a test to have powered it. */
 export const V_IH_MV = 2310;
 export const HOLD_MS = 1000;
-/** Pins a test never drives, per chip: boot straps whose level at reset matters, beyond what the record marks reserved. */
+/** Pins a test or an unvetted setup line never drives, per chip: boot straps whose level at reset matters, beyond what the record marks reserved. */
 export const RISKY_STRAPS = Object.freeze({ "ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], ESP32: [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9], "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38] });
-const USB = { "ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13] };
+/** Native USB's pins per chip: never driven while USB-Serial-JTAG is in use. */
+export const USB_PINS = Object.freeze({ "ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13] });
+const USB = /** @type {Record<string, number[]>} */ (USB_PINS);
+
+/**
+ * The pins a setup line would drive that the probe never drives on `chip`: a boot strap, or native USB while `con.usj` says it is in
+ * use. [{field, role, gpio, why}]; empty when the line is safe by this table. A pin the panel only reads (a key, MISO, BUSY, a touch
+ * interrupt) is never a risk here.
+ * @param {Record<string, string>} fields parseLine's fields
+ * @param {string | null} chip
+ * @param {{usj?: boolean} | null} [con]
+ * @returns {{field: string, role: string, gpio: number, why: string}[]}
+ */
+export function lineRisks(fields, chip, con = null) {
+  const straps = /** @type {Record<string, number[]>} */ (RISKY_STRAPS)[chip ?? ""] ?? [];
+  return lineRoles(fields).filter((r) => r.out).flatMap(({ field, role, gpio }) => {
+    const why = straps.includes(gpio) ? "a boot strap" : con?.usj === true && (USB[chip ?? ""] ?? []).includes(gpio) ? "native USB in use" : null;
+    return why ? [{ field, role, gpio, why }] : [];
+  });
+}
 
 /** The levels a pin is tested at, from its rest state: pulled low is an active-high enable, pulled high a P-FET's gate. */
 function levels(state) {

@@ -87,6 +87,41 @@ export function normaliseLine(line) {
   return p.ok ? KEYS.filter((k) => Object.hasOwn(p.fields, k)).map((k) => `${k}=${p.fields[k]}`).join(" ") : null;
 }
 
+/** panel.h's `sig` slots per bus; a bus not listed names its slots `sig<n>`. */
+const SIG_ROLES = Object.freeze({ spi: ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], i80: ["wr", "rd", "dc", "cs", "rst", "bl"],
+  rgb: ["de", "vsync", "hsync", "pclk", "bl"], dsi: ["rst", "bl"] });
+const ONE_ROLE = Object.freeze({ tsda: "touch_sda", tscl: "touch_scl", trst: "touch_rst", tirq: "touch_int", tcs: "touch_cs", tmiso: "touch_miso" });
+const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], expbus: ["exp_sda", "exp_scl"] });
+const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
+/** Roles the panel only reads; every other role is driven by the chip. */
+const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6)]);
+/** Every role `lineRoles` can answer. */
+export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
+  ...Object.values(LIST_ROLES).flat(), ...range("key", 6)])]);
+
+/**
+ * What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, `-1` left out; `data` counts to `dw`.
+ * `out` is true when the chip drives the pin (every role but the panel's inputs and the keys).
+ * @param {Record<string, string>} fields
+ * @returns {{field: string, role: string, gpio: number, out: boolean}[]}
+ */
+export function lineRoles(fields) {
+  /** @type {{field: string, role: string, gpio: number, out: boolean}[]} */
+  const out = [];
+  const add = (/** @type {string} */ field, /** @type {string} */ role, /** @type {string} */ v) => {
+    const gpio = toInt(v);
+    if (gpio >= 0) out.push({ field, role, gpio, out: !READ_ROLES.has(role) });
+  };
+  const list = (/** @type {string} */ key) => (Object.hasOwn(fields, key) ? fields[key].split(",") : []);
+  const slots = SIG_ROLES[/** @type {keyof typeof SIG_ROLES} */ (fields.bus ?? "spi")] ?? [];
+  list("sig").forEach((v, i) => add("sig", slots[i] ?? `sig${i}`, v));
+  list("data").slice(0, Math.max(0, Object.hasOwn(fields, "dw") ? toInt(fields.dw) : 0)).forEach((v, i) => add("data", `d${i}`, v));
+  for (const [key, role] of Object.entries(ONE_ROLE)) if (Object.hasOwn(fields, key)) add(key, role, fields[key]);
+  for (const [key, roles] of Object.entries(LIST_ROLES)) list(key).forEach((v, i) => add(key, roles[i], v));
+  list("keys").forEach((v, i) => add("keys", `key${i}`, v));
+  return out;
+}
+
 /** A line with `edits` ({key: value}) applied, normalised; an absent bool reads as 0 (panel_setup.c's defaults). */
 export function applyEdits(line, edits) {
   const p = parseLine(line);
