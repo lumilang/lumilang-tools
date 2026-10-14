@@ -4743,227 +4743,362 @@
      "0": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "1": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "2": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "3": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "4": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "5": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "6": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "7": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "8": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "9": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "10": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "11": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "12": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "13": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "14": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "15": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "16": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "17": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "18": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "19": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "20": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "21": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "26": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "27": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "28": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "29": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "30": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "31": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "32": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "33": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "34": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "35": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "36": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "37": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "38": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "39": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "40": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "41": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "42": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "43": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "44": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "45": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "46": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "47": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "48": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      }
     },
     "display": [],
@@ -5234,227 +5369,362 @@
      "0": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "1": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "2": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "3": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "4": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "5": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "6": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "7": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "8": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "9": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "10": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "11": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "12": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "13": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "14": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "15": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "16": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "17": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "18": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "19": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "20": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "21": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "26": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "27": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "28": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "29": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "30": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "31": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "32": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "33": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "34": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "35": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "36": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "37": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "38": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "39": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "40": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "41": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "42": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "43": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "44": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "45": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "46": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "47": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "48": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      }
     },
     "display": [],
@@ -6065,227 +6335,362 @@
      "0": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "1": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "2": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "3": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "4": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "5": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "6": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "7": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "8": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "9": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "10": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "11": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "12": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "13": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "14": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "15": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "16": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "17": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "18": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "19": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "20": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "21": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "26": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "27": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "28": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "29": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "30": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "31": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "32": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "33": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "34": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "35": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "36": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "37": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "38": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "39": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "40": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "41": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "42": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "43": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "44": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "45": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "46": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "47": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "48": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      }
     },
     "display": [],
@@ -6514,227 +6919,362 @@
      "0": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "1": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "2": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "3": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "4": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "5": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "6": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "7": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "8": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "9": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "10": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "11": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "12": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "13": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "14": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "15": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "16": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "17": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "18": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "19": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "20": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "21": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "26": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "27": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "28": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "29": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "30": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "31": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "32": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "33": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "34": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "35": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "36": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "37": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "38": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "39": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "40": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "41": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "42": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "43": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "44": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "45": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "46": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "47": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "48": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      }
     },
     "display": [],
@@ -6977,227 +7517,362 @@
      "0": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "1": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "2": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "3": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "4": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "5": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "6": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "7": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "8": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "9": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "10": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "11": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "12": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "13": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "14": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "15": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "16": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "17": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "18": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "19": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "20": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "21": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "26": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "27": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "28": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "29": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "30": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "31": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "32": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "33": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "34": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "35": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "36": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "37": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "38": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "39": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "40": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "41": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "42": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "43": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "44": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "45": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "46": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "47": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "48": {
       "state": "held_low",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      }
     },
     "display": [],

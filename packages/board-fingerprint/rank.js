@@ -4,7 +4,7 @@
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
 import { i2cScans, touchBus as touchBusOf } from "./device.js";
-import { RISKY_STRAPS, decayClasses, foldDecay, parsePins } from "./index.js";
+import { RISKY_STRAPS, decayClasses, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
@@ -199,23 +199,27 @@ export function inventoryFromLines(lines, record = null) {
 }
 
 /**
- * An inventory from a fingerprint record v2 alone: its pin classes, millivolts at their stored hundreds, its `i2c` section
- * and the person's `tech` answer as the panel class. Coarser than the console's lines: a backlight tier near a bound may
- * differ, so a session that has the lines ranks on them.
+ * An inventory from a fingerprint record alone, v2 or v3: each pin's class, millivolts (v2's hundreds as mV, -1 unread) and decay
+ * entry, the sweep's settings, the `adc` block, the `i2c` section and the person's `tech` answer as the panel class. Coarser than
+ * the console's lines: a backlight tier near a bound may differ, so a session that has the lines ranks on them.
  * @param {any} record
  * @param {Record<string, string>} [answers]
  */
 export function inventoryFromRecord(record, answers = {}) {
   const i2c = i2cScans([], record);
+  const sweep = record?.decay && typeof record.decay === "object" ? record.decay : null;
+  const { pins: decayText = null, ...settings } = sweep ?? {};
+  const decay = parseDecayPins(decayText) ?? {};
   const inv = { chip: record?.chip ?? null, pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
-    backlight: null, i2c };
+    backlight: null, i2c, adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null };
+  const millivolts = (full, hundreds = null) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
   // Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.
   for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
     const parsed = parsePins(part);
     if (!parsed) continue;
     const [gpio, pin] = Object.entries(parsed)[0];
-    const millivolts = (full, hundreds) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
-    inv.pins[gpio] = { state: STATES[pin.c], mv: millivolts(pin.mv_dn, pin.mvd), mv_up: millivolts(pin.mv_up, pin.mvu) };
+    inv.pins[gpio] = { state: STATES[pin.c], mv: millivolts(pin.mv_dn, pin.mvd), mv_up: millivolts(pin.mv_up, pin.mvu), mv_both: millivolts(pin.mv_both),
+      spread: millivolts(pin.spread), decay: decay[gpio] ?? null };
   }
   return inv;
 }

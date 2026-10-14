@@ -49,6 +49,7 @@
     "python/board_rail.py",
     "python/board_device.py",
     "vectors/",
+    "fixtures/",
     "types/"
   ],
   "repository": {

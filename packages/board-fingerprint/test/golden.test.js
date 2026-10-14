@@ -1,0 +1,49 @@
+// The golden records (fixtures/golden/): the probe's host build per board profile, and a recorded DEV run. The parser reads every
+// fp line with no warning, and inventoryFromRecord carries every pin, I2C pair, decay value and the adc block. @req HW-34
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import * as bf from "../index.js";
+import { inventoryFromRecord } from "../rank.js";
+
+const DIR = new URL("../fixtures/golden/", import.meta.url);
+const files = readdirSync(DIR).filter((name) => name.endsWith(".console")).sort();
+const millivolts = (value) => (Number.isInteger(value) ? value : -1);
+
+test("the golden records are the four host profiles and the recorded classic", () => {
+  assert.deepEqual(files, ["dev-35984978-esp32-classic.console", "fp_esp32_classic.console", "fp_expander_s3.console", "fp_gt911_s3.console",
+    "fp_t_display_s3.console"]);
+});
+
+for (const file of files) {
+  test(`${file}: every fp line parses with no warning and reaches the inventory whole`, () => {
+    const text = readFileSync(new URL(file, DIR), "utf8");
+    const lines = text.split("\n").filter((line) => line.includes('{"t":"fp"'));
+    const session = bf.sessionFromTranscript(text);
+    assert.ok(lines.length > 0);
+    assert.equal(session.malformed, 0);
+    assert.equal(session.records.length, lines.length);
+    for (const entry of session.records) assert.deepEqual(entry.warnings, []);
+    for (const line of lines) {
+      const record = JSON.parse(line), inventory = inventoryFromRecord(record);
+      const pins = record.pins ? bf.parsePins(record.pins) : {}, decay = record.decay ? bf.parseDecayPins(record.decay.pins) : {};
+      assert.deepEqual(Object.keys(inventory.pins), Object.keys(pins));
+      for (const [gpio, pin] of Object.entries(pins)) {
+        const held = inventory.pins[gpio];
+        assert.equal(typeof held.state, "string", `${gpio} state`);
+        assert.deepEqual([held.mv_up, held.mv, held.mv_both, held.spread], [pin.mv_up, pin.mv_dn, pin.mv_both, pin.spread].map(millivolts), `${gpio} millivolts`);
+        assert.deepEqual(held.decay, decay[gpio] ?? null, `${gpio} decay`);
+      }
+      const { pins: _pins, ...settings } = record.decay ?? {};
+      assert.deepEqual(inventory.decay, record.decay ? { ...settings, cpu_mhz: record.cpu_mhz, temp_dc: record.temp_dc } : null);
+      assert.deepEqual(inventory.adc, record.adc ?? null);
+      assert.equal(inventory.i2c.length, (record.i2c ?? []).length);
+      for (const pair of record.i2c ?? []) {
+        const held = inventory.i2c.find((scan) => scan.sda === pair.sda && scan.scl === pair.scl);
+        assert.ok(held, `${pair.sda}/${pair.scl}`);
+        assert.deepEqual(held.a, [...pair.a].sort());
+        assert.deepEqual(held.id, pair.id ?? {});
+      }
+    }
+  });
+}

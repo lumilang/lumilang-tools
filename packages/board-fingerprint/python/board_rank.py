@@ -3,17 +3,15 @@ probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held
 """
 
 import math
-import re
 
 from board_device import i2c_scans, touch_bus as touch_bus_of
-from board_fingerprint import RISKY_STRAPS, decay_classes, fold_decay, parse_pins
+from board_fingerprint import RISKY_STRAPS, decay_classes, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
 TRY_LIMIT = 6
 DECIDES_PINS, ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV = 8, 150, 2000, 250, 2900
 STATES = {"F": "free", "H": "held_high", "L": "held_low", "A": "analog", "X": "active", "U": "unstable", "O": "owned",
           "R": "reserved", "B": "busy", "N": "none"}
-PIN = re.compile(r"(\d{1,2})=([FHLAXUORBN])[01-][01-](?::(\d{1,2}|-),(\d{1,2}|-))?")
 
 
 def _chip_kind(chip):
@@ -253,14 +251,25 @@ def inventory_from_record(record, answers=None):
     answers = answers or {}
     record = record or {}
     i2c = i2c_scans([], record)
+    sweep = record.get("decay") if isinstance(record.get("decay"), dict) else None
+    decay = (parse_decay_pins(sweep.get("pins")) if sweep else None) or {}
+    settings = {key: value for key, value in (sweep or {}).items() if key != "pins"}
     inv = {"chip": record.get("chip"), "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
-           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": None, "i2c": i2c}
+           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": None, "i2c": i2c, "adc": record.get("adc"),
+           "decay": {**settings, "cpu_mhz": record.get("cpu_mhz"), "temp_dc": record.get("temp_dc")} if sweep else None}
+
+    def millivolts(full, hundreds=None):
+        return full if type(full) is int else hundreds * 100 if type(hundreds) is int else -1
+
+    # Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.
     for part in [p for p in str(record.get("pins") or "").split(" ") if p]:
-        m = PIN.fullmatch(part)
-        if not m:
+        parsed = parse_pins(part)
+        if not parsed:
             continue
-        mv = lambda x: -1 if x is None or x == "-" else int(x) * 100  # noqa: E731
-        inv["pins"][m[1]] = {"state": STATES[m[2]], "mv": mv(m[4]), "mv_up": mv(m[3])}
+        gpio, pin = next(iter(parsed.items()))
+        inv["pins"][gpio] = {"state": STATES[pin["c"]], "mv": millivolts(pin.get("mv_dn"), pin.get("mvd")),
+                             "mv_up": millivolts(pin.get("mv_up"), pin.get("mvu")), "mv_both": millivolts(pin.get("mv_both")),
+                             "spread": millivolts(pin.get("spread")), "decay": decay.get(gpio)}
     return inv
 
 

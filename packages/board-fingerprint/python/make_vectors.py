@@ -11,6 +11,7 @@ probe/FINGERPRINT.md rules each case is named after.
 import json
 import math
 import os
+import pathlib
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -408,7 +409,8 @@ def build():
                         for c in setup["setup_rules"]]
     corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
     run = json.load(open(os.path.join(VEC, "inputs", "rank_run.json")))
-    v["rank_inventory"] = [{"name": "console lines", "in": {"lines": run["lines"]}, "out": br.inventory_from_lines(run["lines"])},
+    v["rank_inventory"] = [*golden_inventories(),
+                           {"name": "console lines", "in": {"lines": run["lines"]}, "out": br.inventory_from_lines(run["lines"])},
                            {"name": "record", "in": {"record": run["record"]}, "out": br.inventory_from_record(run["record"])},
                            {"name": "record with an e-paper answer", "in": {"record": run["record"], "answers": {"tech": "epaper"}},
                             "out": br.inventory_from_record(run["record"], {"tech": "epaper"})},
@@ -508,6 +510,15 @@ def build():
 
 def dumps(x):
     return json.dumps(x, indent=1, ensure_ascii=False) + "\n"
+
+
+def golden_inventories():
+    """The last record of each golden console (fixtures/golden/, HW-34) as the inventory both languages read from it."""
+    out = []
+    for path in sorted((pathlib.Path(ROOT) / "fixtures" / "golden").glob("*.console")):
+        record = [json.loads(line) for line in path.read_text().splitlines() if '{"t":"fp"' in line][-1]
+        out.append({"name": f"golden {path.stem}", "in": {"record": record}, "out": br.inventory_from_record(record)})
+    return out
 
 
 def main():
