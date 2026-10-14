@@ -241,9 +241,7 @@ def inventory_from_lines(lines, record=None):
             inv["panel_class"] = ln["declared"]
         elif t == "verdict" and _is_int(ln.get("backlight")):
             inv["backlight"] = ln["backlight"]
-        elif t == "touch_bus" and _is_int(ln.get("sda")) and _is_int(ln.get("scl")):
-            inv["touch_bus"] = {"sda": ln["sda"], "scl": ln["scl"]}
-    inv["touch_bus"] = touch_bus_of(inv["i2c"]) or inv["touch_bus"]
+    inv["touch_bus"] = touch_bus_of(inv["i2c"])
     return inv
 
 
