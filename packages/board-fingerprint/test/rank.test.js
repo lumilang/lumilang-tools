@@ -76,8 +76,9 @@ test("a v3 record's measured pins reach the inventory: the ESP32 classic run of 
     "34=R-- 35=R-- 36=R-- 37=R-- 38=R-- 39=R--";
   const inventory = br.inventoryFromRecord({ v: 3, chip: "ESP32", pins });
   assert.equal(Object.keys(inventory.pins).length, 34);
-  assert.deepEqual(inventory.pins["0"], { state: "free", mv: 128, mv_up: 3139 });
-  assert.deepEqual(inventory.pins["27"], { state: "held_low", mv: 128, mv_up: 751 });
+  assert.deepEqual(inventory.pins["0"], { state: "free", mv: 128, mv_up: 3139, mv_both: 1468, spread: 1, decay: null });
+  assert.deepEqual(inventory.pins["27"], { state: "held_low", mv: 128, mv_up: 751, mv_both: 473, spread: 0, decay: null });
+  const unread = { mv_both: -1, spread: -1, decay: null };
   assert.deepEqual(br.inventoryFromRecord({ v: 2, chip: "ESP32", pins: "12=H11:31,30 5=H11" }).pins,
-    { 12: { state: "held_high", mv: 3000, mv_up: 3100 }, 5: { state: "held_high", mv: -1, mv_up: -1 } }, "v2 as before");
+    { 12: { state: "held_high", mv: 3000, mv_up: 3100, ...unread }, 5: { state: "held_high", mv: -1, mv_up: -1, ...unread } }, "v2 as before");
 });

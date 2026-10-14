@@ -291,234 +291,699 @@
      "0": {
       "state": "free",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "dnn",
+       "idle": null,
+       "rpu": -3,
+       "fpd": -3,
+       "rf": -3,
+       "ff": -3,
+       "er": null,
+       "ef": null,
+       "sp": null,
+       "unstable": false
+      }
      },
      "1": {
       "state": "held_low",
       "mv": 0,
-      "mv_up": 400
+      "mv_up": 400,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "2": {
       "state": "held_low",
       "mv": 0,
-      "mv_up": 400
+      "mv_up": 400,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "3": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 1500
+      "mv_up": 1500,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "4": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 2900
+      "mv_up": 2900,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnn",
+       "idle": 0,
+       "rpu": 3952,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "5": {
       "state": "held_low",
       "mv": 0,
-      "mv_up": 1100
+      "mv_up": 1100,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "6": {
       "state": "held_low",
       "mv": 800,
-      "mv_up": 1000
+      "mv_up": 1000,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "7": {
       "state": "held_low",
       "mv": 700,
-      "mv_up": 900
+      "mv_up": 900,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "8": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 2500
+      "mv_up": 2500,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnn",
+       "idle": 0,
+       "rpu": 3954,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "9": {
       "state": "held_low",
       "mv": 0,
-      "mv_up": 1100
+      "mv_up": 1100,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "10": {
       "state": "held_low",
       "mv": 0,
-      "mv_up": 1200
+      "mv_up": 1200,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "11": {
       "state": "held_low",
       "mv": 0,
-      "mv_up": 1000
+      "mv_up": 1000,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hun",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": 28,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": true
+      }
      },
      "12": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 1800
+      "mv_up": 1800,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnn",
+       "idle": 0,
+       "rpu": 3954,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "13": {
       "state": "held_low",
       "mv": 700,
-      "mv_up": 900
+      "mv_up": 900,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 0,
+       "rpu": -1,
+       "fpd": -2,
+       "rf": -1,
+       "ff": -2,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "14": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 2400
+      "mv_up": 2400,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bmn",
+       "idle": 0,
+       "rpu": 3954,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": 18269,
+       "er": 0,
+       "ef": 9,
+       "sp": 9,
+       "unstable": false
+      }
      },
      "15": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 1500
+      "mv_up": 1500,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnn",
+       "idle": 0,
+       "rpu": 3954,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "16": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 1500
+      "mv_up": 1500,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnn",
+       "idle": 0,
+       "rpu": 3954,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "17": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 1500
+      "mv_up": 1500,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bmn",
+       "idle": 0,
+       "rpu": 3954,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": 10456,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": true
+      }
      },
      "18": {
       "state": "analog",
       "mv": 0,
-      "mv_up": 1400
+      "mv_up": 1400,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnn",
+       "idle": 0,
+       "rpu": 3954,
+       "fpd": 3956,
+       "rf": -1,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "19": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "20": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "21": {
       "state": "free",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bmn",
+       "idle": 0,
+       "rpu": 3950,
+       "fpd": 3958,
+       "rf": -1,
+       "ff": 4084,
+       "er": 0,
+       "ef": 67,
+       "sp": 3,
+       "unstable": false
+      }
      },
      "26": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "27": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "28": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "29": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "30": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "31": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "32": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "33": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "34": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "35": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "36": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "37": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "38": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 1,
+       "rpu": -2,
+       "fpd": -1,
+       "rf": -2,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "39": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 1,
+       "rpu": -2,
+       "fpd": -1,
+       "rf": -2,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "40": {
       "state": "free",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnu",
+       "idle": 1,
+       "rpu": 3749,
+       "fpd": 3755,
+       "rf": 26,
+       "ff": -1,
+       "er": 1,
+       "ef": 0,
+       "sp": 0,
+       "unstable": false
+      }
      },
      "41": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 1,
+       "rpu": -2,
+       "fpd": -1,
+       "rf": -2,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "42": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 1,
+       "rpu": -2,
+       "fpd": -1,
+       "rf": -2,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "43": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "44": {
       "state": "reserved",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
      },
      "45": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "dnn",
+       "idle": null,
+       "rpu": -3,
+       "fpd": -3,
+       "rf": -3,
+       "ff": -3,
+       "er": null,
+       "ef": null,
+       "sp": null,
+       "unstable": false
+      }
      },
      "46": {
       "state": "free",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bun",
+       "idle": 0,
+       "rpu": 3749,
+       "fpd": 3755,
+       "rf": -1,
+       "ff": 25,
+       "er": 0,
+       "ef": 1,
+       "sp": 0,
+       "unstable": false
+      }
      },
      "47": {
       "state": "free",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "bnn",
+       "idle": 0,
+       "rpu": 3749,
+       "fpd": 3755,
+       "rf": -1,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      },
      "48": {
       "state": "held_high",
       "mv": -1,
-      "mv_up": -1
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "c": "hnn",
+       "idle": 1,
+       "rpu": -2,
+       "fpd": -1,
+       "rf": -2,
+       "ff": -1,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "unstable": false
+      }
      }
     },
     "panel_class": null,
     "taken": [],
     "touch_bus": null,
     "backlight": null,
-    "i2c": []
+    "i2c": [],
+    "adc": null,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "cpu_mhz": 160,
+     "temp_dc": 318
+    }
    },
    "out": {
     "version": "probe-rank/2",

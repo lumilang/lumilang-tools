@@ -69,6 +69,10 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
 - `vectors/*.json` are written by `python3 python/make_vectors.py` from `vectors/inputs/` (hand-written cases and
   synthetic scans from display-fleet's `probe/test/fingerprint_sim.py`) and the bench library. `npm test` runs both
   implementations against them.
+- `fixtures/golden/*.console` are the golden records (HW-34): display-fleet's `make -C probe/test/host golden-write` writes one per
+  board profile from the probe's host build (simulated pads, not a board's values), beside a recorded DEV run
+  (`dev-35984978-esp32-classic`). `test/golden.test.js` reads each losslessly into `inventoryFromRecord`, and
+  `vectors/rank_inventory.json` holds the Python twin to the same inventories.
 
 ## Setup sessions (`@lumilang/board-fingerprint/setup`, `python/board_setup.py`)
 
