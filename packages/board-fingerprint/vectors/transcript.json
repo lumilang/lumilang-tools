@@ -143,6 +143,7 @@
          "mvd": null
         }
        },
+       "adc": null,
        "decay_mode": null,
        "decay_raw": null,
        "decay": null,
@@ -221,6 +222,7 @@
          "mvd": null
         }
        },
+       "adc": null,
        "decay_mode": null,
        "decay_raw": null,
        "decay": null,
@@ -304,6 +306,7 @@
          "mvd": null
         }
        },
+       "adc": null,
        "decay_mode": null,
        "decay_raw": null,
        "decay": null,
@@ -388,6 +391,7 @@
          "mvd": null
         }
        },
+       "adc": null,
        "decay_mode": null,
        "decay_raw": null,
        "decay": null,

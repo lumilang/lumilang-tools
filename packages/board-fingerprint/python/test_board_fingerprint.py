@@ -75,6 +75,12 @@ class Vectors(unittest.TestCase):
             for c in cases(name):
                 self.assertEqual(norm(f(c)), c["out"], f"{name}: {c['name']}")
 
+    def test_external_pull_vectors(self):
+        """The same file as the firmware's probe/test/vectors/external_pull.json."""
+        for c in cases("external_pull"):
+            got = bf.external_pull_ohms(c["millivolts"], c["top"], c["up"])
+            self.assertEqual([got["ohms"], got["low"], got["high"]], c["ohms"], c["name"])
+
     def test_match_vectors(self):
         libs = {"bench": json.load(open(os.path.join(ROOT, "library.json"))),
                 "synthetic": dict(json.load(open(os.path.join(ROOT, "vectors", "inputs", "synthetic.json")))["library"],

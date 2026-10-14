@@ -1,7 +1,7 @@
 # @lumilang/board-fingerprint
 
 **Experimental.** Board detection needs data to work: with a handful of scanned boards in the library it calls most
-boards new. This package holds the board fingerprint record v2 and its matcher, the setup questions, the board
+boards new. This package holds the board fingerprint record (v3; v2 as panels on older firmware send it) and its matcher, the setup questions, the board
 library, the identify-step texts, the setup-record and contribution builders and the promotion rule. The flashing page, Home Assistant and the fleet API use it. There are two
 implementations, `index.js` (ESM, no dependencies, no DOM, nothing Node-specific; types built by `tsc` from JSDoc)
 and `python/board_fingerprint.py` (standard library only). Both give exactly the outputs in `vectors/*.json`. The
@@ -50,8 +50,11 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
   `pdk` in the model), at most three, each with `dont_know`.
 - Using the identify service records the session (a setup record); picking a board from the list sends nothing.
   `IDENTIFY_LINK_TEXT` is the one line beside "Identify my board"; `TOS_SENTENCE` the terms' usage sentence.
-- Record v2 is additive: fields are only added within v2, all optional. `parseRecord` ignores a field it does not
-  know and lists it in `warnings`; `knownRecord` is what is stored and sent on.
+- A record is additive within its version: fields are only added, all optional. `parseRecord` reads v3 and v2 and
+  ignores a field it does not know, listing it in `warnings`; `knownRecord` is what is stored and sent on. v3 carries
+  full millivolts and an `adc` block, and its pulled cycles time a register flip; a v3 pin's `mvu`/`mvd` are its
+  millivolts in hundreds, so the matcher compares both versions alike. `externalPullOhms` is the firmware's
+  resistance formula, held with it to `vectors/external_pull.json`.
 - `buildContribution` checks the optional contribution (maker, model, shop link, photo type and size) and requires
   the `CONTRIBUTION_LICENCE_VERSION` tick box (text under CC0 1.0; the photo only verifies and is deleted). `confirmationWeight` and `promote` score soft confirmations and say
   which fingerprint → board clusters may enter the library (`PROMOTE`: QR 1.0, digits 0.5, skipped 0.25, failed

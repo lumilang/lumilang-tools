@@ -1,10 +1,12 @@
-// @lumilang/board-fingerprint: the board fingerprint record v2, its matcher, the setup questions, the library
-// loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific. python/board_fingerprint.py
-// is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38
+// @lumilang/board-fingerprint: the board fingerprint record (v3, and v2 as stored), its matcher, the setup
+// questions, the library loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific.
+// python/board_fingerprint.py is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38
 
 export const VERSION = "0.2.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
-export const RECORD_V = 2;
+export const RECORD_V = 3;
+/** Record versions this build reads: v2 is what panels on older firmware send and what is stored. */
+export const RECORD_VERSIONS = [2, 3];
 export const QS = 2;
 /** Question-set versions this build reads; qs 1 answers are a subset of qs 2's and mean the same. */
 export const QS_READ = [1, 2];
@@ -34,14 +36,19 @@ const CLASSES = "FHLAXUORBN";
 const PSRAM_MODES = ["oct", "quad", "hex", "none"];
 const PSRAM_SRC = ["efuse", "mr", "none"];
 const RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
-  "con", "usb", "pins", "temp_dc", "decay", "i2c", "user"];
-const DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "pins"];
+  "con", "usb", "pins", "adc", "temp_dc", "decay", "i2c", "user"];
+const DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "method", "input", "polls",
+  "poll_cyc", "floor_cyc", "pins"];
+const ADC_KEYS = ["path", "scheme", "atten", "settle_us", "n", "pull_held", "ref"];
 const HEX2 = /^[0-9a-f]{2}$/;
 const HEX4 = /^[0-9a-f]{4}$/;
 const PRINTABLE = /^[\x20-\x7e]*$/;
 const PIN_ENTRY = /^(\d{1,2})=([FHLAXUORBN])([01-])([01-])(?::(\d{1,2}|-),(\d{1,2}|-))?$/;
+/** v3: full millivolts under the pull-up, the pull-down and both, and the largest gap between two repeats. */
+const PIN_ENTRY_V3 = /^(\d{1,2})=([FHLAXUORBN])([01-])([01-])(?::(\d{1,4}|-),(\d{1,4}|-),(\d{1,4}|-)(?:~(\d{1,4}))?)?$/;
 const DECAY_DECLINED = /^(\d{1,2})=dnn$/;
-const DECAY_ENTRY = /^(\d{1,2})=([bsvh])([umn])([umn])([01-]):(-?\d{1,9}),(-?\d{1,9}),(-?\d{1,9}),(-?\d{1,9}),(\d{1,6}|-),(\d{1,6}|-),(\d{1,3}|-)(!?)$/;
+/** A pulled cell `-` and the pull class `-` occur only in a v2 record re-encoded offline (method cfg). */
+const DECAY_ENTRY = /^(\d{1,2})=([bsvh-])([umn])([umn])([01-]):(-?\d{1,9}|-),(-?\d{1,9}|-),(-?\d{1,9}),(-?\d{1,9}),(\d{1,6}|-),(\d{1,6}|-),(\d{1,3}|-)(!?)$/;
 const DECLINED = -3; // the codes a decay cell carries instead of a time: -1 no crossing, -2 could not start, -3 declined
 
 /** floor(x * 1e6 + 0.5) / 1e6: the one rounding both implementations use. */
@@ -53,15 +60,16 @@ const intOrNull = (x, lo, hi) => x === null || (isInt(x) && x >= lo && x <= hi);
 // ---------------------------------------------------------------------------------------------- the record
 
 /**
- * Record check (v2): the only version; any other is refused. Fields may only be added within v2, and every added field
- * is optional. A reader ignores a field it does not know and reports it as a warning, never an error. -> {errors, warnings}, `field:code` strings in a fixed order.
+ * Record check: v3, and v2 as panels on older firmware send it and as it is stored; any other version is refused. Fields
+ * may only be added within a version, and every added field is optional. A reader ignores a field it does not know and
+ * reports it as a warning, never an error. -> {errors, warnings}, `field:code` strings in a fixed order.
  */
 export function checkRecord(r) {
   const e = [];
   if (!isObj(r)) return { errors: ["record:type"], warnings: [] };
   const w = unknownKeys(r);
   if ("t" in r && r.t !== "fp") e.push("t:value");
-  if (r.v !== RECORD_V) e.push("v:version");
+  if (!RECORD_VERSIONS.includes(r.v)) e.push("v:version");
   if (!["probe", "panel"].includes(r.src)) e.push("src:value");
   if (typeof r.fw !== "string" || r.fw.length < 1 || r.fw.length > 40 || !PRINTABLE.test(r.fw)) e.push("fw:value");
   if (!CHIPS.includes(r.chip)) e.push("chip:value");
@@ -99,7 +107,8 @@ export function checkRecord(r) {
       for (const k of ["vid", "pid"]) if (!(isInt(u[k]) && u[k] >= 0 && u[k] <= 0xffff)) e.push(`usb.${k}:value`);
     }
   }
-  if ("pins" in r && parsePins(r.pins) === null) e.push("pins:syntax");
+  if ("pins" in r && parsePins(r.pins, r.v) === null) e.push("pins:syntax");
+  if ("adc" in r) e.push(...checkAdc(r));
   if ("cpu_mhz" in r && !(isInt(r.cpu_mhz) && r.cpu_mhz >= 1 && r.cpu_mhz <= 1000)) e.push("cpu_mhz:value");
   if ("decay" in r) e.push(...checkDecay(r));
   else if ("temp_dc" in r) e.push("temp_dc:no_decay");
@@ -121,8 +130,25 @@ export const validateRecord = (r) => checkRecord(r).errors;
 
 const NESTED = {
   flash: ["mb", "mfr", "dev"], psram: ["mb", "mode", "vid", "src"], con: ["u0", "usj"], usb: ["vid", "pid"],
-  user: ["qs", "shape", "diagonal", "touch", "tech"], decay: DECAY_KEYS,
+  user: ["qs", "shape", "diagonal", "touch", "tech"], decay: DECAY_KEYS, adc: ADC_KEYS,
 };
+
+/** A v3 record's `adc` block (§1.2): how its millivolts were read; path 0 is a v2 record re-encoded offline. */
+function checkAdc(r) {
+  const a = r.adc;
+  if (r.v !== 3 || !isObj(a)) return ["adc:type"];
+  const e = [];
+  if (!(isInt(a.path) && a.path >= 0 && a.path <= 99)) e.push("adc.path:value");
+  if (!(Array.isArray(a.scheme) && a.scheme.length === 2 && a.scheme.every((s) => s === null || (typeof s === "string" && s.length <= 40 && PRINTABLE.test(s))))) e.push("adc.scheme:value");
+  for (const k of ["atten", "settle_us", "n"]) if (!(isInt(a[k]) && a[k] >= 0 && a[k] <= 1e6)) e.push(`adc.${k}:value`);
+  if (![true, false, null].includes(a.pull_held)) e.push("adc.pull_held:value");
+  const ref = a.ref;
+  const mvOk = (x) => isInt(x) && x >= 0 && x <= 3600;
+  if (ref !== null && !(isObj(ref) && isInt(ref.pin) && ref.pin >= 0 && ref.pin <= 63 && mvOk(ref.up) && mvOk(ref.dn) && (ref.both === null || mvOk(ref.both)))) e.push("adc.ref:value");
+  if ((ref === null) !== (a.pull_held === null)) e.push("adc.pull_held:ref");
+  if (!("pins" in r)) e.push("adc:no_pins");
+  return e;
+}
 /** The answers a person gave that stay with the fingerprint as attributes (`user`, src user; never firmware). */
 const USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"];
 const userAnswerOk = (q, a) => QUESTIONS.find((x) => x.id === q).answers.includes(a);
@@ -162,24 +188,51 @@ function ascending(keys) {
   return true;
 }
 
-/** `pins` string -> {gpio: {c, up, dn, mvu, mvd}} with string keys in ascending GPIO order, or null. */
-export function parsePins(s) {
+/** Full millivolts -> the hundreds a v2 record carried (0-31), so the matcher compares both versions alike. */
+const hundreds = (mv) => (mv === null ? null : Math.min(31, Math.floor((mv + 50) / 100)));
+
+/**
+ * `pins` string -> {gpio: {c, up, dn, mvu, mvd}} with string keys in ascending GPIO order, or null. A v3 entry also
+ * carries {mv_up, mv_dn, mv_both, spread} in full mV, and its mvu/mvd are those in hundreds. `v` holds the string to
+ * one version's grammar; without it either is read.
+ */
+export function parsePins(s, v = null) {
   if (typeof s !== "string" || s.length === 0) return null;
   const out = {};
   const gs = [];
+  const mv = (x) => (x === undefined || x === "-" ? null : Number(x));
+  const bit = (x) => (x === "-" ? null : Number(x));
   for (const part of s.split(" ")) {
-    const m = PIN_ENTRY.exec(part);
+    const m2 = v === 3 ? null : PIN_ENTRY.exec(part), m3 = m2 || v === 2 ? null : PIN_ENTRY_V3.exec(part), m = m2 || m3;
     if (!m) return null;
     const g = Number(m[1]);
     if (g > 63) return null;
     gs.push(g);
-    const mv = (x) => (x === undefined || x === "-" ? null : Number(x));
-    const mvu = mv(m[5]), mvd = mv(m[6]);
-    if ((mvu !== null && mvu > 31) || (mvd !== null && mvd > 31)) return null;
-    const bit = (x) => (x === "-" ? null : Number(x));
-    out[String(g)] = { c: m[2], up: bit(m[3]), dn: bit(m[4]), mvu, mvd };
+    const p = { c: m[2], up: bit(m[3]), dn: bit(m[4]) };
+    if (m3) {
+      Object.assign(p, { mv_up: mv(m[5]), mv_dn: mv(m[6]), mv_both: mv(m[7]), spread: mv(m[8]) });
+      if ([p.mv_up, p.mv_dn, p.mv_both].some((x) => x !== null && x > 3600)) return null;
+      Object.assign(p, { mvu: hundreds(p.mv_up), mvd: hundreds(p.mv_dn) });
+    } else {
+      Object.assign(p, { mvu: mv(m[5]), mvd: mv(m[6]) });
+      if ((p.mvu !== null && p.mvu > 31) || (p.mvd !== null && p.mvd > 31)) return null;
+    }
+    out[String(g)] = p;
   }
   return ascending(gs) ? out : null;
+}
+
+/**
+ * The external resistance a reading implies (HW-12), the firmware's board_fingerprint_external_pull_ohms(): read under
+ * the internal pull-up (`up`) a pin held low has R·V/(top−V) to ground, under the pull-down a pin held high has
+ * R·(top−V)/V to the rail; `top` is a free pin's pull-up reading in the same run. -> {ohms, low, high} at the 45k pull and
+ * its 30k and 80k ends, rounded half up, -1 within 30 mV of either rail. vectors/external_pull.json is shared.
+ */
+export function externalPullOhms(millivolts, top, up) {
+  if (millivolts < 30 || millivolts > top - 30) return { ohms: -1, low: -1, high: -1 };
+  const lower = up ? millivolts : top - millivolts, upper = up ? top - millivolts : millivolts;
+  const at = (r) => Math.floor((r * lower + Math.floor(upper / 2)) / upper);
+  return { ohms: at(45000), low: at(30000), high: at(80000) };
 }
 
 /**
@@ -198,8 +251,8 @@ export function parseDecayPins(s) {
     if (DECAY_DECLINED.test(part)) {
       out[String(g)] = { c: "dnn", idle: null, rpu: DECLINED, fpd: DECLINED, rf: DECLINED, ff: DECLINED, er: null, ef: null, sp: null, unstable: false };
     } else if (m) {
-      const cells = [m[6], m[7], m[8], m[9]].map(Number);
-      if (cells.some((x) => x <= DECLINED)) return null; // -3 is the declined pin's alone
+      const cells = [m[6], m[7], m[8], m[9]].map(num);
+      if (cells.some((x) => x !== null && x <= DECLINED)) return null; // -3 is the declined pin's alone
       out[String(g)] = { c: m[2] + m[3] + m[4], idle: num(m[5]), rpu: cells[0], fpd: cells[1], rf: cells[2], ff: cells[3],
         er: num(m[10]), ef: num(m[11]), sp: num(m[12]), unstable: m[13] === "!" };
     } else return null;
@@ -212,12 +265,15 @@ export function parseDecayPins(s) {
 /** The held direction a pin's codes show: H (pulled rise -2, pulled fall -1), L (-1, -2), else "-". */
 export const heldDirection = (p) => (p.rpu === -2 && p.fpd === -1 ? "H" : p.rpu === -1 && p.fpd === -2 ? "L" : "-");
 
-/** The sweep's classes per pin, {gpio: "bmn"}, derived from the raw values with the sweep's own ceiling, as the probe does. */
+/**
+ * The sweep's classes per pin, {gpio: "bmn"}, derived from the raw values with the sweep's own ceiling, as the probe does.
+ * A v3 sweep (it names its `method`) has one median; v2's gpio_config timing split the S3 into pad groups.
+ */
 export function decayClasses(decay, chip) {
   const pins = parseDecayPins(decay.pins);
   const scan = { cap_us: decay.cap_us, trials: 1, pins: {} };
   for (const [g, p] of Object.entries(pins)) scan.pins[g] = { seq: 0, state: "", tr: [[p.rpu, p.fpd, p.rf, p.ff]] };
-  return deriveDecay(scan, chip);
+  return deriveDecay(scan, chip, { padGroups: !("method" in decay) });
 }
 
 /** The quick sweep cannot tell m from n, so the matcher reads m as n on both sides, at compare time only. */
@@ -237,13 +293,26 @@ function checkDecay(r) {
   }
   if (!["up", "down"].includes(d.order)) e.push("decay.order:value");
   if ("scan" in d && !(isInt(d.scan) && d.scan >= 1)) e.push("decay.scan:value");
+  if (r.v === 3) e.push(...checkDecayMethod(d));
   const pins = parseDecayPins(d.pins);
   if (pins === null) return [...e, "decay.pins:syntax"];
+  const unread = Object.values(pins).some((p) => p.rpu === null || p.fpd === null);
+  if (unread && !(r.v === 3 && d.method === "cfg")) e.push("decay.pins:unread");
   if (d.sweep === "quick" && Object.values(pins).some((p) => p.c.includes("m"))) e.push("decay.pins:alphabet");
   if (e.length === 0) {
     const derived = decayClasses(d, r.chip);
     if (Object.entries(pins).some(([g, p]) => derived[g] !== p.c)) e.push("decay.pins:class");
   }
+  return e;
+}
+
+/** v3's pulled-phase method (§1.3): `reg`, or `cfg` for a v2 record re-encoded offline; the poll period and floor raw. */
+function checkDecayMethod(d) {
+  const e = [];
+  if (!["reg", "cfg"].includes(d.method)) e.push("decay.method:value");
+  if (![undefined, null, "dedic", "gpio_in"].includes(d.input)) e.push("decay.input:value");
+  if (!(isInt(d.polls) && d.polls >= 1 && d.polls <= 1e6)) e.push("decay.polls:value");
+  for (const k of ["poll_cyc", "floor_cyc"]) if (!(k in d) || !intOrNull(d[k], 0, 1e9)) e.push(`decay.${k}:value`);
   return e;
 }
 
@@ -268,6 +337,7 @@ export function buildScan(lines) {
   if (begin === null || done === null) return null;
   const out = { v: 1 };
   for (const k of ["sweep", "cap_us", "trials", "pull_cap_us", "watch_us", "order", "cpu_mhz"]) out[k] = begin[k];
+  for (const k of ["input", "polls", "poll_cyc"]) if (k in begin) out[k] = begin[k];   // a register-flip sweep (v3)
   out.temp_dc = [begin.temp_dc ?? null, done.temp_dc ?? null];
   out.ms = done.ms;
   out.pins = Object.fromEntries(Object.entries(pins).sort((a, b) => Number(a[0]) - Number(b[0])));
@@ -293,10 +363,12 @@ export function checkScan(sc) {
 
 /**
  * Decay classes from a scan, as the record's `decay` string form {gpio: "bmn"}. `capUs` counts a crossing at or after it
- * as none, `trials` uses the first trials only, `skipHeld` leaves out the pins the inventory found held. The defaults
- * are the sweep's own settings, which reproduce what the firmware wrote.
+ * as none, `trials` uses the first trials only, `skipHeld` leaves out the pins the inventory found held, `padGroups`
+ * judges the S3's GPIO 26 and up against their own median (v2 timing; a register-flip scan names its `input`). The
+ * defaults are the sweep's own settings, which reproduce what the firmware wrote. A pulled time that is unread (null)
+ * gives the pull class `-`.
  */
-export function deriveDecay(sc, chip, { capUs = sc.cap_us, trials = sc.trials, skipHeld = false } = {}) {
+export function deriveDecay(sc, chip, { capUs = sc.cap_us, trials = sc.trials, skipHeld = false, padGroups = !("input" in sc) } = {}) {
   const obs = {};
   for (const [g, p] of Object.entries(sc.pins)) {
     const tr = p.tr.slice(0, trials);
@@ -304,15 +376,15 @@ export function deriveDecay(sc, chip, { capUs = sc.cap_us, trials = sc.trials, s
     const least = (xs) => (xs.length ? Math.min(...xs) : -1);
     obs[Number(g)] = {
       declined: tr[0][0] === -3,
-      rp: least(tr.map((t) => t[0]).filter((x) => x >= 0)),
+      rp: tr.some((t) => t[0] === null) ? null : least(tr.map((t) => t[0]).filter((x) => x >= 0)),
       fall: least(tr.map((t) => t[3]).filter((x) => x >= 0 && x < capUs)),
       rise: least(tr.map((t) => t[2]).filter((x) => x >= 0 && x < capUs)),
     };
   }
-  const grp = (g) => (chip === "ESP32-S3" && g >= 26 ? 1 : 0);
+  const grp = (g) => (padGroups && chip === "ESP32-S3" && g >= 26 ? 1 : 0);
   const med = {};
   for (const gr of [0, 1]) {
-    const v = Object.entries(obs).filter(([g, o]) => !o.declined && o.rp >= 0 && grp(Number(g)) === gr).map(([, o]) => o.rp)
+    const v = Object.entries(obs).filter(([g, o]) => !o.declined && o.rp !== null && o.rp >= 0 && grp(Number(g)) === gr).map(([, o]) => o.rp)
       .sort((a, b) => a - b);
     const n = v.length;
     med[gr] = n === 0 ? 0 : n % 2 ? v[(n - 1) / 2] : Math.floor((v[n / 2 - 1] + v[n / 2]) / 2);
@@ -326,7 +398,7 @@ export function deriveDecay(sc, chip, { capUs = sc.cap_us, trials = sc.trials, s
       continue;
     }
     const m = med[grp(g)];
-    const pull = o.rp < 0 ? "h" : o.rp * 100 < m * PULL_B_PCT ? "b" : o.rp < m * 3 ? "s" : "v";
+    const pull = o.rp === null ? "-" : o.rp < 0 ? "h" : o.rp * 100 < m * PULL_B_PCT ? "b" : o.rp < m * 3 ? "s" : "v";
     out[String(g)] = pull + cross(o.fall) + cross(o.rise);
   }
   return out;
@@ -446,7 +518,8 @@ function normalise(r) {
     psram: r.psram ? { mb: r.psram.mb ?? null, mode: r.psram.mode ?? null, vid: r.psram.vid ?? null, src: r.psram.src } : null,
     con: r.con ? { u0: r.con.u0 ?? null, usj: r.con.usj ?? null } : null,
     usb: r.usb ? { vid: r.usb.vid, pid: r.usb.pid } : null,
-    pins: "pins" in r ? parsePins(r.pins) : null,
+    pins: "pins" in r ? parsePins(r.pins, r.v) : null,
+    adc: isObj(r.adc) ? { ...r.adc } : null,
     ...normaliseDecay(r),
     temp_dc: r.temp_dc ?? null,
     i2c: "i2c" in r ? parseI2c(r.i2c) : null,
