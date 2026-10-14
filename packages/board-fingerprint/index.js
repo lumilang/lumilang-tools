@@ -1,10 +1,10 @@
-// @lumilang/board-fingerprint: the board fingerprint record v1, its matcher, the setup questions, the library
+// @lumilang/board-fingerprint: the board fingerprint record v2, its matcher, the setup questions, the library
 // loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific. python/board_fingerprint.py
 // is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38
 
 export const VERSION = "0.2.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
-export const RECORD_V = 1;
+export const RECORD_V = 2;
 export const QS = 2;
 /** Question-set versions this build reads; qs 1 answers are a subset of qs 2's and mean the same. */
 export const QS_READ = [1, 2];
@@ -25,7 +25,7 @@ export const EXPERIMENTAL =
 export const K = Object.freeze({
   T_PINS: 0.4, T_DECAY: 0.8, T_UNIT: 0.15, MARGIN_X: 1.5, MARGIN_ADD: 0.1, MIN_LOADED: 4, MIN_DECAY: 6,
   MV_DIFF: 3, W_DECAY: 0.5, W_I2C: 0.3, W_USB: 0.1, W_STRAP: 0.05,
-  Q_MIN_GAIN: 0.2, Q_MAX: 3, Q_MAX_OPTIONS: 8, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 1536,
+  Q_MIN_GAIN: 0.2, Q_MAX: 3, Q_MAX_OPTIONS: 8, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 3072,
 });
 
 export const CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"];
@@ -33,13 +33,16 @@ const MEASURED = "FHLAXU";
 const CLASSES = "FHLAXUORBN";
 const PSRAM_MODES = ["oct", "quad", "hex", "none"];
 const PSRAM_SRC = ["efuse", "mr", "none"];
-const RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "pkg", "blk", "strap", "rst", "flash", "psram",
-  "con", "usb", "pins", "decay", "decay_mode", "decay_quick", "temp_dc", "temp_dc_quick", "scan", "i2c", "user"];
+const RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
+  "con", "usb", "pins", "temp_dc", "decay", "i2c", "user"];
+const DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "pins"];
 const HEX2 = /^[0-9a-f]{2}$/;
 const HEX4 = /^[0-9a-f]{4}$/;
 const PRINTABLE = /^[\x20-\x7e]*$/;
 const PIN_ENTRY = /^(\d{1,2})=([FHLAXUORBN])([01-])([01-])(?::(\d{1,2}|-),(\d{1,2}|-))?$/;
-const DECAY_ENTRY = /^(\d{1,2})=([bsvhd])([umn])([umn])$/;
+const DECAY_DECLINED = /^(\d{1,2})=dnn$/;
+const DECAY_ENTRY = /^(\d{1,2})=([bsvh])([umn])([umn])([01-]):(-?\d{1,9}),(-?\d{1,9}),(-?\d{1,9}),(-?\d{1,9}),(\d{1,6}|-),(\d{1,6}|-),(\d{1,3}|-)(!?)$/;
+const DECLINED = -3; // the codes a decay cell carries instead of a time: -1 no crossing, -2 could not start, -3 declined
 
 /** floor(x * 1e6 + 0.5) / 1e6: the one rounding both implementations use. */
 export const r6 = (x) => Math.floor(x * 1e6 + 0.5) / 1e6;
@@ -50,9 +53,8 @@ const intOrNull = (x, lo, hi) => x === null || (isInt(x) && x >= lo && x <= hi);
 // ---------------------------------------------------------------------------------------------- the record
 
 /**
- * Record compatibility (v1): fields may only be added within v1, and every added field is optional. A reader
- * ignores a field it does not know and reports it as a warning, never an error; anything else is v2, which a v1
- * reader refuses. -> {errors, warnings}, `field:code` strings in a fixed order.
+ * Record check (v2): the only version; any other is refused. Fields may only be added within v2, and every added field
+ * is optional. A reader ignores a field it does not know and reports it as a warning, never an error. -> {errors, warnings}, `field:code` strings in a fixed order.
  */
 export function checkRecord(r) {
   const e = [];
@@ -98,18 +100,9 @@ export function checkRecord(r) {
     }
   }
   if ("pins" in r && parsePins(r.pins) === null) e.push("pins:syntax");
-  const dec = "decay" in r ? parseDecay(r.decay) : null;
-  if ("decay" in r && dec === null) e.push("decay:syntax");
-  if ("decay_mode" in r && !(["quick", "full"].includes(r.decay_mode) && "decay" in r)) e.push("decay_mode:value");
-  if (r.decay_mode === "quick" && dec && Object.values(dec).some((c) => c.includes("m"))) e.push("decay:alphabet");
-  if ("decay_quick" in r) {
-    const q = parseDecay(r.decay_quick);
-    if (q === null) e.push("decay_quick:syntax");
-    else if (Object.values(q).some((c) => c.includes("m"))) e.push("decay_quick:alphabet");
-    if (r.decay_mode === "quick" || !("decay" in r)) e.push("decay_quick:mode");
-  }
-  if ("scan" in r && !(isInt(r.scan) && r.scan >= 1)) e.push("scan:value");
-  for (const k of ["temp_dc", "temp_dc_quick"]) if (k in r && !intOrNull(r[k], -400, 1500)) e.push(`${k}:value`);
+  if ("cpu_mhz" in r && !(isInt(r.cpu_mhz) && r.cpu_mhz >= 1 && r.cpu_mhz <= 1000)) e.push("cpu_mhz:value");
+  if ("decay" in r) e.push(...checkDecay(r));
+  else if ("temp_dc" in r) e.push("temp_dc:no_decay");
   if ("i2c" in r && parseI2c(r.i2c) === null) e.push("i2c:syntax");
   if ("user" in r) {
     if (!isObj(r.user)) e.push("user:type");
@@ -128,7 +121,7 @@ export const validateRecord = (r) => checkRecord(r).errors;
 
 const NESTED = {
   flash: ["mb", "mfr", "dev"], psram: ["mb", "mode", "vid", "src"], con: ["u0", "usj"], usb: ["vid", "pid"],
-  user: ["qs", "shape", "diagonal", "touch", "tech"],
+  user: ["qs", "shape", "diagonal", "touch", "tech"], decay: DECAY_KEYS,
 };
 /** The answers a person gave that stay with the fingerprint as attributes (`user`, src user; never firmware). */
 const USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"];
@@ -189,24 +182,70 @@ export function parsePins(s) {
   return ascending(gs) ? out : null;
 }
 
-/** `decay` string -> {gpio: "bmn"}, or null. Classes are kept as written: stored records keep the full sweep's m. */
-export function parseDecay(s) {
+/**
+ * `decay.pins` string -> {gpio: {c, idle, rpu, fpd, rf, ff, er, ef, sp, unstable}} with string keys in ascending GPIO
+ * order, or null. `c` is the written class (`bmn`), the other fields the raw values (§1.3); a declined pin carries
+ * the code -3 in the four cells and null elsewhere.
+ */
+export function parseDecayPins(s) {
   if (typeof s !== "string" || s.length === 0) return null;
   const out = {};
   const gs = [];
+  const num = (x) => (x === "-" ? null : Number(x));
   for (const part of s.split(" ")) {
+    const g = Number(/^\d+/.exec(part)?.[0]);
     const m = DECAY_ENTRY.exec(part);
-    if (!m) return null;
-    const g = Number(m[1]);
+    if (DECAY_DECLINED.test(part)) {
+      out[String(g)] = { c: "dnn", idle: null, rpu: DECLINED, fpd: DECLINED, rf: DECLINED, ff: DECLINED, er: null, ef: null, sp: null, unstable: false };
+    } else if (m) {
+      const cells = [m[6], m[7], m[8], m[9]].map(Number);
+      if (cells.some((x) => x <= DECLINED)) return null; // -3 is the declined pin's alone
+      out[String(g)] = { c: m[2] + m[3] + m[4], idle: num(m[5]), rpu: cells[0], fpd: cells[1], rf: cells[2], ff: cells[3],
+        er: num(m[10]), ef: num(m[11]), sp: num(m[12]), unstable: m[13] === "!" };
+    } else return null;
     if (g > 63) return null;
     gs.push(g);
-    out[String(g)] = m[2] + m[3] + m[4];
   }
   return ascending(gs) ? out : null;
 }
 
+/** The held direction a pin's codes show: H (pulled rise -2, pulled fall -1), L (-1, -2), else "-". */
+export const heldDirection = (p) => (p.rpu === -2 && p.fpd === -1 ? "H" : p.rpu === -1 && p.fpd === -2 ? "L" : "-");
+
+/** The sweep's classes per pin, {gpio: "bmn"}, derived from the raw values with the sweep's own ceiling, as the probe does. */
+export function decayClasses(decay, chip) {
+  const pins = parseDecayPins(decay.pins);
+  const scan = { cap_us: decay.cap_us, trials: 1, pins: {} };
+  for (const [g, p] of Object.entries(pins)) scan.pins[g] = { seq: 0, state: "", tr: [[p.rpu, p.fpd, p.rf, p.ff]] };
+  return deriveDecay(scan, chip);
+}
+
 /** The quick sweep cannot tell m from n, so the matcher reads m as n on both sides, at compare time only. */
 export const foldDecay = (d) => (d === null ? null : Object.fromEntries(Object.entries(d).map(([g, c]) => [g, c.replace(/m/g, "n")])));
+
+/** A record's `decay` section -> `field:code` strings; empty means complete and consistent. */
+function checkDecay(r) {
+  const d = r.decay;
+  if (!isObj(d)) return ["decay:type"];
+  const e = [];
+  if (!("cpu_mhz" in r)) e.push("cpu_mhz:missing");
+  if (!("temp_dc" in r)) e.push("temp_dc:missing");
+  else if (!intOrNull(r.temp_dc, -400, 1500)) e.push("temp_dc:value");
+  if (!["quick", "full"].includes(d.sweep)) e.push("decay.sweep:value");
+  for (const [k, lo, hi] of [["cap_us", 1, 1e7], ["pull_cap_us", 1, 1e7], ["watch_us", 0, 1e7], ["trials", 1, 9]]) {
+    if (!(isInt(d[k]) && d[k] >= lo && d[k] <= hi)) e.push(`decay.${k}:value`);
+  }
+  if (!["up", "down"].includes(d.order)) e.push("decay.order:value");
+  if ("scan" in d && !(isInt(d.scan) && d.scan >= 1)) e.push("decay.scan:value");
+  const pins = parseDecayPins(d.pins);
+  if (pins === null) return [...e, "decay.pins:syntax"];
+  if (d.sweep === "quick" && Object.values(pins).some((p) => p.c.includes("m"))) e.push("decay.pins:alphabet");
+  if (e.length === 0) {
+    const derived = decayClasses(d, r.chip);
+    if (Object.entries(pins).some(([g, p]) => derived[g] !== p.c)) e.push("decay.pins:class");
+  }
+  return e;
+}
 
 // ---------------------------------------------------------------------------------------------- the raw scan
 // A scan is what a decay sweep measured, per pin and per trial: [pulled rise cycles, pulled fall cycles, first rise
@@ -391,30 +430,18 @@ export function sessionFromTranscript(text, { maxBytes = LOG_MAX_BYTES } = {}) {
   return out;
 }
 
-/**
- * `decay_mode` (absent means full: every record before the quick sweep), `decay_full` and `decay_quick` as written,
- * and `decay`, the form the matcher compares: the quick classes where the record has them, else the full ones, m as n.
- */
+/** `decay_mode` (the sweep that ran), `decay_raw` as written and `decay`, the form the matcher compares: classes derived from the raw values, m as n. */
 function normaliseDecay(r) {
-  const mode = "decay" in r ? r.decay_mode ?? "full" : null;
-  const written = "decay" in r ? parseDecay(r.decay) : null;
-  const full = mode === "full" ? written : null;
-  const quick = "decay_quick" in r ? parseDecay(r.decay_quick) : mode === "quick" ? written : null;
-  return { decay_mode: mode, decay_full: full, decay_quick: quick, decay: foldDecay(quick ?? full) };
-}
-
-/** Where one record holds both sweeps: {pins, agree}, the pins whose full class, m read as n, equals the quick one. */
-export function decayAgreement(r) {
-  const f = foldDecay(r.decay_full), q = r.decay_quick;
-  if (!f || !q) return { pins: 0, agree: 0 };
-  const G = Object.keys(f).filter((g) => g in q);
-  return { pins: G.length, agree: G.filter((g) => f[g] === q[g]).length };
+  if (!("decay" in r)) return { decay_mode: null, decay_raw: null, decay: null };
+  const d = r.decay, raw = parseDecayPins(d.pins);
+  const settings = Object.fromEntries(DECAY_KEYS.filter((k) => k !== "pins" && k in d).map((k) => [k, d[k]]));
+  return { decay_mode: d.sweep, decay_raw: { ...settings, cpu_mhz: r.cpu_mhz, temp_dc: r.temp_dc, pins: raw }, decay: foldDecay(decayClasses(d, r.chip)) };
 }
 
 function normalise(r) {
   const n = {
     v: r.v, src: r.src, fw: r.fw, chip: r.chip, rev: r.rev,
-    cores: r.cores ?? null, pkg: r.pkg ?? null, blk: r.blk ?? null, strap: r.strap ?? null, rst: r.rst ?? null,
+    cores: r.cores ?? null, cpu_mhz: r.cpu_mhz ?? null, pkg: r.pkg ?? null, blk: r.blk ?? null, strap: r.strap ?? null, rst: r.rst ?? null,
     flash: { mb: r.flash.mb, mfr: r.flash.mfr ?? null, dev: r.flash.dev ?? null },
     psram: r.psram ? { mb: r.psram.mb ?? null, mode: r.psram.mode ?? null, vid: r.psram.vid ?? null, src: r.psram.src } : null,
     con: r.con ? { u0: r.con.u0 ?? null, usj: r.con.usj ?? null } : null,
@@ -422,8 +449,6 @@ function normalise(r) {
     pins: "pins" in r ? parsePins(r.pins) : null,
     ...normaliseDecay(r),
     temp_dc: r.temp_dc ?? null,
-    temp_dc_quick: r.temp_dc_quick ?? null,
-    scan: r.scan ?? null,
     i2c: "i2c" in r ? parseI2c(r.i2c) : null,
     user: isObj(r.user) ? Object.fromEntries(USER_QUESTIONS.filter((q) => userAnswerOk(q, r.user[q])).map((q) => [q, r.user[q]])) : null,
   };

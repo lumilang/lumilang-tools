@@ -9,7 +9,7 @@
   "evidence": "GT911 answered on 19/20 and the run named ESP32-4827S043C; 480x272 RGB drawn (fixture esp32-4827s043-band-ranking)"
  },
  "fp": {
-  "v": 1,
+  "v": 2,
   "src": "probe",
   "fw": "dcbb820",
   "chip": "ESP32-S3",

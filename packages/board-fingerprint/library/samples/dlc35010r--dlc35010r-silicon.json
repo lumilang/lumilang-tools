@@ -9,7 +9,7 @@
   "evidence": "identified at rank 4 and drawn (fixture dlc35010r-success)"
  },
  "fp": {
-  "v": 1,
+  "v": 2,
   "src": "probe",
   "fw": "unknown",
   "chip": "ESP32-S3",

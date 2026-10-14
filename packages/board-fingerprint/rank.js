@@ -3,7 +3,7 @@
 // discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
-import { foldDecay, parseDecay, parsePins } from "./index.js";
+import { decayClasses, foldDecay, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/1";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
@@ -218,12 +218,11 @@ export const DESIGN_VERSION = "design/1";
 export const DESIGN = Object.freeze({ MIN_PINS: 6, SAME_UNIT: 0.035, SAME_MODEL: 0.1, DIFFERENT: 0.4 });
 const STRAPS = new Set(["0", "45"]);
 
-/** A record's decay classes per pin, m read as n, a held pin split by the direction its pin class shows (H or L); quick or full. */
-function designSignature(r, quick) {
-  const d = parseDecay(quick ? (r.decay_mode === "quick" ? r.decay : r.decay_quick) : r.decay_mode === "quick" ? null : r.decay);
-  if (!d) return null;
+/** A record's decay classes per pin, derived from its raw values, m read as n, a held pin split by the direction its pin class shows (H or L). */
+function designSignature(r) {
+  if (!r.decay) return null;
   const pins = parsePins(r.pins) ?? {}, out = {};
-  for (const [g, c] of Object.entries(foldDecay(d))) {
+  for (const [g, c] of Object.entries(foldDecay(decayClasses(r.decay, r.chip)))) {
     if (STRAPS.has(g)) continue;
     const dir = pins[g]?.c;
     out[g] = c[0] === "h" ? `h${dir === "H" || dir === "L" ? dir : "?"}${c.slice(1)}` : c;
@@ -233,14 +232,13 @@ function designSignature(r, quick) {
 
 /**
  * How far two records' boards are apart by decay alone -> {n, differ, d, verdict}: the share of shared pins (straps 0
- * and 45 left out) whose folded class or held direction differs; quick classes when either record has only those.
+ * and 45 left out) whose folded class or held direction differs.
  * Verdict same_unit, same_model, unsure, different_design, insufficient under DESIGN.MIN_PINS shared pins, or
  * different_chip: a GPIO number names another pin on other silicon.
  */
 export function designDistance(a, b) {
   if (a?.chip && b?.chip && a.chip !== b.chip) return { version: DESIGN_VERSION, n: 0, differ: 0, d: null, verdict: "different_chip" };
-  const quick = a?.decay_mode === "quick" || b?.decay_mode === "quick";
-  const sa = a && designSignature(a, quick), sb = b && designSignature(b, quick);
+  const sa = a && designSignature(a), sb = b && designSignature(b);
   const shared = sa && sb ? Object.keys(sa).filter((g) => g in sb) : [];
   const differ = shared.filter((g) => sa[g] !== sb[g]).length, n = shared.length;
   if (n < DESIGN.MIN_PINS) return { version: DESIGN_VERSION, n, differ, d: null, verdict: "insufficient" };

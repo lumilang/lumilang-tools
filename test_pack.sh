@@ -37,7 +37,7 @@ node --input-type=module -e '
   const { derive } = await import("@lumilang/theme");
   const { isSafety } = await import("@lumilang/ha-catalog");
   const bfp = await import("@lumilang/board-fingerprint");
-  if (bfp.IDENTIFY_LINK_TEXT !== "What identification records" || bfp.promote([]).length !== 0 || !bfp.parseRecord({v: 1, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: {mb: 16}}).ok) throw new Error("board-fingerprint: parseRecord()");
+  if (bfp.IDENTIFY_LINK_TEXT !== "What identification records" || bfp.promote([]).length !== 0 || !bfp.parseRecord({v: 2, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: {mb: 16}}).ok) throw new Error("board-fingerprint: parseRecord()");
   const { nextLine } = await import("@lumilang/board-fingerprint/setup");
   const { rankPinMaps } = await import("@lumilang/board-fingerprint/rank");
   const { railStep } = await import("@lumilang/board-fingerprint/rail");

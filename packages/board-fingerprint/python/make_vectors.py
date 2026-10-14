@@ -220,8 +220,6 @@ def build():
                        for c in cases["transcript"]]
     v["distance"] = [{"name": c["name"], "in": c["in"],
                       "out": finite(bf.distance(*(bf.parse_record(x)["record"] for x in c["in"])))} for c in cases["distance"]]
-    v["decay_agreement"] = [{"name": c["name"], "in": c["in"], "out": bf.decay_agreement(bf.parse_record(c["in"])["record"])}
-                            for c in cases["decay_agreement"]]
     v["scan"] = [{"name": c["name"], "in": c["in"], "out": (lambda sc: {"scan": sc, "errors": bf.check_scan(sc) if sc else []})(
         bf.build_scan(c["in"]))} for c in cases["scan"]]
     v["derive"] = [{"name": c["name"], "in": c["in"], "out": bf.derive_decay(c["in"]["scan"], c["in"]["chip"], **c["in"].get("opts", {}))}
@@ -269,7 +267,8 @@ def build():
     v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs(run)]
     decayed = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("decay")]
     pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
-    pairs.append(("a record without decay is insufficient", run["record"], decayed[0][2]))
+    undecayed = {k: x for k, x in run["record"].items() if k not in ("decay", "temp_dc", "cpu_mhz")}
+    pairs.append(("a record without decay is insufficient", undecayed, decayed[0][2]))
     v["design"] = [{"name": n, "in": [a, b], "out": br.design_distance(a, b)} for n, a, b in pairs]
     pinned = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("pins")]
     epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]

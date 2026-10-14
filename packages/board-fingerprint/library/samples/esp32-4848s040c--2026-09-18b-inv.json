@@ -9,7 +9,7 @@
   "evidence": "2026-10-07: GT911 on 19/45 confirmed, 480x480 ST7701 drew (fixture 4848s040-purple-*)"
  },
  "fp": {
-  "v": 1,
+  "v": 2,
   "src": "probe",
   "fw": "780159b",
   "chip": "ESP32-S3",

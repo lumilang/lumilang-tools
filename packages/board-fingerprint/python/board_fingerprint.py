@@ -1,4 +1,4 @@
-"""The board fingerprint record v1, its matcher, the setup questions, the library loader and the setup payload builder.
+"""The board fingerprint record v2, its matcher, the setup questions, the library loader and the setup payload builder.
 
 Pure standard library. The twin of ../index.js: same names in snake_case, same results on ../vectors/*.json.
 @req HW-34 @req HW-35 @req HW-36 @req HW-38
@@ -9,7 +9,7 @@ import math
 import re
 
 VERSION = "0.2.0"
-RECORD_V = 1
+RECORD_V = 2
 QS = 2
 # Question-set versions this build reads; qs 1 answers are a subset of qs 2's and mean the same.
 QS_READ = [1, 2]
@@ -34,20 +34,25 @@ EXPERIMENTAL = (
 K = {
     "T_PINS": 0.4, "T_DECAY": 0.8, "T_UNIT": 0.15, "MARGIN_X": 1.5, "MARGIN_ADD": 0.1, "MIN_LOADED": 4, "MIN_DECAY": 6,
     "MV_DIFF": 3, "W_DECAY": 0.5, "W_I2C": 0.3, "W_USB": 0.1, "W_STRAP": 0.05,
-    "Q_MIN_GAIN": 0.2, "Q_MAX": 3, "Q_MAX_OPTIONS": 8, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 1536,
+    "Q_MIN_GAIN": 0.2, "Q_MAX": 3, "Q_MAX_OPTIONS": 8, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 3072,
 }
 
 CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"]
 MEASURED = "FHLAXU"
 PSRAM_MODES = ["oct", "quad", "hex", "none"]
 PSRAM_SRC = ["efuse", "mr", "none"]
-RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "pkg", "blk", "strap", "rst", "flash", "psram",
-               "con", "usb", "pins", "decay", "decay_mode", "decay_quick", "temp_dc", "temp_dc_quick", "scan", "i2c", "user"]
+RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
+               "con", "usb", "pins", "temp_dc", "decay", "i2c", "user"]
+DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "pins"]
 HEX2 = re.compile(r"[0-9a-f]{2}")
 HEX4 = re.compile(r"[0-9a-f]{4}")
 PRINTABLE = re.compile(r"[\x20-\x7e]*")
 PIN_ENTRY = re.compile(r"([0-9]{1,2})=([FHLAXUORBN])([01-])([01-])(?::([0-9]{1,2}|-),([0-9]{1,2}|-))?")
-DECAY_ENTRY = re.compile(r"([0-9]{1,2})=([bsvhd])([umn])([umn])")
+DECAY_DECLINED = re.compile(r"([0-9]{1,2})=dnn")
+DECAY_ENTRY = re.compile(
+    r"([0-9]{1,2})=([bsvh])([umn])([umn])([01-]):(-?[0-9]{1,9}),(-?[0-9]{1,9}),(-?[0-9]{1,9}),(-?[0-9]{1,9}),"
+    r"([0-9]{1,6}|-),([0-9]{1,6}|-),([0-9]{1,3}|-)(!?)")
+DECLINED = -3  # the codes a decay cell carries instead of a time: -1 no crossing, -2 could not start, -3 declined
 
 
 def r6(x):
@@ -80,7 +85,7 @@ def _full(rx, s):
 # ------------------------------------------------------------------------------------------------- the record
 
 NESTED = {"flash": ["mb", "mfr", "dev"], "psram": ["mb", "mode", "vid", "src"], "con": ["u0", "usj"], "usb": ["vid", "pid"],
-          "user": ["qs", "shape", "diagonal", "touch", "tech"]}
+          "user": ["qs", "shape", "diagonal", "touch", "tech"], "decay": DECAY_KEYS}
 # The answers a person gave that stay with the fingerprint as attributes (`user`, src user; never firmware).
 USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"]
 
@@ -118,13 +123,13 @@ def known_record(r):
 
 
 def validate_record(r):
-    """The errors of check_record(): empty means a v1 reader accepts the record."""
+    """The errors of check_record(): empty means a reader accepts the record."""
     return check_record(r)["errors"]
 
 
 def check_record(r):
-    """Record compatibility (v1): fields are only added within v1, all optional. A reader ignores a field it does not
-    know and reports it as a warning; anything else is v2, which a v1 reader refuses. -> {errors, warnings}."""
+    """Record check (v2): the only version; any other is refused. Fields are only added within v2, all optional. A
+    reader ignores a field it does not know and reports it as a warning. -> {errors, warnings}."""
     e = []
     if not _is_obj(r):
         return {"errors": ["record:type"], "warnings": []}
@@ -188,26 +193,12 @@ def check_record(r):
                     e.append(f"usb.{k}:value")
     if "pins" in r and parse_pins(r["pins"]) is None:
         e.append("pins:syntax")
-    dec = parse_decay(r["decay"]) if "decay" in r else None
-    if "decay" in r and dec is None:
-        e.append("decay:syntax")
-    if "decay_mode" in r and not (r["decay_mode"] in ("quick", "full") and "decay" in r):
-        e.append("decay_mode:value")
-    if r.get("decay_mode") == "quick" and dec and any("m" in c for c in dec.values()):
-        e.append("decay:alphabet")
-    if "decay_quick" in r:
-        q = parse_decay(r["decay_quick"])
-        if q is None:
-            e.append("decay_quick:syntax")
-        elif any("m" in c for c in q.values()):
-            e.append("decay_quick:alphabet")
-        if r.get("decay_mode") == "quick" or "decay" not in r:
-            e.append("decay_quick:mode")
-    if "scan" in r and not (_is_int(r["scan"]) and r["scan"] >= 1):
-        e.append("scan:value")
-    for k in ("temp_dc", "temp_dc_quick"):
-        if k in r and not _int_or_null(r[k], -400, 1500):
-            e.append(f"{k}:value")
+    if "cpu_mhz" in r and not (_is_int(r["cpu_mhz"]) and 1 <= r["cpu_mhz"] <= 1000):
+        e.append("cpu_mhz:value")
+    if "decay" in r:
+        e.extend(_check_decay(r))
+    elif "temp_dc" in r:
+        e.append("temp_dc:no_decay")
     if "i2c" in r and parse_i2c(r["i2c"]) is None:
         e.append("i2c:syntax")
     if "user" in r:
@@ -272,21 +263,81 @@ def parse_pins(s):
     return out if _ascending(gs) else None
 
 
-def parse_decay(s):
-    """`decay` string -> {gpio: "bmn"}, or None. Classes are kept as written: stored records keep the full sweep's m."""
+def parse_decay_pins(s):
+    """`decay.pins` string -> {gpio: {c, idle, rpu, fpd, rf, ff, er, ef, sp, unstable}} in ascending GPIO order, or None.
+    `c` is the written class; the rest are the raw values (§1.3). A declined pin has the code -3 in the four cells."""
     if not isinstance(s, str) or not s:
         return None
     out, gs = {}, []
+
+    def num(x):
+        return None if x == "-" else int(x)
+
     for part in s.split(" "):
         m = DECAY_ENTRY.fullmatch(part)
-        if not m:
+        g = int(part.split("=")[0]) if re.match(r"[0-9]+=", part) else 0
+        if DECAY_DECLINED.fullmatch(part):
+            out[str(g)] = {"c": "dnn", "idle": None, "rpu": DECLINED, "fpd": DECLINED, "rf": DECLINED, "ff": DECLINED,
+                           "er": None, "ef": None, "sp": None, "unstable": False}
+        elif m:
+            cells = [int(m.group(i)) for i in (6, 7, 8, 9)]
+            if any(x <= DECLINED for x in cells):  # -3 is the declined pin's alone
+                return None
+            out[str(g)] = {"c": m.group(2) + m.group(3) + m.group(4), "idle": num(m.group(5)), "rpu": cells[0],
+                           "fpd": cells[1], "rf": cells[2], "ff": cells[3], "er": num(m.group(10)),
+                           "ef": num(m.group(11)), "sp": num(m.group(12)), "unstable": m.group(13) == "!"}
+        else:
             return None
-        g = int(m.group(1))
         if g > 63:
             return None
         gs.append(g)
-        out[str(g)] = m.group(2) + m.group(3) + m.group(4)
     return out if _ascending(gs) else None
+
+
+def held_direction(p):
+    """The held direction a pin's codes show: H (pulled rise -2, pulled fall -1), L (-1, -2), else "-"."""
+    return "H" if (p["rpu"], p["fpd"]) == (-2, -1) else "L" if (p["rpu"], p["fpd"]) == (-1, -2) else "-"
+
+
+def decay_classes(decay, chip):
+    """The sweep's classes per pin, {gpio: "bmn"}, derived from the raw values with the sweep's own ceiling."""
+    pins = parse_decay_pins(decay["pins"])
+    scan = {"cap_us": decay["cap_us"], "trials": 1,
+            "pins": {g: {"seq": 0, "state": "", "tr": [[p["rpu"], p["fpd"], p["rf"], p["ff"]]]} for g, p in pins.items()}}
+    return derive_decay(scan, chip)
+
+
+def _check_decay(r):
+    """A record's `decay` section -> `field:code` strings; empty means complete and consistent."""
+    d = r["decay"]
+    if not _is_obj(d):
+        return ["decay:type"]
+    e = []
+    if "cpu_mhz" not in r:
+        e.append("cpu_mhz:missing")
+    if "temp_dc" not in r:
+        e.append("temp_dc:missing")
+    elif not _int_or_null(r["temp_dc"], -400, 1500):
+        e.append("temp_dc:value")
+    if d.get("sweep") not in ("quick", "full"):
+        e.append("decay.sweep:value")
+    for k, lo, hi in (("cap_us", 1, 1e7), ("pull_cap_us", 1, 1e7), ("watch_us", 0, 1e7), ("trials", 1, 9)):
+        if not (_is_int(d.get(k)) and lo <= d[k] <= hi):
+            e.append(f"decay.{k}:value")
+    if d.get("order") not in ("up", "down"):
+        e.append("decay.order:value")
+    if "scan" in d and not (_is_int(d["scan"]) and d["scan"] >= 1):
+        e.append("decay.scan:value")
+    pins = parse_decay_pins(d.get("pins"))
+    if pins is None:
+        return e + ["decay.pins:syntax"]
+    if d.get("sweep") == "quick" and any("m" in p["c"] for p in pins.values()):
+        e.append("decay.pins:alphabet")
+    if not e:
+        derived = decay_classes(d, r["chip"])
+        if any(derived.get(g) != p["c"] for g, p in pins.items()):
+            e.append("decay.pins:class")
+    return e
 
 
 def fold_decay(d):
@@ -497,30 +548,23 @@ def _no_constant(name):
 
 
 def _normalise_decay(r):
-    """`decay_mode` (absent means full: every record before the quick sweep), `decay_full` and `decay_quick` as written,
-    and `decay`, the form the matcher compares: the quick classes where the record has them, else the full ones, m as n."""
-    mode = r.get("decay_mode", "full") if "decay" in r else None
-    written = parse_decay(r["decay"]) if "decay" in r else None
-    full = written if mode == "full" else None
-    quick = parse_decay(r["decay_quick"]) if "decay_quick" in r else written if mode == "quick" else None
-    return {"decay_mode": mode, "decay_full": full, "decay_quick": quick,
-            "decay": fold_decay(quick if quick is not None else full)}
-
-
-def decay_agreement(r):
-    """Where one record holds both sweeps: {pins, agree}, the pins whose full class, m read as n, equals the quick one."""
-    f, q = fold_decay(r["decay_full"]), r["decay_quick"]
-    if not f or not q:
-        return {"pins": 0, "agree": 0}
-    g = [k for k in f if k in q]
-    return {"pins": len(g), "agree": sum(1 for k in g if f[k] == q[k])}
+    """`decay_mode` (the sweep that ran), `decay_raw` as written and `decay`, the form the matcher compares: classes
+    derived from the raw values, m as n."""
+    if "decay" not in r:
+        return {"decay_mode": None, "decay_raw": None, "decay": None}
+    d = r["decay"]
+    settings = {k: d[k] for k in DECAY_KEYS if k != "pins" and k in d}
+    return {"decay_mode": d["sweep"],
+            "decay_raw": {**settings, "cpu_mhz": r.get("cpu_mhz"), "temp_dc": r.get("temp_dc"),
+                          "pins": parse_decay_pins(d["pins"])},
+            "decay": fold_decay(decay_classes(d, r["chip"]))}
 
 
 def _normalise(r):
     ps, cn, us = r.get("psram"), r.get("con"), r.get("usb")
     return {
         "v": r["v"], "src": r["src"], "fw": r["fw"], "chip": r["chip"], "rev": r["rev"],
-        "cores": r.get("cores"), "pkg": r.get("pkg"), "blk": r.get("blk"), "strap": r.get("strap"), "rst": r.get("rst"),
+        "cores": r.get("cores"), "cpu_mhz": r.get("cpu_mhz"), "pkg": r.get("pkg"), "blk": r.get("blk"), "strap": r.get("strap"), "rst": r.get("rst"),
         "flash": {"mb": r["flash"]["mb"], "mfr": r["flash"].get("mfr"), "dev": r["flash"].get("dev")},
         "psram": {"mb": ps.get("mb"), "mode": ps.get("mode"), "vid": ps.get("vid"), "src": ps["src"]} if ps else None,
         "con": {"u0": cn.get("u0"), "usj": cn.get("usj")} if cn else None,
@@ -528,8 +572,6 @@ def _normalise(r):
         "pins": parse_pins(r["pins"]) if "pins" in r else None,
         **_normalise_decay(r),
         "temp_dc": r.get("temp_dc"),
-        "temp_dc_quick": r.get("temp_dc_quick"),
-        "scan": r.get("scan"),
         "i2c": parse_i2c(r["i2c"]) if "i2c" in r else None,
         "user": {q: r["user"][q] for q in USER_QUESTIONS if _user_answer_ok(q, r["user"].get(q))}
         if _is_obj(r.get("user")) else None,
