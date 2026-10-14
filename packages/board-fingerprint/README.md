@@ -177,5 +177,5 @@ number; never the shown map's bus, its power enable or the live touch bus; `grou
 the probe's `lamp` records in `ctx.lines`, `search` is the white-first step (probe HW-86): the map alone drawn white (`map_trial`);
 lit, nothing driven tells `always_on` from `map_lamp`; dark, the groups held with it white (`group_search`), then the lit group
 halved to one pin (`halving`, `found`); `exhausted`, `lost` (answers contradict), `no_frame` (the map did not come up), `no_map`,
-`skip` (`ctx.tech` oled, amoled or e-paper). `search.test.commands` are the console lines, `lampMapLines` staging the map in 95-byte
+`skip` (`ctx.tech` oled, amoled or e-paper). `search.test.commands` are the console lines, `lampMapLines` staging the map (its colour order, byte swap and window gap included, for the probe's `draw`) in 95-byte
 lines, and `search.test.question` the person's question. vectors/rail.json and lamp.json.
