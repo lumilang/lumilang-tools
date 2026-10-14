@@ -329,13 +329,13 @@ function parseDecayPinsV4(s) {
 }
 
 /**
- * The pins a decay sweep and the pin race take, ascending: listed in `pins` and not reserved, owned or busy, and for the
- * quick sweep not held. The one rule: a pin it names that a v4 `decay.pins` leaves out did not cross. A record taken while a
+ * The pins a decay sweep and the pin race take, ascending: GPIO 0-48 listed in `pins` and not reserved, owned or busy, and
+ * for the quick sweep not held. The one rule: a pin it names that a v4 `decay.pins` leaves out did not cross. A record taken while a
  * panel is driven (pins B) may carry the session's decay: its written pins stand, and a busy pin left out is not known.
  */
 export function decayEligible(record, sweep = record?.decay?.sweep ?? "quick") {
   const pins = parsePins(record?.pins, record?.v === 2 ? 2 : 3) ?? {};
-  return Object.entries(pins).filter(([, p]) => !"ORB".includes(p.c) && !(sweep === "quick" && "HL".includes(p.c))).map(([g]) => Number(g));
+  return Object.entries(pins).filter(([g, p]) => Number(g) <= 48 && !"ORB".includes(p.c) && !(sweep === "quick" && "HL".includes(p.c))).map(([g]) => Number(g));
 }
 
 /** A record's decay classes {gpio: "bmn"}: v4 from the phases written over decayEligible, absent read as no crossing; v2/v3 as decayClasses. */

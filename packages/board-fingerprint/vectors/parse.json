@@ -6571,6 +6571,73 @@
     "warnings": [],
     "record": null
    }
+  },
+  {
+   "name": "v4 decay: the sweep takes GPIO 0-48, so a P4's GPIO 50 is not one",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-P4",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R-- 49=F10:3139,0,1650~0 50=F10:3139,0,1650~0",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=u40d41r2f3a0b0i0 1=u53d46r13f10a1b1 3=u79d56r35f24i1 4=u92d61r6f31s9 5=u105d66r17f38! 7=u41d76i1 8=u54d81r10f9 9=u67d86r21f16 50=u40"
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay.pins:eligible"
+    ],
+    "warnings": [],
+    "record": null
+   }
   }
  ]
 }
