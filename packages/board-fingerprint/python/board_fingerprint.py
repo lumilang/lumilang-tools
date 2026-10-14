@@ -445,15 +445,15 @@ def _parse_decay_pins_v4(s):
 
 
 def decay_eligible(record, sweep=None):
-    """The pins a decay sweep and the pin race take, ascending: listed in `pins` and not reserved, owned or busy, and for
-    the quick sweep not held. The one rule: a pin it names that a v4 `decay.pins` leaves out did not cross. A record
+    """The pins a decay sweep and the pin race take, ascending: GPIO 0-48 listed in `pins` and not reserved, owned or busy,
+    and for the quick sweep not held. The one rule: a pin it names that a v4 `decay.pins` leaves out did not cross. A record
     taken while a panel is driven (pins B) may carry the session's decay: its written pins stand, and a busy pin left
     out is not known."""
     record = record or {}
     if sweep is None:
         sweep = record.get("decay", {}).get("sweep", "quick") if _is_obj(record.get("decay")) else "quick"
     pins = parse_pins(record.get("pins"), 2 if record.get("v") == 2 else 3) or {}
-    return [int(g) for g, p in pins.items() if p["c"] not in "ORB" and not (sweep == "quick" and p["c"] in "HL")]
+    return [int(g) for g, p in pins.items() if int(g) <= 48 and p["c"] not in "ORB" and not (sweep == "quick" and p["c"] in "HL")]
 
 
 def decay_class(record):
