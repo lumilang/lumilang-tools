@@ -1,7 +1,7 @@
 // The golden records (fixtures/golden/): the probe's host build per board profile, its fp_host build (record v4 with the race),
 // and a recorded DEV run. The parser reads every fp line with no warning, and inventoryFromRecord carries every pin, I2C pair,
 // decay value, the adc block and the race. A v4 decay or race holds no negative number, and a pin decayEligible names that the
-// decay leaves out is derived as no crossing in every phase. @req HW-34 @req HW-95
+// decay leaves out is derived as no crossing in every phase. @req HW-34 @req HW-96
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
