@@ -610,7 +610,7 @@
    "in": {
     "record": {
      "t": "fp",
-     "v": 3,
+     "v": 4,
      "src": "probe",
      "fw": "host",
      "chip": "ESP32",
@@ -667,7 +667,73 @@
       "polls": 64,
       "poll_cyc": 1525,
       "floor_cyc": 80,
-      "pins": "0=bnn0:80,80,-1,-1,0,0,- 2=bnn1:110,118,-1,-1,0,0,- 4=snn1:140,146,-1,-1,0,0,- 15=bnn0:80,80,-1,-1,0,0,- 16=bnn1:95,98,-1,-1,0,0,- 17=bnn1:110,118,-1,-1,0,0,- 18=snn0:125,125,-1,-1,0,0,- 26=vun0:1470,938,-1,15,0,0,- 33=snn0:125,125,-1,-1,0,0,-"
+      "pins": "0=u80d80a0b0i0 2=u110d118a0b0i1 4=u140d146a0b0i1 15=u80d80a0b0i0 16=u95d98a0b0i1 17=u110d118a0b0i1 18=u125d125a0b0i0 26=u1470d938f15a0b0i0 33=u125d125a0b0i0"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       0,
+       2,
+       4,
+       15,
+       16,
+       17,
+       18,
+       26,
+       33
+      ],
+      "rise": [
+       [
+        8,
+        [
+         0,
+         15
+        ],
+        [
+         16
+        ],
+        [
+         2,
+         17
+        ],
+        [
+         18,
+         33
+        ],
+        [
+         4
+        ],
+        [
+         26
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        8,
+        [
+         0,
+         15
+        ],
+        [
+         16
+        ],
+        [
+         2,
+         17
+        ],
+        [
+         18,
+         33
+        ],
+        [
+         4
+        ],
+        [
+         26
+        ]
+       ]
+      ]
      },
      "i2c": [
       {
@@ -731,15 +797,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 80,
        "fpd": 80,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -758,15 +823,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 110,
        "fpd": 118,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -785,15 +849,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 140,
        "fpd": 146,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -884,15 +947,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 80,
        "fpd": 80,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -903,15 +965,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 95,
        "fpd": 98,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -922,15 +983,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 110,
        "fpd": 118,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -941,15 +1001,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 125,
        "fpd": 125,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1000,15 +1059,14 @@
       "mv_both": 928,
       "spread": 0,
       "decay": {
-       "c": "vun",
-       "idle": 0,
        "rpu": 1470,
        "fpd": 938,
-       "rf": -1,
+       "rf": null,
        "ff": 15,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1035,15 +1093,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 125,
        "fpd": 125,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1206,7 +1263,72 @@
      "cpu_mhz": 160,
      "temp_dc": null
     },
-    "race": null
+    "race": {
+     "n": 8,
+     "pins": [
+      0,
+      2,
+      4,
+      15,
+      16,
+      17,
+      18,
+      26,
+      33
+     ],
+     "rise": [
+      [
+       8,
+       [
+        0,
+        15
+       ],
+       [
+        16
+       ],
+       [
+        2,
+        17
+       ],
+       [
+        18,
+        33
+       ],
+       [
+        4
+       ],
+       [
+        26
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        0,
+        15
+       ],
+       [
+        16
+       ],
+       [
+        2,
+        17
+       ],
+       [
+        18,
+        33
+       ],
+       [
+        4
+       ],
+       [
+        26
+       ]
+      ]
+     ]
+    }
    }
   },
   {
@@ -1214,7 +1336,7 @@
    "in": {
     "record": {
      "t": "fp",
-     "v": 3,
+     "v": 4,
      "src": "probe",
      "fw": "host",
      "chip": "ESP32-S3",
@@ -1271,7 +1393,126 @@
       "polls": 64,
       "poll_cyc": 150,
       "floor_cyc": 49,
-      "pins": "0=bnn0:58,58,-1,-1,0,0,- 1=bnn1:73,76,-1,-1,0,0,- 2=snn1:88,96,-1,-1,0,0,- 3=snn0:103,103,-1,-1,0,0,- 4=snn1:118,124,-1,-1,0,0,- 5=bnn1:58,61,-1,-1,0,0,- 6=bnn0:73,73,-1,-1,0,0,- 7=snn1:88,92,-1,-1,0,0,- 8=bnu1:49,-1,0,-1,0,0,- 9=bnu1:50,-1,0,-1,0,0,- 10=bnn1:58,60,-1,-1,0,0,- 11=bnn1:73,79,-1,-1,0,0,- 12=snn0:88,88,-1,-1,0,0,- 13=snn1:103,108,-1,-1,0,0,- 14=snn1:118,131,-1,-1,0,0,- 15=bnn0:58,58,-1,-1,0,0,- 17=snn1:88,96,-1,-1,0,0,- 18=snn0:103,103,-1,-1,0,0,- 21=bnn0:73,73,-1,-1,0,0,- 38=snn1:103,113,-1,-1,0,0,- 39=snn0:118,118,-1,-1,0,0,- 40=bnn1:58,60,-1,-1,0,0,- 41=bnn1:73,79,-1,-1,0,0,- 42=snn0:88,88,-1,-1,0,0,- 45=bnn0:58,58,-1,-1,0,0,- 46=bnn1:73,76,-1,-1,0,0,- 47=snn1:88,96,-1,-1,0,0,- 48=snn0:103,103,-1,-1,0,0,-"
+      "pins": "0=u58d58a0b0i0 1=u73d76a0b0i1 2=u88d96a0b0i1 3=u103d103a0b0i0 4=u118d124a0b0i1 5=u58d61a0b0i1 6=u73d73a0b0i0 7=u88d92a0b0i1 8=u49r0a0b0i1 9=u50r0a0b0i1 10=u58d60a0b0i1 11=u73d79a0b0i1 12=u88d88a0b0i0 13=u103d108a0b0i1 14=u118d131a0b0i1 15=u58d58a0b0i0 17=u88d96a0b0i1 18=u103d103a0b0i0 21=u73d73a0b0i0 38=u103d113a0b0i1 39=u118d118a0b0i0 40=u58d60a0b0i1 41=u73d79a0b0i1 42=u88d88a0b0i0 45=u58d58a0b0i0 46=u73d76a0b0i1 47=u88d96a0b0i1 48=u103d103a0b0i0"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       17,
+       18,
+       21,
+       38,
+       39,
+       40,
+       41,
+       42,
+       45,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        8,
+        [
+         8,
+         9
+        ],
+        [
+         0,
+         5,
+         10,
+         15,
+         40,
+         45
+        ],
+        [
+         1,
+         6,
+         11,
+         21,
+         41,
+         46
+        ],
+        [
+         2,
+         7,
+         12,
+         17,
+         42,
+         47
+        ],
+        [
+         3,
+         13,
+         18,
+         38,
+         48
+        ],
+        [
+         4,
+         14,
+         39
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        8,
+        [
+         0,
+         5,
+         10,
+         15,
+         40,
+         45
+        ],
+        [
+         1,
+         6,
+         11,
+         21,
+         41,
+         46
+        ],
+        [
+         2,
+         7,
+         12,
+         17,
+         42,
+         47
+        ],
+        [
+         3,
+         13,
+         18,
+         38,
+         48
+        ],
+        [
+         4,
+         14,
+         39
+        ]
+       ]
+      ]
      },
      "i2c": [
       {
@@ -1337,15 +1578,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 58,
        "fpd": 58,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1356,15 +1596,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 76,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1375,15 +1614,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 96,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1394,15 +1632,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 103,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1413,15 +1650,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 118,
        "fpd": 124,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1432,15 +1668,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 58,
        "fpd": 61,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1451,15 +1686,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 73,
        "fpd": 73,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1470,15 +1704,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 92,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1489,15 +1722,14 @@
       "mv_both": 0,
       "spread": 0,
       "decay": {
-       "c": "bnu",
-       "idle": 1,
        "rpu": 49,
-       "fpd": -1,
+       "fpd": null,
        "rf": 0,
-       "ff": -1,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1508,15 +1740,14 @@
       "mv_both": 0,
       "spread": 0,
       "decay": {
-       "c": "bnu",
-       "idle": 1,
        "rpu": 50,
-       "fpd": -1,
+       "fpd": null,
        "rf": 0,
-       "ff": -1,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1527,15 +1758,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 58,
        "fpd": 60,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1546,15 +1776,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 79,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1565,15 +1794,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 88,
        "fpd": 88,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1584,15 +1812,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 103,
        "fpd": 108,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1603,15 +1830,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 118,
        "fpd": 131,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1622,15 +1848,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 58,
        "fpd": 58,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1649,15 +1874,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 96,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1668,15 +1892,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 103,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1703,15 +1926,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 73,
        "fpd": 73,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1818,15 +2040,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 103,
        "fpd": 113,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1837,15 +2058,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 118,
        "fpd": 118,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1856,15 +2076,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 58,
        "fpd": 60,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1875,15 +2094,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 79,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1894,15 +2112,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 88,
        "fpd": 88,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1929,15 +2146,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 58,
        "fpd": 58,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -1948,15 +2164,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 76,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1967,15 +2182,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 96,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -1986,15 +2200,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 103,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      }
@@ -2111,7 +2324,125 @@
      "cpu_mhz": 160,
      "temp_dc": 243
     },
-    "race": null
+    "race": {
+     "n": 8,
+     "pins": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      21,
+      38,
+      39,
+      40,
+      41,
+      42,
+      45,
+      46,
+      47,
+      48
+     ],
+     "rise": [
+      [
+       8,
+       [
+        8,
+        9
+       ],
+       [
+        0,
+        5,
+        10,
+        15,
+        40,
+        45
+       ],
+       [
+        1,
+        6,
+        11,
+        21,
+        41,
+        46
+       ],
+       [
+        2,
+        7,
+        12,
+        17,
+        42,
+        47
+       ],
+       [
+        3,
+        13,
+        18,
+        38,
+        48
+       ],
+       [
+        4,
+        14,
+        39
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        0,
+        5,
+        10,
+        15,
+        40,
+        45
+       ],
+       [
+        1,
+        6,
+        11,
+        21,
+        41,
+        46
+       ],
+       [
+        2,
+        7,
+        12,
+        17,
+        42,
+        47
+       ],
+       [
+        3,
+        13,
+        18,
+        38,
+        48
+       ],
+       [
+        4,
+        14,
+        39
+       ]
+      ]
+     ]
+    }
    }
   },
   {
@@ -2119,7 +2450,7 @@
    "in": {
     "record": {
      "t": "fp",
-     "v": 3,
+     "v": 4,
      "src": "probe",
      "fw": "host",
      "chip": "ESP32-S3",
@@ -2176,7 +2507,131 @@
       "polls": 64,
       "poll_cyc": 150,
       "floor_cyc": 58,
-      "pins": "0=bnn0:58,58,-1,-1,0,0,- 1=bnn1:73,76,-1,-1,0,0,- 2=sun0:180,68,-1,0,0,0,- 3=snn0:103,103,-1,-1,0,0,- 4=snn1:118,124,-1,-1,0,0,- 5=bnn1:58,61,-1,-1,0,0,- 6=bnn0:73,73,-1,-1,0,0,- 7=bnn1:88,92,-1,-1,0,0,- 10=bnn1:58,60,-1,-1,0,0,- 11=bnn1:73,79,-1,-1,0,0,- 12=bnn0:88,88,-1,-1,0,0,- 13=snn1:103,108,-1,-1,0,0,- 14=snn1:118,131,-1,-1,0,0,- 15=bnn0:58,58,-1,-1,0,0,- 16=bnn1:73,76,-1,-1,0,0,- 17=bnn1:88,96,-1,-1,0,0,- 18=snn0:103,103,-1,-1,0,0,- 21=bnn0:73,73,-1,-1,0,0,- 38=vun0:1448,916,-1,15,0,0,- 39=snn0:118,118,-1,-1,0,0,- 40=bnn1:58,60,-1,-1,0,0,- 41=bnn1:73,79,-1,-1,0,0,- 42=bnn0:88,88,-1,-1,0,0,- 45=bnn0:58,58,-1,-1,0,0,- 46=bnn1:73,76,-1,-1,0,0,- 47=bnn1:88,96,-1,-1,0,0,- 48=snn0:103,103,-1,-1,0,0,-"
+      "pins": "0=u58d58a0b0i0 1=u73d76a0b0i1 2=u180d68f0a0b0i0 3=u103d103a0b0i0 4=u118d124a0b0i1 5=u58d61a0b0i1 6=u73d73a0b0i0 7=u88d92a0b0i1 10=u58d60a0b0i1 11=u73d79a0b0i1 12=u88d88a0b0i0 13=u103d108a0b0i1 14=u118d131a0b0i1 15=u58d58a0b0i0 16=u73d76a0b0i1 17=u88d96a0b0i1 18=u103d103a0b0i0 21=u73d73a0b0i0 38=u1448d916f15a0b0i0 39=u118d118a0b0i0 40=u58d60a0b0i1 41=u73d79a0b0i1 42=u88d88a0b0i0 45=u58d58a0b0i0 46=u73d76a0b0i1 47=u88d96a0b0i1 48=u103d103a0b0i0"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       21,
+       38,
+       39,
+       40,
+       41,
+       42,
+       45,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        8,
+        [
+         0,
+         5,
+         10,
+         15,
+         40,
+         45
+        ],
+        [
+         1,
+         6,
+         11,
+         16,
+         21,
+         41,
+         46
+        ],
+        [
+         7,
+         12,
+         17,
+         42,
+         47
+        ],
+        [
+         3,
+         13,
+         18,
+         48
+        ],
+        [
+         4,
+         14,
+         39
+        ],
+        [
+         2
+        ],
+        [
+         38
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        8,
+        [
+         0,
+         5,
+         10,
+         15,
+         40,
+         45
+        ],
+        [
+         2
+        ],
+        [
+         1,
+         6,
+         11,
+         16,
+         21,
+         41,
+         46
+        ],
+        [
+         7,
+         12,
+         17,
+         42,
+         47
+        ],
+        [
+         3,
+         13,
+         18,
+         48
+        ],
+        [
+         4,
+         14,
+         39
+        ],
+        [
+         38
+        ]
+       ]
+      ]
      },
      "i2c": [
       {
@@ -2244,15 +2699,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 58,
        "fpd": 58,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2263,15 +2717,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 76,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2282,15 +2735,14 @@
       "mv_both": 1120,
       "spread": 0,
       "decay": {
-       "c": "sun",
-       "idle": 0,
        "rpu": 180,
        "fpd": 68,
-       "rf": -1,
+       "rf": null,
        "ff": 0,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2301,15 +2753,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 103,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2320,15 +2771,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 118,
        "fpd": 124,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2339,15 +2789,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 58,
        "fpd": 61,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2358,15 +2807,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 73,
        "fpd": 73,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2377,15 +2825,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 92,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2412,15 +2859,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 58,
        "fpd": 60,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2431,15 +2877,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 79,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2450,15 +2895,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 88,
        "fpd": 88,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2469,15 +2913,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 103,
        "fpd": 108,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2488,15 +2931,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 118,
        "fpd": 131,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2507,15 +2949,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 58,
        "fpd": 58,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2526,15 +2967,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 76,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2545,15 +2985,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 96,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2564,15 +3003,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 103,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2599,15 +3037,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 73,
        "fpd": 73,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2714,15 +3151,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "vun",
-       "idle": 0,
        "rpu": 1448,
        "fpd": 916,
-       "rf": -1,
+       "rf": null,
        "ff": 15,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2733,15 +3169,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 118,
        "fpd": 118,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2752,15 +3187,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 58,
        "fpd": 60,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2771,15 +3205,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 79,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2790,15 +3223,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 88,
        "fpd": 88,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2825,15 +3257,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 58,
        "fpd": 58,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -2844,15 +3275,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 76,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2863,15 +3293,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 96,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -2882,15 +3311,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 103,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      }
@@ -3012,7 +3440,130 @@
      "cpu_mhz": 160,
      "temp_dc": 243
     },
-    "race": null
+    "race": {
+     "n": 8,
+     "pins": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      21,
+      38,
+      39,
+      40,
+      41,
+      42,
+      45,
+      46,
+      47,
+      48
+     ],
+     "rise": [
+      [
+       8,
+       [
+        0,
+        5,
+        10,
+        15,
+        40,
+        45
+       ],
+       [
+        1,
+        6,
+        11,
+        16,
+        21,
+        41,
+        46
+       ],
+       [
+        7,
+        12,
+        17,
+        42,
+        47
+       ],
+       [
+        3,
+        13,
+        18,
+        48
+       ],
+       [
+        4,
+        14,
+        39
+       ],
+       [
+        2
+       ],
+       [
+        38
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        0,
+        5,
+        10,
+        15,
+        40,
+        45
+       ],
+       [
+        2
+       ],
+       [
+        1,
+        6,
+        11,
+        16,
+        21,
+        41,
+        46
+       ],
+       [
+        7,
+        12,
+        17,
+        42,
+        47
+       ],
+       [
+        3,
+        13,
+        18,
+        48
+       ],
+       [
+        4,
+        14,
+        39
+       ],
+       [
+        38
+       ]
+      ]
+     ]
+    }
    }
   },
   {
@@ -3948,7 +4499,7 @@
    "in": {
     "record": {
      "t": "fp",
-     "v": 3,
+     "v": 4,
      "src": "probe",
      "fw": "host",
      "chip": "ESP32-S3",
@@ -4005,7 +4556,146 @@
       "polls": 64,
       "poll_cyc": 150,
       "floor_cyc": 58,
-      "pins": "0=bnn0:58,58,-1,-1,0,0,- 1=bnn1:73,76,-1,-1,0,0,- 2=bnn1:88,96,-1,-1,0,0,- 3=bnn0:103,103,-1,-1,0,0,- 4=vnn1:506,543,-1,-1,0,0,- 7=snn1:128,135,-1,-1,0,0,- 8=snn1:143,160,-1,-1,0,0,- 9=snn0:158,158,-1,-1,0,0,- 10=bnn1:58,60,-1,-1,0,0,- 11=bnn1:73,79,-1,-1,0,0,- 12=bnn0:88,88,-1,-1,0,0,- 13=bnn1:103,108,-1,-1,0,0,- 14=bnn1:118,131,-1,-1,0,0,- 15=vun0:1448,795,-1,15,0,0,- 16=hun0:-1,52,-1,0,0,0,- 17=hun0:-1,54,-1,0,0,0,- 18=hun0:-1,54,-1,0,0,0,- 21=bnn0:73,73,-1,-1,0,0,- 38=vun0:1448,916,-1,15,0,0,- 39=snn0:158,158,-1,-1,0,0,- 40=bnn1:98,103,-1,-1,0,0,- 41=bnn1:113,125,-1,-1,0,0,- 42=snn0:128,128,-1,-1,0,0,- 45=bnn0:98,98,-1,-1,0,0,- 46=bnn1:113,119,-1,-1,0,0,- 47=snn1:128,142,-1,-1,0,0,- 48=snn0:143,143,-1,-1,0,0,-"
+      "pins": "0=u58d58a0b0i0 1=u73d76a0b0i1 2=u88d96a0b0i1 3=u103d103a0b0i0 4=u506d543a0b0i1 7=u128d135a0b0i1 8=u143d160a0b0i1 9=u158d158a0b0i0 10=u58d60a0b0i1 11=u73d79a0b0i1 12=u88d88a0b0i0 13=u103d108a0b0i1 14=u118d131a0b0i1 15=u1448d795f15a0b0i0 16=d52f0a0b0i0 17=d54f0a0b0i0 18=d54f0a0b0i0 21=u73d73a0b0i0 38=u1448d916f15a0b0i0 39=u158d158a0b0i0 40=u98d103a0b0i1 41=u113d125a0b0i1 42=u128d128a0b0i0 45=u98d98a0b0i0 46=u113d119a0b0i1 47=u128d142a0b0i1 48=u143d143a0b0i0"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       21,
+       38,
+       39,
+       40,
+       41,
+       42,
+       45,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        8,
+        [
+         0,
+         10
+        ],
+        [
+         1,
+         11,
+         21
+        ],
+        [
+         2,
+         12
+        ],
+        [
+         40,
+         45
+        ],
+        [
+         3,
+         13
+        ],
+        [
+         14,
+         41,
+         46
+        ],
+        [
+         7,
+         42,
+         47
+        ],
+        [
+         8,
+         48
+        ],
+        [
+         9,
+         39
+        ],
+        [
+         4
+        ],
+        [
+         15,
+         38
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        8,
+        [
+         16,
+         17,
+         18
+        ],
+        [
+         0,
+         10
+        ],
+        [
+         1,
+         11,
+         21
+        ],
+        [
+         2,
+         12
+        ],
+        [
+         40,
+         45
+        ],
+        [
+         3,
+         13
+        ],
+        [
+         14,
+         41,
+         46
+        ],
+        [
+         7,
+         42,
+         47
+        ],
+        [
+         8,
+         48
+        ],
+        [
+         9,
+         39
+        ],
+        [
+         4
+        ],
+        [
+         15,
+         38
+        ]
+       ]
+      ]
      },
      "i2c": [
       {
@@ -4045,15 +4735,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 58,
        "fpd": 58,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4064,15 +4753,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 76,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4083,15 +4771,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 88,
        "fpd": 96,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4102,15 +4789,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 103,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4121,15 +4807,14 @@
       "mv_both": 1374,
       "spread": 0,
       "decay": {
-       "c": "vnn",
-       "idle": 1,
        "rpu": 506,
        "fpd": 543,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4156,15 +4841,14 @@
       "mv_both": 1340,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 128,
        "fpd": 135,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4175,15 +4859,14 @@
       "mv_both": 1340,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 143,
        "fpd": 160,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4194,15 +4877,14 @@
       "mv_both": 1340,
       "spread": 0,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 158,
        "fpd": 158,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4213,15 +4895,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 58,
        "fpd": 60,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4232,15 +4913,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 73,
        "fpd": 79,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4251,15 +4931,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 88,
        "fpd": 88,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4270,15 +4949,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 103,
        "fpd": 108,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4289,15 +4967,14 @@
       "mv_both": 1633,
       "spread": 0,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 118,
        "fpd": 131,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4308,15 +4985,14 @@
       "mv_both": 928,
       "spread": 0,
       "decay": {
-       "c": "vun",
-       "idle": 0,
        "rpu": 1448,
        "fpd": 795,
-       "rf": -1,
+       "rf": null,
        "ff": 15,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4327,15 +5003,14 @@
       "mv_both": 747,
       "spread": 0,
       "decay": {
-       "c": "hun",
-       "idle": 0,
-       "rpu": -1,
+       "rpu": null,
        "fpd": 52,
-       "rf": -1,
+       "rf": null,
        "ff": 0,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4346,15 +5021,14 @@
       "mv_both": 0,
       "spread": 0,
       "decay": {
-       "c": "hun",
-       "idle": 0,
-       "rpu": -1,
+       "rpu": null,
        "fpd": 54,
-       "rf": -1,
+       "rf": null,
        "ff": 0,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4365,15 +5039,14 @@
       "mv_both": 0,
       "spread": 0,
       "decay": {
-       "c": "hun",
-       "idle": 0,
-       "rpu": -1,
+       "rpu": null,
        "fpd": 54,
-       "rf": -1,
+       "rf": null,
        "ff": 0,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4400,15 +5073,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 73,
        "fpd": 73,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4515,15 +5187,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "vun",
-       "idle": 0,
        "rpu": 1448,
        "fpd": 916,
-       "rf": -1,
+       "rf": null,
        "ff": 15,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4534,15 +5205,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 158,
        "fpd": 158,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4553,15 +5223,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 98,
        "fpd": 103,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4572,15 +5241,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 113,
        "fpd": 125,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4591,15 +5259,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 128,
        "fpd": 128,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4626,15 +5293,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 0,
        "rpu": 98,
        "fpd": 98,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      },
@@ -4645,15 +5311,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "bnn",
-       "idle": 1,
        "rpu": 113,
        "fpd": 119,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4664,15 +5329,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 1,
        "rpu": 128,
        "fpd": 142,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 1,
        "unstable": false
       }
      },
@@ -4683,15 +5347,14 @@
       "mv_both": -1,
       "spread": -1,
       "decay": {
-       "c": "snn",
-       "idle": 0,
        "rpu": 143,
        "fpd": 143,
-       "rf": -1,
-       "ff": -1,
+       "rf": null,
+       "ff": null,
        "er": 0,
        "ef": 0,
        "sp": null,
+       "idle": 0,
        "unstable": false
       }
      }
@@ -4770,7 +5433,145 @@
      "cpu_mhz": 160,
      "temp_dc": 243
     },
-    "race": null
+    "race": {
+     "n": 8,
+     "pins": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      21,
+      38,
+      39,
+      40,
+      41,
+      42,
+      45,
+      46,
+      47,
+      48
+     ],
+     "rise": [
+      [
+       8,
+       [
+        0,
+        10
+       ],
+       [
+        1,
+        11,
+        21
+       ],
+       [
+        2,
+        12
+       ],
+       [
+        40,
+        45
+       ],
+       [
+        3,
+        13
+       ],
+       [
+        14,
+        41,
+        46
+       ],
+       [
+        7,
+        42,
+        47
+       ],
+       [
+        8,
+        48
+       ],
+       [
+        9,
+        39
+       ],
+       [
+        4
+       ],
+       [
+        15,
+        38
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        16,
+        17,
+        18
+       ],
+       [
+        0,
+        10
+       ],
+       [
+        1,
+        11,
+        21
+       ],
+       [
+        2,
+        12
+       ],
+       [
+        40,
+        45
+       ],
+       [
+        3,
+        13
+       ],
+       [
+        14,
+        41,
+        46
+       ],
+       [
+        7,
+        42,
+        47
+       ],
+       [
+        8,
+        48
+       ],
+       [
+        9,
+        39
+       ],
+       [
+        4
+       ],
+       [
+        15,
+        38
+       ]
+      ]
+     ]
+    }
    }
   },
   {
