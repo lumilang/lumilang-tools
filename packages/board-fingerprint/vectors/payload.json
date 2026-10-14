@@ -11,7 +11,7 @@
      "ip": "192.0.2.7"
     },
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "a2c4173",
      "chip": "ESP32-S3",
@@ -142,7 +142,7 @@
       "instance": "kq3n8x0aZ2"
      },
      "record": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -239,7 +239,7 @@
      "instance": "abcdefgh12"
     },
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "panel",
      "fw": "1.4.0",
      "chip": "ESP32-C3",
@@ -270,7 +270,7 @@
       "instance": "abcdefgh12"
      },
      "record": {
-      "v": 1,
+      "v": 2,
       "src": "panel",
       "fw": "1.4.0",
       "chip": "ESP32-C3",
@@ -301,15 +301,14 @@
      "kind": "page"
     },
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "flash": {
       "mb": 16
-     },
-     "mac": "02:00:00:00:00:01"
+     }
     }
    },
    "out": {
@@ -324,7 +323,7 @@
       "instance": null
      },
      "record": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "x",
       "chip": "ESP32-S3",
@@ -342,7 +341,7 @@
    "name": "no client kind",
    "in": {
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -366,7 +365,7 @@
       "instance": null
      },
      "record": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "x",
       "chip": "ESP32-S3",

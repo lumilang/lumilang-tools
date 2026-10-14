@@ -11,7 +11,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -47,7 +47,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -95,7 +95,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -129,7 +129,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -163,7 +163,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -199,7 +199,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -249,7 +249,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -283,7 +283,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -317,7 +317,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -351,7 +351,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -387,7 +387,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -438,7 +438,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -472,7 +472,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -506,7 +506,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -540,7 +540,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -574,7 +574,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -610,7 +610,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -662,7 +662,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -699,7 +699,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -747,7 +747,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -784,7 +784,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -832,7 +832,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -866,7 +866,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -900,7 +900,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -934,7 +934,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -968,7 +968,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -1002,7 +1002,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -1038,7 +1038,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -1091,7 +1091,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "unknown",
        "chip": "ESP32",
@@ -1118,7 +1118,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "unknown",
        "chip": "ESP32",
@@ -1145,7 +1145,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "unknown",
        "chip": "ESP32",
@@ -1174,7 +1174,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "unknown",
       "chip": "ESP32",
@@ -1217,7 +1217,7 @@
       "board": "corpus:esp32_8048s043c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "37c85f5",
        "chip": "ESP32-S3",
@@ -1260,7 +1260,7 @@
       "board": "corpus:esp32_8048s043c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "37c85f5",
        "chip": "ESP32-S3",
@@ -1303,7 +1303,7 @@
       "board": "corpus:esp32_8048s043c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "37c85f5",
        "chip": "ESP32-S3",
@@ -1348,7 +1348,7 @@
      "board": "corpus:esp32_8048s043c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "37c85f5",
       "chip": "ESP32-S3",
@@ -1407,7 +1407,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -1441,7 +1441,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "5c0466c",
        "chip": "ESP32-S3",
@@ -1475,7 +1475,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -1509,7 +1509,7 @@
       "board": "esp32-4848s040c",
       "variant": "same",
       "fp": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "a2c4173",
        "chip": "ESP32-S3",
@@ -1545,7 +1545,7 @@
      "board": "esp32-4848s040c",
      "rep": "s1",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "a2c4173",
       "chip": "ESP32-S3",
@@ -1587,7 +1587,7 @@
      "board": "esp32-4848s040c",
      "rep": "s2",
      "fp": {
-      "v": 1,
+      "v": 2,
       "src": "probe",
       "fw": "5c0466c",
       "chip": "ESP32-S3",

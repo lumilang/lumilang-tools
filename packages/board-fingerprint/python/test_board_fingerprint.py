@@ -94,7 +94,7 @@ class Rules(unittest.TestCase):
                 self.assertNotEqual(c["out"]["decision"], "match", c["name"])
 
     def test_infinite_across_chips(self):
-        a = bf.parse_record({"v": 1, "src": "probe", "fw": "x", "chip": "ESP32", "rev": 1, "flash": {"mb": 4}})["record"]
+        a = bf.parse_record({"v": 2, "src": "probe", "fw": "x", "chip": "ESP32", "rev": 1, "flash": {"mb": 4}})["record"]
         b = dict(a, chip="ESP32-S3")
         self.assertTrue(math.isinf(bf.distance(a, b)["d"]))
 
@@ -134,7 +134,8 @@ class Rules(unittest.TestCase):
             for sc in (s.get("scan") or {}).values():
                 chip = s["fp"]["chip"]
                 full = bf.derive_decay(sc, chip)
-                self.assertEqual(full, bf.parse_decay(s["fp"]["decay"]), f)
+                self.assertEqual(full, bf.decay_classes(s["fp"]["decay"], chip), f)
+                self.assertEqual(full, {g: p["c"] for g, p in bf.parse_decay_pins(s["fp"]["decay"]["pins"]).items()}, f)
                 quick = bf.derive_decay(sc, chip, cap_us=1000, trials=1, skip_held=True)
                 folded = bf.fold_decay(full)
                 n += len(quick)

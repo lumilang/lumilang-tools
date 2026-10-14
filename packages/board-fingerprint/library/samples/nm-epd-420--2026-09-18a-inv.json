@@ -9,7 +9,7 @@
   "evidence": "matched its own board file in stage 3 on three sessions; e-paper never driven to an image"
  },
  "fp": {
-  "v": 1,
+  "v": 2,
   "src": "probe",
   "fw": "5c0466c",
   "chip": "ESP32-S3",

@@ -80,11 +80,11 @@
   },
   {
    "name": "an fp line after a log prefix is indexed and parsed",
-   "in": "I (1234) fp: {\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\r\nnext\r\n",
+   "in": "I (1234) fp: {\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\r\nnext\r\n",
    "out": {
     "v": 1,
     "log": [
-     "I (1234) fp: {\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}",
+     "I (1234) fp: {\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}",
      "next"
     ],
     "dropped": 0,
@@ -100,12 +100,13 @@
      {
       "line": 0,
       "record": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "t",
        "chip": "ESP32-S3",
        "rev": 0,
        "cores": 2,
+       "cpu_mhz": null,
        "pkg": null,
        "blk": null,
        "strap": null,
@@ -143,12 +144,9 @@
         }
        },
        "decay_mode": null,
-       "decay_full": null,
-       "decay_quick": null,
+       "decay_raw": null,
        "decay": null,
        "temp_dc": null,
-       "temp_dc_quick": null,
-       "scan": null,
        "i2c": null,
        "user": null
       },
@@ -160,12 +158,12 @@
   },
   {
    "name": "an unknown field is a warning on the record",
-   "in": "\u001b[0;32mI (5) x\u001b[0m\n{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\",\"future\":1}\n",
+   "in": "\u001b[0;32mI (5) x\u001b[0m\n{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}",
    "out": {
     "v": 1,
     "log": [
      "\u001b[0;32mI (5) x\u001b[0m",
-     "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\",\"future\":1}"
+     "{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}"
     ],
     "dropped": 0,
     "truncated": false,
@@ -180,12 +178,13 @@
      {
       "line": 1,
       "record": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "t",
        "chip": "ESP32-S3",
        "rev": 0,
        "cores": 2,
+       "cpu_mhz": null,
        "pkg": null,
        "blk": null,
        "strap": null,
@@ -223,18 +222,13 @@
         }
        },
        "decay_mode": null,
-       "decay_full": null,
-       "decay_quick": null,
+       "decay_raw": null,
        "decay": null,
        "temp_dc": null,
-       "temp_dc_quick": null,
-       "scan": null,
        "i2c": null,
        "user": null
       },
-      "warnings": [
-       "future:unknown"
-      ]
+      "warnings": []
      }
     ],
     "malformed": 0
@@ -242,12 +236,12 @@
   },
   {
    "name": "a truncated fp line is kept, indexed as not ok, and the next line still parses",
-   "in": "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4\n{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n",
+   "in": "{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4\n{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n",
    "out": {
     "v": 1,
     "log": [
-     "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4",
-     "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}"
+     "{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4",
+     "{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}"
     ],
     "dropped": 0,
     "truncated": false,
@@ -267,12 +261,13 @@
      {
       "line": 1,
       "record": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "t",
        "chip": "ESP32-S3",
        "rev": 0,
        "cores": 2,
+       "cpu_mhz": null,
        "pkg": null,
        "blk": null,
        "strap": null,
@@ -310,12 +305,9 @@
         }
        },
        "decay_mode": null,
-       "decay_full": null,
-       "decay_quick": null,
+       "decay_raw": null,
        "decay": null,
        "temp_dc": null,
-       "temp_dc_quick": null,
-       "scan": null,
        "i2c": null,
        "user": null
       },
@@ -327,13 +319,13 @@
   },
   {
    "name": "a log line spliced into an fp line is malformed",
-   "in": "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"reI (9) wifi: up\nv\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n",
+   "in": "{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"reI (9) wifi: up\nv\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}\n",
    "out": {
     "v": 1,
     "log": [
-     "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"reI (9) wifi: up",
+     "{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"reI (9) wifi: up",
      "v\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}",
-     "{\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}"
+     "{\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"t\",\"chip\":\"ESP32-S3\",\"rev\":0,\"cores\":2,\"flash\":{\"mb\":4},\"psram\":{\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:31,30 1=H11\"}"
     ],
     "dropped": 0,
     "truncated": false,
@@ -353,12 +345,13 @@
      {
       "line": 2,
       "record": {
-       "v": 1,
+       "v": 2,
        "src": "probe",
        "fw": "t",
        "chip": "ESP32-S3",
        "rev": 0,
        "cores": 2,
+       "cpu_mhz": null,
        "pkg": null,
        "blk": null,
        "strap": null,
@@ -396,12 +389,9 @@
         }
        },
        "decay_mode": null,
-       "decay_full": null,
-       "decay_quick": null,
+       "decay_raw": null,
        "decay": null,
        "temp_dc": null,
-       "temp_dc_quick": null,
-       "scan": null,
        "i2c": null,
        "user": null
       },

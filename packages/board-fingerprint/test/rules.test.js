@@ -125,12 +125,12 @@ test("a single confirmation is never promoted without a maintainer, and an appro
   }
 });
 
-test("record v1 is additive: unknown fields are warnings, never errors, and never copied on", () => {
-  const r = bf.parseRecord({ v: 1, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16, jedec: "684018" }, newfield: 1 });
+test("record v2 is additive: unknown fields are warnings, never errors, and never copied on", () => {
+  const r = bf.parseRecord({ v: 2, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16, jedec: "684018" }, newfield: 1 });
   assert.equal(r.ok, true);
   assert.deepEqual(r.warnings, ["flash.jedec:unknown", "newfield:unknown"]);
-  assert.equal(bf.parseRecord({ v: 2, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16 } }).ok, false);
-  const p = bf.buildSetupPayload({ client: { kind: "page" }, record: { v: 1, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16, jedec: "1" }, mac: "02:00:00:00:00:01" } });
+  for (const v of [1, 3]) assert.deepEqual(bf.parseRecord({ v, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16 } }).errors, ["v:version"]);
+  const p = bf.buildSetupPayload({ client: { kind: "page" }, record: { v: 2, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16, jedec: "1" }, mac: "02:00:00:00:00:01" } });
   assert.deepEqual(Object.keys(p.payload.record.flash), ["mb"]);
   assert.ok(!("mac" in p.payload.record));
 });
@@ -152,7 +152,7 @@ test("the bench records fit the size budget", () => {
 });
 
 test("the schemas name the same vocabulary as the code", () => {
-  const rs = JSON.parse(readFileSync(new URL("../schema/record.v1.schema.json", import.meta.url), "utf8"));
+  const rs = JSON.parse(readFileSync(new URL("../schema/record.v2.schema.json", import.meta.url), "utf8"));
   assert.deepEqual(rs.properties.chip.enum, bf.CHIPS);
   const ss = JSON.parse(readFileSync(new URL("../schema/setup.v1.schema.json", import.meta.url), "utf8"));
   assert.equal(ss.properties.notice, undefined);
@@ -162,6 +162,7 @@ test("the schemas name the same vocabulary as the code", () => {
     const obj = typeof c.in === "string" ? JSON.parse(c.in.slice(c.in.indexOf("{"))) : c.in;
     for (const k of Object.keys(obj)) assert.ok(k in rs.properties || c.out.warnings.includes(`${k}:unknown`), `${c.name}: ${k}`);
     if (obj.pins) assert.match(obj.pins, new RegExp(rs.properties.pins.pattern));
+    if (obj.decay && typeof obj.decay === "object") assert.match(obj.decay.pins, new RegExp(rs.properties.decay.properties.pins.pattern), c.name);
   }
 });
 
@@ -181,7 +182,8 @@ test("scans rederive the recorded classes, and read as the quick sweep they agre
     const s = JSON.parse(readFileSync(new URL(f, dir), "utf8"));
     for (const sc of Object.values(s.scan || {})) {
       const full = bf.deriveDecay(sc, s.fp.chip);
-      assert.deepEqual(full, bf.parseDecay(s.fp.decay), f);
+      assert.deepEqual(full, bf.decayClasses(s.fp.decay, s.fp.chip), f);
+      assert.deepEqual(Object.fromEntries(Object.entries(bf.parseDecayPins(s.fp.decay.pins)).map(([g, p]) => [g, p.c])), full, f);
       const quick = bf.deriveDecay(sc, s.fp.chip, { capUs: 1000, trials: 1, skipHeld: true });
       const folded = bf.foldDecay(full);
       for (const [g, c] of Object.entries(quick)) {

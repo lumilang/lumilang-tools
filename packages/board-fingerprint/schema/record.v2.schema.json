@@ -1,8 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://display-fleet/board-fingerprint/record.v1.schema.json",
- "title": "Board fingerprint record v1 (probe/FINGERPRINT.md \u00a71)",
- "description": "Documentation of the contract; the validator in index.js / python/board_fingerprint.py is normative and also checks the pin and decay grammars' order and the 1536-byte budget. Compatibility: fields are only ever added within v1, all optional; a reader ignores (and warns about) a field it does not know, so additionalProperties is true. Removing, renaming or redefining a field is v2.",
+ "$id": "https://display-fleet/board-fingerprint/record.v2.schema.json",
+ "title": "Board fingerprint record v2 (probe/FINGERPRINT.md \u00a71)",
+ "description": "Documentation of the contract; the validator in index.js / python/board_fingerprint.py is normative and also checks the pin and decay grammars' order, that the written decay classes are the ones the raw values give, and the 3072-byte budget. Version 2 is the only version a reader accepts. Fields are only ever added within v2, all optional; a reader ignores (and warns about) a field it does not know, so additionalProperties is true. A decay section needs cpu_mhz and temp_dc beside it.",
  "type": "object",
  "additionalProperties": true,
  "required": [
@@ -18,7 +18,7 @@
    "const": "fp"
   },
   "v": {
-   "const": 1
+   "const": 2
   },
   "src": {
    "enum": [
@@ -56,6 +56,12 @@
    ],
    "minimum": 1,
    "maximum": 8
+  },
+  "cpu_mhz": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 1000,
+   "description": "CPU clock in MHz; the pulled times in decay are CPU cycles and divide by it to give microseconds. Required with decay"
   },
   "pkg": {
    "type": [
@@ -194,39 +200,73 @@
    "description": "space-separated <gpio>=<class><up><dn>[:<mvu>,<mvd>], ascending GPIO; class F H L A X U (measured) O R B N (not measured); mV in 100 mV steps 0-31",
    "pattern": "^[0-9]{1,2}=[FHLAXUORBN][01-][01-](:([0-9]{1,2}|-),([0-9]{1,2}|-))?( [0-9]{1,2}=[FHLAXUORBN][01-][01-](:([0-9]{1,2}|-),([0-9]{1,2}|-))?)*$"
   },
-  "decay": {
-   "type": "string",
-   "description": "space-separated <gpio>=<pull b s v h d><fall u m n><rise u m n>, ascending GPIO; the quick sweep writes only u and n, and a reader compares m as n",
-   "pattern": "^[0-9]{1,2}=[bsvhd][umn][umn]( [0-9]{1,2}=[bsvhd][umn][umn])*$"
-  },
-  "decay_mode": {
-   "enum": [
-    "quick",
-    "full"
-   ],
-   "description": "which sweep wrote decay: quick (cap 300 us, u and n only, the identify scan) or full (7 s, u m n); absent on records from before the quick sweep means full"
-  },
-  "decay_quick": {
-   "type": "string",
-   "description": "the quick sweep's classes beside a full decay, taken on the same boot (probe `fingerprint collect`); same grammar as decay, no m",
-   "pattern": "^[0-9]{1,2}=[bsvhd][umn][umn]( [0-9]{1,2}=[bsvhd][umn][umn])*$"
-  },
   "temp_dc": {
-   "type": "integer",
+   "type": [
+    "integer",
+    "null"
+   ],
    "minimum": -400,
    "maximum": 1500,
-   "description": "die temperature in tenths of a degree C when the decay section was taken; floating times roughly halve per +10 C"
+   "description": "die temperature in tenths of a degree C when the decay sweep began, null on a chip with no sensor; present exactly when decay is. Floating times roughly halve per +10 C"
   },
-  "temp_dc_quick": {
-   "type": "integer",
-   "minimum": -400,
-   "maximum": 1500,
-   "description": "die temperature in tenths of a degree C when the quick sweep was taken"
-  },
-  "scan": {
-   "type": "integer",
-   "minimum": 1,
-   "description": "the id of the fpscan console lines (the raw per-trial times) this record's decay was taken from, one per collect on a boot"
+  "decay": {
+   "type": "object",
+   "additionalProperties": true,
+   "required": [
+    "sweep",
+    "cap_us",
+    "pull_cap_us",
+    "watch_us",
+    "trials",
+    "order",
+    "pins"
+   ],
+   "description": "the decay sweep that ran: its settings and every measured pin's raw values (probe/FINGERPRINT.md \u00a71.3)",
+   "properties": {
+    "sweep": {
+     "enum": [
+      "quick",
+      "full"
+     ]
+    },
+    "cap_us": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000000,
+     "description": "floating phase ceiling, microseconds"
+    },
+    "pull_cap_us": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000000
+    },
+    "watch_us": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000000
+    },
+    "trials": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9
+    },
+    "order": {
+     "enum": [
+      "up",
+      "down"
+     ]
+    },
+    "scan": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "the id of the fpscan console lines of the same boot"
+    },
+    "pins": {
+     "type": "string",
+     "description": "space-separated entries, ascending GPIO: <gpio>=dnn for a declined pin, else <gpio>=<pull b s v h><fall u m n><rise u m n><idle 0 1 -> : <pulled rise cycles>,<pulled fall cycles>,<float rise us>,<float fall us>,<rise edges>,<fall edges>,<spread %>[!]; a negative value is a code (-1 no crossing, -2 could not start); the quick sweep has no m",
+     "pattern": "^[0-9]{1,2}=(dnn|[bsvh][umn][umn][01-]:-?[0-9]{1,9},-?[0-9]{1,9},-?[0-9]{1,9},-?[0-9]{1,9},([0-9]{1,6}|-),([0-9]{1,6}|-),([0-9]{1,3}|-)!?)( [0-9]{1,2}=(dnn|[bsvh][umn][umn][01-]:-?[0-9]{1,9},-?[0-9]{1,9},-?[0-9]{1,9},-?[0-9]{1,9},([0-9]{1,6}|-),([0-9]{1,6}|-),([0-9]{1,3}|-)!?))*$"
+    }
+   }
   },
   "i2c": {
    "type": "array",

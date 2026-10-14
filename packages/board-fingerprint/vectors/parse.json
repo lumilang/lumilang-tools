@@ -3,18 +3,19 @@
  "cases": [
   {
    "name": "console line with an IDF log prefix",
-   "in": "I (1234) probe: {\"t\":\"fp\",\"v\":1,\"src\":\"probe\",\"fw\":\"a2c4173\",\"chip\":\"ESP32-S3\",\"rev\":2,\"cores\":2,\"pkg\":0,\"blk\":104,\"strap\":24,\"rst\":1,\"flash\":{\"mb\":16,\"mfr\":\"68\",\"dev\":\"4018\"},\"psram\":{\"mb\":8,\"mode\":\"oct\",\"vid\":\"0d\",\"src\":\"mr\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=H11 1=F10:30,0 11=A10:24,0 38=X11\",\"decay\":\"1=bmn 11=sun\",\"i2c\":[{\"sda\":19,\"scl\":45,\"a\":[\"14\",\"5d\"],\"id\":{\"5d\":\"911\"}}]}",
+   "in": "I (1234) probe: {\"t\":\"fp\",\"v\":2,\"src\":\"probe\",\"fw\":\"a2c4173\",\"chip\":\"ESP32-S3\",\"rev\":2,\"cores\":2,\"cpu_mhz\":160,\"pkg\":0,\"blk\":104,\"strap\":24,\"rst\":1,\"flash\":{\"mb\":16,\"mfr\":\"68\",\"dev\":\"4018\"},\"psram\":{\"mb\":8,\"mode\":\"oct\",\"vid\":\"0d\",\"src\":\"mr\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=H11 1=F10:30,0 11=A10:24,0 38=X11\",\"temp_dc\":null,\"decay\":{\"sweep\":\"full\",\"cap_us\":20000,\"pull_cap_us\":1000,\"watch_us\":3000,\"trials\":3,\"order\":\"up\",\"pins\":\"1=bmn-:3851,3855,-1,12000,-,-,- 11=sun-:7702,3855,-1,27,-,-,-\"},\"i2c\":[{\"sda\":19,\"scl\":45,\"a\":[\"14\",\"5d\"],\"id\":{\"5d\":\"911\"}}]}",
    "out": {
     "ok": true,
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "a2c4173",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": 2,
+     "cpu_mhz": 160,
      "pkg": 0,
      "blk": 104,
      "strap": 24,
@@ -66,18 +67,47 @@
       }
      },
      "decay_mode": "full",
-     "decay_full": {
-      "1": "bmn",
-      "11": "sun"
+     "decay_raw": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "cpu_mhz": 160,
+      "temp_dc": null,
+      "pins": {
+       "1": {
+        "c": "bmn",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": 12000,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "11": {
+        "c": "sun",
+        "idle": null,
+        "rpu": 7702,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": 27,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       }
+      }
      },
-     "decay_quick": null,
      "decay": {
       "1": "bnn",
       "11": "sun"
      },
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": [
       {
        "sda": 19,
@@ -98,7 +128,7 @@
   {
    "name": "minimal panel record as an object",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "panel",
     "fw": "1.4.0+ab12",
     "chip": "ESP32-C3",
@@ -112,12 +142,13 @@
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "panel",
      "fw": "1.4.0+ab12",
      "chip": "ESP32-C3",
      "rev": 4,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -132,12 +163,798 @@
      "usb": null,
      "pins": null,
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
+     "i2c": null,
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "the owner's 2026-10-13 run on a 16 MB / 8 MB octal S3, re-encoded from its decay lines: held pins carry their codes",
+   "in": {
+    "t": "fp",
+    "v": 2,
+    "src": "probe",
+    "fw": "bdbb3ff",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 160,
+    "pkg": 0,
+    "blk": 104,
+    "strap": 24,
+    "rst": 21,
+    "flash": {
+     "mb": 16,
+     "mfr": "ba",
+     "dev": "4018"
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": null,
+     "src": "efuse"
+    },
+    "con": {
+     "u0": false,
+     "usj": true
+    },
+    "pins": "0=F10 1=L00:4,0 2=L00:4,0 3=A10:15,0 4=A10:29,0 5=L00:11,0 6=L00:10,8 7=L00:9,7 8=A10:25,0 9=L00:11,0 10=L00:12,0 11=L00:10,0 12=A10:18,0 13=L00:9,7 14=A10:24,0 15=A10:15,0 16=A10:15,0 17=A10:15,0 18=A10:14,0 19=R-- 20=R-- 21=F10 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=H11 39=H11 40=F10 41=H11 42=H11 43=R-- 44=R-- 45=H11 46=F10 47=F10 48=H11",
+    "temp_dc": 318,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "0=dnn 1=hnn0:-1,-2,-1,-2,0,0,- 2=hnn0:-1,-2,-1,-2,0,0,- 3=hnn0:-1,-2,-1,-2,0,0,- 4=bnn0:3952,3956,-1,-1,0,0,- 5=hnn0:-1,-2,-1,-2,0,0,- 6=hnn0:-1,-2,-1,-2,0,0,- 7=hnn0:-1,-2,-1,-2,0,0,- 8=bnn0:3954,3956,-1,-1,0,0,- 9=hnn0:-1,-2,-1,-2,0,0,- 10=hnn0:-1,-2,-1,-2,0,0,- 11=hun0:-1,-2,-1,28,0,0,-! 12=bnn0:3954,3956,-1,-1,0,0,- 13=hnn0:-1,-2,-1,-2,0,0,- 14=bmn0:3954,3956,-1,18269,0,9,9 15=bnn0:3954,3956,-1,-1,0,0,- 16=bnn0:3954,3956,-1,-1,0,0,- 17=bmn0:3954,3956,-1,10456,0,0,-! 18=bnn0:3954,3956,-1,-1,0,0,- 21=bmn0:3950,3958,-1,4084,0,67,3 38=hnn1:-2,-1,-2,-1,0,0,- 39=hnn1:-2,-1,-2,-1,0,0,- 40=bnu1:3749,3755,26,-1,1,0,0 41=hnn1:-2,-1,-2,-1,0,0,- 42=hnn1:-2,-1,-2,-1,0,0,- 45=dnn 46=bun0:3749,3755,-1,25,0,1,0 47=bnn0:3749,3755,-1,-1,0,0,- 48=hnn1:-2,-1,-2,-1,0,0,-"
+    }
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 2,
+     "src": "probe",
+     "fw": "bdbb3ff",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 104,
+     "strap": 24,
+     "rst": 21,
+     "flash": {
+      "mb": 16,
+      "mfr": "ba",
+      "dev": "4018"
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": null,
+      "src": "efuse"
+     },
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "usb": null,
+     "pins": {
+      "0": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "1": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 4,
+       "mvd": 0
+      },
+      "2": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 4,
+       "mvd": 0
+      },
+      "3": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 15,
+       "mvd": 0
+      },
+      "4": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 29,
+       "mvd": 0
+      },
+      "5": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 11,
+       "mvd": 0
+      },
+      "6": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 10,
+       "mvd": 8
+      },
+      "7": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 9,
+       "mvd": 7
+      },
+      "8": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 25,
+       "mvd": 0
+      },
+      "9": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 11,
+       "mvd": 0
+      },
+      "10": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 12,
+       "mvd": 0
+      },
+      "11": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 10,
+       "mvd": 0
+      },
+      "12": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 18,
+       "mvd": 0
+      },
+      "13": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": 9,
+       "mvd": 7
+      },
+      "14": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 24,
+       "mvd": 0
+      },
+      "15": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 15,
+       "mvd": 0
+      },
+      "16": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 15,
+       "mvd": 0
+      },
+      "17": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 15,
+       "mvd": 0
+      },
+      "18": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mvu": 14,
+       "mvd": 0
+      },
+      "19": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "20": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "21": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "26": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "27": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "28": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "29": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "30": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "31": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "32": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "33": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "34": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "35": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "36": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "37": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "38": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mvu": null,
+       "mvd": null
+      },
+      "39": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mvu": null,
+       "mvd": null
+      },
+      "40": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "41": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mvu": null,
+       "mvd": null
+      },
+      "42": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mvu": null,
+       "mvd": null
+      },
+      "43": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "44": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "45": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mvu": null,
+       "mvd": null
+      },
+      "46": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "47": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
+      },
+      "48": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "decay_mode": "full",
+     "decay_raw": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "cpu_mhz": 160,
+      "temp_dc": 318,
+      "pins": {
+       "0": {
+        "c": "dnn",
+        "idle": null,
+        "rpu": -3,
+        "fpd": -3,
+        "rf": -3,
+        "ff": -3,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "1": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "2": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "3": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "4": {
+        "c": "bnn",
+        "idle": 0,
+        "rpu": 3952,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "5": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "6": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "7": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "8": {
+        "c": "bnn",
+        "idle": 0,
+        "rpu": 3954,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "9": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "10": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "11": {
+        "c": "hun",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": 28,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": true
+       },
+       "12": {
+        "c": "bnn",
+        "idle": 0,
+        "rpu": 3954,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "13": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "14": {
+        "c": "bmn",
+        "idle": 0,
+        "rpu": 3954,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": 18269,
+        "er": 0,
+        "ef": 9,
+        "sp": 9,
+        "unstable": false
+       },
+       "15": {
+        "c": "bnn",
+        "idle": 0,
+        "rpu": 3954,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "16": {
+        "c": "bnn",
+        "idle": 0,
+        "rpu": 3954,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "17": {
+        "c": "bmn",
+        "idle": 0,
+        "rpu": 3954,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": 10456,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": true
+       },
+       "18": {
+        "c": "bnn",
+        "idle": 0,
+        "rpu": 3954,
+        "fpd": 3956,
+        "rf": -1,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "21": {
+        "c": "bmn",
+        "idle": 0,
+        "rpu": 3950,
+        "fpd": 3958,
+        "rf": -1,
+        "ff": 4084,
+        "er": 0,
+        "ef": 67,
+        "sp": 3,
+        "unstable": false
+       },
+       "38": {
+        "c": "hnn",
+        "idle": 1,
+        "rpu": -2,
+        "fpd": -1,
+        "rf": -2,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "39": {
+        "c": "hnn",
+        "idle": 1,
+        "rpu": -2,
+        "fpd": -1,
+        "rf": -2,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "40": {
+        "c": "bnu",
+        "idle": 1,
+        "rpu": 3749,
+        "fpd": 3755,
+        "rf": 26,
+        "ff": -1,
+        "er": 1,
+        "ef": 0,
+        "sp": 0,
+        "unstable": false
+       },
+       "41": {
+        "c": "hnn",
+        "idle": 1,
+        "rpu": -2,
+        "fpd": -1,
+        "rf": -2,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "42": {
+        "c": "hnn",
+        "idle": 1,
+        "rpu": -2,
+        "fpd": -1,
+        "rf": -2,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "45": {
+        "c": "dnn",
+        "idle": null,
+        "rpu": -3,
+        "fpd": -3,
+        "rf": -3,
+        "ff": -3,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "46": {
+        "c": "bun",
+        "idle": 0,
+        "rpu": 3749,
+        "fpd": 3755,
+        "rf": -1,
+        "ff": 25,
+        "er": 0,
+        "ef": 1,
+        "sp": 0,
+        "unstable": false
+       },
+       "47": {
+        "c": "bnn",
+        "idle": 0,
+        "rpu": 3749,
+        "fpd": 3755,
+        "rf": -1,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "48": {
+        "c": "hnn",
+        "idle": 1,
+        "rpu": -2,
+        "fpd": -1,
+        "rf": -2,
+        "ff": -1,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       }
+      }
+     },
+     "decay": {
+      "0": "dnn",
+      "1": "hnn",
+      "2": "hnn",
+      "3": "hnn",
+      "4": "bnn",
+      "5": "hnn",
+      "6": "hnn",
+      "7": "hnn",
+      "8": "bnn",
+      "9": "hnn",
+      "10": "hnn",
+      "11": "hun",
+      "12": "bnn",
+      "13": "hnn",
+      "14": "bnn",
+      "15": "bnn",
+      "16": "bnn",
+      "17": "bnn",
+      "18": "bnn",
+      "21": "bnn",
+      "38": "hnn",
+      "39": "hnn",
+      "40": "bnu",
+      "41": "hnn",
+      "42": "hnn",
+      "45": "dnn",
+      "46": "bun",
+      "47": "bnn",
+      "48": "hnn"
+     },
+     "temp_dc": 318,
      "i2c": null,
      "user": null
     }
@@ -146,7 +963,7 @@
   {
    "name": "page-added usb",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -165,12 +982,13 @@
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -217,12 +1035,9 @@
       }
      },
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": null,
      "user": null
     }
@@ -230,7 +1045,7 @@
   },
   {
    "name": "not JSON",
-   "in": "boot: {\"t\":\"fp\",\"v\":1,",
+   "in": "boot: {\"t\":\"fp\",\"v\":2,",
    "out": {
     "ok": false,
     "errors": [
@@ -253,9 +1068,9 @@
    }
   },
   {
-   "name": "unknown fields are ignored with warnings (additive within v1)",
+   "name": "unknown fields are ignored with warnings (additive within v2)",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -263,25 +1078,22 @@
     "flash": {
      "mb": 16,
      "jedec": "684018"
-    },
-    "mac": "02:00:00:00:00:01",
-    "ip": "192.0.2.1"
+    }
    },
    "out": {
     "ok": true,
     "errors": [],
     "warnings": [
-     "flash.jedec:unknown",
-     "ip:unknown",
-     "mac:unknown"
+     "flash.jedec:unknown"
     ],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -296,33 +1108,47 @@
      "usb": null,
      "pins": null,
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": null,
      "user": null
     }
    }
   },
   {
-   "name": "record version 2 is refused",
+   "name": "record version 1 is refused, there is no migration",
    "in": {
-    "v": 2,
+    "v": 1,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
-    "rev": 2,
-    "flash": {
-     "mb": 16
-    }
+    "rev": 2
    },
    "out": {
     "ok": false,
     "errors": [
-     "v:version"
+     "v:version",
+     "flash:type"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "record version 3 is refused",
+   "in": {
+    "v": 3,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "v:version",
+     "flash:type"
     ],
     "warnings": [],
     "record": null
@@ -331,7 +1157,7 @@
   {
    "name": "a boolean is not a revision",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -351,18 +1177,19 @@
   },
   {
    "name": "a float revision that is whole is a revision",
-   "in": "{\"v\":1,\"src\":\"probe\",\"fw\":\"x\",\"chip\":\"ESP32\",\"rev\":101.0,\"flash\":{\"mb\":4.0}}",
+   "in": "{\"v\":2,\"src\":\"probe\",\"fw\":\"x\",\"chip\":\"ESP32\",\"rev\":101.0,\"flash\":{\"mb\":4.0}}",
    "out": {
     "ok": true,
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32",
      "rev": 101.0,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -377,12 +1204,9 @@
      "usb": null,
      "pins": null,
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": null,
      "user": null
     }
@@ -391,7 +1215,7 @@
   {
    "name": "unknown chip and source",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "phone",
     "fw": "x",
     "chip": "ESP8266",
@@ -413,7 +1237,7 @@
   {
    "name": "pins out of order",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -435,7 +1259,7 @@
   {
    "name": "pins: mV class above 31",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -457,7 +1281,7 @@
   {
    "name": "pins: double space",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -477,22 +1301,33 @@
    }
   },
   {
-   "name": "decay: bad letter",
+   "name": "decay: bad class letter",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
     "rev": 2,
+    "cpu_mhz": 160,
     "flash": {
      "mb": 16
     },
-    "decay": "1=bxn"
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "pins": "1=bxn-:3851,3855,-1,-1,-,-,- 2=bun-:3851,3855,-1,27,-,-,- 3=bnn-:3851,3855,-1,-1,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bnu-:3851,3855,27,-1,-,-,-"
+    }
    },
    "out": {
     "ok": false,
     "errors": [
-     "decay:syntax"
+     "decay.pins:syntax"
     ],
     "warnings": [],
     "record": null
@@ -501,7 +1336,7 @@
   {
    "name": "i2c: id for an address that did not answer",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -534,7 +1369,7 @@
   {
    "name": "i2c: from the panel's own driver",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "panel",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -558,12 +1393,13 @@
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "panel",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -578,12 +1414,9 @@
      "usb": null,
      "pins": null,
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": [
       {
        "sda": 19,
@@ -602,7 +1435,7 @@
   {
    "name": "fw with a non-printable character",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x\ny",
     "chip": "ESP32-S3",
@@ -623,7 +1456,7 @@
   {
    "name": "psram without src",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -647,16 +1480,26 @@
   {
    "name": "over the size budget",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-P4",
     "rev": 100,
+    "cpu_mhz": 160,
     "flash": {
      "mb": 16
     },
     "pins": "0=A10:10,10 1=A10:10,10 2=A10:10,10 3=A10:10,10 4=A10:10,10 5=A10:10,10 6=A10:10,10 7=A10:10,10 8=A10:10,10 9=A10:10,10 10=A10:10,10 11=A10:10,10 12=A10:10,10 13=A10:10,10 14=A10:10,10 15=A10:10,10 16=A10:10,10 17=A10:10,10 18=A10:10,10 19=A10:10,10 20=A10:10,10 21=A10:10,10 22=A10:10,10 23=A10:10,10 24=A10:10,10 25=A10:10,10 26=A10:10,10 27=A10:10,10 28=A10:10,10 29=A10:10,10 30=A10:10,10 31=A10:10,10 32=A10:10,10 33=A10:10,10 34=A10:10,10 35=A10:10,10 36=A10:10,10 37=A10:10,10 38=A10:10,10 39=A10:10,10 40=A10:10,10 41=A10:10,10 42=A10:10,10 43=A10:10,10 44=A10:10,10 45=A10:10,10 46=A10:10,10 47=A10:10,10 48=A10:10,10 49=A10:10,10 50=A10:10,10 51=A10:10,10 52=A10:10,10 53=A10:10,10 54=A10:10,10",
-    "decay": "0=bmn 1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn 7=bmn 8=bmn 9=bmn 10=bmn 11=bmn 12=bmn 13=bmn 14=bmn 15=bmn 16=bmn 17=bmn 18=bmn 19=bmn 20=bmn 21=bmn 22=bmn 23=bmn 24=bmn 25=bmn 26=bmn 27=bmn 28=bmn 29=bmn 30=bmn 31=bmn 32=bmn 33=bmn 34=bmn 35=bmn 36=bmn 37=bmn 38=bmn 39=bmn 40=bmn 41=bmn 42=bmn 43=bmn 44=bmn 45=bmn 46=bmn 47=bmn 48=bmn 49=bmn 50=bmn 51=bmn 52=bmn 53=bmn 54=bmn",
+    "temp_dc": null,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "0=bmn-:3851,3855,-1,12000,-,-,- 1=bmn-:3851,3855,-1,12000,-,-,- 2=bmn-:3851,3855,-1,12000,-,-,- 3=bmn-:3851,3855,-1,12000,-,-,- 4=bmn-:3851,3855,-1,12000,-,-,- 5=bmn-:3851,3855,-1,12000,-,-,- 6=bmn-:3851,3855,-1,12000,-,-,- 7=bmn-:3851,3855,-1,12000,-,-,- 8=bmn-:3851,3855,-1,12000,-,-,- 9=bmn-:3851,3855,-1,12000,-,-,- 10=bmn-:3851,3855,-1,12000,-,-,- 11=bmn-:3851,3855,-1,12000,-,-,- 12=bmn-:3851,3855,-1,12000,-,-,- 13=bmn-:3851,3855,-1,12000,-,-,- 14=bmn-:3851,3855,-1,12000,-,-,- 15=bmn-:3851,3855,-1,12000,-,-,- 16=bmn-:3851,3855,-1,12000,-,-,- 17=bmn-:3851,3855,-1,12000,-,-,- 18=bmn-:3851,3855,-1,12000,-,-,- 19=bmn-:3851,3855,-1,12000,-,-,- 20=bmn-:3851,3855,-1,12000,-,-,- 21=bmn-:3851,3855,-1,12000,-,-,- 22=bmn-:3851,3855,-1,12000,-,-,- 23=bmn-:3851,3855,-1,12000,-,-,- 24=bmn-:3851,3855,-1,12000,-,-,- 25=bmn-:3851,3855,-1,12000,-,-,- 26=bmn-:3851,3855,-1,12000,-,-,- 27=bmn-:3851,3855,-1,12000,-,-,- 28=bmn-:3851,3855,-1,12000,-,-,- 29=bmn-:3851,3855,-1,12000,-,-,- 30=bmn-:3851,3855,-1,12000,-,-,- 31=bmn-:3851,3855,-1,12000,-,-,- 32=bmn-:3851,3855,-1,12000,-,-,- 33=bmn-:3851,3855,-1,12000,-,-,- 34=bmn-:3851,3855,-1,12000,-,-,- 35=bmn-:3851,3855,-1,12000,-,-,- 36=bmn-:3851,3855,-1,12000,-,-,- 37=bmn-:3851,3855,-1,12000,-,-,- 38=bmn-:3851,3855,-1,12000,-,-,- 39=bmn-:3851,3855,-1,12000,-,-,- 40=bmn-:3851,3855,-1,12000,-,-,- 41=bmn-:3851,3855,-1,12000,-,-,- 42=bmn-:3851,3855,-1,12000,-,-,- 43=bmn-:3851,3855,-1,12000,-,-,- 44=bmn-:3851,3855,-1,12000,-,-,- 45=bmn-:3851,3855,-1,12000,-,-,- 46=bmn-:3851,3855,-1,12000,-,-,- 47=bmn-:3851,3855,-1,12000,-,-,- 48=bmn-:3851,3855,-1,12000,-,-,- 49=bmn-:3851,3855,-1,12000,-,-,- 50=bmn-:3851,3855,-1,12000,-,-,- 51=bmn-:3851,3855,-1,12000,-,-,- 52=bmn-:3851,3855,-1,12000,-,-,- 53=bmn-:3851,3855,-1,12000,-,-,- 54=bmn-:3851,3855,-1,12000,-,-,-"
+    },
     "i2c": [
      {
       "sda": 10,
@@ -786,7 +1629,7 @@
   {
    "name": "unknown field inside an i2c entry is a warning",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -812,12 +1655,13 @@
      "i2c.speed_khz:unknown"
     ],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -832,12 +1676,9 @@
      "usb": null,
      "pins": null,
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": [
       {
        "sda": 19,
@@ -855,7 +1696,7 @@
   {
    "name": "user attributes (additive v1 section)",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -877,12 +1718,13 @@
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -912,12 +1754,9 @@
       }
      },
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": null,
      "user": {
       "shape": "round",
@@ -931,7 +1770,7 @@
   {
    "name": "user: an answer outside its list is a warning and ignored",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -954,12 +1793,13 @@
      "user.shape:value"
     ],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": null,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -974,12 +1814,9 @@
      "usb": null,
      "pins": null,
      "decay_mode": null,
-     "decay_full": null,
-     "decay_quick": null,
+     "decay_raw": null,
      "decay": null,
      "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": null,
      "user": {
       "touch": "yes"
@@ -990,7 +1827,7 @@
   {
    "name": "user without qs is an error",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -1012,32 +1849,41 @@
    }
   },
   {
-   "name": "a quick record: mode, die temperature, u and n only",
+   "name": "a quick record: sweep settings, cpu clock, die temperature, u and n only",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
     "rev": 2,
+    "cpu_mhz": 160,
     "flash": {
      "mb": 16
     },
     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-    "decay": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu",
-    "decay_mode": "quick",
-    "temp_dc": 243
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "pins": "1=bnn-:3851,3855,-1,-1,-,-,- 2=bun-:3851,3855,-1,27,-,-,- 3=bnn-:3851,3855,-1,-1,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bnu-:3851,3855,27,-1,-,-,-"
+    }
    },
    "out": {
     "ok": true,
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": 160,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -1095,14 +1941,89 @@
       }
      },
      "decay_mode": "quick",
-     "decay_full": null,
-     "decay_quick": {
-      "1": "bnn",
-      "2": "bun",
-      "3": "bnn",
-      "4": "sun",
-      "5": "bnn",
-      "6": "bnu"
+     "decay_raw": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "cpu_mhz": 160,
+      "temp_dc": 243,
+      "pins": {
+       "1": {
+        "c": "bnn",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": -1,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "2": {
+        "c": "bun",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": 27,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "3": {
+        "c": "bnn",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": -1,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "4": {
+        "c": "sun",
+        "idle": null,
+        "rpu": 7702,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": 27,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "5": {
+        "c": "bnn",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": -1,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "6": {
+        "c": "bnu",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": 27,
+        "ff": -1,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       }
+      }
      },
      "decay": {
       "1": "bnn",
@@ -1113,43 +2034,47 @@
       "6": "bnu"
      },
      "temp_dc": 243,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": null,
      "user": null
     }
    }
   },
   {
-   "name": "a collect record holds the full sweep as written beside the quick one, with a temperature each",
+   "name": "a full record: m, codes for what is not a time, settings, cpu clock and temperature",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
     "rev": 2,
+    "cpu_mhz": 160,
     "flash": {
      "mb": 16
     },
-    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
-    "decay_mode": "full",
-    "decay_quick": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu",
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10 7=L00",
     "temp_dc": 243,
-    "temp_dc_quick": 245,
-    "scan": 1
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=bmn1:3851,3855,-1,12000,0,5,12! 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu0:3851,3855,27,12000,3,5,0 7=hnn0:-1,-2,-1,-2,0,0,-"
+    }
    },
    "out": {
     "ok": true,
     "errors": [],
     "warnings": [],
     "record": {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
      "cores": null,
+     "cpu_mhz": 160,
      "pkg": null,
      "blk": null,
      "strap": null,
@@ -1204,24 +2129,111 @@
        "dn": 0,
        "mvu": null,
        "mvd": null
+      },
+      "7": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mvu": null,
+       "mvd": null
       }
      },
      "decay_mode": "full",
-     "decay_full": {
-      "1": "bmn",
-      "2": "bum",
-      "3": "bmm",
-      "4": "sun",
-      "5": "bnn",
-      "6": "bmu"
-     },
-     "decay_quick": {
-      "1": "bnn",
-      "2": "bun",
-      "3": "bnn",
-      "4": "sun",
-      "5": "bnn",
-      "6": "bnu"
+     "decay_raw": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "cpu_mhz": 160,
+      "temp_dc": 243,
+      "pins": {
+       "1": {
+        "c": "bmn",
+        "idle": 1,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": 12000,
+        "er": 0,
+        "ef": 5,
+        "sp": 12,
+        "unstable": true
+       },
+       "2": {
+        "c": "bum",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": 12000,
+        "ff": 27,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "3": {
+        "c": "bmm",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": 12000,
+        "ff": 12000,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "4": {
+        "c": "sun",
+        "idle": null,
+        "rpu": 7702,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": 27,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "5": {
+        "c": "bnn",
+        "idle": null,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": -1,
+        "ff": -1,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "6": {
+        "c": "bmu",
+        "idle": 0,
+        "rpu": 3851,
+        "fpd": 3855,
+        "rf": 27,
+        "ff": 12000,
+        "er": 3,
+        "ef": 5,
+        "sp": 0,
+        "unstable": false
+       },
+       "7": {
+        "c": "hnn",
+        "idle": 0,
+        "rpu": -1,
+        "fpd": -2,
+        "rf": -1,
+        "ff": -2,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       }
+      }
      },
      "decay": {
       "1": "bnn",
@@ -1229,118 +2241,10 @@
       "3": "bnn",
       "4": "sun",
       "5": "bnn",
-      "6": "bnu"
+      "6": "bnu",
+      "7": "hnn"
      },
      "temp_dc": 243,
-     "temp_dc_quick": 245,
-     "scan": 1,
-     "i2c": null,
-     "user": null
-    }
-   }
-  },
-  {
-   "name": "decay without a mode is a full sweep",
-   "in": {
-    "v": 1,
-    "src": "probe",
-    "fw": "x",
-    "chip": "ESP32-S3",
-    "rev": 2,
-    "flash": {
-     "mb": 16
-    },
-    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu"
-   },
-   "out": {
-    "ok": true,
-    "errors": [],
-    "warnings": [],
-    "record": {
-     "v": 1,
-     "src": "probe",
-     "fw": "x",
-     "chip": "ESP32-S3",
-     "rev": 2,
-     "cores": null,
-     "pkg": null,
-     "blk": null,
-     "strap": null,
-     "rst": null,
-     "flash": {
-      "mb": 16,
-      "mfr": null,
-      "dev": null
-     },
-     "psram": null,
-     "con": null,
-     "usb": null,
-     "pins": {
-      "1": {
-       "c": "F",
-       "up": 1,
-       "dn": 0,
-       "mvu": null,
-       "mvd": null
-      },
-      "2": {
-       "c": "F",
-       "up": 1,
-       "dn": 0,
-       "mvu": null,
-       "mvd": null
-      },
-      "3": {
-       "c": "F",
-       "up": 1,
-       "dn": 0,
-       "mvu": null,
-       "mvd": null
-      },
-      "4": {
-       "c": "F",
-       "up": 1,
-       "dn": 0,
-       "mvu": null,
-       "mvd": null
-      },
-      "5": {
-       "c": "F",
-       "up": 1,
-       "dn": 0,
-       "mvu": null,
-       "mvd": null
-      },
-      "6": {
-       "c": "F",
-       "up": 1,
-       "dn": 0,
-       "mvu": null,
-       "mvd": null
-      }
-     },
-     "decay_mode": "full",
-     "decay_full": {
-      "1": "bmn",
-      "2": "bum",
-      "3": "bmm",
-      "4": "sun",
-      "5": "bnn",
-      "6": "bmu"
-     },
-     "decay_quick": null,
-     "decay": {
-      "1": "bnn",
-      "2": "bun",
-      "3": "bnn",
-      "4": "sun",
-      "5": "bnn",
-      "6": "bnu"
-     },
-     "temp_dc": null,
-     "temp_dc_quick": null,
-     "scan": null,
      "i2c": null,
      "user": null
     }
@@ -1349,58 +2253,75 @@
   {
    "name": "a quick record cannot hold m",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
     "rev": 2,
+    "cpu_mhz": 160,
     "flash": {
      "mb": 16
     },
     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
-    "decay_mode": "quick"
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "pins": "1=bmn-:3851,3855,-1,-1,-,-,- 2=bun-:3851,3855,-1,27,-,-,- 3=bnn-:3851,3855,-1,-1,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bnu-:3851,3855,27,-1,-,-,-"
+    }
    },
    "out": {
     "ok": false,
     "errors": [
-     "decay:alphabet"
+     "decay.pins:alphabet"
     ],
     "warnings": [],
     "record": null
    }
   },
   {
-   "name": "a quick section cannot hold m, nor sit beside a quick main section",
+   "name": "unknown sweep, a setting out of range and a die temperature out of range",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
     "rev": 2,
+    "cpu_mhz": 160,
     "flash": {
      "mb": 16
     },
     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
-    "decay_mode": "quick",
-    "decay_quick": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu"
+    "temp_dc": 2000,
+    "decay": {
+     "sweep": "slow",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 12,
+     "order": "up",
+     "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+    }
    },
    "out": {
     "ok": false,
     "errors": [
-     "decay:alphabet",
-     "decay_quick:alphabet",
-     "decay_quick:mode"
+     "temp_dc:value",
+     "decay.sweep:value",
+     "decay.trials:value"
     ],
     "warnings": [],
     "record": null
    }
   },
   {
-   "name": "unknown decay mode and a die temperature out of range",
+   "name": "decay without cpu_mhz is refused",
    "in": {
-    "v": 1,
+    "v": 2,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -1409,15 +2330,234 @@
      "mb": 16
     },
     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-    "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
-    "decay_mode": "slow",
-    "temp_dc": 2000
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+    }
    },
    "out": {
     "ok": false,
     "errors": [
-     "decay_mode:value",
-     "temp_dc:value"
+     "cpu_mhz:missing"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "decay without temp_dc is refused, null is a chip without a sensor",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cpu_mhz": 160,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "temp_dc:missing"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "temp_dc without a decay section is refused",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cpu_mhz": 160,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "temp_dc": 243
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "temp_dc:no_decay"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "decay as the version 1 string is refused",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cpu_mhz": 160,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "temp_dc": 243,
+    "decay": "1=bmn 2=bum"
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay:type"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "a written class that the values do not give is refused",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cpu_mhz": 160,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=vmn-:3851,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay.pins:class"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "a declined pin carries nothing after its class",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cpu_mhz": 160,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=dnn:-3,-3,-3,-3,-,-,--:3851,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay.pins:syntax"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "the code -3 belongs to a declined pin alone",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cpu_mhz": 160,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=bmn-:-3,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay.pins:syntax"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "cpu_mhz out of range",
+   "in": {
+    "v": 2,
+    "src": "probe",
+    "fw": "x",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cpu_mhz": 0,
+    "flash": {
+     "mb": 16
+    },
+    "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "cpu_mhz:value"
     ],
     "warnings": [],
     "record": null

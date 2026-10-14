@@ -5,7 +5,7 @@ probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held
 import math
 import re
 
-from board_fingerprint import fold_decay, parse_decay, parse_pins
+from board_fingerprint import decay_classes, fold_decay, parse_pins
 
 RANK_VERSION = "probe-rank/1"
 TRY_LIMIT = 6
@@ -268,15 +268,12 @@ DESIGN = {"MIN_PINS": 6, "SAME_UNIT": 0.035, "SAME_MODEL": 0.1, "DIFFERENT": 0.4
 STRAPS = {"0", "45"}
 
 
-def _design_signature(r, quick):
-    src = (r.get("decay") if r.get("decay_mode") == "quick" else r.get("decay_quick")) if quick else (
-        None if r.get("decay_mode") == "quick" else r.get("decay"))
-    d = parse_decay(src)
-    if not d:
+def _design_signature(r):
+    if not r.get("decay"):
         return None
     pins = parse_pins(r.get("pins")) or {}
     out = {}
-    for g, c in fold_decay(d).items():
+    for g, c in fold_decay(decay_classes(r["decay"], r.get("chip"))).items():
         if g in STRAPS:
             continue
         direction = (pins.get(g) or {}).get("c")
@@ -291,9 +288,8 @@ def _different_chip(a, b):
 def design_distance(a, b):
     if _different_chip(a, b):
         return {"version": DESIGN_VERSION, "n": 0, "differ": 0, "d": None, "verdict": "different_chip"}
-    quick = (a or {}).get("decay_mode") == "quick" or (b or {}).get("decay_mode") == "quick"
-    sa = _design_signature(a, quick) if a else None
-    sb = _design_signature(b, quick) if b else None
+    sa = _design_signature(a) if a else None
+    sb = _design_signature(b) if b else None
     shared = [g for g in sa if g in sb] if sa and sb else []
     differ, n = sum(1 for g in shared if sa[g] != sb[g]), len(shared)
     if n < DESIGN["MIN_PINS"]:

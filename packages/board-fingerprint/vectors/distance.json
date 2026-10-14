@@ -5,7 +5,7 @@
    "name": "different chip families never match",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -16,7 +16,7 @@
      "pins": "1=F10"
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32",
@@ -42,7 +42,7 @@
    "name": "costs: free vs loaded 1, loaded vs loaded 0.5, active is soft, unstable is active",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -53,7 +53,7 @@
      "pins": "1=F10 2=H11 3=X11 4=U11 5=A10:20,0 6=L00"
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -79,7 +79,7 @@
    "name": "owned, reserved and missing pins are not compared",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "panel",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -90,7 +90,7 @@
      "pins": "1=O-- 2=O-- 3=H11 4=R--"
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -116,7 +116,7 @@
    "name": "mV differs by 3 classes or more on analog",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -127,7 +127,7 @@
      "pins": "1=A10:10,0 2=A10:10,0"
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -153,7 +153,7 @@
    "name": "capacity never enters the distance; usb vid and strap do",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -174,7 +174,7 @@
      "pins": "1=H11"
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -210,28 +210,48 @@
    "name": "decay compared on six or more shared pins",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
+     "cpu_mhz": 160,
      "flash": {
       "mb": 16
      },
      "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn 6=bmn"
+     "temp_dc": null,
+     "decay": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 2=bmn-:3851,3855,-1,12000,-,-,- 3=bmn-:3851,3855,-1,12000,-,-,- 4=bmn-:3851,3855,-1,12000,-,-,- 5=bmn-:3851,3855,-1,12000,-,-,- 6=bmn-:3851,3855,-1,12000,-,-,-"
+     }
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
+     "cpu_mhz": 160,
      "flash": {
       "mb": 16
      },
      "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-     "decay": "1=bun 2=bun 3=bmn 4=bmn 5=bmn 6=bmn"
+     "temp_dc": null,
+     "decay": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "pins": "1=bun-:3851,3855,-1,27,-,-,- 2=bun-:3851,3855,-1,27,-,-,- 3=bmn-:3851,3855,-1,12000,-,-,- 4=bmn-:3851,3855,-1,12000,-,-,- 5=bmn-:3851,3855,-1,12000,-,-,- 6=bmn-:3851,3855,-1,12000,-,-,-"
+     }
     }
    ],
    "out": {
@@ -249,28 +269,48 @@
    "name": "decay on five shared pins is not compared",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
+     "cpu_mhz": 160,
      "flash": {
       "mb": 16
      },
      "pins": "1=F10 2=F10 3=F10 4=F10 5=F10",
-     "decay": "1=bmn 2=bmn 3=bmn 4=bmn 5=bmn"
+     "temp_dc": null,
+     "decay": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 2=bmn-:3851,3855,-1,12000,-,-,- 3=bmn-:3851,3855,-1,12000,-,-,- 4=bmn-:3851,3855,-1,12000,-,-,- 5=bmn-:3851,3855,-1,12000,-,-,-"
+     }
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
+     "cpu_mhz": 160,
      "flash": {
       "mb": 16
      },
      "pins": "1=F10 2=F10 3=F10 4=F10 5=F10",
-     "decay": "1=bun 2=bun 3=bun 4=bun 5=bun"
+     "temp_dc": null,
+     "decay": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "pins": "1=bun-:3851,3855,-1,27,-,-,- 2=bun-:3851,3855,-1,27,-,-,- 3=bun-:3851,3855,-1,27,-,-,- 4=bun-:3851,3855,-1,27,-,-,- 5=bun-:3851,3855,-1,27,-,-,-"
+     }
     }
    ],
    "out": {
@@ -288,7 +328,7 @@
    "name": "i2c: shared pair, an ID read on both splits one address",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -319,7 +359,7 @@
      ]
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
@@ -357,78 +397,54 @@
    "name": "a stored full-sweep m compares as the quick form's n, at compare time only",
    "in": [
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
+     "cpu_mhz": 160,
      "flash": {
       "mb": 16
      },
      "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-     "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu"
+     "temp_dc": null,
+     "decay": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 2=bum-:3851,3855,12000,27,-,-,- 3=bmm-:3851,3855,12000,12000,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bmu-:3851,3855,27,12000,-,-,-"
+     }
     },
     {
-     "v": 1,
+     "v": 2,
      "src": "probe",
      "fw": "x",
      "chip": "ESP32-S3",
      "rev": 2,
+     "cpu_mhz": 160,
      "flash": {
       "mb": 16
      },
      "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-     "decay": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu",
-     "decay_mode": "quick",
-     "temp_dc": 243
+     "temp_dc": 243,
+     "decay": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "pins": "1=bnn-:3851,3855,-1,-1,-,-,- 2=bun-:3851,3855,-1,27,-,-,- 3=bnn-:3851,3855,-1,-1,-,-,- 4=sun-:7702,3855,-1,27,-,-,- 5=bnn-:3851,3855,-1,-1,-,-,- 6=bnu-:3851,3855,27,-1,-,-,-"
+     }
     }
    ],
    "out": {
     "d": 0.0,
     "pins": 0.0,
     "decay": 0.0,
-    "i2c": 0.0,
-    "board": 0.0,
-    "loaded": 0,
-    "compared": 6,
-    "decayCompared": true
-   }
-  },
-  {
-   "name": "a record with both sweeps compares by its quick classes",
-   "in": [
-    {
-     "v": 1,
-     "src": "probe",
-     "fw": "x",
-     "chip": "ESP32-S3",
-     "rev": 2,
-     "flash": {
-      "mb": 16
-     },
-     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-     "decay": "1=bmn 2=bum 3=bmm 4=sun 5=bnn 6=bmu",
-     "decay_mode": "full",
-     "decay_quick": "1=bnn 2=bun 3=bnn 4=sun 5=bnn 6=bnu"
-    },
-    {
-     "v": 1,
-     "src": "probe",
-     "fw": "x",
-     "chip": "ESP32-S3",
-     "rev": 2,
-     "flash": {
-      "mb": 16
-     },
-     "pins": "1=F10 2=F10 3=F10 4=F10 5=F10 6=F10",
-     "decay": "1=bnn 2=bnn 3=bnn 4=bnn 5=bnn 6=bnn",
-     "decay_mode": "quick"
-    }
-   ],
-   "out": {
-    "d": 0.25,
-    "pins": 0.0,
-    "decay": 0.25,
     "i2c": 0.0,
     "board": 0.0,
     "loaded": 0,

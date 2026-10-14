@@ -27,7 +27,6 @@ const groups = {
   parse: (c) => bf.parseRecord(c.in),
   transcript: (c) => bf.sessionFromTranscript(c.in),
   distance: (c) => finite(bf.distance(rec(c.in[0]), rec(c.in[1]))),
-  decay_agreement: (c) => bf.decayAgreement(rec(c.in)),
   scan: (c) => {
     const scan = bf.buildScan(c.in);
     return { scan, errors: scan ? bf.checkScan(scan) : [] };
