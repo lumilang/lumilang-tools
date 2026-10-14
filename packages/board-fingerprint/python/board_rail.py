@@ -9,7 +9,7 @@ import re
 from board_rank import backlight_tier
 from board_setup import line_roles
 
-RAIL_VERSION = "rail/3"
+RAIL_VERSION = "rail/4"
 V_IH_MV = 2310
 HOLD_MS = 1000
 GROUP_MAX = 8
@@ -71,6 +71,13 @@ def _won(kept):
     return kept is not None and kept["during"] > max(0, kept["before"])
 
 
+GROUND_MV = 400
+
+
+def _near_ground(mv):
+    return _is_int(mv) and 0 <= mv < GROUND_MV
+
+
 def read_probe(lines):
     """rail.js readProbe()."""
     pairs, results, blocked = {}, [], set()
@@ -83,6 +90,8 @@ def read_probe(lines):
             expanders = [{"addr": addr, "chip": _family(name)} for addr, name in found.items() if _family(name)]
             devices = [addr for addr in found if not any(e["addr"] == addr for e in expanders)]
             pairs[_key(ln)] = {"sda": ln["sda"], "scl": ln["scl"], "clamped": ln.get("outcome") == "clamped",
+                               "low": ln.get("outcome") == "stuck_low" and ln.get("recovered") is not True,
+                               "grounded": _near_ground(ln.get("sda_mv")) or _near_ground(ln.get("scl_mv")),
                                "ok": ln.get("outcome") == "ok", "devices": devices, "expanders": expanders}
         elif t == "step" and ln.get("group") == "test" and isinstance(ln.get("pairs"), list):
             asked = [[int(x) for x in word.split(":")] for word in str(ln.get("asked") or "").split(",") if word]
@@ -162,15 +171,15 @@ def _reset_test(ctx, pair, tried, no):
     touch = ctx.get("touch") or []
     on_pair = [t for t in touch if t.get("sda") == pair["sda"] and t.get("scl") == pair["scl"]]
     named = [t.get("rst") for t in on_pair + touch if _is_int(t.get("rst")) and t["rst"] >= 0]
-    safe = sorted(int(g) for g in (ctx.get("pins") or {}))
-    order = [g for g in dict.fromkeys(named + safe) if g not in no and g not in tried]
+    pulled = sorted(int(g) for g, p in (ctx.get("pins") or {}).items() if p.get("state") == "held_high")
+    order = [g for g in dict.fromkeys(named + pulled) if g not in no and g not in tried]
     if not order:
         return None
     interrupt = next((t["int"] for t in on_pair if _is_int(t.get("int")) and t["int"] >= 0 and t["int"] not in no
                       and t["int"] != order[0]), -1)
     command = f"touchrst rst={order[0]} pair={_word(pair)}" + (f" int={interrupt} level=0" if interrupt >= 0 else "")
     why = ("a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)" if order[0] in named
-           else "no named reset is left: the safe pins, one at a time")
+           else "no named reset is left: the safe pins a pull-up holds high, one at a time")
     return {"remaining": len(order) - 1, "test": {"command": command, "rst": order[0], "int": interrupt, "level": 0, "why": why}}
 
 
@@ -185,7 +194,11 @@ def _power_test(ctx, pair, results, no):
     def fresh(c):
         return c["gpio"] not in no and str(c["gpio"]) in pins_in and f"{c['gpio']}:{c['level']}" not in lost
     won = sorted([r for r in steps if r["ok"] and len(r["pins"]) > 1], key=lambda r: len(r["pins"]))
-    named = [c for c in (ctx.get("learned") or []) + (ctx.get("power_enable") or [])
+    def tied(c):
+        pairs = c.get("pairs")
+        return 0 if isinstance(pairs, list) and any(isinstance(p, list) and p[:2] == [pair["sda"], pair["scl"]] for p in pairs) else 1
+    enables = sorted(ctx.get("power_enable") or [], key=tied)
+    named = [c for c in (ctx.get("learned") or []) + enables
              if _is_int(c.get("gpio")) and c.get("level") in (0, 1) and fresh(c)]
     if won:
         left = [c for c in as_pins(won[0]) if f"{c['gpio']}:{c['level']}" not in lost]
@@ -221,7 +234,9 @@ def rail_step(ctx):
     answered = next((p for p in pairs if p["devices"]), None)
     if answered:
         return dict(base, kind="done", pair={"sda": answered["sda"], "scl": answered["scl"]}, why=f"a device answers on {_key(answered)}")
-    pair = next((p for p in pairs if p["clamped"]), None) or next((p for p in pairs if p["ok"]), None) or pairs[-1]
+    def unpowered(p):
+        return p["clamped"] or (p["low"] and not p["grounded"])
+    pair = next((p for p in pairs if unpowered(p)), None) or next((p for p in pairs if p["ok"]), None) or pairs[-1]
     at = {"sda": pair["sda"], "scl": pair["scl"]}
     won = next((r for r in results if r["ok"] and r["pair"]["sda"] == pair["sda"] and r["pair"]["scl"] == pair["scl"]
                 and (r["kind"] != "step" or len(r["pins"]) == 1)), None)
@@ -235,17 +250,18 @@ def rail_step(ctx):
         return dict(base, kind="expander_search", pair=at, remaining=via["remaining"], test=via["test"], why=via["test"]["why"])
     excluded = unsafe_pins(ctx, pairs)
     no = {e["gpio"] for e in excluded}
-    if not pair["clamped"]:
-        tried = {r["rst"] for r in results if r["kind"] == "reset"}
-        reset = _reset_test(ctx, at, tried, no)
-        if reset:
-            return dict(base, kind="reset_search", pair=at, excluded=excluded, remaining=reset["remaining"], test=reset["test"],
-                        why=reset["test"]["why"])
-        return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"{_key(pair)} is high and silent, and no safe reset candidate is left")
-    power = _power_test(ctx, at, results, no)
+    power = _power_test(ctx, at, results, no) if unpowered(pair) else None
     if power:
         return dict(base, kind="power_search", pair=at, excluded=excluded, **power)
-    return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"no safe pin is left to try for {_key(pair)}")
+    if pair["clamped"]:
+        return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"no safe pin is left to try for {_key(pair)}")
+    tried = {r["rst"] for r in results if r["kind"] == "reset"}
+    reset = _reset_test(ctx, at, tried, no)
+    if reset:
+        return dict(base, kind="reset_search", pair=at, excluded=excluded, remaining=reset["remaining"], test=reset["test"],
+                    why=reset["test"]["why"])
+    level = "low" if pair["low"] else "high"
+    return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"{_key(pair)} is {level} and silent, and no safe reset candidate is left")
 
 
 LAMP_KEYS = ["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr"]

@@ -3,9 +3,10 @@
 // discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
+import { i2cScans, touchBus as touchBusOf } from "./device.js";
 import { decayClasses, foldDecay, parsePins } from "./index.js";
 
-export const RANK_VERSION = "probe-rank/1";
+export const RANK_VERSION = "probe-rank/2";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
 export const TRY_LIMIT = 6;
 const DECIDES_PINS = 8, ADC_GROUND_MV = 150, PULLUP_LIFT_MV = 2000, DIVIDER_FLOOR_MV = 250, DIVIDER_CEIL_MV = 2900;
@@ -174,13 +175,17 @@ export function rankPinMaps(inv, corpus) {
   return { ...base, pin_matches: pm.matches, ruled_out: ruledOut, candidates, out_of_reach: outOfReach, backlight_filter: filtered };
 }
 
+const mvOf = (x) => (Number.isInteger(x) ? x : -1);
+
 /**
  * An inventory from the probe's own console lines (parsed JSON objects): the chip from `board`, each `pin`, the
- * declared panel class, a backlight `verdict`, and a touch bus from `touch_bus` {sda, scl} when the run found one.
+ * declared panel class, a backlight `verdict`, `i2c` the pairs it scanned (device.js i2cScans: `i2cscan`, stage-2 `i2c`,
+ * `record` the session's fingerprint) and `touch_bus` the pair a touch part answered on, else a `touch_bus` line's.
+ * @param {any[]} lines
+ * @param {any} [record]
  */
-const mvOf = (x) => (Number.isInteger(x) ? x : -1);
-export function inventoryFromLines(lines) {
-  const inv = { chip: null, pins: {}, panel_class: null, taken: [], touch_bus: null, backlight: null };
+export function inventoryFromLines(lines, record = null) {
+  const inv = { chip: null, pins: {}, panel_class: null, taken: [], touch_bus: null, backlight: null, i2c: i2cScans(lines, record) };
   for (const l of lines) {
     if (!l || typeof l !== "object") continue;
     if (l.t === "board" && typeof l.chip === "string") inv.chip = l.chip;
@@ -189,18 +194,21 @@ export function inventoryFromLines(lines) {
     else if (l.t === "verdict" && Number.isInteger(l.backlight)) inv.backlight = l.backlight;
     else if (l.t === "touch_bus" && Number.isInteger(l.sda) && Number.isInteger(l.scl)) inv.touch_bus = { sda: l.sda, scl: l.scl };
   }
+  inv.touch_bus = touchBusOf(inv.i2c) ?? inv.touch_bus;
   return inv;
 }
 
 /**
- * An inventory from a fingerprint record v1 alone: its pin classes, millivolts at their stored hundreds, and the
- * person's `tech` answer as the panel class. Coarser than the console's lines: a backlight tier near a bound may
+ * An inventory from a fingerprint record v2 alone: its pin classes, millivolts at their stored hundreds, its `i2c` section
+ * and the person's `tech` answer as the panel class. Coarser than the console's lines: a backlight tier near a bound may
  * differ, so a session that has the lines ranks on them.
  * @param {any} record
  * @param {Record<string, string>} [answers]
  */
 export function inventoryFromRecord(record, answers = {}) {
-  const inv = { chip: record?.chip ?? null, pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: null, backlight: null };
+  const i2c = i2cScans([], record);
+  const inv = { chip: record?.chip ?? null, pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
+    backlight: null, i2c };
   for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
     const m = /^(\d{1,2})=([FHLAXUORBN])[01-][01-](?::(\d{1,2}|-),(\d{1,2}|-))?$/.exec(part);
     if (!m) continue;
@@ -329,7 +337,9 @@ export function sameBoard(a, b) {
   return { version: SAME_BOARD_VERSION, same, unit, why, decay, electrical };
 }
 
-export const LINE_FIT_VERSION = "line-fit/1";
+export const LINE_FIT_VERSION = "line-fit/2";
+/** Two signal pins' worth: a line without a touch pair on a board whose touch part answered (a resistive variant shares its map). */
+export const LINE_TOUCH_PENALTY = 4;
 const integer = (x) => (x.includes("x") ? parseInt(x, 16) : parseInt(x, 10));
 const listOf = (v, length) => {
   const out = String(v ?? "").split(",").filter((x) => x !== "").map(integer);
@@ -337,12 +347,16 @@ const listOf = (v, length) => {
 };
 
 /**
- * A setup line's fields (parseLine().fields) against an inventory -> {version, fit, score, why, pin}: as the probe's
+ * A setup line's fields (parseLine().fields) against an inventory -> {version, fit, score, why, pin, touch}: as the probe's
  * map scoring, every display pin must be measured and not reserved, taken or (a data line) held low; the bus must be
- * drivable on the chip; a measured touch bus and backlight must be the line's. Score: 2 a loaded signal, 1 a data line.
+ * drivable on the chip; a measured touch bus and backlight must be the line's. Score: 2 a loaded signal, 1 a data line,
+ * less LINE_TOUCH_PENALTY when a touch part answered and the line names no touch pair (`touch`: agrees, differs,
+ * none_on_line, not_measured).
  */
 export function lineFit(fields, inv) {
-  const no = (why, pin = -1) => ({ version: LINE_FIT_VERSION, fit: false, score: -1, why, pin });
+  const sda = integer(fields.tsda ?? "-1"), scl = integer(fields.tscl ?? "-1"), measured = inv.touch_bus;
+  const touch = !measured ? "not_measured" : sda < 0 ? "none_on_line" : sda === measured.sda && scl === measured.scl ? "agrees" : "differs";
+  const no = (why, pin = -1) => ({ version: LINE_FIT_VERSION, fit: false, score: -1, why, pin, touch });
   const bus = fields.bus ?? "spi";
   if (["spi", "i80", "rgb"].includes(bus) && !busDrivable(bus, inv.chip)) return no("bus");
   const sig = listOf(fields.sig, 8), data = listOf(fields.data, 16).slice(0, Math.max(0, integer(fields.dw ?? "0")));
@@ -358,9 +372,8 @@ export function lineFit(fields, inv) {
       if (measuredLoaded(state)) score += isData ? 1 : 2;
     }
   }
-  const sda = integer(fields.tsda ?? "-1"), scl = integer(fields.tscl ?? "-1");
-  if (inv.touch_bus && sda >= 0 && (sda !== inv.touch_bus.sda || scl !== inv.touch_bus.scl)) return no("touch_bus", sda);
+  if (touch === "differs") return no("touch_bus", sda);
   const backlight = sig[blSlot(bus)];
   if (Number.isInteger(inv.backlight) && backlight >= 0 && backlight !== inv.backlight) return no("backlight", backlight);
-  return { version: LINE_FIT_VERSION, fit: true, score, why: "ok", pin: -1 };
+  return { version: LINE_FIT_VERSION, fit: true, score: touch === "none_on_line" ? score - LINE_TOUCH_PENALTY : score, why: "ok", pin: -1, touch };
 }

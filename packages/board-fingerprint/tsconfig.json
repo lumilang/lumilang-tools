@@ -8,6 +8,7 @@
     "index.js",
     "setup.js",
     "rank.js",
-    "rail.js"
+    "rail.js",
+    "device.js"
   ]
 }

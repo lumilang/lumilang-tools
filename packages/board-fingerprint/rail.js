@@ -1,6 +1,7 @@
 // The rail phase's next step (decided 2026-10-13: the API decides, the probe executes): when a predicted touch bus reads
-// clamped (its lines cannot reach V_IH under the internal pull-ups) a rail feeding it is off, so find the pin that enables
-// it; when the lines are high but nothing answers, find its reset; an IO expander on a found bus is switched pin by pin
+// clamped (its lines cannot reach V_IH under the internal pull-ups), or low on a pin without an ADC, which is how an
+// unpowered part's clamp reads there, a rail feeding it is off, so find the pin that enables it; when the lines are high
+// but nothing answers, find its reset; an IO expander on a found bus is switched pin by pin
 // first. Stateless: every answer is computed from the probe's records so far (i2cscan, step, touch_reset, expander_step),
 // as is the lamp search's order (lampStep). The same table judges a setup line from outside the catalogue (`lineRisks`).
 // python/board_rail.py is its twin; vectors/rail.json, lamp.json and line_risks.json. @req SRV-36 @req HW-76 @req HW-84 @req HW-85
@@ -8,7 +9,7 @@
 import { backlightTier } from "./rank.js";
 import { lineRoles } from "./setup.js";
 
-export const RAIL_VERSION = "rail/3";
+export const RAIL_VERSION = "rail/4";
 /** 0.7 x 3.3 V: the I2C high level a pair must reach for a test to have powered it. */
 export const V_IH_MV = 2310;
 export const HOLD_MS = 1000;
@@ -56,10 +57,15 @@ const ROLE_ORDER = [2, 3, 1, 0];
 /** The family an i2cscan identity ("PCA9554 defaults", "AW9523") or an `exp=` word names, or null. */
 const family = (name) => EXPANDER_FAMILY[String(name ?? "").split(" ")[0].toUpperCase()] ?? null;
 
+/** i2cscan's held-low bound: a line an ADC reads below it is held near ground, not clamped into an unpowered part. */
+const GROUND_MV = 400;
+const nearGround = (mv) => Number.isInteger(mv) && mv >= 0 && mv < GROUND_MV;
+
 /**
- * The probe's records read back: per pair its last `i2cscan` {sda, scl, clamped, devices (addresses that are not expanders),
- * expanders [{addr, chip}]}; `results` the tests run, as {kind, pair, pins and levels | rst | addr and pin, ok}; `blocked` the
- * expander pins a latch reset ("0xAA:N").
+ * The probe's records read back: per pair its last `i2cscan` {sda, scl, clamped, low (stuck_low that nine clocks did not
+ * release), grounded (an ADC read a line near ground), ok, devices (addresses that are not expanders), expanders [{addr,
+ * chip}]}; `results` the tests run, as {kind, pair, pins and levels | rst | addr and pin, ok}; `blocked` the expander pins
+ * a latch reset ("0xAA:N").
  */
 export function readProbe(lines) {
   const pairs = new Map(), results = [], blocked = new Set();
@@ -73,7 +79,8 @@ export function readProbe(lines) {
       for (const addr of l.acked_only ?? []) found[addr] = null;
       const expanders = Object.entries(found).filter(([, name]) => family(name)).map(([addr, name]) => ({ addr, chip: family(name) }));
       const devices = Object.keys(found).filter((addr) => !expanders.some((e) => e.addr === addr));
-      pairs.set(pairKey(l), { sda: l.sda, scl: l.scl, clamped: l.outcome === "clamped", ok: l.outcome === "ok", devices, expanders });
+      pairs.set(pairKey(l), { sda: l.sda, scl: l.scl, clamped: l.outcome === "clamped", low: l.outcome === "stuck_low" && l.recovered !== true,
+        grounded: nearGround(l.sda_mv) || nearGround(l.scl_mv), ok: l.outcome === "ok", devices, expanders });
     } else if (l.t === "step" && l.group === "test" && Array.isArray(l.pairs)) {
       const asked = String(l.asked ?? "").split(",").filter(Boolean).map((word) => word.split(":").map(Number));
       for (const [sda, scl] of l.pairs) {
@@ -145,29 +152,31 @@ function expanderTest(expanders, pair, results, blocked, prior) {
   return null;
 }
 
-/** Reset candidates for `pair`: resets board files give on this pair, then on any pair, then every safe pin; one at a time. */
+/** Reset candidates for `pair`: resets board files give on this pair, then on any pair, then safe pins a pull-up holds high (a reset line has one); one at a time. */
 function resetTest(ctx, pair, tried, no) {
   const touch = ctx.touch ?? [];
   const onPair = touch.filter((t) => t.sda === pair.sda && t.scl === pair.scl);
   const named = [...onPair, ...touch].map((t) => t.rst).filter((g) => Number.isInteger(g) && g >= 0);
-  const safe = Object.keys(ctx.pins ?? {}).map(Number).sort((a, b) => a - b);
-  const order = [...new Set([...named, ...safe])].filter((g) => !no.has(g) && !tried.has(g));
+  const pulled = Object.entries(ctx.pins ?? {}).filter(([, p]) => p.state === "held_high").map(([g]) => Number(g)).sort((a, b) => a - b);
+  const order = [...new Set([...named, ...pulled])].filter((g) => !no.has(g) && !tried.has(g));
   if (!order.length) return null;
   const interrupt = onPair.find((t) => Number.isInteger(t.int) && t.int >= 0 && !no.has(t.int) && t.int !== order[0])?.int ?? -1;
   const command = `touchrst rst=${order[0]} pair=${pairWord(pair)}${interrupt >= 0 ? ` int=${interrupt} level=0` : ""}`;
   return { remaining: order.length - 1, test: { command, rst: order[0], int: interrupt, level: 0,
     why: named.includes(order[0]) ? "a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)"
-      : "no named reset is left: the safe pins, one at a time" } };
+      : "no named reset is left: the safe pins a pull-up holds high, one at a time" } };
 }
 
-/** Power candidates for a clamped `pair`: inside a group that raised it, learned and board-file enables, then halving the safe pins. */
+/** Power candidates for a clamped `pair`: inside a group that raised it, learned and board-file enables (those a board ties to this pair first), then halving the safe pins. */
 function powerTest(ctx, pair, results, no) {
   const steps = results.filter((r) => r.kind === "step" && r.pair.sda === pair.sda && r.pair.scl === pair.scl);
   const asPins = (r) => r.pins.map((gpio, index) => ({ gpio, level: r.levels[index] ?? 1 }));
   const lost = new Set(steps.filter((r) => !r.ok).flatMap((r) => asPins(r).map((c) => `${c.gpio}:${c.level}`)));
   const fresh = (c) => !no.has(c.gpio) && String(c.gpio) in (ctx.pins ?? {}) && !lost.has(`${c.gpio}:${c.level}`);
   const won = steps.filter((r) => r.ok && r.pins.length > 1).sort((a, b) => a.pins.length - b.pins.length)[0];
-  const named = [...(ctx.learned ?? []), ...(ctx.power_enable ?? [])].filter((c) => Number.isInteger(c.gpio) && [0, 1].includes(c.level) && fresh(c));
+  const tied = (c) => (Array.isArray(c.pairs) && c.pairs.some((p) => Array.isArray(p) && p[0] === pair.sda && p[1] === pair.scl) ? 0 : 1);
+  const enables = (ctx.power_enable ?? []).map((c, order) => ({ c, order })).sort((x, y) => tied(x.c) - tied(y.c) || x.order - y.order).map((x) => x.c);
+  const named = [...(ctx.learned ?? []), ...enables].filter((c) => Number.isInteger(c.gpio) && [0, 1].includes(c.level) && fresh(c));
   let group, why, remaining;
   if (won) {
     const left = asPins(won).filter((c) => !lost.has(`${c.gpio}:${c.level}`));
@@ -192,10 +201,11 @@ function powerTest(ctx, pair, results, no) {
 
 /**
  * The next rail step for `ctx` {chip, con, pins: {gpio: {state, mv, mv_up}}, lines: [probe records], display: [gpio],
- * learned: [{gpio, level}], power_enable: [{gpio, level}], touch: [{sda, scl, rst, int}], setup_lines: [catalogue lines]}
- * -> {version, kind, pair, test, excluded, remaining, why}. The probe's records are read as it writes them (`i2cscan`, `step`,
+ * learned: [{gpio, level}], power_enable: [{gpio, level, pairs?: [[sda, scl]]}], touch: [{sda, scl, rst, int}], setup_lines: [catalogue
+ * lines]} -> {version, kind, pair, test, excluded, remaining, why}. The probe's records are read as it writes them (`i2cscan`, `step`,
  * `touch_reset`, `expander_step`, `expander`); `test.command` is the console line it runs. kind: none, done (a device that is
- * not an expander answers), found, expander_search, power_search (a clamped pair), reset_search (high and silent), exhausted.
+ * not an expander answers), found, expander_search, power_search (a clamped pair, or one low on a pin without an ADC), reset_search
+ * (high and silent, or such a low pair once its supply candidates are spent), exhausted.
  */
 export function railStep(ctx) {
   const { pairs, results, blocked } = readProbe(ctx.lines);
@@ -203,7 +213,8 @@ export function railStep(ctx) {
   if (!pairs.length) return base;
   const answered = pairs.find((p) => p.devices.length > 0);
   if (answered) return { ...base, kind: "done", pair: { sda: answered.sda, scl: answered.scl }, why: `a device answers on ${pairKey(answered)}` };
-  const pair = pairs.find((p) => p.clamped) ?? pairs.find((p) => p.ok) ?? pairs[pairs.length - 1];
+  const unpowered = (p) => p.clamped || (p.low && !p.grounded);
+  const pair = pairs.find(unpowered) ?? pairs.find((p) => p.ok) ?? pairs[pairs.length - 1];
   const at = { sda: pair.sda, scl: pair.scl };
   const won = results.find((r) => r.ok && r.pair.sda === pair.sda && r.pair.scl === pair.scl && (r.kind !== "step" || r.pins.length === 1));
   if (won) {
@@ -215,15 +226,13 @@ export function railStep(ctx) {
   if (viaExpander) return { ...base, kind: "expander_search", pair: at, ...viaExpander, why: viaExpander.test.why };
   const excluded = unsafePins(ctx, pairs);
   const no = new Set(excluded.map((e) => e.gpio));
-  if (!pair.clamped) {
-    const tried = new Set(results.filter((r) => r.kind === "reset").map((r) => r.rst));
-    const reset = resetTest(ctx, at, tried, no);
-    return reset ? { ...base, kind: "reset_search", pair: at, excluded, ...reset, why: reset.test.why }
-      : { ...base, kind: "exhausted", pair: at, excluded, why: `${pairKey(pair)} is high and silent, and no safe reset candidate is left` };
-  }
-  const power = powerTest(ctx, at, results, no);
-  return power ? { ...base, kind: "power_search", pair: at, excluded, ...power }
-    : { ...base, kind: "exhausted", pair: at, excluded, why: `no safe pin is left to try for ${pairKey(pair)}` };
+  const power = unpowered(pair) ? powerTest(ctx, at, results, no) : null;
+  if (power) return { ...base, kind: "power_search", pair: at, excluded, ...power };
+  if (pair.clamped) return { ...base, kind: "exhausted", pair: at, excluded, why: `no safe pin is left to try for ${pairKey(pair)}` };
+  const tried = new Set(results.filter((r) => r.kind === "reset").map((r) => r.rst));
+  const reset = resetTest(ctx, at, tried, no);
+  return reset ? { ...base, kind: "reset_search", pair: at, excluded, ...reset, why: reset.test.why }
+    : { ...base, kind: "exhausted", pair: at, excluded, why: `${pairKey(pair)} is ${pair.low ? "low" : "high"} and silent, and no safe reset candidate is left` };
 }
 
 /** The setup-line keys the probe's `lamp map` stages (probe HW-86); it would only name the others as ignored. */

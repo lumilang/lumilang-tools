@@ -58,10 +58,12 @@ test("on the bench a board is the same board as its own repeats with decay and n
   assert.ok(same >= 2, `the bench holds ${same} same-board repeat pairs`);
 });
 
-test("a line whose touch bus or backlight differs from what the probe measured does not fit", () => {
+test("a line whose touch bus or backlight differs from what the probe measured does not fit; one with no touch pair costs a penalty", () => {
   const inv = { chip: "ESP32-S3", pins: { 1: { state: "held_high" }, 2: { state: "free" }, 3: { state: "analog" } }, touch_bus: { sda: 8, scl: 9 }, backlight: 3 };
   const line = { id: "x", bus: "spi", sig: "1,2,-1,-1,-1,-1,3" };
-  assert.deepEqual([br.lineFit(line, inv).fit, br.lineFit(line, inv).score], [true, 4]);
+  const fit = (fields) => { const r = br.lineFit(fields, inv); return [r.fit, r.score, r.touch]; };
+  assert.deepEqual(fit({ ...line, tsda: "8", tscl: "9" }), [true, 4, "agrees"]);
+  assert.deepEqual(fit(line), [true, 4 - br.LINE_TOUCH_PENALTY, "none_on_line"]);
   assert.equal(br.lineFit({ ...line, tsda: "10", tscl: "11" }, inv).why, "touch_bus");
   assert.equal(br.lineFit(line, { ...inv, backlight: 2 }).why, "backlight");
   assert.equal(br.lineFit({ ...line, sig: "1,2,5" }, inv).why, "reserved");

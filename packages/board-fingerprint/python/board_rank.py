@@ -5,9 +5,10 @@ probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held
 import math
 import re
 
+from board_device import i2c_scans, touch_bus as touch_bus_of
 from board_fingerprint import decay_classes, fold_decay, parse_pins
 
-RANK_VERSION = "probe-rank/1"
+RANK_VERSION = "probe-rank/2"
 TRY_LIMIT = 6
 DECIDES_PINS, ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV = 8, 150, 2000, 250, 2900
 STATES = {"F": "free", "H": "held_high", "L": "held_low", "A": "analog", "X": "active", "U": "unstable", "O": "owned",
@@ -228,8 +229,8 @@ def _mv(x):
     return x if _is_int(x) else -1
 
 
-def inventory_from_lines(lines):
-    inv = {"chip": None, "pins": {}, "panel_class": None, "taken": [], "touch_bus": None, "backlight": None}
+def inventory_from_lines(lines, record=None):
+    inv = {"chip": None, "pins": {}, "panel_class": None, "taken": [], "touch_bus": None, "backlight": None, "i2c": i2c_scans(lines, record)}
     for ln in lines:
         if not isinstance(ln, dict):
             continue
@@ -244,14 +245,16 @@ def inventory_from_lines(lines):
             inv["backlight"] = ln["backlight"]
         elif t == "touch_bus" and _is_int(ln.get("sda")) and _is_int(ln.get("scl")):
             inv["touch_bus"] = {"sda": ln["sda"], "scl": ln["scl"]}
+    inv["touch_bus"] = touch_bus_of(inv["i2c"]) or inv["touch_bus"]
     return inv
 
 
 def inventory_from_record(record, answers=None):
     answers = answers or {}
     record = record or {}
+    i2c = i2c_scans([], record)
     inv = {"chip": record.get("chip"), "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
-           "taken": [], "touch_bus": None, "backlight": None}
+           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": None, "i2c": i2c}
     for part in [p for p in str(record.get("pins") or "").split(" ") if p]:
         m = PIN.fullmatch(part)
         if not m:
@@ -394,7 +397,8 @@ def same_board(a, b):
     return {"version": SAME_BOARD_VERSION, "same": same, "unit": unit, "why": why, "decay": decay, "electrical": electrical}
 
 
-LINE_FIT_VERSION = "line-fit/1"
+LINE_FIT_VERSION = "line-fit/2"
+LINE_TOUCH_PENALTY = 4
 
 
 def _integer(x):
@@ -407,8 +411,12 @@ def _list_of(v, length):
 
 
 def line_fit(fields, inv):
+    sda, scl, measured = _integer(fields.get("tsda", "-1")), _integer(fields.get("tscl", "-1")), inv.get("touch_bus")
+    touch = "not_measured" if not measured else "none_on_line" if sda < 0 else \
+        "agrees" if sda == measured["sda"] and scl == measured["scl"] else "differs"
+
     def no(why, pin=-1):
-        return {"version": LINE_FIT_VERSION, "fit": False, "score": -1, "why": why, "pin": pin}
+        return {"version": LINE_FIT_VERSION, "fit": False, "score": -1, "why": why, "pin": pin, "touch": touch}
 
     bus = fields.get("bus", "spi")
     if bus in ("spi", "i80", "rgb") and not bus_drivable(bus, inv.get("chip")):
@@ -430,11 +438,10 @@ def line_fit(fields, inv):
                 return no("data_grounded", pin)
             if _measured_loaded(state):
                 score += 1 if is_data else 2
-    sda, scl = _integer(fields.get("tsda", "-1")), _integer(fields.get("tscl", "-1"))
-    touch = inv.get("touch_bus")
-    if touch and sda >= 0 and (sda != touch["sda"] or scl != touch["scl"]):
+    if touch == "differs":
         return no("touch_bus", sda)
     backlight = sig[_bl_slot(bus)]
     if isinstance(inv.get("backlight"), int) and not isinstance(inv.get("backlight"), bool) and backlight >= 0 and backlight != inv["backlight"]:
         return no("backlight", backlight)
-    return {"version": LINE_FIT_VERSION, "fit": True, "score": score, "why": "ok", "pin": -1}
+    return {"version": LINE_FIT_VERSION, "fit": True, "score": score - LINE_TOUCH_PENALTY if touch == "none_on_line" else score,
+            "why": "ok", "pin": -1, "touch": touch}

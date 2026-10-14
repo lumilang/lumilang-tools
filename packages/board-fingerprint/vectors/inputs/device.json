@@ -1,0 +1,1441 @@
+{
+ "_note": "corpus boards copied from display-fleet boards/reference/board-corpus.json (3646e23ea01a); run_4827s043: display-fleet probe/test/runs/esp32-4827s043-band-ranking.jsonl (board, pin, i2c, verdict lines); dev_740c506e: the fleet API DEV session 740c506e's probe lines and last fingerprint record (QEMU, every GPIO reads 0); MACs dropped",
+ "boards": [
+  {
+   "id": "esp32_4827s043c",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "GT911",
+    "rst": 38,
+    "sda": 19,
+    "scl": 20,
+    "int": 18,
+    "addr": "0x5d"
+   },
+   "i2c": [
+    {
+     "name": "touch",
+     "sda": 19,
+     "scl": 20,
+     "devices": [
+      {
+       "chip": "GT911",
+       "addr": "0x5d",
+       "role": "touch"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "esp32_8048s070",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "GT911",
+    "sda": 19,
+    "scl": 20,
+    "confidence": "stated by a vendor (board file); rst/int not stated there, esp32_8048s070c gives 38/18"
+   },
+   "i2c": [
+    {
+     "name": "touch_bus",
+     "sda": 19,
+     "scl": 20,
+     "devices": [
+      {
+       "chip": "GT911",
+       "role": "touch"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "esp32_4848s040ciy1",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "GT911",
+    "rst": -1,
+    "sda": 19,
+    "scl": 45,
+    "int": -1,
+    "addr": "0x5d"
+   },
+   "i2c": [
+    {
+     "name": "touch",
+     "sda": 19,
+     "scl": 45,
+     "devices": [
+      {
+       "chip": "GT911",
+       "addr": "0x5d",
+       "role": "touch"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+   "mcu": "ESP32-S3"
+  },
+  {
+   "id": "m5dial",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "FT5x06",
+    "rst": -1,
+    "sda": 11,
+    "scl": 12,
+    "int": 14
+   },
+   "i2c": [
+    {
+     "name": "main",
+     "sda": 11,
+     "scl": 12,
+     "devices": [
+      {
+       "chip": "FT5x06",
+       "role": "touch"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lilygo_t_display_s3",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "CST816",
+    "rst": 21,
+    "sda": 18,
+    "scl": 17,
+    "int": 16,
+    "addr": "0x15"
+   },
+   "i2c": [
+    {
+     "name": "main",
+     "sda": 18,
+     "scl": 17,
+     "devices": [
+      {
+       "chip": "CST816",
+       "addr": "0x15",
+       "role": "touch"
+      }
+     ],
+     "powered_by": [
+      {
+       "basis": "inferred",
+       "enable": "PWD"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ],
+   "power_enable": [
+    {
+     "name": "PWD",
+     "pin": 15,
+     "level": "high",
+     "powers": "board"
+    }
+   ]
+  },
+  {
+   "id": "esp32_2432s024c",
+   "mcu": "ESP32",
+   "touch": {
+    "bus": "i2c",
+    "controller": "CST816S",
+    "rst": 25,
+    "sda": 33,
+    "scl": 32,
+    "int": 21
+   },
+   "i2c": [
+    {
+     "name": "touch",
+     "sda": 33,
+     "scl": 32,
+     "devices": [
+      {
+       "chip": "CST816S",
+       "role": "touch"
+      }
+     ]
+    }
+   ],
+   "audio": {
+    "speaker": 26
+   },
+   "sensors": [
+    {
+     "name": "light",
+     "pin": 34
+    }
+   ]
+  },
+  {
+   "id": "esp32_2432s024r",
+   "mcu": "ESP32",
+   "touch": {
+    "bus": "spi",
+    "controller": "XPT2046",
+    "sck": 14,
+    "mosi": 13,
+    "miso": 12,
+    "cs": 33,
+    "rst": -1,
+    "int": 36,
+    "separate_spi_bus": false
+   },
+   "audio": {
+    "speaker": 26
+   },
+   "sensors": [
+    {
+     "name": "light",
+     "pin": 34
+    }
+   ]
+  },
+  {
+   "id": "esp32_2432s024",
+   "mcu": "ESP32",
+   "touch": {
+    "cs": -1
+   }
+  },
+  {
+   "id": "esp32_s3touchlcd4p3",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "GT911",
+    "rst": -1,
+    "sda": 8,
+    "scl": 9,
+    "int": -1,
+    "addr": "0x5d"
+   },
+   "i2c": [
+    {
+     "name": "touch_bus",
+     "sda": 8,
+     "scl": 9,
+     "devices": [
+      {
+       "chip": "GT911",
+       "addr": "0x5d",
+       "role": "touch"
+      },
+      {
+       "chip": "CH422G",
+       "role": "expander"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ],
+   "expanders": [
+    {
+     "name": "CH422G",
+     "chip": "CH422G",
+     "bus": "touch_bus",
+     "roles": {
+      "backlight": {
+       "pin": 2,
+       "active": "high"
+      },
+      "lcd_rst": {
+       "pin": 3
+      },
+      "touch_rst": {
+       "pin": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "m5stack_cores3",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "FT5x06",
+    "sda": 12,
+    "scl": 11,
+    "int": 21,
+    "addr": "0x38"
+   },
+   "i2c": [
+    {
+     "name": "main",
+     "sda": 12,
+     "scl": 11,
+     "devices": [
+      {
+       "chip": "FT5x06",
+       "addr": "0x38",
+       "role": "touch"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ],
+   "expanders": [
+    {
+     "name": "AW9523",
+     "chip": "AW9523",
+     "addr": "0x58"
+    }
+   ],
+   "pmic": {
+    "addr": "0x34"
+   }
+  },
+  {
+   "id": "m5stack_core_s3",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "FT5x06",
+    "rst": -1,
+    "sda": 12,
+    "scl": 11,
+    "int": -1
+   },
+   "i2c": [
+    {
+     "name": "main",
+     "sda": 12,
+     "scl": 11,
+     "devices": [
+      {
+       "chip": "FT5x06",
+       "role": "touch"
+      },
+      {
+       "chip": "AW9523",
+       "role": "expander"
+      }
+     ],
+     "powered_by": [
+      {
+       "basis": "inferred",
+       "enable": "LCD_EN"
+      },
+      {
+       "basis": "inferred",
+       "enable": "TOUCH_EN"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ],
+   "expanders": [
+    {
+     "name": "AW9523",
+     "chip": "AW9523",
+     "bus": "main",
+     "roles": {
+      "amp_enable": {
+       "pin": 2
+      },
+      "cam_en": {
+       "pin": 8
+      },
+      "lcd_en": {
+       "pin": 9
+      },
+      "mic_en": {
+       "pin": 2
+      },
+      "sd_en": {
+       "pin": 4
+      },
+      "touch_en": {
+       "pin": 0
+      },
+      "usb_en": {
+       "pin": 5
+      }
+     }
+    }
+   ],
+   "audio": {
+    "amp": {
+     "enable": -1
+    },
+    "codec": "ES7210",
+    "i2s": {
+     "bclk": 34,
+     "din": 14,
+     "dout": 13,
+     "mclk": 0,
+     "ws": 33
+    }
+   },
+   "sensors": [
+    {
+     "name": "BMI270",
+     "kind": "imu"
+    }
+   ],
+   "power_enable": [
+    {
+     "name": "CAM_EN",
+     "pin": 8,
+     "powers": "camera",
+     "expander": "AW9523"
+    },
+    {
+     "name": "LCD_EN",
+     "pin": 9,
+     "powers": "display",
+     "expander": "AW9523"
+    },
+    {
+     "name": "SD_EN",
+     "pin": 4,
+     "powers": "sd",
+     "expander": "AW9523"
+    },
+    {
+     "name": "TOUCH_EN",
+     "pin": 0,
+     "powers": "touch",
+     "expander": "AW9523"
+    }
+   ]
+  },
+  {
+   "id": "waveshare_esp32_s3_touch_lcd_35",
+   "mcu": "ESP32-S3",
+   "touch": {
+    "bus": "i2c",
+    "controller": "FT63x6",
+    "sda": 8,
+    "scl": 7,
+    "confidence": "stated by a vendor (board file, platform ft63x6); the source gives the family name, FT6336 is our reading"
+   },
+   "i2c": [
+    {
+     "name": "touch_bus",
+     "sda": 8,
+     "scl": 7,
+     "devices": [
+      {
+       "chip": "FT63x6",
+       "role": "touch"
+      },
+      {
+       "chip": "PCA9554",
+       "addr": "0x20",
+       "role": "expander"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ],
+   "expanders": [
+    {
+     "name": "PCA9554",
+     "chip": "PCA9554",
+     "bus": "touch_bus",
+     "addr": "0x20",
+     "roles": {
+      "lcd_cs": {
+       "pin": 2
+      },
+      "lcd_rst": {
+       "pin": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "m5stack_core_2",
+   "mcu": "ESP32",
+   "touch": {
+    "bus": "i2c",
+    "controller": "FT5x06",
+    "rst": -1,
+    "sda": 21,
+    "scl": 22,
+    "int": 39,
+    "addr": "0x2e"
+   },
+   "i2c": [
+    {
+     "name": "main",
+     "sda": 21,
+     "scl": 22,
+     "devices": [
+      {
+       "chip": "FT5x06",
+       "addr": "0x2e",
+       "role": "touch"
+      }
+     ],
+     "also_named": [
+      "touch"
+     ]
+    }
+   ],
+   "pmic": {
+    "chip": "AXP192/AXP2101",
+    "addr": "0x34"
+   },
+   "audio": {
+    "amp": {
+     "enable": -1
+    },
+    "i2s": {
+     "bclk": 12,
+     "din": 34,
+     "dout": 2,
+     "mclk": -1,
+     "ws": 0
+    }
+   }
+  },
+  {
+   "id": "esp_bsp_generic",
+   "mcu": "target-independent (no targets restriction in idf_component.yml)",
+   "touch": {
+    "bus": "i2c",
+    "controller": "Kconfig-selectable: TT21100 (default) / GT1151 / GT911 / CST816S / FT5X06",
+    "rst": -1,
+    "int": -1
+   }
+  }
+ ],
+ "run_4827s043": [
+  {
+   "t": "board",
+   "chip": "ESP32-S3",
+   "rev": 2,
+   "cores": 2,
+   "flash_mb": 4.0,
+   "psram_kb": 8192,
+   "psram_mode": "oct",
+   "flash_src": "physical",
+   "free_heap_kb": 8533
+  },
+  {
+   "t": "i2c",
+   "sda": 19,
+   "scl": 20,
+   "addr": "0x5D",
+   "likely": "GT911 (capacitive)",
+   "confirmed": true
+  },
+  {
+   "t": "pin",
+   "gpio": 0,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 1,
+   "state": "free",
+   "mv": 1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 32,
+   "mv_dn": 1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 2,
+   "state": "held_low",
+   "mv": 0,
+   "up": 0,
+   "dn": 0,
+   "mv_up": 0,
+   "mv_dn": 0,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "driven"
+  },
+  {
+   "t": "pin",
+   "gpio": 3,
+   "state": "free",
+   "mv": 1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 3,
+   "mv_dn": 1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 4,
+   "state": "free",
+   "mv": 1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 1,
+   "mv_dn": 1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 5,
+   "state": "free",
+   "mv": 2,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 5,
+   "mv_dn": 2,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 6,
+   "state": "free",
+   "mv": 0,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 2,
+   "mv_dn": 0,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 7,
+   "state": "free",
+   "mv": 0,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 2,
+   "mv_dn": 0,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 8,
+   "state": "free",
+   "mv": 0,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 0,
+   "mv_dn": 0,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 9,
+   "state": "free",
+   "mv": 5,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 0,
+   "mv_dn": 5,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 10,
+   "state": "held_high",
+   "mv": 3100,
+   "up": 1,
+   "dn": 1,
+   "mv_up": 3100,
+   "mv_dn": 3100,
+   "driven": false,
+   "bl_ok": false,
+   "bl_tier": "never"
+  },
+  {
+   "t": "pin",
+   "gpio": 11,
+   "state": "held_high",
+   "mv": 3100,
+   "up": 1,
+   "dn": 1,
+   "mv_up": 3100,
+   "mv_dn": 3100,
+   "driven": false,
+   "bl_ok": false,
+   "bl_tier": "never"
+  },
+  {
+   "t": "pin",
+   "gpio": 12,
+   "state": "analog",
+   "mv": 18,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 2674,
+   "mv_dn": 18,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 13,
+   "state": "held_high",
+   "mv": 3100,
+   "up": 1,
+   "dn": 1,
+   "mv_up": 3100,
+   "mv_dn": 3100,
+   "driven": false,
+   "bl_ok": false,
+   "bl_tier": "never"
+  },
+  {
+   "t": "pin",
+   "gpio": 14,
+   "state": "free",
+   "mv": 18,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 28,
+   "mv_dn": 18,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 15,
+   "state": "free",
+   "mv": 15,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 17,
+   "mv_dn": 15,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 16,
+   "state": "free",
+   "mv": 21,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 14,
+   "mv_dn": 21,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 17,
+   "state": "free",
+   "mv": 21,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 21,
+   "mv_dn": 21,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 18,
+   "state": "free",
+   "mv": 22,
+   "up": 1,
+   "dn": 0,
+   "mv_up": 26,
+   "mv_dn": 22,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 19,
+   "state": "held_high",
+   "mv": 3100,
+   "up": 1,
+   "dn": 1,
+   "mv_up": 3100,
+   "mv_dn": 3100,
+   "driven": false,
+   "bl_ok": false,
+   "bl_tier": "never"
+  },
+  {
+   "t": "pin",
+   "gpio": 20,
+   "state": "held_high",
+   "mv": 3100,
+   "up": 1,
+   "dn": 1,
+   "mv_up": 3100,
+   "mv_dn": 3100,
+   "driven": false,
+   "bl_ok": false,
+   "bl_tier": "never"
+  },
+  {
+   "t": "pin",
+   "gpio": 21,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 38,
+   "state": "active",
+   "mv": -1,
+   "up": 0,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": true,
+   "bl_ok": false,
+   "bl_tier": "never"
+  },
+  {
+   "t": "pin",
+   "gpio": 39,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 40,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 41,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 42,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 45,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 46,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 47,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "pin",
+   "gpio": 48,
+   "state": "free",
+   "mv": -1,
+   "up": 1,
+   "dn": 0,
+   "mv_up": -1,
+   "mv_dn": -1,
+   "driven": false,
+   "bl_ok": true,
+   "bl_tier": "free"
+  },
+  {
+   "t": "verdict",
+   "backlight": 2,
+   "active": "high",
+   "rest_state": "dark",
+   "tier": "driven",
+   "note": "polarity was measured, not assumed - found by turning it on"
+  },
+  {
+   "t": "verdict",
+   "found": "esp32_4827s043",
+   "controller": "unknown",
+   "exact": false,
+   "note": "pixels are landing where they were addressed, so the pin map is the board - a wrong pixel clock or DE shows nothing at all. What is left is colour order or a timing number, neither of which is a wiring fault"
+  },
+  {
+   "t": "verdict",
+   "orientation": "correct",
+   "mirror_x": false,
+   "mirror_y": false
+  }
+ ],
+ "dev_740c506e": [
+  {
+   "t": "board",
+   "rev": 0,
+   "rst": 1,
+   "chip": "ESP32-S3",
+   "cores": 2,
+   "strap": 4,
+   "flash_mb": 4,
+   "psram_kb": 4096,
+   "flash_dev": "4016",
+   "flash_mfr": "c8",
+   "flash_src": "physical",
+   "psram_mode": "quad",
+   "free_heap_kb": 4441
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 210,
+   "scl": 20,
+   "sda": 19,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 210,
+   "scl": 9,
+   "sda": 8,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 210,
+   "scl": 18,
+   "sda": 17,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 210,
+   "scl": 18,
+   "sda": 8,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 10,
+   "sda": 11,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 38,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 2,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 21,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 13,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 1,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 12,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 14,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 15,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 16,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 39,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 40,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 47,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  },
+  {
+   "t": "i2cscan",
+   "hz": 10000,
+   "ms": 200,
+   "scl": 42,
+   "sda": 41,
+   "scl_mv": -1,
+   "sda_mv": -1,
+   "half_us": 50,
+   "outcome": "stuck_low",
+   "recovered": false,
+   "scl_rise_us": -1,
+   "sda_rise_us": -1
+  },
+  {
+   "t": "touch_reset",
+   "int": -1,
+   "rst": 48,
+   "scl": 42,
+   "sda": 41,
+   "kept": -1,
+   "pulsed": true,
+   "selects": "none",
+   "int_level": 0
+  }
+ ],
+ "dev_740c506e_record": {
+  "v": 2,
+  "fw": "3b81f9c-dirty",
+  "blk": 0,
+  "con": {
+   "u0": true,
+   "usj": false
+  },
+  "i2c": [],
+  "pkg": 0,
+  "rev": 0,
+  "rst": 1,
+  "src": "probe",
+  "chip": "ESP32-S3",
+  "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=L00 13=L00 14=L00 15=L00 16=L00 17=L00 18=L00 19=L00 20=L00 21=L00 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=L00 39=L00 40=L00 41=L00 42=L00 43=R-- 44=R-- 45=L00 46=L00 47=L00 48=L00",
+  "cores": 2,
+  "flash": {
+   "mb": 4,
+   "dev": "4016",
+   "mfr": "c8"
+  },
+  "psram": {
+   "mb": 4,
+   "src": "mr",
+   "vid": null,
+   "mode": "quad"
+  },
+  "strap": 4,
+  "cpu_mhz": 160
+ }
+}

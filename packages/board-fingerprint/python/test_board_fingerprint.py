@@ -50,7 +50,7 @@ class Vectors(unittest.TestCase):
             "promote": lambda c: bf.promote(c["in"]["confirmations"], bench),
             "setup_line": lambda c: {"parse": bs.parse_line(c["in"]["line"], bf.parse_pins(c["in"]["pins"]) if "pins" in c["in"] else None),
                                      "normalised": bs.normalise_line(c["in"]["line"])},
-            "rank_inventory": lambda c: (br.inventory_from_lines(c["in"]["lines"]) if "lines" in c["in"]
+            "rank_inventory": lambda c: (br.inventory_from_lines(c["in"]["lines"], c["in"].get("record")) if "lines" in c["in"]
                                          else br.inventory_from_record(c["in"]["record"], c["in"].get("answers"))),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
@@ -62,6 +62,7 @@ class Vectors(unittest.TestCase):
             "same_board": lambda c: br.same_board(c["in"][0], c["in"][1]),
             "line_fit": lambda c: br.line_fit(c["in"]["fields"], c["in"]["inventory"]),
             "i2c_pairs": lambda c: br.i2c_pairs(c["in"], corpus),
+            "device_evidence": lambda c: mv.device_case(c["in"]),
             "observations": lambda c: bs.check_observations(c["in"]),
             "setup_rules": lambda c: bs.next_line(c["in"]["line"], c["in"]["observations"]),
             "touch_evidence": lambda c: bs.check_evidence(c["in"]),
