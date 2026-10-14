@@ -15,13 +15,13 @@ export const LINE_MAX = 1024;
 
 // ---------------------------------------------------------------------------------------------- the setup line
 
-const B = "bool", I = "int", L = "list", S = "str", R = "rot", P = "power", H = "holds";
+const B = "bool", I = "int", L = "list", S = "str", R = "rot", P = "power", H = "holds", F = "fit";
 /** display-fleet panel/main/panel_setup.c FIELDS, in its order: key -> [kind, list length or allowed words]. */
 export const SETUP_FIELDS = Object.freeze({
   id: [S], ctrl: [S], bus: [S, ["spi", "rgb", "qspi", "dsi", "i80"]], w: [I], h: [I], dw: [I], sig: [L, 8], data: [L, 16],
   bl_low: [B], swap_xy: [B], mirror_x: [B], mirror_y: [B], bgr: [B], swap_bytes: [B], invert: [B],
   rot: [R], rotm: [R], rotby: [S, ["auto", "controller", "cpu"]], madctl: [I],
-  tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I],
+  tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I], tcal: [F],
   wmm: [I], hmm: [I], dmm: [I], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
   rgb: [L, 8], rgbrst: [B], bb: [I], gap: [L, 2], ispi: [L, 3], keys: [L, 6], dsi: [L, 4],
   exp: [S], expa: [I], expbus: [L, 2], expio: [L, 7], explow: [I], expup: [I], exhold: [H], pwr: [P], sdio: [L, 7],
@@ -41,6 +41,13 @@ const powerOk = (v) => POWER.test(v) && new Set(v.split(",").map((pair) => pair.
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
 const HOLD = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]";
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
+/** panel_setup.c's tcal= (xpt2046_fit.h xpt_cal_ok): x0,x1,y0,y1,swap, each axis spanning 400 counts, swap 0 or 1. */
+const fitOk = (v) => {
+  const parts = v.split(",");
+  if (parts.length !== 5 || !parts.every((p) => INT.test(p))) return false;
+  const [x0, x1, y0, y1, swap] = parts.map(toInt);
+  return Math.abs(x1 - x0) >= 400 && Math.abs(y1 - y0) >= 400 && (swap === 0 || swap === 1);
+};
 const holdsOk = (v) => HOLDS.test(v) && new Set(v.toLowerCase().split(",").map((hold) => hold.split(":").slice(0, 2).join(":"))).size === v.split(",").length;
 
 function valueOk(key, v) {
@@ -49,6 +56,7 @@ function valueOk(key, v) {
   if (kind === I) return INT.test(v);
   if (kind === R) return ["0", "90", "180", "270"].includes(v);
   if (kind === P) return powerOk(v);
+  if (kind === F) return fitOk(v);
   if (kind === H) return holdsOk(v);
   if (kind === L) {
     const parts = v.split(",");

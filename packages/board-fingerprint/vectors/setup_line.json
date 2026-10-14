@@ -451,6 +451,109 @@
     },
     "normalised": null
    }
+  },
+  {
+   "name": "tcal= is an XPT2046's fit as the probe reports it, normalised after tmiso (HW-40)",
+   "in": {
+    "line": "tcal=369,3862,3820,557,0 id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "tcal": "369,3862,3820,557,0",
+      "id": "dis03024h",
+      "ctrl": "ILI9341V",
+      "bus": "spi",
+      "w": "240",
+      "h": "320",
+      "tctrl": "XPT2046",
+      "tcs": "33",
+      "tmiso": "12"
+     },
+     "board": "dis03024h"
+    },
+    "normalised": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,3862,3820,557,0"
+   }
+  },
+  {
+   "name": "tcal= with four numbers",
+   "in": {
+    "line": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,3862,3820,557"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.tcal:value"
+     ],
+     "fields": {
+      "id": "dis03024h",
+      "ctrl": "ILI9341V",
+      "bus": "spi",
+      "w": "240",
+      "h": "320",
+      "tctrl": "XPT2046",
+      "tcs": "33",
+      "tmiso": "12"
+     },
+     "board": "dis03024h"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "tcal= spanning under 400 counts",
+   "in": {
+    "line": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,500,3820,557,0"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.tcal:value"
+     ],
+     "fields": {
+      "id": "dis03024h",
+      "ctrl": "ILI9341V",
+      "bus": "spi",
+      "w": "240",
+      "h": "320",
+      "tctrl": "XPT2046",
+      "tcs": "33",
+      "tmiso": "12"
+     },
+     "board": "dis03024h"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "tcal= with a swap of 2",
+   "in": {
+    "line": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,3862,3820,557,2"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.tcal:value"
+     ],
+     "fields": {
+      "id": "dis03024h",
+      "ctrl": "ILI9341V",
+      "bus": "spi",
+      "w": "240",
+      "h": "320",
+      "tctrl": "XPT2046",
+      "tcs": "33",
+      "tmiso": "12"
+     },
+     "board": "dis03024h"
+    },
+    "normalised": null
+   }
   }
  ]
 }
