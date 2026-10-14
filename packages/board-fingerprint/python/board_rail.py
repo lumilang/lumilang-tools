@@ -1,16 +1,25 @@
-"""rail.js's twin: the rail phase's next step from the probe's lines. Standard library only; held to vectors/rail.json.
+"""rail.js's twin: the rail phase's next step from the probe's records, and the lamp search's candidates. Standard library
+only; held to vectors/rail.json, lamp.json and line_risks.json.
 @req SRV-36
 """
+
+import math
+import re
 
 from board_rank import backlight_tier
 from board_setup import line_roles
 
-RAIL_VERSION = "rail/1"
+RAIL_VERSION = "rail/2"
 V_IH_MV = 2310
 HOLD_MS = 1000
+GROUP_MAX = 8
 RISKY_STRAPS = {"ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], "ESP32": [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9],
                 "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
 USB_PINS = {"ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13]}
+EXPANDER_FAMILY = {"PCA9554": "PCA9554", "TCA9554": "PCA9554", "PCA9554A": "PCA9554", "TCA9555": "TCA9555",
+                   "XL9535": "TCA9555", "XL9555": "TCA9555", "AW9523": "AW9523", "CH422G": "CH422G"}
+EXPANDER_PINS = {"PCA9554": 8, "TCA9555": 16, "AW9523": 16, "CH422G": 8}
+ROLE_ORDER = [2, 3, 1, 0]
 
 
 def line_risks(fields, chip, con=None):
@@ -42,43 +51,82 @@ def _key(p):
     return f"{p['sda']},{p['scl']}"
 
 
-def rail_step(ctx):
-    lines = ctx.get("lines") or []
-    pairs = [ln for ln in lines if ln.get("t") == "i2c_pair" and _is_int(ln.get("sda")) and _is_int(ln.get("scl"))]
-    tests = [ln for ln in lines if ln.get("t") == "rail_test" and isinstance(ln.get("pins"), list)]
-    base = {"version": RAIL_VERSION, "kind": "none", "pair": None, "test": None, "excluded": [], "remaining": 0,
-            "why": "no I2C pair has been read yet"}
-    if not pairs:
-        return base
-    answered = next((p for p in pairs if isinstance(p.get("ack"), list) and p["ack"]), None)
-    if answered:
-        return dict(base, kind="done", pair={"sda": answered["sda"], "scl": answered["scl"]}, why=f"a device answers on {_key(answered)}")
-    pair = next((p for p in pairs if p.get("clamped") is True), pairs[-1])
-    at = {"sda": pair["sda"], "scl": pair["scl"]}
-    for_pair = [t for t in tests if t.get("sda") == pair["sda"] and t.get("scl") == pair["scl"]]
-    won = [t for t in for_pair if t.get("ok") is True]
-    single = next((t for t in won if len(t["pins"]) == 1), None)
-    if single:
-        p0 = single["pins"][0]
-        return dict(base, kind="found", pair=at, why=f"GPIO {p0['gpio']} at {p0['level']} powers {_key(pair)}")
+def _word(p):
+    return f"{p['sda']}/{p['scl']}"
 
-    if pair.get("clamped") is not True:
-        tried = {",".join(str(p["gpio"]) for p in t["pins"]) for t in for_pair}
-        rst = [t for t in (ctx.get("touch") or []) if t.get("sda") == pair["sda"] and t.get("scl") == pair["scl"]
-               and t.get("rst", -1) >= 0 and str(t["rst"]) not in tried]
-        if not rst:
-            return dict(base, kind="exhausted", pair=at, why=f"{_key(pair)} is high and silent, and no reset pin is known for it")
-        return dict(base, kind="reset_search", pair=at, remaining=len(rst) - 1,
-                    test={"pins": [{"gpio": rst[0]["rst"], "level": 0}], "then": [{"gpio": rst[0]["rst"], "level": 1}], "hold_ms": 20,
-                          "why": "the reset a board file on this bus names; a GT911's INT level during reset picks 0x5D or 0x14"})
 
-    chip, pins = ctx.get("chip") or "", ctx.get("pins") or {}
-    excluded, no = [], set()
-    for g, p in sorted(pins.items(), key=lambda kv: int(kv[0])):
-        gpio = int(g)
-        state = p.get("state")
-        if gpio in (pair["sda"], pair["scl"]):
-            why = "the clamped pair itself"
+def _family(name):
+    return EXPANDER_FAMILY.get(str(name if name is not None else "").split(" ")[0].upper())
+
+
+def _kept_at(line, pair):
+    for index, p in enumerate(line.get("pairs") or []):
+        if p[0] == pair["sda"] and p[1] == pair["scl"]:
+            before, during = line.get("kept_before") or [], line.get("kept_during") or []
+            return {"before": before[index] if index < len(before) else -1, "during": during[index] if index < len(during) else -1}
+    return None
+
+
+def _won(kept):
+    return kept is not None and kept["during"] > max(0, kept["before"])
+
+
+def read_probe(lines):
+    """rail.js readProbe()."""
+    pairs, results, blocked = {}, [], set()
+    for ln in lines or []:
+        t = ln.get("t")
+        if t == "i2cscan" and _is_int(ln.get("sda")) and _is_int(ln.get("scl")):
+            found = dict(ln.get("confirmed") or {})
+            for addr in ln.get("acked_only") or []:
+                found[addr] = None
+            expanders = [{"addr": addr, "chip": _family(name)} for addr, name in found.items() if _family(name)]
+            devices = [addr for addr in found if not any(e["addr"] == addr for e in expanders)]
+            pairs[_key(ln)] = {"sda": ln["sda"], "scl": ln["scl"], "clamped": ln.get("outcome") == "clamped",
+                               "ok": ln.get("outcome") == "ok", "devices": devices, "expanders": expanders}
+        elif t == "step" and ln.get("group") == "test" and isinstance(ln.get("pairs"), list):
+            asked = [[int(x) for x in word.split(":")] for word in str(ln.get("asked") or "").split(",") if word]
+            for sda, scl in ln["pairs"]:
+                results.append({"kind": "step", "pair": {"sda": sda, "scl": scl}, "pins": [a[0] for a in asked],
+                                "levels": [a[1] if len(a) > 1 else 1 for a in asked],
+                                "ok": _won(_kept_at(ln, {"sda": sda, "scl": scl}))})
+        elif t == "touch_reset" and _is_int(ln.get("rst")):
+            results.append({"kind": "reset", "pair": {"sda": ln.get("sda"), "scl": ln.get("scl")}, "rst": ln["rst"],
+                            "ok": (ln.get("kept") or 0) > 0})
+        elif t == "expander_step" and isinstance(ln.get("pairs"), list):
+            for sda, scl in ln["pairs"]:
+                results.append({"kind": "expander", "pair": {"sda": sda, "scl": scl}, "addr": ln.get("addr"), "pin": ln.get("pin"),
+                                "ok": _won(_kept_at(ln, {"sda": sda, "scl": scl}))})
+        elif t == "expander" and isinstance(ln.get("blacklisted"), str):
+            blocked.add(ln["blacklisted"].upper().replace("0X", "0x"))
+    return {"pairs": list(pairs.values()), "results": results, "blocked": blocked}
+
+
+def expander_prior(setup_lines):
+    """rail.js expanderPrior()."""
+    score = {}
+    for line in setup_lines or []:
+        exp, io = re.search(r"(?:^| )exp=(\S+)", line or ""), re.search(r"(?:^| )expio=(\S+)", line or "")
+        chip = _family(exp.group(1)) if exp else None
+        if not chip or not io:
+            continue
+        pins = [int(x) if re.fullmatch(r"-?\d+", x) else None for x in io.group(1).split(",")]
+        for rank, role in enumerate(ROLE_ORDER):
+            pin = pins[role] if role < len(pins) else None
+            if _is_int(pin) and 0 <= pin < EXPANDER_PINS[chip]:
+                score.setdefault(chip, {})
+                score[chip][pin] = score[chip].get(pin, 0) + 10 * (len(ROLE_ORDER) - rank)
+    return {chip: sorted(range(n), key=lambda pin, chip=chip: (-score.get(chip, {}).get(pin, 0), pin))
+            for chip, n in EXPANDER_PINS.items()}
+
+
+def unsafe_pins(ctx, pairs):
+    """rail.js unsafePins()."""
+    chip, excluded = ctx.get("chip") or "", []
+    for g, p in sorted((ctx.get("pins") or {}).items(), key=lambda item: int(item[0])):
+        gpio, state = int(g), p.get("state")
+        if any(gpio in (pair["sda"], pair["scl"]) for pair in pairs):
+            why = "an I2C pair under test"
         elif state in ("reserved", "unusable", "busy", "owned", "none"):
             why = f"{state}"
         elif gpio in RISKY_STRAPS.get(chip, []):
@@ -92,35 +140,133 @@ def rail_step(ctx):
         else:
             why = None
         if why:
-            no.add(gpio)
             excluded.append({"gpio": gpio, "why": why})
-    lost = {f"{p['gpio']}:{p['level']}" for t in for_pair if t.get("ok") is not True for p in t["pins"]}
+    return excluded
+
+
+def _expander_test(expanders, pair, results, blocked, prior):
+    for e in expanders:
+        tried = {r["pin"] for r in results if r["kind"] == "expander" and r["addr"] == e["addr"]}
+        pins = [pin for pin in prior.get(e["chip"], []) if pin not in tried and f"{e['addr']}:{pin}" not in blocked]
+        if not pins:
+            continue
+        command = (f"expander sda={e['bus']['sda']} scl={e['bus']['scl']} addr={e['addr']} chip={e['chip']} pin={pins[0]} "
+                   f"level=1 hold=200 pairs={_word(pair)}")
+        return {"remaining": len(pins) - 1, "test": {"command": command, "expander": dict(e), "pin": pins[0], "level": 1,
+                "why": f"an {e['chip']} answers at {e['addr']}: its pins are switched one at a time, the ones catalogue boards "
+                       "wire to lcd power and touch reset first"}}
+    return None
+
+
+def _reset_test(ctx, pair, tried, no):
+    touch = ctx.get("touch") or []
+    on_pair = [t for t in touch if t.get("sda") == pair["sda"] and t.get("scl") == pair["scl"]]
+    named = [t.get("rst") for t in on_pair + touch if _is_int(t.get("rst")) and t["rst"] >= 0]
+    safe = sorted(int(g) for g in (ctx.get("pins") or {}))
+    order = [g for g in dict.fromkeys(named + safe) if g not in no and g not in tried]
+    if not order:
+        return None
+    interrupt = next((t["int"] for t in on_pair if _is_int(t.get("int")) and t["int"] >= 0 and t["int"] not in no
+                      and t["int"] != order[0]), -1)
+    command = f"touchrst rst={order[0]} pair={_word(pair)}" + (f" int={interrupt} level=0" if interrupt >= 0 else "")
+    why = ("a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)" if order[0] in named
+           else "no named reset is left: the safe pins, one at a time")
+    return {"remaining": len(order) - 1, "test": {"command": command, "rst": order[0], "int": interrupt, "level": 0, "why": why}}
+
+
+def _power_test(ctx, pair, results, no):
+    pins_in = ctx.get("pins") or {}
+    steps = [r for r in results if r["kind"] == "step" and r["pair"]["sda"] == pair["sda"] and r["pair"]["scl"] == pair["scl"]]
+
+    def as_pins(r):
+        return [{"gpio": gpio, "level": r["levels"][i] if i < len(r["levels"]) else 1} for i, gpio in enumerate(r["pins"])]
+    lost = {f"{c['gpio']}:{c['level']}" for r in steps if not r["ok"] for c in as_pins(r)}
 
     def fresh(c):
-        return c["gpio"] not in no and str(c["gpio"]) in pins and f"{c['gpio']}:{c['level']}" not in lost
-
+        return c["gpio"] not in no and str(c["gpio"]) in pins_in and f"{c['gpio']}:{c['level']}" not in lost
+    won = sorted([r for r in steps if r["ok"] and len(r["pins"]) > 1], key=lambda r: len(r["pins"]))
     named = [c for c in (ctx.get("learned") or []) + (ctx.get("power_enable") or [])
-             if _is_int(c.get("gpio")) and c.get("level") in (0, 1) and fresh({"gpio": c["gpio"], "level": c["level"]})]
-
-    def test(chosen, why, remaining):
-        return dict(base, kind="power_search", pair=at, excluded=excluded, remaining=remaining, why=why,
-                    test={"pins": chosen, "hold_ms": HOLD_MS, "success": {"above_mv": V_IH_MV, "ack": True}, "release": True,
-                          "verify_baseline": True, "why": why})
-
-    groups = sorted([t for t in won if len(t["pins"]) > 1], key=lambda t: len(t["pins"]))
-    if groups:
-        left = [c for c in groups[0]["pins"] if f"{c['gpio']}:{c['level']}" not in lost]
-        half = left[:(len(left) + 1) // 2]
-        return test(half, f"halving the group that raised {_key(pair)}", len(left) - len(half))
-    if named:
+             if _is_int(c.get("gpio")) and c.get("level") in (0, 1) and fresh(c)]
+    if won:
+        left = [c for c in as_pins(won[0]) if f"{c['gpio']}:{c['level']}" not in lost]
+        group = left[:math.ceil(len(left) / 2)]
+        why, remaining = f"halving the group that raised {_key(pair)}", len(left) - len(group)
+    elif named:
+        group = [{"gpio": named[0]["gpio"], "level": named[0]["level"]}]
         learned = any(c.get("gpio") == named[0]["gpio"] for c in ctx.get("learned") or [])
-        return test([{"gpio": named[0]["gpio"], "level": named[0]["level"]}],
-                    "this fingerprint's enable, learned" if learned else "a board file's power enable", len(named) - 1)
-    safe = [c for p in sorted(((int(g), v.get("state")) for g, v in pins.items()))
-            for c in ({"gpio": p[0], "level": lv} for lv in _levels(p[1])) if fresh(c)]
-    if not safe:
-        return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"no safe pin is left to try for {_key(pair)}")
-    level = safe[0]["level"]
-    same = [c for c in safe if c["level"] == level]
-    half = same[:(len(same) + 1) // 2]
-    return test(half, f"halving the safe pins at level {level}", len(safe) - len(half))
+        why, remaining = ("this fingerprint's enable, learned" if learned else "a board file's power enable"), len(named) - 1
+    else:
+        safe = [c for gpio, state in sorted((int(g), v.get("state")) for g, v in pins_in.items())
+                for c in ({"gpio": gpio, "level": level} for level in _levels(state)) if fresh(c)]
+        if not safe:
+            return None
+        same = [c for c in safe if c["level"] == safe[0]["level"]]
+        group = same[:min(GROUP_MAX, math.ceil(len(same) / 2))]
+        why = f"halving the safe pins at level {safe[0]['level']}, at most {GROUP_MAX} at once"
+        remaining = len(safe) - len(group)
+    words = ",".join(f"{c['gpio']}:{c['level']}" for c in group)
+    command = f"step pins={words} hold={HOLD_MS} pairs={_word(pair)}"
+    return {"remaining": remaining, "why": why,
+            "test": {"command": command, "pins": group, "hold_ms": HOLD_MS, "success": {"above_mv": V_IH_MV, "ack": True}, "why": why}}
+
+
+def rail_step(ctx):
+    """rail.js railStep()."""
+    probe = read_probe(ctx.get("lines"))
+    pairs, results, blocked = probe["pairs"], probe["results"], probe["blocked"]
+    base = {"version": RAIL_VERSION, "kind": "none", "pair": None, "test": None, "excluded": [], "remaining": 0,
+            "why": "no I2C pair has been read yet"}
+    if not pairs:
+        return base
+    answered = next((p for p in pairs if p["devices"]), None)
+    if answered:
+        return dict(base, kind="done", pair={"sda": answered["sda"], "scl": answered["scl"]}, why=f"a device answers on {_key(answered)}")
+    pair = next((p for p in pairs if p["clamped"]), None) or next((p for p in pairs if p["ok"]), None) or pairs[-1]
+    at = {"sda": pair["sda"], "scl": pair["scl"]}
+    won = next((r for r in results if r["ok"] and r["pair"]["sda"] == pair["sda"] and r["pair"]["scl"] == pair["scl"]
+                and (r["kind"] != "step" or len(r["pins"]) == 1)), None)
+    if won:
+        what = (f"GPIO {won['pins'][0]} at {won['levels'][0] if won['levels'] else 1}" if won["kind"] == "step"
+                else f"a reset pulse on GPIO {won['rst']}" if won["kind"] == "reset" else f"expander {won['addr']} pin {won['pin']}")
+        return dict(base, kind="found", pair=at, why=f"{what} brings {_key(pair)} up")
+    expanders = [dict(e, bus={"sda": p["sda"], "scl": p["scl"]}) for p in pairs for e in p["expanders"]]
+    via = _expander_test(expanders, at, results, blocked, expander_prior(ctx.get("setup_lines")))
+    if via:
+        return dict(base, kind="expander_search", pair=at, remaining=via["remaining"], test=via["test"], why=via["test"]["why"])
+    excluded = unsafe_pins(ctx, pairs)
+    no = {e["gpio"] for e in excluded}
+    if not pair["clamped"]:
+        tried = {r["rst"] for r in results if r["kind"] == "reset"}
+        reset = _reset_test(ctx, at, tried, no)
+        if reset:
+            return dict(base, kind="reset_search", pair=at, excluded=excluded, remaining=reset["remaining"], test=reset["test"],
+                        why=reset["test"]["why"])
+        return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"{_key(pair)} is high and silent, and no safe reset candidate is left")
+    power = _power_test(ctx, at, results, no)
+    if power:
+        return dict(base, kind="power_search", pair=at, excluded=excluded, **power)
+    return dict(base, kind="exhausted", pair=at, excluded=excluded, why=f"no safe pin is left to try for {_key(pair)}")
+
+
+def lamp_step(ctx, corpus):
+    """rail.js lampStep()."""
+    live = [ctx["touch_bus"]] if ctx.get("touch_bus") else []
+    excluded = unsafe_pins(ctx, live)
+    for e in ctx.get("power_enable") or []:
+        if _is_int(e.get("gpio")) and not any(x["gpio"] == e["gpio"] for x in excluded):
+            excluded.append({"gpio": e["gpio"], "why": "the map's power enable"})
+    no = {e["gpio"] for e in excluded}
+    shortlist, prior = set(ctx.get("shortlist") or []), {}
+    for c in (corpus or {}).get("candidates") or []:
+        sig = c.get("sig") or []
+        slot = 6 if c.get("bus") == "spi" else 4 if c.get("bus") == "rgb" else 5
+        bl = sig[slot] if slot < len(sig) else None
+        if _is_int(bl) and bl >= 0:
+            prior[bl] = prior.get(bl, 0) + (10 if c.get("id") in shortlist else 1)
+    tier = {"free": 0, "pulled": 1, "unknown": 2}
+    rows = [(int(g), tier.get(backlight_tier(p.get("state"), p.get("mv", -1), p.get("mv_up", -1)), 3)) for g, p in (ctx.get("pins") or {}).items()]
+    pins = [gpio for gpio, rank in sorted((r for r in rows if r[0] not in no and r[1] < 3), key=lambda r: (-prior.get(r[0], 0), r[1], r[0]))]
+    groups = [pins[at:at + GROUP_MAX] for at in range(0, len(pins), GROUP_MAX)]
+    return {"version": RAIL_VERSION, "pins": pins, "groups": groups, "prior": {str(g): prior[g] for g in pins if prior.get(g)},
+            "excluded": excluded,
+            "why": "every safe pin, the ones corpus maps name as a backlight first" if pins else "no safe pin is left for the lamp"}

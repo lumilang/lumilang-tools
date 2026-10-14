@@ -79,7 +79,7 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 // {ok, line: "id=x bus=spi invert=1", rules: ["invert"], flip: ["invert"], blocked: [], unruled: []}
 ```
 
-- **The line.** `SETUP_FIELDS` is panel_setup.c's field table; `parseLine(line, pins?)` refuses an unknown, repeated or
+- **The line.** `SETUP_FIELDS` is panel_setup.c's field table (`pwr=G:L,...`, the power enables the panel holds from boot, HW-83, among them); `parseLine(line, pins?)` refuses an unknown, repeated or
   ill-typed key, `mac`/`ssid`/`pass` and secret-like keys, and with a record's parsed pins a GPIO the chip lacks
   (`pin_absent`) or one the record marks `R` (`pin_reserved`). `normaliseLine` orders the fields as the table does, one
   space apart: a configuration's content address is the sha256 of that string.
@@ -139,20 +139,22 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 
 ## The rail phase's next step (`@lumilang/board-fingerprint/rail`, `python/board_rail.py`)
 
-`railStep(ctx)` answers the one test the probe runs next, from its lines so far (decided 2026-10-13: the API decides, the probe
-executes). `ctx`: `{chip, con, pins (an inventory), lines, display, learned, power_enable, touch}`. The probe reports
-`{"t": "i2c_pair", sda, scl, sda_mv, scl_mv, clamped, ack: [addr]}` for a predicted pair and `{"t": "rail_test", sda, scl,
-pins: [{gpio, level}], ok}` for each test it ran (`ok`: the pair rose above V_IH and a device answered with a valid identity).
+`railStep(ctx)` answers the one test the probe runs next, from its records so far (decided 2026-10-13: the API decides, the probe
+executes). `ctx`: `{chip, con, pins (an inventory), lines, display, learned, power_enable, touch, setup_lines}`. It reads the records
+as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2cscan` per pair, `step` (with `asked` and `pairs`),
+`touch_reset`, `expander_step`, and `expander` blacklists. `test.command` is the console line the probe runs (rail/2).
 
-- A pair that answers: `done`. A clamped pair (below V_IH under the internal pull-ups): `power_search`. High and silent: `reset_search`
-  over the resets board files name for that bus. One pin that raised it: `found`. Nothing safe left: `exhausted`.
-- Never driven: the pair itself, reserved/unmeasured pins, the chip's risky straps (S3 0/3/45/46), native USB while in use, the display
-  bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never` (held stiffly, dividers, rails, mid-voltage
-  nodes). Each exclusion is listed with its reason.
-- `lineRisks(fields, chip, con)` applies the same strap and native-USB table to a setup line: the driven pins (`lineRoles`) on a strap,
-  or on native USB while `con.usj` is true, each with its role and reason (`vectors/line_risks.json`). The fleet API refuses an AI line
-  with one unless a catalogue line drives the same pin in the same role.
-- Levels from the rest state: pulled low is tested high, pulled high low, free both. Order: learned enables, then board files' power
-  enables (the re-harvest's `power_enable`), then halving over the safe pins one level at a time, then halving inside a group that raised
-  the pair. Every test is held `HOLD_MS`, released, and the baseline read again.
+- A pair where something other than an expander answers: `done`. One test that brought the pair up: `found`.
+- An expander (PCA/TCA9554, TCA9555/XL95xx, AW9523, CH422G) on any read pair comes first: `expander_search` switches its pins one at a
+  time, ordered by `expanderPrior(setup_lines)` (the pins catalogue lines' `expio=` give lcd power, then touch reset, lcd reset,
+  backlight), skipping pins tried and pins a latch reset blacklisted.
+- A clamped pair: `power_search` (learned and board-file enables, then halving the safe pins at one level, at most `GROUP_MAX` (8)
+  at once, then halving inside a group that raised it). High and silent: `reset_search` with `touchrst`, the resets board files give
+  on this pair, then on any pair, then every safe pin, INT from the board file held low (a GT911 then answers at 0x5D). Nothing safe
+  left: `exhausted`.
+- Never driven (`unsafePins`): the pairs under test, reserved or unmeasured pins, the chip's risky straps (S3 0/3/45/46), native USB in
+  use, the display bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never`.
 
+`lampStep(ctx, corpus)` orders the lamp search (HW-76, decided 2026-10-13): every safe pin, not only pins a map names, by the catalogue
+prior (corpus maps with their backlight on that pin, a shortlisted map counting ten), then free, pulled and unknown tier and pin
+number; never the shown map's bus, its power enable or the live touch bus; `groups` of at most eight. vectors/rail.json and lamp.json.

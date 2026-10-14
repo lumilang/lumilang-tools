@@ -675,6 +675,65 @@
      "out": true
     }
    ]
+  },
+  {
+   "name": "pwr= drives its pins: one on a strap is a risk (HW-83)",
+   "in": {
+    "id": "p",
+    "bus": "i80",
+    "sig": "8,9,7,6,5,38",
+    "pwr": "15:1,0:1"
+   },
+   "out": [
+    {
+     "field": "sig",
+     "role": "wr",
+     "gpio": 8,
+     "out": true
+    },
+    {
+     "field": "sig",
+     "role": "rd",
+     "gpio": 9,
+     "out": true
+    },
+    {
+     "field": "sig",
+     "role": "dc",
+     "gpio": 7,
+     "out": true
+    },
+    {
+     "field": "sig",
+     "role": "cs",
+     "gpio": 6,
+     "out": true
+    },
+    {
+     "field": "sig",
+     "role": "rst",
+     "gpio": 5,
+     "out": true
+    },
+    {
+     "field": "sig",
+     "role": "bl",
+     "gpio": 38,
+     "out": true
+    },
+    {
+     "field": "pwr",
+     "role": "power0",
+     "gpio": 15,
+     "out": true
+    },
+    {
+     "field": "pwr",
+     "role": "power1",
+     "gpio": 0,
+     "out": true
+    }
+   ]
   }
  ]
 }
