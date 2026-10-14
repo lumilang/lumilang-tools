@@ -2682,8 +2682,8 @@ export function checkSwipe(doc, problems) {
 const CONTAINERS = new Set(["box", "row", "col"]);
 
 /** A `%` child of a parent sized by its content resolves against the parent measured without it (SPEC.md "Layout
- * resolution order"), and a wrapping row's `fill` across its lines too: said, since the author likely meant a share
- * of something else. */
+ * resolution order"), 100% along a row or col included, and a wrapping row's `fill` across its lines too: said, since
+ * the author likely meant a share of something else. */
 export function checkPercentOfHug(doc, problems) {
   const visit = (node, path, parent) => {
     if (!isObj(node)) return;
@@ -2693,7 +2693,8 @@ export function checkPercentOfHug(doc, problems) {
       if (!isObj(child) || !CONTAINERS.has(node.type)) return;
       for (const axis of ["width", "height"]) {
         const v = child[axis];
-        const share = typeof v === "string" && /%$/.test(v) && v !== "100%";
+        const along = (node.type === "row" && ("columns" in node || axis === "width")) || (node.type === "col" && axis === "height");   // a grid stretches nothing
+        const share = typeof v === "string" && /%$/.test(v) && (v !== "100%" || along);
         const across = wraps && axis === "height" && (v === "fill" || (v === undefined && CONTAINERS.has(child.type)));
         if (!(share || across) || !hugs(node, parent ?? { type: "box" }, axis)) continue;   // the root hugs, as in a box
         problems.push(warn("percent-of-hug", here(`${path}/${i}`, { property: [axis] }),
