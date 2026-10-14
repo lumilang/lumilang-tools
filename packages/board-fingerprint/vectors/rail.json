@@ -164,7 +164,7 @@
     "lines": []
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "none",
     "pair": null,
     "test": null,
@@ -335,20 +335,21 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
-      "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": false,
-      "ack": [
-       93
-      ]
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "confirmed": {
+       "0x5D": "9110"
+      },
+      "acked_only": []
      }
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "done",
     "pair": {
      "sda": 8,
@@ -361,7 +362,7 @@
    }
   },
   {
-   "name": "a clamped pair: halve the safe pins, straps, USB, the display bus and stiff pins left out",
+   "name": "an expander alone is not a touch controller",
    "in": {
     "chip": "ESP32-S3",
     "con": {
@@ -522,24 +523,225 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
-      "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": true,
-      "ack": []
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "confirmed": {
+       "0x20": "PCA9554 defaults"
+      },
+      "acked_only": []
      }
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
+    "kind": "expander_search",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": {
+     "command": "expander sda=8 scl=18 addr=0x20 chip=PCA9554 pin=0 level=1 hold=200 pairs=8/18",
+     "expander": {
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "bus": {
+       "sda": 8,
+       "scl": 18
+      }
+     },
+     "pin": 0,
+     "level": 1,
+     "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+    },
+    "excluded": [],
+    "remaining": 7,
+    "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+   }
+  },
+  {
+   "name": "a clamped pair: halve the safe pins, at most eight, straps, USB, the display bus and stiff pins left out",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "clamped",
+      "sda_mv": 640,
+      "scl_mv": 700
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/2",
     "kind": "power_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
+     "command": "step pins=1:1,2:1,4:1,5:1,9:1,10:1,11:1 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 1,
@@ -575,9 +777,7 @@
       "above_mv": 2310,
       "ack": true
      },
-     "release": true,
-     "verify_baseline": true,
-     "why": "halving the safe pins at level 1"
+     "why": "halving the safe pins at level 1, at most 8 at once"
     },
     "excluded": [
      {
@@ -598,7 +798,7 @@
      },
      {
       "gpio": 8,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 13,
@@ -606,7 +806,7 @@
      },
      {
       "gpio": 18,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 39,
@@ -634,11 +834,11 @@
      }
     ],
     "remaining": 17,
-    "why": "halving the safe pins at level 1"
+    "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
   {
-   "name": "the first half did not raise it: the other half",
+   "name": "the first half did not raise it: the next",
    "in": {
     "chip": "ESP32-S3",
     "con": {
@@ -799,60 +999,41 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "clamped",
       "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": true,
-      "ack": []
+      "scl_mv": 700
      },
      {
-      "t": "rail_test",
-      "sda": 8,
-      "scl": 18,
-      "pins": [
-       {
-        "gpio": 1,
-        "level": 1
-       },
-       {
-        "gpio": 2,
-        "level": 1
-       },
-       {
-        "gpio": 4,
-        "level": 1
-       },
-       {
-        "gpio": 5,
-        "level": 1
-       },
-       {
-        "gpio": 9,
-        "level": 1
-       },
-       {
-        "gpio": 10,
-        "level": 1
-       },
-       {
-        "gpio": 11,
-        "level": 1
-       }
+      "t": "step",
+      "group": "test",
+      "asked": "1:1,2:1,4:1,5:1,9:1,10:1,11:1",
+      "pairs": [
+       [
+        8,
+        18
+       ]
       ],
-      "ok": false
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
      }
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "power_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
+     "command": "step pins=4:0,12:0,14:0,15:0,16:0 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 4,
@@ -880,9 +1061,7 @@
       "above_mv": 2310,
       "ack": true
      },
-     "release": true,
-     "verify_baseline": true,
-     "why": "halving the safe pins at level 0"
+     "why": "halving the safe pins at level 0, at most 8 at once"
     },
     "excluded": [
      {
@@ -903,7 +1082,7 @@
      },
      {
       "gpio": 8,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 13,
@@ -911,7 +1090,7 @@
      },
      {
       "gpio": 18,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 39,
@@ -939,7 +1118,7 @@
      }
     ],
     "remaining": 12,
-    "why": "halving the safe pins at level 0"
+    "why": "halving the safe pins at level 0, at most 8 at once"
    }
   },
   {
@@ -1104,88 +1283,58 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "clamped",
       "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": true,
-      "ack": []
+      "scl_mv": 700
      },
      {
-      "t": "rail_test",
-      "sda": 8,
-      "scl": 18,
-      "pins": [
-       {
-        "gpio": 1,
-        "level": 1
-       },
-       {
-        "gpio": 2,
-        "level": 1
-       },
-       {
-        "gpio": 4,
-        "level": 1
-       },
-       {
-        "gpio": 5,
-        "level": 1
-       },
-       {
-        "gpio": 9,
-        "level": 1
-       },
-       {
-        "gpio": 10,
-        "level": 1
-       },
-       {
-        "gpio": 11,
-        "level": 1
-       }
+      "t": "step",
+      "group": "test",
+      "asked": "1:1,2:1,4:1,5:1,9:1,10:1,11:1",
+      "pairs": [
+       [
+        8,
+        18
+       ]
       ],
-      "ok": false
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
      },
      {
-      "t": "rail_test",
-      "sda": 8,
-      "scl": 18,
-      "pins": [
-       {
-        "gpio": 4,
-        "level": 0
-       },
-       {
-        "gpio": 12,
-        "level": 0
-       },
-       {
-        "gpio": 14,
-        "level": 0
-       },
-       {
-        "gpio": 15,
-        "level": 0
-       },
-       {
-        "gpio": 16,
-        "level": 0
-       }
+      "t": "step",
+      "group": "test",
+      "asked": "4:0,12:0,14:0,15:0,16:0",
+      "pairs": [
+       [
+        8,
+        18
+       ]
       ],
-      "ok": true
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       1
+      ]
      }
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "power_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
+     "command": "step pins=4:0,12:0,14:0 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 4,
@@ -1205,8 +1354,6 @@
       "above_mv": 2310,
       "ack": true
      },
-     "release": true,
-     "verify_baseline": true,
      "why": "halving the group that raised 8,18"
     },
     "excluded": [
@@ -1228,7 +1375,7 @@
      },
      {
       "gpio": 8,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 13,
@@ -1236,7 +1383,7 @@
      },
      {
       "gpio": 18,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 39,
@@ -1429,94 +1576,68 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "clamped",
       "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": true,
-      "ack": []
+      "scl_mv": 700
      },
      {
-      "t": "rail_test",
-      "sda": 8,
-      "scl": 18,
-      "pins": [
-       {
-        "gpio": 1,
-        "level": 1
-       },
-       {
-        "gpio": 2,
-        "level": 1
-       },
-       {
-        "gpio": 4,
-        "level": 1
-       },
-       {
-        "gpio": 5,
-        "level": 1
-       },
-       {
-        "gpio": 9,
-        "level": 1
-       },
-       {
-        "gpio": 10,
-        "level": 1
-       },
-       {
-        "gpio": 11,
-        "level": 1
-       }
+      "t": "step",
+      "group": "test",
+      "asked": "1:1,2:1,4:1,5:1,9:1,10:1,11:1",
+      "pairs": [
+       [
+        8,
+        18
+       ]
       ],
-      "ok": false
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
      },
      {
-      "t": "rail_test",
-      "sda": 8,
-      "scl": 18,
-      "pins": [
-       {
-        "gpio": 4,
-        "level": 0
-       },
-       {
-        "gpio": 12,
-        "level": 0
-       },
-       {
-        "gpio": 14,
-        "level": 0
-       },
-       {
-        "gpio": 15,
-        "level": 0
-       },
-       {
-        "gpio": 16,
-        "level": 0
-       }
+      "t": "step",
+      "group": "test",
+      "asked": "4:0,12:0,14:0,15:0,16:0",
+      "pairs": [
+       [
+        8,
+        18
+       ]
       ],
-      "ok": true
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       1
+      ]
      },
      {
-      "t": "rail_test",
-      "sda": 8,
-      "scl": 18,
-      "pins": [
-       {
-        "gpio": 4,
-        "level": 0
-       }
+      "t": "step",
+      "group": "test",
+      "asked": "4:0",
+      "pairs": [
+       [
+        8,
+        18
+       ]
       ],
-      "ok": true
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       1
+      ]
      }
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "found",
     "pair": {
      "sda": 8,
@@ -1525,7 +1646,7 @@
     "test": null,
     "excluded": [],
     "remaining": 0,
-    "why": "GPIO 4 at 0 powers 8,18"
+    "why": "GPIO 4 at 0 brings 8,18 up"
    }
   },
   {
@@ -1690,13 +1811,12 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "clamped",
       "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": true,
-      "ack": []
+      "scl_mv": 700
      }
     ],
     "learned": [
@@ -1707,13 +1827,14 @@
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "power_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
+     "command": "step pins=47:1 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 47,
@@ -1725,8 +1846,6 @@
       "above_mv": 2310,
       "ack": true
      },
-     "release": true,
-     "verify_baseline": true,
      "why": "this fingerprint's enable, learned"
     },
     "excluded": [
@@ -1748,7 +1867,7 @@
      },
      {
       "gpio": 8,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 13,
@@ -1756,7 +1875,7 @@
      },
      {
       "gpio": 18,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 39,
@@ -1949,13 +2068,12 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "clamped",
       "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": true,
-      "ack": []
+      "scl_mv": 700
      }
     ],
     "power_enable": [
@@ -1967,13 +2085,14 @@
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "power_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
+     "command": "step pins=21:0 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 21,
@@ -1985,8 +2104,6 @@
       "above_mv": 2310,
       "ack": true
      },
-     "release": true,
-     "verify_baseline": true,
      "why": "a board file's power enable"
     },
     "excluded": [
@@ -2008,7 +2125,7 @@
      },
      {
       "gpio": 8,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 13,
@@ -2016,7 +2133,7 @@
      },
      {
       "gpio": 18,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 39,
@@ -2209,13 +2326,12 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "clamped",
       "sda_mv": 640,
-      "scl_mv": 700,
-      "clamped": true,
-      "ack": []
+      "scl_mv": 700
      }
     ],
     "power_enable": [
@@ -2226,13 +2342,14 @@
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "power_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
+     "command": "step pins=1:1,2:1,4:1,5:1,9:1,10:1,11:1 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 1,
@@ -2268,9 +2385,7 @@
       "above_mv": 2310,
       "ack": true
      },
-     "release": true,
-     "verify_baseline": true,
-     "why": "halving the safe pins at level 1"
+     "why": "halving the safe pins at level 1, at most 8 at once"
     },
     "excluded": [
      {
@@ -2291,7 +2406,7 @@
      },
      {
       "gpio": 8,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 13,
@@ -2299,7 +2414,7 @@
      },
      {
       "gpio": 18,
-      "why": "the clamped pair itself"
+      "why": "an I2C pair under test"
      },
      {
       "gpio": 39,
@@ -2327,11 +2442,11 @@
      }
     ],
     "remaining": 17,
-    "why": "halving the safe pins at level 1"
+    "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
   {
-   "name": "high and silent with a known reset: pulse it",
+   "name": "high and silent with a known reset: pulse it with INT low",
    "in": {
     "chip": "ESP32-S3",
     "con": {
@@ -2492,13 +2607,14 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "ok",
       "sda_mv": 3100,
       "scl_mv": 3100,
-      "clamped": false,
-      "ack": []
+      "confirmed": {},
+      "acked_only": []
      }
     ],
     "touch": [
@@ -2511,35 +2627,79 @@
     ]
    },
    "out": {
-    "version": "rail/1",
+    "version": "rail/2",
     "kind": "reset_search",
     "pair": {
      "sda": 8,
      "scl": 18
     },
     "test": {
-     "pins": [
-      {
-       "gpio": 2,
-       "level": 0
-      }
-     ],
-     "then": [
-      {
-       "gpio": 2,
-       "level": 1
-      }
-     ],
-     "hold_ms": 20,
-     "why": "the reset a board file on this bus names; a GT911's INT level during reset picks 0x5D or 0x14"
+     "command": "touchrst rst=2 pair=8/18 int=5 level=0",
+     "rst": 2,
+     "int": 5,
+     "level": 0,
+     "why": "a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)"
     },
-    "excluded": [],
-    "remaining": 0,
-    "why": "no I2C pair has been read yet"
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 6,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 7,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 15,
+    "why": "a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)"
    }
   },
   {
-   "name": "high and silent, no reset known: exhausted",
+   "name": "the named reset did not answer: the safe pins next",
    "in": {
     "chip": "ESP32-S3",
     "con": {
@@ -2700,19 +2860,289 @@
     ],
     "lines": [
      {
-      "t": "i2c_pair",
+      "t": "i2cscan",
       "sda": 8,
       "scl": 18,
+      "outcome": "ok",
       "sda_mv": 3100,
       "scl_mv": 3100,
-      "clamped": false,
-      "ack": []
+      "confirmed": {},
+      "acked_only": []
+     },
+     {
+      "t": "touch_reset",
+      "rst": 2,
+      "int": 5,
+      "sda": 8,
+      "scl": 18,
+      "kept": 0
+     }
+    ],
+    "touch": [
+     {
+      "sda": 8,
+      "scl": 18,
+      "rst": 2,
+      "int": 5
      }
     ]
    },
    "out": {
-    "version": "rail/1",
-    "kind": "exhausted",
+    "version": "rail/2",
+    "kind": "reset_search",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": {
+     "command": "touchrst rst=1 pair=8/18 int=5 level=0",
+     "rst": 1,
+     "int": 5,
+     "level": 0,
+     "why": "no named reset is left: the safe pins, one at a time"
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 6,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 7,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 14,
+    "why": "no named reset is left: the safe pins, one at a time"
+   }
+  },
+  {
+   "name": "a reset brought it up: found",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "confirmed": {},
+      "acked_only": []
+     },
+     {
+      "t": "touch_reset",
+      "rst": 2,
+      "int": 5,
+      "sda": 8,
+      "scl": 18,
+      "kept": 1
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/2",
+    "kind": "found",
     "pair": {
      "sda": 8,
      "scl": 18
@@ -2720,7 +3150,1585 @@
     "test": null,
     "excluded": [],
     "remaining": 0,
-    "why": "8,18 is high and silent, and no reset pin is known for it"
+    "why": "a reset pulse on GPIO 2 brings 8,18 up"
+   }
+  },
+  {
+   "name": "high and silent, no reset named: the safe pins one at a time",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "confirmed": {},
+      "acked_only": []
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/2",
+    "kind": "reset_search",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": {
+     "command": "touchrst rst=1 pair=8/18",
+     "rst": 1,
+     "int": -1,
+     "level": 0,
+     "why": "no named reset is left: the safe pins, one at a time"
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 6,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 7,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 15,
+    "why": "no named reset is left: the safe pins, one at a time"
+   }
+  },
+  {
+   "name": "an expander on a found bus: its pins first, the catalogue's power and reset roles first",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "clamped",
+      "sda_mv": 640,
+      "scl_mv": 700
+     },
+     {
+      "t": "i2cscan",
+      "sda": 1,
+      "scl": 2,
+      "outcome": "ok",
+      "confirmed": {
+       "0x20": "PCA9554 defaults"
+      },
+      "acked_only": []
+     }
+    ],
+    "setup_lines": [
+     "id=a exp=TCA9554 expa=32 expbus=1,2 expio=-1,2,3,1",
+     "id=b exp=PCA9554 expbus=1,2 expio=0,-1,3,-1"
+    ]
+   },
+   "out": {
+    "version": "rail/2",
+    "kind": "expander_search",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": {
+     "command": "expander sda=1 scl=2 addr=0x20 chip=PCA9554 pin=3 level=1 hold=200 pairs=8/18",
+     "expander": {
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "bus": {
+       "sda": 1,
+       "scl": 2
+      }
+     },
+     "pin": 3,
+     "level": 1,
+     "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+    },
+    "excluded": [],
+    "remaining": 7,
+    "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+   }
+  },
+  {
+   "name": "that pin did not raise it: the next",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "clamped",
+      "sda_mv": 640,
+      "scl_mv": 700
+     },
+     {
+      "t": "i2cscan",
+      "sda": 1,
+      "scl": 2,
+      "outcome": "ok",
+      "confirmed": {
+       "0x20": "PCA9554 defaults"
+      },
+      "acked_only": []
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 3,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     }
+    ],
+    "setup_lines": [
+     "id=a exp=TCA9554 expa=32 expbus=1,2 expio=-1,2,3,1",
+     "id=b exp=PCA9554 expbus=1,2 expio=0,-1,3,-1"
+    ]
+   },
+   "out": {
+    "version": "rail/2",
+    "kind": "expander_search",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": {
+     "command": "expander sda=1 scl=2 addr=0x20 chip=PCA9554 pin=1 level=1 hold=200 pairs=8/18",
+     "expander": {
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "bus": {
+       "sda": 1,
+       "scl": 2
+      }
+     },
+     "pin": 1,
+     "level": 1,
+     "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+    },
+    "excluded": [],
+    "remaining": 6,
+    "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+   }
+  },
+  {
+   "name": "a latch pin is skipped",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "clamped",
+      "sda_mv": 640,
+      "scl_mv": 700
+     },
+     {
+      "t": "i2cscan",
+      "sda": 1,
+      "scl": 2,
+      "outcome": "ok",
+      "confirmed": {
+       "0x20": "PCA9554 defaults"
+      },
+      "acked_only": []
+     },
+     {
+      "t": "expander",
+      "blacklisted": "0x20:3"
+     }
+    ],
+    "setup_lines": [
+     "id=a exp=TCA9554 expa=32 expbus=1,2 expio=-1,2,3,1",
+     "id=b exp=PCA9554 expbus=1,2 expio=0,-1,3,-1"
+    ]
+   },
+   "out": {
+    "version": "rail/2",
+    "kind": "expander_search",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": {
+     "command": "expander sda=1 scl=2 addr=0x20 chip=PCA9554 pin=1 level=1 hold=200 pairs=8/18",
+     "expander": {
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "bus": {
+       "sda": 1,
+       "scl": 2
+      }
+     },
+     "pin": 1,
+     "level": 1,
+     "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+    },
+    "excluded": [],
+    "remaining": 6,
+    "why": "an PCA9554 answers at 0x20: its pins are switched one at a time, the ones catalogue boards wire to lcd power and touch reset first"
+   }
+  },
+  {
+   "name": "an expander pin raised it: found",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "clamped",
+      "sda_mv": 640,
+      "scl_mv": 700
+     },
+     {
+      "t": "i2cscan",
+      "sda": 1,
+      "scl": 2,
+      "outcome": "ok",
+      "confirmed": {
+       "0x20": "PCA9554 defaults"
+      },
+      "acked_only": []
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 3,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 1,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       1
+      ]
+     }
+    ],
+    "setup_lines": [
+     "id=a exp=TCA9554 expa=32 expbus=1,2 expio=-1,2,3,1",
+     "id=b exp=PCA9554 expbus=1,2 expio=0,-1,3,-1"
+    ]
+   },
+   "out": {
+    "version": "rail/2",
+    "kind": "found",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": null,
+    "excluded": [],
+    "remaining": 0,
+    "why": "expander 0x20 pin 1 brings 8,18 up"
+   }
+  },
+  {
+   "name": "every expander pin tried: back to the GPIOs",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     39,
+     40,
+     41,
+     42
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 8,
+      "scl": 18,
+      "outcome": "clamped",
+      "sda_mv": 640,
+      "scl_mv": 700
+     },
+     {
+      "t": "i2cscan",
+      "sda": 1,
+      "scl": 2,
+      "outcome": "ok",
+      "confirmed": {
+       "0x20": "PCA9554 defaults"
+      },
+      "acked_only": []
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 0,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 1,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 2,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 3,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 4,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 5,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 6,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     },
+     {
+      "t": "expander_step",
+      "addr": "0x20",
+      "chip": "PCA9554",
+      "pin": 7,
+      "level": 1,
+      "pairs": [
+       [
+        8,
+        18
+       ]
+      ],
+      "kept_before": [
+       -1
+      ],
+      "kept_during": [
+       -1
+      ]
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/2",
+    "kind": "power_search",
+    "pair": {
+     "sda": 8,
+     "scl": 18
+    },
+    "test": {
+     "command": "step pins=4:1,5:1,9:1,10:1,11:1,12:1 hold=1000 pairs=8/18",
+     "pins": [
+      {
+       "gpio": 4,
+       "level": 1
+      },
+      {
+       "gpio": 5,
+       "level": 1
+      },
+      {
+       "gpio": 9,
+       "level": 1
+      },
+      {
+       "gpio": 10,
+       "level": 1
+      },
+      {
+       "gpio": 11,
+       "level": 1
+      },
+      {
+       "gpio": 12,
+       "level": 1
+      }
+     ],
+     "hold_ms": 1000,
+     "success": {
+      "above_mv": 2310,
+      "ack": true
+     },
+     "why": "halving the safe pins at level 1, at most 8 at once"
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 1,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 2,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 6,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 7,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 8,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 18,
+      "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     }
+    ],
+    "remaining": 16,
+    "why": "halving the safe pins at level 1, at most 8 at once"
    }
   }
  ]

@@ -297,6 +297,106 @@
     },
     "normalised": null
    }
+  },
+  {
+   "name": "pwr= holds power enables: 1-4 GPIO:level pairs (HW-83)",
+   "in": {
+    "line": "id=t ctrl=ST7789 bus=i80 w=170 h=320 sig=8,9,7,6,5,38 pwr=15:1,16:0"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "t",
+      "ctrl": "ST7789",
+      "bus": "i80",
+      "w": "170",
+      "h": "320",
+      "sig": "8,9,7,6,5,38",
+      "pwr": "15:1,16:0"
+     },
+     "board": "t"
+    },
+    "normalised": "id=t ctrl=ST7789 bus=i80 w=170 h=320 sig=8,9,7,6,5,38 pwr=15:1,16:0"
+   }
+  },
+  {
+   "name": "pwr= refuses a GPIO twice",
+   "in": {
+    "line": "id=t pwr=15:1,15:0 rot=0"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pwr:value"
+     ],
+     "fields": {
+      "id": "t",
+      "rot": "0"
+     },
+     "board": "t"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "pwr= with level 2",
+   "in": {
+    "line": "id=t pwr=15:2"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pwr:value"
+     ],
+     "fields": {
+      "id": "t"
+     },
+     "board": "t"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "pwr= with a leading zero",
+   "in": {
+    "line": "id=t pwr=015:1"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pwr:value"
+     ],
+     "fields": {
+      "id": "t"
+     },
+     "board": "t"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "pwr= past GPIO 48",
+   "in": {
+    "line": "id=t pwr=49:1"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pwr:value"
+     ],
+     "fields": {
+      "id": "t"
+     },
+     "board": "t"
+    },
+    "normalised": null
+   }
   }
  ]
 }

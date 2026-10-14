@@ -256,6 +256,27 @@
     "con": null
    },
    "out": []
+  },
+  {
+   "name": "pwr= drives its pins: one on a strap is a risk (HW-83)",
+   "in": {
+    "fields": {
+     "id": "p",
+     "bus": "i80",
+     "sig": "8,9,7,6,5,38",
+     "pwr": "15:1,0:1"
+    },
+    "chip": "ESP32-S3",
+    "con": null
+   },
+   "out": [
+    {
+     "field": "pwr",
+     "role": "power1",
+     "gpio": 0,
+     "why": "a boot strap"
+    }
+   ]
   }
  ]
 }

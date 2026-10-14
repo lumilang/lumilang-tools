@@ -15,7 +15,7 @@ export const LINE_MAX = 1024;
 
 // ---------------------------------------------------------------------------------------------- the setup line
 
-const B = "bool", I = "int", L = "list", S = "str", R = "rot";
+const B = "bool", I = "int", L = "list", S = "str", R = "rot", P = "power";
 /** display-fleet panel/main/panel_setup.c FIELDS, in its order: key -> [kind, list length or allowed words]. */
 export const SETUP_FIELDS = Object.freeze({
   id: [S], ctrl: [S], bus: [S, ["spi", "rgb", "qspi", "dsi", "i80"]], w: [I], h: [I], dw: [I], sig: [L, 8], data: [L, 16],
@@ -24,23 +24,27 @@ export const SETUP_FIELDS = Object.freeze({
   tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I],
   wmm: [I], hmm: [I], dmm: [I], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
   rgb: [L, 8], rgbrst: [B], bb: [I], gap: [L, 2], ispi: [L, 3], keys: [L, 6], dsi: [L, 4],
-  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 4], explow: [I],
+  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 4], explow: [I], pwr: [P],
 });
 const KEYS = Object.keys(SETUP_FIELDS);
 /** Fields that hold GPIOs of the chip (-1: none); expander pins (`expio`) are the expander's. */
-export const PIN_FIELDS = Object.freeze(["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus"]);
+export const PIN_FIELDS = Object.freeze(["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr"]);
 const FORBIDDEN = new Set(["mac", "ssid", "pass"]);
 const WORD = /^[\x21-\x7e]{1,64}$/;
 const INT = /^-?(?:[0-9]{1,9}|0x[0-9a-fA-F]{1,8})$/;
 const BOARD = /^[A-Za-z0-9:_.-]{1,32}$/;
 
 const toInt = (v) => (v.includes("x") ? parseInt(v, 16) : parseInt(v, 10));
+/** panel_setup.c's pwr= (board_io_power_parse): 1-4 GPIO:level pairs, GPIO 0-48 without a leading zero, each GPIO once. */
+const POWER = /^(?:[0-9]|[1-3][0-9]|4[0-8]):[01](?:,(?:[0-9]|[1-3][0-9]|4[0-8]):[01]){0,3}$/;
+const powerOk = (v) => POWER.test(v) && new Set(v.split(",").map((pair) => pair.split(":")[0])).size === v.split(",").length;
 
 function valueOk(key, v) {
   const [kind, arg] = SETUP_FIELDS[key];
   if (kind === B) return v === "0" || v === "1";
   if (kind === I) return INT.test(v);
   if (kind === R) return ["0", "90", "180", "270"].includes(v);
+  if (kind === P) return powerOk(v);
   if (kind === L) {
     const parts = v.split(",");
     return parts.length <= arg && parts.every((p) => INT.test(p));
@@ -72,7 +76,7 @@ export function parseLine(line, pins = null) {
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
-      const gpios = fields[key].split(",").map(toInt).filter((g) => g >= 0);
+      const gpios = fields[key].split(",").map((v) => toInt(v.split(":")[0])).filter((g) => g >= 0);
       if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
       else if (gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
     }
@@ -97,7 +101,7 @@ const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({
 const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6)]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
-  ...Object.values(LIST_ROLES).flat(), ...range("key", 6)])]);
+  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4)])]);
 
 /**
  * What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, `-1` left out; `data` counts to `dw`.
@@ -119,6 +123,7 @@ export function lineRoles(fields) {
   for (const [key, role] of Object.entries(ONE_ROLE)) if (Object.hasOwn(fields, key)) add(key, role, fields[key]);
   for (const [key, roles] of Object.entries(LIST_ROLES)) list(key).forEach((v, i) => add(key, roles[i], v));
   list("keys").forEach((v, i) => add("keys", `key${i}`, v));
+  list("pwr").forEach((v, i) => add("pwr", `power${i}`, v.split(":")[0]));
   return out;
 }
 

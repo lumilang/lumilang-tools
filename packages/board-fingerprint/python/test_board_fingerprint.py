@@ -55,6 +55,7 @@ class Vectors(unittest.TestCase):
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
             "rail": lambda c: bl.rail_step(c["in"]),
+            "lamp": lambda c: bl.lamp_step(c["in"], corpus),
             "line_roles": lambda c: bs.line_roles(c["in"]),
             "line_risks": lambda c: bl.line_risks(c["in"]["fields"], c["in"]["chip"], c["in"]["con"]),
             "electrical": lambda c: br.electrical_distance(c["in"][0], c["in"][1]),

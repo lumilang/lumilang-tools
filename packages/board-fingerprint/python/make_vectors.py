@@ -195,35 +195,67 @@ def line_inputs():
              ("rgb with ispi, data past dw left out", "id=r bus=rgb dw=2 sig=18,17,16,21,38 data=4,0,45,46 ispi=39,48,47", "ESP32-S3", None),
              ("ESP32: the flash-voltage strap", "id=e bus=spi sig=14,13,12,15,2,-1,21", "ESP32", None),
              ("an unknown bus names its slots", "id=q bus=qspi sig=0x9,10,-1,3 expbus=8,46", "ESP32-S3", None),
-             ("a chip without a table", "id=c bus=spi sig=0,1,2,3,4,5,6", "ESP32-H2", None)]
+             ("a chip without a table", "id=c bus=spi sig=0,1,2,3,4,5,6", "ESP32-H2", None),
+             ("pwr= drives its pins: one on a strap is a risk (HW-83)", "id=p bus=i80 sig=8,9,7,6,5,38 pwr=15:1,0:1", "ESP32-S3", None)]
     return [(n, bs.parse_line(line)["fields"], chip, con) for n, line, chip, con in cases]
 
 
 def rail_inputs(run):
-    """The owner's S3 inventory with a predicted touch pair, step by step as a probe would report it."""
+    """The owner's S3 inventory with a predicted touch pair, step by step in the records the probe writes (rail/2)."""
     inv = br.inventory_from_lines(run["lines"])
     base = {"chip": "ESP32-S3", "con": {"usj": True}, "pins": inv["pins"], "display": [39, 40, 41, 42], "lines": []}
-    pair = {"t": "i2c_pair", "sda": 8, "scl": 18, "sda_mv": 640, "scl_mv": 700, "clamped": True, "ack": []}
-    first = bl.rail_step(dict(base, lines=[pair]))["test"]["pins"]
-    lost = {"t": "rail_test", "sda": 8, "scl": 18, "pins": first, "ok": False}
-    second = bl.rail_step(dict(base, lines=[pair, lost]))["test"]["pins"]
-    won = {"t": "rail_test", "sda": 8, "scl": 18, "pins": second, "ok": True}
-    narrow = bl.rail_step(dict(base, lines=[pair, lost, won]))["test"]["pins"]
-    one = {"t": "rail_test", "sda": 8, "scl": 18, "pins": narrow[:1], "ok": True}
-    high = dict(pair, clamped=False, sda_mv=3100, scl_mv=3100)
+    pair = {"t": "i2cscan", "sda": 8, "scl": 18, "outcome": "clamped", "sda_mv": 640, "scl_mv": 700}
+    high = {"t": "i2cscan", "sda": 8, "scl": 18, "outcome": "ok", "sda_mv": 3100, "scl_mv": 3100, "confirmed": {}, "acked_only": []}
+    expander = {"t": "i2cscan", "sda": 1, "scl": 2, "outcome": "ok", "confirmed": {"0x20": "PCA9554 defaults"}, "acked_only": []}
+
+    def step(test, kept):
+        asked = ",".join(f"{c['gpio']}:{c['level']}" for c in test["pins"])
+        return {"t": "step", "group": "test", "asked": asked, "pairs": [[8, 18]], "kept_before": [-1], "kept_during": [kept]}
+
+    def switched(pin, kept):
+        return {"t": "expander_step", "addr": "0x20", "chip": "PCA9554", "pin": pin, "level": 1, "pairs": [[8, 18]],
+                "kept_before": [-1], "kept_during": [kept]}
+    first = bl.rail_step(dict(base, lines=[pair]))["test"]
+    lost = step(first, -1)
+    second = bl.rail_step(dict(base, lines=[pair, lost]))["test"]
+    won = step(second, 1)
+    narrow = bl.rail_step(dict(base, lines=[pair, lost, won]))["test"]
+    one = step({"pins": narrow["pins"][:1]}, 1)
+    lines = ["id=a exp=TCA9554 expa=32 expbus=1,2 expio=-1,2,3,1", "id=b exp=PCA9554 expbus=1,2 expio=0,-1,3,-1"]
     c = lambda **kw: dict(base, **kw)  # noqa: E731
     return [
         ("nothing read yet", c()),
-        ("a device answers: done", c(lines=[dict(pair, clamped=False, ack=[0x5D])])),
-        ("a clamped pair: halve the safe pins, straps, USB, the display bus and stiff pins left out", c(lines=[pair])),
-        ("the first half did not raise it: the other half", c(lines=[pair, lost])),
+        ("a device answers: done", c(lines=[dict(high, confirmed={"0x5D": "9110"})])),
+        ("an expander alone is not a touch controller", c(lines=[dict(high, confirmed={"0x20": "PCA9554 defaults"})])),
+        ("a clamped pair: halve the safe pins, at most eight, straps, USB, the display bus and stiff pins left out", c(lines=[pair])),
+        ("the first half did not raise it: the next", c(lines=[pair, lost])),
         ("a group raised it: halve inside the group", c(lines=[pair, lost, won])),
         ("one pin raised it: found", c(lines=[pair, lost, won, one])),
         ("a learned enable goes first", c(lines=[pair], learned=[{"gpio": 47, "level": 1}])),
         ("a board file's power enable goes first", c(lines=[pair], power_enable=[{"gpio": 21, "level": 0, "board": "x"}])),
         ("a named enable on a strap is never driven", c(lines=[pair], power_enable=[{"gpio": 45, "level": 1}])),
-        ("high and silent with a known reset: pulse it", c(lines=[high], touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
-        ("high and silent, no reset known: exhausted", c(lines=[high])),
+        ("high and silent with a known reset: pulse it with INT low", c(lines=[high], touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
+        ("the named reset did not answer: the safe pins next", c(lines=[high, {"t": "touch_reset", "rst": 2, "int": 5, "sda": 8, "scl": 18, "kept": 0}],
+                                                                   touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
+        ("a reset brought it up: found", c(lines=[high, {"t": "touch_reset", "rst": 2, "int": 5, "sda": 8, "scl": 18, "kept": 1}])),
+        ("high and silent, no reset named: the safe pins one at a time", c(lines=[high])),
+        ("an expander on a found bus: its pins first, the catalogue's power and reset roles first", c(lines=[pair, expander], setup_lines=lines)),
+        ("that pin did not raise it: the next", c(lines=[pair, expander, switched(3, -1)], setup_lines=lines)),
+        ("a latch pin is skipped", c(lines=[pair, expander, {"t": "expander", "blacklisted": "0x20:3"}], setup_lines=lines)),
+        ("an expander pin raised it: found", c(lines=[pair, expander, switched(3, -1), switched(1, 1)], setup_lines=lines)),
+        ("every expander pin tried: back to the GPIOs", c(lines=[pair, expander] + [switched(pin, -1) for pin in range(8)])),
+    ]
+
+
+def lamp_inputs(run):
+    """The lamp search over the owner's S3 inventory (HW-76): every safe pin, the corpus's backlight pins first."""
+    inv = br.inventory_from_lines(run["lines"])
+    base = {"chip": "ESP32-S3", "con": {"usj": True}, "pins": inv["pins"], "display": [8, 9, 7, 6, 5, 39, 40, 41, 42, 45, 46, 47, 48]}
+    c = lambda **kw: dict(base, **kw)  # noqa: E731
+    return [
+        ("every safe pin, the corpus's backlight pins first", c()),
+        ("a shortlisted map's backlight counts ten", c(shortlist=["lilygo_t_display_s3"])),
+        ("the map's power enable and the live touch bus are left out", c(power_enable=[{"gpio": 15, "level": 1}], touch_bus={"sda": 18, "scl": 17})),
     ]
 
 
@@ -291,6 +323,7 @@ def build():
     epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]
     epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
     v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs(run)]
+    v["lamp"] = [{"name": n, "in": c, "out": bl.lamp_step(c, corpus)} for n, c in lamp_inputs(run)]
     v["line_roles"] = [{"name": n, "in": f, "out": bs.line_roles(f)} for n, f, _chip, _con in line_inputs()]
     v["line_risks"] = [{"name": n, "in": {"fields": f, "chip": chip, "con": con}, "out": bl.line_risks(f, chip, con)} for n, f, chip, con in line_inputs()]
     v["electrical"] = [{"name": n, "in": [a, b], "out": br.electrical_distance(a, b)} for n, a, b in epairs]
