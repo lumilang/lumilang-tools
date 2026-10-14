@@ -256,6 +256,42 @@ def lamp_inputs(run):
         ("every safe pin, the corpus's backlight pins first", c()),
         ("a shortlisted map's backlight counts ten", c(shortlist=["lilygo_t_display_s3"])),
         ("the map's power enable and the live touch bus are left out", c(power_enable=[{"gpio": 15, "level": 1}], touch_bus={"sda": 18, "scl": 17})),
+    ] + lamp_search_inputs(c)
+
+
+def lamp_search_inputs(c):
+    """The white-first search through one map (HW-76, probe HW-86): its records as the probe prints them."""
+    line = ("id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 "
+            "bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1")
+    m = {"id": "lilygo_t_display_s3", "line": line}
+    corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
+    groups = bl.lamp_step(c(map=m), corpus)["groups"]
+
+    def rec(pins, answer, white=True, map_id=m["id"]):
+        return {"t": "lamp", "asked": ",".join(f"{g}:1" for g in pins), "map": map_id if white is not False else "", "white": white,
+                "answer": answer}
+    alone_dark, first = rec([], "dark"), groups[0]
+    half = first[:(len(first) + 1) // 2]
+    rest = first[len(half):]
+    return [
+        ("a map and no record: the map alone, drawn white", c(map=m)),
+        ("the map alone lights it: is it lit with nothing driven?", c(map=m, lines=[rec([], "lit")])),
+        ("lit with nothing driven: always on", c(map=m, lines=[rec([], "lit"), rec([], "lit", white=False)])),
+        ("dark with nothing driven: the map's own pin", c(map=m, lines=[rec([], "lit"), rec([], "dark", white=False)])),
+        ("the map alone is dark: the first group held with it white", c(map=m, lines=[alone_dark])),
+        ("the first group dark: the next", c(map=m, lines=[alone_dark, rec(first, "dark")])),
+        ("a group lit: its first half", c(map=m, lines=[alone_dark, rec(first, "lit")])),
+        ("the first half dark: the other half is halved", c(map=m, lines=[alone_dark, rec(first, "lit"), rec(half, "dark")])),
+        ("one pin left by elimination: it alone, to confirm",
+         c(map=m, lines=[alone_dark, rec(first, "lit")] + [rec([g], "dark") for g in first[:-1]])),
+        ("that pin lit alone: found", c(map=m, lines=[alone_dark, rec(first, "lit")] + [rec([g], "dark") for g in first[:-1]] + [rec(first[-1:], "lit")])),
+        ("both halves dark: the answers contradict", c(map=m, lines=[alone_dark, rec(first, "lit"), rec(half, "dark"), rec(rest, "dark")])),
+        ("every group dark: exhausted", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups])),
+        ("the map did not come up: no frame", c(map=m, lines=[rec([], "dark", white="failed")])),
+        ("another map's records count for nothing", c(map=m, lines=[rec([], "lit", map_id="other")])),
+        ("unanswered steps count for nothing", c(map=m, lines=[rec([], None)])),
+        ("an OLED has no lamp", c(map=m, tech="oled")),
+        ("an id the console cannot carry", c(map={"id": "x" * 40, "line": line})),
     ]
 
 

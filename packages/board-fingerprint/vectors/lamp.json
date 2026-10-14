@@ -172,7 +172,7 @@
     ]
    },
    "out": {
-    "version": "rail/2",
+    "version": "rail/3",
     "pins": [
      2,
      38,
@@ -286,7 +286,13 @@
       "why": "the display bus of the board the shortlist names"
      }
     ],
-    "why": "every safe pin, the ones corpus maps name as a backlight first"
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "no_map",
+     "test": null,
+     "found": null,
+     "why": "no map to draw white through: an undriven IPS panel stays black whatever its lamp does"
+    }
    }
   },
   {
@@ -463,7 +469,7 @@
     ]
    },
    "out": {
-    "version": "rail/2",
+    "version": "rail/3",
     "pins": [
      38,
      2,
@@ -577,7 +583,13 @@
       "why": "the display bus of the board the shortlist names"
      }
     ],
-    "why": "every safe pin, the ones corpus maps name as a backlight first"
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "no_map",
+     "test": null,
+     "found": null,
+     "why": "no map to draw white through: an undriven IPS panel stays black whatever its lamp does"
+    }
    }
   },
   {
@@ -761,7 +773,7 @@
     }
    },
    "out": {
-    "version": "rail/2",
+    "version": "rail/3",
     "pins": [
      2,
      38,
@@ -878,7 +890,5701 @@
       "why": "the map's power enable"
      }
     ],
-    "why": "every safe pin, the ones corpus maps name as a backlight first"
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "no_map",
+     "test": null,
+     "found": null,
+     "why": "no map to draw white through: an undriven IPS panel stays black whatever its lamp does"
+    }
+   }
+  },
+  {
+   "name": "a map and no record: the map alone, drawn white",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    }
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "map_trial",
+     "found": null,
+     "why": "lilygo_t_display_s3 drawn white with its own pins: does it light the screen?",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp white=1 hold=20000"
+      ],
+      "command": "lamp white=1 hold=20000",
+      "pins": [],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "lilygo_t_display_s3 drawn white with its own pins: does it light the screen?"
+     }
+    }
+   }
+  },
+  {
+   "name": "the map alone lights it: is it lit with nothing driven?",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "always_on_check",
+     "found": null,
+     "why": "lilygo_t_display_s3 lights the screen: is it lit with nothing driven at all?",
+     "test": {
+      "commands": [
+       "lamp hold=20000"
+      ],
+      "command": "lamp hold=20000",
+      "pins": [],
+      "white": false,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "lilygo_t_display_s3 lights the screen: is it lit with nothing driven at all?"
+     }
+    }
+   }
+  },
+  {
+   "name": "lit with nothing driven: always on",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     },
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "",
+      "white": false,
+      "answer": "lit"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "test": null,
+     "found": null,
+     "kind": "always_on",
+     "why": "lit with nothing driven: the lamp is always on"
+    }
+   }
+  },
+  {
+   "name": "dark with nothing driven: the map's own pin",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     },
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "",
+      "white": false,
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "test": null,
+     "found": null,
+     "kind": "map_lamp",
+     "why": "the lamp is a pin lilygo_t_display_s3 drives"
+    }
+   }
+  },
+  {
+   "name": "the map alone is dark: the first group held with it white",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "group_search",
+     "found": null,
+     "why": "lilygo_t_display_s3 white with group 1 of 2 held",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp pins=2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1 white=1 hold=20000"
+      ],
+      "command": "lamp pins=2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1 white=1 hold=20000",
+      "pins": [
+       2,
+       21,
+       4,
+       14,
+       10,
+       12,
+       16,
+       17
+      ],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "lilygo_t_display_s3 white with group 1 of 2 held"
+     }
+    }
+   }
+  },
+  {
+   "name": "the first group dark: the next",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "group_search",
+     "found": null,
+     "why": "lilygo_t_display_s3 white with group 2 of 2 held",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp pins=18:1,1:1,11:1 white=1 hold=20000"
+      ],
+      "command": "lamp pins=18:1,1:1,11:1 white=1 hold=20000",
+      "pins": [
+       18,
+       1,
+       11
+      ],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "lilygo_t_display_s3 white with group 2 of 2 held"
+     }
+    }
+   }
+  },
+  {
+   "name": "a group lit: its first half",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "halving",
+     "found": null,
+     "why": "halving the lit group: 4 of 8",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp pins=2:1,21:1,4:1,14:1 white=1 hold=20000"
+      ],
+      "command": "lamp pins=2:1,21:1,4:1,14:1 white=1 hold=20000",
+      "pins": [
+       2,
+       21,
+       4,
+       14
+      ],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "halving the lit group: 4 of 8"
+     }
+    }
+   }
+  },
+  {
+   "name": "the first half dark: the other half is halved",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "halving",
+     "found": null,
+     "why": "halving the lit group: 2 of 4",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp pins=10:1,12:1 white=1 hold=20000"
+      ],
+      "command": "lamp pins=10:1,12:1 white=1 hold=20000",
+      "pins": [
+       10,
+       12
+      ],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "halving the lit group: 2 of 4"
+     }
+    }
+   }
+  },
+  {
+   "name": "one pin left by elimination: it alone, to confirm",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "21:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "4:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "14:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "10:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "12:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "16:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "halving",
+     "found": null,
+     "why": "GPIO 17 alone, to confirm",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp pins=17:1 white=1 hold=20000"
+      ],
+      "command": "lamp pins=17:1 white=1 hold=20000",
+      "pins": [
+       17
+      ],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "GPIO 17 alone, to confirm"
+     }
+    }
+   }
+  },
+  {
+   "name": "that pin lit alone: found",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "21:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "4:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "14:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "10:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "12:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "16:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "test": null,
+     "found": {
+      "gpio": 17,
+      "level": 1
+     },
+     "kind": "found",
+     "why": "GPIO 17 lights the screen with lilygo_t_display_s3 white"
+    }
+   }
+  },
+  {
+   "name": "both halves dark: the answers contradict",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "lit"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "test": null,
+     "found": null,
+     "kind": "lost",
+     "why": "the answers contradict each other: no pin of the lit group is left"
+    }
+   }
+  },
+  {
+   "name": "every group dark: exhausted",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "2:1,21:1,4:1,14:1,10:1,12:1,16:1,17:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     },
+     {
+      "t": "lamp",
+      "asked": "18:1,1:1,11:1",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "test": null,
+     "found": null,
+     "kind": "exhausted",
+     "why": "every safe group was held with lilygo_t_display_s3 white and the screen stayed dark"
+    }
+   }
+  },
+  {
+   "name": "the map did not come up: no frame",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": "failed",
+      "answer": "dark"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "test": null,
+     "found": null,
+     "kind": "no_frame",
+     "why": "lilygo_t_display_s3 did not come up on the probe, so no white frame shows a lamp; the board-settings test decides"
+    }
+   }
+  },
+  {
+   "name": "another map's records count for nothing",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "other",
+      "white": true,
+      "answer": "lit"
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "map_trial",
+     "found": null,
+     "why": "lilygo_t_display_s3 drawn white with its own pins: does it light the screen?",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp white=1 hold=20000"
+      ],
+      "command": "lamp white=1 hold=20000",
+      "pins": [],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "lilygo_t_display_s3 drawn white with its own pins: does it light the screen?"
+     }
+    }
+   }
+  },
+  {
+   "name": "unanswered steps count for nothing",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "lines": [
+     {
+      "t": "lamp",
+      "asked": "",
+      "map": "lilygo_t_display_s3",
+      "white": true,
+      "answer": null
+     }
+    ]
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "map_trial",
+     "found": null,
+     "why": "lilygo_t_display_s3 drawn white with its own pins: does it light the screen?",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
+       "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 invert=0",
+       "lamp map pwr=15:1",
+       "lamp white=1 hold=20000"
+      ],
+      "command": "lamp white=1 hold=20000",
+      "pins": [],
+      "white": true,
+      "hold_ms": 20000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Look at the screen, shaded or at an angle. Is it lit? On an IPS panel a faint grey glow counts as lit.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        }
+       ]
+      },
+      "why": "lilygo_t_display_s3 drawn white with its own pins: does it light the screen?"
+     }
+    }
+   }
+  },
+  {
+   "name": "an OLED has no lamp",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "lilygo_t_display_s3",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    },
+    "tech": "oled"
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "skip",
+     "test": null,
+     "found": null,
+     "why": "oled glass has no lamp to find"
+    }
+   }
+  },
+  {
+   "name": "an id the console cannot carry",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "1": {
+      "state": "held_low",
+      "mv": 7,
+      "mv_up": 406
+     },
+     "2": {
+      "state": "held_low",
+      "mv": 6,
+      "mv_up": 422
+     },
+     "3": {
+      "state": "analog",
+      "mv": 0,
+      "mv_up": 1501
+     },
+     "4": {
+      "state": "analog",
+      "mv": 21,
+      "mv_up": 2856
+     },
+     "5": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1099
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 753,
+      "mv_up": 948
+     },
+     "7": {
+      "state": "held_low",
+      "mv": 722,
+      "mv_up": 905
+     },
+     "8": {
+      "state": "analog",
+      "mv": 45,
+      "mv_up": 2461
+     },
+     "9": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1112
+     },
+     "10": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 1169
+     },
+     "11": {
+      "state": "held_low",
+      "mv": 17,
+      "mv_up": 1035
+     },
+     "12": {
+      "state": "analog",
+      "mv": 36,
+      "mv_up": 1796
+     },
+     "13": {
+      "state": "held_low",
+      "mv": 713,
+      "mv_up": 901
+     },
+     "14": {
+      "state": "analog",
+      "mv": 19,
+      "mv_up": 2441
+     },
+     "15": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1496
+     },
+     "16": {
+      "state": "analog",
+      "mv": 40,
+      "mv_up": 1486
+     },
+     "17": {
+      "state": "analog",
+      "mv": 44,
+      "mv_up": 1451
+     },
+     "18": {
+      "state": "analog",
+      "mv": 43,
+      "mv_up": 1442
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "line": "id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 swap_bytes=0 invert=0 tsda=-1 tscl=-1 pwr=15:1"
+    }
+   },
+   "out": {
+    "version": "rail/3",
+    "pins": [
+     2,
+     21,
+     4,
+     14,
+     10,
+     12,
+     16,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      21,
+      4,
+      14,
+      10,
+      12,
+      16,
+      17
+     ],
+     [
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 10,
+     "21": 6,
+     "4": 4,
+     "14": 3,
+     "10": 3,
+     "12": 3,
+     "16": 3,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 0,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 3,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 45,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 46,
+      "why": "a boot strap"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 15,
+      "why": "a pin of the map drawn white"
+     },
+     {
+      "gpio": 38,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "test": null,
+     "found": null,
+     "kind": "no_map",
+     "why": "the map's id or a word of its line does not fit the probe's console line"
+    }
    }
   }
  ]
