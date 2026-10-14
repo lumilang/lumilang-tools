@@ -6,6 +6,7 @@
 // as is the lamp search's order (lampStep). The same table judges a setup line from outside the catalogue (`lineRisks`).
 // python/board_rail.py is its twin; vectors/rail.json, lamp.json and line_risks.json. @req SRV-36 @req HW-76 @req HW-84 @req HW-85
 
+import { RISKY_STRAPS } from "./index.js";
 import { backlightTier } from "./rank.js";
 import { lineRoles } from "./setup.js";
 
@@ -13,8 +14,7 @@ export const RAIL_VERSION = "rail/4";
 /** 0.7 x 3.3 V: the I2C high level a pair must reach for a test to have powered it. */
 export const V_IH_MV = 2310;
 export const HOLD_MS = 1000;
-/** Pins a test or an unvetted setup line never drives, per chip: boot straps whose level at reset matters, beyond what the record marks reserved. */
-export const RISKY_STRAPS = Object.freeze({ "ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], ESP32: [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9], "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38] });
+export { RISKY_STRAPS };
 /** Native USB's pins per chip: never driven while USB-Serial-JTAG is in use. */
 export const USB_PINS = Object.freeze({ "ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13] });
 const USB = /** @type {Record<string, number[]>} */ (USB_PINS);
