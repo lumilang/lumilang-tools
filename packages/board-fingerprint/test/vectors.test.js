@@ -92,3 +92,12 @@ for (const [name, run] of Object.entries(groups)) {
     for (const c of cases) assert.deepEqual(JSON.parse(JSON.stringify(run(c))), c.out, c.name);
   });
 }
+
+test("vectors: external_pull, the same file as the firmware's probe/test/vectors/external_pull.json", () => {
+  const cases = load("external_pull");
+  assert.ok(cases.length > 0);
+  for (const c of cases) {
+    const got = bf.externalPullOhms(c.millivolts, c.top, c.up);
+    assert.deepEqual([got.ohms, got.low, got.high], c.ohms, c.name);
+  }
+});

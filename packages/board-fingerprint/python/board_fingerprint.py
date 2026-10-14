@@ -1,4 +1,4 @@
-"""The board fingerprint record v2, its matcher, the setup questions, the library loader and the setup payload builder.
+"""The board fingerprint record (v3, and v2 as stored), its matcher, the setup questions, the library loader and the setup payload builder.
 
 Pure standard library. The twin of ../index.js: same names in snake_case, same results on ../vectors/*.json.
 @req HW-34 @req HW-35 @req HW-36 @req HW-38
@@ -9,7 +9,9 @@ import math
 import re
 
 VERSION = "0.2.0"
-RECORD_V = 2
+RECORD_V = 3
+# Record versions this build reads: v2 is what panels on older firmware send and what is stored.
+RECORD_VERSIONS = [2, 3]
 QS = 2
 # Question-set versions this build reads; qs 1 answers are a subset of qs 2's and mean the same.
 QS_READ = [1, 2]
@@ -42,15 +44,21 @@ MEASURED = "FHLAXU"
 PSRAM_MODES = ["oct", "quad", "hex", "none"]
 PSRAM_SRC = ["efuse", "mr", "none"]
 RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
-               "con", "usb", "pins", "temp_dc", "decay", "i2c", "user"]
-DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "pins"]
+               "con", "usb", "pins", "adc", "temp_dc", "decay", "i2c", "user"]
+DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "method", "input", "polls",
+              "poll_cyc", "floor_cyc", "pins"]
+ADC_KEYS = ["path", "scheme", "atten", "settle_us", "n", "pull_held", "ref"]
 HEX2 = re.compile(r"[0-9a-f]{2}")
 HEX4 = re.compile(r"[0-9a-f]{4}")
 PRINTABLE = re.compile(r"[\x20-\x7e]*")
 PIN_ENTRY = re.compile(r"([0-9]{1,2})=([FHLAXUORBN])([01-])([01-])(?::([0-9]{1,2}|-),([0-9]{1,2}|-))?")
+# v3: full millivolts under the pull-up, the pull-down and both, and the largest gap between two repeats.
+PIN_ENTRY_V3 = re.compile(
+    r"([0-9]{1,2})=([FHLAXUORBN])([01-])([01-])(?::([0-9]{1,4}|-),([0-9]{1,4}|-),([0-9]{1,4}|-)(?:~([0-9]{1,4}))?)?")
 DECAY_DECLINED = re.compile(r"([0-9]{1,2})=dnn")
+# A pulled cell `-` and the pull class `-` occur only in a v2 record re-encoded offline (method cfg).
 DECAY_ENTRY = re.compile(
-    r"([0-9]{1,2})=([bsvh])([umn])([umn])([01-]):(-?[0-9]{1,9}),(-?[0-9]{1,9}),(-?[0-9]{1,9}),(-?[0-9]{1,9}),"
+    r"([0-9]{1,2})=([bsvh-])([umn])([umn])([01-]):(-?[0-9]{1,9}|-),(-?[0-9]{1,9}|-),(-?[0-9]{1,9}),(-?[0-9]{1,9}),"
     r"([0-9]{1,6}|-),([0-9]{1,6}|-),([0-9]{1,3}|-)(!?)")
 DECLINED = -3  # the codes a decay cell carries instead of a time: -1 no crossing, -2 could not start, -3 declined
 
@@ -85,7 +93,40 @@ def _full(rx, s):
 # ------------------------------------------------------------------------------------------------- the record
 
 NESTED = {"flash": ["mb", "mfr", "dev"], "psram": ["mb", "mode", "vid", "src"], "con": ["u0", "usj"], "usb": ["vid", "pid"],
-          "user": ["qs", "shape", "diagonal", "touch", "tech"], "decay": DECAY_KEYS}
+          "user": ["qs", "shape", "diagonal", "touch", "tech"], "decay": DECAY_KEYS, "adc": ADC_KEYS}
+
+
+def _check_adc(r):
+    """A v3 record's `adc` block (§1.2): how its millivolts were read; path 0 is a v2 record re-encoded offline."""
+    a = r["adc"]
+    if r.get("v") != 3 or not _is_obj(a):
+        return ["adc:type"]
+    e = []
+    if not (_is_int(a.get("path")) and 0 <= a["path"] <= 99):
+        e.append("adc.path:value")
+    s = a.get("scheme")
+    if not (isinstance(s, list) and len(s) == 2
+            and all(x is None or (isinstance(x, str) and len(x) <= 40 and _full(PRINTABLE, x)) for x in s)):
+        e.append("adc.scheme:value")
+    for k in ("atten", "settle_us", "n"):
+        if not (_is_int(a.get(k)) and 0 <= a[k] <= 1e6):
+            e.append(f"adc.{k}:value")
+    held = a.get("pull_held", "missing")
+    if not (held is None or isinstance(held, bool)):
+        e.append("adc.pull_held:value")
+    ref = a.get("ref", 0)
+
+    def mv_ok(x):
+        return _is_int(x) and 0 <= x <= 3600
+
+    if ref is not None and not (_is_obj(ref) and _is_int(ref.get("pin")) and 0 <= ref["pin"] <= 63 and mv_ok(ref.get("up"))
+                                and mv_ok(ref.get("dn")) and (ref.get("both") is None or mv_ok(ref.get("both")))):
+        e.append("adc.ref:value")
+    if (ref is None) != (held is None):
+        e.append("adc.pull_held:ref")
+    if "pins" not in r:
+        e.append("adc:no_pins")
+    return e
 # The answers a person gave that stay with the fingerprint as attributes (`user`, src user; never firmware).
 USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"]
 
@@ -128,15 +169,16 @@ def validate_record(r):
 
 
 def check_record(r):
-    """Record check (v2): the only version; any other is refused. Fields are only added within v2, all optional. A
-    reader ignores a field it does not know and reports it as a warning. -> {errors, warnings}."""
+    """Record check: v3, and v2 as panels on older firmware send it and as it is stored; any other version is refused.
+    Fields are only added within a version, all optional. A reader ignores a field it does not know and reports it as a
+    warning. -> {errors, warnings}."""
     e = []
     if not _is_obj(r):
         return {"errors": ["record:type"], "warnings": []}
     w = _unknown_keys(r)
     if "t" in r and r["t"] != "fp":
         e.append("t:value")
-    if not (_is_int(r.get("v")) and r.get("v") == RECORD_V):
+    if not (_is_int(r.get("v")) and r.get("v") in RECORD_VERSIONS):
         e.append("v:version")
     if r.get("src") not in ("probe", "panel"):
         e.append("src:value")
@@ -191,8 +233,10 @@ def check_record(r):
             for k in ("vid", "pid"):
                 if not (_is_int(u.get(k)) and 0 <= u[k] <= 0xFFFF):
                     e.append(f"usb.{k}:value")
-    if "pins" in r and parse_pins(r["pins"]) is None:
+    if "pins" in r and parse_pins(r["pins"], r.get("v")) is None:
         e.append("pins:syntax")
+    if "adc" in r:
+        e.extend(_check_adc(r))
     if "cpu_mhz" in r and not (_is_int(r["cpu_mhz"]) and 1 <= r["cpu_mhz"] <= 1000):
         e.append("cpu_mhz:value")
     if "decay" in r:
@@ -235,32 +279,58 @@ def _ascending(keys):
     return all(keys[i] > keys[i - 1] for i in range(1, len(keys)))
 
 
-def parse_pins(s):
-    """`pins` string -> {gpio: {c, up, dn, mvu, mvd}} with string keys in ascending GPIO order, or None."""
+def _hundreds(mv):
+    """Full millivolts -> the hundreds a v2 record carried (0-31), so the matcher compares both versions alike."""
+    return None if mv is None else min(31, (mv + 50) // 100)
+
+
+def parse_pins(s, v=None):
+    """`pins` string -> {gpio: {c, up, dn, mvu, mvd}} with string keys in ascending GPIO order, or None. A v3 entry also
+    carries {mv_up, mv_dn, mv_both, spread} in full mV, and its mvu/mvd are those in hundreds. `v` holds the string to
+    one version's grammar; without it either is read."""
     if not isinstance(s, str) or not s:
         return None
     out, gs = {}, []
+
+    def mv(x):
+        return None if x is None or x == "-" else int(x)
+
+    def bit(x):
+        return None if x == "-" else int(x)
+
     for part in s.split(" "):
-        m = PIN_ENTRY.fullmatch(part)
+        m2 = None if v == 3 else PIN_ENTRY.fullmatch(part)
+        m3 = None if m2 or v == 2 else PIN_ENTRY_V3.fullmatch(part)
+        m = m2 or m3
         if not m:
             return None
         g = int(m.group(1))
         if g > 63:
             return None
         gs.append(g)
-
-        def mv(x):
-            return None if x is None or x == "-" else int(x)
-
-        mvu, mvd = mv(m.group(5)), mv(m.group(6))
-        if (mvu is not None and mvu > 31) or (mvd is not None and mvd > 31):
-            return None
-
-        def bit(x):
-            return None if x == "-" else int(x)
-
-        out[str(g)] = {"c": m.group(2), "up": bit(m.group(3)), "dn": bit(m.group(4)), "mvu": mvu, "mvd": mvd}
+        p = {"c": m.group(2), "up": bit(m.group(3)), "dn": bit(m.group(4))}
+        if m3:
+            p.update({"mv_up": mv(m.group(5)), "mv_dn": mv(m.group(6)), "mv_both": mv(m.group(7)), "spread": mv(m.group(8))})
+            if any(x is not None and x > 3600 for x in (p["mv_up"], p["mv_dn"], p["mv_both"])):
+                return None
+            p.update({"mvu": _hundreds(p["mv_up"]), "mvd": _hundreds(p["mv_dn"])})
+        else:
+            p.update({"mvu": mv(m.group(5)), "mvd": mv(m.group(6))})
+            if (p["mvu"] is not None and p["mvu"] > 31) or (p["mvd"] is not None and p["mvd"] > 31):
+                return None
+        out[str(g)] = p
     return out if _ascending(gs) else None
+
+
+def external_pull_ohms(millivolts, top, up):
+    """The external resistance a reading implies (HW-12), the firmware's board_fingerprint_external_pull_ohms(): read
+    under the internal pull-up (`up`) a pin held low has R·V/(top−V) to ground, under the pull-down a pin held high has
+    R·(top−V)/V to the rail; `top` is a free pin's pull-up reading in the same run. -> {ohms, low, high} at the 45k pull
+    and its 30k and 80k ends, rounded half up, -1 within 30 mV of either rail. ../vectors/external_pull.json is shared."""
+    if millivolts < 30 or millivolts > top - 30:
+        return {"ohms": -1, "low": -1, "high": -1}
+    lower, upper = (millivolts, top - millivolts) if up else (top - millivolts, millivolts)
+    return {k: (r * lower + upper // 2) // upper for k, r in (("ohms", 45000), ("low", 30000), ("high", 80000))}
 
 
 def parse_decay_pins(s):
@@ -280,8 +350,8 @@ def parse_decay_pins(s):
             out[str(g)] = {"c": "dnn", "idle": None, "rpu": DECLINED, "fpd": DECLINED, "rf": DECLINED, "ff": DECLINED,
                            "er": None, "ef": None, "sp": None, "unstable": False}
         elif m:
-            cells = [int(m.group(i)) for i in (6, 7, 8, 9)]
-            if any(x <= DECLINED for x in cells):  # -3 is the declined pin's alone
+            cells = [num(m.group(i)) for i in (6, 7, 8, 9)]
+            if any(x is not None and x <= DECLINED for x in cells):  # -3 is the declined pin's alone
                 return None
             out[str(g)] = {"c": m.group(2) + m.group(3) + m.group(4), "idle": num(m.group(5)), "rpu": cells[0],
                            "fpd": cells[1], "rf": cells[2], "ff": cells[3], "er": num(m.group(10)),
@@ -300,11 +370,27 @@ def held_direction(p):
 
 
 def decay_classes(decay, chip):
-    """The sweep's classes per pin, {gpio: "bmn"}, derived from the raw values with the sweep's own ceiling."""
+    """The sweep's classes per pin, {gpio: "bmn"}, derived from the raw values with the sweep's own ceiling. A v3 sweep
+    (it names its `method`) has one median; v2's gpio_config timing split the S3 into pad groups."""
     pins = parse_decay_pins(decay["pins"])
     scan = {"cap_us": decay["cap_us"], "trials": 1,
             "pins": {g: {"seq": 0, "state": "", "tr": [[p["rpu"], p["fpd"], p["rf"], p["ff"]]]} for g, p in pins.items()}}
-    return derive_decay(scan, chip)
+    return derive_decay(scan, chip, pad_groups="method" not in decay)
+
+
+def _check_decay_method(d):
+    """v3's pulled-phase method (§1.3): `reg`, or `cfg` for a v2 record re-encoded offline; the poll period and floor raw."""
+    e = []
+    if d.get("method") not in ("reg", "cfg"):
+        e.append("decay.method:value")
+    if d.get("input") not in (None, "dedic", "gpio_in"):
+        e.append("decay.input:value")
+    if not (_is_int(d.get("polls")) and 1 <= d["polls"] <= 1e6):
+        e.append("decay.polls:value")
+    for k in ("poll_cyc", "floor_cyc"):
+        if k not in d or not _int_or_null(d[k], 0, 1e9):
+            e.append(f"decay.{k}:value")
+    return e
 
 
 def _check_decay(r):
@@ -328,9 +414,14 @@ def _check_decay(r):
         e.append("decay.order:value")
     if "scan" in d and not (_is_int(d["scan"]) and d["scan"] >= 1):
         e.append("decay.scan:value")
+    if r.get("v") == 3:
+        e.extend(_check_decay_method(d))
     pins = parse_decay_pins(d.get("pins"))
     if pins is None:
         return e + ["decay.pins:syntax"]
+    unread = any(p["rpu"] is None or p["fpd"] is None for p in pins.values())
+    if unread and not (r.get("v") == 3 and d.get("method") == "cfg"):
+        e.append("decay.pins:unread")
     if d.get("sweep") == "quick" and any("m" in p["c"] for p in pins.values()):
         e.append("decay.pins:alphabet")
     if not e:
@@ -372,6 +463,9 @@ def build_scan(lines):
     out = {"v": 1}
     for k in ("sweep", "cap_us", "trials", "pull_cap_us", "watch_us", "order", "cpu_mhz"):
         out[k] = begin[k]
+    for k in ("input", "polls", "poll_cyc"):  # a register-flip sweep (v3)
+        if k in begin:
+            out[k] = begin[k]
     out["temp_dc"] = [begin.get("temp_dc"), done.get("temp_dc")]
     out["ms"] = done["ms"]
     out["pins"] = dict(sorted(pins.items(), key=lambda kv: int(kv[0])))
@@ -402,10 +496,13 @@ def check_scan(sc):
     return e
 
 
-def derive_decay(sc, chip, cap_us=None, trials=None, skip_held=False):
+def derive_decay(sc, chip, cap_us=None, trials=None, skip_held=False, pad_groups=None):
     """Decay classes from a scan: the record's `decay` string form {gpio: "bmn"}. `cap_us` counts a crossing at or after
-    it as none, `trials` uses the first trials only, `skip_held` leaves out the pins the inventory found held. The
-    defaults are the sweep's own settings, which reproduce what the firmware wrote."""
+    it as none, `trials` uses the first trials only, `skip_held` leaves out the pins the inventory found held,
+    `pad_groups` judges the S3's GPIO 26 and up against their own median (v2 timing; a register-flip scan names its
+    `input`). The defaults are the sweep's own settings, which reproduce what the firmware wrote. A pulled time that is
+    unread (None) gives the pull class `-`."""
+    groups = "input" not in sc if pad_groups is None else pad_groups
     cap = sc["cap_us"] if cap_us is None else cap_us
     k = sc["trials"] if trials is None else trials
     obs = {}
@@ -413,18 +510,20 @@ def derive_decay(sc, chip, cap_us=None, trials=None, skip_held=False):
         tr = p["tr"][:k]
         if not tr or (skip_held and p["state"] in SCAN_HELD):
             continue
-        rp = [t[0] for t in tr if t[0] >= 0]
+        unread = any(t[0] is None for t in tr)
+        rp = [] if unread else [t[0] for t in tr if t[0] >= 0]
         fall = [t[3] for t in tr if 0 <= t[3] < cap]
         rise = [t[2] for t in tr if 0 <= t[2] < cap]
-        obs[int(g)] = {"declined": tr[0][0] == -3, "rp": min(rp) if rp else -1, "fall": min(fall) if fall else -1,
+        obs[int(g)] = {"declined": tr[0][0] == -3, "rp": None if unread else min(rp) if rp else -1,
+                       "fall": min(fall) if fall else -1,
                        "rise": min(rise) if rise else -1}
 
     def grp(g):
-        return 1 if chip == "ESP32-S3" and g >= 26 else 0
+        return 1 if groups and chip == "ESP32-S3" and g >= 26 else 0
 
     med = {}
     for gr in (0, 1):
-        v = sorted(o["rp"] for g, o in obs.items() if not o["declined"] and o["rp"] >= 0 and grp(g) == gr)
+        v = sorted(o["rp"] for g, o in obs.items() if not o["declined"] and o["rp"] is not None and o["rp"] >= 0 and grp(g) == gr)
         n = len(v)
         med[gr] = 0 if not n else v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) // 2
 
@@ -438,7 +537,8 @@ def derive_decay(sc, chip, cap_us=None, trials=None, skip_held=False):
             out[str(g)] = "dnn"
             continue
         m = med[grp(g)]
-        pull = ("h" if o["rp"] < 0 else "b" if o["rp"] * 100 < m * PULL_B_PCT else "s" if o["rp"] < m * 3 else "v")
+        pull = ("-" if o["rp"] is None else "h" if o["rp"] < 0 else "b" if o["rp"] * 100 < m * PULL_B_PCT
+                else "s" if o["rp"] < m * 3 else "v")
         out[str(g)] = pull + cross(o["fall"]) + cross(o["rise"])
     return out
 
@@ -569,7 +669,8 @@ def _normalise(r):
         "psram": {"mb": ps.get("mb"), "mode": ps.get("mode"), "vid": ps.get("vid"), "src": ps["src"]} if ps else None,
         "con": {"u0": cn.get("u0"), "usj": cn.get("usj")} if cn else None,
         "usb": {"vid": us["vid"], "pid": us["pid"]} if us else None,
-        "pins": parse_pins(r["pins"]) if "pins" in r else None,
+        "pins": parse_pins(r["pins"], r["v"]) if "pins" in r else None,
+        "adc": dict(r["adc"]) if _is_obj(r.get("adc")) else None,
         **_normalise_decay(r),
         "temp_dc": r.get("temp_dc"),
         "i2c": parse_i2c(r["i2c"]) if "i2c" in r else None,

@@ -1,0 +1,126 @@
+{
+ "_doc": "board_fingerprint_external_pull_ohms() and its JavaScript and Python twins (HW-12): millivolts under one internal pull, the top a free pin read under the pull-up in the same run, `up` true when read under the pull-up (the answer is a resistance to ground). Ohms at the nominal 45k pull and at its 30k and 80k ends, rounded half up; -1 where the divider has no answer (within 30 mV of either rail).",
+ "cases": [
+  {
+   "name": "pin 27 of the owner's 2432S024R, held low, under the pull-up",
+   "millivolts": 749,
+   "top": 3139,
+   "up": true,
+   "ohms": [
+    14103,
+    9402,
+    25071
+   ]
+  },
+  {
+   "name": "the same reading against a nominal 3.3 V top",
+   "millivolts": 749,
+   "top": 3300,
+   "up": true,
+   "ohms": [
+    13212,
+    8808,
+    23489
+   ]
+  },
+  {
+   "name": "a 4.7k I2C pull-up under the pull-down",
+   "millivolts": 2842,
+   "top": 3139,
+   "up": false,
+   "ohms": [
+    4703,
+    3135,
+    8360
+   ]
+  },
+  {
+   "name": "a 10k pull-up under the pull-down",
+   "millivolts": 2568,
+   "top": 3139,
+   "up": false,
+   "ohms": [
+    10006,
+    6671,
+    17788
+   ]
+  },
+  {
+   "name": "30 mV from the top answers",
+   "millivolts": 3109,
+   "top": 3139,
+   "up": false,
+   "ohms": [
+    434,
+    289,
+    772
+   ]
+  },
+  {
+   "name": "29 mV from the top, no answer",
+   "millivolts": 3110,
+   "top": 3139,
+   "up": false,
+   "ohms": [
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "name": "a pin at the ADC ceiling (13/14/25/32), no answer",
+   "millivolts": 3150,
+   "top": 3139,
+   "up": false,
+   "ohms": [
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "name": "near ground under the pull-up: a short or a driven low, no answer",
+   "millivolts": 12,
+   "top": 3139,
+   "up": true,
+   "ohms": [
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "name": "exactly 30 mV under the pull-up answers",
+   "millivolts": 30,
+   "top": 3139,
+   "up": true,
+   "ohms": [
+    434,
+    289,
+    772
+   ]
+  },
+  {
+   "name": "no free pin read the top this run",
+   "millivolts": 1500,
+   "top": -1,
+   "up": true,
+   "ohms": [
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "name": "mid-rail under the pull-up: an external pull-down equal to the internal one",
+   "millivolts": 1570,
+   "top": 3139,
+   "up": true,
+   "ohms": [
+    45029,
+    30019,
+    80051
+   ]
+  }
+ ]
+}

@@ -66,6 +66,7 @@
        "mvd": null
       }
      },
+     "adc": null,
      "decay_mode": "full",
      "decay_raw": {
       "sweep": "full",
@@ -162,6 +163,7 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -562,6 +564,7 @@
        "mvd": null
       }
      },
+     "adc": null,
      "decay_mode": "full",
      "decay_raw": {
       "sweep": "full",
@@ -1034,6 +1037,7 @@
        "mvd": null
       }
      },
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -1107,6 +1111,7 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -1136,9 +1141,9 @@
    }
   },
   {
-   "name": "record version 3 is refused",
+   "name": "record version 4 is refused",
    "in": {
-    "v": 3,
+    "v": 4,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -1203,6 +1208,7 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -1413,6 +1419,7 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -1675,6 +1682,7 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -1753,6 +1761,7 @@
        "mvd": null
       }
      },
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -1813,6 +1822,7 @@
      "con": null,
      "usb": null,
      "pins": null,
+     "adc": null,
      "decay_mode": null,
      "decay_raw": null,
      "decay": null,
@@ -1940,6 +1950,7 @@
        "mvd": null
       }
      },
+     "adc": null,
      "decay_mode": "quick",
      "decay_raw": {
       "sweep": "quick",
@@ -2138,6 +2149,7 @@
        "mvd": null
       }
      },
+     "adc": null,
      "decay_mode": "full",
      "decay_raw": {
       "sweep": "full",
@@ -2558,6 +2570,2450 @@
     "ok": false,
     "errors": [
      "cpu_mhz:value"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "v3 from the probe's own fingerprint.c on the host (pins in full mV, adc, register-flip decay, i2c)",
+   "in": "{\"t\":\"fp\",\"v\":3,\"src\":\"probe\",\"fw\":\"host-test\",\"chip\":\"ESP32-S3\",\"rev\":1,\"cores\":2,\"cpu_mhz\":160,\"pkg\":0,\"blk\":1,\"strap\":8,\"rst\":1,\"flash\":{\"mb\":4,\"mfr\":\"c8\",\"dev\":\"4016\"},\"psram\":{\"mb\":8,\"mode\":\"oct\",\"vid\":\"0d\",\"src\":\"efuse\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=F10:3139,0,-~0 1=F10:3139,0,1650~0 2=F10:3139,0,1650~0 3=F10:3139,0,1650~0 4=H11:3139,3139,1650~0 5=A10:1650,1650,1650~0 6=L00:0,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 10=F10:3139,0,1650~0 11=F10:3139,0,1650~0 12=F10:3139,0,1650~0 13=H11:3139,3139,1650~0 14=F10:3139,0,1650~0 15=F10:3139,0,1650~0 16=F10:3139,0,1650~0 17=F10:3139,0,1650~0 18=F10:3139,0,1650~0 19=R-- 20=R-- 21=F10:3139,0,1650~0 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=F10:3139,0,1650~0 39=A10:1650,1650,1650~0 40=H11:3139,3139,1650~0 41=F10:3139,0,1650~0 42=F10:3139,0,1650~0 43=R-- 44=R-- 45=L00:0,0,-~0 46=F10:3139,0,1650~0 47=F10:3139,0,1650~0 48=F10:3139,0,1650~0\",\"adc\":{\"path\":1,\"scheme\":[\"curve_fitting\",null],\"atten\":12,\"settle_us\":500,\"n\":16,\"pull_held\":true,\"ref\":{\"pin\":0,\"up\":3139,\"dn\":0,\"both\":null}},\"temp_dc\":243,\"decay\":{\"sweep\":\"quick\",\"cap_us\":1000,\"pull_cap_us\":1000,\"watch_us\":0,\"trials\":1,\"order\":\"up\",\"method\":\"reg\",\"input\":\"dedic\",\"polls\":64,\"poll_cyc\":150,\"floor_cyc\":40,\"pins\":\"0=buu-:40,41,2,3,0,0,0! 1=buu0:53,46,13,10,1,1,- 2=buu1:66,51,24,17,2,0,- 3=buu-:79,56,35,24,0,1,- 5=suu1:105,66,17,38,2,1,- 7=buu0:41,76,39,52,1,1,-! 8=buu1:54,81,10,9,2,0,8 9=buu-:67,86,21,16,0,1,- 10=buu0:80,91,32,23,1,0,- 11=suu1:93,96,3,30,2,1,- 12=suu-:106,101,14,37,0,0,1 14=buu1:42,111,36,51,2,0,-! 15=buu-:55,116,7,8,0,1,- 16=buu0:68,41,18,15,1,0,5 17=buu1:81,46,29,22,2,1,- 18=suu-:94,51,40,29,0,0,- 21=buu-:43,66,33,50,0,1,-! 38=suu1:84,71,20,19,2,0,- 39=suu-:97,76,31,26,0,1,- 41=suu1:123,86,13,40,2,1,- 42=buu-:46,91,24,47,0,0,-! 46=dnn 47=suu1:111,116,39,32,2,1,- 48=suu-:124,41,10,39,0,0,4\"},\"i2c\":[{\"sda\":7,\"scl\":8,\"a\":[\"38\",\"5d\"],\"id\":{\"38\":\"11\",\"5d\":\"9110\"}},{\"sda\":2,\"scl\":1,\"a\":[\"38\",\"5d\"],\"id\":{\"38\":\"11\",\"5d\":\"9110\"}},{\"sda\":8,\"scl\":4,\"a\":[\"38\",\"5d\"],\"id\":{\"38\":\"11\",\"5d\":\"9110\"}},{\"sda\":8,\"scl\":7,\"a\":[\"38\",\"5d\"],\"id\":{\"38\":\"11\",\"5d\":\"9110\"}},{\"sda\":11,\"scl\":12,\"a\":[],\"id\":{}},{\"sda\":1,\"scl\":3,\"a\":[],\"id\":{}},{\"sda\":8,\"scl\":9,\"a\":[],\"id\":{}},{\"sda\":8,\"scl\":18,\"a\":[],\"id\":{}}]}",
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 3,
+     "src": "probe",
+     "fw": "host-test",
+     "chip": "ESP32-S3",
+     "rev": 1,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 1,
+     "strap": 8,
+     "rst": 1,
+     "flash": {
+      "mb": 4,
+      "mfr": "c8",
+      "dev": "4016"
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": "0d",
+      "src": "efuse"
+     },
+     "con": {
+      "u0": true,
+      "usj": false
+     },
+     "usb": null,
+     "pins": {
+      "0": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": null,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "1": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "2": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "3": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "4": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mv_up": 3139,
+       "mv_dn": 3139,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 31
+      },
+      "5": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 1650,
+       "mv_dn": 1650,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 17,
+       "mvd": 17
+      },
+      "6": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": 0,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 0,
+       "mvd": 0
+      },
+      "7": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "8": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "9": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "10": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "11": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "12": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "13": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mv_up": 3139,
+       "mv_dn": 3139,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 31
+      },
+      "14": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "15": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "16": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "17": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "18": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "19": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "20": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "21": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "26": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "27": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "28": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "29": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "30": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "31": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "32": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "33": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "34": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "35": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "36": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "37": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "38": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "39": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 1650,
+       "mv_dn": 1650,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 17,
+       "mvd": 17
+      },
+      "40": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mv_up": 3139,
+       "mv_dn": 3139,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 31
+      },
+      "41": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "42": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "43": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "44": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "45": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": 0,
+       "mv_dn": 0,
+       "mv_both": null,
+       "spread": 0,
+       "mvu": 0,
+       "mvd": 0
+      },
+      "46": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "47": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "48": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      }
+     },
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "curve_fitting",
+       null
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": true,
+      "ref": {
+       "pin": 0,
+       "up": 3139,
+       "dn": 0,
+       "both": null
+      }
+     },
+     "decay_mode": "quick",
+     "decay_raw": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "method": "reg",
+      "input": "dedic",
+      "polls": 64,
+      "poll_cyc": 150,
+      "floor_cyc": 40,
+      "cpu_mhz": 160,
+      "temp_dc": 243,
+      "pins": {
+       "0": {
+        "c": "buu",
+        "idle": null,
+        "rpu": 40,
+        "fpd": 41,
+        "rf": 2,
+        "ff": 3,
+        "er": 0,
+        "ef": 0,
+        "sp": 0,
+        "unstable": true
+       },
+       "1": {
+        "c": "buu",
+        "idle": 0,
+        "rpu": 53,
+        "fpd": 46,
+        "rf": 13,
+        "ff": 10,
+        "er": 1,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "2": {
+        "c": "buu",
+        "idle": 1,
+        "rpu": 66,
+        "fpd": 51,
+        "rf": 24,
+        "ff": 17,
+        "er": 2,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "3": {
+        "c": "buu",
+        "idle": null,
+        "rpu": 79,
+        "fpd": 56,
+        "rf": 35,
+        "ff": 24,
+        "er": 0,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "5": {
+        "c": "suu",
+        "idle": 1,
+        "rpu": 105,
+        "fpd": 66,
+        "rf": 17,
+        "ff": 38,
+        "er": 2,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "7": {
+        "c": "buu",
+        "idle": 0,
+        "rpu": 41,
+        "fpd": 76,
+        "rf": 39,
+        "ff": 52,
+        "er": 1,
+        "ef": 1,
+        "sp": null,
+        "unstable": true
+       },
+       "8": {
+        "c": "buu",
+        "idle": 1,
+        "rpu": 54,
+        "fpd": 81,
+        "rf": 10,
+        "ff": 9,
+        "er": 2,
+        "ef": 0,
+        "sp": 8,
+        "unstable": false
+       },
+       "9": {
+        "c": "buu",
+        "idle": null,
+        "rpu": 67,
+        "fpd": 86,
+        "rf": 21,
+        "ff": 16,
+        "er": 0,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "10": {
+        "c": "buu",
+        "idle": 0,
+        "rpu": 80,
+        "fpd": 91,
+        "rf": 32,
+        "ff": 23,
+        "er": 1,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "11": {
+        "c": "suu",
+        "idle": 1,
+        "rpu": 93,
+        "fpd": 96,
+        "rf": 3,
+        "ff": 30,
+        "er": 2,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "12": {
+        "c": "suu",
+        "idle": null,
+        "rpu": 106,
+        "fpd": 101,
+        "rf": 14,
+        "ff": 37,
+        "er": 0,
+        "ef": 0,
+        "sp": 1,
+        "unstable": false
+       },
+       "14": {
+        "c": "buu",
+        "idle": 1,
+        "rpu": 42,
+        "fpd": 111,
+        "rf": 36,
+        "ff": 51,
+        "er": 2,
+        "ef": 0,
+        "sp": null,
+        "unstable": true
+       },
+       "15": {
+        "c": "buu",
+        "idle": null,
+        "rpu": 55,
+        "fpd": 116,
+        "rf": 7,
+        "ff": 8,
+        "er": 0,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "16": {
+        "c": "buu",
+        "idle": 0,
+        "rpu": 68,
+        "fpd": 41,
+        "rf": 18,
+        "ff": 15,
+        "er": 1,
+        "ef": 0,
+        "sp": 5,
+        "unstable": false
+       },
+       "17": {
+        "c": "buu",
+        "idle": 1,
+        "rpu": 81,
+        "fpd": 46,
+        "rf": 29,
+        "ff": 22,
+        "er": 2,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "18": {
+        "c": "suu",
+        "idle": null,
+        "rpu": 94,
+        "fpd": 51,
+        "rf": 40,
+        "ff": 29,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "21": {
+        "c": "buu",
+        "idle": null,
+        "rpu": 43,
+        "fpd": 66,
+        "rf": 33,
+        "ff": 50,
+        "er": 0,
+        "ef": 1,
+        "sp": null,
+        "unstable": true
+       },
+       "38": {
+        "c": "suu",
+        "idle": 1,
+        "rpu": 84,
+        "fpd": 71,
+        "rf": 20,
+        "ff": 19,
+        "er": 2,
+        "ef": 0,
+        "sp": null,
+        "unstable": false
+       },
+       "39": {
+        "c": "suu",
+        "idle": null,
+        "rpu": 97,
+        "fpd": 76,
+        "rf": 31,
+        "ff": 26,
+        "er": 0,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "41": {
+        "c": "suu",
+        "idle": 1,
+        "rpu": 123,
+        "fpd": 86,
+        "rf": 13,
+        "ff": 40,
+        "er": 2,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "42": {
+        "c": "buu",
+        "idle": null,
+        "rpu": 46,
+        "fpd": 91,
+        "rf": 24,
+        "ff": 47,
+        "er": 0,
+        "ef": 0,
+        "sp": null,
+        "unstable": true
+       },
+       "46": {
+        "c": "dnn",
+        "idle": null,
+        "rpu": -3,
+        "fpd": -3,
+        "rf": -3,
+        "ff": -3,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "47": {
+        "c": "suu",
+        "idle": 1,
+        "rpu": 111,
+        "fpd": 116,
+        "rf": 39,
+        "ff": 32,
+        "er": 2,
+        "ef": 1,
+        "sp": null,
+        "unstable": false
+       },
+       "48": {
+        "c": "suu",
+        "idle": null,
+        "rpu": 124,
+        "fpd": 41,
+        "rf": 10,
+        "ff": 39,
+        "er": 0,
+        "ef": 0,
+        "sp": 4,
+        "unstable": false
+       }
+      }
+     },
+     "decay": {
+      "0": "buu",
+      "1": "buu",
+      "2": "buu",
+      "3": "buu",
+      "5": "suu",
+      "7": "buu",
+      "8": "buu",
+      "9": "buu",
+      "10": "buu",
+      "11": "suu",
+      "12": "suu",
+      "14": "buu",
+      "15": "buu",
+      "16": "buu",
+      "17": "buu",
+      "18": "suu",
+      "21": "buu",
+      "38": "suu",
+      "39": "suu",
+      "41": "suu",
+      "42": "buu",
+      "46": "dnn",
+      "47": "suu",
+      "48": "suu"
+     },
+     "temp_dc": 243,
+     "i2c": [
+      {
+       "sda": 7,
+       "scl": 8,
+       "a": [
+        "38",
+        "5d"
+       ],
+       "id": {
+        "38": "11",
+        "5d": "9110"
+       }
+      },
+      {
+       "sda": 2,
+       "scl": 1,
+       "a": [
+        "38",
+        "5d"
+       ],
+       "id": {
+        "38": "11",
+        "5d": "9110"
+       }
+      },
+      {
+       "sda": 8,
+       "scl": 4,
+       "a": [
+        "38",
+        "5d"
+       ],
+       "id": {
+        "38": "11",
+        "5d": "9110"
+       }
+      },
+      {
+       "sda": 8,
+       "scl": 7,
+       "a": [
+        "38",
+        "5d"
+       ],
+       "id": {
+        "38": "11",
+        "5d": "9110"
+       }
+      },
+      {
+       "sda": 11,
+       "scl": 12,
+       "a": [],
+       "id": {}
+      },
+      {
+       "sda": 1,
+       "scl": 3,
+       "a": [],
+       "id": {}
+      },
+      {
+       "sda": 8,
+       "scl": 9,
+       "a": [],
+       "id": {}
+      },
+      {
+       "sda": 8,
+       "scl": 18,
+       "a": [],
+       "id": {}
+      }
+     ],
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "v3 from the panel's panel_fp.c on the host",
+   "in": "{\"t\":\"fp\",\"v\":3,\"src\":\"panel\",\"fw\":\"host-test\",\"chip\":\"ESP32-C3\",\"rev\":1,\"cores\":1,\"cpu_mhz\":160,\"pkg\":0,\"blk\":1,\"strap\":8,\"rst\":1,\"flash\":{\"mb\":4,\"mfr\":\"c8\",\"dev\":\"4016\"},\"psram\":{\"mb\":null,\"mode\":\"none\",\"vid\":null,\"src\":\"none\"},\"con\":{\"u0\":false,\"usj\":true},\"pins\":\"0=F10:3139,0,-~0 1=F10:3139,0,1650~0 2=O-- 3=F10:3139,0,1650~0 4=H11:3139,3139,1650~0 5=A10:1650,1650,1650~0 6=L00:0,0,1650~0 7=F10:3139,0,1650~0 8=O-- 9=O-- 10=O-- 11=R-- 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--\",\"adc\":{\"path\":1,\"scheme\":[\"curve_fitting\",null],\"atten\":12,\"settle_us\":500,\"n\":16,\"pull_held\":true,\"ref\":{\"pin\":0,\"up\":3139,\"dn\":0,\"both\":null}}}",
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 3,
+     "src": "panel",
+     "fw": "host-test",
+     "chip": "ESP32-C3",
+     "rev": 1,
+     "cores": 1,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 1,
+     "strap": 8,
+     "rst": 1,
+     "flash": {
+      "mb": 4,
+      "mfr": "c8",
+      "dev": "4016"
+     },
+     "psram": {
+      "mb": null,
+      "mode": "none",
+      "vid": null,
+      "src": "none"
+     },
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "usb": null,
+     "pins": {
+      "0": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": null,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "1": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "2": {
+       "c": "O",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "3": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "4": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mv_up": 3139,
+       "mv_dn": 3139,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 31
+      },
+      "5": {
+       "c": "A",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 1650,
+       "mv_dn": 1650,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 17,
+       "mvd": 17
+      },
+      "6": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": 0,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 0,
+       "mvd": 0
+      },
+      "7": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": 3139,
+       "mv_dn": 0,
+       "mv_both": 1650,
+       "spread": 0,
+       "mvu": 31,
+       "mvd": 0
+      },
+      "8": {
+       "c": "O",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "9": {
+       "c": "O",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "10": {
+       "c": "O",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "11": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "12": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "13": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "14": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "15": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "16": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "17": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "18": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "19": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "20": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "21": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "curve_fitting",
+       null
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": true,
+      "ref": {
+       "pin": 0,
+       "up": 3139,
+       "dn": 0,
+       "both": null
+      }
+     },
+     "decay_mode": null,
+     "decay_raw": null,
+     "decay": null,
+     "temp_dc": null,
+     "i2c": null,
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "v3 from a booted classic-ESP32 probe image (QEMU: every GPIO low, no ADC)",
+   "in": "{\"t\":\"fp\",\"v\":3,\"src\":\"probe\",\"fw\":\"9cfb82f-dirty\",\"chip\":\"ESP32\",\"rev\":0,\"cores\":2,\"cpu_mhz\":160,\"pkg\":0,\"blk\":0,\"strap\":18,\"rst\":1,\"flash\":{\"mb\":4,\"mfr\":\"c8\",\"dev\":\"4016\"},\"psram\":{\"mb\":null,\"mode\":null,\"vid\":null,\"src\":\"none\"},\"con\":{\"u0\":true,\"usj\":false},\"pins\":\"0=L00 1=R-- 2=L00 3=R-- 4=L00 5=L00 6=R-- 7=R-- 8=R-- 9=R-- 10=R-- 11=R-- 12=L00 13=L00 14=L00 15=L00 16=L00 17=L00 18=L00 19=L00 21=L00 22=L00 23=L00 25=L00 26=L00 27=L00 32=L00 33=L00 34=R-- 35=R-- 36=R-- 37=R-- 38=R-- 39=R--\",\"adc\":{\"path\":1,\"scheme\":[\"line_fitting/default_vref\",\"line_fitting/default_vref\"],\"atten\":12,\"settle_us\":500,\"n\":16,\"pull_held\":null,\"ref\":null},\"i2c\":[]}",
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 3,
+     "src": "probe",
+     "fw": "9cfb82f-dirty",
+     "chip": "ESP32",
+     "rev": 0,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 0,
+     "strap": 18,
+     "rst": 1,
+     "flash": {
+      "mb": 4,
+      "mfr": "c8",
+      "dev": "4016"
+     },
+     "psram": {
+      "mb": null,
+      "mode": null,
+      "vid": null,
+      "src": "none"
+     },
+     "con": {
+      "u0": true,
+      "usj": false
+     },
+     "usb": null,
+     "pins": {
+      "0": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "1": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "2": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "3": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "4": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "5": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "6": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "7": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "8": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "9": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "10": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "11": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "12": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "13": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "14": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "15": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "16": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "17": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "18": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "19": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "21": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "22": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "23": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "25": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "26": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "27": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "32": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "33": {
+       "c": "L",
+       "up": 0,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "34": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "35": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "36": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "37": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "38": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "39": {
+       "c": "R",
+       "up": null,
+       "dn": null,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "line_fitting/default_vref",
+       "line_fitting/default_vref"
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": null,
+      "ref": null
+     },
+     "decay_mode": null,
+     "decay_raw": null,
+     "decay": null,
+     "temp_dc": null,
+     "i2c": [],
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "v2 re-encoded offline as v3 (probe/test/fingerprint_reencode.py): pulled times and pull class -, method cfg, adc path 0",
+   "in": {
+    "t": "fp",
+    "v": 3,
+    "src": "probe",
+    "fw": "a2c4173",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 160,
+    "pkg": 0,
+    "blk": 104,
+    "strap": 24,
+    "rst": 1,
+    "flash": {
+     "mb": 16,
+     "mfr": "68",
+     "dev": "4018"
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "mr"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=H11 1=F10 11=F10 38=X11",
+    "adc": {
+     "path": 0,
+     "scheme": [
+      null,
+      null
+     ],
+     "atten": 12,
+     "settle_us": 0,
+     "n": 1,
+     "pull_held": null,
+     "ref": null
+    },
+    "temp_dc": null,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "method": "cfg",
+     "input": null,
+     "polls": 64,
+     "poll_cyc": null,
+     "floor_cyc": null,
+     "pins": "1=-mn-:-,-,-1,12000,-,-,- 11=-un-:-,-,-1,27,-,-,-"
+    },
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 45,
+      "a": [
+       "14",
+       "5d"
+      ],
+      "id": {
+       "5d": "911"
+      }
+     }
+    ]
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 3,
+     "src": "probe",
+     "fw": "a2c4173",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 104,
+     "strap": 24,
+     "rst": 1,
+     "flash": {
+      "mb": 16,
+      "mfr": "68",
+      "dev": "4018"
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": "0d",
+      "src": "mr"
+     },
+     "con": {
+      "u0": true,
+      "usj": false
+     },
+     "usb": null,
+     "pins": {
+      "0": {
+       "c": "H",
+       "up": 1,
+       "dn": 1,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "1": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "11": {
+       "c": "F",
+       "up": 1,
+       "dn": 0,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      },
+      "38": {
+       "c": "X",
+       "up": 1,
+       "dn": 1,
+       "mv_up": null,
+       "mv_dn": null,
+       "mv_both": null,
+       "spread": null,
+       "mvu": null,
+       "mvd": null
+      }
+     },
+     "adc": {
+      "path": 0,
+      "scheme": [
+       null,
+       null
+      ],
+      "atten": 12,
+      "settle_us": 0,
+      "n": 1,
+      "pull_held": null,
+      "ref": null
+     },
+     "decay_mode": "full",
+     "decay_raw": {
+      "sweep": "full",
+      "cap_us": 20000,
+      "pull_cap_us": 1000,
+      "watch_us": 3000,
+      "trials": 3,
+      "order": "up",
+      "method": "cfg",
+      "input": null,
+      "polls": 64,
+      "poll_cyc": null,
+      "floor_cyc": null,
+      "cpu_mhz": 160,
+      "temp_dc": null,
+      "pins": {
+       "1": {
+        "c": "-mn",
+        "idle": null,
+        "rpu": null,
+        "fpd": null,
+        "rf": -1,
+        "ff": 12000,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       },
+       "11": {
+        "c": "-un",
+        "idle": null,
+        "rpu": null,
+        "fpd": null,
+        "rf": -1,
+        "ff": 27,
+        "er": null,
+        "ef": null,
+        "sp": null,
+        "unstable": false
+       }
+      }
+     },
+     "decay": {
+      "1": "-nn",
+      "11": "-un"
+     },
+     "temp_dc": null,
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 45,
+       "a": [
+        "14",
+        "5d"
+       ],
+       "id": {
+        "5d": "911"
+       }
+      }
+     ],
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "v3 refuses the v2 pins grammar",
+   "in": {
+    "t": "fp",
+    "v": 3,
+    "src": "probe",
+    "fw": "host-test",
+    "chip": "ESP32-S3",
+    "rev": 1,
+    "cores": 2,
+    "cpu_mhz": 160,
+    "pkg": 0,
+    "blk": 1,
+    "strap": 8,
+    "rst": 1,
+    "flash": {
+     "mb": 4,
+     "mfr": "c8",
+     "dev": "4016"
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=H11 1=F10:30,0 11=A10:24,0 38=X11",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": null
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=buu-:40,41,2,3,0,0,0! 1=buu0:53,46,13,10,1,1,- 2=buu1:66,51,24,17,2,0,- 3=buu-:79,56,35,24,0,1,- 5=suu1:105,66,17,38,2,1,- 7=buu0:41,76,39,52,1,1,-! 8=buu1:54,81,10,9,2,0,8 9=buu-:67,86,21,16,0,1,- 10=buu0:80,91,32,23,1,0,- 11=suu1:93,96,3,30,2,1,- 12=suu-:106,101,14,37,0,0,1 14=buu1:42,111,36,51,2,0,-! 15=buu-:55,116,7,8,0,1,- 16=buu0:68,41,18,15,1,0,5 17=buu1:81,46,29,22,2,1,- 18=suu-:94,51,40,29,0,0,- 21=buu-:43,66,33,50,0,1,-! 38=suu1:84,71,20,19,2,0,- 39=suu-:97,76,31,26,0,1,- 41=suu1:123,86,13,40,2,1,- 42=buu-:46,91,24,47,0,0,-! 46=dnn 47=suu1:111,116,39,32,2,1,- 48=suu-:124,41,10,39,0,0,4"
+    },
+    "i2c": [
+     {
+      "sda": 7,
+      "scl": 8,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 2,
+      "scl": 1,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 8,
+      "scl": 4,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 8,
+      "scl": 7,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 11,
+      "scl": 12,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 1,
+      "scl": 3,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 8,
+      "scl": 9,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 8,
+      "scl": 18,
+      "a": [],
+      "id": {}
+     }
+    ]
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "pins:syntax"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "v3 refuses an unread pulled time in a register-flip sweep",
+   "in": {
+    "t": "fp",
+    "v": 3,
+    "src": "probe",
+    "fw": "host-test",
+    "chip": "ESP32-S3",
+    "rev": 1,
+    "cores": 2,
+    "cpu_mhz": 160,
+    "pkg": 0,
+    "blk": 1,
+    "strap": 8,
+    "rst": 1,
+    "flash": {
+     "mb": 4,
+     "mfr": "c8",
+     "dev": "4016"
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,-~0 1=F10:3139,0,1650~0 2=F10:3139,0,1650~0 3=F10:3139,0,1650~0 4=H11:3139,3139,1650~0 5=A10:1650,1650,1650~0 6=L00:0,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 10=F10:3139,0,1650~0 11=F10:3139,0,1650~0 12=F10:3139,0,1650~0 13=H11:3139,3139,1650~0 14=F10:3139,0,1650~0 15=F10:3139,0,1650~0 16=F10:3139,0,1650~0 17=F10:3139,0,1650~0 18=F10:3139,0,1650~0 19=R-- 20=R-- 21=F10:3139,0,1650~0 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=F10:3139,0,1650~0 39=A10:1650,1650,1650~0 40=H11:3139,3139,1650~0 41=F10:3139,0,1650~0 42=F10:3139,0,1650~0 43=R-- 44=R-- 45=L00:0,0,-~0 46=F10:3139,0,1650~0 47=F10:3139,0,1650~0 48=F10:3139,0,1650~0",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": null
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=buu-:-,41,2,3,0,0,0! 1=buu0:53,46,13,10,1,1,- 2=buu1:66,51,24,17,2,0,- 3=buu-:79,56,35,24,0,1,- 5=suu1:105,66,17,38,2,1,- 7=buu0:41,76,39,52,1,1,-! 8=buu1:54,81,10,9,2,0,8 9=buu-:67,86,21,16,0,1,- 10=buu0:80,91,32,23,1,0,- 11=suu1:93,96,3,30,2,1,- 12=suu-:106,101,14,37,0,0,1 14=buu1:42,111,36,51,2,0,-! 15=buu-:55,116,7,8,0,1,- 16=buu0:68,41,18,15,1,0,5 17=buu1:81,46,29,22,2,1,- 18=suu-:94,51,40,29,0,0,- 21=buu-:43,66,33,50,0,1,-! 38=suu1:84,71,20,19,2,0,- 39=suu-:97,76,31,26,0,1,- 41=suu1:123,86,13,40,2,1,- 42=buu-:46,91,24,47,0,0,-! 46=dnn 47=suu1:111,116,39,32,2,1,- 48=suu-:124,41,10,39,0,0,4"
+    },
+    "i2c": [
+     {
+      "sda": 7,
+      "scl": 8,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 2,
+      "scl": 1,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 8,
+      "scl": 4,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 8,
+      "scl": 7,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 11,
+      "scl": 12,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 1,
+      "scl": 3,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 8,
+      "scl": 9,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 8,
+      "scl": 18,
+      "a": [],
+      "id": {}
+     }
+    ]
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay.pins:unread"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "v3 decay without its method",
+   "in": {
+    "t": "fp",
+    "v": 3,
+    "src": "probe",
+    "fw": "host-test",
+    "chip": "ESP32-S3",
+    "rev": 1,
+    "cores": 2,
+    "cpu_mhz": 160,
+    "pkg": 0,
+    "blk": 1,
+    "strap": 8,
+    "rst": 1,
+    "flash": {
+     "mb": 4,
+     "mfr": "c8",
+     "dev": "4016"
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,-~0 1=F10:3139,0,1650~0 2=F10:3139,0,1650~0 3=F10:3139,0,1650~0 4=H11:3139,3139,1650~0 5=A10:1650,1650,1650~0 6=L00:0,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 10=F10:3139,0,1650~0 11=F10:3139,0,1650~0 12=F10:3139,0,1650~0 13=H11:3139,3139,1650~0 14=F10:3139,0,1650~0 15=F10:3139,0,1650~0 16=F10:3139,0,1650~0 17=F10:3139,0,1650~0 18=F10:3139,0,1650~0 19=R-- 20=R-- 21=F10:3139,0,1650~0 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=F10:3139,0,1650~0 39=A10:1650,1650,1650~0 40=H11:3139,3139,1650~0 41=F10:3139,0,1650~0 42=F10:3139,0,1650~0 43=R-- 44=R-- 45=L00:0,0,-~0 46=F10:3139,0,1650~0 47=F10:3139,0,1650~0 48=F10:3139,0,1650~0",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": null
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=buu-:40,41,2,3,0,0,0! 1=buu0:53,46,13,10,1,1,- 2=buu1:66,51,24,17,2,0,- 3=buu-:79,56,35,24,0,1,- 5=suu1:105,66,17,38,2,1,- 7=buu0:41,76,39,52,1,1,-! 8=buu1:54,81,10,9,2,0,8 9=buu-:67,86,21,16,0,1,- 10=buu0:80,91,32,23,1,0,- 11=suu1:93,96,3,30,2,1,- 12=suu-:106,101,14,37,0,0,1 14=buu1:42,111,36,51,2,0,-! 15=buu-:55,116,7,8,0,1,- 16=buu0:68,41,18,15,1,0,5 17=buu1:81,46,29,22,2,1,- 18=suu-:94,51,40,29,0,0,- 21=buu-:43,66,33,50,0,1,-! 38=suu1:84,71,20,19,2,0,- 39=suu-:97,76,31,26,0,1,- 41=suu1:123,86,13,40,2,1,- 42=buu-:46,91,24,47,0,0,-! 46=dnn 47=suu1:111,116,39,32,2,1,- 48=suu-:124,41,10,39,0,0,4"
+    },
+    "i2c": [
+     {
+      "sda": 7,
+      "scl": 8,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 2,
+      "scl": 1,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 8,
+      "scl": 4,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 8,
+      "scl": 7,
+      "a": [
+       "38",
+       "5d"
+      ],
+      "id": {
+       "38": "11",
+       "5d": "9110"
+      }
+     },
+     {
+      "sda": 11,
+      "scl": 12,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 1,
+      "scl": 3,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 8,
+      "scl": 9,
+      "a": [],
+      "id": {}
+     },
+     {
+      "sda": 8,
+      "scl": 18,
+      "a": [],
+      "id": {}
+     }
+    ]
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "decay.method:value"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
+   "name": "v2 with an adc block",
+   "in": {
+    "t": "fp",
+    "v": 2,
+    "src": "probe",
+    "fw": "a2c4173",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 160,
+    "pkg": 0,
+    "blk": 104,
+    "strap": 24,
+    "rst": 1,
+    "flash": {
+     "mb": 16,
+     "mfr": "68",
+     "dev": "4018"
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "mr"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=H11 1=F10:30,0 11=A10:24,0 38=X11",
+    "temp_dc": null,
+    "decay": {
+     "sweep": "full",
+     "cap_us": 20000,
+     "pull_cap_us": 1000,
+     "watch_us": 3000,
+     "trials": 3,
+     "order": "up",
+     "pins": "1=bmn-:3851,3855,-1,12000,-,-,- 11=sun-:7702,3855,-1,27,-,-,-"
+    },
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 45,
+      "a": [
+       "14",
+       "5d"
+      ],
+      "id": {
+       "5d": "911"
+      }
+     }
+    ],
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": null
+     }
+    }
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "adc:type"
     ],
     "warnings": [],
     "record": null
