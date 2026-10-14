@@ -3,13 +3,27 @@
 """
 
 from board_rank import backlight_tier
+from board_setup import line_roles
 
 RAIL_VERSION = "rail/1"
 V_IH_MV = 2310
 HOLD_MS = 1000
 RISKY_STRAPS = {"ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], "ESP32": [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9],
                 "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
-USB = {"ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13]}
+USB_PINS = {"ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13]}
+
+
+def line_risks(fields, chip, con=None):
+    """The pins a setup line would drive that the probe never drives on `chip`: a boot strap, or native USB in use."""
+    straps, usb = RISKY_STRAPS.get(chip or "", []), USB_PINS.get(chip or "", [])
+    out = []
+    for r in line_roles(fields):
+        if not r["out"]:
+            continue
+        why = "a boot strap" if r["gpio"] in straps else "native USB in use" if (con or {}).get("usj") is True and r["gpio"] in usb else None
+        if why:
+            out.append({"field": r["field"], "role": r["role"], "gpio": r["gpio"], "why": why})
+    return out
 
 
 def _is_int(x):
@@ -69,7 +83,7 @@ def rail_step(ctx):
             why = f"{state}"
         elif gpio in RISKY_STRAPS.get(chip, []):
             why = "a boot strap"
-        elif (ctx.get("con") or {}).get("usj") is True and gpio in USB.get(chip, []):
+        elif (ctx.get("con") or {}).get("usj") is True and gpio in USB_PINS.get(chip, []):
             why = "native USB in use"
         elif gpio in (ctx.get("display") or []):
             why = "the display bus of the board the shortlist names"

@@ -91,6 +91,43 @@ def parse_line(line, pins=None):
     return {"ok": not unique, "errors": unique, "fields": fields, "board": fields.get("id")}
 
 
+SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i80": ["wr", "rd", "dc", "cs", "rst", "bl"],
+             "rgb": ["de", "vsync", "hsync", "pclk", "bl"], "dsi": ["rst", "bl"]}
+ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso"}
+LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"]}
+READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6))}
+PIN_ROLES = list(dict.fromkeys([r for rs in SIG_ROLES.values() for r in rs] + [f"sig{i}" for i in range(8)] + [f"d{i}" for i in range(16)]
+                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)]))
+
+
+def line_roles(fields):
+    """What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, -1 left out; data counts to dw."""
+    out = []
+
+    def add(field, role, v):
+        gpio = _to_int(v)
+        if gpio >= 0:
+            out.append({"field": field, "role": role, "gpio": gpio, "out": role not in READ_ROLES})
+
+    def items(key):
+        return fields[key].split(",") if key in fields else []
+
+    slots = SIG_ROLES.get(fields.get("bus", "spi"), [])
+    for i, v in enumerate(items("sig")):
+        add("sig", slots[i] if i < len(slots) else f"sig{i}", v)
+    for i, v in enumerate(items("data")[:max(0, _to_int(fields["dw"]) if "dw" in fields else 0)]):
+        add("data", f"d{i}", v)
+    for key, role in ONE_ROLE.items():
+        if key in fields:
+            add(key, role, fields[key])
+    for key, roles in LIST_ROLES.items():
+        for i, v in enumerate(items(key)):
+            add(key, roles[i], v)
+    for i, v in enumerate(items("keys")):
+        add("keys", f"key{i}", v)
+    return out
+
+
 def normalise_line(line):
     p = parse_line(line)
     return " ".join(f"{k}={p['fields'][k]}" for k in KEYS if k in p["fields"]) if p["ok"] else None

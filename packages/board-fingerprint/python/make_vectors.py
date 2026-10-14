@@ -182,6 +182,23 @@ def rank_inputs(corpus_inv):
     ]
 
 
+def line_inputs():
+    """Lines whose pins land on straps, native USB, inputs and an unknown bus, each with the chip and console it is judged on."""
+    tds3 = "id=t ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48"
+    usj = {"u0": False, "usj": True}
+    cases = [("T-Display-S3: data on straps 45 and 46", tds3, "ESP32-S3", usj),
+             ("the backlight on GPIO0", tds3.replace("5,38,-1", "5,0,-1"), "ESP32-S3", usj),
+             ("spi: MISO and BUSY on straps are read, not driven", "id=s bus=spi sig=12,11,3,10,9,8,7,0", "ESP32-S3", None),
+             ("spi: touch on native USB while it is in use", "id=s bus=spi sig=12,11,-1,10,9,8,7 tsda=19 tscl=20 tirq=0 trst=46", "ESP32-S3", usj),
+             ("the same touch pins with UART0 as console", "id=s bus=spi sig=12,11,-1,10,9,8,7 tsda=19 tscl=20 tirq=0 trst=46", "ESP32-S3", {"u0": True, "usj": False}),
+             ("keys are read: GPIO0 as the boot key", "id=k bus=spi sig=12,11,-1,10,9,8,7 keys=0,14", "ESP32-S3", None),
+             ("rgb with ispi, data past dw left out", "id=r bus=rgb dw=2 sig=18,17,16,21,38 data=4,0,45,46 ispi=39,48,47", "ESP32-S3", None),
+             ("ESP32: the flash-voltage strap", "id=e bus=spi sig=14,13,12,15,2,-1,21", "ESP32", None),
+             ("an unknown bus names its slots", "id=q bus=qspi sig=0x9,10,-1,3 expbus=8,46", "ESP32-S3", None),
+             ("a chip without a table", "id=c bus=spi sig=0,1,2,3,4,5,6", "ESP32-H2", None)]
+    return [(n, bs.parse_line(line)["fields"], chip, con) for n, line, chip, con in cases]
+
+
 def rail_inputs(run):
     """The owner's S3 inventory with a predicted touch pair, step by step as a probe would report it."""
     inv = br.inventory_from_lines(run["lines"])
@@ -274,6 +291,8 @@ def build():
     epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]
     epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
     v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs(run)]
+    v["line_roles"] = [{"name": n, "in": f, "out": bs.line_roles(f)} for n, f, _chip, _con in line_inputs()]
+    v["line_risks"] = [{"name": n, "in": {"fields": f, "chip": chip, "con": con}, "out": bl.line_risks(f, chip, con)} for n, f, chip, con in line_inputs()]
     v["electrical"] = [{"name": n, "in": [a, b], "out": br.electrical_distance(a, b)} for n, a, b in epairs]
     first = pinned[0][2]
     spairs = pairs[:-1] + epairs[-1:] + [("flash size differs", first, dict(first, flash=dict(first["flash"], mb=16.0))),

@@ -70,7 +70,7 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
 ## Setup sessions (`@lumilang/board-fingerprint/setup`, `python/board_setup.py`)
 
 What an attempt saw and what to try next (display-fleet `research/setup-sessions-2026-10/DESIGN.md`, SRV-35, SRV-36, HW-75).
-Both implementations give exactly `vectors/{setup_line,observations,setup_rules,touch_evidence,touch_fit}.json`.
+Both implementations give exactly `vectors/{setup_line,line_roles,observations,setup_rules,touch_evidence,touch_fit}.json`.
 
 ```js
 import { parseLine, normaliseLine, checkObservations, nextLine, checkEvidence, fitTouch, evidenceObservations }
@@ -83,6 +83,9 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
   ill-typed key, `mac`/`ssid`/`pass` and secret-like keys, and with a record's parsed pins a GPIO the chip lacks
   (`pin_absent`) or one the record marks `R` (`pin_reserved`). `normaliseLine` orders the fields as the table does, one
   space apart: a configuration's content address is the sha256 of that string.
+- **Pin roles.** `lineRoles(fields)` names what each GPIO of a line does by panel.h's slot order per bus (`sck mosi miso cs dc rst bl busy`,
+  `wr rd dc cs rst bl`, `de vsync hsync pclk bl`, `rst bl`; `sig<n>` on another bus), `d<n>` up to `dw`, the touch, init-SPI, expander
+  and key pins, and whether the chip drives it; `PIN_ROLES` lists every role.
 - **`obs/1`.** `OBS_KINDS` maps each kind to its value type and origins: one-tap `user` symptoms (`screen.blank`,
   `colour.inverted`, `image.rotated` 90/180/270, `touch.offset`, `ok`, ...), `measured` counters (`panel.frames`,
   `touch.samples`, ...) and `derived` touch kinds, which carry the version of what derived them (`rule`). Free text
@@ -146,6 +149,9 @@ pins: [{gpio, level}], ok}` for each test it ran (`ok`: the pair rose above V_IH
 - Never driven: the pair itself, reserved/unmeasured pins, the chip's risky straps (S3 0/3/45/46), native USB while in use, the display
   bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never` (held stiffly, dividers, rails, mid-voltage
   nodes). Each exclusion is listed with its reason.
+- `lineRisks(fields, chip, con)` applies the same strap and native-USB table to a setup line: the driven pins (`lineRoles`) on a strap,
+  or on native USB while `con.usj` is true, each with its role and reason (`vectors/line_risks.json`). The fleet API refuses an AI line
+  with one unless a catalogue line drives the same pin in the same role.
 - Levels from the rest state: pulled low is tested high, pulled high low, free both. Order: learned enables, then board files' power
   enables (the re-harvest's `power_enable`), then halving over the safe pins one level at a time, then halving inside a group that raised
   the pair. Every test is held `HOLD_MS`, released, and the baseline read again.
