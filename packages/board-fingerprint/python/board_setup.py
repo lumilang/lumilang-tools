@@ -17,13 +17,13 @@ LINE_MAX = 1024
 
 # ---------------------------------------------------------------------------------------------- the setup line
 
-B, I, L, S, R, P, H = "bool", "int", "list", "str", "rot", "power", "holds"
+B, I, L, S, R, P, H, F = "bool", "int", "list", "str", "rot", "power", "holds", "fit"
 SETUP_FIELDS = {
     "id": [S], "ctrl": [S], "bus": [S, ["spi", "rgb", "qspi", "dsi", "i80"]], "w": [I], "h": [I], "dw": [I],
     "sig": [L, 8], "data": [L, 16],
     "bl_low": [B], "swap_xy": [B], "mirror_x": [B], "mirror_y": [B], "bgr": [B], "swap_bytes": [B], "invert": [B],
     "rot": [R], "rotm": [R], "rotby": [S, ["auto", "controller", "cpu"]], "madctl": [I],
-    "tsda": [I], "tscl": [I], "trst": [I], "tctrl": [S], "tirq": [I], "tadr": [I], "tcs": [I], "tmiso": [I],
+    "tsda": [I], "tscl": [I], "trst": [I], "tctrl": [S], "tirq": [I], "tadr": [I], "tcs": [I], "tmiso": [I], "tcal": [F],
     "wmm": [I], "hmm": [I], "dmm": [I], "shape": [S, ["rect", "round"]], "epd": [S, ["proven", "tricolour"]],
     "epdopt": [S], "rgb": [L, 8], "rgbrst": [B], "bb": [I], "gap": [L, 2], "ispi": [L, 3], "keys": [L, 6],
     "dsi": [L, 4], "exp": [S], "expa": [I], "expbus": [L, 2], "expio": [L, 7], "explow": [I], "expup": [I], "exhold": [H],
@@ -46,6 +46,15 @@ def _to_int(v):
     return int(v, 16) if "x" in v else int(v, 10)
 
 
+def _fit_ok(v):
+    """panel_setup.c's tcal= (xpt2046_fit.h xpt_cal_ok): x0,x1,y0,y1,swap, each axis spanning 400 counts, swap 0 or 1."""
+    parts = v.split(",")
+    if len(parts) != 5 or not all(INT.fullmatch(p) for p in parts):
+        return False
+    x0, x1, y0, y1, swap = (_to_int(p) for p in parts)
+    return abs(x1 - x0) >= 400 and abs(y1 - y0) >= 400 and swap in (0, 1)
+
+
 def _value_ok(key, v):
     spec = SETUP_FIELDS[key]
     kind, arg = spec[0], spec[1] if len(spec) > 1 else None
@@ -55,6 +64,8 @@ def _value_ok(key, v):
         return INT.fullmatch(v) is not None
     if kind == R:
         return v in ("0", "90", "180", "270")
+    if kind == F:
+        return _fit_ok(v)
     if kind == P:
         gpios = [pair.split(":")[0] for pair in v.split(",")]
         return POWER.fullmatch(v) is not None and len(set(gpios)) == len(gpios)

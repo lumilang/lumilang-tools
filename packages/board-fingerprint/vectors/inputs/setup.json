@@ -128,6 +128,30 @@
    "in": {
     "line": "id=p4 exhold=0x44:0:1,0x44:0:0 expup=1 sdio=1,2,3,4,5,6,7,8"
    }
+  },
+  {
+   "name": "tcal= is an XPT2046's fit as the probe reports it, normalised after tmiso (HW-40)",
+   "in": {
+    "line": "tcal=369,3862,3820,557,0 id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12"
+   }
+  },
+  {
+   "name": "tcal= with four numbers",
+   "in": {
+    "line": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,3862,3820,557"
+   }
+  },
+  {
+   "name": "tcal= spanning under 400 counts",
+   "in": {
+    "line": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,500,3820,557,0"
+   }
+  },
+  {
+   "name": "tcal= with a swap of 2",
+   "in": {
+    "line": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,3862,3820,557,2"
+   }
   }
  ],
  "observations": [
