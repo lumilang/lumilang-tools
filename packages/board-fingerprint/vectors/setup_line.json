@@ -24,6 +24,28 @@
    }
   },
   {
+   "name": "a pixel aspect sits after the diagonal",
+   "in": {
+    "line": "id=a pxa=1078 wmm=154 hmm=86 dmm=178 w=800"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "a",
+      "pxa": "1078",
+      "wmm": "154",
+      "hmm": "86",
+      "dmm": "178",
+      "w": "800"
+     },
+     "board": "a"
+    },
+    "normalised": "id=a w=800 wmm=154 hmm=86 dmm=178 pxa=1078"
+   }
+  },
+  {
    "name": "extra spaces are one separator",
    "in": {
     "line": "  id=a   w=1  "
