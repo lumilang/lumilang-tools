@@ -601,7 +601,8 @@
      "pull_cap_us": 1000,
      "cpu_mhz": 160,
      "temp_dc": null
-    }
+    },
+    "race": null
    }
   },
   {
@@ -1204,7 +1205,8 @@
      "floor_cyc": 80,
      "cpu_mhz": 160,
      "temp_dc": null
-    }
+    },
+    "race": null
    }
   },
   {
@@ -2108,7 +2110,8 @@
      "floor_cyc": 49,
      "cpu_mhz": 160,
      "temp_dc": 243
-    }
+    },
+    "race": null
    }
   },
   {
@@ -3008,6 +3011,935 @@
      "floor_cyc": 58,
      "cpu_mhz": 160,
      "temp_dc": 243
+    },
+    "race": null
+   }
+  },
+  {
+   "name": "golden fp_host_v4_s3",
+   "in": {
+    "record": {
+     "t": "fp",
+     "v": 4,
+     "src": "probe",
+     "fw": "host-test",
+     "chip": "ESP32-S3",
+     "rev": 1,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 1,
+     "strap": 8,
+     "rst": 1,
+     "flash": {
+      "mb": 4,
+      "mfr": "c8",
+      "dev": "4016"
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": "0d",
+      "src": "efuse"
+     },
+     "con": {
+      "u0": true,
+      "usj": false
+     },
+     "pins": "0=B-- 1=B-- 2=B-- 3=B-- 4=B-- 5=B-- 6=B-- 7=B-- 8=B-- 9=B-- 10=B-- 11=B-- 12=B-- 13=B-- 14=B-- 15=B-- 16=B-- 17=B-- 18=B-- 19=R-- 20=R-- 21=B-- 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=B-- 39=B-- 40=B-- 41=B-- 42=B-- 43=R-- 44=R-- 45=B-- 46=B-- 47=B-- 48=B--",
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "curve_fitting",
+       null
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": null,
+      "ref": null
+     },
+     "temp_dc": 243,
+     "decay": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "method": "reg",
+      "input": "dedic",
+      "polls": 64,
+      "poll_cyc": 150,
+      "floor_cyc": 40,
+      "pins": "0=u40d41r2f3a0b0s0! 1=u53d46r13f10a1b1i0 2=u66d51r24f17a2b0i1 3=u79d56r35f24a0b1 5=u105d66r17f38a2b1i1 7=u41d76r39f52a1b1i0! 8=u54d81r10f9a2b0s8i1 9=u67d86r21f16a0b1 10=u80d91r32f23a1b0i0 11=u93d96r3f30a2b1i1 12=u106d101r14f37a0b0s1 14=u42d111r36f51a2b0i1! 15=u55d116r7f8a0b1 16=u68d41r18f15a1b0s5i0 17=u81d46r29f22a2b1i1 18=u94d51r40f29a0b0 21=u43d66r33f50a0b1! 38=u84d71r20f19a2b0i1 39=u97d76r31f26a0b1 41=u123d86i1 42=u46d91r24f47a0b0! 47=u111d116r39f32a2b1i1 48=u124d41r10f39a0b0s4"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       0,
+       1,
+       2,
+       3,
+       5,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       14,
+       15,
+       16,
+       17,
+       18,
+       21,
+       38,
+       39,
+       41,
+       42,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        8,
+        [
+         0,
+         5,
+         10,
+         15
+        ],
+        [
+         3,
+         8,
+         18,
+         38,
+         48
+        ],
+        [
+         1,
+         11,
+         16,
+         21,
+         41,
+         46
+        ],
+        [
+         9,
+         14,
+         39
+        ],
+        [
+         2,
+         12,
+         17,
+         42,
+         47
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        8,
+        [
+         0,
+         12,
+         16,
+         48
+        ],
+        [
+         3,
+         7,
+         11,
+         15,
+         39,
+         47
+        ],
+        [
+         2,
+         10,
+         14,
+         18,
+         38,
+         42,
+         46
+        ],
+        [
+         1,
+         5,
+         9,
+         17,
+         21,
+         41
+        ]
+       ]
+      ]
+     },
+     "i2c": [
+      {
+       "sda": 8,
+       "scl": 9,
+       "a": [],
+       "id": {}
+      },
+      {
+       "sda": 18,
+       "scl": 17,
+       "a": [],
+       "id": {}
+      }
+     ]
+    }
+   },
+   "out": {
+    "chip": "ESP32-S3",
+    "pins": {
+     "0": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 40,
+       "fpd": 41,
+       "rf": 2,
+       "ff": 3,
+       "er": 0,
+       "ef": 0,
+       "sp": 0,
+       "idle": null,
+       "unstable": true
+      }
+     },
+     "1": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 53,
+       "fpd": 46,
+       "rf": 13,
+       "ff": 10,
+       "er": 1,
+       "ef": 1,
+       "sp": null,
+       "idle": 0,
+       "unstable": false
+      }
+     },
+     "2": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 66,
+       "fpd": 51,
+       "rf": 24,
+       "ff": 17,
+       "er": 2,
+       "ef": 0,
+       "sp": null,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "3": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 79,
+       "fpd": 56,
+       "rf": 35,
+       "ff": 24,
+       "er": 0,
+       "ef": 1,
+       "sp": null,
+       "idle": null,
+       "unstable": false
+      }
+     },
+     "4": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "5": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 105,
+       "fpd": 66,
+       "rf": 17,
+       "ff": 38,
+       "er": 2,
+       "ef": 1,
+       "sp": null,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "6": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "7": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 41,
+       "fpd": 76,
+       "rf": 39,
+       "ff": 52,
+       "er": 1,
+       "ef": 1,
+       "sp": null,
+       "idle": 0,
+       "unstable": true
+      }
+     },
+     "8": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 54,
+       "fpd": 81,
+       "rf": 10,
+       "ff": 9,
+       "er": 2,
+       "ef": 0,
+       "sp": 8,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "9": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 67,
+       "fpd": 86,
+       "rf": 21,
+       "ff": 16,
+       "er": 0,
+       "ef": 1,
+       "sp": null,
+       "idle": null,
+       "unstable": false
+      }
+     },
+     "10": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 80,
+       "fpd": 91,
+       "rf": 32,
+       "ff": 23,
+       "er": 1,
+       "ef": 0,
+       "sp": null,
+       "idle": 0,
+       "unstable": false
+      }
+     },
+     "11": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 93,
+       "fpd": 96,
+       "rf": 3,
+       "ff": 30,
+       "er": 2,
+       "ef": 1,
+       "sp": null,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "12": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 106,
+       "fpd": 101,
+       "rf": 14,
+       "ff": 37,
+       "er": 0,
+       "ef": 0,
+       "sp": 1,
+       "idle": null,
+       "unstable": false
+      }
+     },
+     "13": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "14": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 42,
+       "fpd": 111,
+       "rf": 36,
+       "ff": 51,
+       "er": 2,
+       "ef": 0,
+       "sp": null,
+       "idle": 1,
+       "unstable": true
+      }
+     },
+     "15": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 55,
+       "fpd": 116,
+       "rf": 7,
+       "ff": 8,
+       "er": 0,
+       "ef": 1,
+       "sp": null,
+       "idle": null,
+       "unstable": false
+      }
+     },
+     "16": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 68,
+       "fpd": 41,
+       "rf": 18,
+       "ff": 15,
+       "er": 1,
+       "ef": 0,
+       "sp": 5,
+       "idle": 0,
+       "unstable": false
+      }
+     },
+     "17": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 81,
+       "fpd": 46,
+       "rf": 29,
+       "ff": 22,
+       "er": 2,
+       "ef": 1,
+       "sp": null,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "18": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 94,
+       "fpd": 51,
+       "rf": 40,
+       "ff": 29,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "idle": null,
+       "unstable": false
+      }
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "21": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 43,
+       "fpd": 66,
+       "rf": 33,
+       "ff": 50,
+       "er": 0,
+       "ef": 1,
+       "sp": null,
+       "idle": null,
+       "unstable": true
+      }
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "38": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 84,
+       "fpd": 71,
+       "rf": 20,
+       "ff": 19,
+       "er": 2,
+       "ef": 0,
+       "sp": null,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "39": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 97,
+       "fpd": 76,
+       "rf": 31,
+       "ff": 26,
+       "er": 0,
+       "ef": 1,
+       "sp": null,
+       "idle": null,
+       "unstable": false
+      }
+     },
+     "40": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "41": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 123,
+       "fpd": 86,
+       "rf": null,
+       "ff": null,
+       "er": null,
+       "ef": null,
+       "sp": null,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "42": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 46,
+       "fpd": 91,
+       "rf": 24,
+       "ff": 47,
+       "er": 0,
+       "ef": 0,
+       "sp": null,
+       "idle": null,
+       "unstable": true
+      }
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "45": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "46": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "47": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 111,
+       "fpd": 116,
+       "rf": 39,
+       "ff": 32,
+       "er": 2,
+       "ef": 1,
+       "sp": null,
+       "idle": 1,
+       "unstable": false
+      }
+     },
+     "48": {
+      "state": "busy",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": {
+       "rpu": 124,
+       "fpd": 41,
+       "rf": 10,
+       "ff": 39,
+       "er": 0,
+       "ef": 0,
+       "sp": 4,
+       "idle": null,
+       "unstable": false
+      }
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [
+     {
+      "sda": 8,
+      "scl": 9,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 18,
+      "scl": 17,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     }
+    ],
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": null,
+     "ref": null
+    },
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "cpu_mhz": 160,
+     "temp_dc": 243
+    },
+    "race": {
+     "n": 8,
+     "pins": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18,
+      21,
+      38,
+      39,
+      41,
+      42,
+      46,
+      47,
+      48
+     ],
+     "rise": [
+      [
+       8,
+       [
+        0,
+        5,
+        10,
+        15
+       ],
+       [
+        3,
+        8,
+        18,
+        38,
+        48
+       ],
+       [
+        1,
+        11,
+        16,
+        21,
+        41,
+        46
+       ],
+       [
+        9,
+        14,
+        39
+       ],
+       [
+        2,
+        12,
+        17,
+        42,
+        47
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        0,
+        12,
+        16,
+        48
+       ],
+       [
+        3,
+        7,
+        11,
+        15,
+        39,
+        47
+       ],
+       [
+        2,
+        10,
+        14,
+        18,
+        38,
+        42,
+        46
+       ],
+       [
+        1,
+        5,
+        9,
+        17,
+        21,
+        41
+       ]
+      ]
+     ]
     }
    }
   },
@@ -3837,7 +4769,8 @@
      "floor_cyc": 58,
      "cpu_mhz": 160,
      "temp_dc": 243
-    }
+    },
+    "race": null
    }
   },
   {
@@ -5131,7 +6064,8 @@
      "order": "up",
      "cpu_mhz": 160,
      "temp_dc": 318
-    }
+    },
+    "race": null
    }
   },
   {
@@ -5879,7 +6813,8 @@
      "order": "up",
      "cpu_mhz": 160,
      "temp_dc": 318
-    }
+    },
+    "race": null
    }
   },
   {
@@ -7804,7 +8739,8 @@
      "order": "up",
      "cpu_mhz": 160,
      "temp_dc": 318
-    }
+    },
+    "race": null
    }
   },
   {

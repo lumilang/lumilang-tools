@@ -4,9 +4,9 @@
 
 export const VERSION = "0.2.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
-export const RECORD_V = 3;
-/** Record versions this build reads: v2 is what panels on older firmware send and what is stored. */
-export const RECORD_VERSIONS = [2, 3];
+export const RECORD_V = 4;
+/** Record versions this build reads: v2 and v3 are what older firmware and the panel send and what is stored. */
+export const RECORD_VERSIONS = [2, 3, 4];
 export const QS = 2;
 /** Pins a test or an unvetted setup line never drives, per chip: boot straps whose level at reset matters, beyond what the record marks reserved. */
 export const RISKY_STRAPS = Object.freeze({ "ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], ESP32: [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9], "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38] });
@@ -38,10 +38,11 @@ const CLASSES = "FHLAXUORBN";
 const PSRAM_MODES = ["oct", "quad", "hex", "none"];
 const PSRAM_SRC = ["efuse", "mr", "none"];
 const RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
-  "con", "usb", "pins", "adc", "temp_dc", "decay", "i2c", "user"];
+  "con", "usb", "pins", "adc", "temp_dc", "decay", "race", "i2c", "user"];
 const DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "method", "input", "polls",
   "poll_cyc", "floor_cyc", "pins"];
 const ADC_KEYS = ["path", "scheme", "atten", "settle_us", "n", "pull_held", "ref"];
+const RACE_KEYS = ["n", "pins", "rise", "fall"];
 const HEX2 = /^[0-9a-f]{2}$/;
 const HEX4 = /^[0-9a-f]{4}$/;
 const PRINTABLE = /^[\x20-\x7e]*$/;
@@ -51,6 +52,9 @@ const PIN_ENTRY_V3 = /^(\d{1,2})=([FHLAXUORBN])([01-])([01-])(?::(\d{1,4}|-),(\d
 const DECAY_DECLINED = /^(\d{1,2})=dnn$/;
 /** A pulled cell `-` and the pull class `-` occur only in a v2 record re-encoded offline (method cfg). */
 const DECAY_ENTRY = /^(\d{1,2})=([bsvh-])([umn])([umn])([01-]):(-?\d{1,9}|-),(-?\d{1,9}|-),(-?\d{1,9}),(-?\d{1,9}),(\d{1,6}|-),(\d{1,6}|-),(\d{1,3}|-)(!?)$/;
+/** v4 (§1.3): letter-named fields in this order, each written only when measured; a phase that did not cross is absent. */
+const DECAY_FIELDS_V4 = [["u", "rpu", 1e9], ["d", "fpd", 1e9], ["r", "rf", 1e9], ["f", "ff", 1e9], ["a", "er", 999999], ["b", "ef", 999999],
+  ["s", "sp", 999], ["i", "idle", 1]];
 const DECLINED = -3; // the codes a decay cell carries instead of a time: -1 no crossing, -2 could not start, -3 declined
 
 /** floor(x * 1e6 + 0.5) / 1e6: the one rounding both implementations use. */
@@ -114,6 +118,7 @@ export function checkRecord(r) {
   if ("cpu_mhz" in r && !(isInt(r.cpu_mhz) && r.cpu_mhz >= 1 && r.cpu_mhz <= 1000)) e.push("cpu_mhz:value");
   if ("decay" in r) e.push(...checkDecay(r));
   else if ("temp_dc" in r) e.push("temp_dc:no_decay");
+  if ("race" in r) e.push(...checkRace(r));
   if ("i2c" in r && parseI2c(r.i2c) === null) e.push("i2c:syntax");
   if ("user" in r) {
     if (!isObj(r.user)) e.push("user:type");
@@ -132,13 +137,13 @@ export const validateRecord = (r) => checkRecord(r).errors;
 
 const NESTED = {
   flash: ["mb", "mfr", "dev"], psram: ["mb", "mode", "vid", "src"], con: ["u0", "usj"], usb: ["vid", "pid"],
-  user: ["qs", "shape", "diagonal", "touch", "tech"], decay: DECAY_KEYS, adc: ADC_KEYS,
+  user: ["qs", "shape", "diagonal", "touch", "tech"], decay: DECAY_KEYS, adc: ADC_KEYS, race: RACE_KEYS,
 };
 
-/** A v3 record's `adc` block (§1.2): how its millivolts were read; path 0 is a v2 record re-encoded offline. */
+/** A v3 or v4 record's `adc` block (§1.2): how its millivolts were read; path 0 is a v2 record re-encoded offline. */
 function checkAdc(r) {
   const a = r.adc;
-  if (r.v !== 3 || !isObj(a)) return ["adc:type"];
+  if (!(r.v >= 3) || !isObj(a)) return ["adc:type"];
   const e = [];
   if (!(isInt(a.path) && a.path >= 0 && a.path <= 99)) e.push("adc.path:value");
   if (!(Array.isArray(a.scheme) && a.scheme.length === 2 && a.scheme.every((s) => s === null || (typeof s === "string" && s.length <= 40 && PRINTABLE.test(s))))) e.push("adc.scheme:value");
@@ -150,6 +155,39 @@ function checkAdc(r) {
   if ((ref === null) !== (a.pull_held === null)) e.push("adc.pull_held:ref");
   if (!("pins" in r)) e.push("adc:no_pins");
   return e;
+}
+/** A record's `race` (§1.6): the raced pins, ascending, and per direction each distinct outcome once. Pins and tallies only. */
+function checkRace(r) {
+  const race = r.race;
+  if (!(r.v >= 3) || !isObj(race)) return ["race:type"];
+  const e = [], { n, pins } = race;
+  const nOk = isInt(n) && n >= 1 && n <= 64;
+  const pinsOk = Array.isArray(pins) && pins.length >= 1 && pins.length <= 64 && pins.every((g) => isInt(g) && g >= 0 && g <= 63) && ascending(pins);
+  if (!nOk) e.push("race.n:value");
+  if (!pinsOk) e.push("race.pins:value");
+  for (const side of ["rise", "fall"]) if (!(nOk && pinsOk && raceOutcomesOk(race[side], n, pins))) e.push(`race.${side}:value`);
+  return e;
+}
+
+/**
+ * Outcomes [repeats, then one array per rank of the pins that flipped in that sample, ascending]: repeats summing to n, each
+ * raced pin at most once, a pin that did not flip unlisted, no outcome twice.
+ */
+function raceOutcomesOk(outcomes, n, pins) {
+  if (!Array.isArray(outcomes)) return false;
+  const seen = new Set();
+  let total = 0;
+  for (const outcome of outcomes) {
+    if (!Array.isArray(outcome) || !isInt(outcome[0]) || outcome[0] < 1) return false;
+    const groups = outcome.slice(1), flat = groups.flat();
+    const groupsOk = groups.every((group) => Array.isArray(group) && group.length > 0 && group.every(isInt) && ascending(group));
+    if (!groupsOk || flat.some((g) => !pins.includes(g)) || new Set(flat).size !== flat.length) return false;
+    const key = JSON.stringify(groups);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    total += outcome[0];
+  }
+  return total === n;
 }
 /** The answers a person gave that stay with the fingerprint as attributes (`user`, src user; never firmware). */
 const USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"];
@@ -205,7 +243,7 @@ export function parsePins(s, v = null) {
   const mv = (x) => (x === undefined || x === "-" ? null : Number(x));
   const bit = (x) => (x === "-" ? null : Number(x));
   for (const part of s.split(" ")) {
-    const m2 = v === 3 ? null : PIN_ENTRY.exec(part), m3 = m2 || v === 2 ? null : PIN_ENTRY_V3.exec(part), m = m2 || m3;
+    const m2 = v >= 3 ? null : PIN_ENTRY.exec(part), m3 = m2 || v === 2 ? null : PIN_ENTRY_V3.exec(part), m = m2 || m3;
     if (!m) return null;
     const g = Number(m[1]);
     if (g > 63) return null;
@@ -240,9 +278,10 @@ export function externalPullOhms(millivolts, top, up) {
 /**
  * `decay.pins` string -> {gpio: {c, idle, rpu, fpd, rf, ff, er, ef, sp, unstable}} with string keys in ascending GPIO
  * order, or null. `c` is the written class (`bmn`), the other fields the raw values (§1.3); a declined pin carries
- * the code -3 in the four cells and null elsewhere.
+ * the code -3 in the four cells and null elsewhere. `v` 4 reads the v4 grammar instead (parseDecayPinsV4).
  */
-export function parseDecayPins(s) {
+export function parseDecayPins(s, v = 3) {
+  if (v === 4) return parseDecayPinsV4(s);
   if (typeof s !== "string" || s.length === 0) return null;
   const out = {};
   const gs = [];
@@ -262,6 +301,54 @@ export function parseDecayPins(s) {
     gs.push(g);
   }
   return ascending(gs) ? out : null;
+}
+
+/**
+ * A v4 `decay.pins` string -> {gpio: {rpu, fpd, rf, ff, er, ef, sp, idle, unstable}}, null for a field not written, or
+ * null for bad syntax. A pin is written only when one of its four phases crossed; "" is a sweep where none did.
+ */
+function parseDecayPinsV4(s) {
+  if (typeof s !== "string") return null;
+  const out = {}, gs = [];
+  for (const part of s ? s.split(" ") : []) {
+    const m = /^(\d{1,2})=((?:[a-z]\d{1,9})+)(!?)$/.exec(part);
+    if (!m || Number(m[1]) > 63) return null;
+    const p = { rpu: null, fpd: null, rf: null, ff: null, er: null, ef: null, sp: null, idle: null, unstable: m[3] === "!" };
+    let at = 0;
+    for (const [, letter, digits] of m[2].matchAll(/([a-z])(\d+)/g)) {
+      const index = DECAY_FIELDS_V4.findIndex(([name]) => name === letter);
+      if (index < at || Number(digits) > DECAY_FIELDS_V4[index][2]) return null;
+      p[DECAY_FIELDS_V4[index][1]] = Number(digits);
+      at = index + 1;
+    }
+    if ([p.rpu, p.fpd, p.rf, p.ff].every((x) => x === null)) return null;
+    gs.push(Number(m[1]));
+    out[m[1]] = p;
+  }
+  return ascending(gs) ? out : null;
+}
+
+/**
+ * The pins a decay sweep and the pin race take, ascending: listed in `pins` and not reserved, owned or busy, and for the
+ * quick sweep not held. The one rule: a pin it names that a v4 `decay.pins` leaves out did not cross. A record taken while a
+ * panel is driven (pins B) may carry the session's decay: its written pins stand, and a busy pin left out is not known.
+ */
+export function decayEligible(record, sweep = record?.decay?.sweep ?? "quick") {
+  const pins = parsePins(record?.pins, record?.v === 2 ? 2 : 3) ?? {};
+  return Object.entries(pins).filter(([, p]) => !"ORB".includes(p.c) && !(sweep === "quick" && "HL".includes(p.c))).map(([g]) => Number(g));
+}
+
+/** A record's decay classes {gpio: "bmn"}: v4 from the phases written over decayEligible, absent read as no crossing; v2/v3 as decayClasses. */
+export function decayClass(record) {
+  const d = record.decay;
+  if (record.v !== 4) return decayClasses(d, record.chip);
+  const written = parseDecayPins(d.pins, 4) ?? {}, scan = { cap_us: d.cap_us, trials: 1, pins: {} };
+  const cell = (x) => (x === null ? -1 : x);
+  for (const g of [...new Set([...decayEligible(record), ...Object.keys(written).map(Number)])].sort((a, b) => a - b)) {
+    const p = written[String(g)] ?? { rpu: null, fpd: null, rf: null, ff: null };
+    scan.pins[String(g)] = { seq: 0, state: "", tr: [[cell(p.rpu), cell(p.fpd), cell(p.rf), cell(p.ff)]] };
+  }
+  return deriveDecay(scan, record.chip, { padGroups: false });
 }
 
 /** The held direction a pin's codes show: H (pulled rise -2, pulled fall -1), L (-1, -2), else "-". */
@@ -295,9 +382,15 @@ function checkDecay(r) {
   }
   if (!["up", "down"].includes(d.order)) e.push("decay.order:value");
   if ("scan" in d && !(isInt(d.scan) && d.scan >= 1)) e.push("decay.scan:value");
-  if (r.v === 3) e.push(...checkDecayMethod(d));
-  const pins = parseDecayPins(d.pins);
+  if (r.v >= 3) e.push(...checkDecayMethod(d, r.v));
+  const pins = parseDecayPins(d.pins, r.v);
   if (pins === null) return [...e, "decay.pins:syntax"];
+  if (r.v === 4) {
+    const eligible = new Set(decayEligible(r)), busy = parsePins(r.pins, 3) ?? {};
+    if (Object.keys(pins).some((g) => !eligible.has(Number(g)) && busy[g]?.c !== "B")) e.push("decay.pins:eligible");
+    if (Object.values(pins).some((p) => [p.rf, p.ff].some((us) => us !== null && us >= d.cap_us))) e.push("decay.pins:cap");
+    return e;
+  }
   const unread = Object.values(pins).some((p) => p.rpu === null || p.fpd === null);
   if (unread && !(r.v === 3 && d.method === "cfg")) e.push("decay.pins:unread");
   if (d.sweep === "quick" && Object.values(pins).some((p) => p.c.includes("m"))) e.push("decay.pins:alphabet");
@@ -308,10 +401,10 @@ function checkDecay(r) {
   return e;
 }
 
-/** v3's pulled-phase method (§1.3): `reg`, or `cfg` for a v2 record re-encoded offline; the poll period and floor raw. */
-function checkDecayMethod(d) {
+/** The pulled-phase method (§1.3): `reg`, or in v3 also `cfg` for a v2 record re-encoded offline; the poll period and floor raw. */
+function checkDecayMethod(d, v) {
   const e = [];
-  if (!["reg", "cfg"].includes(d.method)) e.push("decay.method:value");
+  if (!(v === 4 ? ["reg"] : ["reg", "cfg"]).includes(d.method)) e.push("decay.method:value");
   if (![undefined, null, "dedic", "gpio_in"].includes(d.input)) e.push("decay.input:value");
   if (!(isInt(d.polls) && d.polls >= 1 && d.polls <= 1e6)) e.push("decay.polls:value");
   for (const k of ["poll_cyc", "floor_cyc"]) if (!(k in d) || !intOrNull(d[k], 0, 1e9)) e.push(`decay.${k}:value`);
@@ -431,7 +524,7 @@ export function parseI2c(a) {
 
 /**
  * A console line (any prefix before the JSON), a JSON text or an object -> {ok, errors, record}.
- * `record` is the normalised form the matcher reads: `pins`, `decay` parsed, absent optional fields null.
+ * `record` is the normalised form the matcher reads: `pins`, `decay` parsed, `race` as written, absent optional fields null.
  */
 export function parseRecord(input) {
   let obj = input;
@@ -507,9 +600,9 @@ export function sessionFromTranscript(text, { maxBytes = LOG_MAX_BYTES } = {}) {
 /** `decay_mode` (the sweep that ran), `decay_raw` as written and `decay`, the form the matcher compares: classes derived from the raw values, m as n. */
 function normaliseDecay(r) {
   if (!("decay" in r)) return { decay_mode: null, decay_raw: null, decay: null };
-  const d = r.decay, raw = parseDecayPins(d.pins);
+  const d = r.decay, raw = parseDecayPins(d.pins, r.v);
   const settings = Object.fromEntries(DECAY_KEYS.filter((k) => k !== "pins" && k in d).map((k) => [k, d[k]]));
-  return { decay_mode: d.sweep, decay_raw: { ...settings, cpu_mhz: r.cpu_mhz, temp_dc: r.temp_dc, pins: raw }, decay: foldDecay(decayClasses(d, r.chip)) };
+  return { decay_mode: d.sweep, decay_raw: { ...settings, cpu_mhz: r.cpu_mhz, temp_dc: r.temp_dc, pins: raw }, decay: foldDecay(decayClass(r)) };
 }
 
 function normalise(r) {
@@ -524,6 +617,7 @@ function normalise(r) {
     adc: isObj(r.adc) ? { ...r.adc } : null,
     ...normaliseDecay(r),
     temp_dc: r.temp_dc ?? null,
+    race: isObj(r.race) ? r.race : null,
     i2c: "i2c" in r ? parseI2c(r.i2c) : null,
     user: isObj(r.user) ? Object.fromEntries(USER_QUESTIONS.filter((q) => userAnswerOk(q, r.user[q])).map((q) => [q, r.user[q]])) : null,
   };

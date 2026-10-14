@@ -148,6 +148,7 @@
        "decay_raw": null,
        "decay": null,
        "temp_dc": null,
+       "race": null,
        "i2c": null,
        "user": null
       },
@@ -227,6 +228,7 @@
        "decay_raw": null,
        "decay": null,
        "temp_dc": null,
+       "race": null,
        "i2c": null,
        "user": null
       },
@@ -311,6 +313,7 @@
        "decay_raw": null,
        "decay": null,
        "temp_dc": null,
+       "race": null,
        "i2c": null,
        "user": null
       },
@@ -396,6 +399,7 @@
        "decay_raw": null,
        "decay": null,
        "temp_dc": null,
+       "race": null,
        "i2c": null,
        "user": null
       },

@@ -1,7 +1,7 @@
 # @lumilang/board-fingerprint
 
 **Experimental.** Board detection needs data to work: with a handful of scanned boards in the library it calls most
-boards new. This package holds the board fingerprint record (v3; v2 as panels on older firmware send it) and its matcher, the setup questions, the board
+boards new. This package holds the board fingerprint record (v4 from the probe; v3 and v2 as the panel and older firmware send it) and its matcher, the setup questions, the board
 library, the identify-step texts, the setup-record and contribution builders and the promotion rule. The flashing page, Home Assistant and the fleet API use it. There are two
 implementations, `index.js` (ESM, no dependencies, no DOM, nothing Node-specific; types built by `tsc` from JSDoc)
 and `python/board_fingerprint.py` (standard library only). Both give exactly the outputs in `vectors/*.json`. The
@@ -27,13 +27,18 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
 ```
 
 - The record (`pins` and `decay.pins` are compact strings, so a record fits on one console line): `validateRecord` lists
-  every problem as `field:code`. Version 2 is the only one; any other is `v:version`. `parseRecord` also accepts a line
+  every problem as `field:code`. Versions 2, 3 and 4 are read; any other is `v:version`. `parseRecord` also accepts a line
   with a log prefix. A `decay` object holds the sweep's settings and, per pin, the raw values (pulled cycles, floating
   crossing times, edges, spread, idle level, `-1`/`-2` codes), with `cpu_mhz` and `temp_dc` beside it; the written
   classes must be the ones the values give (`decayClasses`, as the probe computes them), else `decay.pins:class`.
   `parseDecayPins` returns the raw values per pin and `heldDirection` the direction its codes show. The normalised
   record carries `decay` (the classes derived from the raw values, `m` read as `n`, which the matcher compares) and
-  `decay_raw`. `buildScan`, `checkScan` and `deriveDecay` keep and re-derive from the raw per-trial times
+  `decay_raw`. The probe writes v4: `decay.pins` holds only what crossed, each field after its letter, and no class or
+  code; `decayEligible(record)` is the one rule for which pins a sweep took, so one it names that `decay.pins` leaves
+  out did not cross, and `decayClass(record)` derives the classes from that. `race` (FINGERPRINT.md §1.6) holds pins and
+  tallies only, never a time: `pins`, `n` repeats and, per direction, each distinct outcome `[repeats, [rank 1 pins],
+  ...]`, a pin that did not flip unlisted; it is checked, stored and carried whole (`inventoryFromRecord`), and nothing
+  ranks or matches on it yet. `buildScan`, `checkScan` and `deriveDecay` keep and re-derive from the raw per-trial times
   (`schema/scan.v1.schema.json`); a library sample may carry that scan beside its record, and `library.json` leaves it out.
 - The matcher (0.2) weighs each attribute by its likelihood ratio: `evidence(x, sample)` is log2 P(x | that board) /
   P(x | a board not in the library) per attribute (pins, mV, decay, I2C with a GT911's 0x14 read as 0x5D, USB bridge, strap), in integer centibits, so

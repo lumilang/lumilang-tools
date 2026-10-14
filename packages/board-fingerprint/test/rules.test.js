@@ -129,7 +129,7 @@ test("a record is additive within its version: unknown fields are warnings, neve
   const r = bf.parseRecord({ v: 2, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16, jedec: "684018" }, newfield: 1 });
   assert.equal(r.ok, true);
   assert.deepEqual(r.warnings, ["flash.jedec:unknown", "newfield:unknown"]);
-  for (const v of [1, 4]) assert.deepEqual(bf.parseRecord({ v, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16 } }).errors, ["v:version"]);
+  for (const v of [1, 5]) assert.deepEqual(bf.parseRecord({ v, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16 } }).errors, ["v:version"]);
   const p = bf.buildSetupPayload({ client: { kind: "page" }, record: { v: 2, src: "probe", fw: "x", chip: "ESP32-S3", rev: 2, flash: { mb: 16, jedec: "1" }, mac: "02:00:00:00:00:01" } });
   assert.deepEqual(Object.keys(p.payload.record.flash), ["mb"]);
   assert.ok(!("mac" in p.payload.record));

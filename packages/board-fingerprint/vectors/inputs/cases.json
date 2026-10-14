@@ -112,9 +112,9 @@
    }
   },
   {
-   "name": "record version 4 is refused",
+   "name": "record version 5 is refused",
    "in": {
-    "v": 4,
+    "v": 5,
     "src": "probe",
     "fw": "x",
     "chip": "ESP32-S3",
@@ -1367,6 +1367,812 @@
       "dn": 0,
       "both": null
      }
+    }
+   }
+  },
+  {
+   "name": "race: rank groups and tallies per direction, 12 never fell",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "race-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "race": {
+     "n": 8,
+     "pins": [
+      4,
+      5,
+      7,
+      12
+     ],
+     "rise": [
+      [
+       5,
+       [
+        4,
+        5
+       ],
+       [
+        12
+       ],
+       [
+        7
+       ]
+      ],
+      [
+       3,
+       [
+        4
+       ],
+       [
+        5,
+        7
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        5,
+        7
+       ],
+       [
+        4
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "race: a cycle count where a pin goes is refused",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "race-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "race": {
+     "n": 8,
+     "pins": [
+      4,
+      5,
+      7,
+      12
+     ],
+     "rise": [
+      [
+       8,
+       [
+        4,
+        5
+       ],
+       [
+        153
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        5,
+        7
+       ],
+       [
+        4
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "race: repeats that do not add up to n are refused",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "race-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "race": {
+     "n": 8,
+     "pins": [
+      4,
+      5,
+      7,
+      12
+     ],
+     "rise": [
+      [
+       5,
+       [
+        4,
+        5
+       ],
+       [
+        12
+       ],
+       [
+        7
+       ]
+      ],
+      [
+       3,
+       [
+        4
+       ],
+       [
+        5,
+        7
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       7,
+       [
+        5,
+        7
+       ],
+       [
+        4
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "race: a pin in two ranks is refused",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "race-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "race": {
+     "n": 8,
+     "pins": [
+      4,
+      5,
+      7,
+      12
+     ],
+     "rise": [
+      [
+       5,
+       [
+        4,
+        5
+       ],
+       [
+        12
+       ],
+       [
+        7
+       ]
+      ],
+      [
+       3,
+       [
+        4
+       ],
+       [
+        5,
+        7
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        5,
+        7
+       ],
+       [
+        4,
+        5
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "race: pins out of order, and an unknown key warned",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "race-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "flash": {
+     "mb": 16
+    },
+    "race": {
+     "n": 8,
+     "pins": [
+      5,
+      4,
+      7,
+      12
+     ],
+     "rise": [
+      [
+       5,
+       [
+        4,
+        5
+       ],
+       [
+        12
+       ],
+       [
+        7
+       ]
+      ],
+      [
+       3,
+       [
+        4
+       ],
+       [
+        5,
+        7
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       8,
+       [
+        5,
+        7
+       ],
+       [
+        4
+       ]
+      ]
+     ],
+     "polls": 2048
+    }
+   }
+  },
+  {
+   "name": "v4 decay: only crossings written, a pin that crossed nowhere absent, with a race",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=u40d41r2f3a0b0i0 1=u53d46r13f10a1b1 3=u79d56r35f24i1 4=u92d61r6f31s9 5=u105d66r17f38! 7=u41d76i1 8=u54d81r10f9 9=u67d86r21f16"
+    },
+    "race": {
+     "n": 8,
+     "pins": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "rise": [
+      [
+       8,
+       [
+        0,
+        1
+       ],
+       [
+        3
+       ]
+      ]
+     ],
+     "fall": [
+      [
+       4,
+       [
+        0
+       ],
+       [
+        1,
+        3,
+        4
+       ]
+      ],
+      [
+       4,
+       [
+        0,
+        1
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "v4 decay: no pin crossed anything",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": null,
+     "pins": ""
+    }
+   }
+  },
+  {
+   "name": "v4 decay: a held pin is not one the sweep takes",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=u40d41r2f3a0b0i0 1=u53d46r13f10a1b1 2=u50 3=u79d56r35f24i1 4=u92d61r6f31s9 5=u105d66r17f38! 7=u41d76i1 8=u54d81r10f9 9=u67d86r21f16"
+    }
+   }
+  },
+  {
+   "name": "v4 decay: a no-crossing code is a syntax error",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=u40d41r-1f3"
+    }
+   }
+  },
+  {
+   "name": "v4 decay: fields out of order",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=d41u40"
+    }
+   }
+  },
+  {
+   "name": "v4 decay: a floating time at the ceiling is no crossing and is not written",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=u40r1000"
+    }
+   }
+  },
+  {
+   "name": "v4 decay: a v3 entry with class letters is refused",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "reg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=buu-:40,41,2,3,0,0,0"
+    }
+   }
+  },
+  {
+   "name": "v4 decay: method cfg is v3's alone",
+   "in": {
+    "t": "fp",
+    "v": 4,
+    "src": "probe",
+    "fw": "v4-test",
+    "chip": "ESP32-S3",
+    "rev": 2,
+    "cores": 2,
+    "cpu_mhz": 240,
+    "flash": {
+     "mb": 16
+    },
+    "psram": {
+     "mb": 8,
+     "mode": "oct",
+     "vid": "0d",
+     "src": "efuse"
+    },
+    "con": {
+     "u0": true,
+     "usj": false
+    },
+    "pins": "0=F10:3139,0,1650~0 1=F10:3139,0,1650~0 2=H11:3139,3139,3139~0 3=F10:3139,0,1650~0 4=F10:3139,0,1650~0 5=F10:3139,0,1650~0 6=F10:3139,0,1650~0 7=F10:3139,0,1650~0 8=F10:3139,0,1650~0 9=F10:3139,0,1650~0 19=R-- 20=R--",
+    "adc": {
+     "path": 1,
+     "scheme": [
+      "curve_fitting",
+      null
+     ],
+     "atten": 12,
+     "settle_us": 500,
+     "n": 16,
+     "pull_held": true,
+     "ref": {
+      "pin": 0,
+      "up": 3139,
+      "dn": 0,
+      "both": 1650
+     }
+    },
+    "temp_dc": 243,
+    "decay": {
+     "sweep": "quick",
+     "cap_us": 1000,
+     "pull_cap_us": 1000,
+     "watch_us": 0,
+     "trials": 1,
+     "order": "up",
+     "method": "cfg",
+     "input": "dedic",
+     "polls": 64,
+     "poll_cyc": 150,
+     "floor_cyc": 40,
+     "pins": "0=u40d41r2f3a0b0i0 1=u53d46r13f10a1b1 3=u79d56r35f24i1 4=u92d61r6f31s9 5=u105d66r17f38! 7=u41d76i1 8=u54d81r10f9 9=u67d86r21f16"
     }
    }
   }

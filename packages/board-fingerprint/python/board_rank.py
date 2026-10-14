@@ -5,7 +5,7 @@ probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held
 import math
 
 from board_device import i2c_scans, touch_bus as touch_bus_of
-from board_fingerprint import RISKY_STRAPS, decay_classes, fold_decay, parse_decay_pins, parse_pins
+from board_fingerprint import RISKY_STRAPS, decay_class, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
 TRY_LIMIT = 6
@@ -250,11 +250,12 @@ def inventory_from_record(record, answers=None):
     record = record or {}
     i2c = i2c_scans([], record)
     sweep = record.get("decay") if isinstance(record.get("decay"), dict) else None
-    decay = (parse_decay_pins(sweep.get("pins")) if sweep else None) or {}
+    decay = (parse_decay_pins(sweep.get("pins"), record.get("v")) if sweep else None) or {}
     settings = {key: value for key, value in (sweep or {}).items() if key != "pins"}
     inv = {"chip": record.get("chip"), "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
            "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": None, "i2c": i2c, "adc": record.get("adc"),
-           "decay": {**settings, "cpu_mhz": record.get("cpu_mhz"), "temp_dc": record.get("temp_dc")} if sweep else None}
+           "decay": {**settings, "cpu_mhz": record.get("cpu_mhz"), "temp_dc": record.get("temp_dc")} if sweep else None,
+           "race": record.get("race")}
 
     def millivolts(full, hundreds=None):
         return full if type(full) is int else hundreds * 100 if type(hundreds) is int else -1
@@ -283,7 +284,7 @@ def _design_signature(r):
     pins = parse_pins(r.get("pins")) or {}
     out = {}
     straps = {str(g) for g in RISKY_STRAPS.get(r.get("chip") or "", [])}
-    for g, c in fold_decay(decay_classes(r["decay"], r.get("chip"))).items():
+    for g, c in fold_decay(decay_class(r)).items():
         if g in straps:
             continue
         direction = (pins.get(g) or {}).get("c")
