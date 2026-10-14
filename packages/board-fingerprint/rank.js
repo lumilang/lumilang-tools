@@ -4,7 +4,7 @@
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
 import { i2cScans, touchBus as touchBusOf } from "./device.js";
-import { decayClasses, foldDecay, parsePins } from "./index.js";
+import { RISKY_STRAPS, decayClasses, foldDecay, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
@@ -221,17 +221,17 @@ export function inventoryFromRecord(record, answers = {}) {
 // ---------------------------------------------------------------------------------------------- design distance
 
 
-export const DESIGN_VERSION = "design/1";
+export const DESIGN_VERSION = "design/2";
 /** Provisional (research/scan-overlay-2026-10-13: 0/87 folded flips on repeats, 15-26 of 27-29 pins between designs; same model is a proxy). */
 export const DESIGN = Object.freeze({ MIN_PINS: 6, SAME_UNIT: 0.035, SAME_MODEL: 0.1, DIFFERENT: 0.4 });
-const STRAPS = new Set(["0", "45"]);
 
 /** A record's decay classes per pin, derived from its raw values, m read as n, a held pin split by the direction its pin class shows (H or L). */
 function designSignature(r) {
   if (!r.decay) return null;
   const pins = parsePins(r.pins) ?? {}, out = {};
+  const straps = new Set((/** @type {Record<string, number[]>} */ (RISKY_STRAPS)[r.chip ?? ""] ?? []).map(String));
   for (const [g, c] of Object.entries(foldDecay(decayClasses(r.decay, r.chip)))) {
-    if (STRAPS.has(g)) continue;
+    if (straps.has(g)) continue;
     const dir = pins[g]?.c;
     out[g] = c[0] === "h" ? `h${dir === "H" || dir === "L" ? dir : "?"}${c.slice(1)}` : c;
   }
@@ -239,8 +239,8 @@ function designSignature(r) {
 }
 
 /**
- * How far two records' boards are apart by decay alone -> {n, differ, d, verdict}: the share of shared pins (straps 0
- * and 45 left out) whose folded class or held direction differs.
+ * How far two records' boards are apart by decay alone -> {n, differ, d, verdict}: the share of shared pins (the chip's
+ * RISKY_STRAPS left out) whose folded class or held direction differs.
  * Verdict same_unit, same_model, unsure, different_design, insufficient under DESIGN.MIN_PINS shared pins, or
  * different_chip: a GPIO number names another pin on other silicon.
  */

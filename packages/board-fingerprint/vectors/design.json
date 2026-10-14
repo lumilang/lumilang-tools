@@ -76,10 +76,10 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 29,
-    "differ": 26,
-    "d": 0.896552,
+    "version": "design/2",
+    "n": 27,
+    "differ": 24,
+    "d": 0.888889,
     "verdict": "different_design"
    }
   },
@@ -158,10 +158,10 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 29,
-    "differ": 26,
-    "d": 0.896552,
+    "version": "design/2",
+    "n": 27,
+    "differ": 24,
+    "d": 0.888889,
     "verdict": "different_design"
    }
   },
@@ -240,10 +240,10 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 29,
-    "differ": 26,
-    "d": 0.896552,
+    "version": "design/2",
+    "n": 27,
+    "differ": 24,
+    "d": 0.888889,
     "verdict": "different_design"
    }
   },
@@ -322,10 +322,10 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 27,
-    "differ": 24,
-    "d": 0.888889,
+    "version": "design/2",
+    "n": 25,
+    "differ": 22,
+    "d": 0.88,
     "verdict": "different_design"
    }
   },
@@ -404,8 +404,8 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 29,
+    "version": "design/2",
+    "n": 27,
     "differ": 0,
     "d": 0.0,
     "verdict": "same_unit"
@@ -486,8 +486,8 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 29,
+    "version": "design/2",
+    "n": 27,
     "differ": 0,
     "d": 0.0,
     "verdict": "same_unit"
@@ -568,10 +568,10 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 27,
-    "differ": 20,
-    "d": 0.740741,
+    "version": "design/2",
+    "n": 25,
+    "differ": 19,
+    "d": 0.76,
     "verdict": "different_design"
    }
   },
@@ -650,8 +650,8 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 29,
+    "version": "design/2",
+    "n": 27,
     "differ": 0,
     "d": 0.0,
     "verdict": "same_unit"
@@ -732,10 +732,10 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 27,
-    "differ": 20,
-    "d": 0.740741,
+    "version": "design/2",
+    "n": 25,
+    "differ": 19,
+    "d": 0.76,
     "verdict": "different_design"
    }
   },
@@ -814,10 +814,10 @@
     }
    ],
    "out": {
-    "version": "design/1",
-    "n": 27,
-    "differ": 20,
-    "d": 0.740741,
+    "version": "design/2",
+    "n": 25,
+    "differ": 19,
+    "d": 0.76,
     "verdict": "different_design"
    }
   },
@@ -890,7 +890,7 @@
     }
    ],
    "out": {
-    "version": "design/1",
+    "version": "design/2",
     "n": 0,
     "differ": 0,
     "d": null,

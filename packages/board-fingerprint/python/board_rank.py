@@ -6,7 +6,7 @@ import math
 import re
 
 from board_device import i2c_scans, touch_bus as touch_bus_of
-from board_fingerprint import decay_classes, fold_decay, parse_pins
+from board_fingerprint import RISKY_STRAPS, decay_classes, fold_decay, parse_pins
 
 RANK_VERSION = "probe-rank/2"
 TRY_LIMIT = 6
@@ -266,9 +266,8 @@ def inventory_from_record(record, answers=None):
 
 # ---------------------------------------------------------------------------------------------- design distance
 
-DESIGN_VERSION = "design/1"
+DESIGN_VERSION = "design/2"
 DESIGN = {"MIN_PINS": 6, "SAME_UNIT": 0.035, "SAME_MODEL": 0.1, "DIFFERENT": 0.4}
-STRAPS = {"0", "45"}
 
 
 def _design_signature(r):
@@ -276,8 +275,9 @@ def _design_signature(r):
         return None
     pins = parse_pins(r.get("pins")) or {}
     out = {}
+    straps = {str(g) for g in RISKY_STRAPS.get(r.get("chip") or "", [])}
     for g, c in fold_decay(decay_classes(r["decay"], r.get("chip"))).items():
-        if g in STRAPS:
+        if g in straps:
             continue
         direction = (pins.get(g) or {}).get("c")
         out[g] = f"h{direction if direction in ('H', 'L') else '?'}{c[1:]}" if c[0] == "h" else c

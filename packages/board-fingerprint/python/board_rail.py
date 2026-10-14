@@ -6,6 +6,7 @@ only; held to vectors/rail.json, lamp.json and line_risks.json.
 import math
 import re
 
+from board_fingerprint import RISKY_STRAPS
 from board_rank import backlight_tier
 from board_setup import line_roles
 
@@ -13,8 +14,6 @@ RAIL_VERSION = "rail/4"
 V_IH_MV = 2310
 HOLD_MS = 1000
 GROUP_MAX = 8
-RISKY_STRAPS = {"ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], "ESP32": [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9],
-                "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
 USB_PINS = {"ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13]}
 EXPANDER_FAMILY = {"PCA9554": "PCA9554", "TCA9554": "PCA9554", "PCA9554A": "PCA9554", "TCA9555": "TCA9555",
                    "XL9535": "TCA9555", "XL9555": "TCA9555", "AW9523": "AW9523", "CH422G": "CH422G"}
