@@ -209,11 +209,13 @@ export function inventoryFromRecord(record, answers = {}) {
   const i2c = i2cScans([], record);
   const inv = { chip: record?.chip ?? null, pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
     backlight: null, i2c };
+  // Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.
   for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
-    const m = /^(\d{1,2})=([FHLAXUORBN])[01-][01-](?::(\d{1,2}|-),(\d{1,2}|-))?$/.exec(part);
-    if (!m) continue;
-    const mv = (x) => (x === undefined || x === "-" ? -1 : Number(x) * 100);
-    inv.pins[m[1]] = { state: STATES[m[2]], mv: mv(m[4]), mv_up: mv(m[3]) };
+    const parsed = parsePins(part);
+    if (!parsed) continue;
+    const [gpio, pin] = Object.entries(parsed)[0];
+    const millivolts = (full, hundreds) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
+    inv.pins[gpio] = { state: STATES[pin.c], mv: millivolts(pin.mv_dn, pin.mvd), mv_up: millivolts(pin.mv_up, pin.mvu) };
   }
   return inv;
 }
