@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import types
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +18,7 @@ sys.path.insert(0, HERE)
 from board_device import classify_answer  # noqa: E402
 import board_fingerprint as bf  # noqa: E402
 import board_rail as bl  # noqa: E402
+import board_choose as bc  # noqa: E402
 import board_rank as br  # noqa: E402
 import board_setup as bs  # noqa: E402
 import make_vectors as mv  # noqa: E402
@@ -61,6 +63,11 @@ class Vectors(unittest.TestCase):
             "rank_inventory": lambda c: br.inventory_from_record(c["in"].get("record"), c["in"].get("answers"), c["in"].get("lines")),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
             "rank_small": lambda c: br.rank_pin_maps(c["in"]["inventory"], c["in"]["corpus"]),
+            "choose": lambda c: bc.choose_step(c["in"]["state"], c["in"]["actions"]),
+            "ai_view": lambda c: bc.ai_view(c["in"]),
+            "ledger_class": lambda c: bc.classify_exclusion(c["in"]["entry"], c["in"]["rules"]),
+            "ledger": lambda c: bc.ledger(c["in"]["record"], c["in"]["candidates"], c["in"]["rules"]),
+            "validate_choice": lambda c: bc.validate_choice(c["in"]["choice"], c["in"]["state"], c["in"]["actions"], c["in"]["consent_state"]),
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
             "rail": lambda c: bl.rail_step(c["in"]),
             "lamp": lambda c: bl.lamp_step(c["in"], corpus),
@@ -169,6 +176,36 @@ class Rules(unittest.TestCase):
         text = open(os.path.join(ROOT, "library.json")).read().lower()
         for bad in ("mac", "board_hash", "serial"):
             self.assertNotIn(f'"{bad}"', text)
+
+
+class ChooseGuards(unittest.TestCase):
+    GROUPS = {"fact_source": "ai_view", "ledger_source": "ai_view", "not_whitelisted": "validate_choice", "i2c_write_unselected": "validate_choice",
+              "no_consent": "validate_choice", "reopen_unknown": "validate_choice", "reopen_hard": "validate_choice"}
+
+    def test_switching_any_guard_off_fails_a_vector(self):
+        source = open(os.path.join(HERE, "board_choose.py")).read().split("\n")
+        guards = [line.split("# guard:")[1] for line in source if "# guard:" in line]
+        self.assertEqual(sorted(guards), sorted(self.GROUPS))
+        runners = {"ai_view": lambda m, c: m.ai_view(c["in"]),
+                   "validate_choice": lambda m, c: m.validate_choice(c["in"]["choice"], c["in"]["state"], c["in"]["actions"], c["in"]["consent_state"])}
+        for guard in guards:
+            mutated = "\n".join(line.replace("if ", "if False and ", 1) if f"# guard:{guard}" in line else line for line in source)
+            module = types.ModuleType("mutated_choose")
+            exec(compile(mutated, "mutated_choose.py", "exec"), module.__dict__)
+            group = self.GROUPS[guard]
+            failed = False
+            for c in cases(group):
+                try:
+                    failed = failed or norm(runners[group](module, c)) != c["out"]
+                except TypeError:
+                    failed = True
+            self.assertTrue(failed, f"no vector fails with {guard} off")
+
+    def test_a_scanned_board_reads_like_an_unscanned_one(self):
+        views = cases("ai_view")
+        self.assertEqual(views[0]["out"], views[1]["out"])
+        twins = [c for c in cases("choose") if c["name"].startswith("a scanned board and its unscanned twin")]
+        self.assertEqual(twins[0]["out"], twins[1]["out"])
 
 
 class Transcript(unittest.TestCase):

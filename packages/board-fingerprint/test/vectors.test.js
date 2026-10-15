@@ -8,6 +8,7 @@ import * as br from "../rank.js";
 import * as bl from "../rail.js";
 import * as bd from "../device.js";
 import * as brp from "../repair.js";
+import * as bc from "../choose.js";
 
 // A case's optional "rule" (an MR id or a list) names the matcher rule it demonstrates; it never changes the run.
 const load = (n) => {
@@ -87,6 +88,11 @@ const groups = {
     return { i2c: got.aspects.i2c, i2c_weight: got.i2c_weight, contradictions: got.contradictions.map((contradiction) => contradiction.why) };
   },
   i2c_class: (vector) => bd.classifyAnswer(vector.in.address, vector.in.id),
+  choose: (c) => bc.chooseStep(c.in.state, c.in.actions),
+  ai_view: (c) => bc.aiView(c.in),
+  ledger_class: (c) => bc.classifyExclusion(c.in.entry, c.in.rules),
+  ledger: (c) => bc.ledger(c.in.record, c.in.candidates, c.in.rules),
+  validate_choice: (c) => bc.validateChoice(c.in.choice, c.in.state, c.in.actions, c.in.consent_state),
   match_bench: (c) => matchCase(c),
   match_synthetic: (c) => matchCase(c),
 };

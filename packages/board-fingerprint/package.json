@@ -32,6 +32,10 @@
       "types": "./types/repair.d.ts",
       "default": "./repair.js"
     },
+    "./choose": {
+      "types": "./types/choose.d.ts",
+      "default": "./choose.js"
+    },
     "./corpus.json": "./corpus.json",
     "./library.json": "./library.json",
     "./schema/record.v2.schema.json": "./schema/record.v2.schema.json",
@@ -45,6 +49,7 @@
     "rail.js",
     "device.js",
     "repair.js",
+    "choose.js",
     "library.json",
     "corpus.json",
     "i2c_parts.json",
@@ -55,6 +60,7 @@
     "python/board_rail.py",
     "python/board_device.py",
     "python/board_repair.py",
+    "python/board_choose.py",
     "vectors/",
     "fixtures/",
     "types/"

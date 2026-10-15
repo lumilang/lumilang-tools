@@ -18,6 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import board_choose as bc  # noqa: E402
 import board_device as bd  # noqa: E402
 import board_fingerprint as bf  # noqa: E402
 import board_rail as bl  # noqa: E402
@@ -665,13 +666,149 @@ def touch_order_case(given):
     return brp.touch_controller_order(given["board"], {"boards": json.load(open(REPAIR_INPUTS))["corpus"]["boards"]})
 
 
+def sub_corpus(corpus, keep):
+    """The reference corpus cut to the boards a ledger case names."""
+    return {**corpus, "boards": [b for b in corpus["boards"] if b["id"] in keep],
+            "candidates": [c for c in corpus["candidates"] if c["id"] in keep], "refs": []}
+
+
+def choose_cases():
+    """chooseStep on the 7-inch family (inputs/choose.json, the design's baseline table) and the cases that pin each reason code."""
+    given = json.load(open(os.path.join(VEC, "inputs", "choose.json")))
+    family, actions = given["candidates"], given["actions"]
+    inch = lambda c: c["facts"]["diag_name"]["value"]  # noqa: E731
+    by_inch = lambda size: [c for c in family if inch(c) == size]  # noqa: E731
+    state = lambda candidates, **extra: dict({"candidates": candidates}, **extra)  # noqa: E731
+    fact = lambda value, source="declared": {"value": value, "source": source}  # noqa: E731
+    paper = [{"id": f"paper_{size}", "config": f"paper_{size}", "aspects": {}, "facts": {"tech": fact("epaper"), "diag": fact(size), "bl": fact("none")}}
+             for size in (4.2, 5.8, 7.5)]
+    ask = lambda name, cost=10, drive="none", **extra: dict({"id": name, "drive": drive, "consent": "none" if drive == "none" else "candidate",  # noqa: E731
+                                                              "cost_s": cost, "reveals": [name.removeprefix("ask_")]}, **extra)
+    lamp = {"id": "lamp", "drive": "pins", "consent": "candidate", "cost_s": 25, "reveals": ["bl"], "test": "gpio2", "reliability": 0.9, "dont_know": 0.02}
+    same = [{"id": f"twin_{x}", "config": "one", "aspects": {}, "facts": {"diag": fact(x)}} for x in (1, 2)]
+    pair = [{"id": f"pair_{x}", "config": f"c{x}", "aspects": {}, "facts": {"a": fact("x" if x else "y"), "b": fact("x" if x else "y")}} for x in (0, 1)]
+    cases = [
+        ("the 7-inch family: the free question with the most bits per second goes first, a photo (0.89 bits) costs 45 s and a map trial is a drive", state(family), actions),
+        ("seven inches answered: no free action reaches 0.2 bits, a map trial is the only step left", state(by_inch(7.0), taken=["diag_name"]), actions),
+        ("5.5 inches answered: the photo reading splits the three", state(by_inch(5.5), taken=["diag_name"]), actions),
+        ("a lamp trial where every backlight is the same gains nothing: no step", state(family), [a for a in actions if a["id"].startswith("lamp")]),
+        ("an e-paper family has no backlight to find: the lamp is scored 0 and the diagonal is asked", state(paper), [lamp, ask("diag", 15)]),
+        ("one config class left: nothing to choose", state(same), actions[:1]),
+        ("no candidates: nothing to choose", state([]), actions[:1]),
+        ("equal gain and cost: the lower id", state(pair), [ask("b"), ask("a")]),
+        ("a fact this session measured counts like a declared one", state([dict(c, facts={"a": fact(c["facts"]["a"]["value"], "measured"), "b": fact(c["facts"]["b"]["value"])}) for c in pair]),
+         [ask("a"), ask("b", 20)]),
+    ]
+    return [{"name": name, "in": {"state": s, "actions": a}, "out": bc.choose_step(s, a)} for name, s, a in cases]
+
+
+def hidden_state():
+    """Two boards with the same declared data; one carries what a scan of it left behind, which the AI and the chooser must not see."""
+    declared = {"res": {"value": "800x480", "source": "declared"}, "diag": {"value": 7.0, "source": "declared"}}
+    scanned = {"id": "scanned", "config": "x", "aspects": {"chip": "agree"}, "facts": {
+        **declared, "pin_states": {"value": "H11 L00", "source": "library"}, "i2c_part": {"value": "GT911", "source": "answer_key"},
+        "untagged": {"value": 1}, "photo": {"value": "sha256:aa", "source": "answer_key"}}, "unit": "scan-17", "photos": ["sha256:aa"], "samples": 3}
+    plain = {"id": "scanned", "config": "x", "aspects": {"chip": "agree"}, "facts": dict(declared)}
+    other = {"id": "other", "config": "y", "aspects": {"chip": "agree"}, "facts": {"res": {"value": "480x272", "source": "declared"}, "diag": {"value": 4.3, "source": "declared"}}}
+    entry = lambda source: {"id": "scanned", "rule": "MR-2", "evidence": "x", "class": "soft", "source": source}  # noqa: E731
+    return scanned, plain, other, entry
+
+
+def visible_view_cases():
+    scanned, plain, other, entry = hidden_state()
+    states = [("a scanned board: library and answer-key facts, an untagged fact and every scan field are dropped", {"candidates": [scanned, other]}),
+              ("a board with the same declared data and no scan reads the same", {"candidates": [plain, other]}),
+              ("a library or answer-key ledger entry is dropped, a measured one kept", {"candidates": [plain], "ledger": [entry("library"), entry("answer_key"), entry("measured")]})]
+    return [{"name": name, "in": s, "out": bc.ai_view(s)} for name, s in states]
+
+
+def choose_fairness_cases():
+    """The same declared data with and without a scan: the same step."""
+    scanned, plain, other, _ = hidden_state()
+    actions = [{"id": "ask_diag", "drive": "none", "consent": "none", "cost_s": 15, "reveals": ["diag"]}]
+    return [{"name": name, "in": {"state": s, "actions": actions}, "out": bc.choose_step(s, actions)} for name, s in
+            [("a scanned board and its unscanned twin: the step with the scanned board", {"candidates": [scanned, other]}),
+             ("a scanned board and its unscanned twin: the step with the unscanned board", {"candidates": [plain, other]})]]
+
+
+def ledger_class_cases():
+    entry = lambda by, source="board file", **extra: dict({"id": "x", "by": by, "source": source}, **extra)  # noqa: E731
+    cases = [("a chip mismatch is final", entry("chip")), ("a flash disagreement is soft", entry("flash")), ("a PSRAM disagreement is soft", entry("psram")),
+             ("a declared touch pin the record reserves is final", entry("touch_pins")), ("a pin the map claims and the record reserves is final", entry("pin", "pin inventory")),
+             ("a pin an answer took is final", entry("taken", "answer")), ("a map rule failing on a pin is final", entry("pins")),
+             ("a touch part on another pair is soft", entry("i2c", board_pair=None, record_pair=[39, 38])),
+             ("a declared pair scanned clean is soft", entry("i2c", board_pair=[39, 38])),
+             ("an answered address the declared list lacks is soft, and has no MR id yet", entry("i2c", board_pair=None, record_pair=[39, 38], address="3b")),
+             ("an exclusion nobody classified is final", entry("shape", "owner"))]
+    out = [{"name": name, "in": {"entry": e, "rules": {}}, "out": bc.classify_exclusion(e, {})} for name, e in cases]
+    for name, e, rules in [("a rule the registry marks defect is reopenable though its class is soft", entry("i2c", board_pair=None, record_pair=[39, 38]), {"MR-4": "defect"}),
+                           ("a defect mark outranks a final class", entry("chip"), {"MR-1": "defect"}),
+                           ("another rule's defect mark changes nothing", entry("flash"), {"MR-4": "defect"})]:
+        out.append({"name": name, "in": {"entry": e, "rules": rules}, "out": bc.classify_exclusion(e, rules)})
+    return out
+
+
+def ledger_cases():
+    corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
+    family = ["esp32_4827s043c", "esp32_8048s043c", "esp32_8048s050c", "esp32_8048s070", "esp32_8048s070c", "esp32_8048s550c", "jc8048w550c"]
+    named = {"esp32-2424s012", "esp32-4848s040c", "m5dial", "nm-epd-420", "dlc35010r"}
+    seven = br.inventory_from_record(json.load(open(os.path.join(VEC, "inputs", "seven_inch_gt911.json"))))
+    owner = br.inventory_from_record(owner_record())
+    answers = dict(i2c_answer_inputs())
+    nm = answers["0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares none and is ruled out"]
+    small = owner_record(flash={"mb": 8}, psram={"mb": None, "mode": "none", "src": "none"})
+    reserved = br.inventory_from_record(dict(small, pins=" ".join("11=R--" if entry.startswith("11=") else entry for entry in small["pins"].split(" "))))
+    reach = golden_inventory(GOLDEN_S3)
+    cases = [
+        ("the 7-inch family against a 4 MB record: declared sizes that differ are soft, a map pin is final", seven, set(family) | named, {}),
+        ("a chip mismatch and a size disagreement on the owner's 16 MB record", owner, named, {}),
+        ("a declared touch pin the record reserves", reserved, {"m5dial", "nm-epd-420", "dlc35010r"}, {}),
+        ("nm-epd-420 ruled out because 0x38 read a FocalTech id: soft, so it can be reopened", nm, {"nm-epd-420", "m5dial"}, {}),
+        ("the same exclusion when the registry marks its rule defect", nm, {"nm-epd-420", "m5dial"}, {"MR-4": "defect"}),
+        ("a pin an answer took", dict(reach, taken=[6]), {"esp32-4848s040c", "dlc35010r", "m5dial"}, {}),
+        ("the board file the touch bus names is on a bus this chip cannot drive", dict(reach, chip="ESP32", touch_bus={"sda": 19, "scl": 45}), {"esp32-4848s040c", "m5dial"}, {}),
+        ("an e-paper answer drops the parallel maps: soft", dict(reach, panel_class="epaper"), {"nm-epd-420", "esp32_8048s070"}, {}),
+    ]
+    return [{"name": name, "in": {"record": inv, "candidates": sub_corpus(corpus, keep), "rules": rules},
+             "out": bc.ledger(inv, sub_corpus(corpus, keep), rules)} for name, inv, keep, rules in cases]
+
+
+def validate_cases():
+    entry = lambda board, kind: {"id": board, "rule": "x", "evidence": "y", "class": kind, "source": "measured"}  # noqa: E731
+    state = {"candidates": [], "ledger": [entry("soft_board", "soft"), entry("defect_board", "defect"), entry("hard_board", "hard"), entry("mixed_board", "soft"), entry("mixed_board", "hard"),
+                            dict(entry("library_board", "soft"), source="library")]}
+    action = lambda name, drive, consent: {"id": name, "drive": drive, "consent": consent, "cost_s": 10, "reveals": ["k"]}  # noqa: E731
+    actions = [action("ask", "none", "none"), action("lamp", "pins", "candidate"), action("draw", "panel", "candidate"), action("poke", "i2c_write", "candidate"), action("rogue", "pins", "none")]
+    consent = {"boards": ["board_a"], "selected": False}
+    cases = [("a no-drive step needs no consent", {"action_id": "ask"}, consent),
+             ("an action not on the whitelist", {"action_id": "format_flash"}, consent),
+             ("a drive with consent for that board", {"action_id": "lamp", "board": "board_a"}, consent),
+             ("a drive for a board no consent covers", {"action_id": "draw", "board": "board_b"}, consent),
+             ("a drive naming no board", {"action_id": "lamp"}, consent),
+             ("a drive whose action asks for no consent is still refused", {"action_id": "rogue", "board": "board_a"}, consent),
+             ("an I2C write before a board was selected with confidence", {"action_id": "poke", "board": "board_a"}, consent),
+             ("an I2C write after the board was selected", {"action_id": "poke", "board": "board_a"}, dict(consent, selected=True)),
+             ("an I2C write needs the board's consent too", {"action_id": "poke", "board": "board_b"}, dict(consent, selected=True)),
+             ("reopening a soft exclusion", {"action_id": "ask", "reopen": ["soft_board"]}, consent),
+             ("reopening a defect-prone exclusion", {"action_id": "ask", "reopen": ["defect_board"]}, consent),
+             ("reopening a hard exclusion refuses the whole reply", {"action_id": "ask", "reopen": ["soft_board", "hard_board"]}, consent),
+             ("a board with a hard and a soft entry stays closed", {"action_id": "ask", "reopen": ["mixed_board"]}, consent),
+             ("reopening a board that is not in the ledger", {"action_id": "ask", "reopen": ["other_board"]}, consent),
+             ("a library-sourced ledger entry is not the AI's to reopen", {"action_id": "ask", "reopen": ["library_board"]}, consent)]
+    return [{"name": name, "in": {"choice": choice, "state": state, "actions": actions, "consent_state": consent_state},
+             "out": bc.validate_choice(choice, state, actions, consent_state)} for name, choice, consent_state in cases]
+
+
 # The matcher rule each case demonstrates (DEC-139): rule id -> group -> case-name prefixes. A prefix that matches no case fails the build.
 RULE_CASES = {
-    "MR-1": {"rank": ["golden fp_host_v4_s3"]},
-    "MR-2": {"rank": ["golden fp_host_v4_s3", "the owner's 16 MB", "a record of 8 MB flash", "a record that states neither", "on a C3 only spi"]},
-    "MR-6": {"rank": ["golden fp_host_v4_s3", "a pin an answer took"], "line_fit": ["a pin an answer took"]},
-    "MR-7": {"rank": ["on a C3 only spi", "on a P4 nothing", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
-    "MR-8": {"rank": ["an e-paper answer"]},
+    "MR-1": {"ledger_class": ["a chip mismatch"], "ledger": ["a chip mismatch and"], "rank": ["golden fp_host_v4_s3"]},
+    "MR-2": {"ledger_class": ["a flash disagreement", "a PSRAM disagreement"], "ledger": ["the 7-inch family", "a chip mismatch and"], "rank": ["golden fp_host_v4_s3", "the owner's 16 MB", "a record of 8 MB flash", "a record that states neither", "on a C3 only spi"]},
+    "MR-3": {"ledger_class": ["a declared touch pin"], "ledger": ["a declared touch pin"]},
+    "MR-4": {"ledger_class": ["a touch part on another pair", "a rule the registry marks defect"], "ledger": ["nm-epd-420 ruled out", "the same exclusion"]},
+    "MR-5": {"ledger_class": ["a declared pair scanned clean"]},
+    "MR-6": {"ledger_class": ["a pin the map claims", "a pin an answer took", "a map rule failing"], "ledger": ["the 7-inch family", "a pin an answer took"], "rank": ["golden fp_host_v4_s3", "a pin an answer took"], "line_fit": ["a pin an answer took"]},
+    "MR-7": {"ledger": ["the board file the touch bus names"], "rank": ["on a C3 only spi", "on a P4 nothing", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
+    "MR-8": {"ledger": ["an e-paper answer drops the parallel maps"], "rank": ["an e-paper answer"]},
     "MR-9": {"rank": ["the touch bus names one board file"]},
     "MR-10": {"rank": ["a found backlight", "a backlight no map uses"]},
     "MR-11": {"rank": ["the owner's 16 MB"]},
@@ -701,6 +838,10 @@ RULE_CASES = {
     "MR-35": {"rank": ["the 7-inch Elecrow (4 MB flash"]},
     "MR-36": {"distance": ["A and F within", "A against F beyond", "an A read analog", "a pin's own spread", "without that spread", "a sample with no millivolts"],
               "evidence": ["A and F within", "A against F beyond", "an A read analog", "a pin's own spread", "without that spread", "a sample with no millivolts"]},
+    "MR-47": {"choose": [""]},
+    "MR-48": {"validate_choice": [""]},
+    "MR-49": {"ledger_class": [""], "ledger": [""]},
+    "MR-50": {"ai_view": [""], "choose": ["a scanned board and its unscanned twin"], "validate_choice": ["a library-sourced"]},
 }
 
 
@@ -889,6 +1030,11 @@ def build():
     syn_lib = dict(syn["library"], catalogue=[])
     v["match_synthetic"] = match_cases("synthetic", syn_lib, [dict(x, exclude={}) for x in syn["queries"]])
     v["repair_candidates"], v["touch_controller_order"] = repair_cases()
+    v["choose"] = choose_cases() + choose_fairness_cases()
+    v["ai_view"] = visible_view_cases()
+    v["ledger_class"] = ledger_class_cases()
+    v["ledger"] = ledger_cases()
+    v["validate_choice"] = validate_cases()
     tag_rules(v)
     return {k: {"_note": "generated by python/make_vectors.py; do not edit", "cases": c} for k, c in v.items()}
 

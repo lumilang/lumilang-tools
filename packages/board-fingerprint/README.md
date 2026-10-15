@@ -197,6 +197,10 @@ record measured. Held to `vectors/repair_candidates.json` and `touch_controller_
   display or another device, a pin used twice, a pin the record measured reserved or does not list, a touch pair other than the one that answered, or one scanned clamped or reserved.
 - Not in the table: the claimed-board field of a session (the API's), the matcher, the shortlist and the decay.
 
+## The next owner step and the elimination ledger (`@lumilang/board-fingerprint/choose`, `python/board_choose.py`)
+
+`chooseStep(state, actions)` picks the action with the most information per owner second, no-drive actions first; `ledger(record, candidates, rules)` lists every excluded board with its rule and class (hard, soft, defect); `validateChoice` refuses a choice outside the whitelist, without consent, an I2C write before a board is selected, or a reopen of a hard or unknown exclusion. Only `declared` and `measured` facts reach `aiView`, so a board we scanned reads like any other. The contract is the header of `choose.js`; held to `vectors/{choose,ai_view,ledger,ledger_class,validate_choice}.json`.
+
 ## The rail phase's next step (`@lumilang/board-fingerprint/rail`, `python/board_rail.py`)
 
 `railStep(ctx)` answers the one test the probe runs next, from its records so far (decided 2026-10-13: the API decides, the probe

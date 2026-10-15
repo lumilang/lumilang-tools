@@ -10,6 +10,7 @@
     "rank.js",
     "rail.js",
     "device.js",
-    "repair.js"
+    "repair.js",
+    "choose.js"
   ]
 }
