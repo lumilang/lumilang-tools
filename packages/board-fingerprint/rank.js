@@ -3,7 +3,7 @@
 // discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
-import { i2cScans, touchBus as touchBusOf } from "./device.js";
+import { i2cScans, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import { RISKY_STRAPS, decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
@@ -100,13 +100,24 @@ function pinMatches(inv, corpus) {
   return { matches: out, ruledOut, kept };
 }
 
+/** The pair a touch part answered on: by the scans' classes (0x38 alone is no answer), else the inventory's own where no scan of it was kept. */
+function touchAnswer(inventory) {
+  const scans = inventory.i2c ?? [], bus = inventory.touch_bus;
+  return touchAnswerBus(scans) ?? (bus && !scans.some((scan) => scan.sda === bus.sda && scan.scl === bus.scl) ? bus : null);
+}
+
+/** An answered address that the board file declares on the pair it answered on. */
+const declaredAnswered = (scans, devices) => (scans ?? []).some((scan) => scan.outcome === "ok" &&
+  scan.a.some((address) => (devices ?? []).some((device) => device.sda === scan.sda && device.scl === scan.scl && device.addr === address)));
+
 const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= MEMORY_TOLERANCE_MB;
 
 /**
  * agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}. Per aspect `agree`, `contradict` or `unknown`
  * (a side that does not state it): chip, flash and PSRAM size; touch_pins (a declared touch pin reserved or unmeasured); i2c (a touch part that answered
- * on another pair than the file's, or on one when it declares none; the file's pair scanned clean after power and reset were tried; its pair is
- * `agree` when the part answered there); pins (the map's rule failed: reserved, grounded data pin, taken; never `agree`, loaded pins only score);
+ * on another pair than the file's, or on one when it declares none; the file's pair scanned clean after power and reset were tried; `agree` when the
+ * part answered on its pair, or any answered address is one its `i2c` declares on that pair. An answer is a touch part by device.js classifyAnswer():
+ * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never contradicts); pins (the map's rule failed: reserved, grounded data pin, taken; never `agree`, loaded pins only score);
  * strap (the corpus declares none: always `unknown`). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out.
  */
 export function agreement(inv, file, fit = null) {
@@ -127,7 +138,7 @@ export function agreement(inv, file, fit = null) {
   const unmeasured = (touch ?? []).find((pin) => pin >= 0 && ["reserved", "unusable", undefined].includes(inv.pins[String(pin)]?.state ?? undefined));
   if (unmeasured !== undefined) contradict("touch_pins", `the board file's touch pin ${unmeasured} is reserved or not measured`, { pin: unmeasured });
   if (touch) {
-    const declared = touch[0] >= 0 ? [touch[0], touch[1]] : null, bus = inv.touch_bus;
+    const declared = touch[0] >= 0 ? [touch[0], touch[1]] : null, bus = touchAnswer(inv);
     if (bus) {
       if (declared && declared[0] === bus.sda && declared[1] === bus.scl) aspects.i2c = "agree";
       else contradict("i2c", `the board file ${declared ? `puts touch on ${declared.join("/")}` : "declares no I2C touch"}, a touch part answered on ${bus.sda}/${bus.scl}`,
@@ -139,6 +150,7 @@ export function agreement(inv, file, fit = null) {
         contradict("i2c", `the board file's touch pair ${declared.join("/")} scanned clean after power and reset were tried`, { board_pair: declared });
     }
   }
+  if (aspects.i2c === "unknown" && declaredAnswered(inv.i2c, file?.i2c)) aspects.i2c = "agree";
   if (fit && ["reserved", "data_grounded", "taken"].includes(fit.why))
     contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : fit.why === "taken" ? "was taken by an answer" : "carries data and is held low"}`, { pin: fit.pin });
   const agree = Object.values(aspects).filter((verdict) => verdict === "agree").length;

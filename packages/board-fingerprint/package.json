@@ -47,6 +47,7 @@
     "repair.js",
     "library.json",
     "corpus.json",
+    "i2c_parts.json",
     "schema/",
     "python/board_fingerprint.py",
     "python/board_setup.py",
@@ -64,7 +65,7 @@
     "directory": "lumilang-tools/packages/board-fingerprint"
   },
   "engines": {
-    "node": ">=18.19"
+    "node": ">=18.20"
   },
   "scripts": {
     "test": "node --test test/*.test.js && python3 python/test_board_fingerprint.py",

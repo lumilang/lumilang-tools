@@ -2,7 +2,7 @@
 generated probe/main/board_profiles.h, so the fleet API ranks against exactly what the probe ranked against.
 
     python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h [--source <commit>] [--boards <display-fleet>/boards]
-    python3 python/build_corpus.py --boards <display-fleet>/boards     only refresh each board file's chip, flash and PSRAM in corpus.json
+    python3 python/build_corpus.py --boards <display-fleet>/boards     only refresh each board file's chip, flash, PSRAM and I2C devices in corpus.json
     python3 python/build_corpus.py --check     exit 1 unless corpus.json is probe-corpus v1 as this writes it
 """
 
@@ -46,8 +46,44 @@ def boards(text):
     return out
 
 
+def i2c_address(value):
+    """A board file's `addr` ("0x38" or the int YAML reads it as) as two lowercase hex digits, or None."""
+    if isinstance(value, int) and 0 <= value < 128:
+        return format(value, "02x")
+    found = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{1,2})", str(value).strip()) if value is not None else None
+    return found[1].lower().rjust(2, "0") if found else None
+
+
+def i2c_devices(text):
+    """The I2C parts a board file declares with a bus and an address, as [{sda, scl, addr, part}]: the touch controller on its pins, and
+    every entry anywhere in the file that names a `buses:` bus (one with sda and scl) in `bus` and an `addr` (HW-48)."""
+    import yaml  # only a refresh reads board files
+    document = yaml.safe_load(text) or {}
+    pin = lambda value: value if isinstance(value, int) and not isinstance(value, bool) else None  # noqa: E731
+    buses = {name: (pin(bus.get("sda")), pin(bus.get("scl"))) for name, bus in (document.get("buses") or {}).items() if isinstance(bus, dict)}
+    devices = {}
+
+    def take(entry, pair):
+        address = i2c_address(entry.get("addr"))
+        if address and None not in pair:
+            part = str(entry.get("chip") or entry.get("part") or entry.get("controller") or entry.get("name") or "")
+            devices[(pair[0], pair[1], address)] = {"sda": pair[0], "scl": pair[1], "addr": address, "part": part}
+
+    def walk(node):
+        for entry in node.values() if isinstance(node, dict) else node if isinstance(node, list) else []:
+            if isinstance(entry, (dict, list)):
+                walk(entry)
+        if isinstance(node, dict) and node.get("bus") in buses:
+            take(node, buses[node["bus"]])
+    walk({key: value for key, value in document.items() if key not in ("touch", "buses")})
+    touch = document.get("touch")
+    if isinstance(touch, dict) and touch.get("bus") == "i2c":
+        take(touch, (pin((touch.get("pins") or {}).get("sda")), pin((touch.get("pins") or {}).get("scl"))))
+    return [devices[key] for key in sorted(devices)]
+
+
 def hardware(directory):
-    """Each board file's declared chip, flash_mb and psram_mb (0 for `none`) from its mcu block; a value it does not state is left out."""
+    """Each board file's declared chip, flash_mb and psram_mb (0 for `none`) from its mcu block, and its I2C devices; a value it does not state is left out."""
     out = {}
     for name in sorted(os.listdir(directory)):
         if not name.endswith(".yml"):
@@ -69,6 +105,7 @@ def hardware(directory):
             facts["flash_mb"] = int(field("flash_mb"))
         if field("psram_mb") == "none" or (field("psram_mb") or "").isdigit():
             facts["psram_mb"] = int(field("psram_mb")) if field("psram_mb") != "none" else 0
+        facts["i2c"] = i2c_devices(text)
         out[ident[1]] = facts
     return out
 
@@ -121,7 +158,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
-    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb and psram_mb to corpus.json")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb, psram_mb and I2C devices to corpus.json")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()

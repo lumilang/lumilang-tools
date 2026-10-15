@@ -217,7 +217,41 @@ def rank_inputs():
          br.inventory_from_record(owner_record(flash={"mb": 4}, i2c=[{"sda": 19, "scl": 20, "a": ["5d"]}]))),
         ("a record that states neither flash nor PSRAM rules nothing out",
          br.inventory_from_record({k: x for k, x in owner_record().items() if k not in ("flash", "psram")})),
+        *i2c_answer_inputs(),
     ]
+
+
+def i2c_answer_inputs():
+    """What an I2C answer is (i2c_parts.json), judged against the board files: the NM-EPD-420 session's codec and 0x38, and the touch cases."""
+    def scan(sda, scl, confirmed=None, acknowledged=None):
+        return {"t": "i2cscan", "sda": sda, "scl": scl, "outcome": "ok", "confirmed": confirmed or {}, "acked_only": acknowledged or []}
+    ours = lambda *lines, **memory: br.inventory_from_record(owner_record(**memory), None, list(lines))  # noqa: E731
+    no_psram = {"flash": {"mb": 8}, "psram": {"mb": None, "mode": "none", "src": "none"}}
+    freed = owner_record()["pins"].replace("19=R-- 20=R--", "19=F10 20=F10")
+    return [
+        ("the NM-EPD-420 session: a codec (0x18 id 83) and 0x38 on its declared 39/38 are no touch part, nm-epd-420 is offered and agrees on i2c",
+         ours(scan(39, 38, {"0x18": "83"}, ["0x38"]))),
+        ("a codec and 0x38 on a pair no board file declares: no touch part, nothing contradicts nm-epd-420, nothing agrees",
+         ours(scan(8, 9, {"0x18": "83"}, ["0x38"]))),
+        ("0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares none and is ruled out",
+         ours(scan(39, 38, {"0x38": "11"}))),
+        ("0x38 acked only on an undeclared pair is neither touch nor contradiction",
+         ours(scan(8, 9, acknowledged=["0x38"]))),
+        ("a GT911 on 19/20 with matching flash: the boards that declare no touch there are ruled out by i2c, as before",
+         ours(scan(19, 20, {"0x5d": "911"}), pins=freed)),
+        ("a FocalTech id on m5dial's declared pair 11/12: m5dial agrees on i2c", ours(scan(11, 12, {"0x38": "11"}), **no_psram)),
+        ("0x38 acked only on m5dial's declared pair: it agrees through the device the file declares there", ours(scan(11, 12, acknowledged=["0x38"]), **no_psram)),
+    ]
+
+
+def i2c_class_inputs():
+    """Address and identity pairs: one per class, and the addresses a touch part shares with another part."""
+    return [("a GT911 address alone", "5d", None), ("a GT911 with its product id", "14", "911"), ("0x38 reading the FocalTech id", "38", "11"),
+            ("0x38 with no identity: FT touch or AHT20 or an expander", "38", None), ("0x38 named by the CH422G identity", "38", "CH422G"),
+            ("0x38 reading another byte names nothing", "38", "18"), ("the ES8311 with its chip id", "18", "83"), ("0x18 alone: a codec or an expander", "18", None),
+            ("a PCA9554 expander by its defaults", "20", "PCA9554 defaults"), ("a CST816 chip id", "15", "b5"), ("a CST328", "1a", None),
+            ("0x24 is a TT21100 or a CH422G", "24", None), ("0x3b is an AXS15231 or an expander", "3b", None), ("an RTC", "51", None),
+            ("the other RTC", "68", None), ("an address no part uses", "77", None)]
 
 
 def line_inputs():
@@ -456,8 +490,11 @@ def repair_cases():
         extra=[dict(rgb_base, id="fixture_peer_17_18", touch=gt911_touch(17, 18, 38, -1))])
     add("screen.white names no class on an RGB panel", seven, scan, white)
 
-    add("the Elecrow 3.5 inch terminal, FT6236 measured on 38/39: the one S3 peer gives the interrupt; a decoy pair is dropped", terminal, printed, none,
-        extra=[dict(i80_base, id="fixture_peer_decoy", touch=panel_touch(41, 42, -1, 2))])
+    decoy = [dict(i80_base, id="fixture_peer_decoy", touch=panel_touch(41, 42, -1, 2))]
+    add("the Elecrow 3.5 inch terminal, 0x38 acked on 38/39 without an identity: the one S3 peer gives the interrupt; a decoy pair is kept, 0x38 may be no touch part",
+        terminal, printed, none, extra=decoy)
+    add("the same terminal with the FocalTech id read at 0x38: the decoy pair is dropped",
+        terminal, printed, none, extra=decoy, lines=[{"t": "i2cscan", "sda": 38, "scl": 39, "outcome": "ok", "confirmed": {"0x38": "11"}, "acked_only": []}])
     add("another chip's boards are no peers: GPIO numbers mean other pins there", terminal, dict(printed, chip="ESP32"), none)
     add("a board with no display controller has no peers", dict(terminal, panel=dict(terminal["panel"], controller=None)), printed, none)
     add("a board without a known size has no peers", dict(terminal, panel={"bus": "i80", "controller": "ILI9488"}), printed, none)
@@ -707,6 +744,8 @@ def build():
            ("classic ESP32", dict(s3, chip="ESP32", con={"u0": True, "usj": False})),
            ("ESP32-C3", dict(s3, chip="ESP32-C3")),
            ("ESP32-P4", dict(s3, chip="ESP32-P4"))]
+    v["i2c_class"] = [{"name": name, "in": {"address": address, "id": identity}, "out": bd.classify_answer(address, identity)}
+                      for name, address, identity in i2c_class_inputs()]
     v["i2c_pairs"] = [{"name": n, "in": r, "out": br.i2c_pairs(r, corpus)} for n, r in i2c]
     touch = setup["touch_real"] + touch_inputs()
     v["touch_evidence"] = [{"name": c["name"], "in": c["in"]["evidence"], "out": bs.check_evidence(c["in"]["evidence"])} for c in touch]

@@ -4,7 +4,7 @@ probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held
 
 import math
 
-from board_device import i2c_scans, touch_bus as touch_bus_of
+from board_device import i2c_scans, touch_answer_bus, touch_bus as touch_bus_of
 from board_fingerprint import RISKY_STRAPS, decay_class, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
@@ -144,6 +144,16 @@ def _pin_matches(inv, corpus):
     return out, ruled_out, kept
 
 
+def _touch_answer(inventory):
+    scans, bus = inventory.get("i2c") or [], inventory.get("touch_bus")
+    return touch_answer_bus(scans) or (bus if bus and not any(scan["sda"] == bus["sda"] and scan["scl"] == bus["scl"] for scan in scans) else None)
+
+
+def _declared_answered(scans, devices):
+    return any(scan["outcome"] == "ok" and any(device["sda"] == scan["sda"] and device["scl"] == scan["scl"] and device["addr"] == address
+                                               for address in scan["a"] for device in devices or []) for scan in scans or [])
+
+
 def _is_size(mb):
     return isinstance(mb, (int, float)) and not isinstance(mb, bool)
 
@@ -183,7 +193,7 @@ def agreement(inv, board_file, fit=None):
         contradict("touch_pins", f"the board file's touch pin {unmeasured} is reserved or not measured", pin=unmeasured)
     if touch:
         declared = [touch[0], touch[1]] if touch[0] >= 0 else None
-        bus = inv.get("touch_bus")
+        bus = _touch_answer(inv)
         if bus:
             if declared and declared == [bus["sda"], bus["scl"]]:
                 aspects["i2c"] = "agree"
@@ -197,6 +207,8 @@ def agreement(inv, board_file, fit=None):
             if scan and scan["outcome"] == "ok" and not scan["a"] and "power" in tried and (touch[3] < 0 or "reset" in tried):
                 contradict("i2c", f"the board file's touch pair {declared[0]}/{declared[1]} scanned clean after power and reset were tried",
                            board_pair=declared)
+    if aspects["i2c"] == "unknown" and _declared_answered(inv.get("i2c"), board_file.get("i2c")):
+        aspects["i2c"] = "agree"
     if fit and fit["why"] in ("reserved", "data_grounded", "taken"):
         why = {"reserved": "is reserved or not measured", "taken": "was taken by an answer"}.get(fit["why"], "carries data and is held low")
         contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])

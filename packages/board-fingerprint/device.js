@@ -4,6 +4,8 @@
 // no line is invented and nothing is refused here. python/board_device.py is its twin; vectors/device_evidence.json.
 // @req SRV-36
 
+import I2C_PARTS from "./i2c_parts.json" with { type: "json" };
+
 export const DEVICE_VERSION = "device/1";
 
 /**
@@ -141,6 +143,14 @@ export function i2cScans(lines, record = null) {
 /** An address the scan names as an expander by a register read. */
 const confirmedExpander = (scan, address) => EXPANDER_IDENTITY.test(scan.id[address] ?? "");
 
+/** The first pair, `i2cscan` before stage 2 before the record, whose answered addresses satisfy `accepts`. */
+function firstScanWhere(scans, accepts) {
+  for (const source of ["i2cscan", "i2c", "record"])
+    for (const scan of scans ?? [])
+      if (scan.source === source && scan.outcome === "ok" && accepts(scan)) return { sda: scan.sda, scl: scan.scl };
+  return null;
+}
+
 /**
  * The pair a touch part answered on -> {sda, scl} or null: the first scan, `i2cscan` before stage 2 before the record, where
  * an address a touch part uses answered and no register read named it an expander. A bus with only an expander, an RTC or a
@@ -149,11 +159,35 @@ const confirmedExpander = (scan, address) => EXPANDER_IDENTITY.test(scan.id[addr
  * @returns {{sda: number, scl: number} | null}
  */
 export function touchBus(scans) {
-  for (const source of ["i2cscan", "i2c", "record"])
-    for (const scan of scans ?? [])
-      if (scan.source === source && scan.outcome === "ok" && scan.a.some((address) => TOUCH_ADDRESSES.includes(address) && !confirmedExpander(scan, address)))
-        return { sda: scan.sda, scl: scan.scl };
-  return null;
+  return firstScanWhere(scans, (scan) => scan.a.some((address) => TOUCH_ADDRESSES.includes(address) && !confirmedExpander(scan, address)));
+}
+
+/** An identity text the table names for a part: equal to a read, or a read followed by a space ("PCA9554 defaults"). */
+const readsMatch = (reads, identity) => reads.some((read) => identity === read || identity.startsWith(`${read} `));
+
+/**
+ * What answered at `address` (two-digit hex) given the identity read there, if any (i2c_parts.json) -> "touch", "peripheral",
+ * "ambiguous" (parts of both classes use the address and no identity names one) or "unknown" (no part in the table).
+ * @param {string} address
+ * @param {unknown} [identity]
+ * @returns {"touch" | "peripheral" | "ambiguous" | "unknown"}
+ */
+export function classifyAnswer(address, identity = null) {
+  const rows = I2C_PARTS.parts.filter((row) => row.addresses.includes(address));
+  const named = identity ? rows.find((row) => row.id && readsMatch(row.id.reads, String(identity))) : null;
+  if (named) return named.class;
+  const classes = new Set(rows.map((row) => row.class));
+  return classes.size === 0 ? "unknown" : classes.size === 1 ? [...classes][0] : "ambiguous";
+}
+
+/**
+ * The pair a touch part answered on, judged by classifyAnswer(): an address touch and other parts share (0x38) counts only
+ * when an identity read names the touch part -> {sda, scl} or null.
+ * @param {any[] | null | undefined} scans
+ * @returns {{sda: number, scl: number} | null}
+ */
+export function touchAnswerBus(scans) {
+  return firstScanWhere(scans, (scan) => scan.a.some((address) => classifyAnswer(address, scan.id?.[address]) === "touch"));
 }
 
 /** A corpus board's I2C pairs: its buses and its touch pair. */

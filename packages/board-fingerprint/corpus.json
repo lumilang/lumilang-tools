@@ -46,7 +46,15 @@
    ],
    "chip": "ESP32-S3",
    "flash_mb": 16,
-   "psram_mb": 8
+   "psram_mb": 8,
+   "i2c": [
+    {
+     "sda": 38,
+     "scl": 39,
+     "addr": "38",
+     "part": "FT6236/FT5x06"
+    }
+   ]
   },
   {
    "id": "esp32-2424s012",
@@ -91,7 +99,15 @@
    ],
    "chip": "ESP32-C3",
    "flash_mb": 4,
-   "psram_mb": 0
+   "psram_mb": 0,
+   "i2c": [
+    {
+     "sda": 4,
+     "scl": 5,
+     "addr": "15",
+     "part": "CST816"
+    }
+   ]
   },
   {
    "id": "esp32-4848s040c",
@@ -136,7 +152,15 @@
    ],
    "chip": "ESP32-S3",
    "flash_mb": 16,
-   "psram_mb": 8
+   "psram_mb": 8,
+   "i2c": [
+    {
+     "sda": 19,
+     "scl": 45,
+     "addr": "5d",
+     "part": "GT911"
+    }
+   ]
   },
   {
    "id": "m5dial",
@@ -181,7 +205,15 @@
    ],
    "chip": "ESP32-S3",
    "flash_mb": 8,
-   "psram_mb": 0
+   "psram_mb": 0,
+   "i2c": [
+    {
+     "sda": 11,
+     "scl": 12,
+     "addr": "38",
+     "part": "FT3267"
+    }
+   ]
   },
   {
    "id": "nm-epd-420",
@@ -226,7 +258,21 @@
    ],
    "chip": "ESP32-S3",
    "flash_mb": 16,
-   "psram_mb": 8
+   "psram_mb": 8,
+   "i2c": [
+    {
+     "sda": 39,
+     "scl": 38,
+     "addr": "18",
+     "part": "ES8311"
+    },
+    {
+     "sda": 39,
+     "scl": 38,
+     "addr": "38",
+     "part": "AHT20"
+    }
+   ]
   },
   {
    "id": "trmnl-og-75",
@@ -271,7 +317,8 @@
    ],
    "chip": "ESP32-S3",
    "flash_mb": 16,
-   "psram_mb": 8
+   "psram_mb": 8,
+   "i2c": []
   },
   {
    "id": "waveshare-p4-7b",
@@ -316,7 +363,15 @@
    ],
    "chip": "ESP32-P4",
    "flash_mb": 32,
-   "psram_mb": 32
+   "psram_mb": 32,
+   "i2c": [
+    {
+     "sda": 7,
+     "scl": 8,
+     "addr": "5d",
+     "part": "GT911"
+    }
+   ]
   }
  ],
  "candidates": [

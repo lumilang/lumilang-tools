@@ -1590,7 +1590,7 @@
    "out": []
   },
   {
-   "name": "the Elecrow 3.5 inch terminal, FT6236 measured on 38/39: the one S3 peer gives the interrupt; a decoy pair is dropped",
+   "name": "the Elecrow 3.5 inch terminal, 0x38 acked on 38/39 without an identity: the one S3 peer gives the interrupt; a decoy pair is kept, 0x38 may be no touch part",
    "rule": "MR-29",
    "in": {
     "record": {
@@ -1682,6 +1682,185 @@
      }
     ],
     "lines": []
+   },
+   "out": [
+    {
+     "change": {
+      "field": [
+       "touch_sda",
+       "touch_scl",
+       "touch_rst",
+       "touch_int"
+      ],
+      "from": [
+       -1,
+       -1,
+       -1,
+       -1
+      ],
+      "to": [
+       38,
+       39,
+       -1,
+       40
+      ]
+     },
+     "pins": [
+      38,
+      39,
+      40
+     ],
+     "why": "1 board with the same ILI9488 i80 480x320 display wire the touch as touch_sda 38, touch_scl 39, touch_rst -1, touch_int 40",
+     "class": "touch",
+     "peers": [
+      "makerfabs_esp32s3_tft_touch_parallel16"
+     ],
+     "drives": [
+      38,
+      39
+     ]
+    },
+    {
+     "change": {
+      "field": [
+       "touch_sda",
+       "touch_scl",
+       "touch_rst",
+       "touch_int"
+      ],
+      "from": [
+       -1,
+       -1,
+       -1,
+       -1
+      ],
+      "to": [
+       41,
+       42,
+       -1,
+       2
+      ]
+     },
+     "pins": [
+      2,
+      41,
+      42
+     ],
+     "why": "1 board with the same ILI9488 i80 480x320 display wire the touch as touch_sda 41, touch_scl 42, touch_rst -1, touch_int 2",
+     "class": "touch",
+     "peers": [
+      "fixture_peer_decoy"
+     ],
+     "drives": [
+      41,
+      42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the same terminal with the FocalTech id read at 0x38: the decoy pair is dropped",
+   "in": {
+    "record": {
+     "v": 2,
+     "src": "probe",
+     "fw": "unknown",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": 2,
+     "blk": null,
+     "strap": null,
+     "rst": null,
+     "flash": {
+      "mb": 16.0,
+      "mfr": null,
+      "dev": null
+     },
+     "i2c": [
+      {
+       "sda": 38,
+       "scl": 39,
+       "a": [
+        "38"
+       ]
+      }
+     ],
+     "pins": "0=H11 1=F10:31,0 2=F10:30,0 3=F10:31,0 4=F10:30,0 5=F10:30,0 6=F10:30,0 7=F10:30,0 8=F10:30,0 9=F10:31,0 10=F10:30,0 11=A10:25,0 12=A10:25,0 13=A10:25,0 14=A10:25,0 15=A10:23,0 16=A10:23,0 17=A10:23,0 18=A10:23,0 19=H11:31,31 20=A10:24,0 21=F10 38=L00 39=F10 40=F10 41=H11 42=H11 45=H11 46=F10 47=H11 48=F10 30=F10 43=F10"
+    },
+    "board": {
+     "id": "dlc35010r",
+     "panel": {
+      "bus": "i80",
+      "controller": "ILI9488",
+      "width": 480,
+      "height": 320
+     },
+     "pins": {
+      "cs": -1,
+      "dc": 45,
+      "rst": -1,
+      "backlight": 46,
+      "wr": 18,
+      "rd": 48,
+      "data": [
+       47,
+       21,
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       3,
+       8,
+       16,
+       15,
+       7,
+       6,
+       5,
+       4
+      ]
+     }
+    },
+    "symptoms": [
+     {
+      "kind": "touch.none",
+      "value": true,
+      "origin": "user"
+     }
+    ],
+    "extra": [
+     {
+      "mcu": "ESP32-S3",
+      "panel": {
+       "bus": "i80",
+       "controller": "ILI9488",
+       "width": 320,
+       "height": 480
+      },
+      "id": "fixture_peer_decoy",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT6236",
+       "sda": 41,
+       "scl": 42,
+       "rst": -1,
+       "int": 2
+      }
+     }
+    ],
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 38,
+      "scl": 39,
+      "outcome": "ok",
+      "confirmed": {
+       "0x38": "11"
+      },
+      "acked_only": []
+     }
+    ]
    },
    "out": [
     {

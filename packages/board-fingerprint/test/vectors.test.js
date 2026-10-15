@@ -81,6 +81,7 @@ const groups = {
   same_board: (c) => br.sameBoard(c.in[0], c.in[1]),
   line_fit: (c) => br.lineFit(c.in.fields, c.in.inventory),
   i2c_pairs: (c) => br.i2cPairs(c.in, corpus),
+  i2c_class: (vector) => bd.classifyAnswer(vector.in.address, vector.in.id),
   match_bench: (c) => matchCase(c),
   match_synthetic: (c) => matchCase(c),
 };
