@@ -60,6 +60,7 @@ class Vectors(unittest.TestCase):
                                      "normalised": bs.normalise_line(c["in"]["line"])},
             "rank_inventory": lambda c: br.inventory_from_record(c["in"].get("record"), c["in"].get("answers"), c["in"].get("lines")),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
+            "rank_small": lambda c: br.rank_pin_maps(c["in"]["inventory"], c["in"]["corpus"]),
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
             "rail": lambda c: bl.rail_step(c["in"]),
             "lamp": lambda c: bl.lamp_step(c["in"], corpus),

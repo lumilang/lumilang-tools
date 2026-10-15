@@ -2,7 +2,7 @@
 // questions, the library loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific.
 // python/board_fingerprint.py is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38
 
-export const VERSION = "0.4.0";
+export const VERSION = "0.5.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
 export const RECORD_V = 4;
 /** Record versions this build reads: v2 and v3 are what older firmware and the panel send and what is stored. */
@@ -632,6 +632,18 @@ function normalise(r) {
 const loaded = (c) => c !== "F";
 const soft = (c) => (c === "U" ? "X" : c);
 
+/** The probe's A/F line (bfp_mv_says_analog): a pull-up reading under it, with no analog pull-down reading, is class A. */
+export const A_F_LINE_MV = 2900;
+/** Half the width of the band round the line where A and F are one class (the 7-inch Elecrow's pins read 2872-2918 mV, repeats within 5 mV); a pin's own `spread` widens it. */
+export const A_F_BAND_MV = 50;
+const nearLine = (pin) => Number.isFinite(pin.mv_up) && !(pin.mv_dn >= 700 && pin.mv_dn <= 2400) && Math.abs(pin.mv_up - A_F_LINE_MV) <= Math.max(A_F_BAND_MV, pin.spread ?? 0);
+
+/** Two pins' classes to compare: A against F is one class (F) when both read within the band, which needs both millivolts (a v2 sample has none). */
+function comparedClasses(first, second) {
+  const x = soft(first.c), y = soft(second.c);
+  return x !== y && "AF".includes(x) && "AF".includes(y) && nearLine(first) && nearLine(second) ? ["F", "F"] : [x, y];
+}
+
 /**
  * PCB distance between two normalised records (probe/FINGERPRINT.md §2.1). Capacity is not in it.
  * -> {d, pins, decay, i2c, board, loaded, compared, decayCompared}; d is Infinity across chip families.
@@ -645,7 +657,7 @@ export function distance(a, b) {
     .sort((x, y) => Number(x) - Number(y));
   let cost = 0, nload = 0;
   for (const g of G) {
-    const x = soft(pa[g].c), y = soft(pb[g].c);
+    const [x, y] = comparedClasses(pa[g], pb[g]);
     if (loaded(x) || loaded(y)) nload += 1;
     if (x === y) {
       if ((x === "A" || x === "X") && pa[g].mvu !== null && pb[g].mvu !== null && Math.abs(pa[g].mvu - pb[g].mvu) >= K.MV_DIFF) cost += 0.5;
@@ -903,7 +915,7 @@ export function evidence(x, s, model = MODEL) {
   const def = own(lam, "_") ? lam._ : [0, 0];
   let pins = 0, mv = 0, nload = 0;
   for (const g of G) {
-    const r = soft(ps[g].c), o = soft(px[g].c);
+    const [r, o] = comparedClasses(ps[g], px[g]);
     if (r !== "F" || o !== "F") nload += 1;
     const bg = own(lam, g) ? lam[g] : def;
     pins += (r === o ? W.same[r] : W.diff[r + o]) - (o === "F" ? bg[0] : bg[1] + W.phi[o]);

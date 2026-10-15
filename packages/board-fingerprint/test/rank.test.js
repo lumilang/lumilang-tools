@@ -7,15 +7,17 @@ import { classifyAnswer } from "../device.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const corpus = read("../corpus.json"), run = read("../vectors/inputs/rank_run.json");
+const boardFiles = new Set(corpus.boards.map((b) => b.id));
 const printed = run.printed.map((c) => ({ rank: c.rank, id: c.id, score: c.score, source: c.source ?? "corpus" }));
 const shown = (r) => r.candidates.map(({ rank, id, score, source }) => ({ rank, id, score, source }));
 
-test("from the fingerprint record, the shortlist is the probe's without the boards whose flash contradicts the record", () => {
+test("from the fingerprint record, the boards whose declared hardware contradicts the record are out and the probe's first two stay first", () => {
   const ranked = br.rankPinMaps(br.inventoryFromRecord(run.record), corpus);
-  const ruledOut = ranked.ruled_out.filter((r) => r.source === "board file").map((r) => r.id).sort();
-  assert.deepEqual(ruledOut, ["esp32-2424s012", "m5dial"]);
+  const ruledOut = ranked.ruled_out.filter((r) => r.source === "board file").map((r) => r.id);
+  assert.deepEqual(ruledOut.filter((id) => boardFiles.has(id)).sort(), ["esp32-2424s012", "m5dial"]);
+  assert.ok(ruledOut.includes("esp32_s2_kaluga_1"), "a candidate declaring another chip");
   const kept = printed.filter((c) => !ruledOut.includes(c.id)).map((c) => c.id);
-  assert.deepEqual(ranked.candidates.slice(0, kept.length - 1).map((c) => c.id), kept.slice(0, -1));
+  assert.deepEqual(ranked.candidates.slice(0, 2).map((c) => c.id), kept.slice(0, 2));
 });
 
 // The owner's ESP32-S3 (rev 2, 16 MB flash, 8 MB octal PSRAM): 38 39 41 42 45 48 held high, 1 2 5-7 9-11 13 held low.
@@ -37,7 +39,7 @@ test("agreement/1: a board file declaring 8 MB flash and no PSRAM is not offered
 });
 
 test("agreement/1: PSRAM against none is a contradiction, rounding of a size is not, an unstated side is not compared", () => {
-  const why = (record) => br.rankPinMaps(br.inventoryFromRecord(record), corpus).ruled_out.filter((r) => r.source === "board file").map((r) => `${r.id}:${r.by}`);
+  const why = (record) => br.rankPinMaps(br.inventoryFromRecord(record), corpus).ruled_out.filter((r) => r.source === "board file" && boardFiles.has(r.id)).map((r) => `${r.id}:${r.by}`);
   assert.deepEqual(why(ownerRecord({ flash: { mb: 8 } })).sort(), ["esp32-2424s012:chip", "m5dial:psram", "nm-epd-420:flash", "trmnl-og-75:flash"]);
   assert.deepEqual(why(ownerRecord({ flash: { mb: 15.5 } })).filter((x) => x.startsWith("nm-")), [], "within the 1 MB tolerance");
   assert.deepEqual(why(ownerRecord({ psram: { mb: null, mode: null, src: "mr" }, flash: undefined })).sort(), ["esp32-2424s012:chip"], "nothing stated but the chip: only the C3 board's chip is compared");
@@ -62,7 +64,7 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(reversed), ids(corpus));
   const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
   assert.deepEqual(ids(bareNm).slice(0, 2), ["trmnl-og-75", "nm-epd-420"], "pin evidence alone does not outrank a board whose flash, PSRAM and chip match");
-  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "lilygo_t_display_s3", "tft_espi_setup207_lilygo_t_hmi", "arduino_esp32_s3_box", "esp-box-lite"]);
+  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "lilygo_t_display_s3", "esp32_s3touchlcd2p8", "fri3d_2024_esp32s3", "lilygo_t_deck"]);
 });
 
 test("the corpus is the one the probe compiled: its counts", () => {
@@ -198,4 +200,43 @@ test("classifyAnswer: an address alone, an address with the identity the probe r
   assert.deepEqual([["5d"], ["14", "911"], ["38", "11"], ["38"], ["38", "CH422G"], ["18", "83"], ["20", "PCA9554 defaults"], ["15", "b5"], ["77"]]
     .map(([address, identity]) => classifyAnswer(address, identity)),
   ["touch", "touch", "touch", "ambiguous", "peripheral", "peripheral", "peripheral", "touch", "unknown"]);
+});
+
+const elecrow = read("../vectors/inputs/seven_inch_gt911.json");
+const idsOf = (list) => list.map((entry) => entry.id);
+
+test("a touch part confirmed on the pair a reference gives a candidate goes before a higher pin score, and only then", () => {
+  const confirmed = ["confirmed", "loaded"], unconfirmed = ["loaded", "confirmed"];
+  const expected = [confirmed, confirmed, unconfirmed, unconfirmed, unconfirmed, confirmed, confirmed, unconfirmed, unconfirmed];
+  const cases = read("../vectors/rank_small.json").cases;
+  assert.equal(cases.length, expected.length);
+  cases.forEach((testCase, index) => assert.deepEqual(idsOf(testCase.out.candidates), expected[index], testCase.name));
+});
+
+test("the 7-inch Elecrow's GT911 on 19/20 puts the Sunton boards ahead of equal-evidence boards of higher pin score", () => {
+  const ranked = br.rankPinMaps(br.inventoryFromRecord(elecrow), corpus).candidates;
+  const family = ["esp32_4827s043c", "esp32_8048s070", "esp32_8048s070c"];
+  assert.deepEqual(idsOf(ranked).filter((id) => family.includes(id)), family);
+  const rank = (id) => ranked.find((entry) => entry.id === id).rank;
+  assert.ok(family.every((id) => rank(id) <= 4), "the three are in the first four");
+  const better = ranked.find((entry) => entry.agree === 1 && entry.score > ranked.find((other) => other.id === family[0]).score);
+  assert.ok(!better || better.rank > rank(family[2]), "no board of the same agreement and a higher score goes first");
+});
+
+test("candidates carry the chip and flash their corpus entry declares; a size boards ship in several is not compared", () => {
+  const candidate = (id) => corpus.candidates.find((entry) => entry.id === id);
+  assert.deepEqual([candidate("lilygo_t_display_s3").chip, candidate("lilygo_t_display_s3").flash_mb], ["ESP32-S3", 16]);
+  for (const id of ["esp32_4827s043c", "esp32_8048s070", "esp32_8048s070c"]) assert.equal(candidate(id).flash_mb, "variants", id);
+  const ranked = br.rankPinMaps(br.inventoryFromRecord(elecrow), corpus);
+  const ruledOut = Object.fromEntries(ranked.ruled_out.filter((entry) => entry.source === "board file").map((entry) => [entry.id, entry.by]));
+  assert.equal(ruledOut.lilygo_t_display_s3, "flash", "16 MB declared, 4 MB read");
+  assert.equal(ruledOut.esp32_2432s028rv3, "chip", "a classic ESP32 on an S3 record");
+  assert.ok(!("esp32_8048s070c" in ruledOut), "a size the Sunton boards ship in several is not a contradiction");
+});
+
+test("the bench's own 4.3-inch Sunton unit (4 MB flash) is still offered by its candidate", () => {
+  const sample = read("../library.json").boards["corpus:esp32_4827s043c"].samples.find((each) => each.fp.i2c);
+  const ranked = br.rankPinMaps(br.inventoryFromRecord(sample.fp), corpus);
+  assert.ok(!ranked.ruled_out.some((entry) => entry.id === "esp32_4827s043c"));
+  assert.ok(idsOf(ranked.candidates).includes("esp32_4827s043c"));
 });

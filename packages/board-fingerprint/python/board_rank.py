@@ -4,7 +4,7 @@ probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held
 
 import math
 
-from board_device import i2c_scans, touch_answer_bus, touch_bus as touch_bus_of
+from board_device import classify_answer, i2c_scans, parts_named, touch_answer_bus, touch_bus as touch_bus_of
 from board_fingerprint import RISKY_STRAPS, decay_class, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
@@ -123,6 +123,14 @@ def _named_by_ref(c, ref):
     return bool(ref) and (ref["id"] == c["id"] or _listed(ref["aliases"], c["id"]) or _listed(c["aliases"], ref["id"]))
 
 
+def _touch_confirmed(candidate, inventory, references):
+    """A reference naming this candidate puts a touch part on a pair that answered in the record's I2C scan, at an address that part uses and classify_answer() calls touch."""
+    return any(_named_by_ref(candidate, reference) and any(
+        scan["outcome"] == "ok" and scan["sda"] == reference["sda"] and scan["scl"] == reference["scl"]
+        and any(address in scan["a"] and classify_answer(address, (scan.get("id") or {}).get(address)) == "touch" for part in parts_named(reference["touch"]) for address in part["addresses"])
+        for scan in inventory.get("i2c") or []) for reference in references)
+
+
 def _pin_matches(inv, corpus):
     out, ruled_out, kept = [], [], []
     for b in corpus["boards"]:
@@ -237,7 +245,8 @@ def rank_pin_maps(inv, corpus):
         {"id": c["id"], "by": "taken", "pin": f["pin"], "source": "answer"} for c, f in zip(C, fits) if f["why"] == "taken"]
     score = [f["score"] for f in fits]
     files = {b["id"]: b for b in corpus["boards"]}
-    agreements = [agreement(inv, files.get(c["id"]), f) for c, f in zip(C, fits)]
+    agreements = [agreement(inv, files.get(c["id"]) or c, f) for c, f in zip(C, fits)]
+    confirmed = [int(_touch_confirmed(c, inv, corpus["refs"])) for c in C]
     for i, c in enumerate(C):
         if score[i] >= 0 and agreements[i]["contradictions"]:
             ruled_out.append({"id": c["id"], **agreements[i]["contradictions"][0], "aspects": agreements[i]["aspects"], "source": "board file"})
@@ -255,7 +264,7 @@ def rank_pin_maps(inv, corpus):
         filtered = "applied"
 
     def outranks(i, j, by_ref):
-        keys = ((agreements[i]["agree"], agreements[j]["agree"]), (score[i], score[j]),
+        keys = ((agreements[i]["agree"], agreements[j]["agree"]), (confirmed[i], confirmed[j]), (score[i], score[j]),
                 (int(_named_by_ref(C[i], ref)), int(_named_by_ref(C[j], ref))) if by_ref else (0, 0))
         for mine, theirs in keys:
             if mine != theirs:

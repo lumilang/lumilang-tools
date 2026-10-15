@@ -8,7 +8,7 @@ import json
 import math
 import re
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 RECORD_V = 4
 RISKY_STRAPS = {"ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], "ESP32": [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9],
                 "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
@@ -809,6 +809,23 @@ def _soft(c):
     return "X" if c == "U" else c
 
 
+# The probe's A/F line (bfp_mv_says_analog) and half the width of the band round it where A and F are one class; a pin's own `spread` widens it.
+A_F_LINE_MV = 2900
+A_F_BAND_MV = 50
+
+
+def _near_line(pin):
+    pulled_up, pulled_down = pin.get("mv_up"), pin.get("mv_dn")
+    return pulled_up is not None and not (pulled_down is not None and 700 <= pulled_down <= 2400) \
+        and abs(pulled_up - A_F_LINE_MV) <= max(A_F_BAND_MV, pin.get("spread") or 0)
+
+
+def _compared_classes(first, second):
+    """Two pins' classes to compare: A against F is one class (F) when both read within the band, which needs both millivolts."""
+    x, y = _soft(first["c"]), _soft(second["c"])
+    return ("F", "F") if x != y and x in ("A", "F") and y in ("A", "F") and _near_line(first) and _near_line(second) else (x, y)
+
+
 def distance(a, b):
     """PCB distance between two normalised records (probe/FINGERPRINT.md §2.1). Capacity is not in it."""
     if a["chip"] != b["chip"]:
@@ -818,7 +835,7 @@ def distance(a, b):
     G = sorted((g for g in pa if pa[g]["c"] in MEASURED and g in pb and pb[g]["c"] in MEASURED), key=int)
     cost, nload = 0.0, 0
     for g in G:
-        x, y = _soft(pa[g]["c"]), _soft(pb[g]["c"])
+        x, y = _compared_classes(pa[g], pb[g])
         if x != "F" or y != "F":
             nload += 1
         if x == y:
@@ -1112,7 +1129,7 @@ def evidence(x, s, model=None):
     default = lam.get("_") or [0, 0]
     pins = mv = nload = 0
     for g in G:
-        r, o = _soft(ps[g]["c"]), _soft(px[g]["c"])
+        r, o = _compared_classes(ps[g], px[g])
         if r != "F" or o != "F":
             nload += 1
         bg = lam.get(g) or default
