@@ -12,6 +12,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -415,6 +416,14 @@ def build():
                      "out": bf.variant(*(bf.parse_record(x)["record"] for x in c["in"]))} for c in cases["variant"]]
     v["evidence"] = [{"name": c["name"], "in": c["in"],
                       "out": bf.evidence(*(bf.parse_record(x)["record"] for x in c["in"]))} for c in cases["distance"]]
+    owner = json.load(open(os.path.join(VEC, "inputs", "seven_inch_gt911.json")))
+    sunton = next(s["fp"] for s in bench["boards"]["corpus:esp32_4827s043c"]["samples"] if "decay" in s["fp"])
+    no_fall = dict(owner, decay=dict(owner["decay"], pins=" ".join(re.sub(r"f\d+", "", p) if p.split("=")[0] in ("3",) else p
+                                                                    for p in owner["decay"]["pins"].split(" "))))
+    for name, pair in (("a v4 scan against an old-sweep sample: the methods differ and no float class does", (owner, sunton)),
+                       ("one float class differs across methods: half a class", (no_fall, sunton)),
+                       ("one float class differs on one method: a whole class", (no_fall, owner))):
+        v["evidence"].append({"name": name, "in": list(pair), "out": bf.evidence(*(bf.parse_record(x)["record"] for x in pair))})
     v["answer_evidence"] = [{"name": c["name"], "in": c["in"], "out": bf.answer_evidence(*c["in"])}
                             for c in cases["answer_evidence"]]
     v["questions"] = []

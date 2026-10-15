@@ -36,7 +36,11 @@
   "eps_unit": [0.15, 50],
   "eps_unit_basis": "estimate: decay across units has never been measured (the simulation's realistic knob)",
   "p_bg": [0.2, 10],
-  "p_bg_basis": "prior; the estimator adds different-board pairs (bench: 16 of 86 agree)"
+  "p_bg_basis": "prior; the estimator adds different-board pairs (bench: 32 of 81 float classes agree)",
+  "mixed_share": 0.5,
+  "mixed_share_basis": "estimate: no same-board pair was scanned with two decay methods, so float letters across methods cost half; the estimator never counts such a pair",
+  "cap_classes": 2,
+  "cap_classes_basis": "estimate: the most float classes decay may take off a board is cap_classes x decay.diff; it moves off this only when min_data.unit_boards holds, to the most float classes any different-unit pair of one board differs in"
  },
  "i2c": {
   "eps": 0.1,
