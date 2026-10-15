@@ -331,9 +331,15 @@ def _lamp_search(map_, groups, records):
         return dict(done, kind="no_map", why="the map's id or a word of its line does not fit the probe's console line")
 
     def step(pins, white, kind, why):
+        # rail.js lampSearch(): a timed-out question is asked once more, then the search stops.
+        silent = sum(1 for record in records if record.get("answer") is None and record.get("white") is white
+                     and (not white or record.get("map") == map_["id"]) and _lamp_pins(record) == pins)
+        if silent > 1:
+            return dict(done, kind="unanswered_twice", why="the lamp question was not answered twice")
         command = "lamp" + (" pins=" + ",".join(f"{g}:1" for g in pins) if pins else "") + (" white=1" if white else "") + f" hold={LAMP_HOLD_MS}"
         return {"kind": kind, "found": None, "why": why, "test": {"commands": (staged if white else []) + [command], "command": command, "pins": pins,
-                                                                  "white": white, "hold_ms": LAMP_HOLD_MS, "question": LAMP_QUESTION, "why": why}}
+                                                                  "white": white, "hold_ms": LAMP_HOLD_MS, "question": LAMP_QUESTION, "why": why,
+                                                                  **({"retry": 1} if silent else {})}}
 
     mine = [l for l in records if l.get("map") == map_["id"]]
     if any(l.get("white") == "failed" for l in mine):

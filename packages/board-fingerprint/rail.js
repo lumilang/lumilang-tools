@@ -297,15 +297,20 @@ function narrowed(group, later) {
 /**
  * The white-first lamp search's next step through `map` {id, line} (HW-76): the map alone drawn white; lit, then nothing driven at
  * all tells always_on from the map's own pin; dark, the groups in order held with the white frame, then the lit group halved, one
- * half at a time, until one pin is lit alone. `records` are the probe's `{"t":"lamp"}` lines.
+ * half at a time, until one pin is lit alone. `records` are the probe's `{"t":"lamp"}` lines. A question whose record has answer null
+ * is asked again once, the same commands with `test.retry` 1 (an already-sent check must let it through); asked twice without an
+ * answer the kind is `unanswered_twice`, no test: a silence is not "dark", and the group search drives eight pins at once.
  */
 function lampSearch(map, groups, records) {
   const staged = lampMapLines(map);
   const done = { test: null, found: null };
   if (!staged) return { ...done, kind: "no_map", why: "the map's id or a word of its line does not fit the probe's console line" };
   const step = (pins, white, kind, why) => {
+    // A timed-out question (answer null) is neither lit nor dark: asked once more, then the search stops; a late answer never counts.
+    const silent = records.filter((record) => record.answer == null && record.white === white && (!white || record.map === map.id) && lampPins(record).join() === pins.join()).length;
+    if (silent > 1) return { ...done, kind: "unanswered_twice", why: "the lamp question was not answered twice" };
     const command = `lamp${pins.length ? ` pins=${pins.map((gpio) => `${gpio}:1`).join(",")}` : ""}${white ? " white=1" : ""} hold=${LAMP_HOLD_MS}`;
-    return { kind, found: null, why, test: { commands: [...(white ? staged : []), command], command, pins, white, hold_ms: LAMP_HOLD_MS, question: LAMP_QUESTION, why } };
+    return { kind, found: null, why, test: { commands: [...(white ? staged : []), command], command, pins, white, hold_ms: LAMP_HOLD_MS, question: LAMP_QUESTION, why, ...(silent && { retry: 1 }) } };
   };
   const mine = records.filter((l) => l.map === map.id);
   if (mine.some((l) => l.white === "failed")) return { ...done, kind: "no_frame", why: `${map.id} did not come up on the probe, so no white frame shows a lamp; the board-settings test decides` };
