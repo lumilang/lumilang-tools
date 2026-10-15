@@ -305,6 +305,7 @@ def next_line(line, observations):
 
 CORNERS = ["top-left", "top-right", "bottom-right", "bottom-left"]
 EVIDENCE_KEYS = ["w", "h", "dpi", "target", "round", "rotation", "order", "counters", "events", "dropped"]
+DENSITY_KEYS = ["dpi_x", "dpi_y"]
 COUNTER_KEYS = ["frames", "touch_samples", "touch_errors"]
 
 
@@ -315,13 +316,15 @@ def _int_in(x, lo, hi):
 def check_evidence(e):
     if not isinstance(e, dict):
         return {"ok": False, "errors": ["evidence:value"], "events": []}
-    errors = [f"evidence.{k[:16]}:unknown" for k in sorted(e) if k not in EVIDENCE_KEYS]
+    errors = [f"evidence.{k[:16]}:unknown" for k in sorted(e) if k not in EVIDENCE_KEYS + DENSITY_KEYS]
     errors += [f"evidence.{k}:required" for k in EVIDENCE_KEYS if k not in e]
     if errors:
         return {"ok": False, "errors": errors, "events": []}
     for k, lo, hi in (("w", 1, 4096), ("h", 1, 4096), ("dpi", 0, 2000), ("target", 1, 1024)):
         if not _int_in(e[k], lo, hi):
             errors.append(f"evidence.{k}:value")
+    errors += [f"evidence.{k}:value" for k in DENSITY_KEYS
+               if k in e and not (isinstance(e[k], (int, float)) and not isinstance(e[k], bool) and 0 <= e[k] <= 2000)]
     if not isinstance(e["round"], bool):
         errors.append("evidence.round:value")
     if not (_is_int(e["rotation"]) and e["rotation"] in (0, 90, 180, 270)):

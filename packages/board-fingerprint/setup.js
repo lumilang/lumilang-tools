@@ -260,23 +260,28 @@ export function nextLine(line, observations) {
 /** HW-75's corners, in the panel's numbering (screen_confirm.h confirm_corner_t). */
 export const CORNERS = Object.freeze(["top-left", "top-right", "bottom-right", "bottom-left"]);
 const EVIDENCE_KEYS = ["w", "h", "dpi", "target", "round", "rotation", "order", "counters", "events", "dropped"];
+const DENSITY_KEYS = ["dpi_x", "dpi_y"];
 const COUNTER_KEYS = ["frames", "touch_samples", "touch_errors"];
 const intIn = (x, lo, hi) => isInt(x) && x >= lo && x <= hi;
 
 /**
- * The panel's touch-test evidence (screen/1 `result.evidence`, HW-75) -> {ok, errors, events}: events as
- * `{target, shown_ms, down_ms, up_ms, raw: {x, y} | null, mapped: {x, y}, strength | null, hit}` from the panel's
- * tuples [shown, down, up, raw x, raw y, x, y, strength, corner, hit] (-1: not known).
+ * The panel's touch-test evidence (screen/1 `result.evidence`, HW-75; `dpi_x`/`dpi_y` optional, HW-95) ->
+ * {ok, errors, events}: events as `{target, shown_ms, down_ms, up_ms, raw: {x, y} | null, mapped: {x, y},
+ * strength | null, hit}` from the panel's tuples [shown, down, up, raw x, raw y, x, y, strength, corner, hit]
+ * (-1: not known).
  */
 export function checkEvidence(e) {
   if (!isObj(e)) return { ok: false, errors: ["evidence:value"], events: [] };
   const errors = [];
-  for (const k of Object.keys(e).sort()) if (!EVIDENCE_KEYS.includes(k)) errors.push(`evidence.${k.slice(0, 16)}:unknown`);
+  const known = [...EVIDENCE_KEYS, ...DENSITY_KEYS];
+  for (const k of Object.keys(e).sort()) if (!known.includes(k)) errors.push(`evidence.${k.slice(0, 16)}:unknown`);
   for (const k of EVIDENCE_KEYS) if (!(k in e)) errors.push(`evidence.${k}:required`);
   if (errors.length) return { ok: false, errors, events: [] };
   if (!intIn(e.w, 1, 4096)) errors.push("evidence.w:value");
   if (!intIn(e.h, 1, 4096)) errors.push("evidence.h:value");
   if (!intIn(e.dpi, 0, 2000)) errors.push("evidence.dpi:value");
+  for (const k of DENSITY_KEYS)
+    if (k in e && !(typeof e[k] === "number" && e[k] >= 0 && e[k] <= 2000)) errors.push(`evidence.${k}:value`);
   if (!intIn(e.target, 1, 1024)) errors.push("evidence.target:value");
   if (typeof e.round !== "boolean") errors.push("evidence.round:value");
   if (![0, 90, 180, 270].includes(e.rotation)) errors.push("evidence.rotation:value");

@@ -69,3 +69,10 @@ test("a normalised line is a fixed point, and its order does not depend on the i
   assert.equal(bs.normaliseLine(a), bs.normaliseLine(b));
   assert.equal(bs.normaliseLine(bs.normaliseLine(a)), bs.normaliseLine(a));
 });
+
+test("evidence from glass with non-square pixels states dpi_x and dpi_y and fits as without them (HW-95)", () => {
+  const plain = pressed(1024, 600, 60, false, ALL[0], ALL[0], true), wide = { ...plain, dpi_x: 168.11, dpi_y: 176.18 };
+  assert.deepEqual(bs.checkEvidence(wide), bs.checkEvidence(plain));
+  assert.deepEqual(bs.fitTouch(wide, lineOf(1024, 600, ALL[0])), bs.fitTouch(plain, lineOf(1024, 600, ALL[0])));
+  for (const bad of [-1, 2001, "168", true, null]) assert.deepEqual(bs.checkEvidence({ ...wide, dpi_x: bad }).errors, ["evidence.dpi_x:value"]);
+});
