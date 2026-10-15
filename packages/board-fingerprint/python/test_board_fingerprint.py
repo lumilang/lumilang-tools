@@ -14,6 +14,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+from board_device import classify_answer  # noqa: E402
 import board_fingerprint as bf  # noqa: E402
 import board_rail as bl  # noqa: E402
 import board_rank as br  # noqa: E402
@@ -68,6 +69,7 @@ class Vectors(unittest.TestCase):
             "same_board": lambda c: br.same_board(c["in"][0], c["in"][1]),
             "line_fit": lambda c: br.line_fit(c["in"]["fields"], c["in"]["inventory"]),
             "i2c_pairs": lambda c: br.i2c_pairs(c["in"], corpus),
+            "i2c_class": lambda case: classify_answer(case["in"]["address"], case["in"]["id"]),
             "device_evidence": lambda c: mv.device_case(c["in"]),
             "repair_candidates": lambda c: mv.repair_case(c["in"]),
             "touch_controller_order": lambda c: mv.touch_order_case(c["in"]),

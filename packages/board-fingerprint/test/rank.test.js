@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as br from "../rank.js";
+import { classifyAnswer } from "../device.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const corpus = read("../corpus.json"), run = read("../vectors/inputs/rank_run.json");
@@ -167,4 +168,34 @@ test("agreement/1: a board file's touch pair scanned clean after power (and rese
   const scan = (tried, outcome = "ok") => [{ sda: 11, scl: 12, outcome, a: [], id: {}, source: "i2cscan", tried }];
   const verdict = (i2c) => br.agreement({ ...br.inventoryFromRecord(ownerRecord()), i2c }, corpus.boards.find((b) => b.id === "m5dial")).aspects.i2c;
   assert.deepEqual([verdict(scan(["power"])), verdict(scan([])), verdict(scan(["power"], "stuck")), verdict([])], ["contradict", "unknown", "unknown", "unknown"]);
+});
+
+// The NM-EPD-420 session of 2026-10-15: I2C 39/38 answered 0x18 (the ES8311 codec, id 83) and acknowledged 0x38 (the AHT20); the board file declares both there.
+const epdRanked = (confirmed, acknowledged, pair = [39, 38]) =>
+  br.rankPinMaps(br.inventoryFromRecord(ownerRecord(), {}, [{ t: "i2cscan", sda: pair[0], scl: pair[1], outcome: "ok", confirmed, acked_only: acknowledged }]), corpus);
+const epdRuledOut = (ranked) => ranked.ruled_out.find((r) => r.id === "nm-epd-420" && r.source === "board file");
+
+test("agreement/1: a codec and an unresolved 0x38 on the pair the file declares them on do not rule the board out; they agree", () => {
+  const ranked = epdRanked({ "0x18": "83" }, ["0x38"]);
+  assert.equal(epdRuledOut(ranked), undefined);
+  assert.equal(ranked.candidates.find((candidate) => candidate.id === "nm-epd-420").aspects.i2c, "agree");
+  assert.equal(ranked.candidates[0].id, "nm-epd-420", "its agreeing aspects come first");
+});
+
+test("agreement/1: peripherals and an unresolved 0x38 on a pair the file does not declare are unknown, never a contradiction", () => {
+  assert.equal(epdRuledOut(epdRanked({ "0x18": "83" }, ["0x38"], [8, 9])), undefined);
+  const lone = epdRanked({}, ["0x38"], [8, 9]);
+  assert.equal(epdRuledOut(lone), undefined);
+  assert.equal(lone.candidates.find((candidate) => candidate.id === "nm-epd-420").aspects.i2c, "unknown");
+});
+
+test("agreement/1: 0x38 reading the FocalTech id is a touch part, and a file declaring no touch is ruled out as before", () => {
+  const reason = epdRuledOut(epdRanked({ "0x38": "11" }, []));
+  assert.deepEqual([reason.by, reason.board_pair, reason.record_pair], ["i2c", null, [39, 38]]);
+});
+
+test("classifyAnswer: an address alone, an address with the identity the probe read, an address two parts share, and one no part uses", () => {
+  assert.deepEqual([["5d"], ["14", "911"], ["38", "11"], ["38"], ["38", "CH422G"], ["18", "83"], ["20", "PCA9554 defaults"], ["15", "b5"], ["77"]]
+    .map(([address, identity]) => classifyAnswer(address, identity)),
+  ["touch", "touch", "touch", "ambiguous", "peripheral", "peripheral", "peripheral", "touch", "unknown"]);
 });

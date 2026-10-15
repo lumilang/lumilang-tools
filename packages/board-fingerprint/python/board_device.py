@@ -3,6 +3,8 @@ held to vectors/device_evidence.json.
 @req SRV-36
 """
 
+import json
+import os
 import re
 
 DEVICE_VERSION = "device/1"
@@ -49,6 +51,7 @@ PARTS = [
 TOUCH_ADDRESSES = sorted({address for part in PARTS if part["role"] == "touch" for address in part["addresses"]})
 EXPANDER_IDENTITY = re.compile(r"^(PCA9554|TCA9555|AW9523|CH422G)\b")
 GOODIX = ["14", "5d"]
+I2C_PARTS = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "i2c_parts.json")))["parts"]
 TOUCH_IDENTITY = {"911": "GT911", "38:11": "FT5x06", "15:b4": "CST816", "15:b5": "CST816", "15:b6": "CST816"}
 ADDRESS = re.compile(r"^(?:0x)?([0-9a-f]{1,2})$", re.IGNORECASE)
 BUS_SUPPLIES = ("display", "touch", "i2c", "board", "peripherals")
@@ -148,13 +151,37 @@ def _confirmed_expander(scan, address):
     return bool(EXPANDER_IDENTITY.match(scan["id"].get(address, "")))
 
 
-def touch_bus(scans):
+def _first_scan_where(scans, accepts):
     for source in ("i2cscan", "i2c", "record"):
         for scan in scans or []:
-            if scan["source"] == source and scan["outcome"] == "ok" and any(
-                    address in TOUCH_ADDRESSES and not _confirmed_expander(scan, address) for address in scan["a"]):
+            if scan["source"] == source and scan["outcome"] == "ok" and accepts(scan):
                 return {"sda": scan["sda"], "scl": scan["scl"]}
     return None
+
+
+def touch_bus(scans):
+    return _first_scan_where(scans, lambda scan: any(
+        address in TOUCH_ADDRESSES and not _confirmed_expander(scan, address) for address in scan["a"]))
+
+
+def _reads_match(reads, identity):
+    return any(identity == read or identity.startswith(read + " ") for read in reads)
+
+
+def classify_answer(address, identity=None):
+    """What answered at `address` given the identity read there (i2c_parts.json): touch, peripheral, ambiguous or unknown."""
+    rows = [row for row in I2C_PARTS if address in row["addresses"]]
+    named = next((row for row in rows if identity and row["id"] and _reads_match(row["id"]["reads"], str(identity))), None)
+    if named:
+        return named["class"]
+    classes = {row["class"] for row in rows}
+    return "unknown" if not classes else classes.pop() if len(classes) == 1 else "ambiguous"
+
+
+def touch_answer_bus(scans):
+    """touch_bus() judged by classify_answer(): an address touch and other parts share counts only when an identity names the touch part."""
+    return _first_scan_where(scans, lambda scan: any(
+        classify_answer(address, (scan.get("id") or {}).get(address)) == "touch" for address in scan["a"]))
 
 
 def _board_pairs(board):
