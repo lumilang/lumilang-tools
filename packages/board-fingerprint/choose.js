@@ -98,8 +98,8 @@ export function chooseStep(state, actions) {
 // The class of each exclusion rank.js reports, by "source:aspect"; an exclusion not listed is hard, so nothing unknown is ever reopened.
 const EXCLUSION_RULES = {
   "board file:chip": ["MR-1", "hard"],
-  "board file:flash": ["MR-2", "soft"],
-  "board file:psram": ["MR-2", "soft"],
+  "board file:flash": ["MR-2", "hard"],
+  "board file:psram": ["MR-2", "hard"],
   "board file:touch_pins": ["MR-3", "hard"],
   "board file:pins": ["MR-6", "hard"],
   "pin inventory:pin": ["MR-6", "hard"],

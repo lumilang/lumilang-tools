@@ -1834,7 +1834,7 @@
    ],
    "data_width": 16,
    "chip": "ESP32-S3",
-   "flash_mb": "variants"
+   "flash_mb": 16
   },
   {
    "id": "esp32_4848s040_86box_guition",
@@ -1912,7 +1912,7 @@
    ],
    "data_width": 16,
    "chip": "ESP32-S3",
-   "flash_mb": "variants"
+   "flash_mb": 16
   },
   {
    "id": "esp32_8048s070c",
@@ -1951,7 +1951,7 @@
    ],
    "data_width": 16,
    "chip": "ESP32-S3",
-   "flash_mb": "variants"
+   "flash_mb": 16
   },
   {
    "id": "esp32_c3_lcdkit",

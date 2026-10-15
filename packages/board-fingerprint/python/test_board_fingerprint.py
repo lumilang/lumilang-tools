@@ -21,6 +21,7 @@ import board_rail as bl  # noqa: E402
 import board_choose as bc  # noqa: E402
 import board_rank as br  # noqa: E402
 import board_setup as bs  # noqa: E402
+import build_corpus as bcorp  # noqa: E402
 import make_vectors as mv  # noqa: E402
 
 
@@ -206,6 +207,16 @@ class ChooseGuards(unittest.TestCase):
         self.assertEqual(views[0]["out"], views[1]["out"])
         twins = [c for c in cases("choose") if c["name"].startswith("a scanned board and its unscanned twin")]
         self.assertEqual(twins[0]["out"], twins[1]["out"])
+
+
+class ModuleField(unittest.TestCase):
+    def test_module_facts_keeps_sizes_and_only_a_true_fixed(self):
+        self.assertEqual(bcorp.module_facts({"flash_mb": 4, "psram": True, "psram_type": "oct"}), {"flash_mb": 4})
+        self.assertEqual(bcorp.module_facts({"flash_mb": 8, "psram_mb": 0, "fixed": True, "source": "datasheet"}),
+                         {"flash_mb": 8, "psram_mb": 0, "module": {"fixed": True, "source": "datasheet"}})
+        self.assertEqual(bcorp.module_facts({"fixed": True}), {"module": {"fixed": True}})
+        self.assertEqual(bcorp.module_facts({"flash_mb": True, "fixed": "yes", "source": "shop"}), {})
+        self.assertEqual(bcorp.module_facts(None), {})
 
 
 class Transcript(unittest.TestCase):

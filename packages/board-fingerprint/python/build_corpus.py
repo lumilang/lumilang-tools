@@ -82,6 +82,15 @@ def i2c_devices(text):
     return [devices[key] for key in sorted(devices)]
 
 
+def module_facts(module):
+    """A board file's or reference entry's `module: {flash_mb, psram_mb, fixed, source}` -> sizes and, only when `fixed` is true, {"module": {"fixed", "source"}}; rank.js reads the source."""
+    module = module if isinstance(module, dict) else {}
+    facts = {key: module[key] for key in ("flash_mb", "psram_mb") if isinstance(module.get(key), int) and not isinstance(module.get(key), bool)}
+    if module.get("fixed") is True:
+        facts["module"] = {"fixed": True, **({"source": module["source"]} if isinstance(module.get("source"), str) else {})}
+    return facts
+
+
 def i2c_complete(text):
     """True only when the board file says `i2c_complete: true`: it lists every part on its buses; absent or false means unknown."""
     import yaml
@@ -90,6 +99,7 @@ def i2c_complete(text):
 
 def hardware(directory):
     """Each board file's declared chip, flash_mb and psram_mb (0 for `none`) from its mcu block, and its I2C devices; a value it does not state is left out."""
+    import yaml
     out = {}
     for name in sorted(os.listdir(directory)):
         if not name.endswith(".yml"):
@@ -111,6 +121,7 @@ def hardware(directory):
             facts["flash_mb"] = int(field("flash_mb"))
         if field("psram_mb") == "none" or (field("psram_mb") or "").isdigit():
             facts["psram_mb"] = int(field("psram_mb")) if field("psram_mb") != "none" else 0
+        facts = {**module_facts((yaml.safe_load(text) or {}).get("module")), **facts}
         facts["i2c"] = i2c_devices(text)
         if i2c_complete(text):
             facts["i2c_complete"] = True
@@ -118,19 +129,14 @@ def hardware(directory):
     return out
 
 
-# Sunton 4827/8048 RGB boards: the sources state 16 MB, the bench 4827S043C unit (2026-09-14) and a 7-inch Elecrow read 4 MB.
-FLASH_VARIANTS = ("esp32_4827s043c", "esp32_8048s070", "esp32_8048s070c")
-
-
 def reference(path):
-    """Each reference-corpus entry's declared chip and flash_mb; a size boards ship in several is `variants`, which agreement/1 does not compare."""
+    """Each reference-corpus entry's declared chip, `module` flash_mb and, where given, psram_mb, fixed and source."""
     out = {}
     for entry in json.load(open(path))["boards"]:
         facts = {}
         if re.fullmatch(r"ESP32(-[A-Z0-9]+)?", entry.get("mcu") or ""):
             facts["chip"] = entry["mcu"]
-        if isinstance((entry.get("module") or {}).get("flash_mb"), int):
-            facts["flash_mb"] = "variants" if entry["id"] in FLASH_VARIANTS else entry["module"]["flash_mb"]
+        facts.update(module_facts(entry.get("module")))
         out[entry["id"]] = facts
     return out
 
@@ -184,7 +190,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
-    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb, psram_mb and I2C devices to corpus.json, and each candidate's chip and flash_mb from reference/board-corpus.json")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb, psram_mb, module {fixed, source} and I2C devices to corpus.json, and each candidate's chip, flash_mb and module from reference/board-corpus.json")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()

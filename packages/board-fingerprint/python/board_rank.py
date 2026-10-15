@@ -212,11 +212,20 @@ def _sizes_agree(board, record):
     return (board == 0) == (record == 0) and abs(board - record) <= MEMORY_TOLERANCE_MB
 
 
+FIXED_SOURCES = ("datasheet", "shop")
+
+
+def _module_fixed(board_file):
+    module = board_file.get("module")
+    return isinstance(module, dict) and module.get("fixed") is True and module.get("source") in FIXED_SOURCES
+
+
 def agreement(inv, board_file, fit=None, rarity=None):
     """agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}, as rank.js agreement()."""
     board_file = board_file or {}
     aspects = {name: "unknown" for name in ASPECTS}
     contradictions = []
+    memory_off = 0
 
     def contradict(by, why, **detail):
         aspects[by] = "contradict"
@@ -235,8 +244,11 @@ def agreement(inv, board_file, fit=None, rarity=None):
             continue
         if _sizes_agree(board, record):
             aspects[by] = "agree"
+        elif _module_fixed(board_file):
+            contradict(by, f"the board file declares {megabytes(board)} {label} in a fixed module ({board_file['module']['source']}), the record reads {megabytes(record)}", board_mb=board, record_mb=record)
         else:
-            contradict(by, f"the board file declares {megabytes(board)} {label}, the record reads {megabytes(record)}", board_mb=board, record_mb=record)
+            aspects[by] = "contradict"
+            memory_off += 1
     touch = board_file.get("touch") if isinstance(board_file.get("touch"), list) and len(board_file["touch"]) >= 4 else None
     unmeasured = next((pin for pin in (touch or []) if pin >= 0 and _state(inv, pin) in (None, "reserved", "unusable")), None)
     if unmeasured is not None:
@@ -267,7 +279,7 @@ def agreement(inv, board_file, fit=None, rarity=None):
         contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])
     agree = sum(1 for verdict in aspects.values() if verdict == "agree")
     return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW,
-            "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "contradictions": contradictions}
+            "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "memory_off": memory_off, "contradictions": contradictions}
 
 
 def _touch_bus(lst, sda, scl, get):
@@ -312,7 +324,7 @@ def rank_pin_maps(inv, corpus):
 
     def outranks(i, j, by_ref):
         keys = ((agreements[i]["agree"], agreements[j]["agree"]), (confirmed[i], confirmed[j]), (score[i], score[j]),
-                (agreements[i]["i2c_weight"], agreements[j]["i2c_weight"]),
+                (-agreements[i]["memory_off"], -agreements[j]["memory_off"]), (agreements[i]["i2c_weight"], agreements[j]["i2c_weight"]),
                 (int(_named_by_ref(C[i], ref)), int(_named_by_ref(C[j], ref))) if by_ref else (0, 0))
         for mine, theirs in keys:
             if mine != theirs:
