@@ -10,6 +10,9 @@ export const RANK_VERSION = "probe-rank/2";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
 export const TRY_LIMIT = 6;
 const DECIDES_PINS = 8, ADC_GROUND_MV = 150, PULLUP_LIFT_MV = 2000, DIVIDER_FLOOR_MV = 250, DIVIDER_CEIL_MV = 2900;
+/** Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`. */
+export const MEMORY_TOLERANCE_MB = 1, WEAK_BELOW = 2;
+const ASPECTS = ["chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap"];
 const STATES = { F: "free", H: "held_high", L: "held_low", A: "analog", X: "active", U: "unstable", O: "owned", R: "reserved", B: "busy", N: "none" };
 
 /** The probe's chip kinds: which buses its silicon can drive (logic.c pl_bus_drivable). */
@@ -97,6 +100,51 @@ function pinMatches(inv, corpus) {
   return { matches: out, ruledOut, kept };
 }
 
+const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= MEMORY_TOLERANCE_MB;
+
+/**
+ * agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}. Per aspect `agree`, `contradict` or `unknown`
+ * (a side that does not state it): chip, flash and PSRAM size; touch_pins (a declared touch pin reserved or unmeasured); i2c (a touch part that answered
+ * on another pair than the file's, or on one when it declares none; the file's pair scanned clean after power and reset were tried; its pair is
+ * `agree` when the part answered there); pins (the map's rule failed: reserved, grounded data pin, taken; never `agree`, loaded pins only score);
+ * strap (the corpus declares none: always `unknown`). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out.
+ */
+export function agreement(inv, file, fit = null) {
+  const aspects = Object.fromEntries(ASPECTS.map((name) => [name, "unknown"])), contradictions = [];
+  const contradict = (by, why, detail = {}) => { aspects[by] = "contradict"; contradictions.push({ by, why, ...detail }); };
+  const megabytes = (size) => (size === 0 ? "no" : `${size} MB`);
+  if (file?.chip && inv.chip) {
+    if (file.chip === inv.chip) aspects.chip = "agree";
+    else contradict("chip", `the board file is ${file.chip}, the record ${inv.chip}`);
+  }
+  for (const [by, label] of [["flash", "flash"], ["psram", "PSRAM"]]) {
+    const board = file?.[`${by}_mb`], record = inv[`${by}_mb`];
+    if (!Number.isFinite(board) || !Number.isFinite(record)) continue;
+    if (sizesAgree(board, record)) aspects[by] = "agree";
+    else contradict(by, `the board file declares ${megabytes(board)} ${label}, the record reads ${megabytes(record)}`, { board_mb: board, record_mb: record });
+  }
+  const touch = Array.isArray(file?.touch) && file.touch.length >= 4 ? file.touch : null;
+  const unmeasured = (touch ?? []).find((pin) => pin >= 0 && ["reserved", "unusable", undefined].includes(inv.pins[String(pin)]?.state ?? undefined));
+  if (unmeasured !== undefined) contradict("touch_pins", `the board file's touch pin ${unmeasured} is reserved or not measured`, { pin: unmeasured });
+  if (touch) {
+    const declared = touch[0] >= 0 ? [touch[0], touch[1]] : null, bus = inv.touch_bus;
+    if (bus) {
+      if (declared && declared[0] === bus.sda && declared[1] === bus.scl) aspects.i2c = "agree";
+      else contradict("i2c", `the board file ${declared ? `puts touch on ${declared.join("/")}` : "declares no I2C touch"}, a touch part answered on ${bus.sda}/${bus.scl}`,
+        { board_pair: declared, record_pair: [bus.sda, bus.scl] });
+    } else if (declared) {
+      const scan = (inv.i2c ?? []).find((entry) => entry.sda === declared[0] && entry.scl === declared[1]);
+      const tried = scan?.tried ?? [];
+      if (scan?.outcome === "ok" && !scan.a.length && tried.includes("power") && (touch[3] < 0 || tried.includes("reset")))
+        contradict("i2c", `the board file's touch pair ${declared.join("/")} scanned clean after power and reset were tried`, { board_pair: declared });
+    }
+  }
+  if (fit && ["reserved", "data_grounded", "taken"].includes(fit.why))
+    contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : fit.why === "taken" ? "was taken by an answer" : "carries data and is held low"}`, { pin: fit.pin });
+  const agree = Object.values(aspects).filter((verdict) => verdict === "agree").length;
+  return { aspects, agree, weak: agree < WEAK_BELOW, contradictions };
+}
+
 function touchBus(list, sda, scl, get) {
   const hit = sda >= 0 ? list.filter((x) => get(x)[0] === sda && get(x)[1] === scl) : [];
   return { one: hit.length === 1 ? hit[0] : null, count: hit.length };
@@ -106,7 +154,9 @@ function touchBus(list, sda, scl, get) {
  * The probe's shortlist for an inventory {chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus,
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
- * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`.
+ * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW) and
+ * `aspects` (agreement()). Order, after the board file: agree, then score, then a touch-bus reference naming it, then id. A board whose file
+ * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered.
  */
 export function rankPinMaps(inv, corpus) {
   const tb = inv.touch_bus ?? { sda: -1, scl: -1 };
@@ -124,6 +174,13 @@ export function rankPinMaps(inv, corpus) {
   const ruledOut = [...pm.ruledOut.map((r) => ({ ...r, source: "pin inventory" })),
     ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
   let score = fits.map((f) => f.score);
+  const files = new Map(corpus.boards.map((b) => [b.id, b]));
+  const agreements = C.map((c, i) => agreement(inv, files.get(c.id), fits[i]));
+  C.forEach((c, i) => {
+    if (score[i] < 0 || !agreements[i].contradictions.length) return;
+    ruledOut.push({ id: c.id, ...agreements[i].contradictions[0], aspects: agreements[i].aspects, source: "board file" });
+    score[i] = -1;
+  });
   if (inv.panel_class === "epaper") score = score.map((s, i) => (s >= 0 && ["i80", "rgb"].includes(C[i].bus) ? -1 : s));
   let matchedCi = -1;
   if (matched) {
@@ -137,6 +194,11 @@ export function rankPinMaps(inv, corpus) {
     filtered = "applied";
   }
 
+  const outranks = (i, j, byRef) => {
+    const keys = [[agreements[i].agree, agreements[j].agree], [score[i], score[j]], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
+    for (const [mine, theirs] of keys) if (mine !== theirs) return mine > theirs;
+    return C[i].id < C[j].id;
+  };
   const shortlist = () => {
     const order = [], src = [];
     if (matchedCi >= 0 && score[matchedCi] >= 0 && statesPins(matched)) { order.push(matchedCi); src.push("board file"); }
@@ -145,7 +207,7 @@ export function rankPinMaps(inv, corpus) {
         const i = C.findIndex((c) => c.id === b.id);
         if (i < 0 || score[i] < 0 || order.includes(i) || order.length >= TRY_LIMIT) continue;
         let pos = order.length;
-        while (pos > 0 && score[order[pos - 1]] < score[i]) pos--;
+        while (pos > 0 && outranks(i, order[pos - 1], false)) pos--;
         order.splice(pos, 0, i); src.splice(pos, 0, "pin inventory");
       }
     }
@@ -153,13 +215,13 @@ export function rankPinMaps(inv, corpus) {
       let best = -1;
       C.forEach((c, i) => {
         if (order.includes(i) || score[i] < 0) return;
-        if (best < 0 || score[i] > score[best] || (score[i] === score[best] && namedByRef(c, ref) && !namedByRef(C[best], ref))) best = i;
+        if (best < 0 || outranks(i, best, true)) best = i;
       });
       if (best < 0) break;
       order.push(best); src.push("corpus");
     }
     return order.map((i, k) => ({ rank: k + 1, id: C[i].id, controller: C[i].controller, bus: C[i].bus, score: score[i], source: src[k],
-      also_known_as: C[i].aliases }));
+      also_known_as: C[i].aliases, agree: agreements[i].agree, weak: agreements[i].weak, aspects: agreements[i].aspects }));
   };
   let candidates = shortlist();
   if (!candidates.length && filtered) { score = before; filtered = "backed_out"; candidates = shortlist(); }
@@ -188,7 +250,8 @@ export function inventoryFromRecord(record, answers = {}, lines = []) {
   const sweep = record?.decay && typeof record.decay === "object" ? record.decay : null;
   const { pins: decayText = null, ...settings } = sweep ?? {};
   const decay = parseDecayPins(decayText, record?.v) ?? {};
-  const inv = { chip: record?.chip ?? null, pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
+  const stated = (mb) => (Number.isFinite(mb) ? mb : null);
+  const inv = { chip: record?.chip ?? null, flash_mb: stated(record?.flash?.mb), psram_mb: record?.psram?.mode === "none" && !Number.isFinite(record.psram.mb) ? 0 : stated(record?.psram?.mb), pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
     backlight: null, i2c, adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
   const millivolts = (full, hundreds = null) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
   // Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.

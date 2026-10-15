@@ -5,6 +5,8 @@
    "name": "golden fp_host_v4_s3 (v4), its last record (panel driven) and console",
    "in": {
     "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -320,62 +322,194 @@
       "pins": 2,
       "of": 2,
       "source": "pin inventory"
+     },
+     {
+      "id": "dlc35010r",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 4 MB",
+      "board_mb": 8,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 2,
-      "id": "nm-epd-420",
-      "controller": "SSD1683",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 3,
-      "id": "esp32-2424s012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 10,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 4,
       "id": "esp32_4827a043",
       "controller": "NV3041A",
       "bus": "i80",
       "score": 28,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 5,
+      "rank": 2,
       "id": "esp32_4827s043",
       "controller": "unknown",
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 6,
+      "rank": 3,
       "id": "esp32_4827s043c",
       "controller": "ST7262",
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
-      "also_known_as": "ESP32-4827S043C"
+      "also_known_as": "ESP32-4827S043C",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "esp32_8048s070",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "esp32_8048s070c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "ESP32-8048S070C",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "esp32_s3_rgb",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -386,6 +520,8 @@
    "name": "golden dev-35984978-esp32-classic (v3): a classic's maps",
    "in": {
     "chip": "ESP32",
+    "flash_mb": 4,
+    "psram_mb": null,
     "pins": {
      "0": {
       "state": "free",
@@ -728,7 +864,18 @@
       "bus": "spi",
       "score": 12,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 2,
@@ -737,7 +884,18 @@
       "bus": "spi",
       "score": 12,
       "source": "corpus",
-      "also_known_as": "esp_wrover_kit_ili9341, esp_wrover_kit_st7789, esp_wrover_kit_v4"
+      "also_known_as": "esp_wrover_kit_ili9341, esp_wrover_kit_st7789, esp_wrover_kit_v4",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 3,
@@ -746,7 +904,18 @@
       "bus": "spi",
       "score": 12,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 4,
@@ -755,7 +924,18 @@
       "bus": "spi",
       "score": 12,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 5,
@@ -764,16 +944,38 @@
       "bus": "spi",
       "score": 10,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 6,
-      "id": "lilygo_t_watch_2021",
-      "controller": "GC9A01",
+      "id": "gooddisplay_esp32_l",
+      "controller": "EPD (panel-specific; not named by this source - a development kit sold to pair with a customer's own panel choice)",
       "bus": "spi",
       "score": 10,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -784,6 +986,8 @@
    "name": "an e-paper answer: parallel maps are cut",
    "in": {
     "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -1099,62 +1303,194 @@
       "pins": 2,
       "of": 2,
       "source": "pin inventory"
+     },
+     {
+      "id": "dlc35010r",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 4 MB",
+      "board_mb": 8,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 2,
-      "id": "nm-epd-420",
-      "controller": "SSD1683",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 3,
-      "id": "esp32-2424s012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 10,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 4,
       "id": "arduino_esp32_s3_box",
       "controller": "ILI9342",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 5,
+      "rank": 2,
       "id": "esp32_s2_kaluga_1",
       "controller": "ST7789",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 6,
+      "rank": 3,
       "id": "lilygo_t_display_s3_pro",
       "controller": "ST7796",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "tamc_termod_s3",
+      "controller": "unknown",
+      "bus": "spi",
+      "score": 14,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "tft_espi_setup212_lilygo_t_picopro",
+      "controller": "ST7796",
+      "bus": "spi",
+      "score": 14,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 14,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -1165,6 +1501,8 @@
    "name": "the touch bus names one board file: it is tried first and maps disagreeing with it are cut",
    "in": {
     "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -1483,62 +1821,194 @@
       "pins": 2,
       "of": 2,
       "source": "pin inventory"
+     },
+     {
+      "id": "dlc35010r",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 4 MB",
+      "board_mb": 8,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "agree",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 12,
-      "source": "board file",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 2,
       "id": "arduino_esp32_s3_box",
       "controller": "ILI9342",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 3,
+      "rank": 2,
       "id": "esp32_s2_kaluga_1",
       "controller": "ST7789",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 4,
+      "rank": 3,
       "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 5,
+      "rank": 4,
       "id": "waveshare_esp32_s3_lcd_2_8",
       "controller": "ST7789",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 6,
+      "rank": 5,
       "id": "atd35s3",
       "controller": "unknown",
       "bus": "spi",
       "score": 12,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "blockcodelab_arcade_lite",
+      "controller": "ILI9341",
+      "bus": "spi",
+      "score": 12,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -1549,6 +2019,8 @@
    "name": "the named board file's bus is out of this chip's reach: refused, nothing ranked",
    "in": {
     "chip": "ESP32",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -1824,6 +2296,8 @@
    "name": "a found backlight keeps only maps that put it there",
    "in": {
     "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -2139,26 +2613,94 @@
       "pins": 2,
       "of": 2,
       "source": "pin inventory"
+     },
+     {
+      "id": "dlc35010r",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 4 MB",
+      "board_mb": 8,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 2,
       "id": "esp32_s3_usb_otg",
       "controller": "ST7789",
       "bus": "spi",
       "score": 12,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -2169,6 +2711,8 @@
    "name": "a backlight no map uses empties the field, so the filter is backed out",
    "in": {
     "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -2484,62 +3028,194 @@
       "pins": 2,
       "of": 2,
       "source": "pin inventory"
+     },
+     {
+      "id": "dlc35010r",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 4 MB",
+      "board_mb": 8,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 2,
-      "id": "nm-epd-420",
-      "controller": "SSD1683",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 3,
-      "id": "esp32-2424s012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 10,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 4,
       "id": "esp32_4827a043",
       "controller": "NV3041A",
       "bus": "i80",
       "score": 28,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 5,
+      "rank": 2,
       "id": "esp32_4827s043",
       "controller": "unknown",
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 6,
+      "rank": 3,
       "id": "esp32_4827s043c",
       "controller": "ST7262",
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
-      "also_known_as": "ESP32-4827S043C"
+      "also_known_as": "ESP32-4827S043C",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "esp32_8048s070",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "esp32_8048s070c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "ESP32-8048S070C",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "esp32_s3_rgb",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -2550,6 +3226,8 @@
    "name": "a pin an answer took rules out every map using it",
    "in": {
     "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -3135,7 +3813,18 @@
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 2,
@@ -3144,7 +3833,18 @@
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 3,
@@ -3153,7 +3853,18 @@
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 4,
@@ -3162,7 +3873,18 @@
       "bus": "rgb",
       "score": 24,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 5,
@@ -3171,7 +3893,18 @@
       "bus": "rgb",
       "score": 24,
       "source": "corpus",
-      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B"
+      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 6,
@@ -3180,7 +3913,18 @@
       "bus": "i80",
       "score": 16,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -3191,6 +3935,8 @@
    "name": "on a C3 only spi maps are drivable",
    "in": {
     "chip": "ESP32-C3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -3506,62 +4252,175 @@
       "pins": 2,
       "of": 2,
       "source": "pin inventory"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "psram",
+      "why": "the board file declares no PSRAM, the record reads 8 MB",
+      "board_mb": 0,
+      "record_mb": 8,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 2,
-      "id": "nm-epd-420",
-      "controller": "SSD1683",
-      "bus": "spi",
-      "score": 12,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 3,
-      "id": "esp32-2424s012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 10,
-      "source": "pin inventory",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 4,
       "id": "arduino_esp32_s3_box",
       "controller": "ILI9342",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 5,
+      "rank": 2,
       "id": "esp32_s2_kaluga_1",
       "controller": "ST7789",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
-      "rank": 6,
+      "rank": 3,
       "id": "lilygo_t_display_s3_pro",
       "controller": "ST7796",
       "bus": "spi",
       "score": 14,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "tamc_termod_s3",
+      "controller": "unknown",
+      "bus": "spi",
+      "score": 14,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "tft_espi_setup212_lilygo_t_picopro",
+      "controller": "ST7796",
+      "bus": "spi",
+      "score": 14,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 14,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -3572,6 +4431,8 @@
    "name": "on a P4 nothing is drivable: the best off-bus map is named",
    "in": {
     "chip": "ESP32-P4",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -3902,6 +4763,8 @@
    "name": "a GT911 on 19/20 puts the reference's map first among equals",
    "in": {
     "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
     "pins": {
      "0": {
       "state": "busy",
@@ -4220,6 +5083,1353 @@
       "pins": 2,
       "of": 2,
       "source": "pin inventory"
+     },
+     {
+      "id": "dlc35010r",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 4 MB",
+      "board_mb": 8,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     }
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "esp32_4827a043",
+      "controller": "NV3041A",
+      "bus": "i80",
+      "score": 28,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "esp32_4827s043c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "ESP32-4827S043C",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 3,
+      "id": "esp32_8048s070",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "esp32_8048s070c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "ESP32-8048S070C",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "esp32_4827s043",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "esp32_s3_rgb",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "the owner's 16 MB flash and 8 MB PSRAM rule out m5dial (8 MB, none) and the C3 board; matching boards go first",
+   "in": {
+    "chip": "ESP32-S3",
+    "flash_mb": 16,
+    "psram_mb": 8,
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "3": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "4": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "8": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "12": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "14": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "15": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "16": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "17": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "18": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "22": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "23": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "24": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "25": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "26": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "27": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "28": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "29": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "30": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "31": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "32": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "33": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "34": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "35": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "36": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "37": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "43": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "44": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "dlc35010r",
+      "loaded": 9,
+      "of": 20,
+      "backlight": 46,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "esp32-2424s012",
+      "loaded": 4,
+      "of": 5,
+      "backlight": 3,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "m5dial",
+      "loaded": 4,
+      "of": 6,
+      "backlight": 9,
+      "bl_tier": "unknown",
+      "agreed": false
+     },
+     {
+      "id": "nm-epd-420",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "trmnl-og-75",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "waveshare-p4-7b",
+      "loaded": 0,
+      "of": 2,
+      "backlight": -1,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [
+     {
+      "id": "esp32-4848s040c",
+      "by": "pin",
+      "pin": 20,
+      "pins": 1,
+      "of": 21,
+      "source": "pin inventory"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 16 MB",
+      "board_mb": 8,
+      "record_mb": 16,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     }
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "nm-epd-420",
+      "controller": "SSD1683",
+      "bus": "spi",
+      "score": 8,
+      "source": "pin inventory",
+      "also_known_as": "board file, unverified",
+      "agree": 3,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "trmnl-og-75",
+      "controller": "UC8179",
+      "bus": "spi",
+      "score": 8,
+      "source": "pin inventory",
+      "also_known_as": "board file, unverified",
+      "agree": 3,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 3,
+      "id": "lilygo_t_display_s3",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 15,
+      "source": "corpus",
+      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "tft_espi_setup207_lilygo_t_hmi",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 11,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "arduino_esp32_s3_box",
+      "controller": "ILI9342",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "esp-box-lite",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "a record of 8 MB flash and no PSRAM matches m5dial: it is ranked, first by evidence",
+   "in": {
+    "chip": "ESP32-S3",
+    "flash_mb": 8,
+    "psram_mb": 0,
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "3": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "4": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "8": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "12": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "14": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "15": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "16": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "17": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "18": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "22": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "23": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "24": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "25": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "26": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "27": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "28": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "29": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "30": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "31": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "32": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "33": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "34": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "35": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "36": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "37": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "43": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "44": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "dlc35010r",
+      "loaded": 9,
+      "of": 20,
+      "backlight": 46,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "esp32-2424s012",
+      "loaded": 4,
+      "of": 5,
+      "backlight": 3,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "m5dial",
+      "loaded": 4,
+      "of": 6,
+      "backlight": 9,
+      "bl_tier": "unknown",
+      "agreed": false
+     },
+     {
+      "id": "nm-epd-420",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "trmnl-og-75",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "waveshare-p4-7b",
+      "loaded": 0,
+      "of": 2,
+      "backlight": -1,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [
+     {
+      "id": "esp32-4848s040c",
+      "by": "pin",
+      "pin": 20,
+      "pins": 1,
+      "of": 21,
+      "source": "pin inventory"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 8 MB",
+      "board_mb": 16,
+      "record_mb": 8,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "trmnl-og-75",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 8 MB",
+      "board_mb": 16,
+      "record_mb": 8,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -4228,54 +6438,1416 @@
       "id": "m5dial",
       "controller": "GC9A01",
       "bus": "spi",
-      "score": 12,
+      "score": 8,
       "source": "pin inventory",
-      "also_known_as": "board file, unverified"
+      "also_known_as": "board file, unverified",
+      "agree": 3,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "lilygo_t_display_s3",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 15,
+      "source": "corpus",
+      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 3,
+      "id": "tft_espi_setup207_lilygo_t_hmi",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 11,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "arduino_esp32_s3_box",
+      "controller": "ILI9342",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "esp-box-lite",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "esp32_s3touchlcd2p8",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-2.8",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "a confirmed GT911 on 19/20 and 4 MB flash: no board file in the corpus declares them, none is offered first",
+   "in": {
+    "chip": "ESP32-S3",
+    "flash_mb": 4,
+    "psram_mb": 8,
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "3": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "4": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "8": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "12": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "14": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "15": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "16": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "17": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "18": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "22": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "23": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "24": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "25": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "26": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "27": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "28": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "29": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "30": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "31": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "32": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "33": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "34": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "35": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "36": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "37": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "43": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "44": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 20
+    },
+    "backlight": null,
+    "i2c": [
+     {
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
+      "a": [
+       "5d"
+      ],
+      "id": {},
+      "source": "record",
+      "tried": []
+     }
+    ],
+    "adc": null,
+    "decay": null,
+    "race": null
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "dlc35010r",
+      "loaded": 9,
+      "of": 20,
+      "backlight": 46,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "esp32-2424s012",
+      "loaded": 4,
+      "of": 5,
+      "backlight": 3,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "m5dial",
+      "loaded": 4,
+      "of": 6,
+      "backlight": 9,
+      "bl_tier": "unknown",
+      "agreed": false
+     },
+     {
+      "id": "nm-epd-420",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "trmnl-og-75",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "waveshare-p4-7b",
+      "loaded": 0,
+      "of": 2,
+      "backlight": -1,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [
+     {
+      "id": "esp32-4848s040c",
+      "by": "pin",
+      "pin": 20,
+      "pins": 1,
+      "of": 21,
+      "source": "pin inventory"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5dial",
+      "by": "flash",
+      "why": "the board file declares 8 MB flash, the record reads 4 MB",
+      "board_mb": 8,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "trmnl-og-75",
+      "by": "flash",
+      "why": "the board file declares 16 MB flash, the record reads 4 MB",
+      "board_mb": 16,
+      "record_mb": 4,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "contradict",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     }
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "lilygo_t_display_s3",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 15,
+      "source": "corpus",
+      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "tft_espi_setup207_lilygo_t_hmi",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 11,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 3,
+      "id": "arduino_esp32_s3_box",
+      "controller": "ILI9342",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "esp-box-lite",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "esp32_s3touchlcd2p8",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-2.8",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 6,
+      "id": "lilygo_t_qt_pro",
+      "controller": "GC9107",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "a record that states neither flash nor PSRAM rules nothing out",
+   "in": {
+    "chip": "ESP32-S3",
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "1": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "2": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "3": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "4": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "5": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "6": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "7": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "8": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "9": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "10": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "11": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "12": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "13": {
+      "state": "held_low",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "14": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "15": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "16": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "17": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "18": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "21": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "22": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "23": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "24": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "25": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "26": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "27": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "28": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "29": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "30": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "31": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "32": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "33": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "34": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "35": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "36": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "37": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "38": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "39": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "40": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "41": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "42": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "43": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "44": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "45": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "46": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "47": {
+      "state": "free",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     },
+     "48": {
+      "state": "held_high",
+      "mv": -1,
+      "mv_up": -1,
+      "mv_both": -1,
+      "spread": -1,
+      "decay": null
+     }
+    },
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "dlc35010r",
+      "loaded": 9,
+      "of": 20,
+      "backlight": 46,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "esp32-2424s012",
+      "loaded": 4,
+      "of": 5,
+      "backlight": 3,
+      "bl_tier": "free",
+      "agreed": false
+     },
+     {
+      "id": "m5dial",
+      "loaded": 4,
+      "of": 6,
+      "backlight": 9,
+      "bl_tier": "unknown",
+      "agreed": false
+     },
+     {
+      "id": "nm-epd-420",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "trmnl-og-75",
+      "loaded": 4,
+      "of": 6,
+      "backlight": -2,
+      "bl_tier": "never",
+      "agreed": false
+     },
+     {
+      "id": "waveshare-p4-7b",
+      "loaded": 0,
+      "of": 2,
+      "backlight": -1,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [
+     {
+      "id": "esp32-4848s040c",
+      "by": "pin",
+      "pin": 20,
+      "pins": 1,
+      "of": 21,
+      "source": "pin inventory"
+     },
+     {
+      "id": "esp32-2424s012",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     }
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "m5dial",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
+      "source": "pin inventory",
+      "also_known_as": "board file, unverified",
+      "agree": 1,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 2,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
-      "score": 12,
+      "score": 8,
       "source": "pin inventory",
-      "also_known_as": "board file, unverified"
+      "also_known_as": "board file, unverified",
+      "agree": 1,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 3,
-      "id": "esp32-2424s012",
-      "controller": "GC9A01",
+      "id": "trmnl-og-75",
+      "controller": "UC8179",
       "bus": "spi",
-      "score": 10,
+      "score": 8,
       "source": "pin inventory",
-      "also_known_as": "board file, unverified"
+      "also_known_as": "board file, unverified",
+      "agree": 1,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 4,
-      "id": "esp32_4827a043",
-      "controller": "NV3041A",
+      "id": "lilygo_t_display_s3",
+      "controller": "ST7789",
       "bus": "i80",
-      "score": 28,
+      "score": 15,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 5,
-      "id": "esp32_4827s043c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 26,
+      "id": "tft_espi_setup207_lilygo_t_hmi",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 11,
       "source": "corpus",
-      "also_known_as": "ESP32-4827S043C"
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      },
      {
       "rank": 6,
-      "id": "esp32_8048s070",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 26,
+      "id": "arduino_esp32_s3_box",
+      "controller": "ILI9342",
+      "bus": "spi",
+      "score": 10,
       "source": "corpus",
-      "also_known_as": ""
+      "also_known_as": "",
+      "agree": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,

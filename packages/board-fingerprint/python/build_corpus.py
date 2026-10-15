@@ -1,7 +1,8 @@
 """Write corpus.json: the probe's candidate pin maps, board files and touch-bus references, read from display-fleet's
 generated probe/main/board_profiles.h, so the fleet API ranks against exactly what the probe ranked against.
 
-    python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h [--source <commit>]
+    python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h [--source <commit>] [--boards <display-fleet>/boards]
+    python3 python/build_corpus.py --boards <display-fleet>/boards     only refresh each board file's chip, flash and PSRAM in corpus.json
     python3 python/build_corpus.py --check     exit 1 unless corpus.json is probe-corpus v1 as this writes it
 """
 
@@ -45,6 +46,33 @@ def boards(text):
     return out
 
 
+def hardware(directory):
+    """Each board file's declared chip, flash_mb and psram_mb (0 for `none`) from its mcu block; a value it does not state is left out."""
+    out = {}
+    for name in sorted(os.listdir(directory)):
+        if not name.endswith(".yml"):
+            continue
+        text = open(os.path.join(directory, name)).read()
+        mcu = re.search(r"^mcu:\n((?:[ #].*\n?)*)", text, re.M)
+        ident = re.search(r"^id: *(\S+)", text, re.M)
+        if not mcu or not ident:
+            continue
+
+        def field(key):
+            found = re.search(r"^ +" + key + r": *([^\s#]+)", mcu[1], re.M)
+            return found[1] if found else None
+
+        facts = {}
+        if field("chip"):
+            facts["chip"] = field("chip")
+        if field("flash_mb") and field("flash_mb").isdigit():
+            facts["flash_mb"] = int(field("flash_mb"))
+        if field("psram_mb") == "none" or (field("psram_mb") or "").isdigit():
+            facts["psram_mb"] = int(field("psram_mb")) if field("psram_mb") != "none" else 0
+        out[ident[1]] = facts
+    return out
+
+
 def candidates(text):
     row = re.compile(r"^    \{" + STR + ", " + STR + ", " + STR + r", (BUS_\w+), (-?\d+), (-?\d+), \{([^}]*)\}, \{([^}]*)\}, "
                      r"(\d+), \{([^}]*)\}, (true|false), (true|false), (true|false)\},?$")
@@ -81,6 +109,11 @@ def build(text, source):
     return c
 
 
+def add_hardware(c, facts):
+    c["boards"] = [{**b, **facts.get(b["id"], {})} for b in c["boards"]]
+    return c
+
+
 def dumps(c):
     return json.dumps(c, indent=1, ensure_ascii=False) + "\n"
 
@@ -88,6 +121,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb and psram_mb to corpus.json")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()
@@ -96,9 +130,10 @@ def main():
         ok = c.get("format") == "probe-corpus" and c.get("v") == 1 and c["candidates"] and dumps(c) == open(OUT).read()
         print("corpus.json ok" if ok else "corpus.json is not probe-corpus v1 as build_corpus.py writes it", file=sys.stderr)
         return 0 if ok else 1
-    if not a.profiles:
-        ap.error("--profiles is required")
-    open(OUT, "w").write(dumps(build(open(a.profiles).read(), a.source)))
+    if not a.profiles and not a.boards:
+        ap.error("--profiles or --boards is required")
+    c = build(open(a.profiles).read(), a.source) if a.profiles else json.load(open(OUT))
+    open(OUT, "w").write(dumps(add_hardware(c, hardware(a.boards)) if a.boards else c))
     return 0
 
 
