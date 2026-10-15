@@ -1,0 +1,52 @@
+# display-fleet's probe side against this pull request's board-fingerprint package. It runs only when the package changed
+# (no run, no check, otherwise) and is not a required check: `pack` is. A red run names the display-fleet commit it tested.
+name: chain with display-fleet
+on:
+  pull_request:
+    paths:
+      - packages/board-fingerprint/**
+      - .github/workflows/chain.yml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chain:
+    name: chain with display-fleet
+    runs-on: [self-hosted, lumilang-tools]
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pull-request
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The runner's GH_PAT reads the private repositories; the pin of lumilang-fleet-api is display-fleet's own.
+      - name: Check out display-fleet main with this package in place of its pin
+        run: |
+          auth='!f() { echo username=x-access-token; echo "password=$GH_PAT"; }; f'
+          git -c credential.helper="$auth" clone --depth 1 https://github.com/OWNER/display-fleet.git "$RUNNER_TEMP/display-fleet"
+          cd "$RUNNER_TEMP/display-fleet"
+          git -c credential.helper="$auth" submodule update --init --depth 1 lumilang-fleet-api
+          echo "DISPLAY_FLEET_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          rm -rf lumilang-tools
+          cp -a "$GITHUB_WORKSPACE/pull-request" lumilang-tools
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r .github/ci-requirements.txt
+      # The same three commands as display-fleet's build.yml steps of these names (HW-34, WEB-34).
+      - name: Probe records against the golden records
+        run: make -C "$RUNNER_TEMP/display-fleet/probe/test/host" golden
+      - name: Fingerprint console against the firmware
+        working-directory: ${{ runner.temp }}/display-fleet
+        env:
+          BOARD_FINGERPRINT_DIR: lumilang-tools/packages/board-fingerprint
+        run: |
+          . "$RUNNER_TEMP/venv/bin/activate"
+          python3 probe/test/test_fp_console.py
+      - name: Detect my board end to end on the host probe
+        working-directory: ${{ runner.temp }}/display-fleet
+        run: |
+          . "$RUNNER_TEMP/venv/bin/activate"
+          python3 tools/e2e_identify.py --host fp_esp32_classic,fp_gt911_s3
+      - if: failure()
+        run: echo "::error::chain broke against display-fleet main at ${DISPLAY_FLEET_SHA:-an unresolved commit}; fix the package, or land the matching display-fleet change first"
