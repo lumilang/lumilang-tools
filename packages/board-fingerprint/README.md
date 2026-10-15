@@ -40,12 +40,14 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
   ...]`, a pin that did not flip unlisted; it is checked, stored and carried whole (`inventoryFromRecord`), and nothing
   ranks or matches on it yet. `buildScan`, `checkScan` and `deriveDecay` keep and re-derive from the raw per-trial times
   (`schema/scan.v1.schema.json`); a library sample may carry that scan beside its record, and `library.json` leaves it out.
-- The matcher (0.4) weighs each attribute by its likelihood ratio: `evidence(x, sample)` is log2 P(x | that board) /
+- The matcher (0.5) weighs each attribute by its likelihood ratio: `evidence(x, sample)` is log2 P(x | that board) /
   P(x | a board not in the library) per attribute (pins, mV, decay, I2C with a GT911's 0x14 read as 0x5D, USB bridge, strap), in integer centibits, so
   both languages add the same integers. A board's `L` is its prior (units in the library; an unseen board's prior is
   the Good-Turing missing mass) plus the evidence of its best sample plus `answerEvidence` of each answer. `match` when
   the best board beats an unseen board by `T_MATCH` and the next board by `T_MARGIN`; `new` when it does not beat an
-  unseen board. Only pins measured on both sides count. Decay only separates: each differing float class (the fall and rise letters; never the
+  unseen board. Only pins measured on both sides count. A pin classed A on one side and F on the other is one class (F) when both
+  read within `A_F_BAND_MV` (50, or the pin's own `spread` if larger) of the probe's `A_F_LINE_MV` (2900) with no analog pull-down reading:
+  a class set by noise is no difference, but it needs both millivolts, so a v2 sample (none on a free pin) never folds. Decay only separates: each differing float class (the fall and rise letters; never the
   pull letter, which on a v2 sweep timed `gpio_config()`) costs the board `decay.diff` centibits up to `decay.cap`, half of it
   (`decay.diff_mixed`) when the two records' `decay.method` differ (a record without one is the old sweep), an agreeing class
   adds nothing (two different boards can agree), a declined pin is not compared, and decay on one side only is neutral. A sample without an I2C scan takes the i2c term of its board's best scanned sample. Flash and PSRAM never enter it: they give `variant` (same,
@@ -122,7 +124,9 @@ Decided 2026-10-13: the probe measures and the API ranks. `rankPinMaps(inventory
 probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c's board-file matching, over
 `corpus.json` (the probe's 157 harvested maps, 7 board files and 38 touch-bus references, built by
 `python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`; `--boards <display-fleet>/boards`
-adds each board file's `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none) and `i2c`, the parts it declares with a bus and an address).
+adds each board file's `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none) and `i2c`, the parts it declares with a bus and an address, and each
+candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a flash size boards of one family ship in several (`FLASH_VARIANTS`: the Sunton
+4827/8048 RGB boards) is `"variants"`, which `agreement` does not compare; the reference states PSRAM as a flag, so no candidate carries a PSRAM size).
 
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
   `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and
@@ -131,8 +135,8 @@ adds each board file's `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none) and `i2
 - A map is impossible on a reserved or unmeasured pin, a pin an answer took, a data line held low, a bus the chip
   cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin. E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
-  files every pin of which reads wired go next (`pin inventory`), then the corpus by score, a touch-bus reference
-  breaking ties; a found backlight keeps only maps that put it there unless that empties the field. At most
+  files every pin of which reads wired go next (`pin inventory`), then the corpus by `agree`, a touch part confirmed on the pair a
+  reference gives the candidate (the part's address answered there), score, a touch-bus reference, then id; a found backlight keeps only maps that put it there unless that empties the field. At most
   `TRY_LIMIT` (6). With nothing drivable left, `out_of_reach` names the best map on a bus the chip cannot drive.
 - `agreement(inventory, boardFile)` (`agreement/1`): a board is offered only when its file does not contradict what was
   detected. Per aspect `agree`, `contradict` or `unknown` (a side does not state it): chip, flash and PSRAM size (within
@@ -140,7 +144,7 @@ adds each board file's `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none) and `i2
   `i2c` (a touch part answered on another pair, or the file declares none; the declared pair scanned clean after power and
   reset were tried; `agree` when a part answered on the declared touch pair or at an address the file declares on that pair), `pins` (the map's rule failed; loaded pins only add score, never `agree`), `strap` (never declared:
   `unknown`). Any contradiction moves the board to `ruled_out` as `{id, by, why, aspects, source: "board file"}`; the rest
-  are ordered by `agree`, then score, then a touch-bus reference, then id, and each candidate carries `agree`, `weak`
+  are ordered as above, and each candidate carries `agree`, `weak`
   (under `WEAK_BELOW` agreeing aspects) and `aspects`. What answered is classified by `i2c_parts.json` (`classifyAnswer(address, identity)`, one table for both languages):
   a codec, expander, RTC or sensor never contradicts, and 0x38, 0x24, 0x3b and 0x40, which a touch part shares with them, are `ambiguous` until an identity read names one.
 - `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,

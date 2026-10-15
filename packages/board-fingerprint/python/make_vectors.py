@@ -193,6 +193,26 @@ def owner_record(**memory):
     return {**record, **memory}
 
 
+def reread(record, readings):
+    """The record with some pins' entries replaced: {gpio: "F10:2904,0,1156~5"}."""
+    return dict(record, pins=" ".join(f"{entry.split('=')[0]}={readings[entry.split('=')[0]]}" if entry.split("=")[0] in readings else entry
+                                      for entry in record["pins"].split(" ")))
+
+
+def band_pairs(owner):
+    """The 7-inch record against itself with the pins it reads under 2900 mV (A) read as F at the other side of the line, and the cases that keep A and F apart."""
+    near = reread(owner, {g: f"F10:{mv},0,1160~3" for g, mv in (("1", 2904), ("6", 2903), ("9", 2910), ("14", 2901), ("15", 2902), ("16", 2905))})
+    far = reread(owner, {g: "F10:3054,0,1160~3" for g in ("1", "6", "9", "14", "15", "16")})
+    analog = reread(owner, {"1": "A10:2896,1500,1156~5"})
+    wide = reread(owner, {"1": "A10:2790,0,1156~120"})
+    return [("A and F within the band of the 2900 mV line on both sides are one class", (owner, near)),
+            ("A against F beyond the band stay different classes", (owner, far)),
+            ("an A read analog by its pull-down is not folded into F", (analog, near)),
+            ("a pin's own spread widens the band round the line", (wide, near)),
+            ("without that spread the same reading is outside the band", (reread(wide, {"1": "A10:2790,0,1156~5"}), near)),
+            ("a sample with no millivolts leaves the classes as they are", (owner, reread(near, {g: "F10" for g in ("1", "6", "9", "14", "15", "16")})))]
+
+
 def rank_inputs():
     """The golden v4 S3 and v3 classic, then the S3 inventory with one input changed per case."""
     base = golden_inventory(GOLDEN_S3)
@@ -217,6 +237,8 @@ def rank_inputs():
          br.inventory_from_record(owner_record(flash={"mb": 4}, i2c=[{"sda": 19, "scl": 20, "a": ["5d"]}]))),
         ("a record that states neither flash nor PSRAM rules nothing out",
          br.inventory_from_record({k: x for k, x in owner_record().items() if k not in ("flash", "psram")})),
+        ("the 7-inch Elecrow (4 MB flash, GT911 on 19/20): candidates declaring other flash or chip drop out, a size boards ship in several is not compared, a confirmed GT911 goes before pin score",
+         br.inventory_from_record(json.load(open(os.path.join(VEC, "inputs", "seven_inch_gt911.json"))))),
         *i2c_answer_inputs(),
     ]
 
@@ -252,6 +274,34 @@ def i2c_class_inputs():
             ("a PCA9554 expander by its defaults", "20", "PCA9554 defaults"), ("a CST816 chip id", "15", "b5"), ("a CST328", "1a", None),
             ("0x24 is a TT21100 or a CH422G", "24", None), ("0x3b is an AXS15231 or an expander", "3b", None), ("an RTC", "51", None),
             ("the other RTC", "68", None), ("an address no part uses", "77", None)]
+
+
+def small_rank_inputs():
+    """Two spi maps, the one a reference gives a GT911 on 19/20 unloaded and the other loaded, ranked after scans that confirm that GT911 or not."""
+    candidate = lambda name, signals: {"id": name, "aliases": "", "controller": "ST7789", "bus": "spi", "w": 240, "h": 320, "sig": signals, "data": [], "data_width": 0}  # noqa: E731
+    corpus = {"boards": [], "candidates": [candidate("confirmed", [10, 11, -1, -1, 12, -1, -1, -1]), candidate("loaded", [1, 2, -1, -1, 3, -1, -1, -1])],
+              "refs": [{"id": "confirmed", "aliases": "", "mcu": "ESP32-S3", "touch": "GT911", "sda": 19, "scl": 20}]}
+    pins = {str(g): {"state": "held_high" if g < 4 else "free"} for g in (1, 2, 3, 10, 11, 12)}
+
+    def scanned(outcome="ok", a=("5d",), pair=(19, 20)):
+        return {"chip": "ESP32-S3", "pins": pins, "taken": [], "touch_bus": {"sda": 19, "scl": 20},
+                "i2c": [{"sda": pair[0], "scl": pair[1], "outcome": outcome, "a": list(a), "id": {}, "source": "i2cscan", "tried": []}]}
+    aliased = dict(corpus, refs=[dict(corpus["refs"][0], id="other", aliases="confirmed")])
+    focal = dict(corpus, refs=[dict(corpus["refs"][0], touch="FT6336")])
+
+    def read_as(identity):
+        found = scanned(a=("38",))
+        found["i2c"][0]["id"] = {"38": identity} if identity else {}
+        return found
+    return [("a GT911 answered at 5d on the pair the reference gives it: that map goes before the one of higher pin score", scanned(), corpus),
+            ("the other GT911 address confirms too", scanned(a=("14",)), corpus),
+            ("another family's address on the pair confirms nothing", scanned(a=("38",)), corpus),
+            ("a scan that did not complete confirms nothing", scanned(outcome="clamped"), corpus),
+            ("the part answered on another pair confirms nothing", scanned(pair=(8, 18)), corpus),
+            ("a reference names a candidate by an alias too", scanned(), aliased),
+            ("an address touch shares with other parts is confirmed by the touch identity read there", read_as("11"), focal),
+            ("the same address without an identity read confirms nothing", read_as(None), focal),
+            ("an address a register read named an expander confirms nothing", read_as("CH422G"), focal)]
 
 
 def line_inputs():
@@ -610,6 +660,10 @@ RULE_CASES = {
                                     "a backlight pin the record", "without a record no pin"]},
     "MR-32": {"repair_candidates": ["the touch part measured on", "a pair measured clamped"]},
     "MR-33": {"repair_candidates": ["a second unit with fewer peers", "symptoms of two classes", "a wrong backlight pin"]},
+    "MR-34": {"rank_small": [""], "rank": ["the 7-inch Elecrow (4 MB flash"]},
+    "MR-35": {"rank": ["the 7-inch Elecrow (4 MB flash"]},
+    "MR-36": {"distance": ["A and F within", "A against F beyond", "an A read analog", "a pin's own spread", "without that spread", "a sample with no millivolts"],
+              "evidence": ["A and F within", "A against F beyond", "an A read analog", "a pin's own spread", "without that spread", "a sample with no millivolts"]},
 }
 
 
@@ -657,6 +711,10 @@ def build():
                        ("one float class differs across methods: half a class", (no_fall, sunton)),
                        ("one float class differs on one method: a whole class", (no_fall, owner))):
         v["evidence"].append({"name": name, "in": list(pair), "out": bf.evidence(*(bf.parse_record(x)["record"] for x in pair))})
+    for name, pair in band_pairs(owner):
+        records = [bf.parse_record(x)["record"] for x in pair]
+        v["distance"].append({"name": name, "in": list(pair), "out": finite(bf.distance(*records))})
+        v["evidence"].append({"name": name, "in": list(pair), "out": bf.evidence(*records)})
     v["answer_evidence"] = [{"name": c["name"], "in": c["in"], "out": bf.answer_evidence(*c["in"])}
                             for c in cases["answer_evidence"]]
     v["questions"] = []
@@ -704,6 +762,7 @@ def build():
                                                                                    "confirmed": {"0x20": "PCA9554 defaults"}, "acked_only": []}],
                                                                         "record": {"i2c": [{"sda": 19, "scl": 45, "a": ["5d"]}]}})]]
     v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs()]
+    v["rank_small"] = [{"name": n, "in": {"inventory": inv, "corpus": small}, "out": br.rank_pin_maps(inv, small)} for n, inv, small in small_rank_inputs()]
     decayed = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("decay")]
     pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
     undecayed = {k: x for k, x in run["record"].items() if k not in ("decay", "temp_dc", "cpu_mhz")}

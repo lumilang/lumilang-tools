@@ -2,7 +2,7 @@
 generated probe/main/board_profiles.h, so the fleet API ranks against exactly what the probe ranked against.
 
     python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h [--source <commit>] [--boards <display-fleet>/boards]
-    python3 python/build_corpus.py --boards <display-fleet>/boards     only refresh each board file's chip, flash, PSRAM and I2C devices in corpus.json
+    python3 python/build_corpus.py --boards <display-fleet>/boards     only refresh each board file's and candidate's chip, flash, PSRAM and I2C devices in corpus.json
     python3 python/build_corpus.py --check     exit 1 unless corpus.json is probe-corpus v1 as this writes it
 """
 
@@ -110,6 +110,23 @@ def hardware(directory):
     return out
 
 
+# Sunton 4827/8048 RGB boards: the sources state 16 MB, the bench 4827S043C unit (2026-09-14) and a 7-inch Elecrow read 4 MB.
+FLASH_VARIANTS = ("esp32_4827s043c", "esp32_8048s070", "esp32_8048s070c")
+
+
+def reference(path):
+    """Each reference-corpus entry's declared chip and flash_mb; a size boards ship in several is `variants`, which agreement/1 does not compare."""
+    out = {}
+    for entry in json.load(open(path))["boards"]:
+        facts = {}
+        if re.fullmatch(r"ESP32(-[A-Z0-9]+)?", entry.get("mcu") or ""):
+            facts["chip"] = entry["mcu"]
+        if isinstance((entry.get("module") or {}).get("flash_mb"), int):
+            facts["flash_mb"] = "variants" if entry["id"] in FLASH_VARIANTS else entry["module"]["flash_mb"]
+        out[entry["id"]] = facts
+    return out
+
+
 def candidates(text):
     row = re.compile(r"^    \{" + STR + ", " + STR + ", " + STR + r", (BUS_\w+), (-?\d+), (-?\d+), \{([^}]*)\}, \{([^}]*)\}, "
                      r"(\d+), \{([^}]*)\}, (true|false), (true|false), (true|false)\},?$")
@@ -146,8 +163,9 @@ def build(text, source):
     return c
 
 
-def add_hardware(c, facts):
+def add_hardware(c, facts, declared):
     c["boards"] = [{**b, **facts.get(b["id"], {})} for b in c["boards"]]
+    c["candidates"] = [{**b, **{key: value for key, value in facts.get(b["id"], declared.get(b["id"], {})).items() if key != "i2c"}} for b in c["candidates"]]
     return c
 
 
@@ -158,7 +176,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
-    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb, psram_mb and I2C devices to corpus.json")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb, psram_mb and I2C devices to corpus.json, and each candidate's chip and flash_mb from reference/board-corpus.json")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()
@@ -170,7 +188,7 @@ def main():
     if not a.profiles and not a.boards:
         ap.error("--profiles or --boards is required")
     c = build(open(a.profiles).read(), a.source) if a.profiles else json.load(open(OUT))
-    open(OUT, "w").write(dumps(add_hardware(c, hardware(a.boards)) if a.boards else c))
+    open(OUT, "w").write(dumps(add_hardware(c, hardware(a.boards), reference(os.path.join(a.boards, "reference", "board-corpus.json"))) if a.boards else c))
     return 0
 
 

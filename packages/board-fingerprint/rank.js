@@ -3,7 +3,7 @@
 // discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
-import { i2cScans, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
+import { classifyAnswer, i2cScans, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import { RISKY_STRAPS, decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
@@ -80,6 +80,9 @@ const agrees = (c, f) => (c.bus === "unknown" || f.bus === "unknown" || c.bus ==
   (!(f.w > 0 && f.h > 0 && c.w > 0 && c.h > 0) || (c.w === f.w && c.h === f.h) || (c.w === f.h && c.h === f.w));
 const listed = (list, name) => !!name && list.split(",").map((x) => x.trim()).includes(name);
 const namedByRef = (c, ref) => !!ref && (ref.id === c.id || listed(ref.aliases, c.id) || listed(c.aliases, ref.id));
+/** A reference naming this candidate puts a touch part on a pair that answered in the record's I2C scan, at an address that part uses and classifyAnswer() calls touch. */
+const touchConfirmed = (candidate, inventory, references) => references.some((reference) => namedByRef(candidate, reference) && (inventory.i2c ?? []).some((scan) => scan.outcome === "ok"
+  && scan.sda === reference.sda && scan.scl === reference.scl && partsNamed(reference.touch).some((part) => part.addresses.some((address) => scan.a.includes(address) && classifyAnswer(address, scan.id?.[address]) === "touch"))));
 
 /** pins.c probe_match_boards_by_pins(): board files every claimed pin of which the chip has, and those tried first. */
 function pinMatches(inv, corpus) {
@@ -167,7 +170,7 @@ function touchBus(list, sda, scl, get) {
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
  * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW) and
- * `aspects` (agreement()). Order, after the board file: agree, then score, then a touch-bus reference naming it, then id. A board whose file
+ * `aspects` (agreement()). Order, after the board file: agree, then a touch part confirmed on the pair a reference gives it, then score, then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered.
  */
 export function rankPinMaps(inv, corpus) {
@@ -187,7 +190,8 @@ export function rankPinMaps(inv, corpus) {
     ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
   let score = fits.map((f) => f.score);
   const files = new Map(corpus.boards.map((b) => [b.id, b]));
-  const agreements = C.map((c, i) => agreement(inv, files.get(c.id), fits[i]));
+  const agreements = C.map((c, i) => agreement(inv, files.get(c.id) ?? c, fits[i]));
+  const confirmed = C.map((c) => +touchConfirmed(c, inv, corpus.refs));
   C.forEach((c, i) => {
     if (score[i] < 0 || !agreements[i].contradictions.length) return;
     ruledOut.push({ id: c.id, ...agreements[i].contradictions[0], aspects: agreements[i].aspects, source: "board file" });
@@ -207,7 +211,7 @@ export function rankPinMaps(inv, corpus) {
   }
 
   const outranks = (i, j, byRef) => {
-    const keys = [[agreements[i].agree, agreements[j].agree], [score[i], score[j]], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
+    const keys = [[agreements[i].agree, agreements[j].agree], [confirmed[i], confirmed[j]], [score[i], score[j]], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
     for (const [mine, theirs] of keys) if (mine !== theirs) return mine > theirs;
     return C[i].id < C[j].id;
   };
