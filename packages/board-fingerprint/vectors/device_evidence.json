@@ -3,6 +3,7 @@
  "cases": [
   {
    "name": "the 4827S043 run's stage-2 GT911 on 19/20",
+   "rule": "MR-22",
    "in": {
     "lines": [
      {
@@ -2008,6 +2009,7 @@
   },
   {
    "name": "a GT911 at 0x14 with its id read: the 0x5D boards agree",
+   "rule": "MR-22",
    "in": {
     "lines": [
      {
@@ -2580,6 +2582,7 @@
   },
   {
    "name": "an FT part at 0x38 on 19/20: another touch part on the GT911 boards' pair",
+   "rule": "MR-22",
    "in": {
     "lines": [
      {
@@ -3148,6 +3151,7 @@
   },
   {
    "name": "a CST816 on 33/32: the capacitive variant agrees, the resistive one has SPI touch",
+   "rule": "MR-22",
    "in": {
     "lines": [
      {
@@ -3421,6 +3425,7 @@
   },
   {
    "name": "silent after its reset and supply were tried: weak evidence against",
+   "rule": "MR-22",
    "in": {
     "lines": [
      {
@@ -3541,6 +3546,7 @@
   },
   {
    "name": "a CH422G alone on 8/9 with the GT911 asleep: unknown, not against",
+   "rule": "MR-22",
    "in": {
     "lines": [
      {
@@ -3696,6 +3702,7 @@
   },
   {
    "name": "an expander, a PMU and FT on 12/11: CoreS3's parts agree",
+   "rule": "MR-22",
    "in": {
     "lines": [
      {

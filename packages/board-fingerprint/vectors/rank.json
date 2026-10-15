@@ -3,6 +3,12 @@
  "cases": [
   {
    "name": "golden fp_host_v4_s3 (v4), its last record (panel driven) and console",
+   "rule": [
+    "MR-1",
+    "MR-2",
+    "MR-6",
+    "MR-14"
+   ],
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 4,
@@ -518,6 +524,7 @@
   },
   {
    "name": "golden dev-35984978-esp32-classic (v3): a classic's maps",
+   "rule": "MR-23",
    "in": {
     "chip": "ESP32",
     "flash_mb": 4,
@@ -984,6 +991,7 @@
   },
   {
    "name": "an e-paper answer: parallel maps are cut",
+   "rule": "MR-8",
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 4,
@@ -1499,6 +1507,10 @@
   },
   {
    "name": "the touch bus names one board file: it is tried first and maps disagreeing with it are cut",
+   "rule": [
+    "MR-9",
+    "MR-21"
+   ],
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 4,
@@ -2017,6 +2029,7 @@
   },
   {
    "name": "the named board file's bus is out of this chip's reach: refused, nothing ranked",
+   "rule": "MR-7",
    "in": {
     "chip": "ESP32",
     "flash_mb": 4,
@@ -2294,6 +2307,7 @@
   },
   {
    "name": "a found backlight keeps only maps that put it there",
+   "rule": "MR-10",
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 4,
@@ -2709,6 +2723,7 @@
   },
   {
    "name": "a backlight no map uses empties the field, so the filter is backed out",
+   "rule": "MR-10",
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 4,
@@ -3224,6 +3239,7 @@
   },
   {
    "name": "a pin an answer took rules out every map using it",
+   "rule": "MR-6",
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 4,
@@ -3933,6 +3949,10 @@
   },
   {
    "name": "on a C3 only spi maps are drivable",
+   "rule": [
+    "MR-2",
+    "MR-7"
+   ],
    "in": {
     "chip": "ESP32-C3",
     "flash_mb": 4,
@@ -4429,6 +4449,7 @@
   },
   {
    "name": "on a P4 nothing is drivable: the best off-bus map is named",
+   "rule": "MR-7",
    "in": {
     "chip": "ESP32-P4",
     "flash_mb": 4,
@@ -4761,6 +4782,7 @@
   },
   {
    "name": "a GT911 on 19/20 puts the reference's map first among equals",
+   "rule": "MR-21",
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 4,
@@ -5279,6 +5301,13 @@
   },
   {
    "name": "the owner's 16 MB flash and 8 MB PSRAM rule out m5dial (8 MB, none) and the C3 board; matching boards go first",
+   "rule": [
+    "MR-2",
+    "MR-11",
+    "MR-12",
+    "MR-13",
+    "MR-21"
+   ],
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 16,
@@ -5911,6 +5940,7 @@
   },
   {
    "name": "a record of 8 MB flash and no PSRAM matches m5dial: it is ranked, first by evidence",
+   "rule": "MR-2",
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": 8,
@@ -7241,6 +7271,11 @@
   },
   {
    "name": "a record that states neither flash nor PSRAM rules nothing out",
+   "rule": [
+    "MR-2",
+    "MR-12",
+    "MR-13"
+   ],
    "in": {
     "chip": "ESP32-S3",
     "flash_mb": null,

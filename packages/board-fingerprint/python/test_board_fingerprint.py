@@ -6,6 +6,7 @@
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -21,7 +22,13 @@ import make_vectors as mv  # noqa: E402
 
 
 def cases(name):
-    return json.load(open(os.path.join(ROOT, "vectors", f"{name}.json")))["cases"]
+    """A case's optional "rule" (an MR id or a list) names the matcher rule it demonstrates; it never changes the run."""
+    found = json.load(open(os.path.join(ROOT, "vectors", f"{name}.json")))["cases"]
+    for case in found:
+        ids = case.get("rule", [])
+        ids = [ids] if isinstance(ids, str) else ids
+        assert all(re.fullmatch(r"MR-[1-9][0-9]*", rule) for rule in ids), f"{name}: {case['name']}"
+    return found
 
 
 def norm(x):

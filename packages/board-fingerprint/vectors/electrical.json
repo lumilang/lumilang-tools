@@ -3,6 +3,7 @@
  "cases": [
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / corpus:esp32_4827s043c 2026-09-18-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -81,6 +82,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / corpus:esp32_4827s043c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -161,6 +163,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / corpus:ttgo_t4_display ttgo-t4-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -223,6 +226,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / esp32-4848s040c 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -292,6 +296,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / esp32-4848s040c 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -361,6 +366,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / esp32-4848s040c 2026-09-18c-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -430,6 +436,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -510,6 +517,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -590,6 +598,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -670,6 +679,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -739,6 +749,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -808,6 +819,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -888,6 +900,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-14-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -957,6 +970,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / corpus:esp32_4827s043c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1037,6 +1051,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / corpus:ttgo_t4_display ttgo-t4-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1099,6 +1114,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / esp32-4848s040c 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1168,6 +1184,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / esp32-4848s040c 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1237,6 +1254,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / esp32-4848s040c 2026-09-18c-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1306,6 +1324,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1386,6 +1405,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1466,6 +1486,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1546,6 +1567,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1615,6 +1637,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1684,6 +1707,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1764,6 +1788,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-18-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1833,6 +1858,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / corpus:ttgo_t4_display ttgo-t4-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1897,6 +1923,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -1968,6 +1995,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2039,6 +2067,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-18c-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2110,6 +2139,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2192,6 +2222,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2274,6 +2305,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2356,6 +2388,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2427,6 +2460,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2498,6 +2532,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2580,6 +2615,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2651,6 +2687,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / esp32-4848s040c 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2704,6 +2741,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / esp32-4848s040c 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2757,6 +2795,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / esp32-4848s040c 2026-09-18c-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2810,6 +2849,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2874,6 +2914,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -2938,6 +2979,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3002,6 +3044,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3055,6 +3098,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3108,6 +3152,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3172,6 +3217,7 @@
   },
   {
    "name": "corpus:ttgo_t4_display ttgo-t4-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3225,6 +3271,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / esp32-4848s040c 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3285,6 +3332,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / esp32-4848s040c 2026-09-18c-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3345,6 +3393,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3416,6 +3465,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3487,6 +3537,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3558,6 +3609,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3618,6 +3670,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3678,6 +3731,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3749,6 +3803,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18a-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3809,6 +3864,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / esp32-4848s040c 2026-09-18c-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3869,6 +3925,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -3940,6 +3997,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4011,6 +4069,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4082,6 +4141,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4142,6 +4202,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4202,6 +4263,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4273,6 +4335,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18b-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4333,6 +4396,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18c-inv / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4404,6 +4468,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18c-inv / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4475,6 +4540,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18c-inv / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4546,6 +4612,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18c-inv / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4606,6 +4673,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18c-inv / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4666,6 +4734,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18c-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4737,6 +4806,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-18c-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4797,6 +4867,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4879,6 +4950,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -4961,6 +5033,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5032,6 +5105,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5103,6 +5177,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5185,6 +5260,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5256,6 +5332,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5338,6 +5415,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5409,6 +5487,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5480,6 +5559,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5562,6 +5642,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5633,6 +5714,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-20-decay / nm-epd-420 2026-09-18a-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5704,6 +5786,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-20-decay / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5775,6 +5858,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-20-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5857,6 +5941,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-20-decay / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5928,6 +6013,7 @@
   },
   {
    "name": "nm-epd-420 2026-09-18a-inv / nm-epd-420 2026-09-18b-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -5988,6 +6074,7 @@
   },
   {
    "name": "nm-epd-420 2026-09-18a-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -6059,6 +6146,7 @@
   },
   {
    "name": "nm-epd-420 2026-09-18a-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -6119,6 +6207,7 @@
   },
   {
    "name": "nm-epd-420 2026-09-18b-inv / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -6190,6 +6279,7 @@
   },
   {
    "name": "nm-epd-420 2026-09-18b-inv / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -6250,6 +6340,7 @@
   },
   {
    "name": "nm-epd-420 2026-09-19-decay / nm-epd-420 2026-09-19-inv",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -6321,6 +6412,7 @@
   },
   {
    "name": "the owner's run against the 4848",
+   "rule": "MR-28",
    "in": [
     {
      "t": "fp",

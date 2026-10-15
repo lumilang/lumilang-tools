@@ -3,6 +3,7 @@
  "cases": [
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -98,6 +99,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -193,6 +195,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -288,6 +291,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -383,6 +387,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -478,6 +483,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -573,6 +579,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -668,6 +675,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -763,6 +771,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -858,6 +867,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-20-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -953,6 +963,7 @@
   },
   {
    "name": "the owner's run against the 4848",
+   "rule": "MR-27",
    "in": [
     {
      "t": "fp",
@@ -1051,6 +1062,7 @@
   },
   {
    "name": "flash size differs",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -1142,6 +1154,7 @@
   },
   {
    "name": "PSRAM mode differs",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,
@@ -1233,6 +1246,7 @@
   },
   {
    "name": "PSRAM absent on one side",
+   "rule": "MR-27",
    "in": [
     {
      "v": 2,

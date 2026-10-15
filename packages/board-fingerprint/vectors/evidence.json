@@ -3,6 +3,7 @@
  "cases": [
   {
    "name": "different chip families never match",
+   "rule": "MR-16",
    "in": [
     {
      "v": 2,
@@ -31,6 +32,7 @@
   },
   {
    "name": "costs: free vs loaded 1, loaded vs loaded 0.5, active is soft, unstable is active",
+   "rule": "MR-16",
    "in": [
     {
      "v": 2,
@@ -70,6 +72,7 @@
   },
   {
    "name": "owned, reserved and missing pins are not compared",
+   "rule": "MR-16",
    "in": [
     {
      "v": 2,
@@ -109,6 +112,7 @@
   },
   {
    "name": "mV differs by 3 classes or more on analog",
+   "rule": "MR-19",
    "in": [
     {
      "v": 2,
@@ -148,6 +152,10 @@
   },
   {
    "name": "capacity never enters the distance; usb vid and strap do",
+   "rule": [
+    "MR-15",
+    "MR-20"
+   ],
    "in": [
     {
      "v": 2,
@@ -207,6 +215,7 @@
   },
   {
    "name": "decay compared on six or more shared pins",
+   "rule": "MR-18",
    "in": [
     {
      "v": 2,
@@ -268,6 +277,7 @@
   },
   {
    "name": "decay on five shared pins is not compared",
+   "rule": "MR-18",
    "in": [
     {
      "v": 2,
@@ -329,6 +339,7 @@
   },
   {
    "name": "i2c: shared pair, an ID read on both splits one address",
+   "rule": "MR-17",
    "in": [
     {
      "v": 2,
@@ -400,6 +411,7 @@
   },
   {
    "name": "a stored full-sweep m compares as the quick form's n, at compare time only",
+   "rule": "MR-18",
    "in": [
     {
      "v": 2,
@@ -461,6 +473,7 @@
   },
   {
    "name": "a v4 scan against an old-sweep sample: the methods differ and no float class does",
+   "rule": "MR-18",
    "in": [
     {
      "t": "fp",
@@ -747,6 +760,7 @@
   },
   {
    "name": "one float class differs across methods: half a class",
+   "rule": "MR-18",
    "in": [
     {
      "t": "fp",
@@ -1033,6 +1047,7 @@
   },
   {
    "name": "one float class differs on one method: a whole class",
+   "rule": "MR-18",
    "in": [
     {
      "t": "fp",
