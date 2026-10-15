@@ -2,7 +2,7 @@
 // questions, the library loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific.
 // python/board_fingerprint.py is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
 export const RECORD_V = 4;
 /** Record versions this build reads: v2 and v3 are what older firmware and the panel send and what is stored. */
@@ -25,11 +25,11 @@ export const CONTRIBUTION_LICENCE_TEXT =
 export const EXPERIMENTAL =
   "Board identification is experimental: it only gets better with real setups, so it often says a board is new.";
 
-/** Matcher constants (probe/FINGERPRINT.md §2.2). A change is a minor version. */
+/** Matcher constants (probe/FINGERPRINT.md §2.2). A change is a minor version. DECAY_CAP: most centibits decay takes off a board, never adds (a 7-inch and a 4.3-inch board agree on 21 of 25 pins). */
 export const K = Object.freeze({
   T_PINS: 0.4, T_DECAY: 0.8, T_UNIT: 0.15, MARGIN_X: 1.5, MARGIN_ADD: 0.1, MIN_LOADED: 4, MIN_DECAY: 6,
   MV_DIFF: 3, W_DECAY: 0.5, W_I2C: 0.3, W_USB: 0.1, W_STRAP: 0.05,
-  Q_MIN_GAIN: 0.2, Q_MAX: 3, Q_MAX_OPTIONS: 8, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 3072,
+  DECAY_CAP: 200, Q_MIN_GAIN: 0.2, Q_MAX: 3, Q_MAX_OPTIONS: 8, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 3072,
 });
 
 export const CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"];
@@ -910,7 +910,7 @@ export function evidence(x, s, model = MODEL) {
     const D = decayPins(x, s, G);
     if (D.length >= model.thresholds.MIN_DECAY) {
       decayCompared = true;
-      for (const g of D) decay += x.decay[g] === s.decay[g] ? model.decay.same : model.decay.diff;
+      decay = Math.max(-K.DECAY_CAP, model.decay.diff * D.filter((g) => x.decay[g] !== s.decay[g]).length) || 0; // || 0: no -0
     }
   }
   let i2c = 0;
@@ -970,6 +970,19 @@ function priors(play, model) {
   return [prior, cb(pn)];
 }
 
+/** A board's best sample by total evidence; one without an I2C scan takes the i2c term of the board's best scanned sample, as unknown is not absent. */
+function bestSample(record, samples, model) {
+  const rows = samples.map((s) => ({ s, ev: evidence(record, s.fp, model), scanned: record.i2c !== null && s.fp.i2c !== null }));
+  let known = null;
+  for (const row of rows) if (row.scanned && (known === null || row.ev.e > known.ev.e)) known = row;
+  let best = null;
+  for (const row of rows) {
+    const ev = row.scanned || known === null ? row.ev : { ...row.ev, e: row.ev.e + known.ev.i2c, i2c: known.ev.i2c };
+    if (best === null || ev.e > best.ev.e) best = { ev, s: row.s };
+  }
+  return best;
+}
+
 /**
  * Match a normalised record against a loaded library (probe/FINGERPRINT.md §2.2-2.3, §4): each board's log-odds
  * L = prior + evidence of its best sample + evidence of the answers, against an unseen board's prior.
@@ -995,12 +1008,7 @@ export function match(record, library, opts = {}) {
     const [prior, ln] = priors(play, m);
     lNew = ln;
     for (const [id, ss] of play) {
-      let best = null;
-      for (const s of ss) {
-        const ev = evidence(record, s.fp, m);
-        if (best === null || ev.e > best.ev.e) best = { ev, s };
-      }
-      const { ev, s } = best;
+      const { ev, s } = bestSample(record, ss, m);
       const attrs = own(cat, id) ? cat[id].attrs ?? null : null;
       let ans = 0;
       for (const q of QUESTIONS) ans += answerEvidence(q.id, answers[q.id], attrs, m);

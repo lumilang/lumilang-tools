@@ -43,7 +43,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -57,15 +57,15 @@
     "candidates": [
      {
       "board": "sim-28",
-      "L": 3217,
+      "L": 2429,
       "p": 1.0,
-      "e": 4040,
+      "e": 3252,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 2423,
        "mv": 708,
-       "decay": 588,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -77,79 +77,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-01",
-      "L": -3318,
-      "p": 0.0,
-      "e": -2495,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2018,
-       "mv": -186,
-       "decay": -612,
-       "i2c": 0,
-       "usb": 125,
-       "strap": 196
-      },
-      "d": 0.972141,
-      "loaded": 22,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-27",
-      "L": -4149,
-      "p": 0.0,
-      "e": -3326,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1384,
-       "mv": 0,
-       "decay": -1064,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.102346,
-      "loaded": 22,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-04",
-      "L": -4233,
-      "p": 0.0,
-      "e": -3410,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1676,
-       "mv": 0,
-       "decay": -1372,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.109384,
-      "loaded": 22,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-12",
-      "L": -4248,
+      "L": -2532,
       "p": 0.0,
-      "e": -3425,
+      "e": -1709,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1526,
        "mv": -304,
-       "decay": -1916,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -161,37 +98,58 @@
       "sample": "s1"
      },
      {
-      "board": "sim-15",
-      "L": -4913,
+      "board": "sim-01",
+      "L": -2906,
       "p": 0.0,
-      "e": -4090,
+      "e": -2083,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2042,
-       "mv": -304,
-       "decay": -1382,
+       "pins": -2018,
+       "mv": -186,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 0.972141,
+      "loaded": 22,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -3061,
+      "p": 0.0,
+      "e": -2238,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1676,
+       "mv": 0,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
       },
-      "d": 1.254301,
-      "loaded": 21,
+      "d": 1.109384,
+      "loaded": 22,
       "decay": true,
-      "variant": "same",
+      "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-21",
-      "L": -4979,
+      "L": -3253,
       "p": 0.0,
-      "e": -4156,
+      "e": -2430,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2035,
        "mv": 0,
-       "decay": -1926,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": 196
@@ -203,16 +161,58 @@
       "sample": "s1"
      },
      {
-      "board": "sim-08",
-      "L": -4988,
+      "board": "sim-27",
+      "L": -3285,
       "p": 0.0,
-      "e": -4165,
+      "e": -2462,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1384,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.102346,
+      "loaded": 22,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-13",
+      "L": -3469,
+      "p": 0.0,
+      "e": -2646,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2463,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 1.218093,
+      "loaded": 23,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-08",
+      "L": -3662,
+      "p": 0.0,
+      "e": -2839,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1752,
        "mv": 0,
-       "decay": -1526,
+       "decay": -200,
        "i2c": 0,
        "usb": -400,
        "strap": -487
@@ -224,37 +224,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-29",
-      "L": -5009,
-      "p": 0.0,
-      "e": -4186,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2234,
-       "mv": -304,
-       "decay": -1444,
-       "i2c": 0,
-       "usb": -400,
-       "strap": 196
-      },
-      "d": 1.163275,
-      "loaded": 26,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
       "board": "sim-03",
-      "L": -5261,
+      "L": -3709,
       "p": 0.0,
-      "e": -4438,
+      "e": -2886,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2482,
        "mv": 0,
-       "decay": -1752,
+       "decay": -200,
        "i2c": 0,
        "usb": -400,
        "strap": 196
@@ -263,6 +242,27 @@
       "loaded": 25,
       "decay": true,
       "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -3731,
+      "p": 0.0,
+      "e": -2908,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2042,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.254301,
+      "loaded": 21,
+      "decay": true,
+      "variant": "same",
       "sample": "s1"
      }
     ],
@@ -306,7 +306,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -580,29 +580,29 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "match",
     "best": "sim-06",
     "d": 0.395161,
-    "p": 1.0,
+    "p": 0.979,
     "unit": "new",
     "variant": "other",
-    "p_new": 0.0,
+    "p_new": 0.021,
     "candidates": [
      {
       "board": "sim-06",
-      "L": 1227,
-      "p": 1.0,
-      "e": 2050,
+      "L": 541,
+      "p": 0.979,
+      "e": 1364,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 1007,
        "mv": 236,
-       "decay": 486,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -614,58 +614,58 @@
       "sample": "s1"
      },
      {
-      "board": "sim-02",
-      "L": -3106,
+      "board": "sim-15",
+      "L": -2823,
       "p": 0.0,
-      "e": -2283,
+      "e": -2000,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2608,
+       "pins": -1438,
        "mv": 0,
-       "decay": 4,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
-       "strap": 196
+       "strap": -487
       },
-      "d": 1.075269,
-      "loaded": 18,
+      "d": 1.440819,
+      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-22",
-      "L": -3183,
+      "board": "sim-04",
+      "L": -3036,
       "p": 0.0,
-      "e": -2360,
+      "e": -2213,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2531,
+       "pins": -1651,
        "mv": 0,
-       "decay": -150,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
-       "strap": 196
+       "strap": -487
       },
-      "d": 1.081594,
-      "loaded": 17,
+      "d": 1.290783,
+      "loaded": 14,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-18",
-      "L": -3250,
+      "L": -3218,
       "p": 0.0,
-      "e": -2427,
+      "e": -2395,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2516,
        "mv": 0,
-       "decay": -232,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -677,100 +677,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-13",
-      "L": -3678,
-      "p": 0.0,
-      "e": -2855,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1881,
-       "mv": 0,
-       "decay": -612,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.168952,
-      "loaded": 16,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-21",
-      "L": -3842,
-      "p": 0.0,
-      "e": -3019,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1909,
-       "mv": 0,
-       "decay": -232,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.336636,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-12",
-      "L": -3913,
-      "p": 0.0,
-      "e": -3090,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1962,
-       "mv": 0,
-       "decay": -766,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.305914,
-      "loaded": 15,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-26",
-      "L": -4095,
-      "p": 0.0,
-      "e": -3272,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1990,
-       "mv": 0,
-       "decay": -920,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.255376,
-      "loaded": 15,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-16",
-      "L": -4338,
+      "L": -3228,
       "p": 0.0,
-      "e": -3515,
+      "e": -2405,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2222,
        "mv": -304,
-       "decay": -1310,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -782,22 +698,106 @@
       "sample": "s1"
      },
      {
-      "board": "sim-11",
-      "L": -4460,
+      "board": "sim-22",
+      "L": -3233,
       "p": 0.0,
-      "e": -3637,
+      "e": -2410,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2455,
+       "pins": -2531,
        "mv": 0,
-       "decay": -304,
+       "decay": -200,
        "i2c": 0,
-       "usb": -391,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 1.081594,
+      "loaded": 17,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-13",
+      "L": -3266,
+      "p": 0.0,
+      "e": -2443,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1881,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
        "strap": -487
       },
-      "d": 1.218311,
-      "loaded": 17,
+      "d": 1.168952,
+      "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-02",
+      "L": -3310,
+      "p": 0.0,
+      "e": -2487,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2608,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 1.075269,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-12",
+      "L": -3347,
+      "p": 0.0,
+      "e": -2524,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1962,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.305914,
+      "loaded": 15,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-09",
+      "L": -3374,
+      "p": 0.0,
+      "e": -2551,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1989,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.352151,
+      "loaded": 15,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -843,7 +843,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -1114,29 +1114,26 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
-    "decision": "match",
+    "decision": "new",
+    "reason": "evidence",
     "best": "sim-18",
-    "d": 0.706745,
-    "p": 0.982,
-    "unit": "new",
-    "variant": "same",
-    "p_new": 0.018,
+    "p_new": 0.913,
     "candidates": [
      {
       "board": "sim-18",
-      "L": 558,
-      "p": 0.982,
-      "e": 1381,
+      "L": -354,
+      "p": 0.087,
+      "e": 469,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 230,
        "mv": 118,
-       "decay": 712,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -1148,16 +1145,100 @@
       "sample": "s1"
      },
      {
-      "board": "sim-02",
-      "L": -2615,
+      "board": "sim-16",
+      "L": -2105,
       "p": 0.0,
-      "e": -1792,
+      "e": -1282,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1403,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 1.260369,
+      "loaded": 14,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-25",
+      "L": -2251,
+      "p": 0.0,
+      "e": -1428,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1033,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": 196
+      },
+      "d": 1.333871,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-12",
+      "L": -2276,
+      "p": 0.0,
+      "e": -1453,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -891,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.212634,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -2539,
+      "p": 0.0,
+      "e": -1716,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1154,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.434409,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-02",
+      "L": -2583,
+      "p": 0.0,
+      "e": -1760,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1881,
        "mv": 0,
-       "decay": -232,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -1170,15 +1251,15 @@
      },
      {
       "board": "sim-06",
-      "L": -2885,
+      "L": -2853,
       "p": 0.0,
-      "e": -2062,
+      "e": -2030,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2151,
        "mv": 0,
-       "decay": -232,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -1190,37 +1271,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-21",
-      "L": -3239,
+      "board": "sim-05",
+      "L": -3025,
       "p": 0.0,
-      "e": -2416,
+      "e": -2202,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1460,
+       "pins": -1124,
        "mv": 0,
-       "decay": -78,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": -487
       },
-      "d": 1.308602,
-      "loaded": 12,
+      "d": 1.387327,
+      "loaded": 14,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-26",
-      "L": -3280,
+      "L": -3094,
       "p": 0.0,
-      "e": -2457,
+      "e": -2271,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1405,
        "mv": -304,
-       "decay": -386,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
@@ -1232,106 +1313,22 @@
       "sample": "s1"
      },
      {
-      "board": "sim-12",
-      "L": -3458,
-      "p": 0.0,
-      "e": -2635,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -891,
-       "mv": 0,
-       "decay": -1382,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.212634,
-      "loaded": 12,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-22",
-      "L": -3539,
+      "L": -3199,
       "p": 0.0,
-      "e": -2716,
+      "e": -2376,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2497,
        "mv": 0,
-       "decay": -540,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
       },
       "d": 1.143264,
       "loaded": 17,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-16",
-      "L": -3595,
-      "p": 0.0,
-      "e": -2772,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1403,
-       "mv": 0,
-       "decay": -1690,
-       "i2c": 0,
-       "usb": 125,
-       "strap": 196
-      },
-      "d": 1.260369,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-13",
-      "L": -4001,
-      "p": 0.0,
-      "e": -3178,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2430,
-       "mv": 0,
-       "decay": -386,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.230444,
-      "loaded": 16,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -4439,
-      "p": 0.0,
-      "e": -3616,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1033,
-       "mv": 0,
-       "decay": -2388,
-       "i2c": 0,
-       "usb": -391,
-       "strap": 196
-      },
-      "d": 1.333871,
-      "loaded": 12,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -1377,7 +1374,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -1648,7 +1645,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -1662,15 +1659,15 @@
     "candidates": [
      {
       "board": "sim-29",
-      "L": 3171,
+      "L": 1947,
       "p": 1.0,
-      "e": 3994,
+      "e": 2770,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 2277,
        "mv": 236,
-       "decay": 1060,
+       "decay": -164,
        "i2c": 0,
        "usb": 225,
        "strap": 196
@@ -1682,58 +1679,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-15",
-      "L": -4117,
-      "p": 0.0,
-      "e": -3294,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1909,
-       "mv": 0,
-       "decay": -540,
-       "i2c": 0,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.329211,
-      "loaded": 18,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -4401,
-      "p": 0.0,
-      "e": -3578,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2622,
-       "mv": 0,
-       "decay": -78,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.272888,
-      "loaded": 21,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-12",
-      "L": -4505,
+      "L": -3097,
       "p": 0.0,
-      "e": -3682,
+      "e": -2274,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1608,
        "mv": -304,
-       "decay": -1608,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
@@ -1745,37 +1700,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-08",
-      "L": -4605,
-      "p": 0.0,
-      "e": -3782,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2374,
-       "mv": 0,
-       "decay": -1146,
-       "i2c": 0,
-       "usb": 225,
-       "strap": -487
-      },
-      "d": 1.30192,
-      "loaded": 21,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-05",
-      "L": -4766,
+      "L": -3512,
       "p": 0.0,
-      "e": -3943,
+      "e": -2689,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1611,
        "mv": 0,
-       "decay": -1454,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": -487
@@ -1788,15 +1722,15 @@
      },
      {
       "board": "sim-28",
-      "L": -4873,
+      "L": -3629,
       "p": 0.0,
-      "e": -4050,
+      "e": -2806,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2562,
        "mv": 118,
-       "decay": -1444,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
@@ -1808,58 +1742,121 @@
       "sample": "s1"
      },
      {
-      "board": "sim-14",
-      "L": -5082,
+      "board": "sim-08",
+      "L": -3659,
       "p": 0.0,
-      "e": -4259,
+      "e": -2836,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -3534,
+       "pins": -2374,
        "mv": 0,
-       "decay": -530,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 225,
+       "strap": -487
+      },
+      "d": 1.30192,
+      "loaded": 21,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-17",
+      "L": -3675,
+      "p": 0.0,
+      "e": -2852,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2010,
+       "mv": 236,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
-       "strap": 196
+       "strap": -487
       },
-      "d": 1.134194,
-      "loaded": 25,
+      "d": 1.204698,
+      "loaded": 23,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -3777,
+      "p": 0.0,
+      "e": -2954,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1909,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.329211,
+      "loaded": 18,
       "decay": true,
       "variant": "same",
       "sample": "s1"
      },
      {
-      "board": "sim-16",
-      "L": -5123,
+      "board": "sim-21",
+      "L": -3858,
       "p": 0.0,
-      "e": -4300,
+      "e": -3035,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2453,
+       "pins": -2640,
        "mv": 0,
-       "decay": -1002,
+       "decay": -200,
        "i2c": 0,
-       "usb": -358,
-       "strap": -487
+       "usb": -391,
+       "strap": 196
       },
-      "d": 1.36371,
+      "d": 1.492742,
       "loaded": 20,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-03",
-      "L": -5197,
+      "board": "sim-26",
+      "L": -4100,
       "p": 0.0,
-      "e": -4374,
+      "e": -3277,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1928,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.44966,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-03",
+      "L": -4169,
+      "p": 0.0,
+      "e": -3346,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -3567,
        "mv": 0,
-       "decay": -1228,
+       "decay": -200,
        "i2c": 0,
        "usb": 225,
        "strap": 196
@@ -1911,7 +1908,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -2194,29 +2191,29 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "match",
     "best": "sim-09",
     "d": 0.335125,
-    "p": 1.0,
+    "p": 0.999,
     "unit": "new",
     "variant": "same",
-    "p_new": 0.0,
+    "p_new": 0.001,
     "candidates": [
      {
       "board": "sim-09",
-      "L": 2487,
-      "p": 1.0,
-      "e": 3310,
+      "L": 969,
+      "p": 0.999,
+      "e": 1792,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 1059,
        "mv": 472,
-       "decay": 1318,
+       "decay": -200,
        "i2c": 140,
        "usb": 125,
        "strap": 196
@@ -2229,15 +2226,15 @@
      },
      {
       "board": "sim-10",
-      "L": -1349,
+      "L": -629,
       "p": 0.0,
-      "e": -526,
+      "e": 194,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 497,
        "mv": 118,
-       "decay": -920,
+       "decay": -200,
        "i2c": 0,
        "usb": -417,
        "strap": 196
@@ -2249,58 +2246,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-15",
-      "L": -2480,
-      "p": 0.0,
-      "e": -1657,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -565,
-       "mv": 0,
-       "decay": -458,
-       "i2c": -272,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.442375,
-      "loaded": 11,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-20",
-      "L": -2822,
-      "p": 0.0,
-      "e": -1999,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1572,
-       "mv": 0,
-       "decay": -232,
-       "i2c": 0,
-       "usb": -391,
-       "strap": 196
-      },
-      "d": 1.281141,
-      "loaded": 13,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-13",
-      "L": -3621,
+      "L": -1905,
       "p": 0.0,
-      "e": -2798,
+      "e": -1082,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -366,
        "mv": 118,
-       "decay": -1916,
+       "decay": -200,
        "i2c": -272,
        "usb": 125,
        "strap": -487
@@ -2312,16 +2267,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-21",
-      "L": -3758,
+      "board": "sim-15",
+      "L": -2222,
       "p": 0.0,
-      "e": -2935,
+      "e": -1399,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -565,
+       "mv": 0,
+       "decay": -200,
+       "i2c": -272,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.442375,
+      "loaded": 11,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-21",
+      "L": -2648,
+      "p": 0.0,
+      "e": -1825,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -747,
        "mv": 0,
-       "decay": -1310,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": -487
@@ -2333,58 +2309,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-04",
-      "L": -3804,
-      "p": 0.0,
-      "e": -2981,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1273,
-       "mv": 0,
-       "decay": -1074,
-       "i2c": -272,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.510138,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -3805,
-      "p": 0.0,
-      "e": -2982,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1564,
-       "mv": 0,
-       "decay": -540,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.261751,
-      "loaded": 14,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
       "board": "sim-12",
-      "L": -3942,
+      "L": -2760,
       "p": 0.0,
-      "e": -3119,
+      "e": -1937,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1375,
        "mv": 0,
-       "decay": -1382,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
@@ -2396,22 +2330,85 @@
       "sample": "s1"
      },
      {
-      "board": "sim-27",
-      "L": -4015,
+      "board": "sim-20",
+      "L": -2790,
       "p": 0.0,
-      "e": -3192,
+      "e": -1967,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1784,
+       "pins": -1572,
        "mv": 0,
-       "decay": -530,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
+       "strap": 196
+      },
+      "d": 1.281141,
+      "loaded": 13,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-26",
+      "L": -2797,
+      "p": 0.0,
+      "e": -1974,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1108,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
        "strap": -487
       },
-      "d": 1.23444,
-      "loaded": 17,
+      "d": 1.244789,
+      "loaded": 13,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -2930,
+      "p": 0.0,
+      "e": -2107,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1273,
+       "mv": 0,
+       "decay": -200,
+       "i2c": -272,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.510138,
+      "loaded": 14,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-16",
+      "L": -3301,
+      "p": 0.0,
+      "e": -2478,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1916,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.33341,
+      "loaded": 14,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -2457,7 +2454,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -2728,7 +2725,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -2742,15 +2739,15 @@
     "candidates": [
      {
       "board": "sim-11",
-      "L": 1948,
+      "L": 1324,
       "p": 1.0,
-      "e": 2771,
+      "e": 2147,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 1604,
        "mv": 354,
-       "decay": 424,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -2762,58 +2759,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-26",
-      "L": -3058,
+      "board": "sim-15",
+      "L": -2305,
       "p": 0.0,
-      "e": -2235,
+      "e": -1482,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1923,
+       "pins": -1120,
        "mv": 0,
-       "decay": -150,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
       },
-      "d": 1.185685,
-      "loaded": 16,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-24",
-      "L": -3514,
-      "p": 0.0,
-      "e": -2691,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2246,
-       "mv": -304,
-       "decay": -530,
-       "i2c": 0,
-       "usb": 193,
-       "strap": 196
-      },
-      "d": 0.999194,
-      "loaded": 20,
+      "d": 1.413896,
+      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-05",
-      "L": -3731,
+      "L": -2323,
       "p": 0.0,
-      "e": -2908,
+      "e": -1500,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1689,
        "mv": 0,
-       "decay": -1608,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -2825,84 +2801,42 @@
       "sample": "s1"
      },
      {
-      "board": "sim-23",
-      "L": -3751,
+      "board": "sim-04",
+      "L": -2358,
       "p": 0.0,
-      "e": -2928,
+      "e": -1535,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2412,
-       "mv": 0,
-       "decay": -222,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.028778,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-22",
-      "L": -3765,
-      "p": 0.0,
-      "e": -2942,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1653,
-       "mv": -304,
-       "decay": -140,
+       "pins": -1291,
+       "mv": 118,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
-       "strap": -487
+       "strap": 196
       },
-      "d": 1.098029,
-      "loaded": 18,
+      "d": 1.285484,
+      "loaded": 16,
       "decay": true,
-      "variant": "other",
+      "variant": "same",
       "sample": "s1"
      },
      {
-      "board": "sim-12",
-      "L": -3850,
+      "board": "sim-00",
+      "L": -2434,
       "p": 0.0,
-      "e": -3027,
+      "e": -1611,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1416,
+       "pins": -1800,
        "mv": 0,
-       "decay": -766,
-       "i2c": 0,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.256452,
-      "loaded": 15,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-21",
-      "L": -3880,
-      "p": 0.0,
-      "e": -3057,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2069,
-       "mv": 0,
-       "decay": -694,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
-       "strap": -487
+       "strap": 196
       },
-      "d": 1.293952,
+      "d": 1.154234,
       "loaded": 16,
       "decay": true,
       "variant": "other",
@@ -2910,15 +2844,15 @@
      },
      {
       "board": "sim-27",
-      "L": -3936,
+      "L": -2528,
       "p": 0.0,
-      "e": -3113,
+      "e": -1705,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1894,
        "mv": 0,
-       "decay": -1608,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -2930,24 +2864,87 @@
       "sample": "s1"
      },
      {
-      "board": "sim-04",
-      "L": -4228,
+      "board": "sim-26",
+      "L": -3108,
       "p": 0.0,
-      "e": -3405,
+      "e": -2285,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1291,
-       "mv": 118,
-       "decay": -2070,
+       "pins": -1923,
+       "mv": 0,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
       },
-      "d": 1.285484,
+      "d": 1.185685,
       "loaded": 16,
       "decay": true,
-      "variant": "same",
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-20",
+      "L": -3136,
+      "p": 0.0,
+      "e": -2313,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1819,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": -487
+      },
+      "d": 1.369355,
+      "loaded": 15,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-24",
+      "L": -3184,
+      "p": 0.0,
+      "e": -2361,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2246,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": 196
+      },
+      "d": 0.999194,
+      "loaded": 20,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-12",
+      "L": -3284,
+      "p": 0.0,
+      "e": -2461,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1416,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.256452,
+      "loaded": 15,
+      "decay": true,
+      "variant": "other",
       "sample": "s1"
      }
     ],
@@ -2991,7 +2988,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -3271,29 +3268,29 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "match",
     "best": "sim-10",
     "d": 0.534274,
-    "p": 1.0,
+    "p": 0.951,
     "unit": "new",
     "variant": "same",
-    "p_new": 0.0,
+    "p_new": 0.049,
     "candidates": [
      {
       "board": "sim-10",
-      "L": 1930,
-      "p": 1.0,
-      "e": 2753,
+      "L": 412,
+      "p": 0.951,
+      "e": 1235,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 678,
        "mv": 236,
-       "decay": 1318,
+       "decay": -200,
        "i2c": 0,
        "usb": 325,
        "strap": 196
@@ -3305,16 +3302,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-20",
-      "L": -2555,
+      "board": "sim-12",
+      "L": -2294,
       "p": 0.0,
-      "e": -1732,
+      "e": -1471,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -426,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.220968,
+      "loaded": 10,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-20",
+      "L": -2369,
+      "p": 0.0,
+      "e": -1546,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1151,
        "mv": 0,
-       "decay": -386,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": 196
@@ -3327,15 +3345,15 @@
      },
      {
       "board": "sim-15",
-      "L": -3403,
+      "L": -2837,
       "p": 0.0,
-      "e": -2580,
+      "e": -2014,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -697,
        "mv": 0,
-       "decay": -766,
+       "decay": -200,
        "i2c": -272,
        "usb": -358,
        "strap": -487
@@ -3347,37 +3365,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-12",
-      "L": -3476,
-      "p": 0.0,
-      "e": -2653,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -426,
-       "mv": 0,
-       "decay": -1382,
-       "i2c": 0,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.220968,
-      "loaded": 10,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-09",
-      "L": -3490,
+      "L": -2996,
       "p": 0.0,
-      "e": -2667,
+      "e": -2173,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1235,
        "mv": -304,
-       "decay": -694,
+       "decay": -200,
        "i2c": -272,
        "usb": -358,
        "strap": 196
@@ -3389,16 +3386,79 @@
       "sample": "s1"
      },
      {
-      "board": "sim-16",
-      "L": -3601,
+      "board": "sim-27",
+      "L": -3216,
       "p": 0.0,
-      "e": -2778,
+      "e": -2393,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1315,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.287097,
+      "loaded": 14,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-21",
+      "L": -3311,
+      "p": 0.0,
+      "e": -2488,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1410,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.769892,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-02",
+      "L": -3339,
+      "p": 0.0,
+      "e": -2516,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1471,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.304839,
+      "loaded": 15,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-16",
+      "L": -3343,
+      "p": 0.0,
+      "e": -2520,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1475,
        "mv": 0,
-       "decay": -458,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": -487
@@ -3410,85 +3470,22 @@
       "sample": "s1"
      },
      {
-      "board": "sim-05",
-      "L": -3895,
+      "board": "sim-26",
+      "L": -3355,
       "p": 0.0,
-      "e": -3072,
+      "e": -2532,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1736,
+       "pins": -1487,
        "mv": 0,
-       "decay": -458,
+       "decay": -200,
        "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.617051,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -4002,
-      "p": 0.0,
-      "e": -3179,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1915,
-       "mv": 0,
-       "decay": -386,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.324194,
-      "loaded": 15,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-00",
-      "L": -4185,
-      "p": 0.0,
-      "e": -3362,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1872,
-       "mv": 0,
-       "decay": -612,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.240323,
-      "loaded": 15,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-13",
-      "L": -4215,
-      "p": 0.0,
-      "e": -3392,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1473,
-       "mv": 118,
-       "decay": -920,
-       "i2c": -272,
        "usb": -358,
        "strap": -487
       },
-      "d": 1.594009,
-      "loaded": 14,
+      "d": 1.367122,
+      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -3534,7 +3531,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -3805,7 +3802,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -3819,15 +3816,15 @@
     "candidates": [
      {
       "board": "sim-24",
-      "L": 2662,
+      "L": 1976,
       "p": 1.0,
-      "e": 3485,
+      "e": 2799,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 1784,
        "mv": 826,
-       "decay": 486,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -3839,121 +3836,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-11",
-      "L": -3099,
-      "p": 0.0,
-      "e": -2276,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1981,
-       "mv": 0,
-       "decay": -684,
-       "i2c": 0,
-       "usb": 193,
-       "strap": 196
-      },
-      "d": 1.000849,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-21",
-      "L": -3121,
-      "p": 0.0,
-      "e": -2298,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1618,
-       "mv": 0,
-       "decay": -386,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.105444,
-      "loaded": 16,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-20",
-      "L": -3294,
-      "p": 0.0,
-      "e": -2471,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1103,
-       "mv": 0,
-       "decay": -1074,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.07621,
-      "loaded": 16,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-19",
-      "L": -3666,
-      "p": 0.0,
-      "e": -2843,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2692,
-       "mv": 0,
-       "decay": -540,
-       "i2c": 0,
-       "usb": 193,
-       "strap": 196
-      },
-      "d": 1.076037,
-      "loaded": 21,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-05",
-      "L": -3991,
-      "p": 0.0,
-      "e": -3168,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1717,
-       "mv": -304,
-       "decay": -1536,
-       "i2c": 0,
-       "usb": 193,
-       "strap": 196
-      },
-      "d": 1.164875,
-      "loaded": 18,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
       "board": "sim-27",
-      "L": -4125,
+      "L": -2327,
       "p": 0.0,
-      "e": -3302,
+      "e": -1504,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1811,
        "mv": 118,
-       "decay": -1998,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -3965,64 +3857,169 @@
       "sample": "s1"
      },
      {
-      "board": "sim-10",
-      "L": -4183,
+      "board": "sim-20",
+      "L": -2420,
       "p": 0.0,
-      "e": -3360,
+      "e": -1597,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1762,
+       "pins": -1103,
        "mv": 0,
-       "decay": -694,
+       "decay": -200,
        "i2c": 0,
-       "usb": -417,
+       "usb": 193,
        "strap": -487
       },
-      "d": 1.237702,
+      "d": 1.07621,
       "loaded": 16,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-26",
-      "L": -4230,
+      "board": "sim-11",
+      "L": -2615,
       "p": 0.0,
-      "e": -3407,
+      "e": -1792,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2551,
+       "pins": -1981,
        "mv": 0,
-       "decay": -694,
+       "decay": -200,
        "i2c": 0,
-       "usb": -358,
+       "usb": 193,
        "strap": 196
       },
-      "d": 1.248557,
+      "d": 1.000849,
       "loaded": 19,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-04",
-      "L": -4424,
+      "board": "sim-05",
+      "L": -2655,
       "p": 0.0,
-      "e": -3601,
+      "e": -1832,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1717,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": 196
+      },
+      "d": 1.164875,
+      "loaded": 18,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -2698,
+      "p": 0.0,
+      "e": -1875,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1513,
        "mv": 0,
-       "decay": -1926,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
       },
       "d": 1.285484,
       "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-00",
+      "L": -2845,
+      "p": 0.0,
+      "e": -2022,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2211,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": 196
+      },
+      "d": 1.257216,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-21",
+      "L": -2935,
+      "p": 0.0,
+      "e": -2112,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1618,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": -487
+      },
+      "d": 1.105444,
+      "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -3180,
+      "p": 0.0,
+      "e": -2357,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1995,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": 196
+      },
+      "d": 1.436812,
+      "loaded": 17,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-19",
+      "L": -3326,
+      "p": 0.0,
+      "e": -2503,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2692,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": 196
+      },
+      "d": 1.076037,
+      "loaded": 21,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -4068,7 +4065,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -4351,7 +4348,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -4365,15 +4362,15 @@
     "candidates": [
      {
       "board": "sim-07",
-      "L": 2470,
+      "L": 1466,
       "p": 1.0,
-      "e": 3293,
+      "e": 2289,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 1488,
        "mv": 472,
-       "decay": 804,
+       "decay": -200,
        "i2c": 140,
        "usb": 193,
        "strap": 196
@@ -4385,163 +4382,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-14",
-      "L": -2391,
-      "p": 0.0,
-      "e": -1568,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2043,
-       "mv": 0,
-       "decay": 86,
-       "i2c": 0,
-       "usb": 193,
-       "strap": 196
-      },
-      "d": 1.140112,
-      "loaded": 23,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-05",
-      "L": -3049,
-      "p": 0.0,
-      "e": -2226,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1248,
-       "mv": 0,
-       "decay": -684,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.378674,
-      "loaded": 18,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-09",
-      "L": -3257,
-      "p": 0.0,
-      "e": -2434,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -945,
-       "mv": -304,
-       "decay": -68,
-       "i2c": -272,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.430287,
-      "loaded": 18,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -3878,
-      "p": 0.0,
-      "e": -3055,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2221,
-       "mv": 0,
-       "decay": -540,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.208744,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-03",
-      "L": -3903,
-      "p": 0.0,
-      "e": -3080,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2038,
-       "mv": 0,
-       "decay": -838,
-       "i2c": 0,
-       "usb": -400,
-       "strap": 196
-      },
-      "d": 1.08827,
-      "loaded": 22,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-20",
-      "L": -4069,
-      "p": 0.0,
-      "e": -3246,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2258,
-       "mv": 0,
-       "decay": -694,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.251188,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-01",
-      "L": -4159,
-      "p": 0.0,
-      "e": -3336,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2186,
-       "mv": -304,
-       "decay": -684,
-       "i2c": 0,
-       "usb": -358,
-       "strap": 196
-      },
-      "d": 1.440323,
-      "loaded": 22,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-21",
-      "L": -4164,
+      "L": -2284,
       "p": 0.0,
-      "e": -3341,
+      "e": -1461,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1650,
        "mv": 0,
-       "decay": -2080,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -4553,22 +4403,169 @@
       "sample": "s1"
      },
      {
-      "board": "sim-15",
-      "L": -4243,
+      "board": "sim-05",
+      "L": -2565,
       "p": 0.0,
-      "e": -3420,
+      "e": -1742,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2071,
+       "pins": -1248,
        "mv": 0,
-       "decay": -232,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": -487
+      },
+      "d": 1.378674,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-14",
+      "L": -2677,
+      "p": 0.0,
+      "e": -1854,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2043,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": 196
+      },
+      "d": 1.140112,
+      "loaded": 23,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-26",
+      "L": -3200,
+      "p": 0.0,
+      "e": -2377,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1332,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.289113,
+      "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-03",
+      "L": -3265,
+      "p": 0.0,
+      "e": -2442,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2038,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -400,
+       "strap": 196
+      },
+      "d": 1.08827,
+      "loaded": 22,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-24",
+      "L": -3348,
+      "p": 0.0,
+      "e": -2525,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2149,
+       "mv": 118,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": -487
+      },
+      "d": 1.170617,
+      "loaded": 23,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-09",
+      "L": -3389,
+      "p": 0.0,
+      "e": -2566,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -945,
+       "mv": -304,
+       "decay": -200,
        "i2c": -272,
        "usb": -358,
        "strap": -487
       },
-      "d": 1.624731,
+      "d": 1.430287,
       "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-06",
+      "L": -3494,
+      "p": 0.0,
+      "e": -2671,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1626,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.674958,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-25",
+      "L": -3538,
+      "p": 0.0,
+      "e": -2715,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2221,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": -487
+      },
+      "d": 1.208744,
+      "loaded": 19,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -4614,7 +4611,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -4888,7 +4885,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -4902,15 +4899,15 @@
     "candidates": [
      {
       "board": "sim-01",
-      "L": 3569,
+      "L": 2267,
       "p": 1.0,
-      "e": 4392,
+      "e": 3090,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 2143,
        "mv": 826,
-       "decay": 1102,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -4922,58 +4919,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-28",
-      "L": -3550,
-      "p": 0.0,
-      "e": -2727,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2250,
-       "mv": -186,
-       "decay": -612,
-       "i2c": 0,
-       "usb": 125,
-       "strap": 196
-      },
-      "d": 0.964236,
-      "loaded": 23,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -3780,
-      "p": 0.0,
-      "e": -2957,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1235,
-       "mv": -304,
-       "decay": -540,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.177165,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-21",
-      "L": -4078,
+      "L": -2506,
       "p": 0.0,
-      "e": -3255,
+      "e": -1683,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -984,
        "mv": -304,
-       "decay": -1772,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": 196
@@ -4985,79 +4940,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-07",
-      "L": -4204,
-      "p": 0.0,
-      "e": -3381,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1586,
-       "mv": -608,
-       "decay": -992,
-       "i2c": 0,
-       "usb": -391,
-       "strap": 196
-      },
-      "d": 1.129186,
-      "loaded": 21,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-09",
-      "L": -4322,
-      "p": 0.0,
-      "e": -3499,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1609,
-       "mv": -608,
-       "decay": -920,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.18837,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-16",
-      "L": -4352,
-      "p": 0.0,
-      "e": -3529,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1327,
-       "mv": -304,
-       "decay": -1536,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.231004,
-      "loaded": 18,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
       "board": "sim-13",
-      "L": -4355,
+      "L": -2629,
       "p": 0.0,
-      "e": -3532,
+      "e": -1806,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1623,
        "mv": -304,
-       "decay": -1926,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -5069,43 +4961,148 @@
       "sample": "s1"
      },
      {
-      "board": "sim-04",
-      "L": -4588,
+      "board": "sim-16",
+      "L": -3016,
       "p": 0.0,
-      "e": -3765,
+      "e": -2193,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1327,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.231004,
+      "loaded": 18,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-28",
+      "L": -3138,
+      "p": 0.0,
+      "e": -2315,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2250,
+       "mv": -186,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 0.964236,
+      "loaded": 23,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-12",
+      "L": -3402,
+      "p": 0.0,
+      "e": -2579,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2396,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 1.360484,
+      "loaded": 20,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-07",
+      "L": -3412,
+      "p": 0.0,
+      "e": -2589,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1586,
+       "mv": -608,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": 196
+      },
+      "d": 1.129186,
+      "loaded": 21,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-25",
+      "L": -3440,
+      "p": 0.0,
+      "e": -2617,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1235,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.177165,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-09",
+      "L": -3602,
+      "p": 0.0,
+      "e": -2779,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1609,
+       "mv": -608,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.18837,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -3632,
+      "p": 0.0,
+      "e": -2809,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2247,
        "mv": 0,
-       "decay": -1156,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
       },
       "d": 1.279839,
       "loaded": 20,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-15",
-      "L": -4596,
-      "p": 0.0,
-      "e": -3773,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2409,
-       "mv": 0,
-       "decay": -1002,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.336078,
-      "loaded": 19,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -5151,7 +5148,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -5422,26 +5419,26 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "new",
     "reason": "evidence",
     "best": "sim-25",
-    "p_new": 0.123,
+    "p_new": 0.992,
     "candidates": [
      {
       "board": "sim-25",
-      "L": 269,
-      "p": 0.877,
-      "e": 1092,
+      "L": -705,
+      "p": 0.008,
+      "e": 118,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -307,
        "mv": 236,
-       "decay": 774,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -5453,37 +5450,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-15",
-      "L": -2745,
-      "p": 0.0,
-      "e": -1922,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1307,
-       "mv": 0,
-       "decay": 230,
-       "i2c": 0,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.359677,
-      "loaded": 10,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-05",
-      "L": -2816,
+      "L": -2476,
       "p": 0.0,
-      "e": -1993,
+      "e": -1653,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1277,
        "mv": 118,
-       "decay": -540,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": -487
@@ -5496,15 +5472,15 @@
      },
      {
       "board": "sim-20",
-      "L": -2890,
+      "L": -2550,
       "p": 0.0,
-      "e": -2067,
+      "e": -1727,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1233,
        "mv": 0,
-       "decay": -540,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": -487
@@ -5516,16 +5492,79 @@
       "sample": "s1"
      },
      {
-      "board": "sim-16",
-      "L": -3060,
+      "board": "sim-21",
+      "L": -2808,
       "p": 0.0,
-      "e": -2237,
+      "e": -1985,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1491,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": -487
+      },
+      "d": 1.440029,
+      "loaded": 11,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-02",
+      "L": -2887,
+      "p": 0.0,
+      "e": -2064,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1398,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": 196
+      },
+      "d": 1.250124,
+      "loaded": 13,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-06",
+      "L": -2974,
+      "p": 0.0,
+      "e": -2151,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1485,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": 196
+      },
+      "d": 1.442742,
+      "loaded": 12,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-16",
+      "L": -3028,
+      "p": 0.0,
+      "e": -2205,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1843,
        "mv": 0,
-       "decay": -232,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
@@ -5537,106 +5576,64 @@
       "sample": "s1"
      },
      {
-      "board": "sim-00",
-      "L": -3206,
+      "board": "sim-18",
+      "L": -3043,
       "p": 0.0,
-      "e": -2383,
+      "e": -2220,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2473,
-       "mv": 0,
-       "decay": 384,
+       "pins": -1554,
+       "mv": -304,
+       "decay": -200,
        "i2c": 0,
-       "usb": 193,
-       "strap": -487
+       "usb": -358,
+       "strap": 196
       },
-      "d": 1.143548,
-      "loaded": 15,
+      "d": 1.509946,
+      "loaded": 12,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-09",
-      "L": -3408,
+      "board": "sim-15",
+      "L": -3175,
       "p": 0.0,
-      "e": -2585,
+      "e": -2352,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1816,
+       "pins": -1307,
        "mv": 0,
-       "decay": 76,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": -487
       },
-      "d": 1.298883,
-      "loaded": 13,
+      "d": 1.359677,
+      "loaded": 10,
       "decay": true,
-      "variant": "same",
+      "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-04",
-      "L": -3564,
+      "L": -3378,
       "p": 0.0,
-      "e": -2741,
+      "e": -2555,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1510,
        "mv": 0,
-       "decay": -386,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": -487
       },
       "d": 1.28783,
       "loaded": 11,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-10",
-      "L": -3836,
-      "p": 0.0,
-      "e": -3013,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1569,
-       "mv": 0,
-       "decay": -540,
-       "i2c": 0,
-       "usb": -417,
-       "strap": -487
-      },
-      "d": 1.440323,
-      "loaded": 11,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-02",
-      "L": -4459,
-      "p": 0.0,
-      "e": -3636,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1398,
-       "mv": -304,
-       "decay": -1772,
-       "i2c": 0,
-       "usb": -358,
-       "strap": 196
-      },
-      "d": 1.250124,
-      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -5682,7 +5679,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -5953,29 +5950,26 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
-    "decision": "match",
+    "decision": "new",
+    "reason": "evidence",
     "best": "sim-18",
-    "d": 0.629032,
-    "p": 0.999,
-    "unit": "new",
-    "variant": "same",
-    "p_new": 0.001,
+    "p_new": 0.825,
     "candidates": [
      {
       "board": "sim-18",
-      "L": 981,
-      "p": 0.999,
-      "e": 1804,
+      "L": -239,
+      "p": 0.175,
+      "e": 584,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 345,
        "mv": 118,
-       "decay": 1020,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -5988,15 +5982,15 @@
      },
      {
       "board": "sim-02",
-      "L": -2269,
+      "L": -1929,
       "p": 0.0,
-      "e": -1446,
+      "e": -1106,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1227,
        "mv": 0,
-       "decay": -540,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -6008,21 +6002,21 @@
       "sample": "s1"
      },
      {
-      "board": "sim-21",
-      "L": -2970,
+      "board": "sim-25",
+      "L": -2136,
       "p": 0.0,
-      "e": -2147,
+      "e": -1313,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1345,
+       "pins": -918,
        "mv": 0,
-       "decay": 76,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
-       "strap": -487
+       "strap": 196
       },
-      "d": 1.284897,
+      "d": 1.311144,
       "loaded": 11,
       "decay": true,
       "variant": "other",
@@ -6030,15 +6024,15 @@
      },
      {
       "board": "sim-06",
-      "L": -2986,
+      "L": -2492,
       "p": 0.0,
-      "e": -2163,
+      "e": -1669,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1790,
        "mv": 0,
-       "decay": -694,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -6050,100 +6044,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-22",
-      "L": -3369,
-      "p": 0.0,
-      "e": -2546,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2635,
-       "mv": 0,
-       "decay": -232,
-       "i2c": 0,
-       "usb": 125,
-       "strap": 196
-      },
-      "d": 1.140417,
-      "loaded": 17,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-12",
-      "L": -3420,
-      "p": 0.0,
-      "e": -2597,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1315,
-       "mv": 0,
-       "decay": -920,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.247581,
-      "loaded": 12,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-26",
-      "L": -3550,
-      "p": 0.0,
-      "e": -2727,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1829,
-       "mv": -304,
-       "decay": -232,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.236636,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-13",
-      "L": -3732,
-      "p": 0.0,
-      "e": -2909,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2315,
-       "mv": 0,
-       "decay": -232,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.208065,
-      "loaded": 15,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-16",
-      "L": -3865,
+      "L": -2529,
       "p": 0.0,
-      "e": -3042,
+      "e": -1706,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1827,
        "mv": 0,
-       "decay": -1536,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -6155,22 +6065,106 @@
       "sample": "s1"
      },
      {
-      "board": "sim-23",
-      "L": -4284,
+      "board": "sim-12",
+      "L": -2700,
       "p": 0.0,
-      "e": -3461,
+      "e": -1877,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2279,
+       "pins": -1315,
        "mv": 0,
-       "decay": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.247581,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-20",
+      "L": -2957,
+      "p": 0.0,
+      "e": -2134,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1056,
+       "mv": 0,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": -487
       },
-      "d": 1.218311,
-      "loaded": 17,
+      "d": 1.44912,
+      "loaded": 11,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -2963,
+      "p": 0.0,
+      "e": -2140,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1578,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.517742,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-09",
+      "L": -3222,
+      "p": 0.0,
+      "e": -2399,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1837,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.362212,
+      "loaded": 14,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-21",
+      "L": -3246,
+      "p": 0.0,
+      "e": -2423,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1345,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.284897,
+      "loaded": 11,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -6216,7 +6210,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -6490,29 +6484,29 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "match",
     "best": "sim-10",
     "d": 0.486175,
-    "p": 1.0,
+    "p": 0.979,
     "unit": "new",
     "variant": "same",
-    "p_new": 0.0,
+    "p_new": 0.021,
     "candidates": [
      {
       "board": "sim-10",
-      "L": 1902,
-      "p": 1.0,
-      "e": 2725,
+      "L": 538,
+      "p": 0.979,
+      "e": 1361,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 804,
        "mv": 236,
-       "decay": 1164,
+       "decay": -200,
        "i2c": 0,
        "usb": 325,
        "strap": 196
@@ -6524,58 +6518,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-20",
-      "L": -2841,
-      "p": 0.0,
-      "e": -2018,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1283,
-       "mv": 0,
-       "decay": -540,
-       "i2c": 0,
-       "usb": -391,
-       "strap": 196
-      },
-      "d": 1.299413,
-      "loaded": 11,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-15",
-      "L": -2851,
-      "p": 0.0,
-      "e": -2028,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -571,
-       "mv": 0,
-       "decay": -612,
-       "i2c": 0,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.273656,
-      "loaded": 9,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
       "board": "sim-09",
-      "L": -2978,
+      "L": -2176,
       "p": 0.0,
-      "e": -2155,
+      "e": -1353,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1109,
        "mv": 118,
-       "decay": -1002,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
@@ -6587,100 +6539,58 @@
       "sample": "s1"
      },
      {
-      "board": "sim-16",
-      "L": -3194,
+      "board": "sim-15",
+      "L": -2439,
       "p": 0.0,
-      "e": -2371,
+      "e": -1616,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1068,
+       "pins": -571,
        "mv": 0,
-       "decay": -458,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": -487
       },
       "d": 1.273656,
-      "loaded": 12,
+      "loaded": 9,
       "decay": true,
-      "variant": "other",
+      "variant": "same",
       "sample": "s1"
      },
      {
-      "board": "sim-05",
-      "L": -3489,
+      "board": "sim-20",
+      "L": -2501,
       "p": 0.0,
-      "e": -2666,
+      "e": -1678,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1330,
+       "pins": -1283,
        "mv": 0,
-       "decay": -458,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
-       "strap": -487
+       "strap": 196
       },
-      "d": 1.270347,
-      "loaded": 13,
+      "d": 1.299413,
+      "loaded": 11,
       "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -3722,
-      "p": 0.0,
-      "e": -2899,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1789,
-       "mv": 0,
-       "decay": -232,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.300922,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-12",
-      "L": -3735,
-      "p": 0.0,
-      "e": -2912,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -839,
-       "mv": 0,
-       "decay": -1228,
-       "i2c": 0,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.304839,
-      "loaded": 10,
-      "decay": true,
-      "variant": "other",
+      "variant": "same",
       "sample": "s1"
      },
      {
       "board": "sim-21",
-      "L": -3910,
+      "L": -2646,
       "p": 0.0,
-      "e": -3087,
+      "e": -1823,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -745,
        "mv": 0,
-       "decay": -1464,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": -487
@@ -6692,22 +6602,106 @@
       "sample": "s1"
      },
      {
-      "board": "sim-08",
-      "L": -3991,
+      "board": "sim-12",
+      "L": -2707,
       "p": 0.0,
-      "e": -3168,
+      "e": -1884,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1361,
+       "pins": -839,
        "mv": 0,
-       "decay": -920,
+       "decay": -200,
        "i2c": 0,
-       "usb": -400,
+       "usb": -358,
        "strap": -487
       },
-      "d": 1.347581,
+      "d": 1.304839,
+      "loaded": 10,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-16",
+      "L": -2936,
+      "p": 0.0,
+      "e": -2113,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1068,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.273656,
       "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-13",
+      "L": -3097,
+      "p": 0.0,
+      "e": -2274,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1347,
+       "mv": 118,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.312531,
+      "loaded": 13,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -3139,
+      "p": 0.0,
+      "e": -2316,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1271,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.322043,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-05",
+      "L": -3231,
+      "p": 0.0,
+      "e": -2408,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1330,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.270347,
+      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -6753,7 +6747,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -7024,29 +7018,29 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "match",
     "best": "sim-13",
     "d": 0.478495,
-    "p": 1.0,
+    "p": 0.997,
     "unit": "new",
     "variant": "same",
-    "p_new": 0.0,
+    "p_new": 0.003,
     "candidates": [
      {
       "board": "sim-13",
-      "L": 1875,
-      "p": 1.0,
-      "e": 2698,
+      "L": 819,
+      "p": 0.997,
+      "e": 1642,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 931,
        "mv": 590,
-       "decay": 856,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -7058,37 +7052,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-21",
-      "L": -2173,
-      "p": 0.0,
-      "e": -1350,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -619,
-       "mv": -304,
-       "decay": -232,
-       "i2c": 0,
-       "usb": -391,
-       "strap": 196
-      },
-      "d": 1.088834,
-      "loaded": 13,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
       "board": "sim-12",
-      "L": -2547,
+      "L": -1673,
       "p": 0.0,
-      "e": -1724,
+      "e": -850,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -971,
        "mv": 0,
-       "decay": -1074,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -7100,37 +7073,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-26",
-      "L": -2670,
+      "board": "sim-21",
+      "L": -2141,
       "p": 0.0,
-      "e": -1847,
+      "e": -1318,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1417,
-       "mv": 0,
-       "decay": -68,
+       "pins": -619,
+       "mv": -304,
+       "decay": -200,
        "i2c": 0,
-       "usb": 125,
-       "strap": -487
+       "usb": -391,
+       "strap": 196
       },
-      "d": 1.088306,
-      "loaded": 16,
+      "d": 1.088834,
+      "loaded": 13,
       "decay": true,
-      "variant": "other",
+      "variant": "same",
       "sample": "s1"
      },
      {
       "board": "sim-10",
-      "L": -2894,
+      "L": -2174,
       "p": 0.0,
-      "e": -2071,
+      "e": -1351,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -365,
        "mv": 118,
-       "decay": -920,
+       "decay": -200,
        "i2c": 0,
        "usb": -417,
        "strap": -487
@@ -7142,106 +7115,127 @@
       "sample": "s1"
      },
      {
-      "board": "sim-18",
-      "L": -3027,
+      "board": "sim-15",
+      "L": -2331,
       "p": 0.0,
-      "e": -2204,
+      "e": -1508,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1764,
-       "mv": 0,
-       "decay": -78,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.135685,
-      "loaded": 16,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-02",
-      "L": -3127,
-      "p": 0.0,
-      "e": -2304,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1792,
-       "mv": 0,
-       "decay": -150,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.058065,
-      "loaded": 18,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-22",
-      "L": -3461,
-      "p": 0.0,
-      "e": -2638,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1750,
+       "pins": -642,
        "mv": -304,
-       "decay": -222,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
       },
-      "d": 1.041935,
-      "loaded": 18,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-23",
-      "L": -3769,
-      "p": 0.0,
-      "e": -2946,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1306,
-       "mv": -304,
-       "decay": -458,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.118638,
-      "loaded": 18,
+      "d": 1.363896,
+      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-01",
-      "L": -3984,
+      "L": -2412,
       "p": 0.0,
-      "e": -3161,
+      "e": -1589,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1406,
        "mv": -304,
-       "decay": -1772,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
       },
       "d": 1.086022,
       "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-16",
+      "L": -2652,
+      "p": 0.0,
+      "e": -1829,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1267,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.255069,
+      "loaded": 14,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-09",
+      "L": -2752,
+      "p": 0.0,
+      "e": -1929,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1485,
+       "mv": 118,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.237097,
+      "loaded": 15,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-26",
+      "L": -2802,
+      "p": 0.0,
+      "e": -1979,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1417,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.088306,
+      "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -3070,
+      "p": 0.0,
+      "e": -2247,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1685,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.345363,
+      "loaded": 16,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -7287,7 +7281,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -7558,7 +7552,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -7569,15 +7563,15 @@
     "candidates": [
      {
       "board": "sim-21",
-      "L": -1645,
+      "L": -1921,
       "p": 0.0,
-      "e": -822,
+      "e": -1098,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1287,
        "mv": 0,
-       "decay": 76,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -7589,100 +7583,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-12",
-      "L": -2865,
-      "p": 0.0,
-      "e": -2042,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1648,
-       "mv": 0,
-       "decay": -232,
-       "i2c": 0,
-       "usb": -358,
-       "strap": 196
-      },
-      "d": 1.24268,
-      "loaded": 13,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-20",
-      "L": -3456,
-      "p": 0.0,
-      "e": -2633,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1029,
-       "mv": 0,
-       "decay": -1310,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.212634,
-      "loaded": 12,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-13",
-      "L": -3470,
-      "p": 0.0,
-      "e": -2647,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1945,
-       "mv": 0,
-       "decay": -540,
-       "i2c": 0,
-       "usb": -358,
-       "strap": 196
-      },
-      "d": 1.211751,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-19",
-      "L": -3500,
-      "p": 0.0,
-      "e": -2677,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2079,
-       "mv": 0,
-       "decay": -304,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.102182,
-      "loaded": 17,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-25",
-      "L": -3678,
+      "L": -2034,
       "p": 0.0,
-      "e": -2855,
+      "e": -1211,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -717,
        "mv": 0,
-       "decay": -1844,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": -487
@@ -7694,37 +7604,142 @@
       "sample": "s1"
      },
      {
-      "board": "sim-02",
-      "L": -4064,
+      "board": "sim-20",
+      "L": -2346,
       "p": 0.0,
-      "e": -3241,
+      "e": -1523,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2010,
+       "pins": -1029,
        "mv": 0,
-       "decay": -386,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": -487
+      },
+      "d": 1.212634,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-12",
+      "L": -2833,
+      "p": 0.0,
+      "e": -2010,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1648,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": 196
+      },
+      "d": 1.24268,
+      "loaded": 13,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -2949,
+      "p": 0.0,
+      "e": -2126,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1081,
+       "mv": 0,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": -487
       },
-      "d": 1.205444,
-      "loaded": 16,
+      "d": 1.510704,
+      "loaded": 11,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-13",
+      "L": -3130,
+      "p": 0.0,
+      "e": -2307,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1945,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": 196
+      },
+      "d": 1.211751,
+      "loaded": 14,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-01",
+      "L": -3238,
+      "p": 0.0,
+      "e": -2415,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2053,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": 196
+      },
+      "d": 1.209319,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-16",
+      "L": -3256,
+      "p": 0.0,
+      "e": -2433,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1388,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": -487
+      },
+      "d": 1.377047,
+      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-10",
-      "L": -4125,
+      "L": -3323,
       "p": 0.0,
-      "e": -3302,
+      "e": -2500,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1396,
        "mv": 0,
-       "decay": -1002,
+       "decay": -200,
        "i2c": 0,
        "usb": -417,
        "strap": -487
@@ -7736,43 +7751,22 @@
       "sample": "s1"
      },
      {
-      "board": "sim-24",
-      "L": -4152,
+      "board": "sim-00",
+      "L": -3341,
       "p": 0.0,
-      "e": -3329,
+      "e": -2518,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2541,
-       "mv": 118,
-       "decay": -612,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.115323,
-      "loaded": 20,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-23",
-      "L": -4167,
-      "p": 0.0,
-      "e": -3344,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2818,
+       "pins": -2024,
        "mv": 0,
-       "decay": -232,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": -487
       },
-      "d": 1.202801,
-      "loaded": 19,
+      "d": 1.315121,
+      "loaded": 16,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -7818,7 +7812,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -8089,7 +8083,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -8100,15 +8094,15 @@
     "candidates": [
      {
       "board": "sim-26",
-      "L": -1987,
+      "L": -1739,
       "p": 0.0,
-      "e": -1164,
+      "e": -916,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -672,
        "mv": 118,
-       "decay": -448,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
        "strap": 196
@@ -8120,121 +8114,58 @@
       "sample": "s1"
      },
      {
-      "board": "sim-02",
-      "L": -3081,
+      "board": "sim-15",
+      "L": -2151,
       "p": 0.0,
-      "e": -2258,
+      "e": -1328,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1273,
+       "pins": -966,
        "mv": 0,
-       "decay": -140,
+       "decay": -200,
        "i2c": 0,
        "usb": -358,
-       "strap": -487
+       "strap": 196
       },
-      "d": 1.113947,
-      "loaded": 17,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-10",
-      "L": -3240,
-      "p": 0.0,
-      "e": -2417,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -439,
-       "mv": 0,
-       "decay": -1074,
-       "i2c": 0,
-       "usb": -417,
-       "strap": -487
-      },
-      "d": 1.235608,
-      "loaded": 13,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-21",
-      "L": -3362,
-      "p": 0.0,
-      "e": -2539,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1551,
-       "mv": 0,
-       "decay": -694,
-       "i2c": 0,
-       "usb": 193,
-       "strap": -487
-      },
-      "d": 1.249309,
+      "d": 1.457143,
       "loaded": 14,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-11",
-      "L": -3378,
+      "board": "sim-00",
+      "L": -2213,
       "p": 0.0,
-      "e": -2555,
+      "e": -1390,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2178,
+       "pins": -1579,
        "mv": 0,
-       "decay": -766,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
       },
-      "d": 1.128136,
+      "d": 1.201613,
       "loaded": 18,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-13",
-      "L": -3400,
-      "p": 0.0,
-      "e": -2577,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1120,
-       "mv": 0,
-       "decay": -612,
-       "i2c": 0,
-       "usb": -358,
-       "strap": -487
-      },
-      "d": 1.189785,
-      "loaded": 15,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-27",
-      "L": -3463,
+      "L": -2291,
       "p": 0.0,
-      "e": -2640,
+      "e": -1468,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1657,
        "mv": 0,
-       "decay": -1372,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -8246,16 +8177,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-05",
-      "L": -3492,
+      "board": "sim-10",
+      "L": -2366,
       "p": 0.0,
-      "e": -2669,
+      "e": -1543,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -439,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -417,
+       "strap": -487
+      },
+      "d": 1.235608,
+      "loaded": 13,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-05",
+      "L": -2392,
+      "p": 0.0,
+      "e": -1569,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1758,
        "mv": 0,
-       "decay": -1300,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": 196
@@ -8267,43 +8219,85 @@
       "sample": "s1"
      },
      {
-      "board": "sim-19",
-      "L": -3496,
+      "board": "sim-12",
+      "L": -2599,
       "p": 0.0,
-      "e": -2673,
+      "e": -1776,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2296,
+       "pins": -731,
        "mv": 0,
-       "decay": -766,
+       "decay": -200,
        "i2c": 0,
-       "usb": 193,
-       "strap": 196
+       "usb": -358,
+       "strap": -487
       },
-      "d": 1.095925,
-      "loaded": 19,
+      "d": 1.235608,
+      "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-23",
-      "L": -3505,
+      "board": "sim-11",
+      "L": -2812,
       "p": 0.0,
-      "e": -2682,
+      "e": -1989,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2320,
+       "pins": -2178,
        "mv": 0,
-       "decay": -68,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 193,
+       "strap": 196
+      },
+      "d": 1.128136,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -2861,
+      "p": 0.0,
+      "e": -2038,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1676,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -358,
+       "strap": 196
+      },
+      "d": 1.340038,
+      "loaded": 17,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-20",
+      "L": -2868,
+      "p": 0.0,
+      "e": -2045,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1551,
+       "mv": 0,
+       "decay": -200,
        "i2c": 0,
        "usb": 193,
        "strap": -487
       },
-      "d": 1.097538,
-      "loaded": 19,
+      "d": 1.329954,
+      "loaded": 14,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -8349,7 +8343,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -8620,68 +8614,26 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "new",
     "reason": "evidence",
-    "best": "sim-15",
+    "best": "sim-10",
     "p_new": 1.0,
     "candidates": [
      {
-      "board": "sim-15",
-      "L": -2462,
-      "p": 0.0,
-      "e": -1639,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1281,
-       "mv": 0,
-       "decay": 4,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.132949,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-04",
-      "L": -2557,
-      "p": 0.0,
-      "e": -1734,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1222,
-       "mv": 0,
-       "decay": -150,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.006221,
-      "loaded": 14,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-10",
-      "L": -2657,
+      "L": -1937,
       "p": 0.0,
-      "e": -1834,
+      "e": -1114,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -693,
        "mv": 0,
-       "decay": -920,
+       "decay": -200,
        "i2c": 0,
        "usb": -417,
        "strap": 196
@@ -8693,58 +8645,79 @@
       "sample": "s1"
      },
      {
-      "board": "sim-08",
-      "L": -3335,
+      "board": "sim-06",
+      "L": -2389,
       "p": 0.0,
-      "e": -2512,
+      "e": -1566,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1013,
+       "pins": -1004,
        "mv": 0,
-       "decay": -612,
+       "decay": -200,
        "i2c": 0,
-       "usb": -400,
+       "usb": 125,
        "strap": -487
       },
-      "d": 1.209553,
+      "d": 1.177792,
       "loaded": 13,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-09",
-      "L": -3409,
+      "board": "sim-04",
+      "L": -2607,
       "p": 0.0,
-      "e": -2586,
+      "e": -1784,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2059,
+       "pins": -1222,
        "mv": 0,
-       "decay": -848,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
-       "strap": 196
+       "strap": -487
       },
-      "d": 1.197581,
-      "loaded": 16,
+      "d": 1.006221,
+      "loaded": 14,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -2666,
+      "p": 0.0,
+      "e": -1843,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1281,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.132949,
+      "loaded": 14,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-20",
-      "L": -3514,
+      "L": -2712,
       "p": 0.0,
-      "e": -2691,
+      "e": -1889,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1494,
        "mv": 0,
-       "decay": -1002,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": 196
@@ -8756,85 +8729,106 @@
       "sample": "s1"
      },
      {
-      "board": "sim-00",
-      "L": -3657,
+      "board": "sim-09",
+      "L": -2761,
       "p": 0.0,
-      "e": -2834,
+      "e": -1938,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1888,
+       "pins": -2059,
        "mv": 0,
-       "decay": -68,
+       "decay": -200,
        "i2c": 0,
-       "usb": -391,
-       "strap": -487
+       "usb": 125,
+       "strap": 196
       },
-      "d": 1.125806,
-      "loaded": 18,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -3844,
-      "p": 0.0,
-      "e": -3021,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2219,
-       "mv": 0,
-       "decay": 76,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.258159,
-      "loaded": 17,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-05",
-      "L": -4081,
-      "p": 0.0,
-      "e": -3258,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1542,
-       "mv": 0,
-       "decay": -838,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.237702,
+      "d": 1.197581,
       "loaded": 16,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-06",
-      "L": -4187,
+      "board": "sim-13",
+      "L": -2836,
       "p": 0.0,
-      "e": -3364,
+      "e": -2013,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1004,
-       "mv": 0,
-       "decay": -1998,
+       "pins": -1147,
+       "mv": -304,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
       },
-      "d": 1.177792,
+      "d": 1.251075,
+      "loaded": 15,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-08",
+      "L": -2923,
+      "p": 0.0,
+      "e": -2100,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1013,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -400,
+       "strap": -487
+      },
+      "d": 1.209553,
       "loaded": 13,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-12",
+      "L": -2948,
+      "p": 0.0,
+      "e": -2125,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1563,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.336022,
+      "loaded": 15,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-05",
+      "L": -3443,
+      "p": 0.0,
+      "e": -2620,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1542,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.237702,
+      "loaded": 16,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -8880,7 +8874,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -9151,7 +9145,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -9165,15 +9159,15 @@
     "candidates": [
      {
       "board": "sim-01",
-      "L": 3386,
+      "L": 2238,
       "p": 1.0,
-      "e": 4209,
+      "e": 3061,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 1996,
        "mv": 944,
-       "decay": 948,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -9185,37 +9179,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-28",
-      "L": -3527,
-      "p": 0.0,
-      "e": -2704,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1693,
-       "mv": -186,
-       "decay": -1146,
-       "i2c": 0,
-       "usb": 125,
-       "strap": 196
-      },
-      "d": 0.952346,
-      "loaded": 22,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-21",
-      "L": -4047,
+      "L": -2475,
       "p": 0.0,
-      "e": -3224,
+      "e": -1652,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -953,
        "mv": -304,
-       "decay": -1772,
+       "decay": -200,
        "i2c": 0,
        "usb": -391,
        "strap": 196
@@ -9227,121 +9200,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-04",
-      "L": -4103,
+      "board": "sim-28",
+      "L": -2581,
       "p": 0.0,
-      "e": -3280,
+      "e": -1758,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1690,
-       "mv": 0,
-       "decay": -1228,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.220628,
-      "loaded": 19,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-25",
-      "L": -4443,
-      "p": 0.0,
-      "e": -3620,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1744,
-       "mv": -304,
-       "decay": -694,
-       "i2c": 0,
-       "usb": -391,
-       "strap": -487
-      },
-      "d": 1.231452,
-      "loaded": 20,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-09",
-      "L": -4460,
-      "p": 0.0,
-      "e": -3637,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1285,
-       "mv": -608,
-       "decay": -1382,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.200255,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-13",
-      "L": -4606,
-      "p": 0.0,
-      "e": -3783,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1874,
-       "mv": -304,
-       "decay": -1926,
+       "pins": -1693,
+       "mv": -186,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
       },
-      "d": 1.198642,
-      "loaded": 19,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-15",
-      "L": -4774,
-      "p": 0.0,
-      "e": -3951,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2125,
-       "mv": 0,
-       "decay": -1464,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.325986,
-      "loaded": 18,
+      "d": 0.952346,
+      "loaded": 22,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-12",
-      "L": -4786,
+      "L": -2834,
       "p": 0.0,
-      "e": -3963,
+      "e": -2011,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1828,
        "mv": -304,
-       "decay": -2152,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -9353,22 +9242,127 @@
       "sample": "s1"
      },
      {
-      "board": "sim-06",
-      "L": -5006,
+      "board": "sim-13",
+      "L": -2880,
       "p": 0.0,
-      "e": -4183,
+      "e": -2057,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1874,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": 196
+      },
+      "d": 1.198642,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -3075,
+      "p": 0.0,
+      "e": -2252,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1690,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.220628,
+      "loaded": 19,
+      "decay": true,
+      "variant": "same",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-09",
+      "L": -3278,
+      "p": 0.0,
+      "e": -2455,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1285,
+       "mv": -608,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.200255,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-06",
+      "L": -3362,
+      "p": 0.0,
+      "e": -2539,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1369,
        "mv": -608,
-       "decay": -1844,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
       },
       "d": 1.269355,
       "loaded": 20,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -3510,
+      "p": 0.0,
+      "e": -2687,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2125,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.325986,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-16",
+      "L": -3524,
+      "p": 0.0,
+      "e": -2701,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1835,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.285144,
+      "loaded": 19,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -9414,7 +9408,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -9694,68 +9688,26 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "new",
     "reason": "evidence",
-    "best": "sim-02",
+    "best": "sim-12",
     "p_new": 1.0,
     "candidates": [
      {
-      "board": "sim-02",
-      "L": -4235,
-      "p": 0.0,
-      "e": -3412,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1903,
-       "mv": -304,
-       "decay": -1526,
-       "i2c": 0,
-       "usb": 125,
-       "strap": 196
-      },
-      "d": 1.125192,
-      "loaded": 21,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-10",
-      "L": -4403,
-      "p": 0.0,
-      "e": -3580,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1294,
-       "mv": 0,
-       "decay": -1382,
-       "i2c": 0,
-       "usb": -417,
-       "strap": -487
-      },
-      "d": 1.331214,
-      "loaded": 17,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-12",
-      "L": -4437,
+      "L": -2721,
       "p": 0.0,
-      "e": -3614,
+      "e": -1898,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1336,
        "mv": 0,
-       "decay": -1916,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": -487
@@ -9767,37 +9719,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-25",
-      "L": -4444,
-      "p": 0.0,
-      "e": -3621,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1816,
-       "mv": -608,
-       "decay": -1002,
-       "i2c": 0,
-       "usb": -391,
-       "strap": 196
-      },
-      "d": 1.299821,
-      "loaded": 18,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-22",
-      "L": -4455,
+      "L": -2821,
       "p": 0.0,
-      "e": -3632,
+      "e": -1998,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1543,
        "mv": -304,
-       "decay": -1834,
+       "decay": -200,
        "i2c": -272,
        "usb": 125,
        "strap": 196
@@ -9809,37 +9740,37 @@
       "sample": "s1"
      },
      {
-      "board": "sim-15",
-      "L": -4487,
+      "board": "sim-02",
+      "L": -2909,
       "p": 0.0,
-      "e": -3664,
+      "e": -2086,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -2110,
-       "mv": 0,
-       "decay": -920,
-       "i2c": -272,
+       "pins": -1903,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
        "usb": 125,
-       "strap": -487
+       "strap": 196
       },
-      "d": 1.589247,
-      "loaded": 18,
+      "d": 1.125192,
+      "loaded": 21,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
       "board": "sim-06",
-      "L": -4503,
+      "L": -3085,
       "p": 0.0,
-      "e": -3680,
+      "e": -2262,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2383,
        "mv": 0,
-       "decay": -1618,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -9851,37 +9782,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-28",
-      "L": -4557,
-      "p": 0.0,
-      "e": -3734,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -2580,
-       "mv": 118,
-       "decay": -910,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.030365,
-      "loaded": 23,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-18",
-      "L": -4813,
+      "L": -3087,
       "p": 0.0,
-      "e": -3990,
+      "e": -2264,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -2385,
        "mv": 0,
-       "decay": -1926,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -9893,21 +9803,105 @@
       "sample": "s1"
      },
      {
-      "board": "sim-04",
-      "L": -4847,
+      "board": "sim-10",
+      "L": -3221,
       "p": 0.0,
-      "e": -4024,
+      "e": -2398,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1294,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -417,
+       "strap": -487
+      },
+      "d": 1.331214,
+      "loaded": 17,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-04",
+      "L": -3439,
+      "p": 0.0,
+      "e": -2616,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -1782,
        "mv": 0,
-       "decay": -1608,
+       "decay": -200,
        "i2c": -272,
        "usb": 125,
        "strap": -487
       },
       "d": 1.514875,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-25",
+      "L": -3642,
+      "p": 0.0,
+      "e": -2819,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1816,
+       "mv": -608,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": 196
+      },
+      "d": 1.299821,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-11",
+      "L": -3701,
+      "p": 0.0,
+      "e": -2878,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1800,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.205178,
+      "loaded": 19,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-15",
+      "L": -3767,
+      "p": 0.0,
+      "e": -2944,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -2110,
+       "mv": 0,
+       "decay": -200,
+       "i2c": -272,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.589247,
       "loaded": 18,
       "decay": true,
       "variant": "other",
@@ -9954,7 +9948,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
@@ -10228,29 +10222,29 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
     "decision": "match",
     "best": "sim-13",
     "d": 0.541475,
-    "p": 1.0,
+    "p": 0.991,
     "unit": "new",
     "variant": "same",
-    "p_new": 0.0,
+    "p_new": 0.009,
     "candidates": [
      {
       "board": "sim-13",
-      "L": 1880,
-      "p": 1.0,
-      "e": 2703,
+      "L": 670,
+      "p": 0.991,
+      "e": 1493,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": 782,
        "mv": 590,
-       "decay": 1010,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -10262,58 +10256,16 @@
       "sample": "s1"
      },
      {
-      "board": "sim-21",
-      "L": -1892,
-      "p": 0.0,
-      "e": -1069,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -492,
-       "mv": -304,
-       "decay": -78,
-       "i2c": 0,
-       "usb": -391,
-       "strap": 196
-      },
-      "d": 1.056221,
-      "loaded": 14,
-      "decay": true,
-      "variant": "same",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-18",
-      "L": -2133,
-      "p": 0.0,
-      "e": -1310,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1178,
-       "mv": 0,
-       "decay": 230,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 0.978427,
-      "loaded": 16,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
       "board": "sim-12",
-      "L": -2214,
+      "L": -1340,
       "p": 0.0,
-      "e": -1391,
+      "e": -517,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -638,
        "mv": 0,
-       "decay": -1074,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
        "strap": 196
@@ -10325,63 +10277,42 @@
       "sample": "s1"
      },
      {
-      "board": "sim-26",
-      "L": -2425,
+      "board": "sim-21",
+      "L": -2014,
       "p": 0.0,
-      "e": -1602,
+      "e": -1191,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1634,
-       "mv": 0,
-       "decay": 394,
-       "i2c": 0,
-       "usb": 125,
-       "strap": -487
-      },
-      "d": 1.060753,
-      "loaded": 18,
-      "decay": true,
-      "variant": "other",
-      "sample": "s1"
-     },
-     {
-      "board": "sim-22",
-      "L": -2567,
-      "p": 0.0,
-      "e": -1744,
-      "prior": -823,
-      "answers": 0,
-      "terms": {
-       "pins": -1164,
+       "pins": -492,
        "mv": -304,
-       "decay": 86,
+       "decay": -200,
        "i2c": 0,
-       "usb": 125,
-       "strap": -487
+       "usb": -391,
+       "strap": 196
       },
-      "d": 0.898566,
-      "loaded": 18,
+      "d": 1.056221,
+      "loaded": 14,
       "decay": true,
-      "variant": "other",
+      "variant": "same",
       "sample": "s1"
      },
      {
-      "board": "sim-02",
-      "L": -2944,
+      "board": "sim-01",
+      "L": -2365,
       "p": 0.0,
-      "e": -2121,
+      "e": -1542,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1763,
-       "mv": 0,
-       "decay": 4,
+       "pins": -1359,
+       "mv": -304,
+       "decay": -200,
        "i2c": 0,
        "usb": 125,
-       "strap": -487
+       "strap": 196
       },
-      "d": 1.028778,
+      "d": 1.050934,
       "loaded": 19,
       "decay": true,
       "variant": "other",
@@ -10389,15 +10320,15 @@
      },
      {
       "board": "sim-10",
-      "L": -3254,
+      "L": -2380,
       "p": 0.0,
-      "e": -2431,
+      "e": -1557,
       "prior": -823,
       "answers": 0,
       "terms": {
        "pins": -571,
        "mv": 118,
-       "decay": -1074,
+       "decay": -200,
        "i2c": 0,
        "usb": -417,
        "strap": -487
@@ -10409,43 +10340,106 @@
       "sample": "s1"
      },
      {
-      "board": "sim-23",
-      "L": -3414,
+      "board": "sim-15",
+      "L": -2537,
       "p": 0.0,
-      "e": -2591,
+      "e": -1714,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1259,
+       "pins": -848,
        "mv": -304,
-       "decay": -150,
+       "decay": -200,
        "i2c": 0,
-       "usb": -391,
+       "usb": 125,
        "strap": -487
       },
-      "d": 1.04983,
-      "loaded": 19,
+      "d": 1.334946,
+      "loaded": 15,
       "decay": true,
       "variant": "other",
       "sample": "s1"
      },
      {
-      "board": "sim-11",
-      "L": -3510,
+      "board": "sim-18",
+      "L": -2563,
       "p": 0.0,
-      "e": -2687,
+      "e": -1740,
       "prior": -823,
       "answers": 0,
       "terms": {
-       "pins": -1129,
-       "mv": -304,
-       "decay": -376,
+       "pins": -1178,
+       "mv": 0,
+       "decay": -200,
        "i2c": 0,
-       "usb": -391,
+       "usb": 125,
        "strap": -487
       },
-      "d": 1.108404,
-      "loaded": 19,
+      "d": 0.978427,
+      "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-09",
+      "L": -2648,
+      "p": 0.0,
+      "e": -1825,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1381,
+       "mv": 118,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.186089,
+      "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-22",
+      "L": -2853,
+      "p": 0.0,
+      "e": -2030,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1164,
+       "mv": -304,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 0.898566,
+      "loaded": 18,
+      "decay": true,
+      "variant": "other",
+      "sample": "s1"
+     },
+     {
+      "board": "sim-26",
+      "L": -3019,
+      "p": 0.0,
+      "e": -2196,
+      "prior": -823,
+      "answers": 0,
+      "terms": {
+       "pins": -1634,
+       "mv": 0,
+       "decay": -200,
+       "i2c": 0,
+       "usb": 125,
+       "strap": -487
+      },
+      "d": 1.060753,
+      "loaded": 18,
       "decay": true,
       "variant": "other",
       "sample": "s1"
@@ -10491,7 +10485,7 @@
     }
    },
    "out": {
-    "matcher": "0.2.0",
+    "matcher": "0.3.0",
     "qs": 2,
     "v": 4,
     "library": "synthetic-1",
