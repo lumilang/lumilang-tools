@@ -147,6 +147,8 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a flash si
   are ordered as above, and each candidate carries `agree`, `weak`
   (under `WEAK_BELOW` agreeing aspects) and `aspects`. What answered is classified by `i2c_parts.json` (`classifyAnswer(address, identity)`, one table for both languages):
   a codec, expander, RTC or sensor never contradicts, and 0x38, 0x24, 0x3b and 0x40, which a touch part shares with them, are `ambiguous` until an identity read names one.
+  An answered address that the file declares on that pair agrees, whatever its class, and `i2c_weight` (1 to 3, `addressRarity()`: 3 when 4c <= T, 2 when 2c <= T, else 1, for c of the T boards declaring I2C devices) breaks ties after score, so it never outweighs a pin.
+  A file contradicts only by a declared part whose class an identity read there denies, or, when it says `i2c_complete: true` (default unknown; `build_corpus.py --boards` copies it), by an answered address it does not declare on that pair.
 - `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,
   its record), and `vectors/rank.json` holds both languages to each other.
 - `designDistance(a, b)` (`design/1`): how far two records' boards are apart by decay alone, as the share of shared pins (straps 0

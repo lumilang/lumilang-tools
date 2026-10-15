@@ -240,3 +240,14 @@ test("the bench's own 4.3-inch Sunton unit (4 MB flash) is still offered by its 
   assert.ok(!ranked.ruled_out.some((entry) => entry.id === "esp32_4827s043c"));
   assert.ok(idsOf(ranked.candidates).includes("esp32_4827s043c"));
 });
+
+test("agreement/1: an address answered on a declared pair weighs by its rarity; only a file marked i2c_complete is contradicted by one it does not declare", () => {
+  const rankedWith = (flag) => {
+    const boards = corpus.boards.map((board) => (board.id === "nm-epd-420" ? { ...board, ...flag } : board));
+    return br.rankPinMaps(br.inventoryFromRecord(ownerRecord(), {}, [{ t: "i2cscan", sda: 39, scl: 38, outcome: "ok", confirmed: { "0x18": "83" }, acked_only: ["0x38", "0x3b"] }]), { ...corpus, boards });
+  };
+  assert.equal(epdRuledOut(rankedWith({})), undefined);
+  assert.match(epdRuledOut(rankedWith({ i2c_complete: true })).why, /declares none at 3b/);
+  const first = rankedWith({}).candidates[0];
+  assert.deepEqual([first.id, first.aspects.i2c, first.i2c_weight], ["nm-epd-420", "agree", br.addressRarity(corpus.boards)["18"]]);
+});

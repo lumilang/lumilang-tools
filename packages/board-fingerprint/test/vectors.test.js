@@ -82,6 +82,10 @@ const groups = {
   same_board: (c) => br.sameBoard(c.in[0], c.in[1]),
   line_fit: (c) => br.lineFit(c.in.fields, c.in.inventory),
   i2c_pairs: (c) => br.i2cPairs(c.in, corpus),
+  i2c_address: (vector) => {
+    const got = br.agreement({ ...vector.in.inventory, i2c: vector.in.scans }, vector.in.file, null, br.addressRarity(vector.in.boards));
+    return { i2c: got.aspects.i2c, i2c_weight: got.i2c_weight, contradictions: got.contradictions.map((contradiction) => contradiction.why) };
+  },
   i2c_class: (vector) => bd.classifyAnswer(vector.in.address, vector.in.id),
   match_bench: (c) => matchCase(c),
   match_synthetic: (c) => matchCase(c),

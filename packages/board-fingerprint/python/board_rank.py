@@ -3,6 +3,7 @@ probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held
 """
 
 import math
+import re
 
 from board_device import classify_answer, i2c_scans, parts_named, touch_answer_bus, touch_bus as touch_bus_of
 from board_fingerprint import RISKY_STRAPS, decay_class, fold_decay, parse_decay_pins, parse_pins
@@ -157,9 +158,50 @@ def _touch_answer(inventory):
     return touch_answer_bus(scans) or (bus if bus and not any(scan["sda"] == bus["sda"] and scan["scl"] == bus["scl"] for scan in scans) else None)
 
 
-def _declared_answered(scans, devices):
-    return any(scan["outcome"] == "ok" and any(device["sda"] == scan["sda"] and device["scl"] == scan["scl"] and device["addr"] == address
-                                               for address in scan["a"] for device in devices or []) for scan in scans or [])
+GOODIX = ("14", "5d")
+
+
+def _declared_at(devices, address):
+    """The device the file declares at `address`; a GT911 is also at its other address."""
+    return next((device for device in devices if device["addr"] == address), None) or next(
+        (device for device in devices if device["addr"] in GOODIX and address in GOODIX and re.search("GT9|GT1151", device.get("part") or "", re.I)), None)
+
+
+def _role_of(part):
+    found = parts_named(part)
+    return None if not found else "touch" if found[0]["role"] == "touch" else "peripheral"
+
+
+def address_rarity(boards):
+    """rank.js addressRarity(): {address: 1..3}, 3 when 4c <= T, 2 when 2c <= T, else 1 (T boards declare I2C, c of them the address)."""
+    declaring = [board for board in boards or [] if board.get("i2c")]
+    count = {}
+    for board in declaring:
+        for address in {device["addr"] for device in board["i2c"]}:
+            count[address] = count.get(address, 0) + 1
+    return {address: 3 if 4 * boards <= len(declaring) else 2 if 2 * boards <= len(declaring) else 1 for address, boards in count.items()}
+
+
+def _address_evidence(scans, board_file, rarity):
+    """rank.js addressEvidence(): (weight, against) over the devices the file declares on each ok scan's pair."""
+    weight, against = 0, None
+    for scan in scans or []:
+        devices = [device for device in board_file.get("i2c") or [] if device["sda"] == scan["sda"] and device["scl"] == scan["scl"]]
+        if scan["outcome"] != "ok" or not devices:
+            continue
+        pair = [scan["sda"], scan["scl"]]
+        for address in scan["a"]:
+            device = _declared_at(devices, address)
+            read = classify_answer(address, scan["id"][address]) if scan.get("id", {}).get(address) else None
+            declared_role = _role_of(device.get("part")) if device else None
+            if device and read in ("touch", "peripheral") and declared_role and read != declared_role:
+                against = against or {"why": f"the board file declares a {declared_role} part at {address} on {pair[0]}/{pair[1]}, the identity read there names a {read} part",
+                                      "pair": pair, "address": address}
+            elif device:
+                weight = max(weight, (rarity or {}).get(device["addr"], 1))
+            elif board_file.get("i2c_complete") is True:
+                against = against or {"why": f"the board file lists every I2C part on {pair[0]}/{pair[1]} and declares none at {address}", "pair": pair, "address": address}
+    return weight, against
 
 
 def _is_size(mb):
@@ -170,7 +212,7 @@ def _sizes_agree(board, record):
     return (board == 0) == (record == 0) and abs(board - record) <= MEMORY_TOLERANCE_MB
 
 
-def agreement(inv, board_file, fit=None):
+def agreement(inv, board_file, fit=None, rarity=None):
     """agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}, as rank.js agreement()."""
     board_file = board_file or {}
     aspects = {name: "unknown" for name in ASPECTS}
@@ -215,13 +257,17 @@ def agreement(inv, board_file, fit=None):
             if scan and scan["outcome"] == "ok" and not scan["a"] and "power" in tried and (touch[3] < 0 or "reset" in tried):
                 contradict("i2c", f"the board file's touch pair {declared[0]}/{declared[1]} scanned clean after power and reset were tried",
                            board_pair=declared)
-    if aspects["i2c"] == "unknown" and _declared_answered(inv.get("i2c"), board_file.get("i2c")):
+    weight, against = _address_evidence(inv.get("i2c"), board_file, rarity)
+    if against:
+        contradict("i2c", against["why"], board_pair=None, record_pair=against["pair"], address=against["address"])
+    elif aspects["i2c"] == "unknown" and weight:
         aspects["i2c"] = "agree"
     if fit and fit["why"] in ("reserved", "data_grounded", "taken"):
         why = {"reserved": "is reserved or not measured", "taken": "was taken by an answer"}.get(fit["why"], "carries data and is held low")
         contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])
     agree = sum(1 for verdict in aspects.values() if verdict == "agree")
-    return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW, "contradictions": contradictions}
+    return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW,
+            "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "contradictions": contradictions}
 
 
 def _touch_bus(lst, sda, scl, get):
@@ -245,7 +291,8 @@ def rank_pin_maps(inv, corpus):
         {"id": c["id"], "by": "taken", "pin": f["pin"], "source": "answer"} for c, f in zip(C, fits) if f["why"] == "taken"]
     score = [f["score"] for f in fits]
     files = {b["id"]: b for b in corpus["boards"]}
-    agreements = [agreement(inv, files.get(c["id"]) or c, f) for c, f in zip(C, fits)]
+    rarity = address_rarity(corpus["boards"])
+    agreements = [agreement(inv, files.get(c["id"]) or c, f, rarity) for c, f in zip(C, fits)]
     confirmed = [int(_touch_confirmed(c, inv, corpus["refs"])) for c in C]
     for i, c in enumerate(C):
         if score[i] >= 0 and agreements[i]["contradictions"]:
@@ -265,6 +312,7 @@ def rank_pin_maps(inv, corpus):
 
     def outranks(i, j, by_ref):
         keys = ((agreements[i]["agree"], agreements[j]["agree"]), (confirmed[i], confirmed[j]), (score[i], score[j]),
+                (agreements[i]["i2c_weight"], agreements[j]["i2c_weight"]),
                 (int(_named_by_ref(C[i], ref)), int(_named_by_ref(C[j], ref))) if by_ref else (0, 0))
         for mine, theirs in keys:
             if mine != theirs:
@@ -298,7 +346,7 @@ def rank_pin_maps(inv, corpus):
             order.append(best)
             src.append("corpus")
         return [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
-                 "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"],
+                 "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"],
                  "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
     candidates = shortlist()
