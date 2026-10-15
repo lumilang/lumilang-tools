@@ -1,10 +1,11 @@
-# display-fleet's probe side against this pull request's board-fingerprint package. It runs only when the package changed
+# display-fleet's probe side against this pull request's board-fingerprint package. It runs only when board-fingerprint or board-import changed
 # (no run, no check, otherwise) and is not a required check: `pack` is. A red run names the display-fleet commit it tested.
 name: chain with display-fleet
 on:
   pull_request:
     paths:
       - packages/board-fingerprint/**
+      - packages/board-import/**
       - .github/workflows/chain.yml
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
