@@ -24,6 +24,7 @@ import board_setup as bs  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 VEC = os.path.join(ROOT, "vectors")
+GOLDEN_S3 = "fp_host_v4_s3"
 
 
 def finite(x):
@@ -165,15 +166,28 @@ def touch_inputs():
     return out
 
 
-def rank_inputs(corpus_inv):
-    """The owner's run, then the same inventory with one input changed per case."""
-    run = corpus_inv
-    lines = br.inventory_from_lines(run["lines"])
-    v = lambda **kw: dict(lines, **kw)  # noqa: E731
+def golden(stem):
+    """A golden console (fixtures/golden/, HW-34): its fp records and every JSON line."""
+    lines = [json.loads(text) for text in (pathlib.Path(ROOT) / "fixtures" / "golden" / f"{stem}.console").read_text().splitlines()]
+    return [line for line in lines if line.get("t") == "fp"], lines
+
+
+def golden_inventory(stem, answers=None, driven=True):
+    """A golden console's last record (`driven` False: the last taken with no panel driven, no busy pin) and its I2C lines."""
+    records, lines = golden(stem)
+    inv = br.inventory_from_record([r for r in records if driven or "=B" not in r.get("pins", "=B")][-1], answers, lines)
+    pins = {gpio: {key: pin[key] for key in ("state", "mv", "mv_up")} for gpio, pin in inv["pins"].items()}
+    return {key: value for key, value in dict(inv, pins=pins).items() if key not in ("adc", "decay", "race")}
+
+
+def rank_inputs():
+    """The golden v4 S3 and v3 classic, then the S3 inventory with one input changed per case."""
+    base = golden_inventory(GOLDEN_S3)
+    v = lambda **kw: dict(base, **kw)  # noqa: E731
     return [
-        (run["name"] + ", from its console lines", lines),
-        (run["name"] + ", from its fingerprint record alone", br.inventory_from_record(run["record"])),
-        ("declared e-paper: parallel maps are cut", v(panel_class="epaper")),
+        (f"golden {GOLDEN_S3} (v4), its last record (panel driven) and console", base),
+        ("golden dev-35984978-esp32-classic (v3): a classic's maps", golden_inventory("dev-35984978-esp32-classic")),
+        ("an e-paper answer: parallel maps are cut", golden_inventory(GOLDEN_S3, {"tech": "epaper"})),
         ("the touch bus names one board file: it is tried first and maps disagreeing with it are cut", v(touch_bus={"sda": 11, "scl": 12})),
         ("the named board file's bus is out of this chip's reach: refused, nothing ranked", v(chip="ESP32", touch_bus={"sda": 19, "scl": 45})),
         ("a found backlight keeps only maps that put it there", v(backlight=9)),
@@ -181,6 +195,7 @@ def rank_inputs(corpus_inv):
         ("a pin an answer took rules out every map using it", v(taken=[6])),
         ("on a C3 only spi maps are drivable", v(chip="ESP32-C3")),
         ("on a P4 nothing is drivable: the best off-bus map is named", v(chip="ESP32-P4")),
+        ("a GT911 on 19/20 puts the reference's map first among equals", v(touch_bus={"sda": 19, "scl": 20})),
     ]
 
 
@@ -202,9 +217,11 @@ def line_inputs():
     return [(n, bs.parse_line(line)["fields"], chip, con) for n, line, chip, con in cases]
 
 
-def rail_inputs(run):
-    """The owner's S3 inventory with a predicted touch pair, step by step in the records the probe writes (rail/2)."""
-    inv = br.inventory_from_lines(run["lines"])
+def rail_inputs():
+    """The golden S3 inventory with a predicted touch pair, step by step in the records the probe writes (rail/2)."""
+    inv = golden_inventory(GOLDEN_S3, driven=False)
+    # The golden S3 holds no safe pin high and its GPIO 5 is analog: 38 held by a pull-up and 5 free, as the owner's board read them.
+    reset_pins = dict(inv["pins"], **{"5": inv["pins"]["1"], "38": {"state": "held_high", "mv": -1, "mv_up": -1}})
     base = {"chip": "ESP32-S3", "con": {"usj": True}, "pins": inv["pins"], "display": [39, 40, 41, 42], "lines": []}
     pair = {"t": "i2cscan", "sda": 8, "scl": 18, "outcome": "clamped", "sda_mv": 640, "scl_mv": 700}
     high = {"t": "i2cscan", "sda": 8, "scl": 18, "outcome": "ok", "sda_mv": 3100, "scl_mv": 3100, "confirmed": {}, "acked_only": []}
@@ -236,11 +253,11 @@ def rail_inputs(run):
         ("a learned enable goes first", c(lines=[pair], learned=[{"gpio": 47, "level": 1}])),
         ("a board file's power enable goes first", c(lines=[pair], power_enable=[{"gpio": 21, "level": 0, "board": "x"}])),
         ("a named enable on a strap is never driven", c(lines=[pair], power_enable=[{"gpio": 45, "level": 1}])),
-        ("high and silent with a known reset: pulse it with INT low", c(lines=[high], touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
-        ("the named reset did not answer: the safe pins next", c(lines=[high, {"t": "touch_reset", "rst": 2, "int": 5, "sda": 8, "scl": 18, "kept": 0}],
+        ("high and silent with a known reset: pulse it with INT low", c(lines=[high], pins=reset_pins, touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
+        ("the named reset did not answer: the safe pins next", c(lines=[high, {"t": "touch_reset", "rst": 2, "int": 5, "sda": 8, "scl": 18, "kept": 0}], pins=reset_pins,
                                                                    touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
         ("a reset brought it up: found", c(lines=[high, {"t": "touch_reset", "rst": 2, "int": 5, "sda": 8, "scl": 18, "kept": 1}])),
-        ("high and silent, no reset named: the safe pins one at a time", c(lines=[high])),
+        ("high and silent, no reset named: the safe pins one at a time", c(lines=[high], pins=reset_pins)),
         ("an expander on a found bus: its pins first, the catalogue's power and reset roles first", c(lines=[pair, expander], setup_lines=lines)),
         ("that pin did not raise it: the next", c(lines=[pair, expander, switched(3, -1)], setup_lines=lines)),
         ("a latch pin is skipped", c(lines=[pair, expander, {"t": "expander", "blacklisted": "0x20:3"}], setup_lines=lines)),
@@ -314,9 +331,9 @@ def device_rail_inputs():
     ]
 
 
-def lamp_inputs(run):
-    """The lamp search over the owner's S3 inventory (HW-76): every safe pin, the corpus's backlight pins first."""
-    inv = br.inventory_from_lines(run["lines"])
+def lamp_inputs():
+    """The lamp search over the golden S3 inventory (HW-76): every safe pin, the corpus's backlight pins first."""
+    inv = golden_inventory(GOLDEN_S3, driven=False)
     base = {"chip": "ESP32-S3", "con": {"usj": True}, "pins": inv["pins"], "display": [8, 9, 7, 6, 5, 39, 40, 41, 42, 45, 46, 47, 48]}
     c = lambda **kw: dict(base, **kw)  # noqa: E731
     return [
@@ -410,25 +427,18 @@ def build():
     corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
     run = json.load(open(os.path.join(VEC, "inputs", "rank_run.json")))
     v["rank_inventory"] = [*golden_inventories(),
-                           {"name": "console lines", "in": {"lines": run["lines"]}, "out": br.inventory_from_lines(run["lines"])},
                            {"name": "record", "in": {"record": run["record"]}, "out": br.inventory_from_record(run["record"])},
                            {"name": "record with an e-paper answer", "in": {"record": run["record"], "answers": {"tech": "epaper"}},
-                            "out": br.inventory_from_record(run["record"], {"tech": "epaper"})},
-                           {"name": "a pin line whose millivolts are null or text reads them as not measured",
-                            "in": {"lines": [{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}]},
-                            "out": br.inventory_from_lines([{"t": "pin", "gpio": 4, "state": "analog", "mv": None, "mv_up": "12"}])}]
+                            "out": br.inventory_from_record(run["record"], {"tech": "epaper"})}]
     dev = json.load(open(os.path.join(VEC, "inputs", "device.json")))
-    v["rank_inventory"] += [{"name": n, "in": i, "out": br.inventory_from_lines(i["lines"], i.get("record")) if "lines" in i
-                             else br.inventory_from_record(i["record"])} for n, i in [
+    v["rank_inventory"] += [{"name": n, "in": i, "out": br.inventory_from_record(i.get("record"), None, i.get("lines"))} for n, i in [
         ("the 4827S043 run: its stage-2 GT911 names the touch bus", {"lines": dev["run_4827s043"]}),
         ("DEV session 740c506e: every pair scanned stuck low, no touch bus", {"lines": dev["dev_740c506e"]}),
         ("a record's i2c section names the touch bus", {"record": dict(run["record"], i2c=[{"sda": 19, "scl": 45, "a": ["5d"]}])}),
         ("an expander alone is no touch bus; lines and record together", {"lines": [{"t": "i2cscan", "sda": 8, "scl": 9, "outcome": "ok",
                                                                                    "confirmed": {"0x20": "PCA9554 defaults"}, "acked_only": []}],
                                                                         "record": {"i2c": [{"sda": 19, "scl": 45, "a": ["5d"]}]}})]]
-    run4827 = {"name": "the 4827S043 run", "lines": dev["run_4827s043"]}
-    v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs(run) + [
-        ("the 4827S043 run: its GT911 on 19/20 puts the reference's map first among equals", br.inventory_from_lines(run4827["lines"]))]]
+    v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs()]
     decayed = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("decay")]
     pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
     undecayed = {k: x for k, x in run["record"].items() if k not in ("decay", "temp_dc", "cpu_mhz")}
@@ -437,12 +447,12 @@ def build():
     pinned = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("pins")]
     epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]
     epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
-    v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs(run) + device_rail_inputs()]
+    v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs() + device_rail_inputs()]
     subset = json.load(open(os.path.join(VEC, "inputs", "device.json")))["boards"]
     v["device_evidence"] = [{"name": n, "in": i, "out": device_case(i)} for n, i in
                             [(n, {"lines": lines, "record": rec, "boards": boards}) for n, lines, rec, boards in device_inputs()]
                             + [("the corpus subset's address table", {"boards": subset})]]
-    v["lamp"] = [{"name": n, "in": c, "out": bl.lamp_step(c, corpus)} for n, c in lamp_inputs(run)]
+    v["lamp"] = [{"name": n, "in": c, "out": bl.lamp_step(c, corpus)} for n, c in lamp_inputs()]
     v["line_roles"] = [{"name": n, "in": f, "out": bs.line_roles(f)} for n, f, _chip, _con in line_inputs()]
     v["line_risks"] = [{"name": n, "in": {"fields": f, "chip": chip, "con": con}, "out": bl.line_risks(f, chip, con)} for n, f, chip, con in line_inputs()]
     v["electrical"] = [{"name": n, "in": [a, b], "out": br.electrical_distance(a, b)} for n, a, b in epairs]
@@ -451,14 +461,14 @@ def build():
                        ("PSRAM mode differs", first, dict(first, psram=dict(first.get("psram") or {}, mode="quad", src="efuse"))),
                        ("PSRAM absent on one side", first, {k: x for k, x in first.items() if k != "psram"})]
     v["same_board"] = [{"name": n, "in": [a, b], "out": br.same_board(a, b)} for n, a, b in spairs]
-    inv = br.inventory_from_lines(run["lines"])
+    inv = golden_inventory(GOLDEN_S3, driven=False)
 
     def fields_of(c, **extra):
         f = {"id": c["id"], "bus": c["bus"], "sig": ",".join(map(str, c["sig"])), "data": ",".join(map(str, c["data"])),
              "dw": str(c["data_width"])}
         return dict(f, **extra)
 
-    fits = [(f"{c['id']} ({c['bus']}) on {run['name']}", fields_of(c), inv) for c in corpus["candidates"][:24]]
+    fits = [(f"{c['id']} ({c['bus']}) on golden {GOLDEN_S3}", fields_of(c), inv) for c in corpus["candidates"][:24]]
     spi = next(c for c in corpus["candidates"] if c["bus"] == "spi")
     fits += [("a touch bus the probe measured elsewhere", fields_of(spi, tsda="11", tscl="12"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
              ("the measured touch bus", fields_of(spi, tsda="19", tscl="20"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
@@ -516,7 +526,7 @@ def golden_inventories():
     """The last record of each golden console (fixtures/golden/, HW-34) as the inventory both languages read from it."""
     out = []
     for path in sorted((pathlib.Path(ROOT) / "fixtures" / "golden").glob("*.console")):
-        record = [json.loads(line) for line in path.read_text().splitlines() if '{"t":"fp"' in line][-1]
+        record = golden(path.stem)[0][-1]
         out.append({"name": f"golden {path.stem}", "in": {"record": record}, "out": br.inventory_from_record(record)})
     return out
 

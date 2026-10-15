@@ -45,7 +45,7 @@ CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "E
 MEASURED = "FHLAXU"
 PSRAM_MODES = ["oct", "quad", "hex", "none"]
 PSRAM_SRC = ["efuse", "mr", "none"]
-RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
+RECORD_KEYS = ["t", "v", "src", "fw", "fwk", "build", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
                "con", "usb", "pins", "adc", "temp_dc", "decay", "race", "i2c", "user"]
 DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "method", "input", "polls",
               "poll_cyc", "floor_cyc", "pins"]
@@ -53,6 +53,7 @@ ADC_KEYS = ["path", "scheme", "atten", "settle_us", "n", "pull_held", "ref"]
 RACE_KEYS = ["n", "pins", "rise", "fall"]
 HEX2 = re.compile(r"[0-9a-f]{2}")
 HEX4 = re.compile(r"[0-9a-f]{4}")
+HEX16 = re.compile(r"[0-9a-f]{16}")
 PRINTABLE = re.compile(r"[\x20-\x7e]*")
 PIN_ENTRY = re.compile(r"([0-9]{1,2})=([FHLAXUORBN])([01-])([01-])(?::([0-9]{1,2}|-),([0-9]{1,2}|-))?")
 # v3: full millivolts under the pull-up, the pull-down and both, and the largest gap between two repeats.
@@ -218,7 +219,7 @@ def validate_record(r):
 
 
 def check_record(r):
-    """Record check: v3, and v2 as panels on older firmware send it and as it is stored; any other version is refused.
+    """Record check: v4, and v3 and v2 as the panel and older firmware send them and as they are stored; any other version is refused.
     Fields are only added within a version, all optional. A reader ignores a field it does not know and reports it as a
     warning. -> {errors, warnings}."""
     e = []
@@ -234,6 +235,10 @@ def check_record(r):
     fw = r.get("fw")
     if not (isinstance(fw, str) and 1 <= len(fw) <= 40 and _full(PRINTABLE, fw)):
         e.append("fw:value")
+    if "fwk" in r and r["fwk"] not in ("probe", "panel"):
+        e.append("fwk:value")
+    if "build" in r and not (isinstance(r["build"], str) and _full(HEX16, r["build"])):
+        e.append("build:value")
     if r.get("chip") not in CHIPS:
         e.append("chip:value")
     if not (_is_int(r.get("rev")) and 0 <= r["rev"] <= 9999):

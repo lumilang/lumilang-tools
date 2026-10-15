@@ -175,38 +175,16 @@ export function rankPinMaps(inv, corpus) {
   return { ...base, pin_matches: pm.matches, ruled_out: ruledOut, candidates, out_of_reach: outOfReach, backlight_filter: filtered };
 }
 
-const mvOf = (x) => (Number.isInteger(x) ? x : -1);
-
 /**
- * An inventory from the probe's own console lines (parsed JSON objects): the chip from `board`, each `pin`, the
- * declared panel class, a backlight `verdict` (those three from the guided-run firmware's recorded runs; today's probe prints
- * none), `i2c` the pairs it scanned (device.js i2cScans: `i2cscan`, stage-2 `i2c`, `record` the session's fingerprint) and
- * `touch_bus` the pair a touch part answered on.
- * @param {any[]} lines
- * @param {any} [record]
- */
-export function inventoryFromLines(lines, record = null) {
-  const inv = { chip: null, pins: {}, panel_class: null, taken: [], touch_bus: null, backlight: null, i2c: i2cScans(lines, record) };
-  for (const l of lines) {
-    if (!l || typeof l !== "object") continue;
-    if (l.t === "board" && typeof l.chip === "string") inv.chip = l.chip;
-    else if (l.t === "pin" && Number.isInteger(l.gpio)) inv.pins[String(l.gpio)] = { state: String(l.state), mv: mvOf(l.mv), mv_up: mvOf(l.mv_up) };
-    else if (l.t === "panel_class" && typeof l.declared === "string") inv.panel_class = l.declared;
-    else if (l.t === "verdict" && Number.isInteger(l.backlight)) inv.backlight = l.backlight;
-  }
-  inv.touch_bus = touchBusOf(inv.i2c);
-  return inv;
-}
-
-/**
- * An inventory from a fingerprint record alone, v2, v3 or v4: each pin's class, millivolts (v2's hundreds as mV, -1 unread) and decay
- * entry, the sweep's settings, the `adc` block, `race` as written (nothing ranks on it), the `i2c` section and the person's `tech` answer as the panel class. Coarser than
- * the console's lines: a backlight tier near a bound may differ, so a session that has the lines ranks on them.
+ * An inventory from a fingerprint record, v2, v3 or v4: each pin's class, millivolts (v2's hundreds as mV, -1 unread) and decay
+ * entry, the sweep's settings, the `adc` block, `race` as written (nothing ranks on it), the person's `tech` answer as the panel
+ * class, and `i2c` the pairs scanned, from the probe's console `lines` (device.js i2cScans: `i2cscan`, stage-2 `i2c`) and the record's section.
  * @param {any} record
  * @param {Record<string, string>} [answers]
+ * @param {any[]} [lines]
  */
-export function inventoryFromRecord(record, answers = {}) {
-  const i2c = i2cScans([], record);
+export function inventoryFromRecord(record, answers = {}, lines = []) {
+  const i2c = i2cScans(lines, record);
   const sweep = record?.decay && typeof record.decay === "object" ? record.decay : null;
   const { pins: decayText = null, ...settings } = sweep ?? {};
   const decay = parseDecayPins(decayText, record?.v) ?? {};

@@ -11,148 +11,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -183,148 +263,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -371,148 +531,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -572,148 +812,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -741,7 +1061,7 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=1:1,2:1,4:1,5:1,9:1,10:1,11:1 hold=1000 pairs=8/18",
+     "command": "step pins=1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 1,
@@ -752,11 +1072,7 @@
        "level": 1
       },
       {
-       "gpio": 4,
-       "level": 1
-      },
-      {
-       "gpio": 5,
+       "gpio": 7,
        "level": 1
       },
       {
@@ -769,6 +1085,14 @@
       },
       {
        "gpio": 11,
+       "level": 1
+      },
+      {
+       "gpio": 12,
+       "level": 1
+      },
+      {
+       "gpio": 14,
        "level": 1
       }
      ],
@@ -789,11 +1113,15 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 5,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -807,6 +1135,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -825,6 +1209,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -833,7 +1225,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 17,
+    "remaining": 22,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
@@ -847,148 +1239,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -1009,7 +1481,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:1,2:1,4:1,5:1,9:1,10:1,11:1",
+      "asked": "1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1",
       "pairs": [
        [
         8,
@@ -1033,10 +1505,30 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=4:0,12:0,14:0,15:0,16:0 hold=1000 pairs=8/18",
+     "command": "step pins=1:0,2:0,7:0,9:0,10:0,11:0,12:0,14:0 hold=1000 pairs=8/18",
      "pins": [
       {
-       "gpio": 4,
+       "gpio": 1,
+       "level": 0
+      },
+      {
+       "gpio": 2,
+       "level": 0
+      },
+      {
+       "gpio": 7,
+       "level": 0
+      },
+      {
+       "gpio": 9,
+       "level": 0
+      },
+      {
+       "gpio": 10,
+       "level": 0
+      },
+      {
+       "gpio": 11,
        "level": 0
       },
       {
@@ -1045,14 +1537,6 @@
       },
       {
        "gpio": 14,
-       "level": 0
-      },
-      {
-       "gpio": 15,
-       "level": 0
-      },
-      {
-       "gpio": 16,
        "level": 0
       }
      ],
@@ -1073,11 +1557,15 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 5,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -1091,6 +1579,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -1109,6 +1653,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -1117,7 +1669,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 12,
+    "remaining": 14,
     "why": "halving the safe pins at level 0, at most 8 at once"
    }
   },
@@ -1131,148 +1683,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -1293,7 +1925,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:1,2:1,4:1,5:1,9:1,10:1,11:1",
+      "asked": "1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1",
       "pairs": [
        [
         8,
@@ -1310,7 +1942,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "4:0,12:0,14:0,15:0,16:0",
+      "asked": "1:0,2:0,7:0,9:0,10:0,11:0,12:0,14:0",
       "pairs": [
        [
         8,
@@ -1334,18 +1966,22 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=4:0,12:0,14:0 hold=1000 pairs=8/18",
+     "command": "step pins=1:0,2:0,7:0,9:0 hold=1000 pairs=8/18",
      "pins": [
       {
-       "gpio": 4,
+       "gpio": 1,
        "level": 0
       },
       {
-       "gpio": 12,
+       "gpio": 2,
        "level": 0
       },
       {
-       "gpio": 14,
+       "gpio": 7,
+       "level": 0
+      },
+      {
+       "gpio": 9,
        "level": 0
       }
      ],
@@ -1366,11 +2002,15 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 5,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -1384,6 +2024,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -1402,6 +2098,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -1410,7 +2114,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 2,
+    "remaining": 4,
     "why": "halving the group that raised 8,18"
    }
   },
@@ -1424,148 +2128,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -1586,7 +2370,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:1,2:1,4:1,5:1,9:1,10:1,11:1",
+      "asked": "1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1",
       "pairs": [
        [
         8,
@@ -1603,7 +2387,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "4:0,12:0,14:0,15:0,16:0",
+      "asked": "1:0,2:0,7:0,9:0,10:0,11:0,12:0,14:0",
       "pairs": [
        [
         8,
@@ -1620,7 +2404,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "4:0",
+      "asked": "1:0",
       "pairs": [
        [
         8,
@@ -1646,7 +2430,7 @@
     "test": null,
     "excluded": [],
     "remaining": 0,
-    "why": "GPIO 4 at 0 brings 8,18 up"
+    "why": "GPIO 1 at 0 brings 8,18 up"
    }
   },
   {
@@ -1659,148 +2443,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -1858,11 +2722,15 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 5,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -1876,6 +2744,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -1892,6 +2816,14 @@
      {
       "gpio": 42,
       "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
      },
      {
       "gpio": 45,
@@ -1916,148 +2848,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -2116,11 +3128,15 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 5,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -2134,6 +3150,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -2150,6 +3222,14 @@
      {
       "gpio": 42,
       "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
      },
      {
       "gpio": 45,
@@ -2174,148 +3254,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -2349,7 +3509,7 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=1:1,2:1,4:1,5:1,9:1,10:1,11:1 hold=1000 pairs=8/18",
+     "command": "step pins=1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1 hold=1000 pairs=8/18",
      "pins": [
       {
        "gpio": 1,
@@ -2360,11 +3520,7 @@
        "level": 1
       },
       {
-       "gpio": 4,
-       "level": 1
-      },
-      {
-       "gpio": 5,
+       "gpio": 7,
        "level": 1
       },
       {
@@ -2377,6 +3533,14 @@
       },
       {
        "gpio": 11,
+       "level": 1
+      },
+      {
+       "gpio": 12,
+       "level": 1
+      },
+      {
+       "gpio": 14,
        "level": 1
       }
      ],
@@ -2397,11 +3561,15 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 5,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -2415,6 +3583,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -2433,6 +3657,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -2441,7 +3673,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 17,
+    "remaining": 22,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
@@ -2455,101 +3687,171 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1099
+      "mv_up": 3139
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
@@ -2559,44 +3861,54 @@
       "mv_up": -1
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -2650,11 +3962,11 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -2668,6 +3980,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -2686,6 +4054,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -2694,7 +4070,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 2,
+    "remaining": 1,
     "why": "a reset a board file names, pulsed with INT low (a GT911 then answers at 0x5D)"
    }
   },
@@ -2708,101 +4084,171 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1099
+      "mv_up": 3139
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
@@ -2812,44 +4258,54 @@
       "mv_up": -1
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -2911,11 +4367,11 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -2929,6 +4385,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -2947,6 +4459,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -2955,7 +4475,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 1,
+    "remaining": 0,
     "why": "no named reset is left: the safe pins a pull-up holds high, one at a time"
    }
   },
@@ -2969,148 +4489,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -3163,101 +4763,171 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1099
+      "mv_up": 3139
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
@@ -3267,44 +4937,54 @@
       "mv_up": -1
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -3350,11 +5030,11 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -3368,6 +5048,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -3386,6 +5122,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -3394,7 +5138,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 1,
+    "remaining": 0,
     "why": "no named reset is left: the safe pins a pull-up holds high, one at a time"
    }
   },
@@ -3408,148 +5152,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -3619,148 +5443,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -3849,148 +5753,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -4064,148 +6048,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -4300,148 +6364,228 @@
     "pins": {
      "0": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "1": {
-      "state": "held_low",
-      "mv": 7,
-      "mv_up": 406
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "2": {
-      "state": "held_low",
-      "mv": 6,
-      "mv_up": 422
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "3": {
-      "state": "analog",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1501
+      "mv_up": 3139
      },
      "4": {
-      "state": "analog",
-      "mv": 21,
-      "mv_up": 2856
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "5": {
-      "state": "held_low",
-      "mv": 0,
-      "mv_up": 1099
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "6": {
       "state": "held_low",
-      "mv": 753,
-      "mv_up": 948
+      "mv": 0,
+      "mv_up": 0
      },
      "7": {
-      "state": "held_low",
-      "mv": 722,
-      "mv_up": 905
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "8": {
-      "state": "analog",
-      "mv": 45,
-      "mv_up": 2461
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "9": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1112
+      "mv_up": 3139
      },
      "10": {
-      "state": "held_low",
+      "state": "free",
       "mv": 0,
-      "mv_up": 1169
+      "mv_up": 3139
      },
      "11": {
-      "state": "held_low",
-      "mv": 17,
-      "mv_up": 1035
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "12": {
-      "state": "analog",
-      "mv": 36,
-      "mv_up": 1796
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "13": {
-      "state": "held_low",
-      "mv": 713,
-      "mv_up": 901
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "14": {
-      "state": "analog",
-      "mv": 19,
-      "mv_up": 2441
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "15": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1496
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "16": {
-      "state": "analog",
-      "mv": 40,
-      "mv_up": 1486
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "17": {
-      "state": "analog",
-      "mv": 44,
-      "mv_up": 1451
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "18": {
-      "state": "analog",
-      "mv": 43,
-      "mv_up": 1442
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
      },
      "21": {
       "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "38": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      },
      "39": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
      },
      "40": {
-      "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
      },
      "41": {
-      "state": "held_high",
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
-     "42": {
-      "state": "held_high",
+     "44": {
+      "state": "reserved",
       "mv": -1,
       "mv_up": -1
      },
      "45": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
      },
      "46": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "47": {
       "state": "free",
-      "mv": -1,
-      "mv_up": -1
+      "mv": 0,
+      "mv_up": 3139
      },
      "48": {
-      "state": "held_high",
-      "mv": -1,
-      "mv_up": -1
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
      }
     },
     "display": [
@@ -4631,14 +6775,10 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=4:1,5:1,9:1,10:1,11:1,12:1 hold=1000 pairs=8/18",
+     "command": "step pins=7:1,9:1,10:1,11:1,12:1,14:1,15:1 hold=1000 pairs=8/18",
      "pins": [
       {
-       "gpio": 4,
-       "level": 1
-      },
-      {
-       "gpio": 5,
+       "gpio": 7,
        "level": 1
       },
       {
@@ -4655,6 +6795,14 @@
       },
       {
        "gpio": 12,
+       "level": 1
+      },
+      {
+       "gpio": 14,
+       "level": 1
+      },
+      {
+       "gpio": 15,
        "level": 1
       }
      ],
@@ -4683,11 +6831,15 @@
       "why": "a boot strap"
      },
      {
-      "gpio": 6,
+      "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
-      "gpio": 7,
+      "gpio": 5,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 6,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
      {
@@ -4701,6 +6853,62 @@
      {
       "gpio": 18,
       "why": "an I2C pair under test"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
      },
      {
       "gpio": 39,
@@ -4719,6 +6927,14 @@
       "why": "the display bus of the board the shortlist names"
      },
      {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
       "gpio": 45,
       "why": "a boot strap"
      },
@@ -4727,7 +6943,7 @@
       "why": "a boot strap"
      }
     ],
-    "remaining": 16,
+    "remaining": 19,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },

@@ -120,10 +120,9 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 `python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`).
 
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
-  `inventoryFromLines(lines, record?)` reads it from the probe's console lines (`board`, `pin`, `panel_class`, `verdict`),
-  `inventoryFromRecord` from a record's pins (millivolts at their stored hundreds, so a backlight tier near a bound may
-  differ; a session with the lines ranks on them). `i2c` is the scans (`./device`) and `touch_bus` the pair a touch part
-  answered on (an expander, RTC or PMU alone is no touch bus).
+  `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and
+  the `tech` answer. `i2c` is the scans of the console `lines` and the record (`./device`) and `touch_bus` the pair a
+  touch part answered on (an expander, RTC or PMU alone is no touch bus).
 - A map is impossible on a reserved or unmeasured pin, a pin an answer took, a data line held low, a bus the chip
   cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin. E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
@@ -131,7 +130,7 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
   breaking ties; a found backlight keeps only maps that put it there unless that empties the field. At most
   `TRY_LIMIT` (6). With nothing drivable left, `out_of_reach` names the best map on a bus the chip cannot drive.
 - `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,
-  console lines and record without the MAC), and `vectors/rank.json` holds both languages to each other.
+  its record), and `vectors/rank.json` holds both languages to each other.
 - `designDistance(a, b)` (`design/1`): how far two records' boards are apart by decay alone, as the share of shared pins (straps 0
   and 45 left out, at least 6) whose class differs with `m` read as `n` and a held pin split by its pin class's direction (H/L).
   `DESIGN` holds provisional cuts from research/scan-overlay-2026-10-13: same unit at most 1 pin in 29, same model 0.1 (a proxy:

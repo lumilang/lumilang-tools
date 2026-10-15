@@ -176,6 +176,80 @@
    }
   },
   {
+   "name": "the hello's fwk and build, as the page adds them, are read without a warning",
+   "in": {
+    "v": 2,
+    "src": "panel",
+    "fw": "1.4.0+ab12",
+    "chip": "ESP32-C3",
+    "rev": 4,
+    "flash": {
+     "mb": 4
+    },
+    "fwk": "panel",
+    "build": "0123456789abcdef"
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "record": {
+     "v": 2,
+     "src": "panel",
+     "fw": "1.4.0+ab12",
+     "chip": "ESP32-C3",
+     "rev": 4,
+     "cores": null,
+     "cpu_mhz": null,
+     "pkg": null,
+     "blk": null,
+     "strap": null,
+     "rst": null,
+     "flash": {
+      "mb": 4,
+      "mfr": null,
+      "dev": null
+     },
+     "psram": null,
+     "con": null,
+     "usb": null,
+     "pins": null,
+     "adc": null,
+     "decay_mode": null,
+     "decay_raw": null,
+     "decay": null,
+     "temp_dc": null,
+     "race": null,
+     "i2c": null,
+     "user": null
+    }
+   }
+  },
+  {
+   "name": "fwk and build outside their shapes are refused",
+   "in": {
+    "v": 2,
+    "src": "panel",
+    "fw": "1.4.0+ab12",
+    "chip": "ESP32-C3",
+    "rev": 4,
+    "flash": {
+     "mb": 4
+    },
+    "fwk": "other",
+    "build": "0123456789ABCDEF"
+   },
+   "out": {
+    "ok": false,
+    "errors": [
+     "fwk:value",
+     "build:value"
+    ],
+    "warnings": [],
+    "record": null
+   }
+  },
+  {
    "name": "the owner's 2026-10-13 run on a 16 MB / 8 MB octal S3, re-encoded from its decay lines: held pins carry their codes",
    "in": {
     "t": "fp",

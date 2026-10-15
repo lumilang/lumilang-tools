@@ -231,6 +231,55 @@
    }
   },
   {
+   "name": "the record's fwk and build are kept, a MAC is not",
+   "in": {
+    "client": {
+     "kind": "page",
+     "version": "1"
+    },
+    "record": {
+     "v": 2,
+     "src": "probe",
+     "fw": "x",
+     "fwk": "probe",
+     "build": "0123456789abcdef",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "mac": "020000000001"
+    }
+   },
+   "out": {
+    "ok": true,
+    "errors": [],
+    "payload": {
+     "schema": "setup/1",
+     "qs": 2,
+     "client": {
+      "kind": "page",
+      "version": "1",
+      "instance": null
+     },
+     "record": {
+      "v": 2,
+      "src": "probe",
+      "fw": "x",
+      "fwk": "probe",
+      "build": "0123456789abcdef",
+      "chip": "ESP32-S3",
+      "rev": 2,
+      "flash": {
+       "mb": 16
+      }
+     },
+     "asked": [],
+     "answers": {}
+    }
+   }
+  },
+  {
    "name": "failure at the screen stage, picked board",
    "in": {
     "client": {
