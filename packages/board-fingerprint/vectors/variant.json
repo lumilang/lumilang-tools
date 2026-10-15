@@ -3,6 +3,7 @@
  "cases": [
   {
    "name": "same module",
+   "rule": "MR-15",
    "in": [
     {
      "v": 2,
@@ -39,6 +40,7 @@
   },
   {
    "name": "other module",
+   "rule": "MR-15",
    "in": [
     {
      "v": 2,
@@ -75,6 +77,7 @@
   },
   {
    "name": "PSRAM unknown on one side: flash decides",
+   "rule": "MR-15",
    "in": [
     {
      "v": 2,

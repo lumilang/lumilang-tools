@@ -3,6 +3,7 @@
  "cases": [
   {
    "name": "the Elecrow 7 inch, chosen with touch on 8/9 and no touch answering: the GT911 pins five 800x480 boards share; the Waveshare unit on a data pin is dropped",
+   "rule": "MR-29",
    "in": {
     "record": {
      "v": 2,
@@ -643,6 +644,7 @@
   },
   {
    "name": "native USB in use (no UART0 input): the pair 19/20 is never targeted",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -729,6 +731,7 @@
   },
   {
    "name": "a record without the console flags does not free 19/20",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -811,6 +814,7 @@
   },
   {
    "name": "the touch part measured on 19/20 keeps that candidate",
+   "rule": "MR-32",
    "in": {
     "record": {
      "v": 2,
@@ -950,6 +954,7 @@
   },
   {
    "name": "the touch part measured on another pair drops it",
+   "rule": "MR-32",
    "in": {
     "record": {
      "v": 2,
@@ -1046,6 +1051,7 @@
   },
   {
    "name": "a pair measured clamped is dropped",
+   "rule": "MR-32",
    "in": {
     "record": {
      "v": 2,
@@ -1139,6 +1145,7 @@
   },
   {
    "name": "a pin the record measured reserved is dropped",
+   "rule": "MR-31",
    "in": {
     "record": {
      "v": 2,
@@ -1225,6 +1232,7 @@
   },
   {
    "name": "a pin the record does not list is dropped",
+   "rule": "MR-31",
    "in": {
     "record": {
      "v": 2,
@@ -1311,6 +1319,7 @@
   },
   {
    "name": "a second unit with fewer peers comes after the first",
+   "rule": "MR-33",
    "in": {
     "record": {
      "v": 2,
@@ -1582,6 +1591,7 @@
   },
   {
    "name": "the Elecrow 3.5 inch terminal, FT6236 measured on 38/39: the one S3 peer gives the interrupt; a decoy pair is dropped",
+   "rule": "MR-29",
    "in": {
     "record": {
      "v": 2,
@@ -1714,6 +1724,7 @@
   },
   {
    "name": "another chip's boards are no peers: GPIO numbers mean other pins there",
+   "rule": "MR-29",
    "in": {
     "record": {
      "v": 2,
@@ -1790,6 +1801,7 @@
   },
   {
    "name": "a board with no display controller has no peers",
+   "rule": "MR-29",
    "in": {
     "record": {
      "v": 2,
@@ -1866,6 +1878,7 @@
   },
   {
    "name": "a board without a known size has no peers",
+   "rule": "MR-29",
    "in": {
     "record": {
      "v": 2,
@@ -1940,6 +1953,7 @@
   },
   {
    "name": "a boot strap is never a new target",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -2119,6 +2133,7 @@
   },
   {
    "name": "a pin the board file already has in that role may be a strap",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -2288,6 +2303,7 @@
   },
   {
    "name": "the same strap is refused when the board file has another pin there",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -2419,6 +2435,7 @@
   },
   {
    "name": "native USB pins are refused without UART0 input",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -2542,6 +2559,7 @@
   },
   {
    "name": "native USB pins are allowed behind a UART bridge",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -2707,6 +2725,7 @@
   },
   {
    "name": "flash and console pins are never targets",
+   "rule": "MR-30",
    "in": {
     "record": {
      "v": 2,
@@ -2902,6 +2921,7 @@
   },
   {
    "name": "a pin the display claims is refused",
+   "rule": "MR-31",
    "in": {
     "record": {
      "v": 2,
@@ -3079,6 +3099,7 @@
   },
   {
    "name": "a pin another device owns is refused; an expander's pin is not a GPIO",
+   "rule": "MR-31",
    "in": {
     "record": {
      "v": 2,
@@ -3315,6 +3336,7 @@
   },
   {
    "name": "one pin in two roles is refused",
+   "rule": "MR-31",
    "in": {
     "record": {
      "v": 2,
@@ -3694,6 +3716,7 @@
   },
   {
    "name": "a wrong backlight pin: the pins four ESP32 peers share come before the two with 21",
+   "rule": "MR-33",
    "in": {
     "record": {
      "v": 2,
@@ -3970,6 +3993,7 @@
   },
   {
    "name": "a backlight pin the record measured reserved is dropped",
+   "rule": "MR-31",
    "in": {
     "record": {
      "v": 2,
@@ -4050,6 +4074,7 @@
   },
   {
    "name": "a backlight pin the record did not measure is dropped",
+   "rule": "MR-31",
    "in": {
     "record": {
      "v": 2,
@@ -4219,6 +4244,7 @@
   },
   {
    "name": "symptoms of two classes: most peers first, then the class order",
+   "rule": "MR-33",
    "in": {
     "record": {
      "v": 2,
@@ -4371,6 +4397,7 @@
   },
   {
    "name": "without a record no pin was measured, so nothing is proposed",
+   "rule": "MR-31",
    "in": {
     "record": null,
     "board": {

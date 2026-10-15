@@ -3,6 +3,7 @@
     python3 python/make_vectors.py           write them from vectors/inputs/*.json, the bench library and this twin
     python3 python/make_vectors.py --check   exit 1 unless vectors/*.json are what this writes
 
+Cases may carry "rule": "MR-n" (RULE_CASES below), the matcher rule they demonstrate; readers ignore it.
 The expected outputs come from the Python twin; test/vectors.test.js holds index.js to exactly them, so the two
 implementations agree case by case. Whether an output is *right* is held by the assertions in the tests and the
 probe/FINGERPRINT.md rules each case is named after.
@@ -534,6 +535,59 @@ def touch_order_case(given):
     return brp.touch_controller_order(given["board"], {"boards": json.load(open(REPAIR_INPUTS))["corpus"]["boards"]})
 
 
+# The matcher rule each case demonstrates (DEC-139): rule id -> group -> case-name prefixes. A prefix that matches no case fails the build.
+RULE_CASES = {
+    "MR-1": {"rank": ["golden fp_host_v4_s3"]},
+    "MR-2": {"rank": ["golden fp_host_v4_s3", "the owner's 16 MB", "a record of 8 MB flash", "a record that states neither", "on a C3 only spi"]},
+    "MR-6": {"rank": ["golden fp_host_v4_s3", "a pin an answer took"], "line_fit": ["a pin an answer took"]},
+    "MR-7": {"rank": ["on a C3 only spi", "on a P4 nothing", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
+    "MR-8": {"rank": ["an e-paper answer"]},
+    "MR-9": {"rank": ["the touch bus names one board file"]},
+    "MR-10": {"rank": ["a found backlight", "a backlight no map uses"]},
+    "MR-11": {"rank": ["the owner's 16 MB"]},
+    "MR-12": {"rank": ["the owner's 16 MB", "a record that states neither"]},
+    "MR-13": {"rank": ["the owner's 16 MB", "a record that states neither"]},
+    "MR-14": {"rank": ["golden fp_host_v4_s3"]},
+    "MR-15": {"variant": ["same module", "other module", "PSRAM unknown"], "evidence": ["capacity never enters"]},
+    "MR-16": {"evidence": ["different chip families", "costs: free vs loaded", "owned, reserved and missing"],
+              "match_bench": ["bench corpus:ttgo_t4_display", "bench esp32-4848s040c 2026-09-18a-inv, its sample"]},
+    "MR-17": {"evidence": ["i2c: shared pair"], "match_bench": ["the best sample has no I2C scan"]},
+    "MR-18": {"evidence": ["decay compared on six", "decay on five shared", "a stored full-sweep", "a v4 scan against", "one float class"]},
+    "MR-19": {"evidence": ["mV differs by 3 classes"]},
+    "MR-20": {"evidence": ["capacity never enters"]},
+    "MR-21": {"rank": ["the touch bus names one board file", "a GT911 on 19/20 puts", "the owner's 16 MB"]},
+    "MR-22": {"device_evidence": ["the 4827S043 run", "a GT911 at 0x14", "an FT part at 0x38", "a CST816 on 33/32", "silent after its reset", "a CH422G alone", "an expander, a PMU"]},
+    "MR-23": {"rank": ["golden dev-35984978-esp32-classic"]},
+    "MR-24": {"match_bench": ["silicon only", "bench esp32-4848s040c 2026-09-18a-inv, its sample", "a 7-inch panel with a GT911"]},
+    "MR-27": {"same_board": [""]},
+    "MR-28": {"design": [""], "electrical": [""]},
+    "MR-29": {"repair_candidates": ["the Elecrow 7 inch", "the Elecrow 3.5 inch", "another chip's boards", "a board with no display controller", "a board without a known size"]},
+    "MR-30": {"repair_candidates": ["native USB", "a record without the console flags", "a boot strap", "a pin the board file already has", "the same strap", "flash and console pins"]},
+    "MR-31": {"repair_candidates": ["a pin the record measured reserved", "a pin the record does not list", "a pin the display claims", "a pin another device owns", "one pin in two roles",
+                                    "a backlight pin the record", "without a record no pin"]},
+    "MR-32": {"repair_candidates": ["the touch part measured on", "a pair measured clamped"]},
+    "MR-33": {"repair_candidates": ["a second unit with fewer peers", "symptoms of two classes", "a wrong backlight pin"]},
+}
+
+
+def tag_rules(v):
+    """Add "rule" (an id, or a list) right after "name" in the cases RULE_CASES names."""
+    tags = {}
+    for rule, groups in RULE_CASES.items():
+        for group, prefixes in groups.items():
+            for prefix in prefixes:
+                hits = [case for case in v[group] if case["name"].startswith(prefix)]
+                assert hits, f"{rule}: no {group} case starts with {prefix!r}"
+                for case in hits:
+                    tags.setdefault(id(case), (case, set()))[1].add(rule)
+    for case, rules in tags.values():
+        ordered = sorted(rules, key=lambda rule: int(rule[3:]))
+        rest = {key: value for key, value in case.items() if key != "name"}
+        name = case["name"]
+        case.clear()
+        case.update({"name": name, "rule": ordered[0] if len(ordered) == 1 else ordered, **rest})
+
+
 def build():
     cases = json.load(open(os.path.join(VEC, "inputs", "cases.json")))
     syn = json.load(open(os.path.join(VEC, "inputs", "synthetic.json")))
@@ -693,6 +747,7 @@ def build():
     syn_lib = dict(syn["library"], catalogue=[])
     v["match_synthetic"] = match_cases("synthetic", syn_lib, [dict(x, exclude={}) for x in syn["queries"]])
     v["repair_candidates"], v["touch_controller_order"] = repair_cases()
+    tag_rules(v)
     return {k: {"_note": "generated by python/make_vectors.py; do not edit", "cases": c} for k, c in v.items()}
 
 

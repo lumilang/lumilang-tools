@@ -3,6 +3,7 @@
  "cases": [
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-19a-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -85,6 +86,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -167,6 +169,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -249,6 +252,7 @@
   },
   {
    "name": "corpus:esp32_4827s043c 2026-09-20-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -331,6 +335,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / esp32-4848s040c 2026-09-19b-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -413,6 +418,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -495,6 +501,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19a-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -577,6 +584,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / esp32-4848s040c 2026-09-20-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -659,6 +667,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-19b-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -741,6 +750,7 @@
   },
   {
    "name": "esp32-4848s040c 2026-09-20-decay / nm-epd-420 2026-09-19-decay",
+   "rule": "MR-28",
    "in": [
     {
      "v": 2,
@@ -823,6 +833,7 @@
   },
   {
    "name": "a record without decay is insufficient",
+   "rule": "MR-28",
    "in": [
     {
      "t": "fp",

@@ -9,7 +9,12 @@ import * as bl from "../rail.js";
 import * as bd from "../device.js";
 import * as brp from "../repair.js";
 
-const load = (n) => JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, import.meta.url), "utf8")).cases;
+// A case's optional "rule" (an MR id or a list) names the matcher rule it demonstrates; it never changes the run.
+const load = (n) => {
+  const cases = JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, import.meta.url), "utf8")).cases;
+  for (const c of cases) if ("rule" in c) assert.ok([c.rule].flat().every((id) => /^MR-[1-9][0-9]*$/.test(id)), `${n}: ${c.name}`);
+  return cases;
+};
 const rec = (x) => bf.parseRecord(x).record;
 const finite = (x) => JSON.parse(JSON.stringify(x, (_k, v) => (v === Infinity ? "inf" : v)));
 const libs = {

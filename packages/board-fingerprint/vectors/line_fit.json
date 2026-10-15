@@ -7744,6 +7744,7 @@
   },
   {
    "name": "a pin an answer took",
+   "rule": "MR-6",
    "in": {
     "fields": {
      "id": "esp32-2424s012",
@@ -8022,6 +8023,7 @@
   },
   {
    "name": "rgb on a C3 is out of reach",
+   "rule": "MR-7",
    "in": {
     "fields": {
      "id": "x",
