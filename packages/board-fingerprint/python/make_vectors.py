@@ -161,6 +161,8 @@ def touch_inputs():
         {"name": "a raw point beyond 16 bits and a corner 4", "in": {"evidence": dict(bad, events=[[0, 1, 2, 70000, 1, 1, 1, -1, 4, 0]]), "line": None}},
         {"name": "counters missing one", "in": {"evidence": dict(bad, counters={"frames": 1, "touch_samples": 0}), "line": None}},
         {"name": "a rotation of 45", "in": {"evidence": dict(bad, rotation=45), "line": None}},
+        {"name": "non-square pixels: dpi_x and dpi_y with two decimals", "in": {"evidence": dict(bad, dpi_x=168.11, dpi_y=176.18), "line": None}},
+        {"name": "a dpi_y past 2000 and a dpi_x as text", "in": {"evidence": dict(bad, dpi_x="168", dpi_y=2000.5), "line": None}},
         {"name": "an invalid line is refused with valid evidence", "in": {"evidence": bad, "line": "id=t mac=1"}},
     ]
     return out

@@ -106,7 +106,8 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
   and answers the next line, the rules used, the touch kinds it cannot fix (`BLOCKED`: the panel turns touch with
   the picture's own swap and mirror flags, so the line has no touch-only field) and the symptoms with no rule.
 - **Touch evidence (HW-75).** `checkEvidence` reads the panel's `result.evidence` (screen/1): events as
-  `[shown, down, up, raw x, raw y, x, y, strength, corner, hit]`, at most 24, -1 where unknown. `fitTouch(evidence,
+  `[shown, down, up, raw x, raw y, x, y, strength, corner, hit]`, at most 24, -1 where unknown; `dpi_x`/`dpi_y`
+  (HW-95's per-axis densities) are optional. `fitTouch(evidence,
   line?)` picks the one swap/mirror combination that puts the presses' controller points in their targets' quadrants
   (esp_lcd_touch's mirror-then-swap, `touchMap`/`touchUnmap`); a press without a raw point is unmapped through the
   line's flags. `evidenceObservations` turns the counters into `measured` observations and the fit, against an
