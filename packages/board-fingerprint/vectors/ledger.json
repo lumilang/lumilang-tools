@@ -1340,7 +1340,7 @@
        ],
        "data_width": 16,
        "chip": "ESP32-S3",
-       "flash_mb": "variants"
+       "flash_mb": 16
       },
       {
        "id": "esp32_8048s070",
@@ -1379,7 +1379,7 @@
        ],
        "data_width": 16,
        "chip": "ESP32-S3",
-       "flash_mb": "variants"
+       "flash_mb": 16
       },
       {
        "id": "esp32_8048s070c",
@@ -1418,7 +1418,7 @@
        ],
        "data_width": 16,
        "chip": "ESP32-S3",
-       "flash_mb": "variants"
+       "flash_mb": 16
       }
      ],
      "refs": []
@@ -1428,9 +1428,9 @@
    "out": [
     {
      "id": "dlc35010r",
-     "rule": "MR-2",
+     "rule": "MR-4",
      "class": "soft",
-     "evidence": "the board file declares 16 MB flash, the record reads 4 MB",
+     "evidence": "the board file puts touch on 38/39, a touch part answered on 19/20",
      "source": "measured"
     },
     {
@@ -1442,23 +1442,23 @@
     },
     {
      "id": "esp32-4848s040c",
-     "rule": "MR-2",
+     "rule": "MR-4",
      "class": "soft",
-     "evidence": "the board file declares 16 MB flash, the record reads 4 MB",
+     "evidence": "the board file puts touch on 19/45, a touch part answered on 19/20",
      "source": "measured"
     },
     {
      "id": "m5dial",
-     "rule": "MR-2",
+     "rule": "MR-4",
      "class": "soft",
-     "evidence": "the board file declares 8 MB flash, the record reads 4 MB",
+     "evidence": "the board file puts touch on 11/12, a touch part answered on 19/20",
      "source": "measured"
     },
     {
      "id": "nm-epd-420",
-     "rule": "MR-2",
+     "rule": "MR-4",
      "class": "soft",
-     "evidence": "the board file declares 16 MB flash, the record reads 4 MB",
+     "evidence": "the board file declares no I2C touch, a touch part answered on 19/20",
      "source": "measured"
     }
    ]
@@ -2377,13 +2377,6 @@
      "source": "measured"
     },
     {
-     "id": "m5dial",
-     "rule": "MR-2",
-     "class": "soft",
-     "evidence": "the board file declares 8 MB flash, the record reads 16 MB",
-     "source": "measured"
-    },
-    {
      "id": "dlc35010r",
      "rule": "MR-6",
      "evidence": "pin 13 carries data and is held low",
@@ -3117,13 +3110,6 @@
      "class": "hard",
      "evidence": "the board file's touch pin 11 is reserved or not measured",
      "source": "measured"
-    },
-    {
-     "id": "nm-epd-420",
-     "rule": "MR-2",
-     "class": "soft",
-     "evidence": "the board file declares 16 MB flash, the record reads 8 MB",
-     "source": "measured"
     }
    ]
   },
@@ -3765,9 +3751,9 @@
    "out": [
     {
      "id": "m5dial",
-     "rule": "MR-2",
+     "rule": "MR-4",
      "class": "soft",
-     "evidence": "the board file declares 8 MB flash, the record reads 16 MB",
+     "evidence": "the board file puts touch on 11/12, a touch part answered on 39/38",
      "source": "measured"
     },
     {
@@ -4419,9 +4405,9 @@
    "out": [
     {
      "id": "m5dial",
-     "rule": "MR-2",
-     "class": "soft",
-     "evidence": "the board file declares 8 MB flash, the record reads 16 MB",
+     "rule": "MR-4",
+     "class": "defect",
+     "evidence": "the board file puts touch on 11/12, a touch part answered on 39/38",
      "source": "measured"
     },
     {
@@ -5900,7 +5886,7 @@
        ],
        "data_width": 16,
        "chip": "ESP32-S3",
-       "flash_mb": "variants"
+       "flash_mb": 16
       }
      ],
      "refs": []
@@ -5908,13 +5894,6 @@
     "rules": {}
    },
    "out": [
-    {
-     "id": "nm-epd-420",
-     "rule": "MR-2",
-     "class": "soft",
-     "evidence": "the board file declares 16 MB flash, the record reads 4 MB",
-     "source": "measured"
-    },
     {
      "id": "esp32_8048s070",
      "rule": "MR-8",

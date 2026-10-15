@@ -127,8 +127,7 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 `corpus.json` (the probe's 157 harvested maps, 7 board files and 38 touch-bus references, built by
 `python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`; `--boards <display-fleet>/boards`
 adds each board file's `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none) and `i2c`, the parts it declares with a bus and an address, and each
-candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a flash size boards of one family ship in several (`FLASH_VARIANTS`: the Sunton
-4827/8048 RGB boards) is `"variants"`, which `agreement` does not compare; the reference states PSRAM as a flag, so no candidate carries a PSRAM size).
+candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board file or reference entry may state `module: {flash_mb, psram_mb, fixed, source}`; only `fixed: true` is kept, and a flash or PSRAM disagreement excludes only there and with source `datasheet` or `shop`, otherwise it orders after pin score; the reference states PSRAM as a flag, so no candidate carries a PSRAM size).
 
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
   `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and

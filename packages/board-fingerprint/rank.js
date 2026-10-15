@@ -148,6 +148,10 @@ function addressEvidence(scans, file, rarity) {
   return { weight, against };
 }
 
+// A module is silicon-fixed only on the file's say-so with a datasheet or shop source; a missing source is soft.
+const FIXED_SOURCES = ["datasheet", "shop"];
+const moduleFixed = (file) => file?.module?.fixed === true && FIXED_SOURCES.includes(file.module.source);
+
 const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= MEMORY_TOLERANCE_MB;
 
 /**
@@ -158,10 +162,12 @@ const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.a
  * so it never outweighs a pin; a declared part whose class an identity read there contradicts, or, only when the file says `i2c_complete: true`, an answered address it
  * does not declare on that pair, contradicts. An answer is a touch part by device.js classifyAnswer():
  * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved, grounded data pin, taken; never `agree`, loaded pins only score);
- * strap (the corpus declares none: always `unknown`). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out.
+ * strap (the corpus declares none: always `unknown`). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out, except a flash or
+ * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, a tie-break after score, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
  */
 export function agreement(inv, file, fit = null, rarity = null) {
   const aspects = Object.fromEntries(ASPECTS.map((name) => [name, "unknown"])), contradictions = [];
+  let memoryOff = 0;
   const contradict = (by, why, detail = {}) => { aspects[by] = "contradict"; contradictions.push({ by, why, ...detail }); };
   const megabytes = (size) => (size === 0 ? "no" : `${size} MB`);
   if (file?.chip && inv.chip) {
@@ -172,7 +178,8 @@ export function agreement(inv, file, fit = null, rarity = null) {
     const board = file?.[`${by}_mb`], record = inv[`${by}_mb`];
     if (!Number.isFinite(board) || !Number.isFinite(record)) continue;
     if (sizesAgree(board, record)) aspects[by] = "agree";
-    else contradict(by, `the board file declares ${megabytes(board)} ${label}, the record reads ${megabytes(record)}`, { board_mb: board, record_mb: record });
+    else if (moduleFixed(file)) contradict(by, `the board file declares ${megabytes(board)} ${label} in a fixed module (${file.module.source}), the record reads ${megabytes(record)}`, { board_mb: board, record_mb: record });
+    else { aspects[by] = "contradict"; memoryOff++; }
   }
   const touch = Array.isArray(file?.touch) && file.touch.length >= 4 ? file.touch : null;
   const unmeasured = (touch ?? []).find((pin) => pin >= 0 && ["reserved", "unusable", undefined].includes(inv.pins[String(pin)]?.state ?? undefined));
@@ -196,7 +203,7 @@ export function agreement(inv, file, fit = null, rarity = null) {
   if (fit && ["reserved", "data_grounded", "taken"].includes(fit.why))
     contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : fit.why === "taken" ? "was taken by an answer" : "carries data and is held low"}`, { pin: fit.pin });
   const agree = Object.values(aspects).filter((verdict) => verdict === "agree").length;
-  return { aspects, agree, weak: agree < WEAK_BELOW, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, contradictions };
+  return { aspects, agree, weak: agree < WEAK_BELOW, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, memory_off: memoryOff, contradictions };
 }
 
 function touchBus(list, sda, scl, get) {
@@ -209,7 +216,7 @@ function touchBus(list, sda, scl, get) {
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
  * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW) and
- * `aspects` (agreement()). Order, after the board file: agree, then a touch part confirmed on the pair a reference gives it, then score, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
+ * `aspects` (agreement()). Order, after the board file: agree, then a touch part confirmed on the pair a reference gives it, then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered.
  */
 export function rankPinMaps(inv, corpus) {
@@ -250,7 +257,7 @@ export function rankPinMaps(inv, corpus) {
   }
 
   const outranks = (i, j, byRef) => {
-    const keys = [[agreements[i].agree, agreements[j].agree], [confirmed[i], confirmed[j]], [score[i], score[j]], [agreements[i].i2c_weight, agreements[j].i2c_weight], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
+    const keys = [[agreements[i].agree, agreements[j].agree], [confirmed[i], confirmed[j]], [score[i], score[j]], [-agreements[i].memory_off, -agreements[j].memory_off], [agreements[i].i2c_weight, agreements[j].i2c_weight], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
     for (const [mine, theirs] of keys) if (mine !== theirs) return mine > theirs;
     return C[i].id < C[j].id;
   };

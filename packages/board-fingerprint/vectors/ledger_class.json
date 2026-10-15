@@ -36,7 +36,7 @@
    },
    "out": {
     "rule": "MR-2",
-    "class": "soft"
+    "class": "hard"
    }
   },
   {
@@ -55,7 +55,7 @@
    },
    "out": {
     "rule": "MR-2",
-    "class": "soft"
+    "class": "hard"
    }
   },
   {
@@ -278,7 +278,7 @@
    },
    "out": {
     "rule": "MR-2",
-    "class": "soft"
+    "class": "hard"
    }
   }
  ]

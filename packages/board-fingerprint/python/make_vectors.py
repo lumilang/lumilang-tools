@@ -314,6 +314,26 @@ def i2c_class_inputs():
             ("the other RTC", "68", None), ("an address no part uses", "77", None)]
 
 
+def memory_rank_inputs():
+    """A record of 4 MB flash and 8 MB PSRAM against two maps whose files declare 16 MB: a size disagreement demotes after pin score, and rules out only a fixed module with a cited source."""
+    def candidate(name, signals, **file):
+        return {"id": name, "aliases": "", "controller": "ST7701", "bus": "spi", "w": 480, "h": 480, "sig": signals, "data": [], "data_width": 0, **file}
+    loaded, spare = [1, 2, -1, -1, 3, -1, -1, -1], [10, 11, -1, -1, 12, -1, -1, -1]
+    pins = {str(g): {"state": "held_high" if g < 4 else "free"} for g in (1, 2, 3, 10, 11, 12)}
+    inv = {"chip": "ESP32-S3", "flash_mb": 4, "psram_mb": 8, "pins": pins, "taken": [], "touch_bus": {"sda": -1, "scl": -1}}
+    rival = lambda sig: candidate("b_rival", sig, chip="ESP32-S3")  # noqa: E731
+    corpus = lambda truth, sig=loaded, other=loaded: {"boards": [], "candidates": [candidate("a_truth", sig, chip="ESP32-S3", **truth), rival(other)], "refs": []}  # noqa: E731
+    fixed = lambda source: {"module": {"fixed": True, **({"source": source} if source else {})}}  # noqa: E731
+    return [("4 MB measured against a 16 MB declaration keeps the board and ranks it first on higher pin score", inv, corpus({"flash_mb": 16}, loaded, spare)),
+            ("the same disagreement on equal pin score ranks the board behind one that states no size", inv, corpus({"flash_mb": 16})),
+            ("a PSRAM size disagreement demotes the same way", inv, corpus({"psram_mb": 16})),
+            ("a fixed module with a datasheet source rules the board out on flash", inv, corpus({"flash_mb": 16, **fixed("datasheet")})),
+            ("a fixed module with a shop source rules the board out on PSRAM", inv, corpus({"psram_mb": 16, **fixed("shop")})),
+            ("a fixed module without a source does not rule the board out", inv, corpus({"flash_mb": 16, **fixed(None)})),
+            ("a fixed module sourced from our own scans does not rule the board out", inv, corpus({"flash_mb": 16, **fixed("scan")})),
+            ("a module not marked fixed with a datasheet source does not rule the board out", inv, corpus({"flash_mb": 16, "module": {"fixed": False, "source": "datasheet"}}))]
+
+
 def small_rank_inputs():
     """Two spi maps, the one a reference gives a GT911 on 19/20 unloaded and the other loaded, ranked after scans that confirm that GT911 or not."""
     candidate = lambda name, signals: {"id": name, "aliases": "", "controller": "ST7789", "bus": "spi", "w": 240, "h": 320, "sig": signals, "data": [], "data_width": 0}  # noqa: E731
@@ -339,7 +359,8 @@ def small_rank_inputs():
             ("a reference names a candidate by an alias too", scanned(), aliased),
             ("an address touch shares with other parts is confirmed by the touch identity read there", read_as("11"), focal),
             ("the same address without an identity read confirms nothing", read_as(None), focal),
-            ("an address a register read named an expander confirms nothing", read_as("CH422G"), focal)]
+            ("an address a register read named an expander confirms nothing", read_as("CH422G"), focal),
+            *memory_rank_inputs()]
 
 
 def line_inputs():
@@ -802,7 +823,7 @@ def validate_cases():
 # The matcher rule each case demonstrates (DEC-139): rule id -> group -> case-name prefixes. A prefix that matches no case fails the build.
 RULE_CASES = {
     "MR-1": {"ledger_class": ["a chip mismatch"], "ledger": ["a chip mismatch and"], "rank": ["golden fp_host_v4_s3"]},
-    "MR-2": {"ledger_class": ["a flash disagreement", "a PSRAM disagreement"], "ledger": ["the 7-inch family", "a chip mismatch and"], "rank": ["golden fp_host_v4_s3", "the owner's 16 MB", "a record of 8 MB flash", "a record that states neither", "on a C3 only spi"]},
+    "MR-2": {"ledger_class": ["a flash disagreement", "a PSRAM disagreement"], "ledger": ["the 7-inch family", "a chip mismatch and"], "rank": ["golden fp_host_v4_s3", "the owner's 16 MB", "a record of 8 MB flash", "a record that states neither", "on a C3 only spi"], "rank_small": ["4 MB measured", "the same disagreement", "a PSRAM size", "a fixed module", "a module not marked"]},
     "MR-3": {"ledger_class": ["a declared touch pin"], "ledger": ["a declared touch pin"]},
     "MR-4": {"ledger_class": ["a touch part on another pair", "a rule the registry marks defect"], "ledger": ["nm-epd-420 ruled out", "the same exclusion"]},
     "MR-5": {"ledger_class": ["a declared pair scanned clean"]},
