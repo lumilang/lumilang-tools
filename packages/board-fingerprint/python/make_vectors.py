@@ -535,6 +535,15 @@ def build():
     q.append({"name": "a consistent answer changes nothing", "record": b, "exclude": {"sample": "2026-09-18a-inv"},
               "answers": {"shape": "square", "tech": "dont_know"}, "can": []})
     q.append({"name": "new board, probe can still run decay", "record": b, "exclude": {"board": "esp32-4848s040c"}})
+    # a 7-inch panel (GT911 on 19/20, 4 MB/8 MB) that agrees with the 4.3-inch Sunton board on decay: new, with or without it
+    seven = json.load(open(os.path.join(VEC, "inputs", "seven_inch_gt911.json")))
+    for label, rec in (("with decay", seven), ("without decay", {k: x for k, x in seven.items() if k not in ("decay", "temp_dc")})):
+        q.append({"name": f"a 7-inch panel with a GT911 is new {label}", "record": rec, "exclude": {}, "can": [], "truth": None})
+    sunton = bench["boards"]["corpus:esp32_4827s043c"]["samples"]
+    decayed = next(s["fp"] for s in sunton if "decay" in s["fp"])
+    scanned = next(s["fp"] for s in sunton if s["fp"].get("i2c"))
+    q.append({"name": "the best sample has no I2C scan: its board's scan stands in", "record": dict(decayed, i2c=scanned["i2c"]),
+              "exclude": {"sample": "2026-09-18-inv"}, "can": [], "truth": "corpus:esp32_4827s043c"})
     v["match_bench"] = match_cases("bench", bench, q)
     syn_lib = dict(syn["library"], catalogue=[])
     v["match_synthetic"] = match_cases("synthetic", syn_lib, [dict(x, exclude={}) for x in syn["queries"]])

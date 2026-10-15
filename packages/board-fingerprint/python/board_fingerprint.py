@@ -8,7 +8,7 @@ import json
 import math
 import re
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 RECORD_V = 4
 RISKY_STRAPS = {"ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], "ESP32": [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9],
                 "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
@@ -38,7 +38,7 @@ EXPERIMENTAL = (
 K = {
     "T_PINS": 0.4, "T_DECAY": 0.8, "T_UNIT": 0.15, "MARGIN_X": 1.5, "MARGIN_ADD": 0.1, "MIN_LOADED": 4, "MIN_DECAY": 6,
     "MV_DIFF": 3, "W_DECAY": 0.5, "W_I2C": 0.3, "W_USB": 0.1, "W_STRAP": 0.05,
-    "Q_MIN_GAIN": 0.2, "Q_MAX": 3, "Q_MAX_OPTIONS": 8, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 3072,
+    "DECAY_CAP": 200, "Q_MIN_GAIN": 0.2, "Q_MAX": 3, "Q_MAX_OPTIONS": 8, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 3072,
 }
 
 CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"]
@@ -1114,8 +1114,7 @@ def evidence(x, s, model=None):
         D = decay_pins(x, s, G)
         if len(D) >= m["thresholds"]["MIN_DECAY"]:
             dc = True
-            for g in D:
-                decay += m["decay"]["same"] if x["decay"][g] == s["decay"][g] else m["decay"]["diff"]
+            decay = max(-K["DECAY_CAP"], m["decay"]["diff"] * sum(1 for g in D if x["decay"][g] != s["decay"][g]))
     i2c = 0
     if x["i2c"] and s["i2c"]:
         pairs = {f"{p['sda']}/{p['scl']}": p for p in s["i2c"]}
@@ -1168,6 +1167,23 @@ def _priors(play, model):
     return {b: _cb((1 - pn) * (u + 1) / z) for b, u in units.items()}, _cb(pn)
 
 
+def _best_sample(record, samples, model):
+    """A board's best sample by total evidence; one without an I2C scan takes the i2c term of the board's best scanned
+    sample, as unknown is not absent."""
+    rows = [(s, evidence(record, s["fp"], model), record["i2c"] is not None and s["fp"]["i2c"] is not None) for s in samples]
+    known = None
+    for _, ev, scanned in rows:
+        if scanned and (known is None or ev["e"] > known["e"]):
+            known = ev
+    best = None
+    for s, ev, scanned in rows:
+        if not scanned and known is not None:
+            ev = {**ev, "e": ev["e"] + known["i2c"], "i2c": known["i2c"]}
+        if best is None or ev["e"] > best[0]["e"]:
+            best = (ev, s)
+    return best
+
+
 def match(record, library, answers=None, asked=None, can=None, model=None):
     """Match a normalised record against a loaded library (probe/FINGERPRINT.md §2.2-2.3, §4): each board's
     log-odds L = prior + evidence of its best sample + evidence of the answers, against an unseen board's prior."""
@@ -1187,12 +1203,7 @@ def match(record, library, answers=None, asked=None, can=None, model=None):
     if record["pins"] and play:
         prior, l_new = _priors(play, m)
         for bid, ss in play.items():
-            best = None
-            for s in ss:
-                ev = evidence(record, s["fp"], m)
-                if best is None or ev["e"] > best[0]["e"]:
-                    best = (ev, s)
-            ev, s = best
+            ev, s = _best_sample(record, ss, m)
             attrs = (cat.get(bid) or {}).get("attrs")
             ans = 0
             for q in QUESTIONS:
