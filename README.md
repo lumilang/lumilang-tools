@@ -4,7 +4,7 @@ The LumiLang tools as npm packages, one workspace: `packages/lumilangcheck` (sch
 
 - Every message a person reads is written to [MESSAGES.md](MESSAGES.md): what is wrong, why it matters on the panel, one fix.
 - `npm ci`, then `npm test` (lumilang-scenes), `npm run pack:check` (`npm pack --dry-run`, types built by `tsc` from JSDoc) and `bash test_pack.sh` (tarballs installed in an empty directory, each CLI run by `npx`).
-- A pull request that changes `packages/board-fingerprint/` also runs `chain with display-fleet` (`.github/workflows/chain.yml`, not required, about 2 minutes): display-fleet main's probe golden records, console test and host identify run against that change and name the display-fleet commit tested; `pack` stays the required check.
+- A pull request that changes `packages/board-fingerprint/` or `packages/board-import/` also runs `chain with display-fleet` (`.github/workflows/chain.yml`, not required, about 2 minutes): display-fleet main's probe golden records, console test and host identify run against that change and name the display-fleet commit tested; `pack` stays the required check.
 - Every package is `"private": true` and `UNLICENSED`: nothing is published. Versions are 0.x semver and move together.
 - ESM, Node 18.19 or newer; a bundler takes each package's `browser` condition, so no `node:fs` shim is needed.
 
