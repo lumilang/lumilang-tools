@@ -219,36 +219,10 @@ def rank_pin_maps(inv, corpus):
                 backlight_filter=filtered)
 
 
-def _is_int(x):
-    return isinstance(x, int) and not isinstance(x, bool)
-
-
-def _mv(x):
-    return x if _is_int(x) else -1
-
-
-def inventory_from_lines(lines, record=None):
-    inv = {"chip": None, "pins": {}, "panel_class": None, "taken": [], "touch_bus": None, "backlight": None, "i2c": i2c_scans(lines, record)}
-    for ln in lines:
-        if not isinstance(ln, dict):
-            continue
-        t = ln.get("t")
-        if t == "board" and isinstance(ln.get("chip"), str):
-            inv["chip"] = ln["chip"]
-        elif t == "pin" and _is_int(ln.get("gpio")):
-            inv["pins"][str(ln["gpio"])] = {"state": str(ln.get("state")), "mv": _mv(ln.get("mv")), "mv_up": _mv(ln.get("mv_up"))}
-        elif t == "panel_class" and isinstance(ln.get("declared"), str):
-            inv["panel_class"] = ln["declared"]
-        elif t == "verdict" and _is_int(ln.get("backlight")):
-            inv["backlight"] = ln["backlight"]
-    inv["touch_bus"] = touch_bus_of(inv["i2c"])
-    return inv
-
-
-def inventory_from_record(record, answers=None):
+def inventory_from_record(record, answers=None, lines=None):
     answers = answers or {}
     record = record or {}
-    i2c = i2c_scans([], record)
+    i2c = i2c_scans(lines, record)
     sweep = record.get("decay") if isinstance(record.get("decay"), dict) else None
     decay = (parse_decay_pins(sweep.get("pins"), record.get("v")) if sweep else None) or {}
     settings = {key: value for key, value in (sweep or {}).items() if key != "pins"}

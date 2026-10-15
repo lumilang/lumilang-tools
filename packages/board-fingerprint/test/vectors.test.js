@@ -56,7 +56,7 @@ const groups = {
   setup_rules: (c) => bs.nextLine(c.in.line, c.in.observations),
   touch_evidence: (c) => bs.checkEvidence(c.in),
   touch_fit: (c) => ({ fit: bs.fitTouch(c.in.evidence, c.in.line), observations: bs.evidenceObservations(c.in.evidence, c.in.line) }),
-  rank_inventory: (c) => ("lines" in c.in ? br.inventoryFromLines(c.in.lines, c.in.record ?? null) : br.inventoryFromRecord(c.in.record, c.in.answers)),
+  rank_inventory: (c) => br.inventoryFromRecord(c.in.record ?? null, c.in.answers, c.in.lines),
   device_evidence: (c) => {
     if (!("lines" in c.in)) return { table: bd.addressTable({ boards: c.in.boards }) };
     const scans = bd.i2cScans(c.in.lines, c.in.record);

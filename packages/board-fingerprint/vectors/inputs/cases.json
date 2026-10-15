@@ -19,6 +19,36 @@
    }
   },
   {
+   "name": "the hello's fwk and build, as the page adds them, are read without a warning",
+   "in": {
+    "v": 2,
+    "src": "panel",
+    "fw": "1.4.0+ab12",
+    "chip": "ESP32-C3",
+    "rev": 4,
+    "flash": {
+     "mb": 4
+    },
+    "fwk": "panel",
+    "build": "0123456789abcdef"
+   }
+  },
+  {
+   "name": "fwk and build outside their shapes are refused",
+   "in": {
+    "v": 2,
+    "src": "panel",
+    "fw": "1.4.0+ab12",
+    "chip": "ESP32-C3",
+    "rev": 4,
+    "flash": {
+     "mb": 4
+    },
+    "fwk": "other",
+    "build": "0123456789ABCDEF"
+   }
+  },
+  {
    "name": "the owner's 2026-10-13 run on a 16 MB / 8 MB octal S3, re-encoded from its decay lines: held pins carry their codes",
    "in": {
     "t": "fp",
@@ -3168,6 +3198,28 @@
     "wifi": {
      "ssid": "home",
      "password": "secret"
+    }
+   }
+  },
+  {
+   "name": "the record's fwk and build are kept, a MAC is not",
+   "in": {
+    "client": {
+     "kind": "page",
+     "version": "1"
+    },
+    "record": {
+     "v": 2,
+     "src": "probe",
+     "fw": "x",
+     "fwk": "probe",
+     "build": "0123456789abcdef",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "flash": {
+      "mb": 16
+     },
+     "mac": "020000000001"
     }
    }
   },

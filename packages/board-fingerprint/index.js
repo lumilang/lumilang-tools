@@ -37,7 +37,7 @@ const MEASURED = "FHLAXU";
 const CLASSES = "FHLAXUORBN";
 const PSRAM_MODES = ["oct", "quad", "hex", "none"];
 const PSRAM_SRC = ["efuse", "mr", "none"];
-const RECORD_KEYS = ["t", "v", "src", "fw", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
+const RECORD_KEYS = ["t", "v", "src", "fw", "fwk", "build", "chip", "rev", "cores", "cpu_mhz", "pkg", "blk", "strap", "rst", "flash", "psram",
   "con", "usb", "pins", "adc", "temp_dc", "decay", "race", "i2c", "user"];
 const DECAY_KEYS = ["sweep", "cap_us", "pull_cap_us", "watch_us", "trials", "order", "scan", "method", "input", "polls",
   "poll_cyc", "floor_cyc", "pins"];
@@ -45,6 +45,7 @@ const ADC_KEYS = ["path", "scheme", "atten", "settle_us", "n", "pull_held", "ref
 const RACE_KEYS = ["n", "pins", "rise", "fall"];
 const HEX2 = /^[0-9a-f]{2}$/;
 const HEX4 = /^[0-9a-f]{4}$/;
+const HEX16 = /^[0-9a-f]{16}$/;
 const PRINTABLE = /^[\x20-\x7e]*$/;
 const PIN_ENTRY = /^(\d{1,2})=([FHLAXUORBN])([01-])([01-])(?::(\d{1,2}|-),(\d{1,2}|-))?$/;
 /** v3: full millivolts under the pull-up, the pull-down and both, and the largest gap between two repeats. */
@@ -66,7 +67,7 @@ const intOrNull = (x, lo, hi) => x === null || (isInt(x) && x >= lo && x <= hi);
 // ---------------------------------------------------------------------------------------------- the record
 
 /**
- * Record check: v3, and v2 as panels on older firmware send it and as it is stored; any other version is refused. Fields
+ * Record check: v4, and v3 and v2 as the panel and older firmware send them and as they are stored; any other version is refused. Fields
  * may only be added within a version, and every added field is optional. A reader ignores a field it does not know and
  * reports it as a warning, never an error. -> {errors, warnings}, `field:code` strings in a fixed order.
  */
@@ -78,6 +79,8 @@ export function checkRecord(r) {
   if (!RECORD_VERSIONS.includes(r.v)) e.push("v:version");
   if (!["probe", "panel"].includes(r.src)) e.push("src:value");
   if (typeof r.fw !== "string" || r.fw.length < 1 || r.fw.length > 40 || !PRINTABLE.test(r.fw)) e.push("fw:value");
+  if ("fwk" in r && !["probe", "panel"].includes(r.fwk)) e.push("fwk:value");
+  if ("build" in r && !(typeof r.build === "string" && HEX16.test(r.build))) e.push("build:value");
   if (!CHIPS.includes(r.chip)) e.push("chip:value");
   if (!isInt(r.rev) || r.rev < 0 || r.rev > 9999) e.push("rev:value");
   if ("cores" in r && !intOrNull(r.cores, 1, 8)) e.push("cores:value");

@@ -50,8 +50,7 @@ class Vectors(unittest.TestCase):
             "promote": lambda c: bf.promote(c["in"]["confirmations"], bench),
             "setup_line": lambda c: {"parse": bs.parse_line(c["in"]["line"], bf.parse_pins(c["in"]["pins"]) if "pins" in c["in"] else None),
                                      "normalised": bs.normalise_line(c["in"]["line"])},
-            "rank_inventory": lambda c: (br.inventory_from_lines(c["in"]["lines"], c["in"].get("record")) if "lines" in c["in"]
-                                         else br.inventory_from_record(c["in"]["record"], c["in"].get("answers"))),
+            "rank_inventory": lambda c: br.inventory_from_record(c["in"].get("record"), c["in"].get("answers"), c["in"].get("lines")),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
             "rail": lambda c: bl.rail_step(c["in"]),

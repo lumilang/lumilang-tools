@@ -32,6 +32,18 @@
    "maxLength": 40,
    "pattern": "^[\\x20-\\x7e]*$"
   },
+  "fwk": {
+   "description": "the firmware kind its hello names; the page adds it",
+   "enum": [
+    "probe",
+    "panel"
+   ]
+  },
+  "build": {
+   "description": "the app image digest its hello names, 16 hex; the page adds it",
+   "type": "string",
+   "pattern": "^[0-9a-f]{16}$"
+  },
   "chip": {
    "enum": [
     "ESP32",
