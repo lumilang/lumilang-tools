@@ -57,7 +57,7 @@ function mapDrivable(c) {
 }
 
 /** logic.c score_impl(): {score, why, pin}; score -1 when the map is impossible here. */
-function scoreMap(c, inv, gateBus) {
+export function scoreMap(c, inv, gateBus) {
   const no = (why, pin = -1) => ({ score: -1, why, pin });
   if (!mapDrivable(c)) return no("degenerate");
   if (gateBus && !busDrivable(c.bus, inv.chip)) return no("bus");

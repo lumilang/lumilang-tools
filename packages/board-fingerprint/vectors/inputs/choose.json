@@ -1,0 +1,599 @@
+{
+ "_note": "The 8-board GT911 family of the next-step design (section 2 baseline table: photo 0.89, draw 0.66, ask_diagonal 0.53, touch 0.40, ask_resolution 0.01 bits; lamp 0): facts as the baseline script reads them from the corpus (diag_name is the inch the model number names); map, touch and backlight signatures are relabelled in order of first appearance.",
+ "candidates": [
+  {
+   "id": "esp32_4827s043c",
+   "config": "disp_a|touc_a|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "480x272",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 4.3,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": "colour",
+     "source": "declared"
+    },
+    "sd": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": "esp32_4827s043c",
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_a",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_a",
+     "source": "declared"
+    }
+   }
+  },
+  {
+   "id": "esp32_8048s043c",
+   "config": "disp_a|touc_a|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "800x480",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 4.3,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": "colour",
+     "source": "declared"
+    },
+    "sd": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": "esp32_8048s043c",
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_a",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_a",
+     "source": "declared"
+    }
+   }
+  },
+  {
+   "id": "esp32_8048s050c",
+   "config": "disp_a|touc_a|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "800x480",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 5.0,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": "colour",
+     "source": "declared"
+    },
+    "sd": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": "esp32_8048s050c",
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_a",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_a",
+     "source": "declared"
+    }
+   }
+  },
+  {
+   "id": "esp32_8048s070",
+   "config": "disp_b|touc_b|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "800x480",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 7.0,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": null,
+     "source": "declared"
+    },
+    "sd": {
+     "value": null,
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": null,
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_b",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_b",
+     "source": "declared"
+    }
+   }
+  },
+  {
+   "id": "esp32_8048s070c",
+   "config": "disp_c|touc_a|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "800x480",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 7.0,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": "colour",
+     "source": "declared"
+    },
+    "sd": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": "esp32_8048s070c",
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_c",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_a",
+     "source": "declared"
+    }
+   }
+  },
+  {
+   "id": "esp32_8048s550c",
+   "config": "disp_a|touc_a|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "800x480",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 5.5,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": "colour",
+     "source": "declared"
+    },
+    "sd": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": "esp32_8048s550c",
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_a",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_a",
+     "source": "declared"
+    }
+   }
+  },
+  {
+   "id": "guition_jc8048w550c_i",
+   "config": "disp_d|touc_c|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "800x480",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 5.5,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": null,
+     "source": "declared"
+    },
+    "sd": {
+     "value": null,
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": "guition_jc8048w550c_i",
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_d",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_c",
+     "source": "declared"
+    }
+   }
+  },
+  {
+   "id": "jc8048w550c",
+   "config": "disp_a|touc_a|bl_s_a",
+   "aspects": {},
+   "facts": {
+    "res": {
+     "value": "800x480",
+     "source": "declared"
+    },
+    "diag_name": {
+     "value": 5.5,
+     "source": "declared"
+    },
+    "touch": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "tech": {
+     "value": "colour",
+     "source": "declared"
+    },
+    "sd": {
+     "value": "yes",
+     "source": "declared"
+    },
+    "audio": {
+     "value": null,
+     "source": "declared"
+    },
+    "battery": {
+     "value": null,
+     "source": "declared"
+    },
+    "name": {
+     "value": "jc8048w550c",
+     "source": "declared"
+    },
+    "display_sig": {
+     "value": "disp_a",
+     "source": "declared"
+    },
+    "bl_sig": {
+     "value": "bl_s_a",
+     "source": "declared"
+    },
+    "touch_sig": {
+     "value": "touc_a",
+     "source": "declared"
+    }
+   }
+  }
+ ],
+ "actions": [
+  {
+   "id": "ask_diagonal",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 15,
+   "reveals": [
+    "diag_name"
+   ],
+   "reliability": 0.75,
+   "dont_know": 0.3
+  },
+  {
+   "id": "ask_resolution",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 20,
+   "reveals": [
+    "res"
+   ],
+   "reliability": 0.7,
+   "dont_know": 0.9
+  },
+  {
+   "id": "ask_touch",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 10,
+   "reveals": [
+    "touch"
+   ],
+   "reliability": 0.85,
+   "dont_know": 0.1
+  },
+  {
+   "id": "ask_tech",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 10,
+   "reveals": [
+    "tech"
+   ],
+   "reliability": 0.95,
+   "dont_know": 0.05
+  },
+  {
+   "id": "ask_card_slot",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 15,
+   "reveals": [
+    "sd"
+   ],
+   "reliability": 0.85,
+   "dont_know": 0.2
+  },
+  {
+   "id": "ask_speaker",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 15,
+   "reveals": [
+    "audio"
+   ],
+   "reliability": 0.8,
+   "dont_know": 0.3
+  },
+  {
+   "id": "ask_battery",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 15,
+   "reveals": [
+    "battery"
+   ],
+   "reliability": 0.85,
+   "dont_know": 0.2
+  },
+  {
+   "id": "photo_or_silkscreen",
+   "drive": "none",
+   "consent": "none",
+   "cost_s": 45,
+   "reveals": [
+    "name"
+   ],
+   "reliability": 0.8,
+   "dont_know": 0.35
+  },
+  {
+   "id": "draw_through_map[disp_a]",
+   "drive": "panel",
+   "consent": "candidate",
+   "cost_s": 25,
+   "reveals": [
+    "display_sig"
+   ],
+   "test": "disp_a",
+   "reliability": 0.95,
+   "dont_know": 0.02
+  },
+  {
+   "id": "draw_through_map[disp_b]",
+   "drive": "panel",
+   "consent": "candidate",
+   "cost_s": 25,
+   "reveals": [
+    "display_sig"
+   ],
+   "test": "disp_b",
+   "reliability": 0.95,
+   "dont_know": 0.02
+  },
+  {
+   "id": "draw_through_map[disp_c]",
+   "drive": "panel",
+   "consent": "candidate",
+   "cost_s": 25,
+   "reveals": [
+    "display_sig"
+   ],
+   "test": "disp_c",
+   "reliability": 0.95,
+   "dont_know": 0.02
+  },
+  {
+   "id": "draw_through_map[disp_d]",
+   "drive": "panel",
+   "consent": "candidate",
+   "cost_s": 25,
+   "reveals": [
+    "display_sig"
+   ],
+   "test": "disp_d",
+   "reliability": 0.95,
+   "dont_know": 0.02
+  },
+  {
+   "id": "lamp_trial[bl_s_a]",
+   "drive": "pins",
+   "consent": "candidate",
+   "cost_s": 25,
+   "reveals": [
+    "bl_sig"
+   ],
+   "test": "bl_s_a",
+   "reliability": 0.9,
+   "dont_know": 0.02
+  },
+  {
+   "id": "touch_trial[touc_a]",
+   "drive": "panel",
+   "consent": "candidate",
+   "cost_s": 40,
+   "reveals": [
+    "touch_sig"
+   ],
+   "test": "touc_a",
+   "reliability": 0.9,
+   "dont_know": 0.02
+  },
+  {
+   "id": "touch_trial[touc_b]",
+   "drive": "panel",
+   "consent": "candidate",
+   "cost_s": 40,
+   "reveals": [
+    "touch_sig"
+   ],
+   "test": "touc_b",
+   "reliability": 0.9,
+   "dont_know": 0.02
+  },
+  {
+   "id": "touch_trial[touc_c]",
+   "drive": "panel",
+   "consent": "candidate",
+   "cost_s": 40,
+   "reveals": [
+    "touch_sig"
+   ],
+   "test": "touc_c",
+   "reliability": 0.9,
+   "dont_know": 0.02
+  }
+ ]
+}
