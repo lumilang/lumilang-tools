@@ -155,15 +155,19 @@ def mv_counts(pairs):
     return k, n
 
 
-def decay_counts(pairs):
-    k = n = 0
+def decay_pair_counts(pairs):
+    """[(float classes that differ, classes compared)] per pair taken with the same decay method."""
+    out = []
     for a, b in pairs:
-        if not (a["decay"] and b["decay"]):
-            continue
-        for g in bf.decay_pins(a, b, _shared(a, b)):
-            n += 1
-            k += a["decay"][g] != b["decay"][g]
-    return k, n
+        if a["decay"] and b["decay"] and bf.decay_method(a) == bf.decay_method(b):
+            D = bf.decay_pins(a, b, _shared(a, b))
+            out.append((sum(bf.decay_differs(a, b, g) for g in D), len(D)))
+    return out
+
+
+def decay_counts(pairs):
+    counts = decay_pair_counts(pairs)
+    return sum(k for k, _ in counts), sum(n for _, n in counts)
 
 
 # ------------------------------------------------------------------------------------------------- the model
@@ -259,7 +263,9 @@ def estimate(priors, cpins, samples, catalogue, setups=None):
     ck, cn = decay_counts(cross_decay)
     p_d = beta(P["decay"]["p_bg"], cn - ck, cn)
     eps_d = eps_d_r + eps_d_u
-    basis["decay"] = {"eps_rescan": round(eps_d_r, 4), "n_rescan": [dk, dn], "eps_unit": round(eps_d_u, 4),
+    # the cap leaves the prior only when unit pairs exist: then no same-board pair may cost more than the cap
+    cap_classes = max([P["decay"]["cap_classes"]] + [k for k, _ in decay_pair_counts(other_unit)]) if use_unit else P["decay"]["cap_classes"]
+    basis["decay"] = {"cap_classes": cap_classes, "eps_rescan": round(eps_d_r, 4), "n_rescan": [dk, dn], "eps_unit": round(eps_d_u, 4),
                       "n_unit": [duk, dun], "p_bg": round(p_d, 4), "n_cross": [cn - ck, cn],
                       "basis": "rescan and background measured on library pairs; unit "
                                + ("measured" if use_unit else "estimate")}
@@ -271,11 +277,13 @@ def estimate(priors, cpins, samples, catalogue, setups=None):
             sn += 1
             sk += x["strap"] != y["strap"]
     eps_s = (sk + 1) / (sn + 2)
+    d_diff = cb(eps_d / (1 - p_d), al["decay"])
     model = {
         "format": "board-fingerprint-model", "v": 1, "unit": "centibit",
         "pins": {"same": w_same, "diff": w_diff, "phi": w_phi, "lam": lam},
         "mv": {"same": cb((1 - eps_mv) / p_mv, al["mv"]), "diff": cb(eps_mv / (1 - p_mv), al["mv"])},
-        "decay": {"same": cb((1 - eps_d) / p_d, al["decay"]), "diff": cb(eps_d / (1 - p_d), al["decay"])},
+        "decay": {"same": cb((1 - eps_d) / p_d, al["decay"]), "diff": d_diff, "diff_mixed": int(d_diff * P["decay"]["mixed_share"]),
+                  "cap": -d_diff * cap_classes},
         "i2c": {"same": cb((1 - i2["eps"]) / i2["p_bg"], al["i2c"]), "diff": cb(i2["eps"] / (1 - i2["p_bg"]), al["i2c"])},
         "usb": {"same": {v: cb((1 - us["eps"]) / p, al["usb"]) for v, p in us["bg"].items()},
                 "diff": {v: cb(us["eps"] / (1 - p), al["usb"]) for v, p in us["bg"].items()}},
