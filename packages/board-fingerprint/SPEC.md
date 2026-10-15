@@ -151,3 +151,10 @@ Simulated owner answers from the truth board's declared facts; blind arm (no lib
 - MISMATCH: vector tags use MR-36 for the A/F band and MR-34/35 on the 7-inch rank cases; the registry design defines MR-36 as a wording defect and A/F as MR-44 (`make_vectors.py:837-840`). `rankPinMaps` still takes `inv.touch_bus` from unclassified `touchBus()` (`rank.js:216,309`), so a lone 0x38 can still pick the "matched" board file.
 - MISMATCH: DEC-135 keeps scans forever; `Setups.sweep()` deletes sessions 90 days after write (`service.ts:473`).
 - UNSPECIFIED: `MARGIN_X`/`MARGIN_ADD` use; trace rows for AI choices and ledger; shadow vs DEC-143 (design report plans shadow); who owns `rules.txt` K-line checks; which boards carry `module.fixed` (none does yet, so MR-2 excludes nothing).
+
+## 13. Backtesting
+
+Matcher constants, shortlist order, the chooser and the AI are backtested on recorded real records (DEC-150): owned-board scans, `library/samples`, `corpus.json`, `fixtures/golden/` and DEV `setups.sessions` rows from real boards. A constant or rule is set or changed with a backtest report: sample size, units per model (one unit is not a model), before/after numbers. Real data used to set a statistic is not the only data it is judged on: hold some out. QEMU readings are not real data (all GPIOs read 0 there). Simulation (simulated owner, synthetic corpus: `vectors/match_synthetic`, §10) is used only for what no real record covers, and the PR says so. The AI exception: DEC-148 keeps scan data out of the AI's input, but its outcomes are still backtested on real sessions.
+
+Confidence (DEC-150): each backtested decision names the real data it was judged on and its size (records, units, models), what that supports and what it cannot, and one label: `backtested-real` (enough real data, held out), `backtested-thin` (real but few units or models) or `simulated-only` (no real record). Thin and simulated-only stay marked until more data exists, and the entry names the cheapest next measurement that would raise it.
+
