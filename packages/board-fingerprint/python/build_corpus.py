@@ -82,6 +82,12 @@ def i2c_devices(text):
     return [devices[key] for key in sorted(devices)]
 
 
+def i2c_complete(text):
+    """True only when the board file says `i2c_complete: true`: it lists every part on its buses; absent or false means unknown."""
+    import yaml
+    return (yaml.safe_load(text) or {}).get("i2c_complete") is True
+
+
 def hardware(directory):
     """Each board file's declared chip, flash_mb and psram_mb (0 for `none`) from its mcu block, and its I2C devices; a value it does not state is left out."""
     out = {}
@@ -106,6 +112,8 @@ def hardware(directory):
         if field("psram_mb") == "none" or (field("psram_mb") or "").isdigit():
             facts["psram_mb"] = int(field("psram_mb")) if field("psram_mb") != "none" else 0
         facts["i2c"] = i2c_devices(text)
+        if i2c_complete(text):
+            facts["i2c_complete"] = True
         out[ident[1]] = facts
     return out
 

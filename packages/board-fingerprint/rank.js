@@ -109,9 +109,44 @@ function touchAnswer(inventory) {
   return touchAnswerBus(scans) ?? (bus && !scans.some((scan) => scan.sda === bus.sda && scan.scl === bus.scl) ? bus : null);
 }
 
-/** An answered address that the board file declares on the pair it answered on. */
-const declaredAnswered = (scans, devices) => (scans ?? []).some((scan) => scan.outcome === "ok" &&
-  scan.a.some((address) => (devices ?? []).some((device) => device.sda === scan.sda && device.scl === scan.scl && device.addr === address)));
+const GOODIX = ["14", "5d"];
+/** The device the file declares at `address`; a GT911 is also at its other address. */
+const declaredAt = (devices, address) => devices.find((device) => device.addr === address)
+  ?? devices.find((device) => GOODIX.includes(device.addr) && GOODIX.includes(address) && /GT9|GT1151/i.test(device.part ?? ""));
+const roleOf = (part) => { const found = partsNamed(part)[0]; return found ? (found.role === "touch" ? "touch" : "peripheral") : null; };
+
+/**
+ * Rarity of each declared I2C address across the corpus's boards that declare any -> {address: 1..3}: with T such boards and c of them
+ * declaring the address, 3 when 4c <= T, 2 when 2c <= T, else 1. Integers, so both languages agree; the cap of 3 is a tie-break after score.
+ */
+export function addressRarity(boards) {
+  const declaring = (boards ?? []).filter((board) => board?.i2c?.length), count = {};
+  for (const board of declaring) for (const address of new Set(board.i2c.map((device) => device.addr))) count[address] = (count[address] ?? 0) + 1;
+  return Object.fromEntries(Object.entries(count).map(([address, boardCount]) => [address, 4 * boardCount <= declaring.length ? 3 : 2 * boardCount <= declaring.length ? 2 : 1]));
+}
+
+/**
+ * What an ok scan says about the devices the file declares on its pair -> {weight, against}: weight the rarest address answered that the file
+ * declares there (0 none); against a contradiction when a declared part's class differs from the class an identity read gave that address,
+ * or, only for a file marked `i2c_complete`, when an address answered that the file does not declare there. A pair the file declares no device on says nothing.
+ */
+function addressEvidence(scans, file, rarity) {
+  let weight = 0, against = null;
+  for (const scan of scans ?? []) {
+    const devices = (file?.i2c ?? []).filter((device) => device.sda === scan.sda && device.scl === scan.scl);
+    if (scan.outcome !== "ok" || !devices.length) continue;
+    for (const address of scan.a) {
+      const device = declaredAt(devices, address), read = scan.id?.[address] ? classifyAnswer(address, scan.id[address]) : null;
+      const declaredRole = device ? roleOf(device.part) : null, pair = [scan.sda, scan.scl];
+      if (device && ["touch", "peripheral"].includes(read) && declaredRole && read !== declaredRole)
+        against ??= { why: `the board file declares a ${declaredRole} part at ${address} on ${pair.join("/")}, the identity read there names a ${read} part`, pair, address };
+      else if (device) weight = Math.max(weight, rarity?.[device.addr] ?? 1);
+      else if (file.i2c_complete === true)
+        against ??= { why: `the board file lists every I2C part on ${pair.join("/")} and declares none at ${address}`, pair, address };
+    }
+  }
+  return { weight, against };
+}
 
 const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= MEMORY_TOLERANCE_MB;
 
@@ -119,11 +154,13 @@ const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.a
  * agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}. Per aspect `agree`, `contradict` or `unknown`
  * (a side that does not state it): chip, flash and PSRAM size; touch_pins (a declared touch pin reserved or unmeasured); i2c (a touch part that answered
  * on another pair than the file's, or on one when it declares none; the file's pair scanned clean after power and reset were tried; `agree` when the
- * part answered on its pair, or any answered address is one its `i2c` declares on that pair. An answer is a touch part by device.js classifyAnswer():
- * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never contradicts); pins (the map's rule failed: reserved, grounded data pin, taken; never `agree`, loaded pins only score);
+ * part answered on its pair, or any answered address is one its `i2c` declares on that pair, weighted by addressRarity() as `i2c_weight`, a tie-break after score
+ * so it never outweighs a pin; a declared part whose class an identity read there contradicts, or, only when the file says `i2c_complete: true`, an answered address it
+ * does not declare on that pair, contradicts. An answer is a touch part by device.js classifyAnswer():
+ * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved, grounded data pin, taken; never `agree`, loaded pins only score);
  * strap (the corpus declares none: always `unknown`). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out.
  */
-export function agreement(inv, file, fit = null) {
+export function agreement(inv, file, fit = null, rarity = null) {
   const aspects = Object.fromEntries(ASPECTS.map((name) => [name, "unknown"])), contradictions = [];
   const contradict = (by, why, detail = {}) => { aspects[by] = "contradict"; contradictions.push({ by, why, ...detail }); };
   const megabytes = (size) => (size === 0 ? "no" : `${size} MB`);
@@ -153,11 +190,13 @@ export function agreement(inv, file, fit = null) {
         contradict("i2c", `the board file's touch pair ${declared.join("/")} scanned clean after power and reset were tried`, { board_pair: declared });
     }
   }
-  if (aspects.i2c === "unknown" && declaredAnswered(inv.i2c, file?.i2c)) aspects.i2c = "agree";
+  const { weight, against } = addressEvidence(inv.i2c, file, rarity);
+  if (against) contradict("i2c", against.why, { board_pair: null, record_pair: against.pair, address: against.address });
+  else if (aspects.i2c === "unknown" && weight) aspects.i2c = "agree";
   if (fit && ["reserved", "data_grounded", "taken"].includes(fit.why))
     contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : fit.why === "taken" ? "was taken by an answer" : "carries data and is held low"}`, { pin: fit.pin });
   const agree = Object.values(aspects).filter((verdict) => verdict === "agree").length;
-  return { aspects, agree, weak: agree < WEAK_BELOW, contradictions };
+  return { aspects, agree, weak: agree < WEAK_BELOW, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, contradictions };
 }
 
 function touchBus(list, sda, scl, get) {
@@ -170,7 +209,7 @@ function touchBus(list, sda, scl, get) {
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
  * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW) and
- * `aspects` (agreement()). Order, after the board file: agree, then a touch part confirmed on the pair a reference gives it, then score, then a touch-bus reference naming it, then id. A board whose file
+ * `aspects` (agreement()). Order, after the board file: agree, then a touch part confirmed on the pair a reference gives it, then score, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered.
  */
 export function rankPinMaps(inv, corpus) {
@@ -189,8 +228,8 @@ export function rankPinMaps(inv, corpus) {
   const ruledOut = [...pm.ruledOut.map((r) => ({ ...r, source: "pin inventory" })),
     ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
   let score = fits.map((f) => f.score);
-  const files = new Map(corpus.boards.map((b) => [b.id, b]));
-  const agreements = C.map((c, i) => agreement(inv, files.get(c.id) ?? c, fits[i]));
+  const files = new Map(corpus.boards.map((b) => [b.id, b])), rarity = addressRarity(corpus.boards);
+  const agreements = C.map((c, i) => agreement(inv, files.get(c.id) ?? c, fits[i], rarity));
   const confirmed = C.map((c) => +touchConfirmed(c, inv, corpus.refs));
   C.forEach((c, i) => {
     if (score[i] < 0 || !agreements[i].contradictions.length) return;
@@ -211,7 +250,7 @@ export function rankPinMaps(inv, corpus) {
   }
 
   const outranks = (i, j, byRef) => {
-    const keys = [[agreements[i].agree, agreements[j].agree], [confirmed[i], confirmed[j]], [score[i], score[j]], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
+    const keys = [[agreements[i].agree, agreements[j].agree], [confirmed[i], confirmed[j]], [score[i], score[j]], [agreements[i].i2c_weight, agreements[j].i2c_weight], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
     for (const [mine, theirs] of keys) if (mine !== theirs) return mine > theirs;
     return C[i].id < C[j].id;
   };
@@ -237,7 +276,7 @@ export function rankPinMaps(inv, corpus) {
       order.push(best); src.push("corpus");
     }
     return order.map((i, k) => ({ rank: k + 1, id: C[i].id, controller: C[i].controller, bus: C[i].bus, score: score[i], source: src[k],
-      also_known_as: C[i].aliases, agree: agreements[i].agree, weak: agreements[i].weak, aspects: agreements[i].aspects }));
+      also_known_as: C[i].aliases, agree: agreements[i].agree, i2c_weight: agreements[i].i2c_weight, weak: agreements[i].weak, aspects: agreements[i].aspects }));
   };
   let candidates = shortlist();
   if (!candidates.length && filtered) { score = before; filtered = "backed_out"; candidates = shortlist(); }

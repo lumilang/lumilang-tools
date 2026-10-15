@@ -266,6 +266,43 @@ def i2c_answer_inputs():
     ]
 
 
+def i2c_address_case(case):
+    """agreement/1's i2c verdict for scans against one board file, with address rarity taken from the other boards' declared devices."""
+    got = br.agreement(dict(case["inventory"], i2c=case["scans"]), case["file"], None, br.address_rarity(case["boards"]))
+    return {"i2c": got["aspects"]["i2c"], "i2c_weight": got["i2c_weight"], "contradictions": [contradiction["why"] for contradiction in got["contradictions"]]}
+
+
+def i2c_address_inputs():
+    """An answered address as evidence for a board file that declares a device there: rarity weight, completeness, identity class."""
+    declare = lambda *pairs: [{"sda": 39, "scl": 38, "addr": address, "part": part} for address, part in pairs]  # noqa: E731
+    others = [{"i2c": declare(("38", "AHT20"))}] * 2 + [{"i2c": declare(("38", "FT6236"))}, {"i2c": declare(("18", "ES8311"))}, {}] + [{"i2c": declare(("5d", "GT911"))}] * 4
+    crowded = [{"i2c": declare(("38", "AHT20"))}] * 5 + [{"i2c": declare(("5d", "GT911"))}] * 3 + [{}]
+    scan = lambda a, ident=None, pair=(39, 38): {"sda": pair[0], "scl": pair[1], "outcome": "ok", "a": a, "id": ident or {}, "source": "i2cscan", "tried": []}  # noqa: E731
+    measured = {"chip": None, "pins": {"38": {"state": "free"}, "39": {"state": "free"}}}
+    nm = {"touch": [-1, -1, -1, -1], "i2c": declare(("18", "ES8311"), ("38", "AHT20"))}
+    complete = dict(nm, i2c_complete=True)
+    focaltech = {"touch": [39, 38, -1, -1], "i2c": declare(("38", "FT6236/FT5x06"))}
+    goodix = {"touch": [39, 38, -1, -1], "i2c": declare(("5d", "GT911"))}
+    case = lambda name, scans, file, boards=others: (name, {"inventory": measured, "scans": scans, "file": file, "boards": boards})  # noqa: E731
+    return [
+        case("0x38 acked on the pair the file declares an AHT20 on: agrees, 0x38 is declared by 3 of the 8 boards that declare I2C", [scan(["38"])], nm),
+        case("the same address declared by 5 of 8 boards weighs least", [scan(["38"])], nm, crowded),
+        case("0x18 declared by one board of 8 weighs most", [scan(["18"])], nm),
+        case("the rarest of the answered addresses sets the weight", [scan(["18", "38"])], nm),
+        case("an address the file does not declare on the pair, list not complete: unknown", [scan(["3b"])], nm),
+        case("the same address with the file marked complete: a contradiction", [scan(["3b"])], complete),
+        case("a complete file whose declared parts answer: agrees, silence of a declared part is no contradiction", [scan(["18"])], complete),
+        case("a complete file and an answer on a pair it declares nothing on: unknown", [scan(["3b"], pair=(8, 9))], complete),
+        case("a file that declares no I2C device: unknown", [scan(["38"])], {"touch": [-1, -1, -1, -1]}),
+        case("a failed scan says nothing", [dict(scan(["38"]), outcome="stuck")], nm),
+        case("a declared touch part and 0x38 without an identity: agrees by address", [scan(["38"])], focaltech),
+        case("a declared touch part and the FocalTech id: agrees", [scan(["38"], {"38": "11"})], focaltech),
+        case("a declared touch part and 0x38 named CH422G: an expander, a contradiction", [scan(["38"], {"38": "CH422G"})], focaltech),
+        case("a declared AHT20 and 0x38 reading the FocalTech id: a touch part the file does not declare", [scan(["38"], {"38": "11"})], nm),
+        case("a declared GT911 at 0x5d answered at 0x14: the same part, agrees", [scan(["14"], {"14": "911"})], dict(goodix, i2c_complete=True)),
+    ]
+
+
 def i2c_class_inputs():
     """Address and identity pairs: one per class, and the addresses a touch part shares with another part."""
     return [("a GT911 address alone", "5d", None), ("a GT911 with its product id", "14", "911"), ("0x38 reading the FocalTech id", "38", "11"),
@@ -638,7 +675,7 @@ RULE_CASES = {
     "MR-9": {"rank": ["the touch bus names one board file"]},
     "MR-10": {"rank": ["a found backlight", "a backlight no map uses"]},
     "MR-11": {"rank": ["the owner's 16 MB"]},
-    "MR-12": {"rank": ["the owner's 16 MB", "a record that states neither"]},
+    "MR-12": {"rank": ["the owner's 16 MB", "a record that states neither"], "i2c_address": [""]},
     "MR-13": {"rank": ["the owner's 16 MB", "a record that states neither"]},
     "MR-14": {"rank": ["golden fp_host_v4_s3"]},
     "MR-15": {"variant": ["same module", "other module", "PSRAM unknown"], "evidence": ["capacity never enters"]},
@@ -811,6 +848,7 @@ def build():
            ("ESP32-P4", dict(s3, chip="ESP32-P4"))]
     v["i2c_class"] = [{"name": name, "in": {"address": address, "id": identity}, "out": bd.classify_answer(address, identity)}
                       for name, address, identity in i2c_class_inputs()]
+    v["i2c_address"] = [{"name": n, "in": i, "out": i2c_address_case(i)} for n, i in i2c_address_inputs()]
     v["i2c_pairs"] = [{"name": n, "in": r, "out": br.i2c_pairs(r, corpus)} for n, r in i2c]
     touch = setup["touch_real"] + touch_inputs()
     v["touch_evidence"] = [{"name": c["name"], "in": c["in"]["evidence"], "out": bs.check_evidence(c["in"]["evidence"])} for c in touch]
