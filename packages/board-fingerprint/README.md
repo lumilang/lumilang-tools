@@ -176,6 +176,20 @@ adds each board file's `chip`, `flash_mb` and `psram_mb`, PSRAM 0 for none).
   least). Refused scans are unknown. GT911 0x14 and 0x5D are one part. `addressTable(corpus)` names the parts an address could be
   and the boards that place one there.
 
+## Pin repairs from corpus peers (`@lumilang/board-fingerprint/repair`, `python/board_repair.py`)
+
+`repairCandidates(record, board, symptoms, corpus, lines?)` proposes pin changes for a chosen board whose trial failed; `touchControllerOrder(board, corpus)`
+ranks the touch controllers (families only) its peers use. Peers share the display controller, bus and size (either way round) and, for pins, the chip the
+record measured. Held to `vectors/repair_candidates.json` and `touch_controller_order.json` (corpus cut in `vectors/inputs/repair.json`).
+
+- A symptom (obs/1) names a class: touch (`touch.none`, no answer, errors, no samples), backlight, display control (spi and i80 only). `REPAIR_CLASSES`
+  is the table; each class is one unit read whole from one peer, never a pin from two. Display data and sync pins, power enables and anything unlisted are not repaired.
+- Each candidate is `{change: {field, from, to}, pins, why, class, peers, drives}`, most peers first. `field` lists setup-line pin roles (`bl_low` included), `from` the board's
+  values, `to` the peer's (-1: none); `drives` are the pins the trial drives, for the consent card. No peers, no symptom or no difference gives none.
+- A unit is dropped for a flash or console pin, a strap (unless the board file already has it in that role), 19/20 on S2/S3 without UART0 input, a pin the board file gives the
+  display or another device, a pin used twice, a pin the record measured reserved or does not list, a touch pair other than the one that answered, or one scanned clamped or reserved.
+- Not in the table: the claimed-board field of a session (the API's), the matcher, the shortlist and the decay.
+
 ## The rail phase's next step (`@lumilang/board-fingerprint/rail`, `python/board_rail.py`)
 
 `railStep(ctx)` answers the one test the probe runs next, from its records so far (decided 2026-10-13: the API decides, the probe

@@ -1,0 +1,3049 @@
+{
+ "_note": "corpus boards copied from display-fleet boards/reference/board-corpus.json (3646e23ea01a), cut to the display groups the repair vectors use (ST7262 rgb 800x480, ILI9488 320x480, ST7789 and ILI9341 spi 240x320) and the keys a repair reads; records: library samples dlc35010r-silicon (the owner's Elecrow 3.5 inch terminal, FT6236 on 38/39) and esp32-4848s040c 2026-09-18a (a real ESP32-S3 pin scan, used for the Elecrow 7 inch, which has no recorded run)",
+ "corpus": {
+  "boards": [
+   {
+    "id": "cyd_2432s028r",
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "int": 36
+    },
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "buttons": [
+     {
+      "name": "BOOT",
+      "pin": 0
+     }
+    ],
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "active": "low",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "cyd_2432s028r_2usb",
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "int": 36
+    }
+   },
+   {
+    "id": "dlc35010r",
+    "panel": {
+     "bus": "i80",
+     "controller": "ILI9488"
+    },
+    "pins": {
+     "cs": -1,
+     "dc": 45,
+     "rst": -1,
+     "backlight": 46,
+     "wr": 18,
+     "rd": 48,
+     "data": [
+      47,
+      21,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      3,
+      8,
+      16,
+      15,
+      7,
+      6,
+      5,
+      4
+     ]
+    }
+   },
+   {
+    "id": "esp-box",
+    "aliases": [
+     "esp32_s3_box",
+     "esp32s3box",
+     "tft_espi_setup251_esp32_s3_box"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": [
+      "ILI9342C",
+      "ILI9341"
+     ],
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 7,
+     "mosi": 6,
+     "miso": 0,
+     "cs": 5,
+     "dc": 4,
+     "rst": 48,
+     "backlight": 45
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "TT21100",
+     "sda": 8,
+     "scl": 18,
+     "int": 3,
+     "addr": "0x24",
+     "note": "sda/scl shared with board I2C bus (BSP_I2C_SDA/SCL)"
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 8,
+      "scl": 18,
+      "devices": [
+       {
+        "chip": "TT21100",
+        "addr": "0x24",
+        "role": "touch"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     },
+     {
+      "name": "main_arduino_esp32",
+      "sda": 41,
+      "scl": 40
+     }
+    ],
+    "sd": {
+     "cs": -1
+    },
+    "buttons": [
+     {
+      "name": "BUTTON_CONFIG",
+      "pin": 0
+     },
+     {
+      "name": "BUTTON_MUTE",
+      "pin": 1
+     }
+    ],
+    "audio": {
+     "amp": {
+      "enable": 46
+     },
+     "codec": "ES8311",
+     "i2s": {
+      "bclk": 17,
+      "din": 16,
+      "dout": 15,
+      "mclk": 2,
+      "ws": 47
+     }
+    },
+    "usb": {
+     "kind": "native",
+     "dm": 19,
+     "dp": 20,
+     "vid": "0x303A"
+    }
+   },
+   {
+    "id": "esp-box-3",
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 7,
+     "mosi": 6,
+     "miso": -1,
+     "cs": 5,
+     "dc": 4,
+     "rst": 48,
+     "backlight": 47
+    },
+    "touch": {
+     "bus": "i2c",
+     "controller": "TT21100 / GT911 (runtime auto-detected via I2C probe)",
+     "rst": -1,
+     "sda": 8,
+     "scl": 18,
+     "int": 3,
+     "note": "shares board I2C bus (BSP_I2C_SDA/SCL); touch reset is -1 (GPIO_NUM_NC), shared with LCD reset per source comment"
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 8,
+      "scl": 18,
+      "devices": [
+       {
+        "chip": "TT21100 / GT911 (runtime auto-detected via I2C probe)",
+        "role": "touch"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     },
+     {
+      "name": "EXT",
+      "sda": 41,
+      "scl": 40
+     }
+    ],
+    "power_enable": [
+     {
+      "name": "SD_POWER",
+      "pin": 43,
+      "powers": "sd"
+     }
+    ],
+    "sd": {
+     "sck": 11,
+     "mosi": 14,
+     "miso": 9,
+     "cs": 12,
+     "cmd": 14,
+     "d0": 9,
+     "d1": 13,
+     "d2": 42,
+     "d3": 12,
+     "detect": -1
+    },
+    "buttons": [
+     {
+      "name": "BUTTON_CONFIG",
+      "pin": 0
+     },
+     {
+      "name": "BUTTON_MUTE",
+      "pin": 1
+     }
+    ],
+    "audio": {
+     "amp": {
+      "enable": 46
+     },
+     "codec": "ES8311",
+     "i2s": {
+      "bclk": 17,
+      "din": 16,
+      "dout": 15,
+      "mclk": 2,
+      "ws": 45
+     }
+    },
+    "usb": {
+     "dm": 19,
+     "dp": 20
+    }
+   },
+   {
+    "id": "esp-box-lite",
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 7,
+     "mosi": 6,
+     "miso": -1,
+     "cs": 5,
+     "dc": 4,
+     "rst": 48,
+     "backlight": 45
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 8,
+      "scl": 18
+     }
+    ],
+    "buttons": [
+     {
+      "name": "BUTTON_CONFIG",
+      "pin": 0
+     }
+    ],
+    "audio": {
+     "amp": {
+      "enable": 46
+     },
+     "i2s": {
+      "bclk": 17,
+      "din": 16,
+      "dout": 15,
+      "mclk": 2,
+      "ws": 47
+     }
+    },
+    "usb": {
+     "dm": 19,
+     "dp": 20
+    }
+   },
+   {
+    "id": "esp32_2432s024",
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "touch": {
+     "cs": -1
+    }
+   },
+   {
+    "id": "esp32_2432s024c",
+    "aliases": [
+     "ESP32-2432S024C"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "CST816S",
+     "rst": 25,
+     "sda": 33,
+     "scl": 32,
+     "int": 21
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 33,
+      "scl": 32,
+      "devices": [
+       {
+        "chip": "CST816S",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s024n",
+    "aliases": [
+     "ESP32-2432S024N"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s024r",
+    "aliases": [
+     "ESP32-2432S024R"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 33,
+     "rst": -1,
+     "int": 36,
+     "separate_spi_bus": false
+    },
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s028",
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "confidence": "stated by a vendor (board file); the IRQ line is not used there",
+     "separate_spi_bus": true
+    }
+   },
+   {
+    "id": "esp32_2432s028r",
+    "aliases": [
+     "CYD",
+     "Cheap Yellow Display",
+     "ESP32-2432S028R"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "rst": -1,
+     "int": 36,
+     "separate_spi_bus": true
+    },
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s028rv2",
+    "aliases": [
+     "CYD",
+     "Cheap Yellow Display",
+     "ESP32-2432S028Rv2"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "rst": -1,
+     "int": 36,
+     "separate_spi_bus": true
+    },
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s028rv3",
+    "aliases": [
+     "CYD",
+     "Cheap Yellow Display",
+     "ESP32-2432S028Rv3"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": -1,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "rst": -1,
+     "int": 36,
+     "separate_spi_bus": true
+    },
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s032c",
+    "aliases": [
+     "ESP32-2432S032C"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": 25,
+     "sda": 33,
+     "scl": 32,
+     "int": 21,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 33,
+      "scl": 32,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s032n",
+    "aliases": [
+     "ESP32-2432S032N"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_2432s032r",
+    "aliases": [
+     "ESP32-2432S032R"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 33,
+     "rst": -1,
+     "int": 36,
+     "separate_spi_bus": false
+    },
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "esp32_8048s043c",
+    "aliases": [
+     "ESP32-8048S043C"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": 38,
+     "sda": 19,
+     "scl": 20,
+     "int": 18,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 19,
+      "scl": 20,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s043n",
+    "aliases": [
+     "ESP32-8048S043N"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s043r",
+    "aliases": [
+     "ESP32-8048S043R"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 38,
+     "rst": -1,
+     "int": 18,
+     "separate_spi_bus": true
+    },
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s050c",
+    "aliases": [
+     "ESP32-8048S050C"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": 38,
+     "sda": 19,
+     "scl": 20,
+     "int": 18,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 19,
+      "scl": 20,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s050n",
+    "aliases": [
+     "ESP32-8048S050N"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s050r",
+    "aliases": [
+     "ESP32-8048S050R"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 38,
+     "rst": -1,
+     "int": 18,
+     "separate_spi_bus": true
+    },
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s070c",
+    "aliases": [
+     "ESP32-8048S070C"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 41,
+     "hsync": 39,
+     "vsync": 40,
+     "disp_enable": -1,
+     "data": [
+      15,
+      7,
+      6,
+      5,
+      4,
+      9,
+      46,
+      3,
+      8,
+      16,
+      1,
+      14,
+      21,
+      47,
+      48,
+      45
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": 38,
+     "sda": 19,
+     "scl": 20,
+     "int": 18,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 19,
+      "scl": 20,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s070n",
+    "aliases": [
+     "ESP32-8048S070N"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 41,
+     "hsync": 39,
+     "vsync": 40,
+     "disp_enable": -1,
+     "data": [
+      15,
+      7,
+      6,
+      5,
+      4,
+      9,
+      46,
+      3,
+      8,
+      16,
+      1,
+      14,
+      21,
+      47,
+      48,
+      45
+     ]
+    },
+    "backlight_active": "high",
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s070r",
+    "aliases": [
+     "ESP32-8048S070R"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 41,
+     "hsync": 39,
+     "vsync": 40,
+     "disp_enable": -1,
+     "data": [
+      15,
+      7,
+      6,
+      5,
+      4,
+      9,
+      46,
+      3,
+      8,
+      16,
+      1,
+      14,
+      21,
+      47,
+      48,
+      45
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 38,
+     "rst": -1,
+     "int": 18,
+     "separate_spi_bus": true
+    },
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_8048s550c",
+    "aliases": [
+     "ESP32-8048S550C",
+     "ESP32-8048W550C"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": 38,
+     "sda": 19,
+     "scl": 20,
+     "int": 18,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 19,
+      "scl": 20,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "esp32_s2_kaluga_kit",
+    "mcu": "ESP32-S2",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 15,
+     "mosi": 9,
+     "miso": -1,
+     "cs": 11,
+     "dc": 13,
+     "rst": 16
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 8,
+      "scl": 7
+     }
+    ],
+    "buttons": [
+     {
+      "name": "BUTTONS",
+      "pin": 6
+     },
+     {
+      "name": "TOUCH_BUTTON_GUARD",
+      "pin": 4
+     },
+     {
+      "name": "TOUCH_BUTTON_NETWORK",
+      "pin": 11
+     },
+     {
+      "name": "TOUCH_BUTTON_PHOTO",
+      "pin": 6
+     },
+     {
+      "name": "TOUCH_BUTTON_PLAY",
+      "pin": 2
+     },
+     {
+      "name": "TOUCH_BUTTON_RECORD",
+      "pin": 5
+     },
+     {
+      "name": "TOUCH_BUTTON_VOLDOWN",
+      "pin": 3
+     },
+     {
+      "name": "TOUCH_BUTTON_VOLUP",
+      "pin": 1
+     }
+    ],
+    "audio": {
+     "amp": {
+      "enable": 10
+     },
+     "codec": "ES8311",
+     "i2s": {
+      "bclk": 18,
+      "din": 34,
+      "dout": 12,
+      "mclk": 35,
+      "ws": 17
+     }
+    }
+   },
+   {
+    "id": "esp32_s3_korvo_2",
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 1,
+     "mosi": 0,
+     "miso": -1,
+     "cs": -1,
+     "dc": 2,
+     "rst": 51,
+     "backlight": 50
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911 or TT21100 (runtime I2C probe)",
+     "rst": -1,
+     "sda": 17,
+     "scl": 18,
+     "int": -1
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 17,
+      "scl": 18,
+      "devices": [
+       {
+        "chip": "GT911 or TT21100 (runtime I2C probe)",
+        "role": "touch"
+       },
+       {
+        "chip": "TCA9554",
+        "addr": [
+         "0x20",
+         "0x21",
+         "0x22",
+         "0x23",
+         "0x24",
+         "0x25",
+         "0x26",
+         "0x27"
+        ],
+        "addr_basis": "datasheet",
+        "role": "expander"
+       }
+      ],
+      "powered_by": [
+       {
+        "basis": "inferred",
+        "enable": "LCD_EN"
+       },
+       {
+        "basis": "inferred",
+        "enable": "TOUCH_EN"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     }
+    ],
+    "power_enable": [
+     {
+      "name": "LCD_EN",
+      "pin": 3,
+      "powers": "display",
+      "expander": "TCA9554"
+     },
+     {
+      "name": "TOUCH_EN",
+      "pin": 3,
+      "powers": "touch",
+      "expander": "TCA9554"
+     }
+    ],
+    "expanders": [
+     {
+      "name": "TCA9554",
+      "chip": "TCA9554",
+      "bus": "main",
+      "addr": [
+       "0x20",
+       "0x21",
+       "0x22",
+       "0x23",
+       "0x24",
+       "0x25",
+       "0x26",
+       "0x27"
+      ],
+      "addr_basis": "datasheet",
+      "roles": {
+       "backlight": {
+        "number": 50
+       },
+       "lcd_en": {
+        "pin": 3
+       },
+       "lcd_rst": {
+        "number": 51
+       },
+       "led_blue": {
+        "number": 56
+       },
+       "led_red": {
+        "number": 55
+       },
+       "touch_en": {
+        "pin": 3
+       }
+      }
+     }
+    ],
+    "sd": {
+     "sck": 15,
+     "cmd": 7,
+     "d0": 4,
+     "d1": -1,
+     "d2": -1,
+     "d3": -1,
+     "detect": -1
+    },
+    "audio": {
+     "amp": {
+      "enable": 48
+     },
+     "codec": "ES8311",
+     "i2s": {
+      "bclk": 9,
+      "din": 10,
+      "dout": 8,
+      "mclk": 16,
+      "ws": 45
+     }
+    }
+   },
+   {
+    "id": "esp32_s3touchlcd2p8",
+    "aliases": [
+     "Waveshare ESP32-S3-Touch-LCD-2.8"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 40,
+     "mosi": 45,
+     "miso": -1,
+     "cs": 42,
+     "dc": 41,
+     "rst": 39,
+     "backlight": 5
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "CST328",
+     "rst": 2,
+     "sda": 1,
+     "scl": 3,
+     "int": 4,
+     "addr": [
+      "0x1a"
+     ],
+     "addr_basis": "datasheet"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 1,
+      "scl": 3,
+      "devices": [
+       {
+        "chip": "CST328",
+        "addr": [
+         "0x1a"
+        ],
+        "addr_basis": "datasheet",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 14,
+     "mosi": 17,
+     "miso": 16,
+     "cs": 21
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": -1,
+      "g": -1,
+      "r": -1
+     }
+    ],
+    "audio": {
+     "speaker": 38
+    }
+   },
+   {
+    "id": "esp32_s3touchlcd4p3",
+    "aliases": [
+     "Waveshare ESP32-S3-Touch-LCD-4.3B"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": -1,
+     "pclk": 7,
+     "de": 5,
+     "hsync": 46,
+     "vsync": 3,
+     "disp_enable": -1,
+     "data": [
+      14,
+      38,
+      18,
+      17,
+      10,
+      39,
+      0,
+      45,
+      48,
+      47,
+      21,
+      1,
+      2,
+      42,
+      41,
+      40
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": -1,
+     "sda": 8,
+     "scl": 9,
+     "int": -1,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch_bus",
+      "sda": 8,
+      "scl": 9,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       },
+       {
+        "chip": "CH422G",
+        "role": "expander"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     }
+    ],
+    "expanders": [
+     {
+      "name": "CH422G",
+      "chip": "CH422G",
+      "bus": "touch_bus",
+      "roles": {
+       "backlight": {
+        "pin": 2,
+        "active": "high"
+       },
+       "lcd_rst": {
+        "pin": 3
+       },
+       "touch_rst": {
+        "pin": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "esp32_s3touchlcd7",
+    "aliases": [
+     "Waveshare ESP32-S3-Touch-LCD-7"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": -1,
+     "pclk": 7,
+     "de": 5,
+     "hsync": 46,
+     "vsync": 3,
+     "disp_enable": -1,
+     "data": [
+      14,
+      38,
+      18,
+      17,
+      10,
+      39,
+      0,
+      45,
+      48,
+      47,
+      21,
+      1,
+      2,
+      42,
+      41,
+      40
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": -1,
+     "sda": 8,
+     "scl": 9,
+     "int": -1,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch_bus",
+      "sda": 8,
+      "scl": 9,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       },
+       {
+        "chip": "CH422G",
+        "role": "expander"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     }
+    ],
+    "expanders": [
+     {
+      "name": "CH422G",
+      "chip": "CH422G",
+      "bus": "touch_bus",
+      "roles": {
+       "backlight": {
+        "pin": 2,
+        "active": "high"
+       },
+       "lcd_rst": {
+        "pin": 3
+       },
+       "touch_rst": {
+        "pin": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "esp_wrover_kit",
+    "aliases": [
+     "esp_wrover_kit_ili9341",
+     "esp_wrover_kit_st7789",
+     "esp_wrover_kit_v4"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": [
+      "ST7789",
+      "ILI9341"
+     ],
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 19,
+     "mosi": 23,
+     "miso": 25,
+     "cs": 22,
+     "dc": 21,
+     "rst": 18,
+     "backlight": 5
+    },
+    "backlight_active": "low",
+    "touch": {
+     "pins": {
+      "xl": 27,
+      "xr": 33,
+      "yd": 32,
+      "yu": 26
+     },
+     "type": "resistive_4wire_adc"
+    },
+    "sd": {
+     "sck": 14,
+     "mosi": 15,
+     "miso": 2,
+     "cs": 13,
+     "cmd": 15,
+     "d0": 2,
+     "d1": 4,
+     "d2": 12,
+     "d3": 13,
+     "detect": 21
+    },
+    "buttons": [
+     {
+      "name": "BOOT",
+      "pin": 0
+     }
+    ]
+   },
+   {
+    "id": "guition_jc2432w328c",
+    "aliases": [
+     "ESP32-2432W328",
+     "JC2432W328C"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "CST816S",
+     "rst": 25,
+     "sda": 33,
+     "scl": 32,
+     "int": -1
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 33,
+      "scl": 32,
+      "devices": [
+       {
+        "chip": "CST816S",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "cs": -1
+    }
+   },
+   {
+    "id": "jc2432w328c",
+    "aliases": [
+     "JC2432W328C",
+     "Guition 2.8 inch CYD variant"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 27
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "CST816S",
+     "rst": 25,
+     "sda": 33,
+     "scl": 32,
+     "int": 21
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 33,
+      "scl": 32,
+      "devices": [
+       {
+        "chip": "CST816S",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "leds": [
+     {
+      "name": "rgb_discrete",
+      "kind": "rgb",
+      "b": 17,
+      "g": 16,
+      "r": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "jc8048w550c",
+    "aliases": [
+     "JC8048W550C"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 42,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "disp_enable": -1,
+     "data": [
+      8,
+      3,
+      46,
+      9,
+      1,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      45,
+      48,
+      47,
+      21,
+      14
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": 38,
+     "sda": 19,
+     "scl": 20,
+     "int": 18,
+     "addr": "0x5d"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 19,
+      "scl": 20,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": "0x5d",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 12,
+     "mosi": 11,
+     "miso": 13,
+     "cs": 10
+    }
+   },
+   {
+    "id": "jczn_2432s028r",
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "backlight": 21
+    },
+    "touch": {
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "int": 36
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 21,
+      "scl": 22
+     }
+    ],
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5
+    },
+    "buttons": [
+     {
+      "name": "USER_BUTTON",
+      "pin": 0
+     }
+    ],
+    "leds": [
+     {
+      "name": "LED_BLUE",
+      "kind": "single",
+      "pin": 17
+     },
+     {
+      "name": "LED_GREEN",
+      "kind": "single",
+      "pin": 16
+     },
+     {
+      "name": "LED_RED",
+      "kind": "single",
+      "pin": 4
+     }
+    ],
+    "audio": {
+     "speaker": 26
+    }
+   },
+   {
+    "id": "m5stack_core",
+    "aliases": [
+     "m5stack_core_basic",
+     "m5stack_basic_lvglkconfig",
+     "tft_espi_setup12_m5stack_basic_core"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": [
+      "ILI9341",
+      "ILI9342"
+     ],
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 14,
+     "dc": 27,
+     "rst": 33,
+     "backlight": 32
+    },
+    "backlight_active": "high",
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 21,
+      "scl": 22
+     }
+    ],
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 4
+    },
+    "buttons": [
+     {
+      "name": "BUTTON_LEFT",
+      "pin": 39
+     },
+     {
+      "name": "BUTTON_MIDDLE",
+      "pin": 38
+     },
+     {
+      "name": "BUTTON_RIGHT",
+      "pin": 37
+     }
+    ],
+    "audio": {
+     "amp": {
+      "enable": 25
+     }
+    }
+   },
+   {
+    "id": "m5stack_core_2",
+    "aliases": [
+     "m5stack_core2",
+     "m5core2_lvglkconfig"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": [
+      "ILI9341",
+      "ILI9342"
+     ],
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 38,
+     "cs": 5,
+     "dc": 15,
+     "rst": -1,
+     "backlight": -1
+    },
+    "touch": {
+     "bus": "i2c",
+     "controller": "FT5x06",
+     "rst": -1,
+     "sda": 21,
+     "scl": 22,
+     "int": 39,
+     "addr": "0x2e"
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 21,
+      "scl": 22,
+      "devices": [
+       {
+        "chip": "FT5x06",
+        "addr": "0x2e",
+        "role": "touch"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     }
+    ],
+    "sd": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 38,
+     "cs": 4
+    },
+    "audio": {
+     "amp": {
+      "enable": -1
+     },
+     "i2s": {
+      "bclk": 12,
+      "din": 34,
+      "dout": 2,
+      "mclk": -1,
+      "ws": 0
+     }
+    }
+   },
+   {
+    "id": "m5stack_core_s3",
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 320,
+     "height": 240
+    },
+    "pins": {
+     "sck": 36,
+     "mosi": 37,
+     "cs": 3,
+     "dc": 35,
+     "rst": -1,
+     "backlight": -1
+    },
+    "touch": {
+     "bus": "i2c",
+     "controller": "FT5x06",
+     "rst": -1,
+     "sda": 12,
+     "scl": 11,
+     "int": -1
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 12,
+      "scl": 11,
+      "devices": [
+       {
+        "chip": "FT5x06",
+        "role": "touch"
+       },
+       {
+        "chip": "AW9523",
+        "addr": [
+         "0x58",
+         "0x59",
+         "0x5a",
+         "0x5b"
+        ],
+        "addr_basis": "datasheet",
+        "role": "expander"
+       }
+      ],
+      "powered_by": [
+       {
+        "basis": "inferred",
+        "enable": "LCD_EN"
+       },
+       {
+        "basis": "inferred",
+        "enable": "TOUCH_EN"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     }
+    ],
+    "power_enable": [
+     {
+      "name": "CAM_EN",
+      "pin": 8,
+      "powers": "camera",
+      "expander": "AW9523"
+     },
+     {
+      "name": "LCD_EN",
+      "pin": 9,
+      "powers": "display",
+      "expander": "AW9523"
+     },
+     {
+      "name": "SD_EN",
+      "pin": 4,
+      "powers": "sd",
+      "expander": "AW9523"
+     },
+     {
+      "name": "TOUCH_EN",
+      "pin": 0,
+      "powers": "touch",
+      "expander": "AW9523"
+     }
+    ],
+    "expanders": [
+     {
+      "name": "AW9523",
+      "chip": "AW9523",
+      "bus": "main",
+      "addr": [
+       "0x58",
+       "0x59",
+       "0x5a",
+       "0x5b"
+      ],
+      "addr_basis": "datasheet",
+      "roles": {
+       "amp_enable": {
+        "pin": 2
+       },
+       "cam_en": {
+        "pin": 8
+       },
+       "lcd_en": {
+        "pin": 9
+       },
+       "mic_en": {
+        "pin": 2
+       },
+       "sd_en": {
+        "pin": 4
+       },
+       "touch_en": {
+        "pin": 0
+       },
+       "usb_en": {
+        "pin": 5
+       }
+      }
+     }
+    ],
+    "sd": {
+     "sck": 36,
+     "mosi": 37,
+     "miso": 35,
+     "cs": 4
+    },
+    "audio": {
+     "amp": {
+      "enable": -1
+     },
+     "codec": "ES7210",
+     "i2s": {
+      "bclk": 34,
+      "din": 14,
+      "dout": 13,
+      "mclk": 0,
+      "ws": 33
+     }
+    },
+    "usb": {
+     "dm": 19,
+     "dp": 20
+    }
+   },
+   {
+    "id": "makerfabs_esp32c3_tft_touch_spi",
+    "mcu": "ESP32-C3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9488",
+     "width": 320,
+     "height": 480
+    },
+    "pins": {
+     "sck": 5,
+     "mosi": 6,
+     "miso": 7,
+     "cs": 4,
+     "dc": 10,
+     "rst": -1,
+     "backlight": 8
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "FT5x06",
+     "sda": 2,
+     "scl": 3,
+     "int": 0,
+     "addr": "0x38"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 2,
+      "scl": 3,
+      "devices": [
+       {
+        "chip": "FT5x06",
+        "addr": "0x38",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "cs": 1
+    }
+   },
+   {
+    "id": "makerfabs_esp32s2_tft_touch_parallel16",
+    "mcu": "ESP32-S2",
+    "panel": {
+     "bus": "i80",
+     "controller": "ILI9488",
+     "width": 320,
+     "height": 480
+    },
+    "pins": {
+     "cs": 37,
+     "dc": 36,
+     "rst": -1,
+     "backlight": 45,
+     "wr": 35,
+     "rd": 34,
+     "data": [
+      33,
+      21,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      3,
+      8,
+      16,
+      15,
+      7,
+      6,
+      5,
+      4
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "FT5x06",
+     "sda": 38,
+     "scl": 39,
+     "int": 40,
+     "addr": "0x38"
+    },
+    "i2c": [
+     {
+      "name": "main",
+      "sda": 38,
+      "scl": 39,
+      "devices": [
+       {
+        "chip": "FT5x06",
+        "addr": "0x38",
+        "role": "touch"
+       }
+      ],
+      "also_named": [
+       "touch"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "makerfabs_esp32s3_tft_touch_parallel16",
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "i80",
+     "controller": "ILI9488",
+     "width": 320,
+     "height": 480
+    },
+    "pins": {
+     "cs": 37,
+     "dc": 36,
+     "rst": -1,
+     "backlight": 45,
+     "wr": 35,
+     "rd": 48,
+     "data": [
+      47,
+      21,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      3,
+      8,
+      16,
+      15,
+      7,
+      6,
+      5,
+      4
+     ]
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "FT5x06",
+     "sda": 38,
+     "scl": 39,
+     "int": 40,
+     "addr": "0x38"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 38,
+      "scl": 39,
+      "devices": [
+       {
+        "chip": "FT5x06",
+        "addr": "0x38",
+        "role": "touch"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "makerfabs_esp32s3_tft_touch_spi",
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9488",
+     "width": 320,
+     "height": 480
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 21,
+     "rst": -1,
+     "backlight": 48
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "i2c",
+     "controller": "FT5x06",
+     "sda": 38,
+     "scl": 39,
+     "int": 40,
+     "addr": "0x38"
+    },
+    "i2c": [
+     {
+      "name": "touch",
+      "sda": 38,
+      "scl": 39,
+      "devices": [
+       {
+        "chip": "FT5x06",
+        "addr": "0x38",
+        "role": "touch"
+       }
+      ]
+     }
+    ],
+    "sd": {
+     "cs": -1
+    }
+   },
+   {
+    "id": "sunton_esp32_2432s028_ili9341",
+    "aliases": [
+     "CYD",
+     "Cheap Yellow Display",
+     "ESP32-2432S028R"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "int": -1
+    },
+    "sd": {
+     "cs": -1
+    }
+   },
+   {
+    "id": "sunton_esp32_2432s028_st7789",
+    "aliases": [
+     "CYD",
+     "Cheap Yellow Display",
+     "ESP32-2432S028R"
+    ],
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 14,
+     "mosi": 13,
+     "miso": 12,
+     "cs": 15,
+     "dc": 2,
+     "rst": -1,
+     "backlight": 21
+    },
+    "backlight_active": "high",
+    "touch": {
+     "bus": "spi",
+     "controller": "XPT2046",
+     "sck": 25,
+     "mosi": 32,
+     "miso": 39,
+     "cs": 33,
+     "int": -1
+    },
+    "sd": {
+     "cs": -1
+    }
+   },
+   {
+    "id": "tft_espi_setup23_ttgo_tm",
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 19,
+     "cs": 5,
+     "dc": 16,
+     "rst": 17
+    },
+    "touch": {
+     "cs": -1
+    }
+   },
+   {
+    "id": "tft_espi_setup250_esp32_s3_box_lite",
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "spi",
+     "controller": "ST7789",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 7,
+     "mosi": 6,
+     "cs": 5,
+     "dc": 4,
+     "rst": 48,
+     "backlight": 45
+    },
+    "backlight_active": "low"
+   },
+   {
+    "id": "ttgo_t4_display",
+    "mcu": "ESP32",
+    "panel": {
+     "bus": "spi",
+     "controller": "ILI9341",
+     "width": 240,
+     "height": 320
+    },
+    "pins": {
+     "sck": 18,
+     "mosi": 23,
+     "miso": 12,
+     "cs": 27,
+     "dc": 32,
+     "rst": 5,
+     "backlight": 4,
+     "busy": -1
+    },
+    "backlight_active": "high",
+    "sd": {
+     "cs": 13
+    }
+   },
+   {
+    "id": "waveshare_esp32_s3_touch_lcd_43_family",
+    "aliases": [
+     "Waveshare ESP32-S3-Touch-LCD-7"
+    ],
+    "mcu": "ESP32-S3",
+    "panel": {
+     "bus": "rgb",
+     "controller": "ST7262",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "pclk": 7,
+     "de": 5,
+     "hsync": 46,
+     "vsync": 3,
+     "data": [
+      1,
+      2,
+      42,
+      41,
+      40,
+      39,
+      0,
+      45,
+      48,
+      47,
+      21,
+      14,
+      38,
+      18,
+      17,
+      10
+     ]
+    },
+    "touch": {
+     "bus": "i2c",
+     "controller": "GT911",
+     "rst": -1,
+     "sda": 8,
+     "scl": 9,
+     "int": 4,
+     "addr": [
+      "0x14",
+      "0x5d"
+     ],
+     "addr_basis": "datasheet"
+    },
+    "i2c": [
+     {
+      "name": "CH422G",
+      "sda": 8,
+      "scl": 9,
+      "devices": [
+       {
+        "chip": "GT911",
+        "addr": [
+         "0x14",
+         "0x5d"
+        ],
+        "addr_basis": "datasheet",
+        "role": "touch"
+       },
+       {
+        "chip": "CH422G",
+        "role": "expander"
+       }
+      ],
+      "also_named": [
+       "touch_bus",
+       "touch"
+      ]
+     },
+     {
+      "name": "main",
+      "sda": 11,
+      "scl": 10
+     }
+    ],
+    "expanders": [
+     {
+      "name": "CH422G",
+      "chip": "CH422G",
+      "bus": "touch_bus",
+      "roles": {
+       "backlight": {
+        "pin": 2,
+        "active": "high"
+       },
+       "lcd_rst": {
+        "pin": 3
+       },
+       "touch_rst": {
+        "pin": 1
+       }
+      }
+     }
+    ],
+    "usb": {
+     "kind": "native",
+     "pid": "0x822E",
+     "vid": "0x303A"
+    }
+   },
+   {
+    "id": "wz8048c050",
+    "panel": {
+     "bus": "rgb",
+     "width": 800,
+     "height": 480
+    },
+    "pins": {
+     "backlight": 2,
+     "pclk": 0,
+     "de": 40,
+     "hsync": 39,
+     "vsync": 41,
+     "data": [
+      45,
+      48,
+      47,
+      21,
+      14,
+      5,
+      6,
+      7,
+      15,
+      16,
+      4,
+      8,
+      3,
+      46,
+      9,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "records": {
+  "elecrow_terminal": {
+   "v": 2,
+   "src": "probe",
+   "fw": "unknown",
+   "chip": "ESP32-S3",
+   "rev": 2,
+   "cores": 2,
+   "blk": null,
+   "strap": null,
+   "rst": null,
+   "flash": {
+    "mb": 16.0,
+    "mfr": null,
+    "dev": null
+   },
+   "i2c": [
+    {
+     "sda": 38,
+     "scl": 39,
+     "a": [
+      "38"
+     ]
+    }
+   ]
+  },
+  "s3_scan": {
+   "v": 2,
+   "src": "probe",
+   "fw": "a2c4173",
+   "chip": "ESP32-S3",
+   "rev": 2,
+   "cores": 2,
+   "pkg": 0,
+   "blk": 104,
+   "strap": 24,
+   "rst": 1,
+   "flash": {
+    "mb": 16.0,
+    "mfr": "68",
+    "dev": null
+   },
+   "psram": {
+    "mb": 8,
+    "mode": "oct",
+    "vid": "0d",
+    "src": "efuse"
+   },
+   "pins": "0=H11 1=F10:31,0 2=F10:30,0 3=F10:31,0 4=F10:30,0 5=F10:30,0 6=F10:30,0 7=F10:30,0 8=F10:30,0 9=F10:31,0 10=F10:30,0 11=A10:25,0 12=A10:25,0 13=A10:25,0 14=A10:25,0 15=A10:23,0 16=A10:23,0 17=A10:23,0 18=A10:23,0 19=H11:31,31 20=A10:24,0 21=F10 38=L00 39=F10 40=F10 41=H11 42=H11 45=H11 46=F10 47=H11 48=F10"
+  }
+ }
+}

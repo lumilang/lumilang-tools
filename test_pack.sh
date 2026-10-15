@@ -44,6 +44,8 @@ node --input-type=module -e '
   if (railStep({ lines: [] }).kind !== "none") throw new Error("board-fingerprint/rail: railStep()");
   const { deviceEvidence } = await import("@lumilang/board-fingerprint/device");
   if (deviceEvidence([], { id: "x" }).score !== 0) throw new Error("board-fingerprint/device: deviceEvidence()");
+  const { repairCandidates } = await import("@lumilang/board-fingerprint/repair");
+  if (repairCandidates(null, { id: "x" }, [], { boards: [] }).length !== 0) throw new Error("board-fingerprint/repair: repairCandidates()");
   const { default: probeCorpus } = await import("@lumilang/board-fingerprint/corpus.json", { with: { type: "json" } });
   if (!Array.isArray(rankPinMaps({ chip: "ESP32-S3", pins: {} }, probeCorpus).candidates)) throw new Error("board-fingerprint/rank: rankPinMaps()");
   if (nextLine("id=x invert=0", [{ kind: "colour.inverted", value: true, origin: "user" }]).line !== "id=x invert=1") throw new Error("board-fingerprint/setup: nextLine()");
