@@ -7,6 +7,8 @@ implementations, `index.js` (ESM, no dependencies, no DOM, nothing Node-specific
 and `python/board_fingerprint.py` (standard library only). Both give exactly the outputs in `vectors/*.json`. The
 contract is display-fleet's `probe/FINGERPRINT.md` (HW-34, HW-35, HW-36, HW-38, WEB-25, WEB-26, SRV-28, HA-54).
 
+The matcher's complete technical specification (inputs, constants, algorithms, chooser, API consumers, conformance map) is [SPEC.md](SPEC.md).
+
 ```js
 import { parseRecord, loadLibrary, match, chooseQuestion, buildSetupPayload, normaliseLabel, suggestLabels,
   IDENTIFY_LINK_TEXT, promote } from "@lumilang/board-fingerprint";
