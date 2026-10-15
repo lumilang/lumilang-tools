@@ -7,6 +7,7 @@ import * as bs from "../setup.js";
 import * as br from "../rank.js";
 import * as bl from "../rail.js";
 import * as bd from "../device.js";
+import * as brp from "../repair.js";
 
 const load = (n) => JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, import.meta.url), "utf8")).cases;
 const rec = (x) => bf.parseRecord(x).record;
@@ -19,6 +20,7 @@ const libs = {
   })(),
 };
 const corpus = JSON.parse(readFileSync(new URL("../corpus.json", import.meta.url), "utf8"));
+const repairBoards = JSON.parse(readFileSync(new URL("../vectors/inputs/repair.json", import.meta.url), "utf8")).corpus.boards;
 const view = (r) => {
   const { pool, ...rest } = r;
   return { ...rest, pool: { size: pool.length, ids: pool.map((c) => c.id).slice(0, 12) } };
@@ -63,6 +65,8 @@ const groups = {
     return { scans, touch_bus: bd.touchBus(scans), evidence: c.in.boards.map((board) => bd.deviceEvidence(scans, board)) };
   },
   rank: (c) => br.rankPinMaps(c.in, corpus),
+  repair_candidates: (c) => brp.repairCandidates(c.in.record, c.in.board, c.in.symptoms, { boards: [...repairBoards, ...c.in.extra] }, c.in.lines),
+  touch_controller_order: (c) => brp.touchControllerOrder(c.in.board, { boards: repairBoards }),
   design: (c) => br.designDistance(c.in[0], c.in[1]),
   rail: (c) => bl.railStep(c.in),
   lamp: (c) => bl.lampStep(c.in, corpus),

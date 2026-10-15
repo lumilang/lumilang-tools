@@ -62,6 +62,8 @@ class Vectors(unittest.TestCase):
             "line_fit": lambda c: br.line_fit(c["in"]["fields"], c["in"]["inventory"]),
             "i2c_pairs": lambda c: br.i2c_pairs(c["in"], corpus),
             "device_evidence": lambda c: mv.device_case(c["in"]),
+            "repair_candidates": lambda c: mv.repair_case(c["in"]),
+            "touch_controller_order": lambda c: mv.touch_order_case(c["in"]),
             "observations": lambda c: bs.check_observations(c["in"]),
             "setup_rules": lambda c: bs.next_line(c["in"]["line"], c["in"]["observations"]),
             "touch_evidence": lambda c: bs.check_evidence(c["in"]),

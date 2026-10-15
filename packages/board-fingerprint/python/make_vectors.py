@@ -21,6 +21,7 @@ import board_device as bd  # noqa: E402
 import board_fingerprint as bf  # noqa: E402
 import board_rail as bl  # noqa: E402
 import board_rank as br  # noqa: E402
+import board_repair as brp  # noqa: E402
 import board_setup as bs  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
@@ -398,6 +399,141 @@ def lamp_search_inputs(c):
     ]
 
 
+REPAIR_INPUTS = os.path.join(VEC, "inputs", "repair.json")
+
+
+def repair_case(given):
+    """repair_candidates.json's output: the cut corpus plus the case's own extra peers, run through repair_candidates."""
+    corpus = {"boards": json.load(open(REPAIR_INPUTS))["corpus"]["boards"] + given["extra"]}
+    return brp.repair_candidates(given["record"], given["board"], given["symptoms"], corpus, given["lines"])
+
+
+def repair_cases():
+    """The repair vectors: the cut corpus (inputs/repair.json), the owner's two Elecrow boards and one rule per case."""
+    given = json.load(open(REPAIR_INPUTS))
+    by_id = {board["id"]: board for board in given["corpus"]["boards"]}
+    copy = lambda value: json.loads(json.dumps(value))  # noqa: E731
+    seven = dict(copy(by_id["wz8048c050"]), mcu="ESP32-S3", touch=gt911_touch(8, 9, -1, -1))
+    seven["panel"]["controller"] = "ST7262"
+    terminal = copy(by_id["dlc35010r"])
+    terminal["panel"].update(width=480, height=320)
+    yellow_display = copy(by_id["cyd_2432s028r_2usb"])
+    scan = dict(given["records"]["s3_scan"], con={"u0": True, "usj": False})
+    scan_text = scan["pins"]
+    pin_scan = scan_text + " 30=F10 43=F10"
+    printed = dict(given["records"]["elecrow_terminal"], pins=pin_scan)
+    silicon = {key: value for key, value in printed.items() if key != "i2c"}
+    esp32_pins = " ".join(f"{pin}=F10" for pin in [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35, 36, 37, 38, 39])
+    esp32_record = {"v": 2, "src": "probe", "fw": "x", "chip": "ESP32", "pins": esp32_pins}
+    none = [{"kind": "touch.none", "value": True, "origin": "user"}]
+    dark = [{"kind": "backlight.off", "value": True, "origin": "user"}]
+    white = [{"kind": "screen.white", "value": True, "origin": "user"}]
+    answered = lambda sda, scl: [{"t": "i2cscan", "sda": sda, "scl": scl, "outcome": "ok", "confirmed": {"5d": "GT911"}}]  # noqa: E731
+    i80_base = {"mcu": "ESP32-S3", "panel": {"bus": "i80", "controller": "ILI9488", "width": 320, "height": 480}}
+    spi_base = {"mcu": "ESP32", "panel": {"bus": "spi", "controller": "ST7789", "width": 240, "height": 320}}
+    rgb_base = {"mcu": "ESP32-S3", "panel": {"bus": "rgb", "controller": "ST7262", "width": 800, "height": 480}}
+    cases = []
+
+    def add(name, board, record, symptoms, extra=(), lines=()):
+        entry = {"record": record, "board": board, "symptoms": symptoms, "extra": list(extra), "lines": list(lines)}
+        cases.append({"name": name, "in": entry, "out": repair_case(entry)})
+
+    add("the Elecrow 7 inch, chosen with touch on 8/9 and no touch answering: the GT911 pins five 800x480 boards share; the Waveshare unit on a data pin is dropped", seven, scan, none)
+    add("a touch answering with errors counts as a touch symptom", seven, scan, [{"kind": "touch.errors", "value": 4, "origin": "measured"}])
+    add("a touch that does not answer counts too", seven, scan, [{"kind": "touch.answering", "value": False, "origin": "measured"}])
+    add("no touch errors is no symptom", seven, scan, [{"kind": "touch.errors", "value": 0, "origin": "measured"}])
+    add("a mirrored touch is not a pin symptom", seven, scan, [{"kind": "touch.mirrored_x", "value": True, "origin": "derived", "rule": "touch-fit/1"}])
+    add("no symptom, no repair", seven, scan, [])
+    add("native USB in use (no UART0 input): the pair 19/20 is never targeted", seven, dict(scan, con={"u0": False, "usj": True}), none)
+    add("a record without the console flags does not free 19/20", seven, {key: value for key, value in scan.items() if key != "con"}, none)
+    add("the touch part measured on 19/20 keeps that candidate", seven, scan, none, lines=answered(19, 20))
+    add("the touch part measured on another pair drops it", seven, scan, none, lines=answered(17, 18))
+    add("a pair measured clamped is dropped", seven, scan, none, lines=[{"t": "i2cscan", "sda": 19, "scl": 20, "outcome": "clamped"}])
+    add("a pin the record measured reserved is dropped", seven, dict(scan, pins=scan_text.replace("38=L00", "38=R00")), none)
+    add("a pin the record does not list is dropped", seven, dict(scan, pins=scan_text.replace("18=A10:23,0 ", "")), none)
+    add("a second unit with fewer peers comes after the first", seven, scan, none,
+        extra=[dict(rgb_base, id="fixture_peer_17_18", touch=gt911_touch(17, 18, 38, -1))])
+    add("screen.white names no class on an RGB panel", seven, scan, white)
+
+    add("the Elecrow 3.5 inch terminal, FT6236 measured on 38/39: the one S3 peer gives the interrupt; a decoy pair is dropped", terminal, printed, none,
+        extra=[dict(i80_base, id="fixture_peer_decoy", touch=panel_touch(41, 42, -1, 2))])
+    add("another chip's boards are no peers: GPIO numbers mean other pins there", terminal, dict(printed, chip="ESP32"), none)
+    add("a board with no display controller has no peers", dict(terminal, panel=dict(terminal["panel"], controller=None)), printed, none)
+    add("a board without a known size has no peers", dict(terminal, panel={"bus": "i80", "controller": "ILI9488"}), printed, none)
+
+    rule = lambda name, extra, board=terminal, record=silicon: add(name, board, record, none, extra=extra)  # noqa: E731
+    rule("a boot strap is never a new target", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2)),
+                                                dict(i80_base, id="fixture_strap_twin", touch=panel_touch(41, 42, 1, 2))])
+    rule("a pin the board file already has in that role may be a strap", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2))],
+         board=dict(terminal, touch=panel_touch(38, 39, 0, -1)))
+    rule("the same strap is refused when the board file has another pin there", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2))],
+         board=dict(terminal, touch=panel_touch(38, 39, 1, -1)))
+    rule("native USB pins are refused without UART0 input", [dict(i80_base, id="fixture_usb", touch=panel_touch(19, 20, 1, 2))])
+    rule("native USB pins are allowed behind a UART bridge", [dict(i80_base, id="fixture_usb", touch=panel_touch(19, 20, 1, 2))],
+         record=dict(silicon, con={"u0": True, "usj": False}))
+    rule("flash and console pins are never targets", [dict(i80_base, id="fixture_flash", touch=panel_touch(38, 39, -1, 30)),
+                                                      dict(i80_base, id="fixture_console", touch=panel_touch(38, 39, -1, 43)),
+                                                      dict(i80_base, id="fixture_twin", touch=panel_touch(38, 39, -1, 2))])
+    rule("a pin the display claims is refused", [dict(i80_base, id="fixture_data", touch=panel_touch(38, 39, -1, 47)),
+                                                 dict(i80_base, id="fixture_twin", touch=panel_touch(38, 39, -1, 41))])
+    rule("a pin another device owns is refused; an expander's pin is not a GPIO", [
+        dict(i80_base, id="fixture_sd", touch=panel_touch(38, 39, -1, 40)), dict(i80_base, id="fixture_power", touch=panel_touch(38, 39, -1, 42)),
+        dict(i80_base, id="fixture_expander", touch=panel_touch(38, 39, -1, 41)), dict(i80_base, id="fixture_free", touch=panel_touch(38, 39, -1, 2))],
+         board=dict(terminal, sd={"cs": 40, "sck": 1}, power_enable=[{"name": "LCD_EN", "pin": 42, "level": "high", "powers": "display"}],
+                    expanders=[{"name": "X", "chip": "PCA9554", "roles": {"touch_rst": {"pin": 41}}}]))
+    rule("one pin in two roles is refused", [dict(i80_base, id="fixture_twice", touch=panel_touch(41, 41, -1, 2)),
+                                             dict(i80_base, id="fixture_twin", touch=panel_touch(41, 42, -1, 2))])
+    rule("only peers with the board's touch controller family on its bus count", [
+        dict(i80_base, id="fixture_gt911", touch=gt911_touch(41, 42, -1, 2)), dict(i80_base, id="fixture_ft5206", touch=dict(panel_touch(1, 2, -1, 41), controller="FT5206")),
+        dict(i80_base, id="fixture_xpt", touch={"bus": "spi", "controller": "XPT2046", "cs": 41, "miso": 2, "int": 1})],
+         board=dict(terminal, touch=panel_touch(38, 39, -1, -1)))
+
+    yellow_light = dict(yellow_display, pins=dict(yellow_display["pins"], backlight=22))
+    add("a wrong backlight pin: the pins four ESP32 peers share come before the two with 21", yellow_light, esp32_record, dark)
+    add("a backlight on the same pin with the other polarity is the rule table's, not a pin repair", yellow_light, esp32_record, dark,
+        extra=[dict(spi_base, id="fixture_same_pin_low", pins={"backlight": 22}, backlight_active="low"),
+               dict(spi_base, id="fixture_other_pin_low", pins={"backlight": 4}, backlight_active="low")])
+    add("a backlight pin the record measured reserved is dropped", yellow_light, dict(esp32_record, pins=esp32_pins.replace("27=F10", "27=R00")), dark)
+    add("a backlight pin the record did not measure is dropped", yellow_light, dict(esp32_record, pins=esp32_pins.replace("27=F10 ", "")), dark)
+    yellow_control = dict(yellow_display, pins=dict(yellow_display["pins"], rst=4))
+    add("a white screen: the peers wire no reset, and the straps the board file already uses for dc and cs stay allowed", yellow_control, esp32_record, white)
+    add("symptoms of two classes: most peers first, then the class order", dict(yellow_control, pins=dict(yellow_control["pins"], backlight=22)), esp32_record, dark + white)
+    add("without a record no pin was measured, so nothing is proposed", yellow_light, None, dark)
+    add("a resistive touch unit on the display's SPI bus may share its MISO pin", dict(yellow_display, touch=dict(yellow_display["touch"], cs=22)), esp32_record, none)
+    return cases, touch_order_cases(by_id, terminal, seven)
+
+
+def gt911_touch(sda, scl, rst, interrupt):
+    return {"bus": "i2c", "controller": "GT911", "sda": sda, "scl": scl, "rst": rst, "int": interrupt}
+
+
+def panel_touch(sda, scl, rst, interrupt):
+    return dict(gt911_touch(sda, scl, rst, interrupt), controller="FT6236")
+
+
+def touch_order_cases(by_id, terminal, seven):
+    corpus = {"boards": list(by_id.values())}
+    cases = []
+
+    def add(name, board):
+        cases.append({"name": name, "in": {"board": board}, "out": brp.touch_controller_order(board, corpus)})
+
+    def display(controller, bus, width, height):
+        return {"id": "fixture_board", "panel": {"bus": bus, "controller": controller, "width": width, "height": height}}
+
+    add("ST7789 240x320 on SPI: XPT2046 first, the capacitive controllers once each", display("ST7789", "spi", 240, 320))
+    add("ILI9341 240x320 on SPI: a part named twice counts for both", display("ILI9341", "spi", 240, 320))
+    add("the Elecrow 7 inch: GT911 before the resistive XPT2046", seven)
+    add("the Elecrow 3.5 inch terminal: FT5x06, chips not compared", dict(terminal))
+    add("a display no board shares gets none", display("ST7701", "rgb", 480, 480))
+    add("a display without a size gets none", {"id": "fixture_board", "panel": {"bus": "spi", "controller": "ST7789"}})
+    return cases
+
+
+def touch_order_case(given):
+    return brp.touch_controller_order(given["board"], {"boards": json.load(open(REPAIR_INPUTS))["corpus"]["boards"]})
+
+
 def build():
     cases = json.load(open(os.path.join(VEC, "inputs", "cases.json")))
     syn = json.load(open(os.path.join(VEC, "inputs", "synthetic.json")))
@@ -556,6 +692,7 @@ def build():
     v["match_bench"] = match_cases("bench", bench, q)
     syn_lib = dict(syn["library"], catalogue=[])
     v["match_synthetic"] = match_cases("synthetic", syn_lib, [dict(x, exclude={}) for x in syn["queries"]])
+    v["repair_candidates"], v["touch_controller_order"] = repair_cases()
     return {k: {"_note": "generated by python/make_vectors.py; do not edit", "cases": c} for k, c in v.items()}
 
 
