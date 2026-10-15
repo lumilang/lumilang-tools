@@ -43,7 +43,10 @@
     39,
     -2,
     -2
-   ]
+   ],
+   "chip": "ESP32-S3",
+   "flash_mb": 16,
+   "psram_mb": 8
   },
   {
    "id": "esp32-2424s012",
@@ -85,7 +88,10 @@
     5,
     0,
     1
-   ]
+   ],
+   "chip": "ESP32-C3",
+   "flash_mb": 4,
+   "psram_mb": 0
   },
   {
    "id": "esp32-4848s040c",
@@ -127,7 +133,10 @@
     45,
     -2,
     -2
-   ]
+   ],
+   "chip": "ESP32-S3",
+   "flash_mb": 16,
+   "psram_mb": 8
   },
   {
    "id": "m5dial",
@@ -169,7 +178,10 @@
     12,
     14,
     -2
-   ]
+   ],
+   "chip": "ESP32-S3",
+   "flash_mb": 8,
+   "psram_mb": 0
   },
   {
    "id": "nm-epd-420",
@@ -211,7 +223,10 @@
     -1,
     -1,
     -1
-   ]
+   ],
+   "chip": "ESP32-S3",
+   "flash_mb": 16,
+   "psram_mb": 8
   },
   {
    "id": "trmnl-og-75",
@@ -253,7 +268,10 @@
     -1,
     -1,
     -1
-   ]
+   ],
+   "chip": "ESP32-S3",
+   "flash_mb": 16,
+   "psram_mb": 8
   },
   {
    "id": "waveshare-p4-7b",
@@ -295,7 +313,10 @@
     8,
     -2,
     -2
-   ]
+   ],
+   "chip": "ESP32-P4",
+   "flash_mb": 32,
+   "psram_mb": 32
   }
  ],
  "candidates": [

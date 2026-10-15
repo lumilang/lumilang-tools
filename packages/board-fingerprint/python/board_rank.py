@@ -10,6 +10,10 @@ from board_fingerprint import RISKY_STRAPS, decay_class, fold_decay, parse_decay
 RANK_VERSION = "probe-rank/2"
 TRY_LIMIT = 6
 DECIDES_PINS, ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV = 8, 150, 2000, 250, 2900
+# Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`.
+MEMORY_TOLERANCE_MB = 1
+WEAK_BELOW = 2
+ASPECTS = ("chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap")
 STATES = {"F": "free", "H": "held_high", "L": "held_low", "A": "analog", "X": "active", "U": "unstable", "O": "owned",
           "R": "reserved", "B": "busy", "N": "none"}
 
@@ -140,6 +144,66 @@ def _pin_matches(inv, corpus):
     return out, ruled_out, kept
 
 
+def _is_size(mb):
+    return isinstance(mb, (int, float)) and not isinstance(mb, bool)
+
+
+def _sizes_agree(board, record):
+    return (board == 0) == (record == 0) and abs(board - record) <= MEMORY_TOLERANCE_MB
+
+
+def agreement(inv, board_file, fit=None):
+    """agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}, as rank.js agreement()."""
+    board_file = board_file or {}
+    aspects = {name: "unknown" for name in ASPECTS}
+    contradictions = []
+
+    def contradict(by, why, **detail):
+        aspects[by] = "contradict"
+        contradictions.append({"by": by, "why": why, **detail})
+
+    def megabytes(size):
+        return "no" if size == 0 else f"{size} MB"
+    if board_file.get("chip") and inv.get("chip"):
+        if board_file["chip"] == inv["chip"]:
+            aspects["chip"] = "agree"
+        else:
+            contradict("chip", f"the board file is {board_file['chip']}, the record {inv['chip']}")
+    for by, label in (("flash", "flash"), ("psram", "PSRAM")):
+        board, record = board_file.get(by + "_mb"), inv.get(by + "_mb")
+        if not _is_size(board) or not _is_size(record):
+            continue
+        if _sizes_agree(board, record):
+            aspects[by] = "agree"
+        else:
+            contradict(by, f"the board file declares {megabytes(board)} {label}, the record reads {megabytes(record)}", board_mb=board, record_mb=record)
+    touch = board_file.get("touch") if isinstance(board_file.get("touch"), list) and len(board_file["touch"]) >= 4 else None
+    unmeasured = next((pin for pin in (touch or []) if pin >= 0 and _state(inv, pin) in (None, "reserved", "unusable")), None)
+    if unmeasured is not None:
+        contradict("touch_pins", f"the board file's touch pin {unmeasured} is reserved or not measured", pin=unmeasured)
+    if touch:
+        declared = [touch[0], touch[1]] if touch[0] >= 0 else None
+        bus = inv.get("touch_bus")
+        if bus:
+            if declared and declared == [bus["sda"], bus["scl"]]:
+                aspects["i2c"] = "agree"
+            else:
+                put = f"puts touch on {declared[0]}/{declared[1]}" if declared else "declares no I2C touch"
+                contradict("i2c", f"the board file {put}, a touch part answered on {bus['sda']}/{bus['scl']}",
+                           board_pair=declared, record_pair=[bus["sda"], bus["scl"]])
+        elif declared:
+            scan = next((entry for entry in inv.get("i2c") or [] if entry["sda"] == declared[0] and entry["scl"] == declared[1]), None)
+            tried = scan["tried"] if scan else []
+            if scan and scan["outcome"] == "ok" and not scan["a"] and "power" in tried and (touch[3] < 0 or "reset" in tried):
+                contradict("i2c", f"the board file's touch pair {declared[0]}/{declared[1]} scanned clean after power and reset were tried",
+                           board_pair=declared)
+    if fit and fit["why"] in ("reserved", "data_grounded", "taken"):
+        why = {"reserved": "is reserved or not measured", "taken": "was taken by an answer"}.get(fit["why"], "carries data and is held low")
+        contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])
+    agree = sum(1 for verdict in aspects.values() if verdict == "agree")
+    return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW, "contradictions": contradictions}
+
+
 def _touch_bus(lst, sda, scl, get):
     hit = [x for x in lst if get(x)[0] == sda and get(x)[1] == scl] if sda >= 0 else []
     return (hit[0] if len(hit) == 1 else None), len(hit)
@@ -160,6 +224,12 @@ def rank_pin_maps(inv, corpus):
     ruled_out = [dict(r, source="pin inventory") for r in pm_ruled_out] + [
         {"id": c["id"], "by": "taken", "pin": f["pin"], "source": "answer"} for c, f in zip(C, fits) if f["why"] == "taken"]
     score = [f["score"] for f in fits]
+    files = {b["id"]: b for b in corpus["boards"]}
+    agreements = [agreement(inv, files.get(c["id"]), f) for c, f in zip(C, fits)]
+    for i, c in enumerate(C):
+        if score[i] >= 0 and agreements[i]["contradictions"]:
+            ruled_out.append({"id": c["id"], **agreements[i]["contradictions"][0], "aspects": agreements[i]["aspects"], "source": "board file"})
+            score[i] = -1
     if inv.get("panel_class") == "epaper":
         score = [-1 if s >= 0 and C[i]["bus"] in ("i80", "rgb") else s for i, s in enumerate(score)]
     matched_ci = -1
@@ -172,6 +242,14 @@ def rank_pin_maps(inv, corpus):
         score = [-1 if s >= 0 and C[i]["sig"][_bl_slot(C[i]["bus"])] != bl else s for i, s in enumerate(score)]
         filtered = "applied"
 
+    def outranks(i, j, by_ref):
+        keys = ((agreements[i]["agree"], agreements[j]["agree"]), (score[i], score[j]),
+                (int(_named_by_ref(C[i], ref)), int(_named_by_ref(C[j], ref))) if by_ref else (0, 0))
+        for mine, theirs in keys:
+            if mine != theirs:
+                return mine > theirs
+        return C[i]["id"] < C[j]["id"]
+
     def shortlist():
         order, src = [], []
         if matched_ci >= 0 and score[matched_ci] >= 0 and matched["sig"][0] != -1:
@@ -183,7 +261,7 @@ def rank_pin_maps(inv, corpus):
                 if i < 0 or score[i] < 0 or i in order or len(order) >= TRY_LIMIT:
                     continue
                 pos = len(order)
-                while pos > 0 and score[order[pos - 1]] < score[i]:
+                while pos > 0 and outranks(i, order[pos - 1], False):
                     pos -= 1
                 order.insert(pos, i)
                 src.insert(pos, "pin inventory")
@@ -192,15 +270,15 @@ def rank_pin_maps(inv, corpus):
             for i, c in enumerate(C):
                 if i in order or score[i] < 0:
                     continue
-                if best < 0 or score[i] > score[best] or (
-                        score[i] == score[best] and _named_by_ref(c, ref) and not _named_by_ref(C[best], ref)):
+                if best < 0 or outranks(i, best, True):
                     best = i
             if best < 0:
                 break
             order.append(best)
             src.append("corpus")
         return [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
-                 "source": src[k], "also_known_as": C[i]["aliases"]} for k, i in enumerate(order)]
+                 "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"],
+                 "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
     candidates = shortlist()
     if not candidates and filtered:
@@ -226,7 +304,11 @@ def inventory_from_record(record, answers=None, lines=None):
     sweep = record.get("decay") if isinstance(record.get("decay"), dict) else None
     decay = (parse_decay_pins(sweep.get("pins"), record.get("v")) if sweep else None) or {}
     settings = {key: value for key, value in (sweep or {}).items() if key != "pins"}
-    inv = {"chip": record.get("chip"), "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
+    psram = record.get("psram") if isinstance(record.get("psram"), dict) else {}
+    psram_mb = 0 if psram.get("mode") == "none" and not _is_size(psram.get("mb")) else psram.get("mb")
+    flash_mb = (record.get("flash") or {}).get("mb") if isinstance(record.get("flash"), dict) else None
+    inv = {"chip": record.get("chip"), "flash_mb": flash_mb if _is_size(flash_mb) else None,
+           "psram_mb": psram_mb if _is_size(psram_mb) else None, "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
            "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": None, "i2c": i2c, "adc": record.get("adc"),
            "decay": {**settings, "cpu_mhz": record.get("cpu_mhz"), "temp_dc": record.get("temp_dc")} if sweep else None,
            "race": record.get("race")}

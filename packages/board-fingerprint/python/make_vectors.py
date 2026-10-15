@@ -182,6 +182,14 @@ def golden_inventory(stem, answers=None, driven=True):
     return {key: value for key, value in dict(inv, pins=pins).items() if key not in ("adc", "decay", "race")}
 
 
+def owner_record(**memory):
+    """The owner's ESP32-S3 16 MB flash, 8 MB octal PSRAM record: 38 39 41 42 45 48 held high, 1 2 5-7 9-11 13 held low."""
+    high, low, reserved = {38, 39, 41, 42, 45, 48}, {1, 2, 5, 6, 7, 9, 10, 11, 13}, {19, 20}
+    pins = " ".join(f"{g}={'R--' if g in reserved else 'H11' if g in high else 'L00' if g in low else 'F10'}" for g in range(0, 49))
+    record = {"v": 4, "chip": "ESP32-S3", "rev": 2, "flash": {"mb": 16}, "psram": {"mb": 8, "mode": "oct", "src": "efuse"}, "pins": pins}
+    return {**record, **memory}
+
+
 def rank_inputs():
     """The golden v4 S3 and v3 classic, then the S3 inventory with one input changed per case."""
     base = golden_inventory(GOLDEN_S3)
@@ -198,6 +206,14 @@ def rank_inputs():
         ("on a C3 only spi maps are drivable", v(chip="ESP32-C3")),
         ("on a P4 nothing is drivable: the best off-bus map is named", v(chip="ESP32-P4")),
         ("a GT911 on 19/20 puts the reference's map first among equals", v(touch_bus={"sda": 19, "scl": 20})),
+        ("the owner's 16 MB flash and 8 MB PSRAM rule out m5dial (8 MB, none) and the C3 board; matching boards go first",
+         br.inventory_from_record(owner_record())),
+        ("a record of 8 MB flash and no PSRAM matches m5dial: it is ranked, first by evidence",
+         br.inventory_from_record(owner_record(flash={"mb": 8}, psram={"mb": None, "mode": "none", "src": "none"}))),
+        ("a confirmed GT911 on 19/20 and 4 MB flash: no board file in the corpus declares them, none is offered first",
+         br.inventory_from_record(owner_record(flash={"mb": 4}, i2c=[{"sda": 19, "scl": 20, "a": ["5d"]}]))),
+        ("a record that states neither flash nor PSRAM rules nothing out",
+         br.inventory_from_record({k: x for k, x in owner_record().items() if k not in ("flash", "psram")})),
     ]
 
 
@@ -433,6 +449,11 @@ def build():
                            {"name": "record with an e-paper answer", "in": {"record": run["record"], "answers": {"tech": "epaper"}},
                             "out": br.inventory_from_record(run["record"], {"tech": "epaper"})}]
     dev = json.load(open(os.path.join(VEC, "inputs", "device.json")))
+    v["rank_inventory"] += [{"name": name, "in": {"record": record}, "out": br.inventory_from_record(record)} for name, record in [
+        ("flash and PSRAM as the record states them", owner_record()),
+        ("PSRAM mode none with no size is no PSRAM", owner_record(psram={"mb": None, "mode": "none", "src": "none"})),
+        ("an unread PSRAM size is unstated, not none", owner_record(psram={"mb": None, "mode": None, "src": "mr"})),
+        ("a record without flash or psram states neither", {k: x for k, x in owner_record().items() if k not in ("flash", "psram")})]]
     v["rank_inventory"] += [{"name": n, "in": i, "out": br.inventory_from_record(i.get("record"), None, i.get("lines"))} for n, i in [
         ("the 4827S043 run: its stage-2 GT911 names the touch bus", {"lines": dev["run_4827s043"]}),
         ("DEV session 740c506e: every pair scanned stuck low, no touch bus", {"lines": dev["dev_740c506e"]}),

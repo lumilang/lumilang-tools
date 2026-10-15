@@ -13,6 +13,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -287,6 +289,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -561,6 +565,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -835,6 +841,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -1109,6 +1117,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -1383,6 +1393,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -1657,6 +1669,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -1931,6 +1945,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -2205,6 +2221,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -2479,6 +2497,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -2753,6 +2773,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -3027,6 +3049,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -3301,6 +3325,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -3575,6 +3601,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -3849,6 +3877,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -4123,6 +4153,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -4397,6 +4429,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -4671,6 +4705,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -4945,6 +4981,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -5219,6 +5257,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -5493,6 +5533,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -5767,6 +5809,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -6041,6 +6085,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -6315,6 +6361,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -6591,6 +6639,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -6870,6 +6920,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -7147,6 +7199,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -7424,6 +7478,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -7698,6 +7754,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -7973,6 +8031,8 @@
     },
     "inventory": {
      "chip": "ESP32-C3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",
@@ -8246,6 +8306,8 @@
     },
     "inventory": {
      "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
      "pins": {
       "0": {
        "state": "free",

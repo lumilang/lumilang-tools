@@ -118,7 +118,8 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 Decided 2026-10-13: the probe measures and the API ranks. `rankPinMaps(inventory, corpus)` is display-fleet's
 probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c's board-file matching, over
 `corpus.json` (the probe's 157 harvested maps, 7 board files and 38 touch-bus references, built by
-`python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`).
+`python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`; `--boards <display-fleet>/boards`
+adds each board file's `chip`, `flash_mb` and `psram_mb`, PSRAM 0 for none).
 
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
   `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and
@@ -130,6 +131,14 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
   files every pin of which reads wired go next (`pin inventory`), then the corpus by score, a touch-bus reference
   breaking ties; a found backlight keeps only maps that put it there unless that empties the field. At most
   `TRY_LIMIT` (6). With nothing drivable left, `out_of_reach` names the best map on a bus the chip cannot drive.
+- `agreement(inventory, boardFile)` (`agreement/1`): a board is offered only when its file does not contradict what was
+  detected. Per aspect `agree`, `contradict` or `unknown` (a side does not state it): chip, flash and PSRAM size (within
+  `MEMORY_TOLERANCE_MB`, PSRAM against none is a contradiction), `touch_pins` (a declared touch pin reserved or unmeasured),
+  `i2c` (a touch part answered on another pair, or the file declares none; the declared pair scanned clean after power and
+  reset were tried), `pins` (the map's rule failed; loaded pins only add score, never `agree`), `strap` (never declared:
+  `unknown`). Any contradiction moves the board to `ruled_out` as `{id, by, why, aspects, source: "board file"}`; the rest
+  are ordered by `agree`, then score, then a touch-bus reference, then id, and each candidate carries `agree`, `weak`
+  (under `WEAK_BELOW` agreeing aspects) and `aspects`. The corpus declares no I2C device besides the touch part: the others are `unknown`.
 - `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,
   its record), and `vectors/rank.json` holds both languages to each other.
 - `designDistance(a, b)` (`design/1`): how far two records' boards are apart by decay alone, as the share of shared pins (straps 0

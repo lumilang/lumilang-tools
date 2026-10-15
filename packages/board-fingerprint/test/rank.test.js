@@ -9,8 +9,59 @@ const corpus = read("../corpus.json"), run = read("../vectors/inputs/rank_run.js
 const printed = run.printed.map((c) => ({ rank: c.rank, id: c.id, score: c.score, source: c.source ?? "corpus" }));
 const shown = (r) => r.candidates.map(({ rank, id, score, source }) => ({ rank, id, score, source }));
 
-test("from the fingerprint record, the shortlist is the one the probe printed", () => {
-  assert.deepEqual(shown(br.rankPinMaps(br.inventoryFromRecord(run.record), corpus)), printed);
+test("from the fingerprint record, the shortlist is the probe's without the boards whose flash contradicts the record", () => {
+  const ranked = br.rankPinMaps(br.inventoryFromRecord(run.record), corpus);
+  const ruledOut = ranked.ruled_out.filter((r) => r.source === "board file").map((r) => r.id).sort();
+  assert.deepEqual(ruledOut, ["esp32-2424s012", "m5dial"]);
+  const kept = printed.filter((c) => !ruledOut.includes(c.id)).map((c) => c.id);
+  assert.deepEqual(ranked.candidates.slice(0, kept.length - 1).map((c) => c.id), kept.slice(0, -1));
+});
+
+// The owner's ESP32-S3 (rev 2, 16 MB flash, 8 MB octal PSRAM): 38 39 41 42 45 48 held high, 1 2 5-7 9-11 13 held low.
+const ownerRecord = (memory = {}) => {
+  const word = (g) => ([19, 20].includes(g) ? "R--" : [38, 39, 41, 42, 45, 48].includes(g) ? "H11" : [1, 2, 5, 6, 7, 9, 10, 11, 13].includes(g) ? "L00" : "F10");
+  const pins = Array.from({ length: 49 }, (_, g) => `${g}=${word(g)}`).join(" ");
+  return { v: 4, chip: "ESP32-S3", rev: 2, flash: { mb: 16 }, psram: { mb: 8, mode: "oct", src: "efuse" }, pins, ...memory };
+};
+const offered = (record, boards = corpus.boards) => br.rankPinMaps(br.inventoryFromRecord(record), { ...corpus, boards }).candidates.map((c) => c.id);
+const noMemory = ({ flash_mb, psram_mb, chip, ...file }) => file;
+
+test("agreement/1: a board file declaring 8 MB flash and no PSRAM is not offered for 16 MB flash and 8 MB PSRAM, and says why", () => {
+  const ranked = br.rankPinMaps(br.inventoryFromRecord(ownerRecord()), corpus);
+  assert.ok(!ranked.candidates.some((c) => c.id === "m5dial"));
+  const { aspects, ...reason } = ranked.ruled_out.find((r) => r.id === "m5dial");
+  assert.deepEqual(reason, { id: "m5dial", by: "flash", board_mb: 8, record_mb: 16, why: "the board file declares 8 MB flash, the record reads 16 MB", source: "board file" });
+  assert.deepEqual([aspects.flash, aspects.psram, aspects.chip, aspects.strap], ["contradict", "contradict", "agree", "unknown"]);
+  assert.equal(ranked.candidates[0].id, "nm-epd-420", "16 MB flash, 8 MB PSRAM, S3: the file that matches comes first");
+});
+
+test("agreement/1: PSRAM against none is a contradiction, rounding of a size is not, an unstated side is not compared", () => {
+  const why = (record) => br.rankPinMaps(br.inventoryFromRecord(record), corpus).ruled_out.filter((r) => r.source === "board file").map((r) => `${r.id}:${r.by}`);
+  assert.deepEqual(why(ownerRecord({ flash: { mb: 8 } })).sort(), ["esp32-2424s012:chip", "m5dial:psram", "nm-epd-420:flash", "trmnl-og-75:flash"]);
+  assert.deepEqual(why(ownerRecord({ flash: { mb: 15.5 } })).filter((x) => x.startsWith("nm-")), [], "within the 1 MB tolerance");
+  assert.deepEqual(why(ownerRecord({ psram: { mb: null, mode: null, src: "mr" }, flash: undefined })).sort(), ["esp32-2424s012:chip"], "nothing stated but the chip: only the C3 board's chip is compared");
+});
+
+test("a record matching a board file's flash and PSRAM still ranks it, before boards the record cannot confirm", () => {
+  const record = ownerRecord({ flash: { mb: 8 }, psram: { mb: null, mode: "none", src: "none" } });
+  const ids = offered(record);
+  assert.equal(ids[0], "m5dial");
+  assert.ok(!ids.includes("nm-epd-420") && !ids.includes("trmnl-og-75"));
+});
+
+test("a board file without chip, flash or PSRAM is not penalised", () => {
+  const bare = corpus.boards.map(noMemory);
+  assert.ok(offered(ownerRecord(), bare).includes("m5dial"));
+});
+
+test("the shortlist order does not depend on the order of the corpus: evidence, score, reference, then id", () => {
+  const reversed = { ...corpus, boards: [...corpus.boards].reverse(), candidates: [...corpus.candidates].reverse() };
+  const inventory = br.inventoryFromRecord(ownerRecord());
+  const ids = (c) => br.rankPinMaps(inventory, c).candidates.map((x) => x.id);
+  assert.deepEqual(ids(reversed), ids(corpus));
+  const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
+  assert.deepEqual(ids(bareNm).slice(0, 2), ["trmnl-og-75", "nm-epd-420"], "pin evidence alone does not outrank a board whose flash, PSRAM and chip match");
+  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "lilygo_t_display_s3", "tft_espi_setup207_lilygo_t_hmi", "arduino_esp32_s3_box", "esp-box-lite"]);
 });
 
 test("the corpus is the one the probe compiled: its counts", () => {
@@ -77,4 +128,43 @@ test("a v3 record's measured pins reach the inventory: the ESP32 classic run of 
   const unread = { mv_both: -1, spread: -1, decay: null };
   assert.deepEqual(br.inventoryFromRecord({ v: 2, chip: "ESP32", pins: "12=H11:31,30 5=H11" }).pins,
     { 12: { state: "held_high", mv: 3000, mv_up: 3100, ...unread }, 5: { state: "held_high", mv: -1, mv_up: -1, ...unread } }, "v2 as before");
+});
+
+// DEV session f1edd43a: a 7-inch panel, ESP32-S3 rev 2, 4 MB flash, 8 MB PSRAM, a GT911 answered on 19/20.
+const sevenInch = () => ownerRecord({ flash: { mb: 4 }, i2c: [{ sda: 19, scl: 20, a: ["5d"] }], pins: ownerRecord().pins.replace("19=R-- 20=R--", "19=F10 20=F10") });
+const loadedPins = (record, loaded) => ({ ...record, pins: record.pins.split(" ").map((w) => (loaded.includes(+w.split("=")[0]) ? `${w.split("=")[0]}=L00` : w)).join(" ") });
+const own = (id, file) => ({ ...corpus.boards.find((b) => b.id === file), id });
+
+test("a touch part that answered on a pair the board file does not declare rules the file out, and says so", () => {
+  const ranked = br.rankPinMaps(br.inventoryFromRecord(sevenInch()), corpus);
+  const reason = (id, result = ranked) => result.ruled_out.find((r) => r.id === id && r.source === "board file");
+  assert.deepEqual([reason("nm-epd-420").by, reason("m5dial").by], ["flash", "flash"], "the first contradiction is named");
+  assert.ok(ranked.candidates.every((c) => !["nm-epd-420", "m5dial"].includes(c.id)));
+  const sameFlash = br.rankPinMaps(br.inventoryFromRecord({ ...sevenInch(), flash: { mb: 16 } }), corpus);
+  assert.deepEqual([reason("nm-epd-420", sameFlash).by, reason("nm-epd-420", sameFlash).board_pair, reason("nm-epd-420", sameFlash).record_pair], ["i2c", null, [19, 20]]);
+  assert.ok(sameFlash.candidates.every((c) => c.id !== "nm-epd-420"));
+});
+
+test("a board file declaring that touch pair and a matching flash ranks first; one declaring the pair with another flash does not", () => {
+  const board = { ...own("elecrow-7in", "nm-epd-420"), touch: [19, 20, -2, -2], flash_mb: 4, psram_mb: 8 };
+  const candidate = { ...corpus.candidates.find((c) => c.id === "nm-epd-420"), id: "elecrow-7in" };
+  const withBoard = (file) => ({ ...corpus, boards: [...corpus.boards, file], candidates: [...corpus.candidates, candidate] });
+  const inventory = br.inventoryFromRecord(sevenInch());
+  const first = br.rankPinMaps(inventory, withBoard(board));
+  assert.deepEqual([first.candidates[0].id, first.candidates[0].source], ["elecrow-7in", "board file"]);
+  const wrongFlash = br.rankPinMaps(inventory, withBoard({ ...board, flash_mb: 16 }));
+  assert.ok(!wrongFlash.candidates.some((c) => c.id === "elecrow-7in"));
+});
+
+test("a record carrying an existing board file's own pins, touch part and memory ranks that board first, all four aspects agreeing", () => {
+  const record = loadedPins({ ...ownerRecord({ flash: { mb: 8 }, psram: { mb: null, mode: "none", src: "none" } }), i2c: [{ sda: 11, scl: 12, a: ["38"] }] }, [4, 5, 6, 7, 8, 9, 11, 12, 14]);
+  const [first] = br.rankPinMaps(br.inventoryFromRecord(record), corpus).candidates;
+  assert.deepEqual([first.id, first.source, first.agree, first.weak], ["m5dial", "board file", 4, false]);
+  assert.deepEqual(first.aspects, { chip: "agree", flash: "agree", psram: "agree", touch_pins: "unknown", i2c: "agree", pins: "unknown", strap: "unknown" });
+});
+
+test("agreement/1: a board file's touch pair scanned clean after power (and reset, where the file has one) is a contradiction; scanned without power, or never, it is unknown", () => {
+  const scan = (tried, outcome = "ok") => [{ sda: 11, scl: 12, outcome, a: [], id: {}, source: "i2cscan", tried }];
+  const verdict = (i2c) => br.agreement({ ...br.inventoryFromRecord(ownerRecord()), i2c }, corpus.boards.find((b) => b.id === "m5dial")).aspects.i2c;
+  assert.deepEqual([verdict(scan(["power"])), verdict(scan([])), verdict(scan(["power"], "stuck")), verdict([])], ["contradict", "unknown", "unknown", "unknown"]);
 });
