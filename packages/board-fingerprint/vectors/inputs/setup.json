@@ -13,6 +13,36 @@
    }
   },
   {
+   "name": "a pixel fix word sits after the aspect, in the panel's order",
+   "in": {
+    "line": "id=a shape=round pxby=ppa pxa=1048 w=1024"
+   }
+  },
+  {
+   "name": "an unknown pxby word is refused",
+   "in": {
+    "line": "id=a pxby=squash"
+   }
+  },
+  {
+   "name": "an empty pxby is refused",
+   "in": {
+    "line": "id=a pxby="
+   }
+  },
+  {
+   "name": "pxby words are lower case",
+   "in": {
+    "line": "id=a pxby=PPA pxby=ppa"
+   }
+  },
+  {
+   "name": "pxby stretch is kept",
+   "in": {
+    "line": "id=a pxby=stretch"
+   }
+  },
+  {
    "name": "extra spaces are one separator",
    "in": {
     "line": "  id=a   w=1  "

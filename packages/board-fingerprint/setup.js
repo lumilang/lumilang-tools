@@ -17,13 +17,14 @@ export const LINE_MAX = 1024;
 
 const B = "bool", I = "int", L = "list", S = "str", R = "rot", P = "power", H = "holds", F = "fit";
 /** display-fleet panel/main/panel_setup.c FIELDS in its order, and `pxa`, which it takes unread (HW-11):
+ * `pxby` (HW-95) is the pixel-aspect fix; absent is auto:
  * key -> [kind, list length or allowed words]. */
 export const SETUP_FIELDS = Object.freeze({
   id: [S], ctrl: [S], bus: [S, ["spi", "rgb", "qspi", "dsi", "i80"]], w: [I], h: [I], dw: [I], sig: [L, 8], data: [L, 16],
   bl_low: [B], swap_xy: [B], mirror_x: [B], mirror_y: [B], bgr: [B], swap_bytes: [B], invert: [B],
   rot: [R], rotm: [R], rotby: [S, ["auto", "controller", "cpu"]], madctl: [I],
   tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I], tcal: [F],
-  wmm: [I], hmm: [I], dmm: [I], pxa: [I], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
+  wmm: [I], hmm: [I], dmm: [I], pxa: [I], pxby: [S, ["auto", "off", "stretch", "ppa"]], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
   rgb: [L, 8], rgbrst: [B], bb: [I], gap: [L, 2], ispi: [L, 3], keys: [L, 6], dsi: [L, 4],
   exp: [S], expa: [I], expbus: [L, 2], expio: [L, 7], explow: [I], expup: [I], exhold: [H], pwr: [P], sdio: [L, 7],
 });
