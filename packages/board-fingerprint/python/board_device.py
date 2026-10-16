@@ -52,7 +52,6 @@ TOUCH_ADDRESSES = sorted({address for part in PARTS if part["role"] == "touch" f
 EXPANDER_IDENTITY = re.compile(r"^(PCA9554|TCA9555|AW9523|CH422G)\b")
 GOODIX = ["14", "5d"]
 I2C_PARTS = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "i2c_parts.json")))["parts"]
-TOUCH_IDENTITY = {"911": "GT911", "38:11": "FT5x06", "15:b4": "CST816", "15:b5": "CST816", "15:b6": "CST816"}
 ADDRESS = re.compile(r"^(?:0x)?([0-9a-f]{1,2})$", re.IGNORECASE)
 BUS_SUPPLIES = ("display", "touch", "i2c", "board", "peripherals")
 
@@ -77,6 +76,22 @@ def parts_named(name):
 def address_of(text):
     match = ADDRESS.match(_text(text).strip())
     return match[1].lower().rjust(2, "0") if match else None
+
+
+def _touch_identity():
+    """Touch identity reads from i2c_parts.json's sourced rows: a text read names its part anywhere, a byte only at the row's addresses."""
+    out = {}
+    for row in I2C_PARTS:
+        if row["class"] != "touch" or not (row.get("id") or {}).get("kind"):
+            continue
+        named = parts_named(row["part"])
+        for read in row["id"]["reads"]:
+            for key in [read] if row["id"].get("text") else [f"{address}:{read}" for address in row["addresses"]]:
+                out[key] = named[0]["family"] if named else row["part"]
+    return out
+
+
+TOUCH_IDENTITY = _touch_identity()
 
 
 def identity_family(address, text):

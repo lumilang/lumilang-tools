@@ -58,8 +58,10 @@ export const TOUCH_ADDRESSES = Object.freeze([...new Set(PARTS.filter((part) => 
 /** An expander a register read named ("PCA9554 defaults", "TCA9555 defaults", "AW9523", "CH422G"). */
 const EXPANDER_IDENTITY = /^(PCA9554|TCA9555|AW9523|CH422G)\b/;
 const GOODIX = ["14", "5d"];
-/** Touch identity reads (display-fleet board_io CHIP_IDS): GT911 product id "911", FocalTech vendor id 0x11, CST816 chip id 0xB4-0xB6. */
-const TOUCH_IDENTITY = Object.freeze({ "911": "GT911", "38:11": "FT5x06", "15:b4": "CST816", "15:b5": "CST816", "15:b6": "CST816" });
+/** Touch identity reads from i2c_parts.json's sourced rows: a text read names its part anywhere, a byte only at the row's addresses. */
+const TOUCH_IDENTITY = Object.freeze(Object.fromEntries(I2C_PARTS.parts.filter((row) => row.class === "touch" && row.id?.kind)
+  .flatMap((row) => row.id.reads.flatMap((read) => (row.id.text ? [read] : row.addresses.map((address) => `${address}:${read}`))
+    .map((key) => [key, partsNamed(row.part)[0]?.family ?? row.part])))));
 
 /** The family an identity read at `address` names, or null. */
 export function identityFamily(address, text) {

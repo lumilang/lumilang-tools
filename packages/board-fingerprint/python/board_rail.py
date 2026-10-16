@@ -7,6 +7,7 @@ import math
 import re
 
 from board_rank import backlight_tier, is_lit, lamp_answered, lamp_level, lamp_pins, lit_group
+from board_device import address_of, classify_answer
 from board_setup import line_roles
 
 RAIL_VERSION = "rail/4"
@@ -274,6 +275,108 @@ LAMP_BLINK_QUESTION = {"id": "lamp.lit", "text": "Watch the screen, not an LED, 
 MAP_ID = re.compile(r"^[A-Za-z0-9_.-]{1,39}$")
 NO_LAMP = ["oled", "amoled", "epaper"]
 
+
+STRAP_PINS = {"ESP32": [0, 2, 5, 12, 15], "ESP32-S2": [0, 45, 46], "ESP32-S3": [0, 3, 45, 46], "ESP32-C3": [2, 8, 9],
+              "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
+MEASURED = ("free", "held_high", "held_low")
+
+
+def _pin(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _touch_found(lines, pair):
+    """rail.js touchFound()."""
+    scans = [ln for ln in lines or [] if ln.get("t") == "i2cscan" and ln.get("sda") == pair["sda"] and ln.get("scl") == pair["scl"]]
+    if not scans:
+        return False
+    last = scans[-1]
+    answered = list((last.get("confirmed") or {}).items()) + [(address, None) for address in last.get("acked_only") or []]
+    return any(classify_answer(address_of(address) or "", identity) == "touch" for address, identity in answered)
+
+
+def _wake_unsafe(gpio, pins, excluded, strap):
+    """Why wakeStep() may not drive `gpio`, or None."""
+    if gpio in excluded:
+        return excluded[gpio]
+    state = (pins.get(str(gpio)) or pins.get(gpio) or {}).get("state")
+    return "not measured free or held" if state not in MEASURED else "a strap pin" if gpio in strap else None
+
+
+def _wake_command(target, pair, unsafe_of, refused):
+    """wakeStep()'s command for one board, refusals appended to `refused`; (command, pins, what, gpio) or None."""
+    def safe(gpio, role):
+        why = unsafe_of(gpio) if _pin(gpio) else "absent"
+        if why and why != "absent":
+            refused.append({"board": target.get("board"), "gpio": gpio, "why": f"{role}: {why}"})
+        return not why
+
+    wanted = target.get("enable")
+    enable = wanted if wanted and wanted.get("level") in (0, 1) and safe(wanted.get("gpio"), "power enable") else None
+    reset = target.get("rst") if safe(target.get("rst"), "reset") and target.get("rst") != (enable or {}).get("gpio") else -1
+    interrupt = target.get("int")
+    if not (reset >= 0 and _pin(interrupt) and interrupt not in (reset, (enable or {}).get("gpio")) and not unsafe_of(interrupt)):
+        interrupt = -1
+    word = f"{pair['sda']}/{pair['scl']}"
+    if reset >= 0:
+        command = (f"touchrst rst={reset} pair={word}" + (f" int={interrupt} level=0" if interrupt >= 0 else "")
+                   + (f" pwr={enable['gpio']}:{enable['level']}" if enable else ""))
+        return command, [gpio for gpio in ((enable or {}).get("gpio"), reset, interrupt) if _pin(gpio)], "reset", reset
+    if enable:
+        return f"step pins={enable['gpio']}:{enable['level']} hold={HOLD_MS} pairs={word}", [enable["gpio"]], "power enable", enable["gpio"]
+    return None
+
+
+def _resistive_command(target, ctx, strap, refused):
+    """rail.js resistiveCommand()."""
+    spi, pins = target["spi"], ctx.get("pins") or {}
+    excluded = {entry["gpio"]: entry["why"] for entry in unsafe_pins(ctx, [])}
+    unsafe = []
+    for role, gpio in (("sck", spi.get("sck")), ("mosi", spi.get("mosi")), ("cs", spi.get("cs")), ("miso", spi.get("miso"))):
+        state = (pins.get(str(gpio)) or pins.get(gpio) or {}).get("state") if _pin(gpio) else None
+        why = ("not stated" if not _pin(gpio) else "not measured free or held" if role != "miso" and state not in MEASURED
+               else excluded.get(gpio) or ("a strap pin" if role != "miso" and gpio in strap else None))
+        if why:
+            unsafe.append((role, gpio, why))
+    for role, gpio, why in unsafe:
+        refused.append({"board": target.get("board"), "gpio": gpio if _pin(gpio) else None, "why": f"{role}: {why}"})
+    return None if unsafe else f"xpt2046 sck={spi['sck']} mosi={spi['mosi']} miso={spi['miso']} cs={spi['cs']} rest=1"
+
+
+def stated_touch_step(ctx):
+    """rail.js statedTouchStep()."""
+    strap, refused, pins = set(STRAP_PINS.get(ctx.get("chip") or "", [])), [], ctx.get("pins") or {}
+    sent = {"\n".join(ln["commands"]) for ln in ctx.get("lines") or [] if ln.get("t") == "sent" and isinstance(ln.get("commands"), list)}
+    resistive_found = any(ln.get("t") == "tid" and ln.get("tech") == "R" and ln.get("found") for ln in ctx.get("lines") or [])
+    for target in ctx.get("touch_stated") or []:
+        if target.get("spi"):
+            if resistive_found:
+                continue
+            if target.get("contradicted"):
+                refused.append({"board": target.get("board"), "gpio": None, "why": "the record contradicts its board file"})
+                continue
+            command = _resistive_command(target, ctx, strap, refused)
+            if not command or command in sent:
+                continue
+            spi = target["spi"]
+            return {"version": RAIL_VERSION, "kind": "resistive", "board": target.get("board"),
+                    "test": {"commands": [command], "pins": [spi["sck"], spi["mosi"], spi["cs"]]}, "refused": refused,
+                    "why": f"{target.get('board')} states an SPI touch on CS {spi['cs']}: read at rest, nobody asked"}
+        pair = {"sda": target.get("sda"), "scl": target.get("scl")}
+        if not _pin(pair["sda"]) or not _pin(pair["scl"]) or _touch_found(ctx.get("lines"), pair):
+            continue
+        if target.get("contradicted"):
+            refused.append({"board": target.get("board"), "gpio": None, "why": "the record contradicts its board file"})
+            continue
+        excluded = {entry["gpio"]: entry["why"] for entry in unsafe_pins(ctx, [pair])}
+        found = _wake_command(target, pair, lambda gpio, excluded=excluded: _wake_unsafe(gpio, pins, excluded, strap), refused)
+        if not found or found[0] in sent:
+            continue
+        command, used, what, gpio = found
+        return {"version": RAIL_VERSION, "kind": "wake", "board": target.get("board"), "test": {"commands": [command], "pins": used},
+                "refused": refused, "why": f"{target.get('board')} states its touch {what} on GPIO {gpio}; {pair['sda']}/{pair['scl']} shows no touch part yet"}
+    return {"version": RAIL_VERSION, "kind": "none", "board": None, "test": None, "refused": refused,
+            "why": "no shortlisted board has a safe touch read, reset or enable left to try"}
 
 def lamp_map_lines(map_):
     """rail.js lampMapLines()."""

@@ -230,6 +230,8 @@ as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2
 - Never driven (`unsafePins`): the pairs under test, reserved or unmeasured pins, native USB in
   use, the display bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never`.
 
+`statedTouchStep(ctx)` (DEC-170) tries the touch shortlisted boards state before a board is selected: an SPI set read at rest (`xpt2046 ... rest=1`), then a stated reset (`touchrst`, its enable held by `pwr=`) or enable alone (`step`); a pulsed pin only when measured free or held and no strap, and never for a board the record contradicts; `refused` names each pin left out.
+
 `lampStep(ctx, corpus)` orders the lamp search (HW-76, decided 2026-10-13): every safe pin, not only pins a map names, by the catalogue
 prior (corpus maps with their backlight on that pin, a shortlisted map counting ten), then free, pulled and unknown tier and pin
 number; never the shown map's bus, its power enable or the live touch bus; strap pins are searched (DEC-161); `groups` of at most eight.

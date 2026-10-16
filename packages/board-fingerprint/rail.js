@@ -7,6 +7,7 @@
 // python/board_rail.py is its twin; vectors/rail.json, lamp.json and line_risks.json. @req SRV-36 @req HW-76 @req HW-84 @req HW-85
 
 import { backlightTier, isLit, lampAnswered, lampLevel, lampPins, litGroup } from "./rank.js";
+import { addressOf, classifyAnswer } from "./device.js";
 import { lineRoles } from "./setup.js";
 
 export const RAIL_VERSION = "rail/4";
@@ -41,6 +42,7 @@ function levels(state) {
 
 const pairKey = (p) => `${p.sda},${p.scl}`;
 const pairWord = (p) => `${p.sda}/${p.scl}`;
+const isPin = (value) => Number.isInteger(value) && value >= 0;
 /** The probe's `step` drives at most this many pins at once (probe/main/rail.c STEP_GROUP_MAX). */
 export const GROUP_MAX = 8;
 /** The expander parts the probe has a register map for, by the names i2cscan confirms or a setup line's `exp=` gives. */
@@ -228,6 +230,76 @@ export function railStep(ctx) {
   const reset = resetTest(ctx, at, tried, no);
   return reset ? { ...base, kind: "reset_search", pair: at, excluded, ...reset, why: reset.test.why }
     : { ...base, kind: "exhausted", pair: at, excluded, why: `${pairKey(pair)} is ${pair.low ? "low" : "high"} and silent, and no safe reset candidate is left` };
+}
+
+/** Strapping pins per chip (each chip's Espressif datasheet, "Strapping Pins"): a wake before selection never pulses one (DEC-170). */
+export const STRAP_PINS = Object.freeze({ ESP32: [0, 2, 5, 12, 15], "ESP32-S2": [0, 45, 46], "ESP32-S3": [0, 3, 45, 46], "ESP32-C3": [2, 8, 9],
+  "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38] });
+/** The pin states a run measured as safe to drive: free, or held by a pull or a rail weaker than the probe's 5 mA. */
+const MEASURED = Object.freeze(["free", "held_high", "held_low"]);
+
+/** A touch part classifyAnswer() names answered on `pair` in its last scan. */
+function touchFound(lines, pair) {
+  const scans = (lines ?? []).filter((l) => l.t === "i2cscan" && l.sda === pair.sda && l.scl === pair.scl);
+  const last = scans[scans.length - 1];
+  const answered = last ? [...Object.keys(last.confirmed ?? {}).map((address) => [address, last.confirmed[address]]), ...(last.acked_only ?? []).map((address) => [address, null])] : [];
+  return answered.some(([address, identity]) => classifyAnswer(addressOf(address) ?? "", identity) === "touch");
+}
+
+/** The resistive read (R) of a board's stated SPI touch set at rest, or null with its refusals in `refused`; MISO is only read, so only its use is checked. */
+function resistiveCommand(target, ctx, strap, refused) {
+  const spi = target.spi, excluded = new Map(unsafePins(ctx, []).map((entry) => [entry.gpio, entry.why]));
+  const roles = [["sck", spi.sck], ["mosi", spi.mosi], ["cs", spi.cs], ["miso", spi.miso]];
+  const why = (role, gpio) => (!isPin(gpio) ? "not stated" : role !== "miso" && !MEASURED.includes(ctx.pins?.[gpio]?.state) ? "not measured free or held"
+    : excluded.get(gpio) ?? (role !== "miso" && strap.has(gpio) ? "a strap pin" : null));
+  const unsafe = roles.map(([role, gpio]) => [role, gpio, why(role, gpio)]).filter(([, , reason]) => reason);
+  for (const [role, gpio, reason] of unsafe) refused.push({ board: target.board, gpio: isPin(gpio) ? gpio : null, why: `${role}: ${reason}` });
+  return unsafe.length ? null : `xpt2046 sck=${spi.sck} mosi=${spi.mosi} miso=${spi.miso} cs=${spi.cs} rest=1`;
+}
+
+/**
+ * The touch the shortlisted boards state, tried before a board is selected (DEC-170): `ctx` as railStep's plus `touch_stated` [{board, sda, scl,
+ * rst, int, enable: {gpio, level} | null, spi: {sck, mosi, miso, cs} | null, contradicted}]. For the first board the record does not contradict and
+ * whose step was not yet sent: an SPI set read at rest (`xpt2046 ... rest=1`) until one names an XPT2046; else, while its pair shows no touch part,
+ * `touchrst` with its enable held for the pulse and scan (`pwr=G:L`), or `step` on the enable alone. A driven pin must be measured free or held this
+ * run and be no strap, reserved pin, native USB, pair line, display pin or driven line; INT is dropped, not refused.
+ * -> {version, kind: "resistive" | "wake" | "none", board, test: {commands, pins} | null, refused: [{board, gpio, why}], why}
+ */
+export function statedTouchStep(ctx) {
+  const strap = new Set(STRAP_PINS[ctx.chip ?? ""] ?? []), refused = [];
+  const sent = new Set((ctx.lines ?? []).filter((l) => l.t === "sent" && Array.isArray(l.commands)).map((l) => l.commands.join("\n")));
+  const resistiveFound = (ctx.lines ?? []).some((l) => l.t === "tid" && l.tech === "R" && l.found);
+  for (const target of ctx.touch_stated ?? []) {
+    if (target.spi) {
+      if (resistiveFound) continue;
+      if (target.contradicted) { refused.push({ board: target.board, gpio: null, why: "the record contradicts its board file" }); continue; }
+      const command = resistiveCommand(target, ctx, strap, refused);
+      if (!command || sent.has(command)) continue;
+      return { version: RAIL_VERSION, kind: "resistive", board: target.board, test: { commands: [command], pins: [target.spi.sck, target.spi.mosi, target.spi.cs] }, refused,
+        why: `${target.board} states an SPI touch on CS ${target.spi.cs}: read at rest, nobody asked` };
+    }
+    const pair = { sda: target.sda, scl: target.scl };
+    if (!isPin(pair.sda) || !isPin(pair.scl) || touchFound(ctx.lines, pair)) continue;
+    if (target.contradicted) { refused.push({ board: target.board, gpio: null, why: "the record contradicts its board file" }); continue; }
+    const excluded = new Map(unsafePins(ctx, [pair]).map((entry) => [entry.gpio, entry.why]));
+    const unsafe = (gpio) => excluded.get(gpio) ?? (!MEASURED.includes(ctx.pins?.[gpio]?.state) ? "not measured free or held" : strap.has(gpio) ? "a strap pin" : null);
+    const safe = (gpio, role) => {
+      if (!isPin(gpio)) return false;
+      const why = unsafe(gpio);
+      if (why) refused.push({ board: target.board, gpio, why: `${role}: ${why}` });
+      return !why;
+    };
+    const enable = target.enable && [0, 1].includes(target.enable.level) && safe(target.enable.gpio, "power enable") ? target.enable : null;
+    const reset = safe(target.rst, "reset") && target.rst !== enable?.gpio ? target.rst : -1;
+    const interrupt = reset >= 0 && isPin(target.int) && ![reset, enable?.gpio].includes(target.int) && !unsafe(target.int) ? target.int : -1;
+    const command = reset >= 0 ? `touchrst rst=${reset} pair=${pairWord(pair)}${interrupt >= 0 ? ` int=${interrupt} level=0` : ""}${enable ? ` pwr=${enable.gpio}:${enable.level}` : ""}`
+      : enable ? `step pins=${enable.gpio}:${enable.level} hold=${HOLD_MS} pairs=${pairWord(pair)}` : null;
+    if (!command || sent.has(command)) continue;
+    const pins = [enable?.gpio, reset, interrupt].filter((gpio) => isPin(gpio));
+    return { version: RAIL_VERSION, kind: "wake", board: target.board, test: { commands: [command], pins }, refused,
+      why: `${target.board} states its touch ${reset >= 0 ? "reset" : "power enable"} on GPIO ${reset >= 0 ? reset : enable.gpio}; ${pairWord(pair)} shows no touch part yet` };
+  }
+  return { version: RAIL_VERSION, kind: "none", board: null, test: null, refused, why: "no shortlisted board has a safe touch read, reset or enable left to try" };
 }
 
 /** The setup-line keys the probe's `lamp map` stages (probe HW-86); it would only name the others as ignored. */

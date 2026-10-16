@@ -3261,14 +3261,13 @@
      {
       "version": "device/1",
       "board": "esp32_2432s024c",
-      "score": 6,
-      "agree": 6,
+      "score": 5,
+      "agree": 5,
       "contradict": 0,
       "unknown": 0,
       "why": [
        "pair 33/32",
-       "touch 33/32 15",
-       "identity 33/32 15"
+       "touch 33/32 15"
       ]
      },
      {
