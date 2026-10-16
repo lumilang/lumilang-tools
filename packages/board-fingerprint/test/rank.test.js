@@ -183,11 +183,11 @@ test("a board file declaring that touch pair ranks first; another flash rules it
   assert.ok(!fixed.candidates.some((c) => c.id === "elecrow-7in"));
 });
 
-test("a record carrying an existing board file's own pins, touch part and memory ranks that board first, all four aspects agreeing", () => {
+test("a record carrying an existing board file's own pins, touch part and memory ranks that board first, four aspects agreeing and its button held high", () => {
   const record = loadedPins({ ...ownerRecord({ flash: { mb: 8 }, psram: { mb: null, mode: "none", src: "none" } }), i2c: [{ sda: 11, scl: 12, a: ["38"] }] }, [4, 5, 6, 7, 8, 9, 11, 12, 14]);
   const [first] = br.rankPinMaps(br.inventoryFromRecord(record), corpus).candidates;
   assert.deepEqual([first.id, first.source, first.agree, first.weak], ["m5dial", "board file", 4, false]);
-  assert.deepEqual(first.aspects, { chip: "agree", flash: "agree", psram: "agree", touch_pins: "unknown", i2c: "agree", pins: "unknown", strap: "unknown" });
+  assert.deepEqual(first.aspects, { chip: "agree", flash: "agree", psram: "agree", touch_pins: "unknown", i2c: "agree", pins: "unknown", strap: "unknown", aux: "agree" });
 });
 
 test("agreement/1: a board file's touch pair scanned clean after power (and reset, where the file has one) is a contradiction; scanned without power, or never, it is unknown", () => {
@@ -262,9 +262,9 @@ test("an I2C pair with a device on it selects the maps that state it; a map sile
   assert.deepEqual([devices.candidates[0].aspects.i2c, devices.candidates[2].aspects.i2c, devices.ruled_out.length], ["agree", "unknown", 0]);
 });
 
-test("the 7-inch Elecrow's GT911 on 19/20 puts the Sunton boards ahead of equal-evidence boards of higher pin score", () => {
+test("the 7-inch Elecrow's GT911 on 19/20 puts the Sunton boards ahead of equal-evidence boards of higher pin score, the two stating SD pins before the one that states none", () => {
   const ranked = br.rankPinMaps(br.inventoryFromRecord(elecrow), corpus).candidates;
-  const family = ["esp32_4827s043c", "esp32_8048s070", "esp32_8048s070c"];
+  const family = ["esp32_4827s043c", "esp32_8048s070c", "esp32_8048s070"];
   assert.deepEqual(idsOf(ranked).filter((id) => family.includes(id)), family);
   const rank = (id) => ranked.find((entry) => entry.id === id).rank;
   assert.ok(family.every((id) => rank(id) <= 4), "the three are in the first four");
@@ -350,4 +350,16 @@ test("a data line held low rules no map out: the owner's CrowPanel 3.5 Terminal 
 test("an answer-key board file whose touch pair answered agrees on i2c: the owner's CrowPanel 7.0 HMI is offered first", () => {
   const first = br.rankPinMaps(br.inventoryFromRecord(crowPanelSeven.record, {}, crowPanelSeven.lines), corpus).candidates[0];
   assert.deepEqual([first.id, first.aspects.i2c, first.aspects.flash], ["dis08070h", "agree", "agree"]);
+});
+
+test("auxiliary pins (MR-51) only break a tie: never in evidence, agree or weak, and a lead they decide stays low confidence", () => {
+  const twin = (id, aux) => ({ id, aliases: "", controller: "ST7789", bus: "spi", w: 240, h: 320, sig: [1, 2, -1, -1, 3, -1, -1, -1], data: [], data_width: 0, ...(aux ? { aux } : {}) });
+  const pins = Object.fromEntries([1, 2, 3, 5].map((gpio) => [String(gpio), { state: "held_high" }]));
+  const ranked = br.rankPinMaps({ chip: "ESP32-S3", pins, taken: [], touch_bus: null, i2c: [] }, { boards: [], refs: [], candidates: [twin("a_silent"), twin("b_held", [5])] }, { explain: true });
+  const [first, second] = ranked.candidates;
+  assert.deepEqual([first.id, first.aspects.aux, first.agree, first.weak, second.agree], ["b_held", "agree", 0, true, 0]);
+  assert.deepEqual([first.explain.above.step, first.explain.above.mine, first.explain.above.theirs], ["aux", 1, 0]);
+  assert.deepEqual(ranked.explain.tid, { t: "tid", tech: "aux", fired: true, decided: 1, found: null, verdict: "match", ms: 0 });
+  const { session } = br.rankConfidence(ranked);
+  assert.deepEqual([session.level, session.basis], ["low", []]);
 });

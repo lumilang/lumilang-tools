@@ -2,7 +2,7 @@
 generated probe/main/board_profiles.h, so the fleet API ranks against exactly what the probe ranked against.
 
     python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h [--source <commit>] [--boards <display-fleet>/boards]
-    python3 python/build_corpus.py --boards <display-fleet>/boards     only refresh each board file's and candidate's chip, flash, PSRAM and I2C devices in corpus.json
+    python3 python/build_corpus.py --boards <display-fleet>/boards     only refresh each board file's and candidate's chip, flash, PSRAM, I2C devices and auxiliary pins in corpus.json
     python3 python/build_corpus.py --check     exit 1 unless corpus.json is probe-corpus v1 as this writes it
 """
 
@@ -97,8 +97,26 @@ def i2c_complete(text):
     return (yaml.safe_load(text) or {}).get("i2c_complete") is True
 
 
+# The BOOT strap of each chip: every board of it pulls that pin up, so a stated BOOT key tells no board from another.
+BOOT_PIN = {"ESP32-C2": 9, "ESP32-C3": 9, "ESP32-C5": 28, "ESP32-C6": 9, "ESP32-H2": 9, "ESP32-P4": 35}
+
+
+def auxiliary_pins(entry, chip=None):
+    """The GPIOs an entry states for buttons, LEDs, power enables, the battery and the SD card, sorted (rank.js MR-51); a board file's key names its pin in `buses`.
+    The chip's BOOT pin (BOOT_PIN, else GPIO0) and a pin on an expander are left out."""
+    found, named = set(), entry.get("buses") if isinstance(entry.get("buses"), dict) else {}
+    for key in ("buttons", "keys", "leds", "power_enable"):
+        for item in entry.get(key) or []:
+            if isinstance(item, dict) and "expander" not in item:
+                found.update(named.get(value) if isinstance(value, str) else value for value in (item.get(field) for field in ("pin", "r", "g", "b", "data", "clock")))
+    for key, fields in (("battery", ("adc", "enable", "charge_status")), ("sd", None)):
+        block = entry.get(key) if isinstance(entry.get(key), dict) else {}
+        found.update(value for field, value in block.items() if fields is None or field in fields)
+    return sorted(pin for pin in found if isinstance(pin, int) and not isinstance(pin, bool) and 0 <= pin <= 48 and pin != BOOT_PIN.get(chip, 0))
+
+
 def hardware(directory):
-    """Each board file's declared chip, flash_mb and psram_mb (0 for `none`) from its mcu block, and its I2C devices; a value it does not state is left out."""
+    """Each board file's declared chip, flash_mb and psram_mb (0 for `none`) from its mcu block, its I2C devices and its auxiliary pins; a value it does not state is left out."""
     import yaml
     out = {}
     for name in sorted(os.listdir(directory)):
@@ -121,8 +139,11 @@ def hardware(directory):
             facts["flash_mb"] = int(field("flash_mb"))
         if field("psram_mb") == "none" or (field("psram_mb") or "").isdigit():
             facts["psram_mb"] = int(field("psram_mb")) if field("psram_mb") != "none" else 0
-        facts = {**module_facts((yaml.safe_load(text) or {}).get("module")), **facts}
+        document = yaml.safe_load(text) or {}
+        facts = {**module_facts(document.get("module")), **facts}
         facts["i2c"] = i2c_devices(text)
+        if pins := auxiliary_pins(document, facts.get("chip")):
+            facts["aux"] = pins
         if i2c_complete(text):
             facts["i2c_complete"] = True
         out[ident[1]] = facts
@@ -168,13 +189,15 @@ def with_answer_keys(c, directory):
 
 
 def reference(path):
-    """Each reference-corpus entry's declared chip, `module` flash_mb and, where given, psram_mb, fixed and source."""
+    """Each reference-corpus entry's declared chip, `module` flash_mb and, where given, psram_mb, fixed and source, and its auxiliary pins."""
     out = {}
     for entry in json.load(open(path))["boards"]:
         facts = {}
         if re.fullmatch(r"ESP32(-[A-Z0-9]+)?", entry.get("mcu") or ""):
             facts["chip"] = entry["mcu"]
         facts.update(module_facts(entry.get("module")))
+        if pins := auxiliary_pins(entry, facts.get("chip")):
+            facts["aux"] = pins
         out[entry["id"]] = facts
     return out
 
@@ -228,7 +251,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
-    ap.add_argument("--boards", help="display-fleet boards/: adds each `probe: answer_key` board file as a board and a candidate, and each board file's chip, flash_mb, psram_mb, module {fixed, source} and I2C devices to its board and candidate in corpus.json, and each other candidate's chip, flash_mb and module from reference/board-corpus.json")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each `probe: answer_key` board file as a board and a candidate, and each board file's chip, flash_mb, psram_mb, module {fixed, source}, I2C devices and auxiliary pins to its board and candidate in corpus.json, and each other candidate's chip, flash_mb, module and auxiliary pins from reference/board-corpus.json")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()

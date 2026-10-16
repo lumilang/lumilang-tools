@@ -13,7 +13,7 @@ Scope: the matcher of `@lumilang/board-fingerprint` (JS `index.js rank.js device
 | chooseStep, ledger, validateChoice, aiView | 5 |
 | Output schemas | 6 |
 | Twins, vectors, goldens | 7 |
-| Rule registry `rules.txt` (PENDING) | 8 |
+| Rule registry `rules.txt` (started: MR-51 only) | 8 |
 | API consumers: steps, trace, AI contract, caps, migrations | 9 |
 | Evaluation protocol, ship criteria | 10 |
 | Conformance map | 11 |
@@ -110,9 +110,9 @@ D (certainty design, none implemented): claims are about the PCB family, not a S
 
 `python/make_vectors.py` runs the Python twin over `vectors/inputs/*` and the bench library and writes `vectors/*.json` (`{_note, cases:[{name, rule?, in, out}]}`); `rule` is an MR id or list. `test/vectors.test.js` runs the JS against every file and fails on any difference; `python/test_board_fingerprint.py` runs the Python against the same files and `--check`s that vectors, library, model and corpus are current. Integer centibits and `r6`/`r3` half-up rounding keep both equal. Goldens: `fixtures/golden/*.console` (probe host profiles and recorded run `dev-35984978-esp32-classic`) read losslessly by `test/golden.test.js` and `vectors/rank_inventory.json`. `rank_run.json` holds the shortlist the owner's S3 run printed. O.
 
-## 8. Rule registry (`rules.txt`, PENDING)
+## 8. Rule registry (`rules.txt`, started)
 
-DEC-139 requires `rules.txt` with one line per rule `MR-n | stage | statement | status | vector` and `K name=value` lines; it does not exist. Ids as designed (reports/matcher-registry): MR-1..8 exclude (chip, memory, touch pin, touch elsewhere, pair clean, map pin, bus, e-paper), 9..10 touch-bus file and backlight filter, 11 ruled_out listing, 12..13 agreement aspects and weak, 14..20 score (pins, capacity never, pin evidence, i2c, decay, mV, usb/strap), 21..23 order, 24..28 decide (match, not_recognised, ties, perfect, near design), 29..33 repair, 34..40 defects, 41..46 proposed; code adds 47 chooseStep, 48 validateChoice, 49 ledger classes, 50 provenance. Vector `rule` tags are checked for shape only. D/O.
+DEC-139 requires `rules.txt` with one line per rule `MR-n | stage | statement | status | vector` and `K name=value` lines; it holds MR-51 (auxiliary pins) only, the others are still listed here. Ids as designed (reports/matcher-registry): MR-1..8 exclude (chip, memory, touch pin, touch elsewhere, pair clean, map pin, bus, e-paper), 9..10 touch-bus file and backlight filter, 11 ruled_out listing, 12..13 agreement aspects and weak, 14..20 score (pins, capacity never, pin evidence, i2c, decay, mV, usb/strap), 21..23 order, 24..28 decide (match, not_recognised, ties, perfect, near design), 29..33 repair, 34..40 defects, 41..46 proposed; code adds 47 chooseStep, 48 validateChoice, 49 ledger classes, 50 provenance. Vector `rule` tags are checked for shape only. D/O.
 
 ## 9. API consumers (lumilang-fleet-api)
 
@@ -145,7 +145,7 @@ Simulated owner answers from the truth board's declared facts; blind arm (no lib
 | repair | `vectors/repair_candidates,touch_controller_order`; `test/repair.test.js` |
 | chooser, ledger, validator, aiView | `vectors/choose,ledger,ledger_class,validate_choice,ai_view`; `test/choose.test.js` (guard mutations) |
 | API ties, not_recognised, offer order, AI caps | lumilang-fleet-api `test/` (not re-read for this spec): UNTESTED here |
-| certainty tiers, unit-leak guard, AI step contract, evaluation, rules.txt | UNTESTED (not built) |
+| certainty tiers, unit-leak guard, AI step contract, evaluation, rules.txt beyond MR-51 | UNTESTED (not built) |
 
 ## 12. MISMATCH and UNSPECIFIED
 

@@ -1,0 +1,2 @@
+# Matcher rules (DEC-139): MR-n | stage | statement | status | vector. MR-1..50 are still listed in SPEC.md section 8 only.
+MR-51 | agree | A button, battery ADC, SD, LED or power-enable GPIO a file states (not the chip's BOOT pin, an expander pin or the map's own display, touch or I2C pins) that reads held high or analog agrees as aspect aux: a tie-break after score, memory_off and i2c_weight, never a contradiction, never counted in agree, weak, evidence or confidence | active | rank_small and rank "auxiliary pins"

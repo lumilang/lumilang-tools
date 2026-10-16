@@ -15,7 +15,9 @@ export const TRY_LIMIT = 6;
 const DECIDES_PINS = 8, ADC_GROUND_MV = 150, PULLUP_LIFT_MV = 2000, DIVIDER_FLOOR_MV = 250, DIVIDER_CEIL_MV = 2900;
 /** Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`. */
 export const MEMORY_TOLERANCE_MB = 1, WEAK_BELOW = 2;
-const ASPECTS = ["chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap"];
+const ASPECTS = ["chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap", "aux"];
+/** Rule MR-51: the states in which a stated auxiliary pin (button, battery ADC, SD, LED, power enable) agrees; held low, as a ground or a panel line reads, and any other state say nothing. @req SRV-47 */
+const AUXILIARY_AGREEING = ["held_high", "analog"];
 const STATES = { F: "free", H: "held_high", L: "held_low", A: "analog", X: "active", U: "unstable", O: "owned", R: "reserved", B: "busy", N: "none" };
 
 /** The probe's chip kinds: which buses its silicon can drive (logic.c pl_bus_drivable). */
@@ -220,6 +222,14 @@ const unmeasuredTouchPin = (inventory, touch) => (touch ?? []).find((pin) => pin
 const MEASURED_ASPECTS = ["touch_pins", "i2c", "pins", "strap"];
 /** The aspects agreeing that come from a measurement of the board; chip, flash and PSRAM size do not rank, so a file that states none is never below one that does. */
 const evidence = (verdict) => MEASURED_ASPECTS.filter((aspect) => verdict.aspects[aspect] === "agree").length;
+/** The aspects counted in `agree` and `weak`: every one but aux, a weak agreement that never makes a board less weak. */
+const agreeCount = (aspects) => ASPECTS.filter((name) => name !== "aux" && aspects[name] === "agree").length;
+
+/** The pins a file already accounts for: its map's signal and data pins, its touch pins and its I2C pairs; a shared SD bus is not an auxiliary pin. */
+const ownPins = (file) => new Set([...(file?.sig ?? []).slice(0, 8), ...(file?.data ?? []).slice(0, file?.data_width ?? 0), ...(declaredTouch(file) ?? []),
+  ...(file?.i2c ?? []).flatMap((device) => [device.sda, device.scl])]);
+/** The auxiliary pins a file states (corpus.json `aux`) that read in an AUXILIARY_AGREEING state, its own pins left out. */
+const auxiliaryAgreeing = (inventory, file) => { const own = ownPins(file); return (file?.aux ?? []).filter((pin) => !own.has(pin) && AUXILIARY_AGREEING.includes(inventory.pins[String(pin)]?.state)); };
 
 /**
  * agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}. Per aspect `agree`, `contradict` or `unknown`
@@ -229,7 +239,8 @@ const evidence = (verdict) => MEASURED_ASPECTS.filter((aspect) => verdict.aspect
  * so it never outweighs a pin; a declared part whose class an identity read there contradicts, or, only when the file says `i2c_complete: true`, an answered address it
  * does not declare on that pair, contradicts. An answer is a touch part by device.js classifyAnswer():
  * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved or taken; never `agree`, loaded pins only score);
- * strap (the corpus declares none: always `unknown`). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out, except a flash or
+ * strap (the corpus declares none: always `unknown`); aux (MR-51: `agree` when a stated auxiliary pin reads held high or analog, counted in `aux`, a tie-break after score, memory_off and i2c_weight and never in `agree`; never `contradict`,
+ * since a button without an external pull reads free). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out, except a flash or
  * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, a tie-break after score, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
  */
 export function agreement(inv, file, fit = null, rarity = null) {
@@ -267,8 +278,10 @@ export function agreement(inv, file, fit = null, rarity = null) {
   else if (aspects.i2c === "unknown" && (weight || statedPairAnswered(inv.i2c, file))) aspects.i2c = "agree";
   if (fit && ["reserved", "taken"].includes(fit.why))
     contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : "was taken by an answer"}`, { pin: fit.pin });
-  const agree = Object.values(aspects).filter((verdict) => verdict === "agree").length;
-  return { aspects, agree, weak: agree < WEAK_BELOW, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, memory_off: memoryOff, contradictions };
+  const auxiliary = auxiliaryAgreeing(inv, file).length;
+  if (auxiliary) aspects.aux = "agree";
+  const agree = agreeCount(aspects);
+  return { aspects, agree, weak: agree < WEAK_BELOW, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, aux: auxiliary, memory_off: memoryOff, contradictions };
 }
 
 function touchBus(list, sda, scl, get) {
@@ -281,9 +294,9 @@ function touchBus(list, sda, scl, get) {
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
  * (the one file the touch bus named), `pin inventory` (promoted files, before corpus maps unless a map's touch part is confirmed further) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW), `touch_confirmed` (touchConfirmed(), 0 to 2) and
- * `aspects` (agreement()). `options.exclude` is a list of ids left out of the corpus before ranking, with every entry that lists one as an alias (a held-out board in an evaluation); a board flagged `probe: answer_key` is ranked like any other. Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair its file or a reference states (touchConfirmed(): 2 by a matching identity read, 1 by address), then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
+ * `aspects` (agreement()). `options.exclude` is a list of ids left out of the corpus before ranking, with every entry that lists one as an alias (a held-out board in an evaluation); a board flagged `probe: answer_key` is ranked like any other. Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair its file or a reference states (touchConfirmed(): 2 by a matching identity read, 1 by address), then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then the more auxiliary pins agreeing (`aux`, MR-51), then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered; so is a map whose backlight is not the found one (`by: "pins"`, `found`).
- * With `{explain: true}` the result also carries `explain` (rank-explain/1: the ruled-out boards, the matcher and corpus identity, the size bound) and each candidate its own `explain`; the ranking itself is the same.
+ * With `{explain: true}` the result also carries `explain` (rank-explain/1: the ruled-out boards, the matcher and corpus identity, the size bound, the aux technique's `tid` line) and each candidate its own `explain`; the ranking itself is the same.
  */
 export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {}) {
   const keep = (list) => list.filter((entry) => !excluded(entry, exclude));
@@ -327,7 +340,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
     filtered = "applied";
   }
 
-  const keysOf = (first, second, byReference) => [[evidences[first], evidences[second]], [confirmed[first], confirmed[second]], [score[first], score[second]], [agreements[first].memory_off, agreements[second].memory_off], [agreements[first].i2c_weight, agreements[second].i2c_weight], byReference ? [+namedByRef(C[first], ref), +namedByRef(C[second], ref)] : [0, 0]];
+  const keysOf = (first, second, byReference) => [[evidences[first], evidences[second]], [confirmed[first], confirmed[second]], [score[first], score[second]], [agreements[first].memory_off, agreements[second].memory_off], [agreements[first].i2c_weight, agreements[second].i2c_weight], [agreements[first].aux, agreements[second].aux], byReference ? [+namedByRef(C[first], ref), +namedByRef(C[second], ref)] : [0, 0]];
   const outranks = (first, second, byReference) => {
     const keys = keysOf(first, second, byReference);
     for (let step = 0; step < keys.length; step++) {
@@ -415,8 +428,8 @@ export function rankLayouts(inv, corpus, { exclude = [], answers = {}, attribute
 
 // ---------------------------------------------------------------------------------------------- explain
 
-/** The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing; touch_confirmed 0 to 2); each higher wins except memory_off (fewer wins); then the id. */
-const ORDER_STEPS = ["evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "touch_bus_reference"];
+/** The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing; touch_confirmed 0 to 2; aux: auxiliary pins agreeing); each higher wins except memory_off (fewer wins); then the id. */
+const ORDER_STEPS = ["evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "aux", "touch_bus_reference"];
 const STEP_RULES = { memory_off: "fewer first", source: "board file, then pin inventory, then corpus", id: "earlier id first" };
 /** What would measure an aspect the record leaves unknown: choose.js's fact keys for the steps, `record.*` for a size the record lacks. */
 const NEEDS = { i2c: "touch_sig", chip: "record.chip", flash: "record.flash_mb", psram: "record.psram_mb" };
@@ -435,7 +448,9 @@ export function corpusHash(corpus) {
 }
 const explainHeader = (corpus) => ({ version: EXPLAIN_VERSION, matcher: RANK_VERSION,
   corpus: { format: corpus.format ?? null, v: corpus.v ?? null, source: corpus.source ?? null, hash: corpusHash(corpus), boards: corpus.boards.length, candidates: corpus.candidates.length, refs: corpus.refs.length } });
-const explainRefusal = (corpus, matched) => ({ ...explainHeader(corpus), summary: `refused: the board file ${matched.id} is on the ${matched.bus} bus, which this chip cannot drive`, ruled_out: [], truncated: { ruled_out: 0, addresses: 0 } });
+/** The aux technique's `tid` trace line, one per ranking: fired when it decided an order on the shortlist (`decided` times), verdict `match` when a shortlisted board's auxiliary pins agree. */
+const auxiliaryTrace = (decided, matched) => ({ t: "tid", tech: "aux", fired: decided > 0, decided, found: null, verdict: matched ? "match" : "no_answer", ms: 0 });
+const explainRefusal = (corpus, matched) => ({ ...explainHeader(corpus), summary: `refused: the board file ${matched.id} is on the ${matched.bus} bus, which this chip cannot drive`, ruled_out: [], truncated: { ruled_out: 0, addresses: 0 }, tid: auxiliaryTrace(0, false) });
 
 const loadedPins = (candidate, inventory) => {
   const loaded = (pins, isData) => pins.filter((pin) => pin >= 0 && pin <= 48 && scoresAsLoaded(inventory.pins[String(pin)]?.state ?? null, isData));
@@ -463,6 +478,7 @@ function aspectEvidence(name, { inventory, file, candidate, fit, weight, cut }) 
     return { signal_loaded: signal, data_loaded: data, claimed: candidate.sig.slice(0, 8).filter((pin) => pin >= 0).length + candidate.data.slice(0, candidate.data_width).filter((pin) => pin >= 0).length,
       failed: fit && fit.why !== "ok" ? { rule: fit.why, pin: fit.pin } : null };
   }
+  if (name === "aux") return { stated: file?.aux ?? [], agreeing: auxiliaryAgreeing(inventory, file) };
   return { board: null, record: null };
 }
 
@@ -494,7 +510,7 @@ function explainRanking({ inventory, corpus, maps, files, fits, agreements, conf
     return { rank: row.rank, summary, score: row.score, agree: row.agree, aspects, above, unmeasured };
   });
   const priority = { "board file": 0, answer: 1, "pin inventory": 2 };
-  const closeness = (entry) => (entry.source === "board file" ? -Object.values(entry.aspects).filter((verdict) => verdict === "agree").length : entry.source === "pin inventory" ? entry.pins / entry.of : 0);
+  const closeness = (entry) => (entry.source === "board file" ? -agreeCount(entry.aspects) : entry.source === "pin inventory" ? entry.pins / entry.of : 0);
   const sorted = [...ranked.ruled_out].sort((first, second) => priority[first.source] - priority[second.source] || closeness(first) - closeness(second) || (first.id < second.id ? -1 : first.id > second.id ? 1 : 0));
   cut.ruled_out = Math.max(0, sorted.length - EXPLAIN_CAP.RULED_OUT);
   const ruledOut = sorted.slice(0, EXPLAIN_CAP.RULED_OUT).map((entry) => {
@@ -504,7 +520,8 @@ function explainRanking({ inventory, corpus, maps, files, fits, agreements, conf
     return { id: entry.id, source: entry.source, by: entry.by, summary: `${entry.id}: ruled out by ${entry.by} (${entry.source}): ${reasonOf(entry)}`, evidence };
   });
   const summary = `${ranked.candidates.length} offered, ${ranked.ruled_out.length} ruled out${ranked.backlight_filter ? `, backlight filter ${ranked.backlight_filter}` : ""}`;
-  return { candidates, header: { ...explainHeader(corpus), summary, ruled_out_total: ranked.ruled_out.length, ruled_out: ruledOut, truncated: cut } };
+  const tid = auxiliaryTrace(candidates.filter((candidate) => candidate.above?.step === "aux").length, ranked.candidates.some((row) => row.aspects.aux === "agree"));
+  return { candidates, header: { ...explainHeader(corpus), summary, ruled_out_total: ranked.ruled_out.length, ruled_out: ruledOut, truncated: cut, tid } };
 }
 
 /**

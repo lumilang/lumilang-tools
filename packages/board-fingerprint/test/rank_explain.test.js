@@ -22,21 +22,21 @@ test("a weak board with the higher score sits above on score, and the explain na
   const [first, second] = rankedRun.candidates;
   assert.deepEqual([first.weak, second.weak, first.score > second.score], [true, false, true]);
   assert.deepEqual(first.explain.above, { id: second.id, step: "score", mine: 12, theirs: 10, equal_before: ["evidence", "touch_confirmed"], rule: "higher first" });
-  assert.match(first.explain.summary, /score 12, agrees on chip, disagrees on flash, psram \(weak\); above nm-epd-420 on score \(12 against 10\)/);
+  assert.match(first.explain.summary, /score 12, agrees on chip, aux, disagrees on flash, psram \(weak\); above nm-epd-420 on score \(12 against 10\)/);
   assert.deepEqual([second.explain.above.step, second.explain.above.mine, second.explain.above.theirs], ["source", "pin inventory", "corpus"], "a pin inventory board is tried before the corpus fill");
   assert.deepEqual(second.explain.unmeasured, [{ aspect: "i2c", needs: "touch_sig", changes: ["agree", "touch_confirmed", "i2c_weight"] }]);
 });
 
 test("every comparison that decided an order is true of its two values, in each case", () => {
   const rules = { evidence: (mine, theirs) => mine > theirs, touch_confirmed: (mine, theirs) => mine > theirs, score: (mine, theirs) => mine > theirs, memory_off: (mine, theirs) => mine < theirs,
-    i2c_weight: (mine, theirs) => mine > theirs, touch_bus_reference: (mine, theirs) => mine > theirs, id: (mine, theirs) => mine < theirs };
+    i2c_weight: (mine, theirs) => mine > theirs, aux: (mine, theirs) => mine > theirs, touch_bus_reference: (mine, theirs) => mine > theirs, id: (mine, theirs) => mine < theirs };
   const seen = new Set();
   for (const { name, out } of cases) for (const { above } of out.candidates) {
     if (!above || above.step === "source") continue;
     seen.add(above.step);
     assert.ok(rules[above.step](above.mine, above.theirs), `${name}: ${above.step} ${above.mine} against ${above.theirs}`);
   }
-  assert.deepEqual([...seen].sort(), ["evidence", "id", "memory_off", "score", "touch_confirmed"], "the goldens exercise these steps");
+  assert.deepEqual([...seen].sort(), ["aux", "evidence", "id", "memory_off", "score", "touch_confirmed"], "the goldens exercise these steps");
 });
 
 test("every case: the aspects' points add up to the score, and the last board has nothing below it", () => {
