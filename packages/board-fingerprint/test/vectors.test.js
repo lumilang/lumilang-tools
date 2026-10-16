@@ -9,6 +9,7 @@ import * as bl from "../rail.js";
 import * as bd from "../device.js";
 import * as brp from "../repair.js";
 import * as bc from "../choose.js";
+import * as bt from "../touch.js";
 
 // A case's optional "rule" (an MR id or a list) names the matcher rule it demonstrates; it never changes the run.
 const load = (n) => {
@@ -71,6 +72,7 @@ const groups = {
   setup_rules: (c) => bs.nextLine(c.in.line, c.in.observations),
   touch_evidence: (c) => bs.checkEvidence(c.in),
   touch_fit: (c) => ({ fit: bs.fitTouch(c.in.evidence, c.in.line), observations: bs.evidenceObservations(c.in.evidence, c.in.line) }),
+  touch_judge: (c) => bt.judgeTouch(c.in.record, c.in.context),
   rank_inventory: (c) => br.inventoryFromRecord(c.in.record ?? null, c.in.answers, c.in.lines),
   device_evidence: (c) => {
     if (!("lines" in c.in)) return { table: bd.addressTable({ boards: c.in.boards }) };

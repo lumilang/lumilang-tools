@@ -4419,6 +4419,113 @@
     "success": true,
     "proof": "skipped"
    }
+  },
+  {
+   "name": "touch required and judged pass: the proof's weight",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true,
+    "touch_required": true,
+    "touch": "pass"
+   }
+  },
+  {
+   "name": "touch required and the owner said no touch: the proof's weight",
+   "in": {
+    "success": true,
+    "proof": "digits",
+    "digits_ok": true,
+    "touch_required": true,
+    "touch": "no"
+   }
+  },
+  {
+   "name": "touch required and untestable on a part nobody knows: the proof's weight",
+   "in": {
+    "success": true,
+    "proof": "none",
+    "touch_required": true,
+    "touch": "untestable"
+   }
+  },
+  {
+   "name": "touch required and unclear: nothing",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true,
+    "touch_required": true,
+    "touch": "unclear"
+   }
+  },
+  {
+   "name": "touch required and failed: nothing",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true,
+    "touch_required": true,
+    "touch": "fail"
+   }
+  },
+  {
+   "name": "touch required and no verdict: nothing",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true,
+    "touch_required": true
+   }
+  },
+  {
+   "name": "touch not required and no verdict: the proof's weight",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true,
+    "touch_required": false
+   }
+  },
+  {
+   "name": "touch denied caps a QR confirmation at none",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true,
+    "touch_required": true,
+    "touch": "no",
+    "touch_denied": true
+   }
+  },
+  {
+   "name": "touch denied never raises a lower weight",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": false,
+    "touch_required": true,
+    "touch": "no",
+    "touch_denied": true
+   }
+  },
+  {
+   "name": "a failed install still counts against with no touch verdict",
+   "in": {
+    "success": false,
+    "proof": "qr",
+    "touch_required": true
+   }
+  },
+  {
+   "name": "touch required and judged absent from a clean scan: the proof's weight",
+   "in": {
+    "success": true,
+    "proof": "qr",
+    "plausible": true,
+    "touch_required": true,
+    "touch": "absent"
+   }
   }
  ],
  "answer_evidence": [

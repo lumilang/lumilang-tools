@@ -11,6 +11,7 @@
     "rail.js",
     "device.js",
     "repair.js",
-    "choose.js"
+    "choose.js",
+    "touch.js"
   ]
 }
