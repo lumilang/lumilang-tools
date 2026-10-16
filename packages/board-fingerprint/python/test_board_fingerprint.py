@@ -66,6 +66,7 @@ class Vectors(unittest.TestCase):
             "rank_inventory": lambda c: br.inventory_from_record(c["in"].get("record"), c["in"].get("answers"), c["in"].get("lines")),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
             "rank_small": lambda c: br.rank_pin_maps(c["in"]["inventory"], c["in"]["corpus"], c["in"].get("exclude", ())),
+            "rank_explain": lambda case: mv.explain_view(br.rank_pin_maps(case["in"]["inventory"], case["in"]["corpus"] or corpus, explain=True)),
             "choose": lambda c: bc.choose_step(c["in"]["state"], c["in"]["actions"]),
             "ai_view": lambda c: bc.ai_view(c["in"]),
             "ledger_class": lambda c: bc.classify_exclusion(c["in"]["entry"], c["in"]["rules"]),

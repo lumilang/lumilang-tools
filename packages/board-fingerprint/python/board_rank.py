@@ -2,6 +2,7 @@
 probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held to vectors/rank.json. @req SRV-36
 """
 
+import json
 import math
 import re
 
@@ -9,6 +10,10 @@ from board_device import classify_answer, i2c_scans, parts_named, touch_answer_b
 from board_fingerprint import decay_class, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
+EXPLAIN_VERSION = "rank-explain/1"
+# The size bound of `explain`: ruled-out boards kept and I2C addresses listed per list; what is cut is counted in explain.truncated.
+EXPLAIN_RULED_OUT_MAX = 8
+EXPLAIN_ADDRESSES_MAX = 8
 TRY_LIMIT = 6
 DECIDES_PINS, ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV = 8, 150, 2000, 250, 2900
 # Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`.
@@ -276,6 +281,15 @@ def _module_fixed(board_file):
     return isinstance(module, dict) and module.get("fixed") is True and module.get("source") in FIXED_SOURCES
 
 
+def _declared_touch(board_file):
+    touch = (board_file or {}).get("touch")
+    return touch if isinstance(touch, list) and len(touch) >= 4 else None
+
+
+def _unmeasured_touch_pin(inventory, touch):
+    return next((pin for pin in (touch or []) if pin >= 0 and _state(inventory, pin) in (None, "reserved", "unusable")), None)
+
+
 MEASURED_ASPECTS = ("touch_pins", "i2c", "pins", "strap")
 
 
@@ -313,8 +327,8 @@ def agreement(inv, board_file, fit=None, rarity=None):
         else:
             aspects[by] = "contradict"
             memory_off += 1
-    touch = board_file.get("touch") if isinstance(board_file.get("touch"), list) and len(board_file["touch"]) >= 4 else None
-    unmeasured = next((pin for pin in (touch or []) if pin >= 0 and _state(inv, pin) in (None, "reserved", "unusable")), None)
+    touch = _declared_touch(board_file)
+    unmeasured = _unmeasured_touch_pin(inv, touch)
     if unmeasured is not None:
         contradict("touch_pins", f"the board file's touch pin {unmeasured} is reserved or not measured", pin=unmeasured)
     if touch:
@@ -355,7 +369,7 @@ def _excluded(entry, ids):
     return entry["id"] in ids or any(alias.strip() in ids for alias in str(entry.get("aliases") or "").split(","))
 
 
-def rank_pin_maps(inv, corpus, exclude=()):
+def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     """rank.js rankPinMaps(); `exclude` is the ids left out of the corpus with every entry that lists one as an alias."""
     if exclude:
         corpus = {**corpus, **{key: [entry for entry in corpus[key] if not _excluded(entry, exclude)] for key in ("boards", "candidates", "refs")}}
@@ -365,8 +379,9 @@ def rank_pin_maps(inv, corpus, exclude=()):
     base = {"version": RANK_VERSION, "matched": matched["id"] if matched else None, "matched_count": count, "refused": None,
             "pin_matches": [], "ruled_out": [], "candidates": [], "out_of_reach": None, "backlight_filter": None}
     if matched and matched["sig"][0] != -1 and not bus_drivable(matched["bus"], inv["chip"]):
-        return dict(base, refused={"id": matched["id"], "bus": matched["bus"],
-                                   "why": "the board file this touch bus names is on a bus this chip cannot drive"})
+        refusal = dict(base, refused={"id": matched["id"], "bus": matched["bus"],
+                                      "why": "the board file this touch bus names is on a bus this chip cannot drive"})
+        return dict(refusal, explain=_explain_refusal(corpus, matched)) if explain else refusal
     matches, pm_ruled_out, kept = _pin_matches(inv, corpus)
     C = corpus["candidates"]
     fits = [_score(c, inv, True) for c in C]
@@ -395,14 +410,24 @@ def rank_pin_maps(inv, corpus, exclude=()):
         score = [-1 if i in off_lamp else s for i, s in enumerate(score)]
         filtered = "applied"
 
-    def outranks(i, j, by_ref):
-        keys = ((evidences[i], evidences[j]), (confirmed[i], confirmed[j]), (score[i], score[j]),
-                (-agreements[i]["memory_off"], -agreements[j]["memory_off"]), (agreements[i]["i2c_weight"], agreements[j]["i2c_weight"]),
-                (int(_named_by_ref(C[i], ref)), int(_named_by_ref(C[j], ref))) if by_ref else (0, 0))
-        for mine, theirs in keys:
+    def keys_of(first, second, by_reference):
+        return ((evidences[first], evidences[second]), (confirmed[first], confirmed[second]), (score[first], score[second]),
+                (agreements[first]["memory_off"], agreements[second]["memory_off"]), (agreements[first]["i2c_weight"], agreements[second]["i2c_weight"]),
+                (int(_named_by_ref(C[first], ref)), int(_named_by_ref(C[second], ref))) if by_reference else (0, 0))
+
+    def outranks(first, second, by_reference):
+        for step, (mine, theirs) in zip(ORDER_STEPS, keys_of(first, second, by_reference)):
             if mine != theirs:
-                return mine > theirs
-        return C[i]["id"] < C[j]["id"]
+                return mine < theirs if step == "memory_off" else mine > theirs
+        return C[first]["id"] < C[second]["id"]
+
+    def decisive(first, second, by_reference):
+        keys = keys_of(first, second, by_reference)
+        steps = list(ORDER_STEPS if by_reference else ORDER_STEPS[:-1])
+        deciding = next((index for index, (mine, theirs) in enumerate(keys) if mine != theirs), -1)
+        if deciding < 0 or deciding >= len(steps):
+            return {"step": "id", "mine": C[first]["id"], "theirs": C[second]["id"], "equal_before": steps}
+        return {"step": ORDER_STEPS[deciding], "mine": keys[deciding][0], "theirs": keys[deciding][1], "equal_before": steps[:deciding]}
 
     def shortlist():
         order, src = [], []
@@ -430,14 +455,14 @@ def rank_pin_maps(inv, corpus, exclude=()):
                 break
             order.append(best)
             src.append("corpus")
-        return [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
-                 "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"],
-                 "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
+        return order, [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
+                        "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"],
+                        "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
-    candidates = shortlist()
+    order, candidates = shortlist()
     if not candidates and filtered:
         score, filtered, off_lamp = before, "backed_out", []
-        candidates = shortlist()
+        order, candidates = shortlist()
     for i in off_lamp:
         slot = C[i]["sig"][_bl_slot(C[i]["bus"])]
         ruled_out.append({"id": C[i]["id"], "by": "pins", "why": f"the board file puts the backlight on {slot if slot >= 0 else 'no pin'}, the lamp search lit the screen with GPIO {found}",
@@ -451,8 +476,159 @@ def rank_pin_maps(inv, corpus, exclude=()):
             s = _score(c, inv, False)["score"]
             if s > best:
                 best, out_of_reach = s, {"id": c["id"], "bus": c["bus"], "score": s}
-    return dict(base, pin_matches=matches, ruled_out=ruled_out, candidates=candidates, out_of_reach=out_of_reach,
-                backlight_filter=filtered)
+    ranked = dict(base, pin_matches=matches, ruled_out=ruled_out, candidates=candidates, out_of_reach=out_of_reach,
+                  backlight_filter=filtered)
+    if not explain:
+        return ranked
+    per_candidate, header = _explain_ranking(inv, corpus, C, files, fits, agreements, ranked, order, decisive)
+    return dict(ranked, candidates=[dict(row, explain=per_candidate[position]) for position, row in enumerate(candidates)], explain=header)
+
+
+# ---------------------------------------------------------------------------------------------- explain
+
+# The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing); each higher wins except memory_off (fewer wins); then the id.
+ORDER_STEPS = ("evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "touch_bus_reference")
+STEP_RULES = {"memory_off": "fewer first", "source": "board file, then pin inventory, then corpus", "id": "earlier id first"}
+# What would measure an aspect the record leaves unknown: choose.js's fact keys for the steps, `record.*` for a size the record lacks.
+NEEDS = {"i2c": "touch_sig", "chip": "record.chip", "flash": "record.flash_mb", "psram": "record.psram_mb"}
+CORPUS_HASH_BASIS = 0xcbf29ce484222325
+CORPUS_HASH_PRIME = 0x100000001b3
+
+
+def _whole(value):
+    """A float with no fraction as the integer JSON.parse would give back, so both languages hash one text."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {key: _whole(item) for key, item in value.items()}
+    return [_whole(item) for item in value] if isinstance(value, list) else value
+
+
+def _canonical(value):
+    return json.dumps(_whole(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def corpus_hash(corpus):
+    """rank.js corpusHash(): FNV-1a 64 over the corpus as canonical JSON, an identity label and not a security hash."""
+    hash_value = CORPUS_HASH_BASIS
+    for byte in _canonical(corpus).encode("utf-8"):
+        hash_value = ((hash_value ^ byte) * CORPUS_HASH_PRIME) & 0xFFFFFFFFFFFFFFFF
+    return f"{hash_value:016x}"
+
+
+def _explain_header(corpus):
+    return {"version": EXPLAIN_VERSION, "matcher": RANK_VERSION,
+            "corpus": {"format": corpus.get("format"), "v": corpus.get("v"), "source": corpus.get("source"), "hash": corpus_hash(corpus),
+                       "boards": len(corpus["boards"]), "candidates": len(corpus["candidates"]), "refs": len(corpus["refs"])}}
+
+
+def _explain_refusal(corpus, matched):
+    return {**_explain_header(corpus), "summary": f"refused: the board file {matched['id']} is on the {matched['bus']} bus, which this chip cannot drive",
+            "ruled_out": [], "truncated": {"ruled_out": 0, "addresses": 0}}
+
+
+def _loaded_pins(candidate, inventory):
+    def loaded(pins):
+        return [pin for pin in pins if 0 <= pin <= 48 and _measured_loaded(_state(inventory, pin))]
+    return loaded(candidate["sig"][:8]), loaded(candidate["data"][:candidate["data_width"]])
+
+
+def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, cut):
+    """rank.js aspectEvidence(): one aspect's evidence, the record's value beside the board file's, or the pins, addresses and rule that decided it."""
+    def capped(items):
+        cut["addresses"] += max(0, len(items) - EXPLAIN_ADDRESSES_MAX)
+        return items[:EXPLAIN_ADDRESSES_MAX]
+    if name == "chip":
+        return {"board": board_file.get("chip"), "record": inventory.get("chip")}
+    if name in ("flash", "psram"):
+        board, record = board_file.get(name + "_mb"), inventory.get(name + "_mb")
+        return {"board_mb": board if _is_size(board) else None, "record_mb": record if _is_size(record) else None,
+                "tolerance_mb": MEMORY_TOLERANCE_MB, "fixed_module": _module_fixed(board_file)}
+    if name == "touch_pins":
+        touch = _declared_touch(board_file)
+        return {"pins": touch, "unmeasured": _unmeasured_touch_pin(inventory, touch)}
+    if name == "i2c":
+        touch = _declared_touch(board_file)
+        declared = [touch[0], touch[1]] if touch and touch[0] >= 0 else None
+        bus = _touch_answer(inventory)
+        pair = declared or ([bus["sda"], bus["scl"]] if bus else None)
+        devices = [device for device in board_file.get("i2c") or [] if pair and device["sda"] == pair[0] and device["scl"] == pair[1]]
+        scan = next((entry for entry in inventory.get("i2c") or [] if pair and entry["outcome"] == "ok" and entry["sda"] == pair[0] and entry["scl"] == pair[1]), None)
+        seen = scan["a"] if scan else []
+        return {"board_pair": declared, "record_pair": [bus["sda"], bus["scl"]] if bus else None, "seen": capped(seen),
+                "declared": capped([device["addr"] for device in devices]), "matched": capped([address for address in seen if _declared_at(devices, address)]), "weight": weight}
+    if name == "pins":
+        signal, data = _loaded_pins(candidate, inventory)
+        claimed = len([pin for pin in candidate["sig"][:8] if pin >= 0]) + len([pin for pin in candidate["data"][:candidate["data_width"]] if pin >= 0])
+        return {"signal_loaded": signal, "data_loaded": data, "claimed": claimed,
+                "failed": {"rule": fit["why"], "pin": fit["pin"]} if fit and fit["why"] != "ok" else None}
+    return {"board": None, "record": None}
+
+
+def _reason_of(entry):
+    return entry.get("why") or (f"pin {entry['pin']} was taken by an answer" if entry["by"] == "taken"
+                                else f"{entry['pins']} of {entry['of']} claimed pins, first {entry['pin']}, are reserved or not measured")
+
+
+def _explain_ranking(inventory, corpus, maps, files, fits, agreements, ranked, order, decisive):
+    """rank.js explainRanking(): (per candidate explain, header) for the shortlist and the best ruled-out boards; ids, numbers and pin lists only."""
+    cut = {"ruled_out": 0, "addresses": 0}
+    index_of = {candidate["id"]: index for index, candidate in enumerate(maps)}
+
+    def evidence_for(name, index):
+        return _aspect_evidence(name, inventory, files.get(maps[index]["id"]) or maps[index], maps[index], fits[index], agreements[index]["i2c_weight"], cut)
+    rows = ranked["candidates"]
+    candidates = []
+    for position, index in enumerate(order):
+        row = rows[position]
+        above = None
+        if position + 1 < len(order):
+            following = order[position + 1]
+            if rows[position + 1]["source"] != row["source"]:
+                above = {"id": maps[following]["id"], "step": "source", "mine": row["source"], "theirs": rows[position + 1]["source"], "equal_before": [], "rule": STEP_RULES["source"]}
+            else:
+                step = decisive(index, following, row["source"] == "corpus")
+                above = {"id": maps[following]["id"], **step, "rule": STEP_RULES.get(step["step"], "higher first")}
+        signal, data = _loaded_pins(maps[index], inventory)
+        aspects = {name: {"verdict": row["aspects"][name], "points": 2 * len(signal) + len(data) if name == "pins" else 0, "evidence": evidence_for(name, index)} for name in ASPECTS}
+        board_file = files.get(maps[index]["id"]) or maps[index]
+        touch = _declared_touch(board_file)
+        testable = bool(touch and touch[0] >= 0) or bool(board_file.get("i2c"))
+
+        def lacking(name):
+            if name == "i2c":
+                return _touch_answer(inventory) is None and testable
+            if name == "chip":
+                return not inventory.get("chip") and bool(board_file.get("chip"))
+            return not _is_size(inventory.get(name + "_mb")) and _is_size(board_file.get(name + "_mb"))
+        changes = {"i2c": ["agree", "touch_confirmed", "i2c_weight"], "chip": ["agree"], "flash": ["agree", "memory_off"], "psram": ["agree", "memory_off"]}
+        unmeasured = [{"aspect": name, "needs": NEEDS[name], "changes": changes[name]} for name in ASPECTS if row["aspects"][name] == "unknown" and name in NEEDS and lacking(name)]
+        agreeing = [name for name in ASPECTS if row["aspects"][name] == "agree"]
+        against = [name for name in ASPECTS if row["aspects"][name] == "contradict"]
+        summary = (f"{row['id']}: score {row['score']}, agrees on {', '.join(agreeing) if agreeing else 'nothing'}"
+                   f"{', disagrees on ' + ', '.join(against) if against else ''}{' (weak)' if row['weak'] else ''}; "
+                   + (f"above {above['id']} on {above['step']} ({above['mine']} against {above['theirs']})" if above else "last on the shortlist"))
+        candidates.append({"rank": row["rank"], "summary": summary, "score": row["score"], "agree": row["agree"], "aspects": aspects, "above": above, "unmeasured": unmeasured})
+    priority = {"board file": 0, "answer": 1, "pin inventory": 2}
+
+    def closeness(entry):
+        if entry["source"] == "board file":
+            return -sum(1 for verdict in entry["aspects"].values() if verdict == "agree")
+        return entry["pins"] / entry["of"] if entry["source"] == "pin inventory" else 0
+    ordered = sorted(ranked["ruled_out"], key=lambda entry: (priority[entry["source"]], closeness(entry), entry["id"]))
+    cut["ruled_out"] = max(0, len(ordered) - EXPLAIN_RULED_OUT_MAX)
+    ruled_out = []
+    for entry in ordered[:EXPLAIN_RULED_OUT_MAX]:
+        index = index_of.get(entry["id"])
+        name = "pins" if entry["by"] == "taken" else entry["by"]
+        evidence = ({"pin": entry["pin"], "claimed_bad": entry["pins"], "claimed": entry["of"]} if entry["source"] == "pin inventory"
+                    else {"backlight_pin": entry["pin"], "found_pin": entry["found"]} if "found" in entry
+                    else None if index is None else evidence_for(name, index))
+        ruled_out.append({"id": entry["id"], "source": entry["source"], "by": entry["by"],
+                          "summary": f"{entry['id']}: ruled out by {entry['by']} ({entry['source']}): {_reason_of(entry)}", "evidence": evidence})
+    backlight = f", backlight filter {ranked['backlight_filter']}" if ranked["backlight_filter"] else ""
+    summary = f"{len(rows)} offered, {len(ranked['ruled_out'])} ruled out{backlight}"
+    return candidates, {**_explain_header(corpus), "summary": summary, "ruled_out_total": len(ranked["ruled_out"]), "ruled_out": ruled_out, "truncated": cut}
 
 
 def inventory_from_record(record, answers=None, lines=None):
