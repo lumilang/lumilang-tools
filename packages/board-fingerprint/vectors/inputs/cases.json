@@ -2922,6 +2922,966 @@
     ],
     "asked": []
    }
+  },
+  {
+   "name": "a 3.5 inch and a 7 inch board: the size question offers those two printed sizes",
+   "in": {
+    "pool": [
+     {
+      "id": "small",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "large",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "a rectangular and a round board of one size: shape",
+   "in": {
+    "pool": [
+     {
+      "id": "rect",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "round",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "an e-paper and an LCD board of one size: technology",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 4.2,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "paper",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 4.2,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "four boards, size and shape cross: shape has the higher gain and comes first",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "four boards, size and shape cross: size is the second question",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [
+     "shape"
+    ]
+   }
+  },
+  {
+   "name": "four boards, size and shape cross: nothing once both are asked",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [
+     "diagonal",
+     "shape"
+    ]
+   }
+  },
+  {
+   "name": "unknown sizes: the size is not asked, the shape is",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": null,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": null,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "every value unknown: nothing is asked",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": null,
+       "tech": null,
+       "diag_in": null,
+       "touch": null,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": null,
+       "tech": null,
+       "diag_in": null,
+       "touch": null,
+       "res": null
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "candidates share every value: nothing is asked",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "an unknown size dilutes the size question below the threshold",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": null,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "the resolution alone differs: asked from the pool",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "320x240"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "800x480"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     },
+     {
+      "id": "e",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "240x240"
+      },
+      "w": 1
+     },
+     {
+      "id": "f",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "128x64"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "the probe measured the panel size: resolution is not asked",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "320x240"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "800x480"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     },
+     {
+      "id": "e",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "240x240"
+      },
+      "w": 1
+     },
+     {
+      "id": "f",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "128x64"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [],
+    "measured": {
+     "width": 480,
+     "height": 320,
+     "panel_class": null
+    }
+   }
+  },
+  {
+   "name": "the probe measured the panel class: technology is not asked",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 4.2,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "paper",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 4.2,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [],
+    "measured": {
+     "width": null,
+     "height": null,
+     "panel_class": "epaper"
+    }
+   }
+  },
+  {
+   "name": "touch alone differs: asked",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": false,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "the best question is the one with the most gain: shape splits two and two, technology one and three",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "four asked: no fifth",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [
+     "shape",
+     "tech",
+     "touch",
+     "resolution"
+    ]
+   }
+  },
+  {
+   "name": "an answered question is never repeated, even with don't know",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": [
+     "diagonal"
+    ]
+   }
+  },
+  {
+   "name": "a measured 6.94 inch is offered as 7, never as 6.94",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 6.94,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7.0,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "sizes of one printed size are one option: 3.45, 3.5 and 3.6 against a 7",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.45,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.6,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "many sizes: at most seven are offered, the others fall to other",
+   "in": {
+    "pool": [
+     {
+      "id": "s0",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 1.3,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s1",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 1.69,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s2",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 2.0,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s3",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 2.4,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s4",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 2.8,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s5",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.2,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s6",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s7",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 4.3,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s8",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5.0,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "s9",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7.0,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
+  },
+  {
+   "name": "an 8.5 inch recorded diagonal is offered as the nearest printed size within 3 %, else as other",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 8.5,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": null
+      },
+      "w": 1
+     }
+    ],
+    "asked": []
+   }
   }
  ],
  "contradicts": [
@@ -4451,6 +5411,970 @@
   {
    "name": "empty",
    "in": ""
+  }
+ ],
+ "ask_effects": [
+  {
+   "name": "a 7 inch answer orders a recorded 6.94 before 5 before 2.4 and removes nobody",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 2.4,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 6.94,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "diagonal": "7"
+    },
+    "answered_at": {
+     "diagonal": "2026-10-16T07:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "a wrong size answer lowers the true board but never removes it: 5 is answered for a 7 inch board",
+   "in": {
+    "pool": [
+     {
+      "id": "t",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5.0,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5.0,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "e",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5.0,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "diagonal": "5"
+    }
+   }
+  },
+  {
+   "name": "a legacy size bucket answer still weighs by the model's table",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 7,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "diagonal": "3to4"
+    }
+   }
+  },
+  {
+   "name": "other size changes nothing",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 2.4,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 6.94,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "e",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 1.28,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "diagonal": "other"
+    }
+   }
+  },
+  {
+   "name": "don't know changes nothing",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 2.4,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 6.94,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "e",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 1.28,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "diagonal": "dont_know",
+     "shape": "dont_know",
+     "tech": "dont_know"
+    }
+   }
+  },
+  {
+   "name": "no answer changes nothing",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 2.4,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 6.94,
+       "touch": true,
+       "res": "1024x600"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "e",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 1.28,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {}
+   }
+  },
+  {
+   "name": "an e-paper answer is final: every known other technology is removed, an unknown one stays",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd1",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "lcd2",
+      "attrs": {
+       "shape": "rect",
+       "tech": "mono",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "paper",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "unknown",
+      "attrs": {
+       "shape": "rect",
+       "tech": null,
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "tech": "epaper"
+    },
+    "answered_at": {
+     "tech": "2026-10-16T07:01:00Z"
+    }
+   }
+  },
+  {
+   "name": "a colour answer removes the e-paper board and nothing else",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd1",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "lcd2",
+      "attrs": {
+       "shape": "rect",
+       "tech": "mono",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "paper",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "unknown",
+      "attrs": {
+       "shape": "rect",
+       "tech": null,
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "tech": "colour"
+    }
+   }
+  },
+  {
+   "name": "a mono answer is not final against a colour board",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd1",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "lcd2",
+      "attrs": {
+       "shape": "rect",
+       "tech": "mono",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "tech": "mono"
+    }
+   }
+  },
+  {
+   "name": "a wrong shape answer lowers a board and keeps it",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "shape": "round"
+    }
+   }
+  },
+  {
+   "name": "a resolution answer weighs less than a shape answer",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "round",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "240x240"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "shape": "rect",
+     "resolution": "240x240"
+    }
+   }
+  },
+  {
+   "name": "the drive cap offers three boards first",
+   "in": {
+    "pool": [
+     {
+      "id": "a",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "b",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "c",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "d",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "e",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {},
+    "cap": 3
+   }
+  },
+  {
+   "name": "the owner says e-paper and the probe measured a colour panel: a conflict, nothing is overridden",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd1",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "lcd2",
+      "attrs": {
+       "shape": "rect",
+       "tech": "mono",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "paper",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "unknown",
+      "attrs": {
+       "shape": "rect",
+       "tech": null,
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "tech": "epaper"
+    },
+    "measured": {
+     "width": null,
+     "height": null,
+     "panel_class": "colour"
+    }
+   }
+  },
+  {
+   "name": "the owner says colour and the probe measured e-paper: a conflict",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd1",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "lcd2",
+      "attrs": {
+       "shape": "rect",
+       "tech": "mono",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "paper",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "unknown",
+      "attrs": {
+       "shape": "rect",
+       "tech": null,
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "tech": "colour"
+    },
+    "measured": {
+     "width": null,
+     "height": null,
+     "panel_class": "epaper"
+    }
+   }
+  },
+  {
+   "name": "the owner and the probe agree: no conflict",
+   "in": {
+    "pool": [
+     {
+      "id": "lcd1",
+      "attrs": {
+       "shape": "rect",
+       "tech": "colour",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "lcd2",
+      "attrs": {
+       "shape": "rect",
+       "tech": "mono",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "paper",
+      "attrs": {
+       "shape": "rect",
+       "tech": "epaper",
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     },
+     {
+      "id": "unknown",
+      "attrs": {
+       "shape": "rect",
+       "tech": null,
+       "diag_in": 3.5,
+       "touch": true,
+       "res": "480x320"
+      },
+      "w": 1
+     }
+    ],
+    "answers": {
+     "tech": "epaper"
+    },
+    "measured": {
+     "width": null,
+     "height": null,
+     "panel_class": "epaper"
+    }
+   }
+  }
+ ],
+ "size_score": [
+  {
+   "name": "7 against a recorded 6.94: nearly 1",
+   "in": [
+    "7",
+    {
+     "diag_in": 6.94,
+     "res": null,
+     "shape": "rect"
+    }
+   ]
+  },
+  {
+   "name": "7 against a 5 inch board from its name",
+   "in": [
+    "7",
+    {
+     "diag_in": 5.0,
+     "res": null,
+     "shape": "rect"
+    }
+   ]
+  },
+  {
+   "name": "7 against 4.3",
+   "in": [
+    "7",
+    {
+     "diag_in": 4.3,
+     "res": null,
+     "shape": "rect"
+    }
+   ]
+  },
+  {
+   "name": "7 against 3.5",
+   "in": [
+    "7",
+    {
+     "diag_in": 3.5,
+     "res": null,
+     "shape": "rect"
+    }
+   ]
+  },
+  {
+   "name": "7 against 2.4",
+   "in": [
+    "7",
+    {
+     "diag_in": 2.4,
+     "res": null,
+     "shape": "rect"
+    }
+   ]
+  },
+  {
+   "name": "7 against 6.94 declared",
+   "in": [
+    "7",
+    {
+     "diag_in": 6.94,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "declared"
+    }
+   ]
+  },
+  {
+   "name": "7 against 5 declared: about half",
+   "in": [
+    "7",
+    {
+     "diag_in": 5.0,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "declared"
+    }
+   ]
+  },
+  {
+   "name": "7 against 4.3 declared",
+   "in": [
+    "7",
+    {
+     "diag_in": 4.3,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "declared"
+    }
+   ]
+  },
+  {
+   "name": "7 against 3.5 declared: the floor",
+   "in": [
+    "7",
+    {
+     "diag_in": 3.5,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "declared"
+    }
+   ]
+  },
+  {
+   "name": "7 against 2.4 declared: the floor, never zero",
+   "in": [
+    "7",
+    {
+     "diag_in": 2.4,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "declared"
+    }
+   ]
+  },
+  {
+   "name": "5 against a 7 from a spec",
+   "in": [
+    "5",
+    {
+     "diag_in": 7.0,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "spec"
+    }
+   ]
+  },
+  {
+   "name": "2 against a computed 1.8 on a rectangle",
+   "in": [
+    "2",
+    {
+     "diag_in": 1.8,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "computed"
+    }
+   ]
+  },
+  {
+   "name": "an unknown diagonal: no contribution",
+   "in": [
+    "7",
+    {
+     "diag_in": null,
+     "res": null,
+     "shape": "rect"
+    }
+   ]
+  },
+  {
+   "name": "other is no size",
+   "in": [
+    "other",
+    {
+     "diag_in": 7.0,
+     "res": null,
+     "shape": "rect"
+    }
+   ]
+  },
+  {
+   "name": "a diagonal marker is information only: the score is the same with and without",
+   "in": [
+    "7",
+    {
+     "diag_in": 6.94,
+     "res": null,
+     "shape": "rect",
+     "diag_src": "computed"
+    }
+   ]
   }
  ]
 }

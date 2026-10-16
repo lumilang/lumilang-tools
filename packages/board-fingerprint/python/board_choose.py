@@ -186,8 +186,8 @@ def ledger(record, candidates, rules=None):
 
 
 def reopenable(entries):
-    hard = {entry["id"] for entry in entries if entry["class"] == "hard"}
-    return sorted({entry["id"] for entry in entries if entry["class"] != "hard" and entry["id"] not in hard})
+    hard = {entry["id"] for entry in entries if entry["class"] in ("hard", "hard-by-owner")}
+    return sorted({entry["id"] for entry in entries if entry["class"] not in ("hard", "hard-by-owner") and entry["id"] not in hard})
 
 
 def validate_choice(choice, state, actions, consent_state):

@@ -38,7 +38,8 @@ Scope: the matcher of `@lumilang/board-fingerprint` (JS `index.js rank.js device
 | decay `diff` / `diff_mixed` / `cap` | -70 / -35 / 140 cb | float class costs; half across unlike methods; two classes max |
 | i2c `same` / `diff`; strap `same` / `diff` | +140 / -272; +196 / -487 | estimated, bench-fitted |
 | prior `new_min`/`new_max` | 0.1 / 0.9 | clip of Good-Turing missing mass |
-| `Q_MIN_GAIN`, `Q_MAX`, `Q_MAX_OPTIONS` | 0.2 bit, 3, 8 | question must be worth a person's time |
+| `Q_MIN_GAIN`, `Q_MAX`, `Q_MAX_OPTIONS` | 0.1 bit, 4, 8 | question must be worth a person's time; cheap, no drive and no consent |
+| `SIZE_SIGMA`, `SIZE_FLOOR`, `SIZE_SNAP`, `DRIVE_TOP` | 0.29, 0.1, 3 %, 3 | size score width and floor; snap to a printed size; boards offered for driving first |
 | `W_DECAY W_I2C W_USB W_STRAP`, `T_UNIT`, `T_PINS`, `T_DECAY` | .5 .3 .1 .05, .15, .4, .8 | distance weights; seen-unit, cluster, outlier cuts (outlier = 2x T_DECAY) |
 | `MAX_CANDIDATES`, `RECORD_MAX_BYTES` | 10, 3584 | answer and record size bounds |
 | `MARGIN_X`, `MARGIN_ADD` | 1.5, 0.1 | defined, unused by any code (O) |
@@ -73,7 +74,7 @@ Model weights (`MODEL`, per-pin `pins.same/diff/lam/phi`, usb, answers) are gene
 
 **Near design / same board** (API-side use): `designDistance` (decay share, verdicts same_unit, same_model, unsure, different_design, insufficient), `electricalDistance` (pin classes, mV only on equal source and firmware), `sameBoard` = chip, flash, PSRAM equal, decay same unit or model, pins same model; `unit` adds decay d <= 0.03. O.
 
-**Answers and questions**: `chooseQuestion` picks the highest `gain x (1 - pdk)` >= 0.2 over unasked questions (shape, tech, touch, diagonal, resolution), at most 3, answers end in `dont_know`; an answer adds `model.answers.w[t][a]` centibits, a diagonal tolerates 0.2 in. O.
+**Answers and questions**: `chooseQuestion(pool, asked, model, measured)` picks the highest `gain x (1 - pdk)` >= 0.1 over the questions not asked and not measured (shape, tech, touch, diagonal, resolution), at most 4, answers end in `dont_know`, `left` is the expected candidates left. The size question offers marketed sizes (`MARKETED_SIZES`: each trusted diagonal snaps to the nearest within `SIZE_SNAP` 3 %, only sizes that occur, at most 7, plus `other`; never a value like 6.94) and `sizes` carries them; a question the candidates do not differ in is not asked. A size answer ("7") scores a board `max(0.1, exp(-ln(a/b)^2 / (2 x 0.29^2)))` for its recorded diagonal b as it is (7 against 6.94 is 0.9996, against 5 0.51, against 4.3 0.24, against 3.5 or 2.4 the 0.1 floor), a centibit weight `100 log2(score)`; no data-quality weighting, and the marketed sizes only label the options: nothing writes one into a dpi or setup field. `attrs.diag_src` is carried for the explain output only. The other answers add `model.answers.w[t][a]` centibits (a diagonal bucket id tolerates 0.2 in). `answerEffects` lists each answer's weight per candidate; `driveOrder` sorts by pool weight x 2^(weights/100) and offers `DRIVE_TOP`; no size, shape or resolution answer excludes a board, only a tech answer of e-paper against not e-paper does (class `hard-by-owner`, never reopened), and `ownerConflicts` reports it against a measured panel class. Only the catalogue's declared attributes feed it, never a scan (DEC-148). O.
 
 ## 4. Certainty tiers and the unit-leak guard
 
@@ -93,7 +94,7 @@ D (certainty design, none implemented): claims are about the PCB family, not a S
 
 ```json
 // match() (index.js)
-{"matcher":"0.5.0","qs":2,"v":4,"library":"2026.10.13.1","decision":"match|ambiguous|new|insufficient",
+{"matcher":"0.6.0","qs":2,"v":4,"library":"2026.10.13.1","decision":"match|ambiguous|new|insufficient",
  "best":"esp32-4848s040c","group":["a","b"],"reason":"pins|chip|evidence","d":0.07,"unit":"seen|new","variant":"same|other|unknown",
  "p":0.99,"p_new":0.01,"next":"pins|decay|i2c|questions|null","question":{"id":"diagonal","answers":["lt2","dont_know"],"gain":0.31},
  "candidates":[{"board":"x","L":412,"p":0.99,"e":380,"prior":-20,"answers":0,"terms":{"pins":0,"mv":0,"decay":0,"i2c":0,"usb":0,"strap":0},"d":0.07,"loaded":22,"decay":false,"variant":"same","sample":"s"}]}

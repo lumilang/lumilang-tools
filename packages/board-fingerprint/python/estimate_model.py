@@ -297,7 +297,7 @@ def estimate(priors, cpins, samples, catalogue, setups=None):
     return model, basis
 
 
-DIAG_IDS = [d[0] for d in bf.DIAG]
+DIAG_IDS = next(q for q in bf.QUESTIONS if q["id"] == "diagonal")["answers"]
 
 
 def _p_answer(q, rho, t, a, answers, adjacent=None):
