@@ -24,7 +24,7 @@ SETUP_FIELDS = {
     "bl_low": [B], "swap_xy": [B], "mirror_x": [B], "mirror_y": [B], "bgr": [B], "swap_bytes": [B], "invert": [B],
     "rot": [R], "rotm": [R], "rotby": [S, ["auto", "controller", "cpu"]], "madctl": [I],
     "tsda": [I], "tscl": [I], "trst": [I], "tctrl": [S], "tirq": [I], "tadr": [I], "tcs": [I], "tmiso": [I], "tcal": [F],
-    "wmm": [I], "hmm": [I], "dmm": [I], "pxa": [I], "shape": [S, ["rect", "round"]],
+    "wmm": [I], "hmm": [I], "dmm": [I], "pxa": [I], "pxby": [S, ["auto", "off", "stretch", "ppa"]], "shape": [S, ["rect", "round"]],
     "epd": [S, ["proven", "tricolour"]], "epdopt": [S], "rgb": [L, 8], "rgbrst": [B], "bb": [I], "gap": [L, 2],
     "ispi": [L, 3], "keys": [L, 6],
     "dsi": [L, 4], "exp": [S], "expa": [I], "expbus": [L, 2], "expio": [L, 7], "explow": [I], "expup": [I], "exhold": [H],

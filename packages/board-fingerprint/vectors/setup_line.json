@@ -46,6 +46,103 @@
    }
   },
   {
+   "name": "a pixel fix word sits after the aspect, in the panel's order",
+   "in": {
+    "line": "id=a shape=round pxby=ppa pxa=1048 w=1024"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "a",
+      "shape": "round",
+      "pxby": "ppa",
+      "pxa": "1048",
+      "w": "1024"
+     },
+     "board": "a"
+    },
+    "normalised": "id=a w=1024 pxa=1048 pxby=ppa shape=round"
+   }
+  },
+  {
+   "name": "an unknown pxby word is refused",
+   "in": {
+    "line": "id=a pxby=squash"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pxby:value"
+     ],
+     "fields": {
+      "id": "a"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "an empty pxby is refused",
+   "in": {
+    "line": "id=a pxby="
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pxby:value"
+     ],
+     "fields": {
+      "id": "a"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "pxby words are lower case",
+   "in": {
+    "line": "id=a pxby=PPA pxby=ppa"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pxby:value"
+     ],
+     "fields": {
+      "id": "a",
+      "pxby": "ppa"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "pxby stretch is kept",
+   "in": {
+    "line": "id=a pxby=stretch"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "a",
+      "pxby": "stretch"
+     },
+     "board": "a"
+    },
+    "normalised": "id=a pxby=stretch"
+   }
+  },
+  {
    "name": "extra spaces are one separator",
    "in": {
     "line": "  id=a   w=1  "
