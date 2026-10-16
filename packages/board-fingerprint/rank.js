@@ -4,7 +4,7 @@
 // are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
 
 import { classifyAnswer, i2cScans, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
-import { RISKY_STRAPS, decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
+import { decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
@@ -395,9 +395,7 @@ export const DESIGN = Object.freeze({ MIN_PINS: 6, SAME_UNIT: 0.035, SAME_MODEL:
 function designSignature(r) {
   if (!r.decay) return null;
   const pins = parsePins(r.pins) ?? {}, out = {};
-  const straps = new Set((/** @type {Record<string, number[]>} */ (RISKY_STRAPS)[r.chip ?? ""] ?? []).map(String));
   for (const [g, c] of Object.entries(foldDecay(decayClass(r)))) {
-    if (straps.has(g)) continue;
     const dir = pins[g]?.c;
     out[g] = c[0] === "h" ? `h${dir === "H" || dir === "L" ? dir : "?"}${c.slice(1)}` : c;
   }
@@ -405,8 +403,7 @@ function designSignature(r) {
 }
 
 /**
- * How far two records' boards are apart by decay alone -> {n, differ, d, verdict}: the share of shared pins (the chip's
- * RISKY_STRAPS left out) whose folded class or held direction differs.
+ * How far two records' boards are apart by decay alone -> {n, differ, d, verdict}: the share of shared pins whose folded class or held direction differs.
  * Verdict same_unit, same_model, unsure, different_design, insufficient under DESIGN.MIN_PINS shared pins, or
  * different_chip: a GPIO number names another pin on other silicon.
  */

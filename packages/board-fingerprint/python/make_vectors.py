@@ -403,20 +403,20 @@ def exclude_inputs():
 
 
 def line_inputs():
-    """Lines whose pins land on straps, native USB, inputs and an unknown bus, each with the chip and console it is judged on."""
+    """Lines whose pins land on straps (driven like any pin), native USB, inputs and an unknown bus, each with the chip and console it is judged on."""
     tds3 = "id=t ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48"
     usj = {"u0": False, "usj": True}
-    cases = [("T-Display-S3: data on straps 45 and 46", tds3, "ESP32-S3", usj),
-             ("the backlight on GPIO0", tds3.replace("5,38,-1", "5,0,-1"), "ESP32-S3", usj),
+    cases = [("T-Display-S3: data on straps 45 and 46 is driven like any pin", tds3, "ESP32-S3", usj),
+             ("the backlight on GPIO0 is driven like any pin", tds3.replace("5,38,-1", "5,0,-1"), "ESP32-S3", usj),
              ("spi: MISO and BUSY on straps are read, not driven", "id=s bus=spi sig=12,11,3,10,9,8,7,0", "ESP32-S3", None),
              ("spi: touch on native USB while it is in use", "id=s bus=spi sig=12,11,-1,10,9,8,7 tsda=19 tscl=20 tirq=0 trst=46", "ESP32-S3", usj),
              ("the same touch pins with UART0 as console", "id=s bus=spi sig=12,11,-1,10,9,8,7 tsda=19 tscl=20 tirq=0 trst=46", "ESP32-S3", {"u0": True, "usj": False}),
              ("keys are read: GPIO0 as the boot key", "id=k bus=spi sig=12,11,-1,10,9,8,7 keys=0,14", "ESP32-S3", None),
              ("rgb with ispi, data past dw left out", "id=r bus=rgb dw=2 sig=18,17,16,21,38 data=4,0,45,46 ispi=39,48,47", "ESP32-S3", None),
-             ("ESP32: the flash-voltage strap", "id=e bus=spi sig=14,13,12,15,2,-1,21", "ESP32", None),
+             ("ESP32: the flash-voltage strap is driven like any pin", "id=e bus=spi sig=14,13,12,15,2,-1,21", "ESP32", None),
              ("an unknown bus names its slots", "id=q bus=qspi sig=0x9,10,-1,3 expbus=8,46", "ESP32-S3", None),
              ("a chip without a table", "id=c bus=spi sig=0,1,2,3,4,5,6", "ESP32-H2", None),
-             ("pwr= drives its pins: one on a strap is a risk (HW-83)", "id=p bus=i80 sig=8,9,7,6,5,38 pwr=15:1,0:1", "ESP32-S3", None)]
+             ("pwr= drives its pins: one on a strap is no risk (HW-83)", "id=p bus=i80 sig=8,9,7,6,5,38 pwr=15:1,0:1", "ESP32-S3", None)]
     return [(n, bs.parse_line(line)["fields"], chip, con) for n, line, chip, con in cases]
 
 
@@ -449,13 +449,13 @@ def rail_inputs():
         ("nothing read yet", c()),
         ("a device answers: done", c(lines=[dict(high, confirmed={"0x5D": "9110"})])),
         ("an expander alone is not a touch controller", c(lines=[dict(high, confirmed={"0x20": "PCA9554 defaults"})])),
-        ("a clamped pair: halve the safe pins, at most eight, straps, USB, the display bus and stiff pins left out", c(lines=[pair])),
+        ("a clamped pair: halve the safe pins, at most eight, USB, the display bus and stiff pins left out", c(lines=[pair])),
         ("the first half did not raise it: the next", c(lines=[pair, lost])),
         ("a group raised it: halve inside the group", c(lines=[pair, lost, won])),
         ("one pin raised it: found", c(lines=[pair, lost, won, one])),
         ("a learned enable goes first", c(lines=[pair], learned=[{"gpio": 47, "level": 1}])),
         ("a board file's power enable goes first", c(lines=[pair], power_enable=[{"gpio": 21, "level": 0, "board": "x"}])),
-        ("a named enable on a strap is never driven", c(lines=[pair], power_enable=[{"gpio": 45, "level": 1}])),
+        ("a named enable on a strap goes first like any other", c(lines=[pair], power_enable=[{"gpio": 45, "level": 1}])),
         ("high and silent with a known reset: pulse it with INT low", c(lines=[high], pins=reset_pins, touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
         ("the named reset did not answer: the safe pins next", c(lines=[high, {"t": "touch_reset", "rst": 2, "int": 5, "sda": 8, "scl": 18, "kept": 0}], pins=reset_pins,
                                                                    touch=[{"sda": 8, "scl": 18, "rst": 2, "int": 5}])),
@@ -664,11 +664,11 @@ def repair_cases():
     add("a board without a known size has no peers", dict(terminal, panel={"bus": "i80", "controller": "ILI9488"}), printed, none)
 
     rule = lambda name, extra, board=terminal, record=silicon: add(name, board, record, none, extra=extra)  # noqa: E731
-    rule("a boot strap is never a new target", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2)),
+    rule("a boot strap is a new target like any pin", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2)),
                                                 dict(i80_base, id="fixture_strap_twin", touch=panel_touch(41, 42, 1, 2))])
     rule("a pin the board file already has in that role may be a strap", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2))],
          board=dict(terminal, touch=panel_touch(38, 39, 0, -1)))
-    rule("the same strap is refused when the board file has another pin there", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2))],
+    rule("the same strap is a target when the board file has another pin there", [dict(i80_base, id="fixture_strap", touch=panel_touch(41, 42, 0, 2))],
          board=dict(terminal, touch=panel_touch(38, 39, 1, -1)))
     rule("native USB pins are refused without UART0 input", [dict(i80_base, id="fixture_usb", touch=panel_touch(19, 20, 1, 2))])
     rule("native USB pins are allowed behind a UART bridge", [dict(i80_base, id="fixture_usb", touch=panel_touch(19, 20, 1, 2))],

@@ -6,7 +6,7 @@ import math
 import re
 
 from board_device import classify_answer, i2c_scans, parts_named, touch_answer_bus, touch_bus as touch_bus_of
-from board_fingerprint import RISKY_STRAPS, decay_class, fold_decay, parse_decay_pins, parse_pins
+from board_fingerprint import decay_class, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
 TRY_LIMIT = 6
@@ -497,10 +497,7 @@ def _design_signature(r):
         return None
     pins = parse_pins(r.get("pins")) or {}
     out = {}
-    straps = {str(g) for g in RISKY_STRAPS.get(r.get("chip") or "", [])}
     for g, c in fold_decay(decay_class(r)).items():
-        if g in straps:
-            continue
         direction = (pins.get(g) or {}).get("c")
         out[g] = f"h{direction if direction in ('H', 'L') else '?'}{c[1:]}" if c[0] == "h" else c
     return out

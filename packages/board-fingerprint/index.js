@@ -8,8 +8,6 @@ export const RECORD_V = 4;
 /** Record versions this build reads: v2 and v3 are what older firmware and the panel send and what is stored. */
 export const RECORD_VERSIONS = [2, 3, 4];
 export const QS = 2;
-/** Pins a test or an unvetted setup line never drives, per chip: boot straps whose level at reset matters, beyond what the record marks reserved. */
-export const RISKY_STRAPS = Object.freeze({ "ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], ESP32: [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9], "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38] });
 /** Question-set versions this build reads; qs 1 answers are a subset of qs 2's and mean the same. */
 export const QS_READ = [1, 2];
 export const SETUP_SCHEMA = "setup/1";

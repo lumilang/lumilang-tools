@@ -6,7 +6,6 @@
 // as is the lamp search's order (lampStep). The same table judges a setup line from outside the catalogue (`lineRisks`).
 // python/board_rail.py is its twin; vectors/rail.json, lamp.json and line_risks.json. @req SRV-36 @req HW-76 @req HW-84 @req HW-85
 
-import { RISKY_STRAPS } from "./index.js";
 import { backlightTier, isLit, lampAnswered, lampLevel, lampPins, litGroup } from "./rank.js";
 import { lineRoles } from "./setup.js";
 
@@ -14,14 +13,12 @@ export const RAIL_VERSION = "rail/4";
 /** 0.7 x 3.3 V: the I2C high level a pair must reach for a test to have powered it. */
 export const V_IH_MV = 2310;
 export const HOLD_MS = 1000;
-export { RISKY_STRAPS };
 /** Native USB's pins per chip: never driven while USB-Serial-JTAG is in use. */
 export const USB_PINS = Object.freeze({ "ESP32-S2": [19, 20], "ESP32-S3": [19, 20], "ESP32-C3": [18, 19], "ESP32-C6": [12, 13] });
 const USB = /** @type {Record<string, number[]>} */ (USB_PINS);
 
 /**
- * The pins a setup line would drive that the probe never drives on `chip`: a boot strap, or native USB while `con.usj` says it is in
- * use. [{field, role, gpio, why}]; empty when the line is safe by this table. A pin the panel only reads (a key, MISO, BUSY, a touch
+ * The pins a setup line would drive that the probe never drives on `chip`: native USB while `con.usj` says it is in use (a strap is driven like any pin). [{field, role, gpio, why}]; empty when the line is safe by this table. A pin the panel only reads (a key, MISO, BUSY, a touch
  * interrupt) is never a risk here.
  * @param {Record<string, string>} fields parseLine's fields
  * @param {string | null} chip
@@ -29,9 +26,8 @@ const USB = /** @type {Record<string, number[]>} */ (USB_PINS);
  * @returns {{field: string, role: string, gpio: number, why: string}[]}
  */
 export function lineRisks(fields, chip, con = null) {
-  const straps = /** @type {Record<string, number[]>} */ (RISKY_STRAPS)[chip ?? ""] ?? [];
   return lineRoles(fields).filter((r) => r.out).flatMap(({ field, role, gpio }) => {
-    const why = straps.includes(gpio) ? "a boot strap" : con?.usj === true && (USB[chip ?? ""] ?? []).includes(gpio) ? "native USB in use" : null;
+    const why = con?.usj === true && (USB[chip ?? ""] ?? []).includes(gpio) ? "native USB in use" : null;
     return why ? [{ field, role, gpio, why }] : [];
   });
 }
@@ -122,14 +118,13 @@ export function expanderPrior(setupLines) {
     .sort((a, b) => (score[chip]?.[b] ?? 0) - (score[chip]?.[a] ?? 0) || a - b)]));
 }
 
-/** Every pin a step may not drive on `chip` and why: the pairs, reserved or busy pins, straps, USB in use, the display bus, held pins. */
+/** Every pin a step may not drive on `chip` and why: the pairs, reserved or busy pins, USB in use, the display bus, held pins. */
 export function unsafePins(ctx, pairs) {
   const chip = ctx.chip ?? "", excluded = [];
   for (const [g, p] of Object.entries(ctx.pins ?? {})) {
     const gpio = Number(g);
     const why = pairs.some((pair) => [pair.sda, pair.scl].includes(gpio)) ? "an I2C pair under test"
       : ["reserved", "unusable", "busy", "owned", "none"].includes(p.state) ? `${p.state}`
-      : (RISKY_STRAPS[chip] ?? []).includes(gpio) ? "a boot strap"
       : ctx.con?.usj === true && (USB[chip] ?? []).includes(gpio) ? "native USB in use"
       : (ctx.display ?? []).includes(gpio) ? "the display bus of the board the shortlist names"
       : ["never", "driven"].includes(backlightTier(p.state, p.mv ?? -1, p.mv_up ?? -1)) ? "held by something stronger than a pull, a divider or a rail"

@@ -262,6 +262,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -279,6 +281,8 @@
       16
      ],
      [
+      0,
+      3,
       17,
       18,
       1,
@@ -294,18 +298,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -416,11 +414,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -704,6 +702,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -721,6 +721,8 @@
       16
      ],
      [
+      0,
+      3,
       17,
       18,
       1,
@@ -736,18 +738,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -858,11 +854,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -1152,6 +1148,8 @@
      12,
      14,
      16,
+     0,
+     3,
      1,
      11
     ],
@@ -1164,9 +1162,11 @@
       12,
       14,
       16,
-      1
+      0
      ],
      [
+      3,
+      1,
       11
      ]
     ],
@@ -1177,17 +1177,11 @@
      "10": 3,
      "12": 3,
      "14": 3,
-     "16": 3
+     "16": 3,
+     "0": 2,
+     "3": 2
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -1306,11 +1300,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -1597,6 +1591,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -1610,10 +1606,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -1625,18 +1623,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -1747,11 +1739,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -2089,6 +2081,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -2102,10 +2096,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -2117,18 +2113,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -2239,11 +2229,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -2583,6 +2573,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -2596,10 +2588,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -2611,18 +2605,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -2733,11 +2721,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -3044,6 +3032,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -3057,10 +3047,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -3072,18 +3064,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -3194,11 +3180,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -3498,6 +3484,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -3511,10 +3499,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -3526,18 +3516,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -3648,11 +3632,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -3682,9 +3666,9 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1 white=1 hold=20000 blink=1000"
+       "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1 white=1 hold=20000 blink=1000",
       "pins": [
        2,
        21,
@@ -3692,8 +3676,8 @@
        12,
        14,
        16,
-       17,
-       18
+       0,
+       3
       ],
       "level": 1,
       "white": true,
@@ -3990,7 +3974,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -4006,6 +3990,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -4019,10 +4005,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -4034,18 +4022,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -4156,11 +4138,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -4190,10 +4172,12 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=1:1,11:1 white=1 hold=20000 blink=1000"
+       "lamp pins=17:1,18:1,1:1,11:1 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=1:1,11:1 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=17:1,18:1,1:1,11:1 white=1 hold=20000 blink=1000",
       "pins": [
+       17,
+       18,
        1,
        11
       ],
@@ -4492,7 +4476,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -4508,6 +4492,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -4521,10 +4507,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -4536,18 +4524,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -4658,11 +4640,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -4996,7 +4978,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -5019,6 +5001,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -5032,10 +5016,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -5047,18 +5033,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -5169,11 +5149,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -5505,7 +5485,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -5554,7 +5534,7 @@
      },
      {
       "t": "lamp",
-      "asked": "17:1",
+      "asked": "0:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -5570,6 +5550,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -5583,10 +5565,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -5598,18 +5582,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -5720,11 +5698,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -5747,18 +5725,18 @@
     "search": {
      "kind": "halving",
      "found": null,
-     "why": "GPIO 18 alone, to confirm",
+     "why": "GPIO 3 alone, to confirm",
      "test": {
       "commands": [
        "lamp map clear",
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=18:1 white=1 hold=20000 blink=1000"
+       "lamp pins=3:1 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=18:1 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=3:1 white=1 hold=20000 blink=1000",
       "pins": [
-       18
+       3
       ],
       "level": 1,
       "white": true,
@@ -5787,7 +5765,7 @@
         }
        ]
       },
-      "why": "GPIO 18 alone, to confirm"
+      "why": "GPIO 3 alone, to confirm"
      }
     }
    }
@@ -6055,7 +6033,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -6104,14 +6082,14 @@
      },
      {
       "t": "lamp",
-      "asked": "17:1",
+      "asked": "0:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "18:1",
+      "asked": "3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -6127,6 +6105,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -6140,10 +6120,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -6155,18 +6137,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -6277,11 +6253,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -6304,11 +6280,11 @@
     "search": {
      "test": null,
      "found": {
-      "gpio": 18,
+      "gpio": 3,
       "level": 1
      },
      "kind": "found",
-     "why": "GPIO 18 lights the screen with lilygo_t_display_s3 white, held high"
+     "why": "GPIO 3 lights the screen with lilygo_t_display_s3 white, held high"
     }
    }
   },
@@ -6575,7 +6551,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -6589,7 +6565,7 @@
      },
      {
       "t": "lamp",
-      "asked": "14:1,16:1,17:1,18:1",
+      "asked": "14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -6605,6 +6581,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -6618,10 +6596,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -6633,18 +6613,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -6755,11 +6729,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -7050,14 +7024,14 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:1,11:1",
+      "asked": "17:1,18:1,1:1,11:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -7073,6 +7047,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -7086,10 +7062,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -7101,18 +7079,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -7223,11 +7195,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -7257,9 +7229,9 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0 white=1 hold=20000 blink=1000"
+       "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0 white=1 hold=20000 blink=1000",
       "pins": [
        2,
        21,
@@ -7267,8 +7239,8 @@
        12,
        14,
        16,
-       17,
-       18
+       0,
+       3
       ],
       "level": 0,
       "white": true,
@@ -7574,6 +7546,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -7587,10 +7561,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -7602,18 +7578,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -7724,11 +7694,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -8028,6 +7998,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -8041,10 +8013,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -8056,18 +8030,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -8178,11 +8146,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -8520,6 +8488,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -8533,10 +8503,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -8548,18 +8520,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -8670,11 +8636,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -9020,6 +8986,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -9033,10 +9001,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -9048,18 +9018,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -9170,11 +9134,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -9472,7 +9436,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -9488,6 +9452,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -9501,10 +9467,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -9516,18 +9484,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -9638,11 +9600,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -9933,7 +9895,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": null
@@ -9949,6 +9911,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -9962,10 +9926,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -9977,18 +9943,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -10099,11 +10059,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -10133,9 +10093,9 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1 white=1 hold=20000 blink=1000"
+       "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1 white=1 hold=20000 blink=1000",
       "pins": [
        2,
        21,
@@ -10143,8 +10103,8 @@
        12,
        14,
        16,
-       17,
-       18
+       0,
+       3
       ],
       "level": 1,
       "white": true,
@@ -10442,14 +10402,14 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": null
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": null
@@ -10465,6 +10425,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -10478,10 +10440,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -10493,18 +10457,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -10615,11 +10573,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -10926,6 +10884,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -10939,10 +10899,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -10954,18 +10916,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -11076,11 +11032,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -11421,6 +11377,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -11434,10 +11392,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -11449,18 +11409,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -11571,11 +11525,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -11605,9 +11559,9 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1 white=1 hold=20000 blink=1000"
+       "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1 white=1 hold=20000 blink=1000",
       "pins": [
        2,
        21,
@@ -11615,8 +11569,8 @@
        12,
        14,
        16,
-       17,
-       18
+       0,
+       3
       ],
       "level": 1,
       "white": true,
@@ -11913,7 +11867,7 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "steady"
@@ -11929,6 +11883,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -11942,10 +11898,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -11957,18 +11915,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -12079,11 +12031,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -12113,10 +12065,12 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=1:1,11:1 white=1 hold=20000 blink=1000"
+       "lamp pins=17:1,18:1,1:1,11:1 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=1:1,11:1 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=17:1,18:1,1:1,11:1 white=1 hold=20000 blink=1000",
       "pins": [
+       17,
+       18,
        1,
        11
       ],
@@ -12424,6 +12378,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -12437,10 +12393,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -12452,18 +12410,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -12574,11 +12526,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -12902,14 +12854,14 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:1,11:1",
+      "asked": "17:1,18:1,1:1,11:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -12925,6 +12877,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -12938,10 +12892,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -12953,18 +12909,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -13075,11 +13025,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -13109,9 +13059,9 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0 white=1 hold=20000 blink=1000"
+       "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0 white=1 hold=20000 blink=1000",
       "pins": [
        2,
        21,
@@ -13119,8 +13069,8 @@
        12,
        14,
        16,
-       17,
-       18
+       0,
+       3
       ],
       "level": 0,
       "white": true,
@@ -13417,21 +13367,21 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:1,11:1",
+      "asked": "17:1,18:1,1:1,11:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0",
+      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -13447,6 +13397,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -13460,10 +13412,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -13475,18 +13429,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -13597,11 +13545,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -13631,10 +13579,12 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=1:0,11:0 white=1 hold=20000 blink=1000"
+       "lamp pins=17:0,18:0,1:0,11:0 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=1:0,11:0 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=17:0,18:0,1:0,11:0 white=1 hold=20000 blink=1000",
       "pins": [
+       17,
+       18,
        1,
        11
       ],
@@ -13933,21 +13883,21 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:1,11:1",
+      "asked": "17:1,18:1,1:1,11:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0",
+      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -13963,6 +13913,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -13976,10 +13928,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -13991,18 +13945,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -14113,11 +14061,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -14451,21 +14399,21 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:1,11:1",
+      "asked": "17:1,18:1,1:1,11:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0",
+      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -14514,14 +14462,14 @@
      },
      {
       "t": "lamp",
-      "asked": "17:0",
+      "asked": "0:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "18:0",
+      "asked": "3:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "lit"
@@ -14537,6 +14485,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -14550,10 +14500,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -14565,18 +14517,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -14687,11 +14633,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -14714,11 +14660,11 @@
     "search": {
      "test": null,
      "found": {
-      "gpio": 18,
+      "gpio": 3,
       "level": 0
      },
      "kind": "found",
-     "why": "GPIO 18 lights the screen with lilygo_t_display_s3 white, held low"
+     "why": "GPIO 3 lights the screen with lilygo_t_display_s3 white, held low"
     }
    }
   },
@@ -14985,21 +14931,21 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:1,11:1",
+      "asked": "17:1,18:1,1:1,11:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0",
+      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": null
@@ -15015,6 +14961,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -15028,10 +14976,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -15043,18 +14993,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -15165,11 +15109,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -15199,9 +15143,9 @@
        "lamp map id=lilygo_t_display_s3 ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1",
        "lamp map data=39,40,41,42,45,46,47,48 bl_low=0 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0",
        "lamp map swap_bytes=0 invert=0 pwr=15:1",
-       "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0 white=1 hold=20000 blink=1000"
+       "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0 white=1 hold=20000 blink=1000"
       ],
-      "command": "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0 white=1 hold=20000 blink=1000",
+      "command": "lamp pins=2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0 white=1 hold=20000 blink=1000",
       "pins": [
        2,
        21,
@@ -15209,8 +15153,8 @@
        12,
        14,
        16,
-       17,
-       18
+       0,
+       3
       ],
       "level": 0,
       "white": true,
@@ -15508,28 +15452,28 @@
      },
      {
       "t": "lamp",
-      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,17:1,18:1",
+      "asked": "2:1,21:1,10:1,12:1,14:1,16:1,0:1,3:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:1,11:1",
+      "asked": "17:1,18:1,1:1,11:1",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,17:0,18:0",
+      "asked": "2:0,21:0,10:0,12:0,14:0,16:0,0:0,3:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
      },
      {
       "t": "lamp",
-      "asked": "1:0,11:0",
+      "asked": "17:0,18:0,1:0,11:0",
       "map": "lilygo_t_display_s3",
       "white": true,
       "answer": "dark"
@@ -15545,6 +15489,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -15558,10 +15504,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -15573,18 +15521,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -15695,11 +15637,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -15991,6 +15933,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -16004,10 +15948,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -16019,18 +15965,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -16141,11 +16081,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,
@@ -16436,6 +16376,8 @@
      12,
      14,
      16,
+     0,
+     3,
      17,
      18,
      1,
@@ -16449,10 +16391,12 @@
       12,
       14,
       16,
-      17,
-      18
+      0,
+      3
      ],
      [
+      17,
+      18,
       1,
       11
      ]
@@ -16464,18 +16408,12 @@
      "12": 3,
      "14": 3,
      "16": 3,
+     "0": 2,
+     "3": 2,
      "17": 1,
      "18": 1
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -16586,11 +16524,11 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 46,
-      "why": "a boot strap"
+      "why": "the display bus of the board the shortlist names"
      },
      {
       "gpio": 47,

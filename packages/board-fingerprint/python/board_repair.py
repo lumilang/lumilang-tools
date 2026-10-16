@@ -4,7 +4,6 @@ only; held to vectors/repair_candidates.json and touch_controller_order.json.
 """
 
 from board_device import parts_named
-from board_fingerprint import RISKY_STRAPS
 from board_rail import USB_PINS
 from board_rank import agreement, inventory_from_record
 
@@ -164,8 +163,6 @@ def _fixed_refusal(pin, inherited, context):
         return "console"
     if inherited:
         return None
-    if pin in RISKY_STRAPS.get(chip, []):
-        return "a boot strap"
     return "native USB" if pin in USB_PINS.get(chip, []) and (context["con"] or {}).get("u0") is not True else None
 
 
