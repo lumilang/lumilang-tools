@@ -1,0 +1,72 @@
+# DRAFT for excavator: replace each {{placeholder}} with an exposed entity or service, then delete this line.
+bindings:
+  # unknown; range unknown; unit unknown; read
+  status_text: "{{entity_status_text}}"
+  # Engine oil; range unknown; unit bar; read
+  eng_oil_bar: "{{entity_eng_oil_bar}}"
+  # Coolant; range unknown; unit °C; read
+  coolant_c: "{{entity_coolant_c}}"
+  # Engine; range unknown; unit rpm; read
+  eng_rpm: "{{entity_eng_rpm}}"
+  # Pump P1; range unknown; unit bar; read
+  p1_bar: "{{entity_p1_bar}}"
+  # Pump P2; range unknown; unit bar; read
+  p2_bar: "{{entity_p2_bar}}"
+  # Pilot; range unknown; unit bar; read
+  pilot_bar: "{{entity_pilot_bar}}"
+  # Hyd oil; range unknown; unit °C; read
+  hyd_oil_c: "{{entity_hyd_oil_c}}"
+  # Boom cyl; range unknown; unit bar; read
+  boom_bar: "{{entity_boom_bar}}"
+  # Arm cyl; range unknown; unit bar; read
+  arm_bar: "{{entity_arm_bar}}"
+  # Bucket cyl; range unknown; unit bar; read
+  bucket_bar: "{{entity_bucket_bar}}"
+  # Fuel; range unknown; unit %; read
+  fuel_pct: "{{entity_fuel_pct}}"
+  # DEF; range unknown; unit %; read
+  def_pct: "{{entity_def_pct}}"
+  # Battery; range unknown; unit V; read
+  batt_v: "{{entity_batt_v}}"
+  # Hours; range unknown; unit h; read
+  hours: "{{entity_hours}}"
+  # unknown; range -10..60 step 1; unit unknown; write
+  boom_deg: "{{entity_boom_deg}}"
+  # unknown; range 30..150 step 1; unit unknown; write
+  arm_deg: "{{entity_arm_deg}}"
+  # unknown; range 0..130 step 1; unit unknown; write
+  bucket_deg: "{{entity_bucket_deg}}"
+  # unknown; range unknown; unit unknown; write
+  grab: "{{entity_grab}}"
+actions:
+  # unknown; reports boom_deg (value)
+  boom.set:
+    - action: "{{service_boom_deg}}"
+      target: {entity_id: "{{entity_boom_deg}}"}
+  # unknown; reports arm_deg (value)
+  arm.set:
+    - action: "{{service_arm_deg}}"
+      target: {entity_id: "{{entity_arm_deg}}"}
+  # unknown; reports bucket_deg (value)
+  bucket.set:
+    - action: "{{service_bucket_deg}}"
+      target: {entity_id: "{{entity_bucket_deg}}"}
+state:
+  status_text: "All systems normal"
+  eng_oil_bar: 4.1
+  coolant_c: 88
+  eng_rpm: 1850
+  p1_bar: 286
+  p2_bar: 254
+  pilot_bar: 38
+  hyd_oil_c: 64
+  boom_bar: 212
+  arm_bar: 178
+  bucket_bar: 236
+  fuel_pct: 64
+  def_pct: 48
+  batt_v: 27.8
+  hours: 4812
+  boom_deg: 28
+  arm_deg: 82
+  bucket_deg: 95

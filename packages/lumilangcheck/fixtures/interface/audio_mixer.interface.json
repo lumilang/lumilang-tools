@@ -1,0 +1,461 @@
+{
+  "document": "audio_mixer",
+  "keys": [
+    {
+      "key": "xf",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -50,
+        "hi": 50,
+        "step": 1
+      },
+      "unit": "unknown",
+      "default": 0,
+      "label": "A / B",
+      "emit": "xf.set",
+      "writers": [
+        {
+          "node": "xfader",
+          "by": "drag",
+          "emit": "xf.set"
+        }
+      ]
+    },
+    {
+      "key": "master.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -60,
+        "hi": 10,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 0,
+      "label": "MASTER",
+      "emit": "master.v.set",
+      "instances": [
+        "master"
+      ],
+      "writers": [
+        {
+          "node": "master",
+          "by": "drag",
+          "emit": "master.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch1.fader.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -60,
+        "hi": 10,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 0,
+      "label": "CH 1",
+      "emit": "ch1.fader.v.set",
+      "instances": [
+        "ch1",
+        "ch1.fader"
+      ],
+      "writers": [
+        {
+          "node": "ch1.fader",
+          "by": "drag",
+          "emit": "ch1.fader.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch1.gain.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 3,
+      "label": "CH 1 / GAIN",
+      "emit": "ch1.gain.v.set",
+      "instances": [
+        "ch1",
+        "ch1.gain"
+      ],
+      "writers": [
+        {
+          "node": "ch1.gain.k",
+          "by": "drag",
+          "emit": "ch1.gain.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch1.eq.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 0,
+      "label": "CH 1 / EQ",
+      "emit": "ch1.eq.v.set",
+      "instances": [
+        "ch1",
+        "ch1.eq"
+      ],
+      "writers": [
+        {
+          "node": "ch1.eq.k",
+          "by": "drag",
+          "emit": "ch1.eq.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch2.fader.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -60,
+        "hi": 10,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": -6,
+      "label": "CH 2",
+      "emit": "ch2.fader.v.set",
+      "instances": [
+        "ch2",
+        "ch2.fader"
+      ],
+      "writers": [
+        {
+          "node": "ch2.fader",
+          "by": "drag",
+          "emit": "ch2.fader.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch2.gain.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 0,
+      "label": "CH 2 / GAIN",
+      "emit": "ch2.gain.v.set",
+      "instances": [
+        "ch2",
+        "ch2.gain"
+      ],
+      "writers": [
+        {
+          "node": "ch2.gain.k",
+          "by": "drag",
+          "emit": "ch2.gain.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch2.eq.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 2.5,
+      "label": "CH 2 / EQ",
+      "emit": "ch2.eq.v.set",
+      "instances": [
+        "ch2",
+        "ch2.eq"
+      ],
+      "writers": [
+        {
+          "node": "ch2.eq.k",
+          "by": "drag",
+          "emit": "ch2.eq.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch3.fader.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -60,
+        "hi": 10,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 4,
+      "label": "CH 3",
+      "emit": "ch3.fader.v.set",
+      "instances": [
+        "ch3",
+        "ch3.fader"
+      ],
+      "writers": [
+        {
+          "node": "ch3.fader",
+          "by": "drag",
+          "emit": "ch3.fader.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch3.gain.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": -3,
+      "label": "CH 3 / GAIN",
+      "emit": "ch3.gain.v.set",
+      "instances": [
+        "ch3",
+        "ch3.gain"
+      ],
+      "writers": [
+        {
+          "node": "ch3.gain.k",
+          "by": "drag",
+          "emit": "ch3.gain.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch3.eq.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": -4,
+      "label": "CH 3 / EQ",
+      "emit": "ch3.eq.v.set",
+      "instances": [
+        "ch3",
+        "ch3.eq"
+      ],
+      "writers": [
+        {
+          "node": "ch3.eq.k",
+          "by": "drag",
+          "emit": "ch3.eq.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch4.fader.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -60,
+        "hi": 10,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": -12,
+      "label": "CH 4",
+      "emit": "ch4.fader.v.set",
+      "instances": [
+        "ch4",
+        "ch4.fader"
+      ],
+      "writers": [
+        {
+          "node": "ch4.fader",
+          "by": "drag",
+          "emit": "ch4.fader.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch4.gain.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 6,
+      "label": "CH 4 / GAIN",
+      "emit": "ch4.gain.v.set",
+      "instances": [
+        "ch4",
+        "ch4.gain"
+      ],
+      "writers": [
+        {
+          "node": "ch4.gain.k",
+          "by": "drag",
+          "emit": "ch4.gain.v.set"
+        }
+      ]
+    },
+    {
+      "key": "ch4.eq.v",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -12,
+        "hi": 12,
+        "step": 0.5
+      },
+      "unit": "unknown",
+      "default": 0,
+      "label": "CH 4 / EQ",
+      "emit": "ch4.eq.v.set",
+      "instances": [
+        "ch4",
+        "ch4.eq"
+      ],
+      "writers": [
+        {
+          "node": "ch4.eq.k",
+          "by": "drag",
+          "emit": "ch4.eq.v.set"
+        }
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "name": "ch1.gain.turn",
+      "role": "read",
+      "depends_on": [
+        "ch1.gain.v"
+      ]
+    },
+    {
+      "name": "ch1.eq.turn",
+      "role": "read",
+      "depends_on": [
+        "ch1.eq.v"
+      ]
+    },
+    {
+      "name": "ch1.vu.level",
+      "role": "read",
+      "depends_on": [
+        "ch1.fader.v",
+        "ch1.gain.v",
+        "xf",
+        "master.v"
+      ]
+    },
+    {
+      "name": "ch2.gain.turn",
+      "role": "read",
+      "depends_on": [
+        "ch2.gain.v"
+      ]
+    },
+    {
+      "name": "ch2.eq.turn",
+      "role": "read",
+      "depends_on": [
+        "ch2.eq.v"
+      ]
+    },
+    {
+      "name": "ch2.vu.level",
+      "role": "read",
+      "depends_on": [
+        "ch2.fader.v",
+        "ch2.gain.v",
+        "xf",
+        "master.v"
+      ]
+    },
+    {
+      "name": "ch3.gain.turn",
+      "role": "read",
+      "depends_on": [
+        "ch3.gain.v"
+      ]
+    },
+    {
+      "name": "ch3.eq.turn",
+      "role": "read",
+      "depends_on": [
+        "ch3.eq.v"
+      ]
+    },
+    {
+      "name": "ch3.vu.level",
+      "role": "read",
+      "depends_on": [
+        "ch3.fader.v",
+        "ch3.gain.v",
+        "xf",
+        "master.v"
+      ]
+    },
+    {
+      "name": "ch4.gain.turn",
+      "role": "read",
+      "depends_on": [
+        "ch4.gain.v"
+      ]
+    },
+    {
+      "name": "ch4.eq.turn",
+      "role": "read",
+      "depends_on": [
+        "ch4.eq.v"
+      ]
+    },
+    {
+      "name": "ch4.vu.level",
+      "role": "read",
+      "depends_on": [
+        "ch4.fader.v",
+        "ch4.gain.v",
+        "xf",
+        "master.v"
+      ]
+    },
+    {
+      "name": "mix.level",
+      "role": "read",
+      "depends_on": [
+        "master.v",
+        "ch1.fader.v",
+        "ch2.fader.v",
+        "xf",
+        "ch3.fader.v",
+        "ch4.fader.v"
+      ]
+    }
+  ],
+  "verbs": []
+}

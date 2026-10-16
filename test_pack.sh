@@ -26,6 +26,7 @@ npx --no-install lumilang-format ok.lumi.json > fmt.lumi.json && npx --no-instal
 npx --no-install lumilang-lsp --help | grep -q "^usage: lumilang-lsp --stdio" || fail "npx lumilang-lsp --help"
 npx --no-install lumilanglib --help | grep -q "^usage: lumilanglib resolve" || fail "npx lumilanglib --help"
 npx --no-install board-import --help | grep -q "^usage: board-import" || fail "npx board-import --help"
+npx --no-install lumilanginterface --help | grep -q "^usage: lumilanginterface" || fail "npx lumilanginterface --help"
 node --input-type=module -e '
   const fc = await import("@lumilang/check");
   const { formatJson } = await import("@lumilang/format");

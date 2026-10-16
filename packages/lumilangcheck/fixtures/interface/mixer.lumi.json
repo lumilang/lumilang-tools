@@ -1,0 +1,350 @@
+{
+  "lumilang": 1,
+  "id": "mixer",
+  "classes": {
+    "reading": { "font": "title" },
+    "unit": { "color": "muted", "font": "label" },
+    "legend": { "font": "caption", "color": "muted" },
+    "grip": { "stroke_color": "outline", "stroke_width": 1 },
+    "cap": {
+      "background_color": "surface_3",
+      "gradient_to": "surface_1",
+      "gradient_direction": "to_bottom",
+      "border_width": 1,
+      "border_color": "outline",
+      "while": [{ "state": "dragging", "border_color": "accent" }]
+    }
+  },
+  "components": {
+    "vu_meter": {
+      "params": { "db": -60, "seed": 0 },
+      "classes": {
+        "cell": { "width": "100%", "height": "8%", "border_radius": "0.3mm" },
+        "dim": { "background_opacity": 25 }
+      },
+      "root": {
+        "type": "shapes",
+        "width": "3mm",
+        "height": "fill",
+        "binding": {
+          "level": {
+            "expr": "clamp(floor((db + 8 * rand(floor(g.uptime / 100) + seed) + 22) / 4), 0, 10)"
+          }
+        },
+        "children": [
+          {
+            "type": "repeat",
+            "count": 7,
+            "children": [
+              {
+                "type": "box",
+                "class": ["cell", { "expr": "level > i + 0", "else": "dim" }],
+                "style": { "background_color": "ok" },
+                "at": { "x": 50, "y": { "expr": "95 - (i + 0) * 10" } }
+              }
+            ]
+          },
+          {
+            "type": "repeat",
+            "count": 2,
+            "children": [
+              {
+                "type": "box",
+                "class": ["cell", { "expr": "level > i + 7", "else": "dim" }],
+                "style": { "background_color": "warn" },
+                "at": { "x": 50, "y": { "expr": "95 - (i + 7) * 10" } }
+              }
+            ]
+          },
+          {
+            "type": "repeat",
+            "count": 1,
+            "children": [
+              {
+                "type": "box",
+                "class": ["cell", { "expr": "level > i + 9", "else": "dim" }],
+                "style": { "background_color": "danger" },
+                "at": { "x": 50, "y": { "expr": "95 - (i + 9) * 10" } }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "row",
+    "width": "fill",
+    "height": "fill",
+    "padding": "1.5mm",
+    "align": "center",
+    "justify": "space_between",
+    "children": [
+      {
+        "type": "col",
+        "gap": "1mm",
+        "align": "center",
+        "children": [
+          {
+            "type": "row",
+            "gap": "0.5mm",
+            "align": "end",
+            "children": [
+              {
+                "type": "label",
+                "id": "gain_txt",
+                "class": "reading",
+                "text_align": "end",
+                "text": { "$": "gain", "min": -12, "max": 12, "step": 0.5 }
+              },
+              { "type": "label", "class": "unit", "text": "dB" }
+            ]
+          },
+          {
+            "type": "box",
+            "id": "eq_low",
+            "width": "25mm",
+            "height": "25mm",
+            "padding": 0,
+            "drag": {
+              "mode": "relative",
+              "slop": "2mm",
+              "zone": { "pad": "2mm" },
+              "y": {
+                "set": "gain",
+                "min": -12,
+                "max": 12,
+                "step": 0.5,
+                "direction": "to_top",
+                "travel": "25mm"
+              }
+            },
+            "on": { "drag_end": "eq.low" },
+            "children": [
+              {
+                "width": "100%",
+                "height": "100%",
+                "at": [50, 50],
+                "type": "line",
+                "id": "minor",
+                "style": { "stroke_color": "muted", "stroke_width": 1 },
+                "ticks": { "count": 13, "from": 120, "to": 60, "inner": 40, "outer": 44 }
+              },
+              {
+                "width": "100%",
+                "height": "100%",
+                "at": [50, 50],
+                "type": "line",
+                "id": "major",
+                "style": { "stroke_color": "fg", "stroke_width": 2 },
+                "ticks": { "count": 5, "from": 120, "to": 60, "inner": 38, "outer": 45 }
+              },
+              {
+                "width": "100%",
+                "height": "100%",
+                "at": [50, 50],
+                "type": "polygon",
+                "id": "detent",
+                "style": { "fill_color": "fg" },
+                "points": [
+                  { "radius": 50, "angle": 265 },
+                  { "radius": 50, "angle": 275 },
+                  { "radius": 46, "angle": 270 }
+                ]
+              },
+              {
+                "type": "box",
+                "id": "skirt",
+                "width": "16mm",
+                "height": "16mm",
+                "at": [50, 50],
+                "style": {
+                  "background_color": "surface_2",
+                  "border_radius": "8mm",
+                  "border_width": 1,
+                  "border_color": "outline",
+                  "while": [{ "state": "dragging", "border_color": "accent" }]
+                }
+              },
+              {
+                "type": "box",
+                "id": "cap",
+                "class": "cap",
+                "width": "12.5mm",
+                "height": "12.5mm",
+                "at": [50, 50],
+                "style": { "border_radius": "6.25mm" }
+              },
+              {
+                "width": "100%",
+                "height": "100%",
+                "at": [50, 50],
+                "type": "line",
+                "id": "pointer",
+                "style": { "stroke_color": "fg", "stroke_width": "0.7mm" },
+                "points": [{ "radius": 8, "angle": 270 }, { "radius": 30, "angle": 270 }],
+                "rotate": { "expr": "gain * 12.5", "ease": {} }
+              }
+            ]
+          },
+          { "type": "label", "class": "legend", "text": "LOW" }
+        ]
+      },
+      {
+        "type": "col",
+        "gap": "1mm",
+        "align": "center",
+        "children": [
+          {
+            "type": "row",
+            "gap": "0.5mm",
+            "align": "end",
+            "children": [
+              {
+                "type": "label",
+                "id": "fader_txt",
+                "class": "reading",
+                "text_align": "end",
+                "text": { "$": "fader", "min": -60, "max": 10, "step": 0.5 }
+              },
+              { "type": "label", "class": "unit", "text": "dB" }
+            ]
+          },
+          {
+            "type": "box",
+            "id": "ch1",
+            "width": "24mm",
+            "height": "27mm",
+            "padding": "3mm",
+            "drag": {
+              "y": { "set": "fader", "min": -60, "max": 10, "step": 0.5, "direction": "to_top" }
+            },
+            "on": { "drag_end": "fader.set" },
+            "children": [
+              {
+                "type": "scale",
+                "id": "f_scale",
+                "width": "3mm",
+                "height": "100%",
+                "at": [30, 50],
+                "style": { "scale_color": "muted", "scale_width": 1, "scale_tick_length": "1.5mm" },
+                "scale_mode": "vertical_left",
+                "scale_labels": false,
+                "min": -60,
+                "max": 10,
+                "scale_ticks": 15,
+                "scale_major_every": 2
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "+10",
+                "at": { "x": 8, "y": { "expr": "0 * 100 / 70" } }
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "0",
+                "at": { "x": 8, "y": { "expr": "10 * 100 / 70" } }
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "-10",
+                "at": { "x": 8, "y": { "expr": "20 * 100 / 70" } }
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "-20",
+                "at": { "x": 8, "y": { "expr": "30 * 100 / 70" } }
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "-30",
+                "at": { "x": 8, "y": { "expr": "40 * 100 / 70" } }
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "-40",
+                "at": { "x": 8, "y": { "expr": "50 * 100 / 70" } }
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "-50",
+                "at": { "x": 8, "y": { "expr": "60 * 100 / 70" } }
+              },
+              {
+                "type": "label",
+                "class": "legend",
+                "text": "-60",
+                "at": { "x": 8, "y": { "expr": "70 * 100 / 70" } }
+              },
+              {
+                "type": "box",
+                "id": "slot",
+                "width": "1.6mm",
+                "height": "100%",
+                "at": [58, 50],
+                "style": {
+                  "background_color": "bg",
+                  "border_radius": "0.8mm",
+                  "border_width": 1,
+                  "border_color": "outline"
+                }
+              },
+              {
+                "type": "vu_meter",
+                "id": "vu",
+                "db": { "expr": "fader" },
+                "height": "100%",
+                "at": [94, 50]
+              },
+              {
+                "type": "box",
+                "id": "f_cap",
+                "class": "cap",
+                "width": "7.5mm",
+                "height": "6mm",
+                "padding": 0,
+                "at": { "x": 58, "y": { "expr": "(10 - fader) * 100 / 70", "ease": {} } },
+                "style": { "border_radius": "1mm" },
+                "children": [
+                  {
+                    "type": "line",
+                    "class": "grip",
+                    "width": "100%",
+                    "height": "100%",
+                    "at": [50, 50],
+                    "points": [[15, 22], [85, 22]]
+                  },
+                  {
+                    "type": "line",
+                    "id": "index",
+                    "width": "100%",
+                    "height": "100%",
+                    "at": [50, 50],
+                    "style": { "stroke_color": "fg", "stroke_width": 2 },
+                    "points": [[5, 50], [95, 50]]
+                  },
+                  {
+                    "type": "line",
+                    "class": "grip",
+                    "width": "100%",
+                    "height": "100%",
+                    "at": [50, 50],
+                    "points": [[15, 78], [85, 78]]
+                  }
+                ]
+              }
+            ]
+          },
+          { "type": "label", "class": "legend", "text": "CH 1" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "xf": 0,
+  "master.v": 0,
+  "ch1.fader.v": 0,
+  "ch1.gain.v": 3,
+  "ch1.eq.v": 0,
+  "ch2.fader.v": -6,
+  "ch2.gain.v": 0,
+  "ch2.eq.v": 2.5,
+  "ch3.fader.v": 4,
+  "ch3.gain.v": -3,
+  "ch3.eq.v": -4,
+  "ch4.fader.v": -12,
+  "ch4.gain.v": 6,
+  "ch4.eq.v": 0
+}

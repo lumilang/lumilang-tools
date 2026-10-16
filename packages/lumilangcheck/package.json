@@ -9,7 +9,8 @@
   "types": "./types/lumilangcheck.d.ts",
   "bin": {
     "lumilangcheck": "cli.js",
-    "lumilanglib": "libcli.js"
+    "lumilanglib": "libcli.js",
+    "lumilanginterface": "interfacecli.js"
   },
   "exports": {
     ".": {
@@ -39,6 +40,10 @@
     "./schemacheck": {
       "types": "./types/schemacheck.d.ts",
       "default": "./schemacheck.js"
+    },
+    "./lumilanginterface": {
+      "types": "./types/lumilanginterface.d.ts",
+      "default": "./lumilanginterface.js"
     },
     "./lumilanglib": {
       "types": "./types/lumilanglib.d.ts",
