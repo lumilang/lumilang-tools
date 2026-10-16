@@ -1,7 +1,7 @@
 // The probe's shortlist, moved to the server (decided 2026-10-13: the API ranks, the probe measures): the candidate pin
 // maps of corpus.json scored against a pin inventory; the probe no longer ranks, and unlike it a data line held low rules
 // no map out. python/board_rank.py is its twin; both are held to vectors/rank.json, and test/rank.test.js to the
-// shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38 @req SRV-77 @req SRV-78
+// shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38 @req SRV-77 @req SRV-78 @req SRV-79
 
 import { classifyAnswer, i2cScans, identityFamily, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import { decayClass, driveOrder, foldDecay, parseDecayPins, parsePins } from "./index.js";
@@ -293,7 +293,7 @@ export function agreement(inv, file, fit = null, rarity = null) {
   const auxiliary = auxiliaryAgreeing(inv, file).length;
   if (auxiliary) aspects.aux = "agree";
   const agree = agreeCount(aspects);
-  return { aspects, agree, weak: agree < WEAK_BELOW, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, aux: auxiliary, memory_off: memoryOff, contradictions };
+  return { aspects, agree, weak: agree < WEAK_BELOW || file?.unverified === true, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, aux: auxiliary, memory_off: memoryOff, contradictions };
 }
 
 function touchBus(list, sda, scl, get) {
@@ -305,7 +305,7 @@ function touchBus(list, sda, scl, get) {
  * The probe's shortlist for an inventory {chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus,
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
- * (the one file the touch bus named), `pin inventory` (promoted files, before corpus maps unless a map's touch part is confirmed further) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW), `touch_confirmed` (touchConfirmed(), 0 to 2) and
+ * (the one file the touch bus named), `pin inventory` (promoted files, before corpus maps unless a map's touch part is confirmed further) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW, or a candidate flagged `unverified`: a reference-corpus map no probe has driven, MR-54), `touch_confirmed` (touchConfirmed(), 0 to 2) and
  * `aspects` (agreement()). `options.exclude` is a list of ids left out of the corpus before ranking, with every entry that lists one as an alias (a held-out board in an evaluation); a board flagged `probe: answer_key` is ranked like any other. Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair its file or a reference states (touchConfirmed(): 2 by a matching identity read, 1 by address), then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then the more auxiliary pins agreeing (`aux`, MR-51), then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered; so is a map whose backlight is not the found one (`by: "pins"`, `found`).
  * With `{explain: true}` the result also carries `explain` (rank-explain/1: the ruled-out boards, the matcher and corpus identity, the size bound, the aux technique's `tid` line) and each candidate its own `explain`; the ranking itself is the same.

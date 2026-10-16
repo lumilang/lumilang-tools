@@ -264,6 +264,26 @@ class AnswerKeys(unittest.TestCase):
         self.assertEqual((found["id"], found["sig"], found["aliases"]), ("key", [1, 2, -2, 3, 4, -1, 5, -1], "board file, unverified"))
 
 
+class ReferenceMaps(unittest.TestCase):
+    def test_a_reference_board_with_a_complete_map_and_new_wiring_is_an_unverified_candidate(self):
+        import tempfile
+        pins = {"sck": 1, "mosi": 2, "miso": -1, "cs": 3, "dc": 4, "rst": 5, "backlight": 6}
+        board = lambda name, **change: {"id": name, "mcu": "ESP32-S3", "panel": {"bus": "spi", "controller": "ST7789", "width": 240, "height": 320}, "pins": {**pins, **change}}  # noqa: E731
+        boards = [board("fresh", sck=11), board("twin_of_fresh", sck=11), board("same_wiring"), board("same_but_none", miso=-2), board("no_dc", dc=None),
+                  {**board("no_chip", sck=12), "mcu": "unknown"}, {**board("no_controller", sck=13), "panel": {"bus": "spi"}}]
+        existing = {"id": "have", "bus": "spi", "sig": [1, 2, -1, 3, 4, 5, 6, -1], "data": [-1] * 16, "data_width": 0}
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "board-corpus.json")
+            json.dump({"boards": boards}, open(path, "w"))
+            corpus = bcorp.reference_maps(path, {"candidates": [existing], "boards": []})
+        (added,) = corpus["candidates"][1:]
+        self.assertEqual((added["id"], added["unverified"], added["controller"], added["sig"][:2]), ("fresh", True, "ST7789", [11, 2]))
+
+    def test_the_corpus_has_the_owner_crowpanel_as_an_unverified_candidate(self):
+        found = {entry["id"]: entry for entry in json.load(open(os.path.join(ROOT, "corpus.json")))["candidates"]}
+        self.assertEqual((found["elecrow_crowpanel_128_rotary"]["unverified"], found["elecrow_crowpanel_128_rotary"]["sig"][:2]), (True, [10, 11]))
+
+
 class Transcript(unittest.TestCase):
     def test_bound_and_credentials(self):
         text = "\n".join(["a", "setup ssid=x pass=y", "b", "c"])

@@ -79,11 +79,11 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(reversed), ids(corpus));
   const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
   assert.deepEqual(ids(bareNm), ids(corpus), "a file that states no flash or PSRAM is not ranked below one that does");
-  assert.deepEqual(ids(corpus), ["lilygo_t_qt_pro", "tft_espi_setup70h_esp32_s3_gc9a01", "nm-epd-420", "esp32_1732s019", "esp32_2424012", "lilygo_t_display_s3"]);
+  assert.deepEqual(ids(corpus), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "tft_espi_setup70h_esp32_s3_gc9a01", "nm-epd-420", "elecrow_crowpanel_epaper_154", "esp32_1732s019"]);
 });
 
 test("the corpus is the one the probe compiled: its counts", () => {
-  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 159, 38]);
+  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 177, 38]);
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
@@ -323,7 +323,7 @@ test("a board file marked probe: answer_key is ranked like any other, and `exclu
   const wizeeInventory = br.inventoryFromRecord(wizee.record, {}, wizee.lines);
   const ids = (options) => idsOf(br.rankPinMaps(wizeeInventory, corpus, options).candidates);
   assert.ok(ids().includes("dis03024h"), "the owner's own board file is offered");
-  assert.deepEqual(ids({ exclude: ["dis03024h"] }), ids().filter((id) => id !== "dis03024h"));
+  assert.deepEqual(ids({ exclude: ["dis03024h"] }).slice(0, ids().length - 1), ids().filter((id) => id !== "dis03024h"));
   const sevenInchInventory = br.inventoryFromRecord(crowPanelSeven.record, {}, crowPanelSeven.lines);
   assert.ok(idsOf(br.rankPinMaps(sevenInchInventory, corpus).candidates).includes("dis08070h"));
   assert.ok(!idsOf(br.rankPinMaps(sevenInchInventory, corpus, { exclude: ["dis08070h"] }).candidates).includes("dis08070h"));

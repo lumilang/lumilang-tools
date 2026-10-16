@@ -422,7 +422,7 @@ def agreement(inv, board_file, fit=None, rarity=None):
     if auxiliary:
         aspects["aux"] = "agree"
     agree = _agree_count(aspects)
-    return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW,
+    return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW or board_file.get("unverified") is True,
             "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "aux": auxiliary, "memory_off": memory_off, "contradictions": contradictions}
 
 

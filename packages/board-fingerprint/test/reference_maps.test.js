@@ -1,0 +1,32 @@
+// A reference-corpus board with a complete display map is a drive candidate the ranker offers weak, so the probe can try it. @req SRV-36
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as br from "../rank.js";
+
+const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+const corpus = read("../corpus.json"), owner = read("../fixtures/owner/crowpanel_128_offer.json").record;
+const unverified = corpus.candidates.filter((candidate) => candidate.unverified === true);
+
+test("MR-54: every unverified candidate is a complete map with a known chip and wiring no other candidate has", () => {
+  assert.ok(unverified.some((candidate) => candidate.id === "elecrow_crowpanel_128_rotary"));
+  const wiring = corpus.candidates.map((candidate) => JSON.stringify([candidate.bus, candidate.sig.map((pin) => Math.max(pin, -1)), candidate.data.slice(0, candidate.data_width).map((pin) => Math.max(pin, -1))]));
+  assert.equal(new Set(wiring).size, wiring.length);
+  for (const candidate of unverified) {
+    assert.ok(candidate.chip && candidate.controller !== "unknown", candidate.id);
+    assert.ok(br.scoreMap(candidate, { chip: candidate.chip, pins: Object.fromEntries(Array.from({ length: 49 }, (_, pin) => [String(pin), { state: "free" }])), taken: [] }, true).score >= 0, `${candidate.id} is drivable`);
+  }
+});
+
+test("the owner's CrowPanel 1.28 is offered, weak, among the first six, and a C3 record does not offer it", () => {
+  const offered = br.rankPinMaps(br.inventoryFromRecord(owner), corpus).candidates, crow = offered.find((candidate) => candidate.id === "elecrow_crowpanel_128_rotary");
+  assert.ok(crow && crow.weak === true, "offered and weak");
+  const onC3 = br.rankPinMaps(br.inventoryFromRecord({ ...owner, chip: "ESP32-C3" }), corpus);
+  assert.ok(!onC3.candidates.some((candidate) => candidate.id === "elecrow_crowpanel_128_rotary") && onC3.ruled_out.some((entry) => entry.id === "elecrow_crowpanel_128_rotary" && entry.by === "chip"));
+});
+
+test("an unverified map is weak whatever else agrees", () => {
+  const map = unverified.find((candidate) => candidate.id === "elecrow_crowpanel_128_rotary");
+  const inventory = br.inventoryFromRecord(owner), agreement = br.agreement(inventory, map, br.scoreMap(map, inventory, true));
+  assert.ok(agreement.agree >= br.WEAK_BELOW && agreement.weak === true);
+});

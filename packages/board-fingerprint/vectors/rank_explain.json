@@ -272,8 +272,8 @@
      "esp32_s3_rpi_dpi",
      "wywy_esp32s3_hmi_devkit",
      "zx7d00ce01s",
-     "esp32_4827a043",
-     "dlc35010r"
+     "elecrow_crowpanel_21_rotary",
+     "waveshare_esp32_s3_touch_lcd_4b"
     ],
     "candidates": [
      {
@@ -637,7 +637,7 @@
      },
      {
       "rank": 4,
-      "summary": "zx7d00ce01s: score 19, agrees on pins (weak); above esp32_4827a043 on score (19 against 17)",
+      "summary": "zx7d00ce01s: score 19, agrees on pins (weak); above elecrow_crowpanel_21_rotary on score (19 against 18)",
       "score": 19,
       "agree": 1,
       "aspects": {
@@ -742,10 +742,10 @@
        }
       },
       "above": {
-       "id": "esp32_4827a043",
+       "id": "elecrow_crowpanel_21_rotary",
        "step": "score",
        "mine": 19,
-       "theirs": 17,
+       "theirs": 18,
        "equal_before": [
         "evidence",
         "touch_confirmed"
@@ -756,23 +756,23 @@
      },
      {
       "rank": 5,
-      "summary": "esp32_4827a043: score 17, agrees on pins (weak); above dlc35010r on memory_off (0 against 1)",
-      "score": 17,
-      "agree": 1,
+      "summary": "elecrow_crowpanel_21_rotary: score 18, agrees on chip, pins, disagrees on flash (weak); above waveshare_esp32_s3_touch_lcd_4b on id (elecrow_crowpanel_21_rotary against waveshare_esp32_s3_touch_lcd_4b)",
+      "score": 18,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "contradict",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 4,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -810,37 +810,36 @@
        },
        "pins": {
         "verdict": "agree",
-        "points": 17,
+        "points": 18,
         "evidence": {
          "signal_loaded": [
-          21,
-          17,
-          2
-         ],
-         "data_loaded": [
-          5,
-          6,
           7,
           15,
-          16,
-          4,
-          8,
+          6
+         ],
+         "data_loaded": [
           3,
+          8,
+          18,
+          17,
+          14,
+          13,
+          12,
+          11,
+          10,
           9,
-          1,
-          14
+          5,
+          21
          ],
          "common_loaded": [
-          47,
-          48,
-          45,
-          46,
-          42,
-          39,
+          40,
           41,
-          40
+          46,
+          45,
+          48,
+          47
          ],
-         "claimed": 22,
+         "claimed": 21,
          "failed": null
         }
        },
@@ -856,30 +855,38 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "stated": [],
+         "stated": [
+          4,
+          42,
+          43
+         ],
          "agreeing": []
         }
        }
       },
       "above": {
-       "id": "dlc35010r",
-       "step": "memory_off",
-       "mine": 0,
-       "theirs": 1,
+       "id": "waveshare_esp32_s3_touch_lcd_4b",
+       "step": "id",
+       "mine": "elecrow_crowpanel_21_rotary",
+       "theirs": "waveshare_esp32_s3_touch_lcd_4b",
        "equal_before": [
         "evidence",
         "touch_confirmed",
-        "score"
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
        ],
-       "rule": "fewer first"
+       "rule": "earlier id first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "dlc35010r: score 17, agrees on chip, psram, pins, disagrees on flash; last on the shortlist",
-      "score": 17,
-      "agree": 3,
+      "summary": "waveshare_esp32_s3_touch_lcd_4b: score 18, agrees on chip, pins, disagrees on flash (weak); last on the shortlist",
+      "score": 18,
+      "agree": 2,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -900,10 +907,10 @@
         }
        },
        "psram": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 8,
+         "board_mb": null,
          "record_mb": 8,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -913,12 +920,7 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "pins": [
-          38,
-          39,
-          -2,
-          -2
-         ],
+         "pins": null,
          "unmeasured": null
         }
        },
@@ -926,50 +928,46 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_pair": [
-          38,
-          39
-         ],
+         "board_pair": null,
          "record_pair": null,
          "seen": [],
-         "declared": [
-          "38"
-         ],
+         "declared": [],
          "matched": [],
          "weight": 0
         }
        },
        "pins": {
         "verdict": "agree",
-        "points": 17,
+        "points": 18,
         "evidence": {
          "signal_loaded": [
-          18
-         ],
-         "data_loaded": [
-          21,
-          14,
-          13,
-          12,
-          11,
-          10,
-          9,
+          17,
           3,
-          8,
-          16,
-          15,
-          7,
-          6,
-          5,
+          9,
           4
          ],
-         "common_loaded": [
-          48,
-          45,
-          46,
-          47
+         "data_loaded": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          21,
+          8,
+          18,
+          2,
+          1
          ],
-         "claimed": 20,
+         "common_loaded": [
+          46,
+          45,
+          38,
+          39,
+          40,
+          41,
+          42
+         ],
+         "claimed": 21,
          "failed": null
         }
        },
@@ -991,17 +989,7 @@
        }
       },
       "above": null,
-      "unmeasured": [
-       {
-        "aspect": "i2c",
-        "needs": "touch_sig",
-        "changes": [
-         "agree",
-         "touch_confirmed",
-         "i2c_weight"
-        ]
-       }
-      ]
+      "unmeasured": []
      }
     ],
     "explain": {
@@ -1011,13 +999,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 16 ruled out",
-     "ruled_out_total": 16,
+     "summary": "6 offered, 18 ruled out",
+     "ruled_out_total": 18,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -1065,6 +1053,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -1093,20 +1091,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "makerfabs_esp32c3_tft_touch_spi",
-       "source": "board file",
-       "by": "chip",
-       "summary": "makerfabs_esp32c3_tft_touch_spi: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 8,
+      "ruled_out": 10,
       "addresses": 0
      },
      "tid": {
@@ -2056,14 +2044,34 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 6 ruled out",
-     "ruled_out_total": 6,
+     "summary": "6 offered, 8 ruled out",
+     "ruled_out_total": 8,
      "ruled_out": [
+      {
+       "id": "m5stack_papermono",
+       "source": "board file",
+       "by": "chip",
+       "summary": "m5stack_papermono: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32",
+       "evidence": {
+        "board": "ESP32-S3",
+        "record": "ESP32"
+       }
+      },
+      {
+       "id": "seeed_reterminal_sticky",
+       "source": "board file",
+       "by": "chip",
+       "summary": "seeed_reterminal_sticky: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32",
+       "evidence": {
+        "board": "ESP32-S3",
+        "record": "ESP32"
+       }
+      },
       {
        "id": "esp32-4848s040c",
        "source": "pin inventory",
@@ -2416,10 +2424,10 @@
     "ids": [
      "tft_espi_setup212_lilygo_t_picopro",
      "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+     "elecrow_crowpanel_epaper_154",
      "esp32_1732s019",
      "ibubly",
-     "lilygo_t_qt_pro",
-     "tft_espi_setup210_lilygo_t_embed_s3"
+     "lilygo_t_qt_pro"
     ],
     "candidates": [
      {
@@ -2532,7 +2540,7 @@
      },
      {
       "rank": 2,
-      "summary": "tft_espi_setup302_waveshare_esp32s3_gc9a01: score 14, agrees on chip, pins; above esp32_1732s019 on score (14 against 12)",
+      "summary": "tft_espi_setup302_waveshare_esp32s3_gc9a01: score 14, agrees on chip, pins; above elecrow_crowpanel_epaper_154 on score (14 against 12)",
       "score": 14,
       "agree": 2,
       "aspects": {
@@ -2621,7 +2629,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "score",
        "mine": 14,
        "theirs": 12,
@@ -2635,6 +2643,115 @@
      },
      {
       "rank": 3,
+      "summary": "elecrow_crowpanel_epaper_154: score 12, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 12,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 12,
+        "evidence": {
+         "signal_loaded": [
+          12,
+          11,
+          14,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 4,
       "summary": "esp32_1732s019: score 12, agrees on chip, pins; above ibubly on id (esp32_1732s019 against ibubly)",
       "score": 12,
       "agree": 2,
@@ -2741,7 +2858,7 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
+      "rank": 5,
       "summary": "ibubly: score 12, agrees on pins (weak); above lilygo_t_qt_pro on id (ibubly against lilygo_t_qt_pro)",
       "score": 12,
       "agree": 1,
@@ -2848,8 +2965,8 @@
       "unmeasured": []
      },
      {
-      "rank": 5,
-      "summary": "lilygo_t_qt_pro: score 12, agrees on pins (weak); above tft_espi_setup210_lilygo_t_embed_s3 on id (lilygo_t_qt_pro against tft_espi_setup210_lilygo_t_embed_s3)",
+      "rank": 6,
+      "summary": "lilygo_t_qt_pro: score 12, agrees on pins (weak); last on the shortlist",
       "score": 12,
       "agree": 1,
       "aspects": {
@@ -2936,113 +3053,6 @@
         }
        }
       },
-      "above": {
-       "id": "tft_espi_setup210_lilygo_t_embed_s3",
-       "step": "id",
-       "mine": "lilygo_t_qt_pro",
-       "theirs": "tft_espi_setup210_lilygo_t_embed_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "tft_espi_setup210_lilygo_t_embed_s3: score 12, agrees on chip, pins; last on the shortlist",
-      "score": 12,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 12,
-        "evidence": {
-         "signal_loaded": [
-          12,
-          11,
-          10,
-          13,
-          9,
-          15
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 6,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -3054,13 +3064,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 16 ruled out",
-     "ruled_out_total": 16,
+     "summary": "6 offered, 18 ruled out",
+     "ruled_out_total": 18,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -3108,6 +3118,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -3136,20 +3156,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "makerfabs_esp32c3_tft_touch_spi",
-       "source": "board file",
-       "by": "chip",
-       "summary": "makerfabs_esp32c3_tft_touch_spi: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 8,
+      "ruled_out": 10,
       "addresses": 0
      },
      "tid": {
@@ -4111,13 +4121,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 17 ruled out",
-     "ruled_out_total": 17,
+     "summary": "6 offered, 19 ruled out",
+     "ruled_out_total": 19,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -4187,6 +4197,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -4205,20 +4225,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "esp32_s2_kaluga_kit",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_s2_kaluga_kit: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 9,
+      "ruled_out": 11,
       "addresses": 0
      },
      "tid": {
@@ -4511,9 +4521,9 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
      "summary": "refused: the board file esp32-4848s040c is on the rgb bus, which this chip cannot drive",
@@ -5045,13 +5055,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "2 offered, 74 ruled out, backlight filter applied",
-     "ruled_out_total": 74,
+     "summary": "2 offered, 89 ruled out, backlight filter applied",
+     "ruled_out_total": 89,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -5140,7 +5150,7 @@
       }
      ],
      "truncated": {
-      "ruled_out": 66,
+      "ruled_out": 81,
       "addresses": 0
      },
      "tid": {
@@ -5426,8 +5436,8 @@
      "esp32_s3_rpi_dpi",
      "wywy_esp32s3_hmi_devkit",
      "zx7d00ce01s",
-     "esp32_4827a043",
-     "dlc35010r"
+     "elecrow_crowpanel_21_rotary",
+     "waveshare_esp32_s3_touch_lcd_4b"
     ],
     "candidates": [
      {
@@ -5791,7 +5801,7 @@
      },
      {
       "rank": 4,
-      "summary": "zx7d00ce01s: score 19, agrees on pins (weak); above esp32_4827a043 on score (19 against 17)",
+      "summary": "zx7d00ce01s: score 19, agrees on pins (weak); above elecrow_crowpanel_21_rotary on score (19 against 18)",
       "score": 19,
       "agree": 1,
       "aspects": {
@@ -5896,10 +5906,10 @@
        }
       },
       "above": {
-       "id": "esp32_4827a043",
+       "id": "elecrow_crowpanel_21_rotary",
        "step": "score",
        "mine": 19,
-       "theirs": 17,
+       "theirs": 18,
        "equal_before": [
         "evidence",
         "touch_confirmed"
@@ -5910,23 +5920,23 @@
      },
      {
       "rank": 5,
-      "summary": "esp32_4827a043: score 17, agrees on pins (weak); above dlc35010r on memory_off (0 against 1)",
-      "score": 17,
-      "agree": 1,
+      "summary": "elecrow_crowpanel_21_rotary: score 18, agrees on chip, pins, disagrees on flash (weak); above waveshare_esp32_s3_touch_lcd_4b on id (elecrow_crowpanel_21_rotary against waveshare_esp32_s3_touch_lcd_4b)",
+      "score": 18,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "contradict",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 4,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -5964,37 +5974,36 @@
        },
        "pins": {
         "verdict": "agree",
-        "points": 17,
+        "points": 18,
         "evidence": {
          "signal_loaded": [
-          21,
-          17,
-          2
-         ],
-         "data_loaded": [
-          5,
-          6,
           7,
           15,
-          16,
-          4,
-          8,
+          6
+         ],
+         "data_loaded": [
           3,
+          8,
+          18,
+          17,
+          14,
+          13,
+          12,
+          11,
+          10,
           9,
-          1,
-          14
+          5,
+          21
          ],
          "common_loaded": [
-          47,
-          48,
-          45,
-          46,
-          42,
-          39,
+          40,
           41,
-          40
+          46,
+          45,
+          48,
+          47
          ],
-         "claimed": 22,
+         "claimed": 21,
          "failed": null
         }
        },
@@ -6010,30 +6019,38 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "stated": [],
+         "stated": [
+          4,
+          42,
+          43
+         ],
          "agreeing": []
         }
        }
       },
       "above": {
-       "id": "dlc35010r",
-       "step": "memory_off",
-       "mine": 0,
-       "theirs": 1,
+       "id": "waveshare_esp32_s3_touch_lcd_4b",
+       "step": "id",
+       "mine": "elecrow_crowpanel_21_rotary",
+       "theirs": "waveshare_esp32_s3_touch_lcd_4b",
        "equal_before": [
         "evidence",
         "touch_confirmed",
-        "score"
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
        ],
-       "rule": "fewer first"
+       "rule": "earlier id first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "dlc35010r: score 17, agrees on chip, psram, pins, disagrees on flash; last on the shortlist",
-      "score": 17,
-      "agree": 3,
+      "summary": "waveshare_esp32_s3_touch_lcd_4b: score 18, agrees on chip, pins, disagrees on flash (weak); last on the shortlist",
+      "score": 18,
+      "agree": 2,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -6054,10 +6071,10 @@
         }
        },
        "psram": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 8,
+         "board_mb": null,
          "record_mb": 8,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -6067,12 +6084,7 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "pins": [
-          38,
-          39,
-          -2,
-          -2
-         ],
+         "pins": null,
          "unmeasured": null
         }
        },
@@ -6080,50 +6092,46 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_pair": [
-          38,
-          39
-         ],
+         "board_pair": null,
          "record_pair": null,
          "seen": [],
-         "declared": [
-          "38"
-         ],
+         "declared": [],
          "matched": [],
          "weight": 0
         }
        },
        "pins": {
         "verdict": "agree",
-        "points": 17,
+        "points": 18,
         "evidence": {
          "signal_loaded": [
-          18
-         ],
-         "data_loaded": [
-          21,
-          14,
-          13,
-          12,
-          11,
-          10,
-          9,
+          17,
           3,
-          8,
-          16,
-          15,
-          7,
-          6,
-          5,
+          9,
           4
          ],
-         "common_loaded": [
-          48,
-          45,
-          46,
-          47
+         "data_loaded": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          21,
+          8,
+          18,
+          2,
+          1
          ],
-         "claimed": 20,
+         "common_loaded": [
+          46,
+          45,
+          38,
+          39,
+          40,
+          41,
+          42
+         ],
+         "claimed": 21,
          "failed": null
         }
        },
@@ -6145,17 +6153,7 @@
        }
       },
       "above": null,
-      "unmeasured": [
-       {
-        "aspect": "i2c",
-        "needs": "touch_sig",
-        "changes": [
-         "agree",
-         "touch_confirmed",
-         "i2c_weight"
-        ]
-       }
-      ]
+      "unmeasured": []
      }
     ],
     "explain": {
@@ -6165,13 +6163,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 16 ruled out, backlight filter backed_out",
-     "ruled_out_total": 16,
+     "summary": "6 offered, 18 ruled out, backlight filter backed_out",
+     "ruled_out_total": 18,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -6219,6 +6217,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -6247,20 +6255,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "makerfabs_esp32c3_tft_touch_spi",
-       "source": "board file",
-       "by": "chip",
-       "summary": "makerfabs_esp32c3_tft_touch_spi: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 8,
+      "ruled_out": 10,
       "addresses": 0
      },
      "tid": {
@@ -6544,16 +6542,135 @@
    },
    "out": {
     "ids": [
+     "waveshare_esp32_s3_touch_lcd_4b",
      "esp32_s3_lcd_ev_board",
      "gs_t3e",
      "tft_espi_setup302_waveshare_esp32s3_gc9a01",
      "zx3d95ce01s_tr",
-     "esp32_s3touchlcd4p3",
-     "esp32_1732s019"
+     "esp32_s3touchlcd4p3"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "waveshare_esp32_s3_touch_lcd_4b: score 18, agrees on chip, pins, disagrees on flash (weak); above esp32_s3_lcd_ev_board on score (18 against 14)",
+      "score": 18,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 18,
+        "evidence": {
+         "signal_loaded": [
+          17,
+          3,
+          9,
+          4
+         ],
+         "data_loaded": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          21,
+          8,
+          18,
+          2,
+          1
+         ],
+         "common_loaded": [
+          46,
+          45,
+          38,
+          39,
+          40,
+          41,
+          42
+         ],
+         "claimed": 21,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_s3_lcd_ev_board",
+       "step": "score",
+       "mine": 18,
+       "theirs": 14,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "esp32_s3_lcd_ev_board: score 14, agrees on chip, pins; above gs_t3e on id (esp32_s3_lcd_ev_board against gs_t3e)",
       "score": 14,
       "agree": 2,
@@ -6676,7 +6793,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "gs_t3e: score 14, agrees on pins (weak); above tft_espi_setup302_waveshare_esp32s3_gc9a01 on id (gs_t3e against tft_espi_setup302_waveshare_esp32s3_gc9a01)",
       "score": 14,
       "agree": 1,
@@ -6799,7 +6916,7 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 4,
       "summary": "tft_espi_setup302_waveshare_esp32s3_gc9a01: score 14, agrees on chip, pins; above zx3d95ce01s_tr on id (tft_espi_setup302_waveshare_esp32s3_gc9a01 against zx3d95ce01s_tr)",
       "score": 14,
       "agree": 2,
@@ -6907,7 +7024,7 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
+      "rank": 5,
       "summary": "zx3d95ce01s_tr: score 14, agrees on pins (weak); above esp32_s3touchlcd4p3 on memory_off (0 against 1)",
       "score": 14,
       "agree": 1,
@@ -7027,8 +7144,8 @@
       "unmeasured": []
      },
      {
-      "rank": 5,
-      "summary": "esp32_s3touchlcd4p3: score 14, agrees on chip, pins, disagrees on flash; above esp32_1732s019 on score (14 against 12)",
+      "rank": 6,
+      "summary": "esp32_s3touchlcd4p3: score 14, agrees on chip, pins, disagrees on flash; last on the shortlist",
       "score": 14,
       "agree": 2,
       "aspects": {
@@ -7131,108 +7248,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_1732s019",
-       "step": "score",
-       "mine": 14,
-       "theirs": 12,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed"
-       ],
-       "rule": "higher first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "esp32_1732s019: score 12, agrees on chip, pins; last on the shortlist",
-      "score": 12,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 12,
-        "evidence": {
-         "signal_loaded": [
-          12,
-          13,
-          10,
-          11,
-          1,
-          14
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 6,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -7244,13 +7259,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 54 ruled out",
-     "ruled_out_total": 54,
+     "summary": "6 offered, 58 ruled out",
+     "ruled_out_total": 58,
      "ruled_out": [
       {
        "id": "esp32_2432s028rv3",
@@ -7349,7 +7364,7 @@
       }
      ],
      "truncated": {
-      "ruled_out": 46,
+      "ruled_out": 50,
       "addresses": 0
      },
      "tid": {
@@ -8272,13 +8287,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 40 ruled out",
-     "ruled_out_total": 40,
+     "summary": "6 offered, 49 ruled out",
+     "ruled_out_total": 49,
      "ruled_out": [
       {
        "id": "esp32_2432s028rv3",
@@ -8341,20 +8356,20 @@
        }
       },
       {
-       "id": "esp-box-3",
+       "id": "elecrow_crowpanel_128_rotary",
        "source": "board file",
        "by": "chip",
-       "summary": "esp-box-3: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32-C3",
+       "summary": "elecrow_crowpanel_128_rotary: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32-C3",
        "evidence": {
         "board": "ESP32-S3",
         "record": "ESP32-C3"
        }
       },
       {
-       "id": "esp-box-lite",
+       "id": "elecrow_crowpanel_201_watch",
        "source": "board file",
        "by": "chip",
-       "summary": "esp-box-lite: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32-C3",
+       "summary": "elecrow_crowpanel_201_watch: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32-C3",
        "evidence": {
         "board": "ESP32-S3",
         "record": "ESP32-C3"
@@ -8362,7 +8377,7 @@
       }
      ],
      "truncated": {
-      "ruled_out": 32,
+      "ruled_out": 41,
       "addresses": 0
      },
      "tid": {
@@ -8652,9 +8667,9 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
      "summary": "0 offered, 3 ruled out",
@@ -8984,8 +8999,8 @@
      "esp32_s3_rpi_dpi",
      "wywy_esp32s3_hmi_devkit",
      "zx7d00ce01s",
-     "esp32_4827a043",
-     "lilygo_t_rgb"
+     "elecrow_crowpanel_21_rotary",
+     "waveshare_esp32_s3_touch_lcd_4b"
     ],
     "candidates": [
      {
@@ -9358,7 +9373,7 @@
      },
      {
       "rank": 4,
-      "summary": "zx7d00ce01s: score 19, agrees on pins (weak); above esp32_4827a043 on score (19 against 17)",
+      "summary": "zx7d00ce01s: score 19, agrees on pins (weak); above elecrow_crowpanel_21_rotary on score (19 against 18)",
       "score": 19,
       "agree": 1,
       "aspects": {
@@ -9466,10 +9481,10 @@
        }
       },
       "above": {
-       "id": "esp32_4827a043",
+       "id": "elecrow_crowpanel_21_rotary",
        "step": "score",
        "mine": 19,
-       "theirs": 17,
+       "theirs": 18,
        "equal_before": [
         "evidence",
         "touch_confirmed"
@@ -9480,23 +9495,23 @@
      },
      {
       "rank": 5,
-      "summary": "esp32_4827a043: score 17, agrees on pins (weak); above lilygo_t_rgb on score (17 against 16)",
-      "score": 17,
-      "agree": 1,
+      "summary": "elecrow_crowpanel_21_rotary: score 18, agrees on chip, pins, disagrees on flash (weak); above waveshare_esp32_s3_touch_lcd_4b on id (elecrow_crowpanel_21_rotary against waveshare_esp32_s3_touch_lcd_4b)",
+      "score": 18,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "contradict",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 4,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -9537,37 +9552,36 @@
        },
        "pins": {
         "verdict": "agree",
-        "points": 17,
+        "points": 18,
         "evidence": {
          "signal_loaded": [
-          21,
-          17,
-          2
-         ],
-         "data_loaded": [
-          5,
-          6,
           7,
           15,
-          16,
-          4,
-          8,
+          6
+         ],
+         "data_loaded": [
           3,
+          8,
+          18,
+          17,
+          14,
+          13,
+          12,
+          11,
+          10,
           9,
-          1,
-          14
+          5,
+          21
          ],
          "common_loaded": [
-          47,
-          48,
-          45,
-          46,
-          42,
-          39,
+          40,
           41,
-          40
+          46,
+          45,
+          48,
+          47
          ],
-         "claimed": 22,
+         "claimed": 21,
          "failed": null
         }
        },
@@ -9583,43 +9597,52 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "stated": [],
+         "stated": [
+          4,
+          42,
+          43
+         ],
          "agreeing": []
         }
        }
       },
       "above": {
-       "id": "lilygo_t_rgb",
-       "step": "score",
-       "mine": 17,
-       "theirs": 16,
+       "id": "waveshare_esp32_s3_touch_lcd_4b",
+       "step": "id",
+       "mine": "elecrow_crowpanel_21_rotary",
+       "theirs": "waveshare_esp32_s3_touch_lcd_4b",
        "equal_before": [
         "evidence",
-        "touch_confirmed"
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
        ],
-       "rule": "higher first"
+       "rule": "earlier id first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "lilygo_t_rgb: score 16, agrees on pins (weak); last on the shortlist",
-      "score": 16,
-      "agree": 1,
+      "summary": "waveshare_esp32_s3_touch_lcd_4b: score 18, agrees on chip, pins, disagrees on flash (weak); last on the shortlist",
+      "score": 18,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "contradict",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 4,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -9660,33 +9683,34 @@
        },
        "pins": {
         "verdict": "agree",
-        "points": 16,
+        "points": 18,
         "evidence": {
-         "signal_loaded": [],
-         "data_loaded": [
-          21,
-          18,
+         "signal_loaded": [
           17,
-          16,
-          15,
-          14,
-          13,
-          12,
-          11,
-          10,
-          9,
-          7,
-          6,
-          5,
           3,
-          2
+          9,
+          4
+         ],
+         "data_loaded": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          21,
+          8,
+          18,
+          2,
+          1
          ],
          "common_loaded": [
+          46,
           45,
+          38,
+          39,
+          40,
           41,
-          47,
-          42,
-          46
+          42
          ],
          "claimed": 21,
          "failed": null
@@ -9720,13 +9744,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 18 ruled out",
-     "ruled_out_total": 18,
+     "summary": "6 offered, 20 ruled out",
+     "ruled_out_total": 20,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -9818,6 +9842,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -9826,20 +9860,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "esp32_s2_kaluga_1",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_s2_kaluga_1: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 10,
+      "ruled_out": 12,
       "addresses": 0
      },
      "tid": {
@@ -10268,16 +10292,128 @@
    },
    "out": {
     "ids": [
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
      "nm-epd-420",
-     "esp32_1732s019",
-     "esp32_2424012",
-     "lilygo_t_display_s3"
+     "elecrow_crowpanel_epaper_154",
+     "esp32_1732s019"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -10383,7 +10519,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above nm-epd-420 on score (10 against 8)",
       "score": 10,
       "agree": 2,
@@ -10484,8 +10620,8 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
-      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above esp32_1732s019 on aux (1 against 0)",
+      "rank": 4,
+      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above elecrow_crowpanel_epaper_154 on aux (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -10582,7 +10718,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "aux",
        "mine": 1,
        "theirs": 0,
@@ -10608,8 +10744,115 @@
       ]
      },
      {
-      "rank": 4,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
+      "rank": 5,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          11,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -10694,227 +10937,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_2424012",
-       "step": "id",
-       "mine": "esp32_1732s019",
-       "theirs": "esp32_2424012",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); above lilygo_t_display_s3 on id (esp32_2424012 against lilygo_t_display_s3)",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          6,
-          7,
-          10,
-          2
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_2424012",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 8, agrees on chip, flash, pins; last on the shortlist",
-      "score": 8,
-      "agree": 3,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          9,
-          7,
-          6,
-          5
-         ],
-         "data_loaded": [],
-         "common_loaded": [
-          38,
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4,
-          14,
-          15
-         ],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -10926,13 +10948,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -10947,6 +10969,26 @@
          -2
         ],
         "unmeasured": 19
+       }
+      },
+      {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
        }
       },
       {
@@ -10998,30 +11040,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "tft_espi_setup70_esp32_s2_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70_esp32_s2_ili9341: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -11452,10 +11474,10 @@
     "ids": [
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
+     "elecrow_crowpanel_201_watch",
      "esp32_s3_usb_otg",
      "m5dial",
-     "esp32_1732s019",
-     "esp32_2424012"
+     "elecrow_crowpanel_epaper_154"
     ],
     "candidates": [
      {
@@ -11566,7 +11588,7 @@
      },
      {
       "rank": 2,
-      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above esp32_s3_usb_otg on score (10 against 8)",
+      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above elecrow_crowpanel_201_watch on memory_off (0 against 1)",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -11653,6 +11675,114 @@
        }
       },
       "above": {
+       "id": "elecrow_crowpanel_201_watch",
+       "step": "memory_off",
+       "mine": 0,
+       "theirs": 1,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score"
+       ],
+       "rule": "fewer first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, pins, disagrees on flash (weak); above esp32_s3_usb_otg on score (10 against 8)",
+      "score": 10,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 0,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
        "id": "esp32_s3_usb_otg",
        "step": "score",
        "mine": 10,
@@ -11666,7 +11796,7 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 4,
       "summary": "esp32_s3_usb_otg: score 8, agrees on chip, flash, pins, aux; above m5dial on id (esp32_s3_usb_otg against m5dial)",
       "score": 8,
       "agree": 3,
@@ -11788,8 +11918,8 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
-      "summary": "m5dial: score 8, agrees on chip, flash, psram, pins, aux; above esp32_1732s019 on aux (1 against 0)",
+      "rank": 5,
+      "summary": "m5dial: score 8, agrees on chip, flash, psram, pins, aux; above elecrow_crowpanel_epaper_154 on aux (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -11889,7 +12019,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "aux",
        "mine": 1,
        "theirs": 0,
@@ -11915,8 +12045,8 @@
       ]
      },
      {
-      "rank": 5,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
+      "rank": 6,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -11973,10 +12103,10 @@
         "points": 8,
         "evidence": {
          "signal_loaded": [
+          11,
           13,
           10,
-          11,
-          1
+          9
          ],
          "data_loaded": [],
          "common_loaded": [],
@@ -11996,112 +12126,9 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_2424012",
-       "step": "id",
-       "mine": "esp32_1732s019",
-       "theirs": "esp32_2424012",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); last on the shortlist",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 0,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          6,
-          7,
-          10,
-          2
+         "stated": [
+          7
          ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
          "agreeing": []
         }
        }
@@ -12117,13 +12144,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "esp32-2424s012",
@@ -12171,6 +12198,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -12199,20 +12236,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "makerfabs_esp32c3_tft_touch_spi",
-       "source": "board file",
-       "by": "chip",
-       "summary": "makerfabs_esp32c3_tft_touch_spi: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -12661,7 +12688,7 @@
      "esp32_8048s070c",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
-     "esp32_1732s019"
+     "elecrow_crowpanel_201_watch"
     ],
     "candidates": [
      {
@@ -13120,7 +13147,7 @@
      },
      {
       "rank": 5,
-      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above esp32_1732s019 on score (10 against 8)",
+      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above elecrow_crowpanel_201_watch on memory_off (0 against 1)",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -13212,22 +13239,23 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
-       "step": "score",
-       "mine": 10,
-       "theirs": 8,
+       "id": "elecrow_crowpanel_201_watch",
+       "step": "memory_off",
+       "mine": 0,
+       "theirs": 1,
        "equal_before": [
         "evidence",
-        "touch_confirmed"
+        "touch_confirmed",
+        "score"
        ],
-       "rule": "higher first"
+       "rule": "fewer first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
-      "score": 8,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, pins, disagrees on flash (weak); last on the shortlist",
+      "score": 10,
       "agree": 2,
       "aspects": {
        "chip": {
@@ -13239,10 +13267,10 @@
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "contradict",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 4,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -13285,13 +13313,14 @@
        },
        "pins": {
         "verdict": "agree",
-        "points": 8,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
-          13,
+          7,
+          9,
           10,
-          11,
-          1
+          6,
+          13
          ],
          "data_loaded": [],
          "common_loaded": [],
@@ -13311,7 +13340,13 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "stated": [],
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
          "agreeing": []
         }
        }
@@ -13327,13 +13362,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 47 ruled out",
-     "ruled_out_total": 47,
+     "summary": "6 offered, 52 ruled out",
+     "ruled_out_total": 52,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -13446,7 +13481,7 @@
       }
      ],
      "truncated": {
-      "ruled_out": 39,
+      "ruled_out": 44,
       "addresses": 0
      },
      "tid": {
@@ -13879,16 +13914,128 @@
    },
    "out": {
     "ids": [
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
      "nm-epd-420",
-     "esp32_1732s019",
-     "esp32_2424012",
-     "lilygo_t_display_s3"
+     "elecrow_crowpanel_epaper_154",
+     "esp32_1732s019"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -13994,7 +14141,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above nm-epd-420 on score (10 against 8)",
       "score": 10,
       "agree": 2,
@@ -14095,8 +14242,8 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
-      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above esp32_1732s019 on aux (1 against 0)",
+      "rank": 4,
+      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above elecrow_crowpanel_epaper_154 on aux (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -14193,7 +14340,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "aux",
        "mine": 1,
        "theirs": 0,
@@ -14219,8 +14366,115 @@
       ]
      },
      {
-      "rank": 4,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
+      "rank": 5,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          11,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -14305,227 +14559,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_2424012",
-       "step": "id",
-       "mine": "esp32_1732s019",
-       "theirs": "esp32_2424012",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); above lilygo_t_display_s3 on id (esp32_2424012 against lilygo_t_display_s3)",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          6,
-          7,
-          10,
-          2
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_2424012",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 8, agrees on chip, flash, pins; last on the shortlist",
-      "score": 8,
-      "agree": 3,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          9,
-          7,
-          6,
-          5
-         ],
-         "data_loaded": [],
-         "common_loaded": [
-          38,
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4,
-          14,
-          15
-         ],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -14537,13 +14570,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -14558,6 +14591,26 @@
          -2
         ],
         "unmeasured": 19
+       }
+      },
+      {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
        }
       },
       {
@@ -14609,30 +14662,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "tft_espi_setup70_esp32_s2_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70_esp32_s2_ili9341: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -15065,16 +15098,128 @@
    },
    "out": {
     "ids": [
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
      "nm-epd-420",
-     "esp32_1732s019",
-     "esp32_2424012",
-     "lilygo_t_display_s3"
+     "elecrow_crowpanel_epaper_154",
+     "esp32_1732s019"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -15180,7 +15325,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above nm-epd-420 on score (10 against 8)",
       "score": 10,
       "agree": 2,
@@ -15281,8 +15426,8 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
-      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above esp32_1732s019 on aux (1 against 0)",
+      "rank": 4,
+      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above elecrow_crowpanel_epaper_154 on aux (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -15379,7 +15524,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "aux",
        "mine": 1,
        "theirs": 0,
@@ -15405,8 +15550,115 @@
       ]
      },
      {
-      "rank": 4,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
+      "rank": 5,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          11,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -15491,227 +15743,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_2424012",
-       "step": "id",
-       "mine": "esp32_1732s019",
-       "theirs": "esp32_2424012",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); above lilygo_t_display_s3 on id (esp32_2424012 against lilygo_t_display_s3)",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          6,
-          7,
-          10,
-          2
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_2424012",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 8, agrees on chip, flash, pins; last on the shortlist",
-      "score": 8,
-      "agree": 3,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          9,
-          7,
-          6,
-          5
-         ],
-         "data_loaded": [],
-         "common_loaded": [
-          38,
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4,
-          14,
-          15
-         ],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -15723,13 +15754,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 46 ruled out",
-     "ruled_out_total": 46,
+     "summary": "6 offered, 51 ruled out",
+     "ruled_out_total": 51,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -15744,6 +15775,26 @@
          -2
         ],
         "unmeasured": 19
+       }
+      },
+      {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
        }
       },
       {
@@ -15795,30 +15846,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "tft_espi_setup70_esp32_s2_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70_esp32_s2_ili9341: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 38,
+      "ruled_out": 43,
       "addresses": 0
      },
      "tid": {
@@ -16247,16 +16278,137 @@
    },
    "out": {
     "ids": [
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
      "esp32_s3_usb_otg",
      "m5dial",
-     "nm-epd-420",
-     "esp32_1732s019"
+     "nm-epd-420"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": [
+       {
+        "aspect": "flash",
+        "needs": "record.flash_mb",
+        "changes": [
+         "agree",
+         "memory_off"
+        ]
+       }
+      ]
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -16362,7 +16514,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above esp32_s3_usb_otg on score (10 against 8)",
       "score": 10,
       "agree": 2,
@@ -16463,7 +16615,7 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 4,
       "summary": "esp32_s3_usb_otg: score 8, agrees on chip, pins, aux; above m5dial on id (esp32_s3_usb_otg against m5dial)",
       "score": 8,
       "agree": 2,
@@ -16594,7 +16746,7 @@
       ]
      },
      {
-      "rank": 4,
+      "rank": 5,
       "summary": "m5dial: score 8, agrees on chip, pins, aux; above nm-epd-420 on id (m5dial against nm-epd-420)",
       "score": 8,
       "agree": 2,
@@ -16739,8 +16891,8 @@
       ]
      },
      {
-      "rank": 5,
-      "summary": "nm-epd-420: score 8, agrees on chip, pins, aux; above esp32_1732s019 on aux (1 against 0)",
+      "rank": 6,
+      "summary": "nm-epd-420: score 8, agrees on chip, pins, aux; last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -16836,20 +16988,7 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_1732s019",
-       "step": "aux",
-       "mine": 1,
-       "theirs": 0,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight"
-       ],
-       "rule": "higher first"
-      },
+      "above": null,
       "unmeasured": [
        {
         "aspect": "flash",
@@ -16877,96 +17016,6 @@
         ]
        }
       ]
-     },
-     {
-      "rank": 6,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
-      "score": 8,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": null,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": null,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          13,
-          10,
-          11,
-          1
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 6,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": null,
-      "unmeasured": []
      }
     ],
     "explain": {
@@ -16976,13 +17025,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -16997,6 +17046,16 @@
          -2
         ],
         "unmeasured": 19
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
        }
       },
       {
@@ -17058,27 +17117,17 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
       "t": "tid",
       "tech": "aux",
-      "fired": true,
-      "decided": 1,
+      "fired": false,
+      "decided": 0,
       "found": null,
       "verdict": "match",
       "ms": 0
@@ -17918,7 +17967,7 @@
      "esp32_8048s070c",
      "esp32_8048s070",
      "zx3d95ce01s_ar",
-     "esp32_1732s019"
+     "elecrow_crowpanel_epaper_154"
     ],
     "candidates": [
      {
@@ -18393,7 +18442,7 @@
      },
      {
       "rank": 5,
-      "summary": "zx3d95ce01s_ar: score 11, agrees on pins (weak); above esp32_1732s019 on score (11 against 10)",
+      "summary": "zx3d95ce01s_ar: score 11, agrees on pins (weak); above elecrow_crowpanel_epaper_154 on score (11 against 10)",
       "score": 11,
       "agree": 1,
       "aspects": {
@@ -18492,7 +18541,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "score",
        "mine": 11,
        "theirs": 10,
@@ -18506,7 +18555,7 @@
      },
      {
       "rank": 6,
-      "summary": "esp32_1732s019: score 10, agrees on chip, pins; last on the shortlist",
+      "summary": "elecrow_crowpanel_epaper_154: score 10, agrees on chip, pins (weak); last on the shortlist",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -18568,11 +18617,11 @@
         "points": 10,
         "evidence": {
          "signal_loaded": [
+          11,
+          14,
           13,
           10,
-          11,
-          1,
-          14
+          9
          ],
          "data_loaded": [],
          "common_loaded": [],
@@ -18592,7 +18641,9 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "stated": [],
+         "stated": [
+          7
+         ],
          "agreeing": []
         }
        }
@@ -18608,13 +18659,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 19 ruled out",
-     "ruled_out_total": 19,
+     "summary": "6 offered, 21 ruled out",
+     "ruled_out_total": 21,
      "ruled_out": [
       {
        "id": "dlc35010r",
@@ -18691,6 +18742,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_s2_kaluga_1",
        "source": "board file",
        "by": "chip",
@@ -18709,32 +18770,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "m5dial",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "m5dial: ruled out by i2c (board file): the board file puts touch on 11/12, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": [
-         11,
-         12
-        ],
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [],
-        "declared": [
-         "38"
-        ],
-        "matched": [],
-        "weight": 0
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 11,
+      "ruled_out": 13,
       "addresses": 0
      },
      "tid": {
@@ -19310,6 +19349,7 @@
    "out": {
     "ids": [
      "m5stickc_plus2",
+     "elecrow_crowpanel_hmi_24_v2_1",
      "esp32_2432s024",
      "ttgo_t_wristband",
      "wifiboy_mini",
@@ -19318,7 +19358,7 @@
     "candidates": [
      {
       "rank": 1,
-      "summary": "m5stickc_plus2: score 10, agrees on chip, pins; above esp32_2432s024 on score (10 against 8)",
+      "summary": "m5stickc_plus2: score 10, agrees on chip, pins; above elecrow_crowpanel_hmi_24_v2_1 on score (10 against 8)",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -19405,7 +19445,7 @@
        }
       },
       "above": {
-       "id": "esp32_2432s024",
+       "id": "elecrow_crowpanel_hmi_24_v2_1",
        "step": "score",
        "mine": 10,
        "theirs": 8,
@@ -19419,6 +19459,111 @@
      },
      {
       "rank": 2,
+      "summary": "elecrow_crowpanel_hmi_24_v2_1: score 8, agrees on chip, pins (weak); above esp32_2432s024 on id (elecrow_crowpanel_hmi_24_v2_1 against esp32_2432s024)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32",
+         "record": "ESP32"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          14,
+          13,
+          12,
+          27
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 7,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_2432s024",
+       "step": "id",
+       "mine": "elecrow_crowpanel_hmi_24_v2_1",
+       "theirs": "esp32_2432s024",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
       "summary": "esp32_2432s024: score 8, agrees on chip, pins; above ttgo_t_wristband on id (esp32_2432s024 against ttgo_t_wristband)",
       "score": 8,
       "agree": 2,
@@ -19523,7 +19668,7 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 4,
       "summary": "ttgo_t_wristband: score 8, agrees on chip, pins; above wifiboy_mini on id (ttgo_t_wristband against wifiboy_mini)",
       "score": 8,
       "agree": 2,
@@ -19628,7 +19773,7 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
+      "rank": 5,
       "summary": "wifiboy_mini: score 8, agrees on chip, pins; above dis03024h on score (8 against 6)",
       "score": 8,
       "agree": 2,
@@ -19728,7 +19873,7 @@
       "unmeasured": []
      },
      {
-      "rank": 5,
+      "rank": 6,
       "summary": "dis03024h: score 6, agrees on chip, flash, pins; last on the shortlist",
       "score": 6,
       "agree": 3,
@@ -19838,13 +19983,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "5 offered, 48 ruled out, backlight filter applied",
-     "ruled_out_total": 48,
+     "summary": "6 offered, 50 ruled out, backlight filter applied",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "esp32_2432s022c",
@@ -19928,7 +20073,7 @@
       }
      ],
      "truncated": {
-      "ruled_out": 40,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -21447,14 +21592,24 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 16 ruled out",
-     "ruled_out_total": 16,
+     "summary": "6 offered, 18 ruled out",
+     "ruled_out_total": 18,
      "ruled_out": [
+      {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
       {
        "id": "esp32-2424s012",
        "source": "board file",
@@ -21516,28 +21671,18 @@
        }
       },
       {
-       "id": "esp32_2432s028rv3",
+       "id": "elecrow_crowpanel_128_round_c3",
        "source": "board file",
        "by": "chip",
-       "summary": "esp32_2432s028rv3: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
        "evidence": {
-        "board": "ESP32",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "esp32_p4_eye",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_p4_eye: ruled out by chip (board file): the board file is ESP32-P4, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-P4",
+        "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
       }
      ],
      "truncated": {
-      "ruled_out": 8,
+      "ruled_out": 10,
       "addresses": 0
      },
      "tid": {
@@ -22457,7 +22602,7 @@
      "esp32_8048s070c",
      "esp32_8048s070",
      "zx3d95ce01s_ar",
-     "esp32_1732s019"
+     "elecrow_crowpanel_epaper_154"
     ],
     "candidates": [
      {
@@ -22932,7 +23077,7 @@
      },
      {
       "rank": 5,
-      "summary": "zx3d95ce01s_ar: score 11, agrees on pins (weak); above esp32_1732s019 on score (11 against 10)",
+      "summary": "zx3d95ce01s_ar: score 11, agrees on pins (weak); above elecrow_crowpanel_epaper_154 on score (11 against 10)",
       "score": 11,
       "agree": 1,
       "aspects": {
@@ -23031,7 +23176,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "score",
        "mine": 11,
        "theirs": 10,
@@ -23045,7 +23190,7 @@
      },
      {
       "rank": 6,
-      "summary": "esp32_1732s019: score 10, agrees on chip, pins; last on the shortlist",
+      "summary": "elecrow_crowpanel_epaper_154: score 10, agrees on chip, pins (weak); last on the shortlist",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -23107,11 +23252,11 @@
         "points": 10,
         "evidence": {
          "signal_loaded": [
+          11,
+          14,
           13,
           10,
-          11,
-          1,
-          14
+          9
          ],
          "data_loaded": [],
          "common_loaded": [],
@@ -23131,7 +23276,9 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "stated": [],
+         "stated": [
+          7
+         ],
          "agreeing": []
         }
        }
@@ -23147,13 +23294,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 19 ruled out",
-     "ruled_out_total": 19,
+     "summary": "6 offered, 21 ruled out",
+     "ruled_out_total": 21,
      "ruled_out": [
       {
        "id": "dlc35010r",
@@ -23230,6 +23377,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_s2_kaluga_1",
        "source": "board file",
        "by": "chip",
@@ -23248,32 +23405,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "m5dial",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "m5dial: ruled out by i2c (board file): the board file puts touch on 11/12, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": [
-         11,
-         12
-        ],
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [],
-        "declared": [
-         "38"
-        ],
-        "matched": [],
-        "weight": 0
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 11,
+      "ruled_out": 13,
       "addresses": 0
      },
      "tid": {
@@ -23721,16 +23856,16 @@
    "out": {
     "ids": [
      "nm-epd-420",
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
-     "esp32_1732s019",
-     "esp32_2424012",
-     "lilygo_t_display_s3"
+     "elecrow_crowpanel_epaper_154",
+     "esp32_1732s019"
     ],
     "candidates": [
      {
       "rank": 1,
-      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, i2c, pins, aux; above lilygo_t_qt_pro on evidence (1 against 0)",
+      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, i2c, pins, aux; above elecrow_crowpanel_201_watch on evidence (1 against 0)",
       "score": 8,
       "agree": 5,
       "aspects": {
@@ -23827,7 +23962,7 @@
        }
       },
       "above": {
-       "id": "lilygo_t_qt_pro",
+       "id": "elecrow_crowpanel_201_watch",
        "step": "evidence",
        "mine": 1,
        "theirs": 0,
@@ -23838,6 +23973,118 @@
      },
      {
       "rank": 2,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -23943,8 +24190,8 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
-      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above esp32_1732s019 on score (10 against 8)",
+      "rank": 4,
+      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above elecrow_crowpanel_epaper_154 on score (10 against 8)",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -24031,7 +24278,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "score",
        "mine": 10,
        "theirs": 8,
@@ -24044,8 +24291,115 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
+      "rank": 5,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          11,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -24130,227 +24484,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_2424012",
-       "step": "id",
-       "mine": "esp32_1732s019",
-       "theirs": "esp32_2424012",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); above lilygo_t_display_s3 on id (esp32_2424012 against lilygo_t_display_s3)",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          6,
-          7,
-          10,
-          2
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_2424012",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 8, agrees on chip, flash, pins; last on the shortlist",
-      "score": 8,
-      "agree": 3,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          9,
-          7,
-          6,
-          5
-         ],
-         "data_loaded": [],
-         "common_loaded": [
-          38,
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4,
-          14,
-          15
-         ],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -24362,13 +24495,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -24383,6 +24516,26 @@
          -2
         ],
         "unmeasured": 19
+       }
+      },
+      {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
        }
       },
       {
@@ -24434,30 +24587,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "tft_espi_setup70_esp32_s2_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70_esp32_s2_ili9341: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -24904,16 +25037,128 @@
    },
    "out": {
     "ids": [
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
      "nm-epd-420",
-     "esp32_1732s019",
-     "esp32_2424012",
-     "lilygo_t_display_s3"
+     "elecrow_crowpanel_epaper_154",
+     "esp32_1732s019"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -25019,7 +25264,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above nm-epd-420 on score (10 against 8)",
       "score": 10,
       "agree": 2,
@@ -25120,8 +25365,8 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
-      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above esp32_1732s019 on aux (1 against 0)",
+      "rank": 4,
+      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above elecrow_crowpanel_epaper_154 on aux (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -25218,7 +25463,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "aux",
        "mine": 1,
        "theirs": 0,
@@ -25244,8 +25489,115 @@
       ]
      },
      {
-      "rank": 4,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
+      "rank": 5,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          11,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -25330,227 +25682,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_2424012",
-       "step": "id",
-       "mine": "esp32_1732s019",
-       "theirs": "esp32_2424012",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); above lilygo_t_display_s3 on id (esp32_2424012 against lilygo_t_display_s3)",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          6,
-          7,
-          10,
-          2
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_2424012",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 8, agrees on chip, flash, pins; last on the shortlist",
-      "score": 8,
-      "agree": 3,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          9,
-          7,
-          6,
-          5
-         ],
-         "data_loaded": [],
-         "common_loaded": [
-          38,
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4,
-          14,
-          15
-         ],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -25562,13 +25693,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -25583,6 +25714,26 @@
          -2
         ],
         "unmeasured": 19
+       }
+      },
+      {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
        }
       },
       {
@@ -25634,30 +25785,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "tft_espi_setup70_esp32_s2_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70_esp32_s2_ili9341: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -26103,16 +26234,133 @@
    },
    "out": {
     "ids": [
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
+     "elecrow_crowpanel_epaper_154",
      "esp32_1732s019",
-     "esp32_2424012",
-     "lilygo_t_display_s3",
-     "lilygo_t_track"
+     "esp32_2424012"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          39,
+          38
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -26223,8 +26471,8 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
-      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above esp32_1732s019 on score (10 against 8)",
+      "rank": 3,
+      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above elecrow_crowpanel_epaper_154 on score (10 against 8)",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -26316,7 +26564,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "score",
        "mine": 10,
        "theirs": 8,
@@ -26329,7 +26577,119 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 4,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          39,
+          38
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          11,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 5,
       "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
       "score": 8,
       "agree": 2,
@@ -26439,8 +26799,8 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); above lilygo_t_display_s3 on id (esp32_2424012 against lilygo_t_display_s3)",
+      "rank": 6,
+      "summary": "esp32_2424012: score 8, agrees on pins (weak); last on the shortlist",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -26530,239 +26890,6 @@
         }
        }
       },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_2424012",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "lilygo_t_display_s3: score 8, agrees on chip, flash, pins; above lilygo_t_track on id (lilygo_t_display_s3 against lilygo_t_track)",
-      "score": 8,
-      "agree": 3,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          39,
-          38
-         ],
-         "seen": [
-          "38"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          9,
-          7,
-          6,
-          5
-         ],
-         "data_loaded": [],
-         "common_loaded": [
-          38,
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4,
-          14,
-          15
-         ],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_track",
-       "step": "id",
-       "mine": "lilygo_t_display_s3",
-       "theirs": "lilygo_t_track",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_track: score 8, agrees on pins (weak); last on the shortlist",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          39,
-          38
-         ],
-         "seen": [
-          "38"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          5,
-          6,
-          9,
-          7
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4
-         ],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -26774,13 +26901,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 48 ruled out",
-     "ruled_out_total": 48,
+     "summary": "6 offered, 53 ruled out",
+     "ruled_out_total": 53,
      "ruled_out": [
       {
        "id": "nm-epd-420",
@@ -26866,6 +26993,26 @@
        }
       },
       {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32-2424s012",
        "source": "board file",
        "by": "chip",
@@ -26884,30 +27031,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "esp32_s2_kaluga_1",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_s2_kaluga_1: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "esp32_s2_kaluga_kit",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_s2_kaluga_kit: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 40,
+      "ruled_out": 45,
       "addresses": 0
      },
      "tid": {
@@ -27351,16 +27478,128 @@
    },
    "out": {
     "ids": [
+     "elecrow_crowpanel_201_watch",
      "lilygo_t_qt_pro",
      "tft_espi_setup70h_esp32_s3_gc9a01",
      "nm-epd-420",
-     "esp32_1732s019",
-     "esp32_2424012",
-     "lilygo_t_display_s3"
+     "elecrow_crowpanel_epaper_154",
+     "esp32_1732s019"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
       "score": 10,
       "agree": 1,
@@ -27466,7 +27705,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; above nm-epd-420 on score (10 against 8)",
       "score": 10,
       "agree": 2,
@@ -27567,8 +27806,8 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
-      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above esp32_1732s019 on aux (1 against 0)",
+      "rank": 4,
+      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram, pins, aux; above elecrow_crowpanel_epaper_154 on aux (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -27665,7 +27904,7 @@
        }
       },
       "above": {
-       "id": "esp32_1732s019",
+       "id": "elecrow_crowpanel_epaper_154",
        "step": "aux",
        "mine": 1,
        "theirs": 0,
@@ -27691,8 +27930,115 @@
       ]
      },
      {
-      "rank": 4,
-      "summary": "esp32_1732s019: score 8, agrees on chip, pins; above esp32_2424012 on id (esp32_1732s019 against esp32_2424012)",
+      "rank": 5,
+      "summary": "elecrow_crowpanel_epaper_154: score 8, agrees on chip, pins (weak); above esp32_1732s019 on id (elecrow_crowpanel_epaper_154 against esp32_1732s019)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          11,
+          13,
+          10,
+          9
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          7
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_1732s019",
+       "step": "id",
+       "mine": "elecrow_crowpanel_epaper_154",
+       "theirs": "esp32_1732s019",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "esp32_1732s019: score 8, agrees on chip, pins; last on the shortlist",
       "score": 8,
       "agree": 2,
       "aspects": {
@@ -27777,227 +28123,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_2424012",
-       "step": "id",
-       "mine": "esp32_1732s019",
-       "theirs": "esp32_2424012",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "esp32_2424012: score 8, agrees on pins (weak); above lilygo_t_display_s3 on id (esp32_2424012 against lilygo_t_display_s3)",
-      "score": 8,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          6,
-          7,
-          10,
-          2
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 5,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_2424012",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 8, agrees on chip, flash, pins; last on the shortlist",
-      "score": 8,
-      "agree": 3,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 8,
-        "evidence": {
-         "signal_loaded": [
-          9,
-          7,
-          6,
-          5
-         ],
-         "data_loaded": [],
-         "common_loaded": [
-          38,
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [
-          4,
-          14,
-          15
-         ],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -28009,13 +28134,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -28030,6 +28155,26 @@
          -2
         ],
         "unmeasured": 19
+       }
+      },
+      {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
        }
       },
       {
@@ -28081,30 +28226,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "tft_espi_setup70_esp32_s2_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70_esp32_s2_ili9341: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -28554,8 +28679,8 @@
      "esp32_4827s043c",
      "esp32_8048s070",
      "esp32_8048s070c",
-     "lilygo_t_qt_pro",
-     "tft_espi_setup70h_esp32_s3_gc9a01"
+     "elecrow_crowpanel_201_watch",
+     "lilygo_t_qt_pro"
     ],
     "candidates": [
      {
@@ -28907,7 +29032,7 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_8048s070c: score 0, agrees on chip, flash; above lilygo_t_qt_pro on touch_confirmed (2 against 0)",
+      "summary": "esp32_8048s070c: score 0, agrees on chip, flash; above elecrow_crowpanel_201_watch on touch_confirmed (2 against 0)",
       "score": 0,
       "agree": 2,
       "aspects": {
@@ -29006,7 +29131,7 @@
        }
       },
       "above": {
-       "id": "lilygo_t_qt_pro",
+       "id": "elecrow_crowpanel_201_watch",
        "step": "touch_confirmed",
        "mine": 2,
        "theirs": 0,
@@ -29019,7 +29144,124 @@
      },
      {
       "rank": 5,
-      "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); above tft_espi_setup70h_esp32_s3_gc9a01 on id (lilygo_t_qt_pro against tft_espi_setup70h_esp32_s3_gc9a01)",
+      "summary": "elecrow_crowpanel_201_watch: score 10, agrees on chip, flash, pins (weak); above lilygo_t_qt_pro on id (elecrow_crowpanel_201_watch against lilygo_t_qt_pro)",
+      "score": 10,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "agree",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          6,
+          13
+         ],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [
+          18,
+          19,
+          20,
+          40,
+          47
+         ],
+         "agreeing": []
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_qt_pro",
+       "step": "id",
+       "mine": "elecrow_crowpanel_201_watch",
+       "theirs": "lilygo_t_qt_pro",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "aux",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "lilygo_t_qt_pro: score 10, agrees on pins (weak); last on the shortlist",
       "score": 10,
       "agree": 1,
       "aspects": {
@@ -29110,117 +29352,6 @@
         }
        }
       },
-      "above": {
-       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
-       "step": "id",
-       "mine": "lilygo_t_qt_pro",
-       "theirs": "tft_espi_setup70h_esp32_s3_gc9a01",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "aux",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "tft_espi_setup70h_esp32_s3_gc9a01: score 10, agrees on chip, pins; last on the shortlist",
-      "score": 10,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "agree",
-        "points": 10,
-        "evidence": {
-         "signal_loaded": [
-          11,
-          13,
-          10,
-          7,
-          6
-         ],
-         "data_loaded": [],
-         "common_loaded": [],
-         "claimed": 6,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       },
-       "aux": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "stated": [],
-         "agreeing": []
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -29232,13 +29363,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 65 ruled out",
-     "ruled_out_total": 65,
+     "summary": "6 offered, 70 ruled out",
+     "ruled_out_total": 70,
      "ruled_out": [
       {
        "id": "dlc35010r",
@@ -29307,12 +29438,32 @@
        }
       },
       {
+       "id": "xteink_x4",
+       "source": "board file",
+       "by": "chip",
+       "summary": "xteink_x4: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "arduino_nesso_n1",
        "source": "board file",
        "by": "chip",
        "summary": "arduino_nesso_n1: ruled out by chip (board file): the board file is ESP32-C6, the record ESP32-S3",
        "evidence": {
         "board": "ESP32-C6",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
       },
@@ -29335,30 +29486,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "esp32_s2_kaluga_1",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_s2_kaluga_1: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "esp32_s2_kaluga_kit",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_s2_kaluga_kit: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 57,
+      "ruled_out": 62,
       "addresses": 0
      },
      "tid": {
@@ -30485,13 +30616,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 46 ruled out",
-     "ruled_out_total": 46,
+     "summary": "6 offered, 51 ruled out",
+     "ruled_out_total": 51,
      "ruled_out": [
       {
        "id": "esp32-2424s012",
@@ -30561,6 +30692,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -30579,20 +30720,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "esp32_s2_kaluga_kit",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_s2_kaluga_kit: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-S2",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 38,
+      "ruled_out": 43,
       "addresses": 0
      },
      "tid": {
@@ -31689,13 +31820,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 45 ruled out",
-     "ruled_out_total": 45,
+     "summary": "6 offered, 50 ruled out",
+     "ruled_out_total": 50,
      "ruled_out": [
       {
        "id": "esp32-2424s012",
@@ -31743,6 +31874,16 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32_c3_lcdkit",
        "source": "board file",
        "by": "chip",
@@ -31771,20 +31912,10 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "makerfabs_esp32c3_tft_touch_spi",
-       "source": "board file",
-       "by": "chip",
-       "summary": "makerfabs_esp32c3_tft_touch_spi: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 37,
+      "ruled_out": 42,
       "addresses": 0
      },
      "tid": {
@@ -32700,14 +32831,34 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 95 ruled out",
-     "ruled_out_total": 95,
+     "summary": "6 offered, 109 ruled out",
+     "ruled_out_total": 109,
      "ruled_out": [
+      {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-C5",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-C5"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_201_watch",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_201_watch: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32-C5",
+       "evidence": {
+        "board": "ESP32-S3",
+        "record": "ESP32-C5"
+       }
+      },
       {
        "id": "esp32-2424s012",
        "source": "board file",
@@ -32767,30 +32918,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-C5"
        }
-      },
-      {
-       "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup302_waveshare_esp32s3_gc9a01: ruled out by chip (board file): the board file is ESP32-S3, the record ESP32-C5",
-       "evidence": {
-        "board": "ESP32-S3",
-        "record": "ESP32-C5"
-       }
-      },
-      {
-       "id": "tft_espi_setup70c_esp32_c3_ili9341",
-       "source": "board file",
-       "by": "chip",
-       "summary": "tft_espi_setup70c_esp32_c3_ili9341: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-C5",
-       "evidence": {
-        "board": "ESP32-C3",
-        "record": "ESP32-C5"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 87,
+      "ruled_out": 101,
       "addresses": 0
      },
      "tid": {
@@ -33822,13 +33953,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "92b450115a1a3e03",
+      "hash": "d26b066bb7460b51",
       "boards": 7,
-      "candidates": 159,
+      "candidates": 177,
       "refs": 38
      },
-     "summary": "6 offered, 62 ruled out",
-     "ruled_out_total": 62,
+     "summary": "6 offered, 67 ruled out",
+     "ruled_out_total": 67,
      "ruled_out": [
       {
        "id": "adafruit_35_featherwing",
@@ -33871,6 +34002,36 @@
        }
       },
       {
+       "id": "elecrow_crowpanel_128_round_c3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_128_round_c3: ruled out by chip (board file): the board file is ESP32-C3, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-C3",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_hmi_24_v2_1",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_hmi_24_v2_1: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "elecrow_crowpanel_hmi_35_v22",
+       "source": "board file",
+       "by": "chip",
+       "summary": "elecrow_crowpanel_hmi_35_v22: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32",
+        "record": "ESP32-S3"
+       }
+      },
+      {
        "id": "esp32-2424s012",
        "source": "board file",
        "by": "chip",
@@ -33879,40 +34040,10 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
-      },
-      {
-       "id": "esp32_2432s022c",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_2432s022c: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "esp32_2432s024",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_2432s024: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32",
-        "record": "ESP32-S3"
-       }
-      },
-      {
-       "id": "esp32_2432s028rv3",
-       "source": "board file",
-       "by": "chip",
-       "summary": "esp32_2432s028rv3: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
-       "evidence": {
-        "board": "ESP32",
-        "record": "ESP32-S3"
-       }
       }
      ],
      "truncated": {
-      "ruled_out": 54,
+      "ruled_out": 59,
       "addresses": 0
      },
      "tid": {

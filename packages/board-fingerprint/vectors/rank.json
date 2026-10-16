@@ -541,6 +541,38 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -638,19 +670,19 @@
      },
      {
       "rank": 5,
-      "id": "esp32_4827a043",
-      "controller": "NV3041A",
-      "bus": "i80",
-      "score": 17,
+      "id": "elecrow_crowpanel_21_rotary",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 18,
       "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
       "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
+       "chip": "agree",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -661,20 +693,20 @@
      },
      {
       "rank": 6,
-      "id": "dlc35010r",
-      "controller": "ILI9488",
-      "bus": "i80",
-      "score": 17,
+      "id": "waveshare_esp32_s3_touch_lcd_4b",
+      "controller": "ST7701S",
+      "bus": "rgb",
+      "score": 18,
       "source": "corpus",
-      "also_known_as": "verified from schematic",
-      "agree": 3,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": false,
+      "weak": true,
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
-       "psram": "agree",
+       "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "agree",
@@ -1030,6 +1062,38 @@
       "pins": 5,
       "of": 6,
       "source": "pin inventory"
+     },
+     {
+      "id": "m5stack_papermono",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_sticky",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -1711,6 +1775,38 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -1762,6 +1858,29 @@
      },
      {
       "rank": 3,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 12,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 4,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -1784,7 +1903,7 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
       "id": "ibubly",
       "controller": "ST7789",
       "bus": "spi",
@@ -1807,7 +1926,7 @@
       }
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -1820,29 +1939,6 @@
       "weak": true,
       "aspects": {
        "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "tft_espi_setup210_lilygo_t_embed_s3",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 12,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 2,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
@@ -2417,6 +2513,38 @@
        "psram": "agree",
        "touch_pins": "contradict",
        "i2c": "contradict",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
        "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
@@ -3387,6 +3515,38 @@
       "source": "board file"
      },
      {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
       "id": "dlc35010r",
       "by": "pins",
       "why": "the board file puts the backlight on 46, the lamp search lit the screen with GPIO 9",
@@ -4329,7 +4489,7 @@
       "pin": 2,
       "found": 9,
       "aspects": {
-       "chip": "unknown",
+       "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
@@ -4417,6 +4577,240 @@
       "by": "pins",
       "why": "the board file puts the backlight on 6, the lamp search lit the screen with GPIO 9",
       "pin": 6,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_rotary",
+      "by": "pins",
+      "why": "the board file puts the backlight on 46, the lamp search lit the screen with GPIO 9",
+      "pin": 46,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_201_watch",
+      "by": "pins",
+      "why": "the board file puts the backlight on 13, the lamp search lit the screen with GPIO 9",
+      "pin": 13,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_21_rotary",
+      "by": "pins",
+      "why": "the board file puts the backlight on 6, the lamp search lit the screen with GPIO 9",
+      "pin": 6,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_advance_24",
+      "by": "pins",
+      "why": "the board file puts the backlight on 38, the lamp search lit the screen with GPIO 9",
+      "pin": 38,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_advance_35",
+      "by": "pins",
+      "why": "the board file puts the backlight on 38, the lamp search lit the screen with GPIO 9",
+      "pin": 38,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_advance_50",
+      "by": "pins",
+      "why": "the board file puts the backlight on no pin, the lamp search lit the screen with GPIO 9",
+      "pin": -1,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_154",
+      "by": "pins",
+      "why": "the board file puts the backlight on no pin, the lamp search lit the screen with GPIO 9",
+      "pin": -1,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_29",
+      "by": "pins",
+      "why": "the board file puts the backlight on no pin, the lamp search lit the screen with GPIO 9",
+      "pin": -1,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_terminal_35_spi",
+      "by": "pins",
+      "why": "the board file puts the backlight on 46, the lamp search lit the screen with GPIO 9",
+      "pin": 46,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stack_papermono",
+      "by": "pins",
+      "why": "the board file puts the backlight on no pin, the lamp search lit the screen with GPIO 9",
+      "pin": -1,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_sticky",
+      "by": "pins",
+      "why": "the board file puts the backlight on no pin, the lamp search lit the screen with GPIO 9",
+      "pin": -1,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "waveshare_esp32_s3_lcd_driver_board_1024",
+      "by": "pins",
+      "why": "the board file puts the backlight on no pin, the lamp search lit the screen with GPIO 9",
+      "pin": -1,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "waveshare_esp32_s3_touch_lcd_4b",
+      "by": "pins",
+      "why": "the board file puts the backlight on 4, the lamp search lit the screen with GPIO 9",
+      "pin": 4,
       "found": 9,
       "aspects": {
        "chip": "agree",
@@ -5018,6 +5412,38 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -5115,19 +5541,19 @@
      },
      {
       "rank": 5,
-      "id": "esp32_4827a043",
-      "controller": "NV3041A",
-      "bus": "i80",
-      "score": 17,
+      "id": "elecrow_crowpanel_21_rotary",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 18,
       "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
       "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
+       "chip": "agree",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -5138,20 +5564,20 @@
      },
      {
       "rank": 6,
-      "id": "dlc35010r",
-      "controller": "ILI9488",
-      "bus": "i80",
-      "score": 17,
+      "id": "waveshare_esp32_s3_touch_lcd_4b",
+      "controller": "ST7701S",
+      "bus": "rgb",
+      "score": 18,
       "source": "corpus",
-      "also_known_as": "verified from schematic",
-      "agree": 3,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": false,
+      "weak": true,
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
-       "psram": "agree",
+       "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "agree",
@@ -5758,6 +6184,30 @@
       "source": "answer"
      },
      {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "taken",
+      "pin": 6,
+      "source": "answer"
+     },
+     {
+      "id": "elecrow_crowpanel_201_watch",
+      "by": "taken",
+      "pin": 6,
+      "source": "answer"
+     },
+     {
+      "id": "elecrow_crowpanel_21_rotary",
+      "by": "taken",
+      "pin": 6,
+      "source": "answer"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "taken",
+      "pin": 6,
+      "source": "answer"
+     },
+     {
       "id": "cyd_2432s028r_2usb",
       "by": "chip",
       "why": "the board file is ESP32, the record ESP32-S3",
@@ -5873,6 +6323,29 @@
     "candidates": [
      {
       "rank": 1,
+      "id": "waveshare_esp32_s3_touch_lcd_4b",
+      "controller": "ST7701S",
+      "bus": "rgb",
+      "score": 18,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "esp32_s3_lcd_ev_board",
       "controller": "['GC9503CV', 'ST7262E43 (per README hardware table; .c uses generic esp_lcd_new_rgb_panel with no vendor driver, so not confirmed in code)']",
       "bus": "rgb",
@@ -5895,7 +6368,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "gs_t3e",
       "controller": "ST7701",
       "bus": "rgb",
@@ -5918,7 +6391,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -5941,7 +6414,7 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
       "id": "zx3d95ce01s_tr",
       "controller": "GC9503V",
       "bus": "rgb",
@@ -5964,7 +6437,7 @@
       }
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "esp32_s3touchlcd4p3",
       "controller": "ST7262",
       "bus": "rgb",
@@ -5978,29 +6451,6 @@
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "esp32_1732s019",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 12,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 2,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -6927,6 +7377,150 @@
       "aspects": {
        "chip": "contradict",
        "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_rotary",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_201_watch",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_advance_24",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_advance_35",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_154",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_29",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_terminal_35_spi",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stack_papermono",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_sticky",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -8004,6 +8598,38 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -8101,19 +8727,19 @@
      },
      {
       "rank": 5,
-      "id": "esp32_4827a043",
-      "controller": "NV3041A",
-      "bus": "i80",
-      "score": 17,
+      "id": "elecrow_crowpanel_21_rotary",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 18,
       "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
       "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
+       "chip": "agree",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -8124,19 +8750,19 @@
      },
      {
       "rank": 6,
-      "id": "lilygo_t_rgb",
-      "controller": "ST7701",
+      "id": "waveshare_esp32_s3_touch_lcd_4b",
+      "controller": "ST7701S",
       "bus": "rgb",
-      "score": 16,
+      "score": 18,
       "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
       "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
+       "chip": "agree",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -9334,11 +9960,114 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -9361,7 +10090,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -9384,7 +10113,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
@@ -9407,7 +10136,30 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 6,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -9421,52 +10173,6 @@
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
-      "agree": 3,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "agree",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -10658,6 +11364,86 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -10709,6 +11495,29 @@
      },
      {
       "rank": 3,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 4,
       "id": "esp32_s3_usb_otg",
       "controller": "ST7789",
       "bus": "spi",
@@ -10731,7 +11540,7 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
       "id": "m5dial",
       "controller": "GC9A01",
       "bus": "spi",
@@ -10754,42 +11563,19 @@
       }
      },
      {
-      "rank": 5,
-      "id": "esp32_1732s019",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 2,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
       "rank": 6,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
       "bus": "spi",
       "score": 8,
       "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
       "aspects": {
-       "chip": "unknown",
+       "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
@@ -12044,6 +12830,86 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -12164,19 +13030,19 @@
      },
      {
       "rank": 6,
-      "id": "esp32_1732s019",
-      "controller": "ST7789",
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
       "bus": "spi",
-      "score": 8,
+      "score": 10,
       "source": "corpus",
-      "also_known_as": "",
+      "also_known_as": "reference corpus, unverified",
       "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": false,
+      "weak": true,
       "aspects": {
        "chip": "agree",
-       "flash": "unknown",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -13371,11 +14237,114 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -13398,7 +14367,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -13421,7 +14390,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
@@ -13444,7 +14413,30 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 6,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -13458,52 +14450,6 @@
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
-      "agree": 3,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "agree",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -14698,11 +15644,114 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -14725,7 +15774,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -14748,7 +15797,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
@@ -14771,7 +15820,30 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 6,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -14785,52 +15857,6 @@
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
-      "agree": 3,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "agree",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -16026,11 +17052,114 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -16053,7 +17182,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -16076,7 +17205,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "esp32_s3_usb_otg",
       "controller": "ST7789",
       "bus": "spi",
@@ -16099,7 +17228,7 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
       "id": "m5dial",
       "controller": "GC9A01",
       "bus": "spi",
@@ -16122,7 +17251,7 @@
       }
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
@@ -16142,29 +17271,6 @@
        "pins": "agree",
        "strap": "unknown",
        "aux": "agree"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "esp32_1732s019",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 2,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
       }
      }
     ],
@@ -17357,6 +18463,38 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -17477,16 +18615,16 @@
      },
      {
       "rank": 6,
-      "id": "esp32_1732s019",
-      "controller": "ST7789",
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
       "bus": "spi",
       "score": 10,
       "source": "corpus",
-      "also_known_as": "",
+      "also_known_as": "reference corpus, unverified",
       "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": false,
+      "weak": true,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
@@ -18125,6 +19263,38 @@
       "pins": 5,
       "of": 6,
       "source": "pin inventory"
+     },
+     {
+      "id": "m5stack_papermono",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_sticky",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
      },
      {
       "id": "adafruit_35_featherwing",
@@ -18909,6 +20079,29 @@
      },
      {
       "rank": 2,
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "controller": "ILI9341",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 3,
       "id": "esp32_2432s024",
       "controller": "ILI9341",
       "bus": "spi",
@@ -18931,7 +20124,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "ttgo_t_wristband",
       "controller": "['ST7735S', 'ST7735']",
       "bus": "spi",
@@ -18954,7 +20147,7 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
       "id": "wifiboy_mini",
       "controller": "ST7735S",
       "bus": "spi",
@@ -18977,7 +20170,7 @@
       }
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "dis03024h",
       "controller": "ILI9341V",
       "bus": "spi",
@@ -20156,6 +21349,38 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       },
@@ -21564,6 +22789,38 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -21684,16 +22941,16 @@
      },
      {
       "rank": 6,
-      "id": "esp32_1732s019",
-      "controller": "ST7789",
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
       "bus": "spi",
       "score": 10,
       "source": "corpus",
-      "also_known_as": "",
+      "also_known_as": "reference corpus, unverified",
       "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": false,
+      "weak": true,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
@@ -22905,6 +24162,86 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -22933,6 +24270,29 @@
      },
      {
       "rank": 2,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 3,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -22955,7 +24315,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -22978,7 +24338,30 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 6,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -22992,52 +24375,6 @@
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
-      "agree": 3,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "agree",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -24246,11 +25583,114 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -24273,7 +25713,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -24296,7 +25736,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
@@ -24319,7 +25759,30 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 6,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -24333,52 +25796,6 @@
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
-      "agree": 3,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "agree",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -25656,11 +27073,114 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -25683,7 +27203,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -25706,7 +27226,30 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 5,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -25729,55 +27272,9 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 6,
       "id": "esp32_2424012",
       "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
-      "agree": 3,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "agree",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "lilygo_t_track",
-      "controller": "JD9613",
       "bus": "spi",
       "score": 8,
       "source": "corpus",
@@ -26994,11 +28491,114 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -27021,7 +28621,7 @@
       }
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -27044,7 +28644,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
@@ -27067,7 +28667,30 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 6,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -27081,52 +28704,6 @@
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "source": "corpus",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3",
-      "agree": 3,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
-       "flash": "agree",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -28693,6 +30270,86 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -28790,6 +30447,29 @@
      },
      {
       "rank": 5,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 6,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -28802,29 +30482,6 @@
       "weak": true,
       "aspects": {
        "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "agree",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "tft_espi_setup70h_esp32_s3_gc9a01",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 10,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 2,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": false,
-      "aspects": {
-       "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
@@ -30053,6 +31710,86 @@
        "touch_pins": "contradict",
        "i2c": "contradict",
        "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       },
@@ -31391,6 +33128,86 @@
        "touch_pins": "contradict",
        "i2c": "unknown",
        "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       },
@@ -33380,6 +35197,230 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_rotary",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_201_watch",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_advance_24",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_advance_35",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_154",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_29",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_terminal_35_spi",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stack_papermono",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_sticky",
+      "by": "chip",
+      "why": "the board file is ESP32-S3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-C5",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -34835,6 +36876,86 @@
        "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_128_round_c3",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_24_v2_1",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_hmi_35_v22",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stackcoreink",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "xteink_x4",
+      "by": "chip",
+      "why": "the board file is ESP32-C3, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
       },
       "source": "board file"
      }

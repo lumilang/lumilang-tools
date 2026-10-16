@@ -59,7 +59,7 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -412,7 +412,7 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -440,7 +440,7 @@
      "basis": [
       "pins"
      ],
-     "tie": true,
+     "tie": false,
      "pct": null,
      "tier": null
     },
@@ -450,34 +450,34 @@
       "basis": [
        "pins"
       ],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -651,7 +651,7 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -698,25 +698,25 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -781,15 +781,6 @@
       "basis": [
        "pins"
       ],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -800,6 +791,15 @@
        "pins"
       ],
       "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -912,25 +912,25 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -986,25 +986,25 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1060,6 +1060,15 @@
       "basis": [
        "pins"
       ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1079,15 +1088,6 @@
        "pins"
       ],
       "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1202,6 +1202,15 @@
        "pins"
       ],
       "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -1428,7 +1437,7 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -1437,7 +1446,7 @@
       "basis": [
        "pins"
       ],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1493,25 +1502,25 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1567,7 +1576,7 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -1576,7 +1585,7 @@
       "basis": [
        "pins"
       ],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1641,25 +1650,25 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -2084,25 +2093,25 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [
-       "pins"
-      ],
       "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
