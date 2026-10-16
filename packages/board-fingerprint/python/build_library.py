@@ -105,7 +105,7 @@ def diagonal(bid, stated=None):
     return float(m.group(1)) if m else None
 
 
-def _attrs(bid, names, panel, touch, stated_diag=None, stated_shape=None):
+def _attrs(bid, names, panel, touch, stated_diag=None, stated_shape=None, stated_source=None):
     """Shape, technology, touch, diagonal and resolution a person could answer about this board, or None each."""
     ctl = panel.get("controller")
     ctls = [c for c in (ctl if isinstance(ctl, list) else [ctl]) if isinstance(c, str)]
@@ -127,8 +127,11 @@ def _attrs(bid, names, panel, touch, stated_diag=None, stated_shape=None):
     else:
         tc = str(touch.get("controller") or touch.get("type") or "")
         has_touch = None if "-or-" in tc or not tc else True
-    return {"shape": shape, "tech": tech, "diag_in": diagonal(bid, stated_diag), "touch": has_touch,
-            "res": f"{max(res)}x{min(res)}" if res else None}
+    attrs = {"shape": shape, "tech": tech, "diag_in": diagonal(bid, stated_diag), "touch": has_touch,
+             "res": f"{max(res)}x{min(res)}" if res else None}
+    if stated_source in ("declared", "spec", "computed", "name"):
+        attrs["diag_src"] = stated_source  # how the diagonal was found; shown in the explain output, never weighed
+    return attrs
 
 
 def catalogue_from(boards_dir):
@@ -146,7 +149,7 @@ def catalogue_from(boards_dir):
         names = " ".join([b["id"], str(b.get("name") or "")]).lower()
         out.append({"id": b["id"], "chip": mcu.get("chip"), "vendor": b.get("vendor"), "name": b.get("name"),
                     "sku": b.get("sku"),
-                    "attrs": _attrs(b["id"], names, panel, b.get("touch"), b.get("diagonal_inch"), panel.get("shape"))})
+                    "attrs": _attrs(b["id"], names, panel, b.get("touch"), b.get("diagonal_inch"), panel.get("shape"), b.get("diagonal_source"))})
         seen.add(b["id"])
     corpus = yaml.safe_load(open(os.path.join(boards_dir, "reference", "esp32-display-pinmaps.yaml")))["boards"]
     for b in corpus:

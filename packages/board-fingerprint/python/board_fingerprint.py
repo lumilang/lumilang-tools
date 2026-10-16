@@ -1,15 +1,17 @@
 """The board fingerprint record (v3, and v2 as stored), its matcher, the setup questions, the library loader and the setup payload builder.
 
 Pure standard library. The twin of ../index.js: same names in snake_case, same results on ../vectors/*.json.
-@req HW-34 @req HW-35 @req HW-36 @req HW-38
+@req HW-34 @req HW-35 @req HW-36 @req HW-38 @req SRV-63
 """
 
 import json
 import math
 import re
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 RECORD_V = 4
+RISKY_STRAPS = {"ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], "ESP32": [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9],
+                "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
 # Record versions this build reads: v2 is what panels on older firmware send and what is stored.
 RECORD_VERSIONS = [2, 3, 4]
 QS = 2
@@ -36,7 +38,7 @@ EXPERIMENTAL = (
 K = {
     "T_PINS": 0.4, "T_DECAY": 0.8, "T_UNIT": 0.15, "MARGIN_X": 1.5, "MARGIN_ADD": 0.1, "MIN_LOADED": 4, "MIN_DECAY": 6,
     "MV_DIFF": 3, "W_DECAY": 0.5, "W_I2C": 0.3, "W_USB": 0.1, "W_STRAP": 0.05,
-    "Q_MIN_GAIN": 0.2, "Q_MAX": 3, "Q_MAX_OPTIONS": 8, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 3584,
+    "Q_MIN_GAIN": 0.1, "Q_MAX": 4, "Q_MAX_OPTIONS": 8, "SIZE_SIGMA": 0.29, "SIZE_FLOOR": 0.1, "SIZE_SNAP": 0.03, "DRIVE_TOP": 3, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 3584,
 }
 
 CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"]
@@ -180,7 +182,7 @@ USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"]
 
 
 def _user_answer_ok(q, a):
-    return a in next(x for x in QUESTIONS if x["id"] == q)["answers"]
+    return _answer_fits(next(x for x in QUESTIONS if x["id"] == q), a)
 I2C_KEYS = ["sda", "scl", "a", "id", "src"]
 
 
@@ -917,8 +919,19 @@ def load_library(data):
 
 # ------------------------------------------------------------------------------------------------- setup questions
 
-DIAG = [("lt2", 0, 2), ("2to3", 2, 3), ("3to4", 3, 4), ("4to5", 4, 5), ("5to6", 5, 6), ("6to8", 6, 8),
-        ("gt8", 8, 1000)]
+DIAG = [("lt2", 0, 2), ("2to3", 2, 3), ("3to4", 3, 4), ("4to5", 4, 5), ("5to6", 5, 6), ("6to8", 6, 8), ("gt8", 8, 1000)]
+# Sizes a seller prints, in inches; the size question offers those the candidates snap to.
+MARKETED_SIZES = [0.96, 1.28, 1.3, 1.5, 1.69, 1.8, 1.9, 2.0, 2.4, 2.8, 3.2, 3.5, 4.0, 4.3, 5.0, 5.5, 6.0, 7.0, 8.0, 9.0, 10.1, 11.6]
+_SIZE_ANSWER = re.compile(r"[0-9]{1,2}(?:\.[0-9]{1,2})?")
+
+
+def _answer_fits(q, answer):
+    """A diagonal answer is a printed size ("7", "3.5"), "other", or one of the model's bucket ids; the offered ones are the pool's own."""
+    if q["id"] == "diagonal":
+        return isinstance(answer, str) and (answer == "other" or _SIZE_ANSWER.fullmatch(answer) is not None
+                                            or any(d[0] == answer for d in DIAG))
+    return answer in q["answers"]
+
 
 QUESTIONS = [
     {"id": "shape", "text": "What shape is the screen?", "answers": ["rect", "square", "round"], "pdk": 0.02},
@@ -1017,47 +1030,129 @@ def _p_answer(qid, t, a, answers, model):
     return (1 - rho) / (len(answers) - 1)
 
 
-def gain(q, pool, model=None):
-    """Expected information gain of a question over a weighted pool [{attrs, w}], in bits, rounded to 6 decimals:
-    the mutual information between the board and the answer when answers are as reliable as the model says."""
-    m = model or MODEL
+def diagonal_fact(attrs):
+    """A board's recorded diagonal as it is (inches, or None) and the marker of how it was found, for the explain output only."""
+    inches = (attrs or {}).get("diag_in")
+    return {"inches": inches if _is_num(inches) and inches > 0 else None, "source": (attrs or {}).get("diag_src")}
+
+
+def _snap_size(inches, tolerance):
+    """The marketed size within `tolerance` (relative) of a diagonal, nearest first, or None."""
+    best = None
+    for size in MARKETED_SIZES:
+        gap = abs(size - inches) / size
+        if gap <= tolerance and (best is None or gap < best[1]):
+            best = (size, gap)
+    return None if best is None else best[0]
+
+
+def offered_sizes(pool):
+    """The marketed sizes the pool's trusted diagonals snap to, ascending, at most Q_MAX_OPTIONS - 1; never a measured value like 6.94."""
+    found = {}
+    for c in pool:
+        inches = diagonal_fact(c["attrs"])["inches"]
+        size = None if inches is None else _snap_size(inches, K["SIZE_SNAP"])
+        if size is not None:
+            found[size] = found.get(size, 0) + c["w"]
+    ranked = sorted(found.items(), key=lambda kv: (-kv[1], kv[0]))[:K["Q_MAX_OPTIONS"] - 1]
+    return sorted(size for size, _ in ranked)
+
+
+def size_score(answer, attrs):
+    """How well an answered size fits a board's recorded diagonal, 0.1 to 1: a log-distance bell, never zero; `source` is the diagonal's marker, information only."""
+    fact = diagonal_fact(attrs)
+    if fact["inches"] is None or not isinstance(answer, str) or _SIZE_ANSWER.fullmatch(answer) is None:
+        return {"score": None, "source": fact["source"]}
+    kernel = math.exp(-(math.log(float(answer) / fact["inches"]) ** 2) / (2 * K["SIZE_SIGMA"] ** 2))
+    return {"score": r6(max(K["SIZE_FLOOR"], kernel)), "source": fact["source"]}
+
+
+def _size_outcome(attrs, sizes):
+    """A board's answer to the size question: its snapped size when offered, "other" when it has a trusted size that is not, None when unknown."""
+    inches = diagonal_fact(attrs)["inches"]
+    if inches is None:
+        return None
+    size = _snap_size(inches, K["SIZE_SNAP"])
+    return _g(size) if size is not None and size in sizes else "other"
+
+
+def _g(x):
+    """A size as its answer id spells it: 7 not 7.0, so the ids equal the JavaScript twin's."""
+    return str(int(x)) if x == int(x) else repr(x)
+
+
+def _channel(q, pool, model):
+    """The answers, each candidate's P(answer), their marginal and the total weight; None when the question cannot split."""
     answers = _answers_for(q, pool)
     if len(answers) < 2:
-        return 0
+        return None
     W = 0.0
     for c in pool:
         W += c["w"]
     if not W > 0:
-        return 0
-    rows = [[_p_answer(q["id"], outcome(q["id"], c["attrs"]), a, answers, m) for a in answers] for c in pool]
-    pa = []
+        return None
+    rows = [[_p_answer(q["id"], _size_outcome(c["attrs"], q["sizes"]) if q.get("sizes") is not None else outcome(q["id"], c["attrs"]), a, answers, model) for a in answers]
+            for c in pool]
+    marginal = []
     for j in range(len(answers)):
         s = 0.0
         for i, c in enumerate(pool):
             s += c["w"] / W * rows[i][j]
-        pa.append(s)
+        marginal.append(s)
+    return {"answers": answers, "rows": rows, "marginal": marginal, "total": W}
+
+
+def gain(q, pool, model=None):
+    """Expected information gain of a question over a weighted pool [{attrs, w}], in bits, rounded to 6 decimals:
+    the mutual information between the board and the answer when answers are as reliable as the model says."""
+    split = _channel(q, pool, model or MODEL)
+    if split is None:
+        return 0
     info = 0.0
     for i, c in enumerate(pool):
-        for j in range(len(answers)):
-            p = rows[i][j]
-            if p > 0 and pa[j] > 0:
-                info += c["w"] / W * p * math.log2(p / pa[j])
+        for j in range(len(split["answers"])):
+            p = split["rows"][i][j]
+            if p > 0 and split["marginal"][j] > 0:
+                info += c["w"] / split["total"] * p * math.log2(p / split["marginal"][j])
     return r6(max(0.0, info))
 
 
-def choose_question(pool, asked=(), model=None):
-    """The question to ask next, or None: the highest gain x (1 - p(don't know)) over questions not yet asked, if
-    >= Q_MIN_GAIN and fewer than Q_MAX were asked (probe/FINGERPRINT.md §4)."""
+def expected_left(q, pool, model=None):
+    """Expected candidates left after the answer: the mean of 2^entropy of the posterior weights."""
+    split = _channel(q, pool, model or MODEL)
+    if split is None:
+        return r6(2 ** _entropy([c["w"] for c in pool]))
+    left = 0.0
+    for j in range(len(split["answers"])):
+        if split["marginal"][j] > 0:
+            left += split["marginal"][j] * 2 ** _entropy([c["w"] * split["rows"][i][j] for i, c in enumerate(pool)])
+    return r6(left)
+
+
+def _settled(qid, measured):
+    """The probe's measurement settles resolution (panel size) and tech (panel class)."""
+    m = measured or {}
+    return (qid == "resolution" and _is_int(m.get("width")) and _is_int(m.get("height"))) or \
+        (qid == "tech" and isinstance(m.get("panel_class"), str))
+
+
+def choose_question(pool, asked=(), model=None, measured=None):
+    """The highest gain x (1 - pdk) over questions not asked or measured, if >= Q_MIN_GAIN and under Q_MAX asked; `measured` is {width, height, panel_class}."""
     m = model or MODEL
     if not pool or len(pool) < 2 or len(asked) >= K["Q_MAX"]:
         return None
     best = None
-    for q in QUESTIONS:
-        if q["id"] in asked:
+    for base in QUESTIONS:
+        if base["id"] in asked or _settled(base["id"], measured):
             continue
+        sizes = offered_sizes(pool) if base["id"] == "diagonal" else None
+        q = {**base, "sizes": sizes, "answers": [*map(_g, sizes), "other"] if len(sizes) > 1 else []} if sizes is not None else base
         g = r6(gain(q, pool, m) * (1 - m["answers"][q["id"]]["pdk"]))
         if g >= K["Q_MIN_GAIN"] and (best is None or g > best["gain"]):
-            best = {"id": q["id"], "text": q["text"], "answers": [*_answers_for(q, pool), "dont_know"], "gain": g}
+            best = {"id": q["id"], "text": q["text"], "answers": [*_answers_for(q, pool), "dont_know"], "gain": g,
+                    "left": expected_left(q, pool, m)}
+            if sizes is not None:
+                best["sizes"] = sizes
     return best
 
 
@@ -1164,7 +1259,8 @@ def evidence(x, s, model=None):
 
 def answer_evidence(qid, answer, attrs, model=None):
     """An answer's evidence for a board with these catalogue attributes, centibits: log2 P(answer | board) /
-    P(answer | a board not in the library). 0 for dont_know, an unknown attribute or an unknown answer."""
+    P(answer | a board not in the library). 0 for dont_know, an unknown attribute or an unknown answer. A printed size
+    answer ("7") weighs by size_score, never positive: the best fit is 0."""
     m = model or MODEL
     if not isinstance(answer, str) or answer == "dont_know" or qid not in m["answers"]:
         return 0
@@ -1174,12 +1270,65 @@ def answer_evidence(qid, answer, attrs, model=None):
     A = m["answers"][qid]
     if "w" in A:
         row = A["w"].get(t) or {}
-        return row.get(answer, 0)
+        if answer in row:
+            return row[answer]
+        score = size_score(answer, attrs)["score"] if qid == "diagonal" else None
+        return 0 if score is None else _cb(score)
     if not _full(_RES, answer):
         return 0
     if answer == t:
         return A["same"].get(answer, A["same"]["_"])
     return A["diff"]
+
+
+def _tech_final(answer, tech):
+    """E-paper against a known other technology is final, and the reverse."""
+    return tech is not None and (answer == "epaper") != (tech == "epaper")
+
+
+def answer_effects(answers, pool, model=None, answered_at=None):
+    """Per candidate and answer {id, question, answer, weight (centibits), class, at?}: soft, or hard-by-owner for a tech answer against a known technology; dont_know adds nothing."""
+    m = model or MODEL
+    effects = []
+    for q in QUESTIONS:
+        answer = (answers or {}).get(q["id"])
+        if not isinstance(answer, str) or answer == "dont_know":
+            continue
+        for c in pool:
+            final = q["id"] == "tech" and answer in q["answers"] and _tech_final(answer, outcome("tech", c["attrs"]))
+            weight = answer_evidence(q["id"], answer, c["attrs"], m)
+            if final or weight != 0:
+                effect = {"id": c["id"], "question": q["id"], "answer": answer, "weight": weight,
+                          "class": "hard-by-owner" if final else "soft"}
+                if (answered_at or {}).get(q["id"]):
+                    effect["at"] = answered_at[q["id"]]
+                effects.append(effect)
+    return effects
+
+
+def drive_order(pool, answers, model=None, cap=None, answered_at=None):
+    """Drive order: pool weight x 2^(soft weights / 100), ties by id; `offered` is the first `cap`, `removed` the hard-by-owner ones, never driven."""
+    cap = K["DRIVE_TOP"] if cap is None else cap
+    effects = answer_effects(answers, pool, model, answered_at)
+    removed = sorted({e["id"] for e in effects if e["class"] == "hard-by-owner"})
+
+    def shift(board):
+        return sum(e["weight"] for e in effects if e["id"] == board and e["class"] == "soft")
+
+    ranked = sorted(((c["id"], c["w"] * 2 ** (shift(c["id"]) / 100)) for c in pool if c["id"] not in removed),
+                    key=lambda row: (-row[1], row[0]))
+    order = [row[0] for row in ranked]
+    return {"offered": order[:cap], "rest": order[cap:], "removed": removed, "effects": effects}
+
+
+def owner_conflicts(answers, measured):
+    """[{question, answer, measured}] when the tech answer and the measured panel class disagree on e-paper: a conflict, never an override."""
+    answer = (answers or {}).get("tech")
+    panel = (measured or {}).get("panel_class")
+    tech = next(q for q in QUESTIONS if q["id"] == "tech")
+    if answer not in tech["answers"] or not isinstance(panel, str) or (answer == "epaper") == (panel == "epaper"):
+        return []
+    return [{"question": "tech", "answer": answer, "measured": panel}]
 
 
 def _priors(play, model):
@@ -1210,7 +1359,7 @@ def _best_sample(record, samples, model):
     return best
 
 
-def match(record, library, answers=None, asked=None, can=None, model=None):
+def match(record, library, answers=None, asked=None, can=None, model=None, measured=None):
     """Match a normalised record against a loaded library (probe/FINGERPRINT.md §2.2-2.3, §4): each board's
     log-odds L = prior + evidence of its best sample + evidence of the answers, against an unseen board's prior."""
     m = model or MODEL
@@ -1252,7 +1401,7 @@ def match(record, library, answers=None, asked=None, can=None, model=None):
         pool = _question_pool(record, library, cands, decision, extra.get("group") or [], m)
         question = None
         if nxt == "questions":
-            question = choose_question(pool, asked, m)
+            question = choose_question(pool, asked, m, measured)
             if question is None:
                 nxt = None
         return {**base, "decision": decision, **extra, "p_new": p_new, "candidates": shown, "next": nxt,
@@ -1430,7 +1579,7 @@ def build_setup_payload(inp):
     if _is_obj(i.get("answers")):
         for q in QUESTIONS:
             a = i["answers"].get(q["id"])
-            if isinstance(a, str) and (a == "dont_know" or (a in q["answers"] if q["answers"] else _full(_RES, a))):
+            if isinstance(a, str) and (a == "dont_know" or (_answer_fits(q, a) if q["answers"] else _full(_RES, a))):
                 p["answers"][q["id"]] = a
     if _is_obj(i.get("outcome")):
         o = i["outcome"]

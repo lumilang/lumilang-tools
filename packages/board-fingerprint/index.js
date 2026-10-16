@@ -1,13 +1,15 @@
 // @lumilang/board-fingerprint: the board fingerprint record (v3, and v2 as stored), its matcher, the setup
 // questions, the library loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific.
-// python/board_fingerprint.py is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38
+// python/board_fingerprint.py is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38 @req SRV-63
 
-export const VERSION = "0.5.0";
+export const VERSION = "0.6.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
 export const RECORD_V = 4;
 /** Record versions this build reads: v2 and v3 are what older firmware and the panel send and what is stored. */
 export const RECORD_VERSIONS = [2, 3, 4];
 export const QS = 2;
+/** Pins a test or an unvetted setup line never drives, per chip: boot straps whose level at reset matters, beyond what the record marks reserved. */
+export const RISKY_STRAPS = Object.freeze({ "ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], ESP32: [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9], "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38] });
 /** Question-set versions this build reads; qs 1 answers are a subset of qs 2's and mean the same. */
 export const QS_READ = [1, 2];
 export const SETUP_SCHEMA = "setup/1";
@@ -27,7 +29,7 @@ export const EXPERIMENTAL =
 export const K = Object.freeze({
   T_PINS: 0.4, T_DECAY: 0.8, T_UNIT: 0.15, MARGIN_X: 1.5, MARGIN_ADD: 0.1, MIN_LOADED: 4, MIN_DECAY: 6,
   MV_DIFF: 3, W_DECAY: 0.5, W_I2C: 0.3, W_USB: 0.1, W_STRAP: 0.05,
-  Q_MIN_GAIN: 0.2, Q_MAX: 3, Q_MAX_OPTIONS: 8, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 3584,
+  Q_MIN_GAIN: 0.1, Q_MAX: 4, Q_MAX_OPTIONS: 8, SIZE_SIGMA: 0.29, SIZE_FLOOR: 0.1, SIZE_SNAP: 0.03, DRIVE_TOP: 3, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 3584,
 });
 
 export const CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"];
@@ -192,7 +194,7 @@ function raceOutcomesOk(outcomes, n, pins) {
 }
 /** The answers a person gave that stay with the fingerprint as attributes (`user`, src user; never firmware). */
 const USER_QUESTIONS = ["shape", "diagonal", "touch", "tech"];
-const userAnswerOk = (q, a) => QUESTIONS.find((x) => x.id === q).answers.includes(a);
+const userAnswerOk = (q, a) => answerFits(QUESTIONS.find((x) => x.id === q), a);
 const I2C_KEYS = ["sda", "scl", "a", "id", "src"];
 
 /** Unknown keys at the top, in the nested objects and in i2c entries, as `path:unknown`, sorted and unique. */
@@ -739,6 +741,11 @@ export function loadLibrary(json) {
 // ---------------------------------------------------------------------------------------------- setup questions
 
 const DIAG = [["lt2", 0, 2], ["2to3", 2, 3], ["3to4", 3, 4], ["4to5", 4, 5], ["5to6", 5, 6], ["6to8", 6, 8], ["gt8", 8, 1000]];
+/** Sizes a seller prints, in inches; the size question offers those the candidates snap to. */
+export const MARKETED_SIZES = Object.freeze([0.96, 1.28, 1.3, 1.5, 1.69, 1.8, 1.9, 2.0, 2.4, 2.8, 3.2, 3.5, 4.0, 4.3, 5.0, 5.5, 6.0, 7.0, 8.0, 9.0, 10.1, 11.6]);
+const SIZE_ANSWER = /^\d{1,2}(?:\.\d{1,2})?$/;
+/** A diagonal answer is a printed size ("7", "3.5"), "other", or one of the model's bucket ids; the offered ones are the pool's own. */
+const answerFits = (q, answer) => (q.id === "diagonal" ? answer === "other" || SIZE_ANSWER.test(answer) || DIAG.some((d) => d[0] === answer) : q.answers.includes(answer));
 
 /** The question set (qs 2: `tech` gains `mono`). `pdk`: estimated share of people who cannot answer. Ids are a contract. */
 export const QUESTIONS = Object.freeze([
@@ -793,6 +800,40 @@ function answersFor(q, pool) {
   return seen.length > K.Q_MAX_OPTIONS ? [] : seen.sort();
 }
 
+/** A board's recorded diagonal as it is (inches, or null) and the marker of how it was found, for the explain output only. */
+export function diagonalFact(attrs) {
+  const inches = attrs?.diag_in;
+  return { inches: typeof inches === "number" && inches > 0 ? inches : null, source: attrs?.diag_src ?? null };
+}
+
+/** The marketed size within `tolerance` (relative) of a diagonal, nearest first, or null. */
+function snapSize(inches, tolerance) {
+  let best = null;
+  for (const size of MARKETED_SIZES) {
+    const gap = Math.abs(size - inches) / size;
+    if (gap <= tolerance && (best === null || gap < best.gap)) best = { size, gap };
+  }
+  return best === null ? null : best.size;
+}
+
+/** The marketed sizes the pool's trusted diagonals snap to, ascending, at most Q_MAX_OPTIONS - 1; never a measured value like 6.94. */
+export function offeredSizes(pool) {
+  const found = new Map();
+  for (const c of pool) {
+    const { inches } = diagonalFact(c.attrs);
+    const size = inches === null ? null : snapSize(inches, K.SIZE_SNAP);
+    if (size !== null) found.set(size, (found.get(size) ?? 0) + c.w);
+  }
+  return [...found].sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, K.Q_MAX_OPTIONS - 1).map(([size]) => size).sort((x, y) => x - y);
+}
+
+/** How well an answered size fits a board's recorded diagonal, 0.1 to 1: a log-distance bell, never zero; `source` is the diagonal's marker, information only. */
+export function sizeScore(answer, attrs) {
+  const { inches, source } = diagonalFact(attrs);
+  if (inches === null || !SIZE_ANSWER.test(answer ?? "")) return { score: null, source };
+  return { score: r6(Math.max(K.SIZE_FLOOR, Math.exp(-((Math.log(+answer / inches)) ** 2) / (2 * K.SIZE_SIGMA ** 2)))), source };
+}
+
 const own = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
 
 /** P(the person answers a | the board's attribute is t): the answer channel of the model (rho, adjacency). */
@@ -812,45 +853,86 @@ function pAnswer(qid, t, a, answers, model) {
   return (1 - rho) / (answers.length - 1);
 }
 
+/** A board's answer to the size question: its snapped size when offered, "other" when it has a trusted size that is not, null when unknown. */
+function sizeOutcome(attrs, sizes) {
+  const { inches } = diagonalFact(attrs);
+  if (inches === null) return null;
+  const size = snapSize(inches, K.SIZE_SNAP);
+  return size !== null && sizes.includes(size) ? String(size) : "other";
+}
+
+/** The answers, each candidate's P(answer), their marginal and the total weight; null when the question cannot split. */
+function channel(q, pool, model) {
+  const answers = answersFor(q, pool);
+  if (answers.length < 2) return null;
+  let W = 0;
+  for (const c of pool) W += c.w;
+  if (!(W > 0)) return null;
+  const rows = pool.map((c) => answers.map((a) => pAnswer(q.id, q.sizes ? sizeOutcome(c.attrs, q.sizes) : outcome(q.id, c.attrs), a, answers, model)));
+  const marginal = [];
+  for (let j = 0; j < answers.length; j++) {
+    let s = 0;
+    for (let i = 0; i < pool.length; i++) s += (pool[i].w / W) * rows[i][j];
+    marginal.push(s);
+  }
+  return { answers, rows, marginal, total: W };
+}
+
 /**
  * Expected information gain of a question over a weighted pool [{attrs, w}], in bits, rounded to 6 decimals: the
  * mutual information between the board and the answer when answers are as reliable as the model says.
  */
 export function gain(q, pool, model = MODEL) {
-  const answers = answersFor(q, pool);
-  if (answers.length < 2) return 0;
-  let W = 0;
-  for (const c of pool) W += c.w;
-  if (!(W > 0)) return 0;
-  const rows = pool.map((c) => answers.map((a) => pAnswer(q.id, outcome(q.id, c.attrs), a, answers, model)));
-  const pa = [];
-  for (let j = 0; j < answers.length; j++) {
-    let s = 0;
-    for (let i = 0; i < pool.length; i++) s += (pool[i].w / W) * rows[i][j];
-    pa.push(s);
-  }
+  const split = channel(q, pool, model);
+  if (!split) return 0;
   let info = 0;
   for (let i = 0; i < pool.length; i++) {
-    for (let j = 0; j < answers.length; j++) {
-      const p = rows[i][j];
-      if (p > 0 && pa[j] > 0) info += (pool[i].w / W) * p * Math.log2(p / pa[j]);
+    for (let j = 0; j < split.answers.length; j++) {
+      const p = split.rows[i][j];
+      if (p > 0 && split.marginal[j] > 0) info += (pool[i].w / split.total) * p * Math.log2(p / split.marginal[j]);
     }
   }
   return r6(Math.max(0, info));
 }
 
+const entropy = (weights) => {
+  let total = 0;
+  for (const w of weights) total += w;
+  let h = 0;
+  for (const w of weights) if (w > 0) h -= (w / total) * Math.log2(w / total);
+  return h;
+};
+
+/** Expected candidates left after the answer: the mean of 2^entropy of the posterior weights. */
+export function expectedLeft(q, pool, model = MODEL) {
+  const split = channel(q, pool, model);
+  if (!split) return r6(2 ** entropy(pool.map((c) => c.w)));
+  let left = 0;
+  for (let j = 0; j < split.answers.length; j++) {
+    if (split.marginal[j] > 0) left += split.marginal[j] * 2 ** entropy(pool.map((c, i) => c.w * split.rows[i][j]));
+  }
+  return r6(left);
+}
+
+/** The probe's measurement settles resolution (panel size) and tech (panel class). */
+const settled = (qid, measured) =>
+  (qid === "resolution" && Number.isInteger(measured?.width) && Number.isInteger(measured?.height)) ||
+  (qid === "tech" && typeof measured?.panel_class === "string");
+
 /**
- * The question to ask next, or null: the highest gain × (1 − p(don't know)) over questions not yet asked, if
- * ≥ Q_MIN_GAIN and fewer than Q_MAX were asked. `pool` is a match result's `pool`.
+ * The highest gain × (1 − pdk) over questions not asked or measured, if ≥ Q_MIN_GAIN and under Q_MAX asked.
+ * @param {{width?: number | null, height?: number | null, panel_class?: string | null} | null} [measured]
  */
-export function chooseQuestion(pool, asked = [], model = MODEL) {
+export function chooseQuestion(pool, asked = [], model = MODEL, measured = null) {
   if (!pool || pool.length < 2 || asked.length >= K.Q_MAX) return null;
   let best = null;
-  for (const q of QUESTIONS) {
-    if (asked.includes(q.id)) continue;
+  for (const base of QUESTIONS) {
+    if (asked.includes(base.id) || settled(base.id, measured)) continue;
+    const sizes = base.id === "diagonal" ? offeredSizes(pool) : null;
+    const q = sizes ? { ...base, sizes, answers: sizes.length > 1 ? [...sizes.map(String), "other"] : [] } : base;
     const g = r6(gain(q, pool, model) * (1 - model.answers[q.id].pdk));
     if (g >= K.Q_MIN_GAIN && (best === null || g > best.gain)) {
-      best = { id: q.id, text: q.text, answers: [...answersFor(q, pool), "dont_know"], gain: g };
+      best = { id: q.id, text: q.text, answers: [...answersFor(q, pool), "dont_know"], gain: g, left: expectedLeft(q, pool, model), ...(sizes ? { sizes } : {}) };
     }
   }
   return best;
@@ -953,7 +1035,8 @@ export function evidence(x, s, model = MODEL) {
 
 /**
  * An answer's evidence for a board with these catalogue attributes, centibits: log2 P(answer | board) / P(answer |
- * a board not in the library). 0 for dont_know, an unknown attribute or an unknown answer.
+ * a board not in the library). 0 for dont_know, an unknown attribute or an unknown answer. A printed size answer
+ * ("7") weighs by sizeScore, never positive: the best fit is 0.
  */
 export function answerEvidence(qid, answer, attrs, model = MODEL) {
   if (typeof answer !== "string" || answer === "dont_know" || !own(model.answers, qid)) return 0;
@@ -962,11 +1045,49 @@ export function answerEvidence(qid, answer, attrs, model = MODEL) {
   const A = model.answers[qid];
   if (own(A, "w")) {
     const row = own(A.w, t) ? A.w[t] : {};
-    return own(row, answer) ? row[answer] : 0;
+    if (own(row, answer)) return row[answer];
+    const { score } = qid === "diagonal" ? sizeScore(answer, attrs) : { score: null };
+    return score === null ? 0 : cb(score);
   }
   if (!/^[0-9]{2,5}x[0-9]{2,5}$/.test(answer)) return 0;
   if (answer === t) return own(A.same, answer) ? A.same[answer] : A.same._;
   return A.diff;
+}
+
+/** E-paper against a known other technology is final, and the reverse. */
+const techFinal = (answer, tech) => tech !== null && (answer === "epaper") !== (tech === "epaper");
+
+/** Per candidate and answer {id, question, answer, weight (centibits), class, at?}: soft, or hard-by-owner for a tech answer against a known technology; dont_know adds nothing. */
+export function answerEffects(answers, pool, model = MODEL, answeredAt = {}) {
+  const effects = [];
+  for (const q of QUESTIONS) {
+    const answer = answers?.[q.id];
+    if (typeof answer !== "string" || answer === "dont_know") continue;
+    for (const c of pool) {
+      const final = q.id === "tech" && q.answers.includes(answer) && techFinal(answer, outcome("tech", c.attrs));
+      const weight = answerEvidence(q.id, answer, c.attrs, model);
+      if (final || weight !== 0) effects.push({ id: c.id, question: q.id, answer, weight, class: final ? "hard-by-owner" : "soft", ...(answeredAt?.[q.id] ? { at: answeredAt[q.id] } : {}) });
+    }
+  }
+  return effects;
+}
+
+/** Drive order: pool weight × 2^(soft weights / 100), ties by id; `offered` is the first `cap`, `removed` the hard-by-owner ones, never driven. */
+export function driveOrder(pool, answers, model = MODEL, cap = K.DRIVE_TOP, answeredAt = {}) {
+  const effects = answerEffects(answers, pool, model, answeredAt);
+  const removed = [...new Set(effects.filter((e) => e.class === "hard-by-owner").map((e) => e.id))].sort();
+  const shift = (id) => effects.filter((e) => e.id === id && e.class === "soft").reduce((sum, e) => sum + e.weight, 0);
+  const order = pool.filter((c) => !removed.includes(c.id)).map((c) => ({ id: c.id, rank: c.w * 2 ** (shift(c.id) / 100) }))
+    .sort((x, y) => y.rank - x.rank || (x.id < y.id ? -1 : 1)).map((c) => c.id);
+  return { offered: order.slice(0, cap), rest: order.slice(cap), removed, effects };
+}
+
+/** [{question, answer, measured}] when the tech answer and the measured panel class disagree on e-paper: a conflict, never an override. */
+export function ownerConflicts(answers, measured) {
+  const answer = answers?.tech, panel = measured?.panel_class;
+  const tech = QUESTIONS.find((q) => q.id === "tech");
+  if (!tech.answers.includes(answer) || typeof panel !== "string" || (answer === "epaper") === (panel === "epaper")) return [];
+  return [{ question: "tech", answer, measured: panel }];
 }
 
 /**
@@ -1003,7 +1124,7 @@ function bestSample(record, samples, model) {
 /**
  * Match a normalised record against a loaded library (probe/FINGERPRINT.md §2.2-2.3, §4): each board's log-odds
  * L = prior + evidence of its best sample + evidence of the answers, against an unseen board's prior.
- * opts: {answers: {qid: answer}, asked: [qid], can: ["decay","i2c"], model} — `can` is what this client may still
+ * opts: {answers: {qid: answer}, asked: [qid], measured: {width, height, panel_class}, can: ["decay","i2c"], model} — `can` is what this client may still
  * collect; `model` defaults to MODEL.
  */
 export function match(record, library, opts = {}) {
@@ -1048,7 +1169,7 @@ export function match(record, library, opts = {}) {
     let n = next;
     let question = null;
     if (n === "questions") {
-      question = chooseQuestion(pool, asked, m);
+      question = chooseQuestion(pool, asked, m, opts.measured);
       if (!question) n = null;
     }
     return { ...base, decision, ...extra, p_new: pNew, candidates: shown, next: n, question, pool };
@@ -1186,7 +1307,7 @@ export function buildSetupPayload(input) {
   if (isObj(i.answers)) {
     for (const q of QUESTIONS) {
       const a = i.answers[q.id];
-      if (typeof a === "string" && (a === "dont_know" || (q.answers ? q.answers.includes(a) : /^\d{2,5}x\d{2,5}$/.test(a)))) p.answers[q.id] = a;
+      if (typeof a === "string" && (a === "dont_know" || (q.answers ? answerFits(q, a) : /^\d{2,5}x\d{2,5}$/.test(a)))) p.answers[q.id] = a;
     }
   }
   if (isObj(i.outcome)) {

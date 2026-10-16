@@ -50,7 +50,9 @@ class Vectors(unittest.TestCase):
             "evidence": lambda c: bf.evidence(rec(c["in"][0]), rec(c["in"][1])),
             "answer_evidence": lambda c: bf.answer_evidence(*c["in"]),
             "questions": lambda c: {"gains": {q["id"]: bf.gain(q, c["in"]["pool"]) for q in bf.QUESTIONS},
-                                    "choose": bf.choose_question(c["in"]["pool"], c["in"]["asked"])},
+                                    "choose": bf.choose_question(c["in"]["pool"], c["in"]["asked"], None, c["in"].get("measured"))},
+            "ask_effects": lambda c: mv.ask_effects(c["in"]),
+            "size_score": lambda c: bf.size_score(*c["in"]),
             "contradicts": lambda c: bf.contradicts(*c["in"]),
             "labels": lambda c: bf.normalise_label(c["in"]),
             "label_body": lambda c: bf.build_label(*c["in"]),
@@ -244,6 +246,29 @@ class Transcript(unittest.TestCase):
         self.assertEqual((s["log"], s["dropped"]), (["a", "b", "c"], 1))
         cut = bf.session_from_transcript(text, max_bytes=4)
         self.assertEqual((cut["log"], cut["truncated"]), (["a", "b"], True))
+
+
+class Asks(unittest.TestCase):
+    @staticmethod
+    def board(board_id, **over):
+        return {"id": board_id, "attrs": {"shape": "rect", "tech": "colour", "diag_in": 3.5, "touch": True, "res": "480x320", **over}, "w": 1}
+
+    def test_every_question_is_asked_on_its_own_pool_and_ends_with_dont_know(self):
+        board = self.board
+        splits = {"shape": [board("a"), board("b", shape="round")], "tech": [board("a"), board("b", tech="epaper")],
+                  "touch": [board("a"), board("b", touch=False)], "diagonal": [board("a"), board("b", diag_in=7)],
+                  "resolution": [board(f"r{at}", res=res) for at, res in enumerate(
+                      ["320x240", "480x320", "800x480", "1024x600", "240x240", "128x64"])]}
+        self.assertEqual(sorted(splits), sorted(q["id"] for q in bf.QUESTIONS))
+        for q in bf.QUESTIONS:
+            chosen = bf.choose_question(splits[q["id"]], [])
+            self.assertEqual(chosen and chosen["id"], q["id"])
+            self.assertEqual(chosen["answers"][-1], "dont_know")
+
+    def test_the_size_score_falls_with_distance_and_never_reaches_zero(self):
+        scores = [bf.size_score("7", {"diag_in": d, "res": None})["score"] for d in (6.94, 5, 4.3, 3.5, 2.4)]
+        self.assertEqual(scores, [0.99956, 0.51013, 0.243716, 0.1, 0.1])
+        self.assertEqual(bf.offered_sizes([self.board("a", diag_in=6.94, res=None), self.board("b", diag_in=3.5, res=None)]), [3.5, 7.0])
 
 
 if __name__ == "__main__":

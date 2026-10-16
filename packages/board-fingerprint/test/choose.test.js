@@ -46,6 +46,7 @@ test("library and answer-key facts change nothing in the view or the step", () =
 
 test("an exclusion nobody classified stays closed and a defect mark opens it", () => {
   assert.deepEqual(choose.reopenable([{ id: "a", class: "hard" }, { id: "b", class: "soft" }, { id: "b", class: "hard" }, { id: "c", class: "defect" }]), ["c"]);
+  assert.deepEqual(choose.reopenable([{ id: "a", class: "hard-by-owner" }, { id: "b", class: "soft" }]), ["b"]);
 });
 
 // Every `// guard:` line is switched off in turn; some vector of the file's group must fail.

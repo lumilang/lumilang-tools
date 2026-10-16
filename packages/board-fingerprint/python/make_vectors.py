@@ -137,6 +137,12 @@ def line_of(w, h, configured, extra=""):
             f"mirror_y={int(f['mirror_y'])}{extra}")
 
 
+def ask_effects(case):
+    """The drive order the owner's answers give, and the conflicts with what the probe measured."""
+    return {"order": bf.drive_order(case["pool"], case["answers"], None, case.get("cap"), case.get("answered_at")),
+            "conflicts": bf.owner_conflicts(case["answers"], case.get("measured"))}
+
+
 def touch_inputs():
     all4 = [2, 0, 3, 1]
     cases = [
@@ -969,7 +975,9 @@ def build():
     for c in cases["questions"]:
         v["questions"].append({"name": c["name"], "in": c["in"], "out": {
             "gains": {q["id"]: bf.gain(q, c["in"]["pool"]) for q in bf.QUESTIONS},
-            "choose": bf.choose_question(c["in"]["pool"], c["in"]["asked"])}})
+            "choose": bf.choose_question(c["in"]["pool"], c["in"]["asked"], None, c["in"].get("measured"))}})
+    v["size_score"] = [{"name": c["name"], "in": c["in"], "out": bf.size_score(*c["in"])} for c in cases["size_score"]]
+    v["ask_effects"] = [{"name": c["name"], "in": c["in"], "out": ask_effects(c["in"])} for c in cases["ask_effects"]]
     v["contradicts"] = [{"name": c["name"], "in": c["in"], "out": bf.contradicts(*c["in"])} for c in cases["contradicts"]]
     v["labels"] = [{"name": c["name"], "in": c["in"], "out": bf.normalise_label(c["in"])} for c in cases["labels"]]
     v["label_body"] = [{"name": c["name"], "in": c["in"], "out": bf.build_label(*c["in"])} for c in cases["label_body"]]

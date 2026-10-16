@@ -49,7 +49,12 @@ const groups = {
   answer_evidence: (c) => bf.answerEvidence(...c.in),
   questions: (c) => ({
     gains: Object.fromEntries(bf.QUESTIONS.map((q) => [q.id, bf.gain(q, c.in.pool)])),
-    choose: bf.chooseQuestion(c.in.pool, c.in.asked),
+    choose: bf.chooseQuestion(c.in.pool, c.in.asked, undefined, c.in.measured),
+  }),
+  size_score: (c) => bf.sizeScore(...c.in),
+  ask_effects: (c) => ({
+    order: bf.driveOrder(c.in.pool, c.in.answers, undefined, c.in.cap, c.in.answered_at),
+    conflicts: bf.ownerConflicts(c.in.answers, c.in.measured),
   }),
   contradicts: (c) => bf.contradicts(...c.in),
   labels: (c) => bf.normaliseLabel(c.in),

@@ -139,10 +139,11 @@ export function ledger(record, candidates, rules = {}) {
   return entries;
 }
 
-/** Ids the ledger allows to reopen: some soft or defect entry and no hard one. */
+/** Ids the ledger allows to reopen: some soft or defect entry and no hard one (an owner's final answer is hard too). */
 export function reopenable(entries) {
-  const hard = new Set(entries.filter((entry) => entry.class === "hard").map((entry) => entry.id));
-  return [...new Set(entries.filter((entry) => entry.class !== "hard" && !hard.has(entry.id)).map((entry) => entry.id))].sort();
+  const isHard = (entry) => entry.class === "hard" || entry.class === "hard-by-owner";
+  const hard = new Set(entries.filter(isHard).map((entry) => entry.id));
+  return [...new Set(entries.filter((entry) => !isHard(entry) && !hard.has(entry.id)).map((entry) => entry.id))].sort();
 }
 
 /** Whether a choice (the AI's or any caller's) may run; reason is a code. Every `guard:` line is held by a test that fails when it is switched off. */
