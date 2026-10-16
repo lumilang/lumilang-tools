@@ -14,7 +14,7 @@ const fixedModules = { ...corpus, boards: corpus.boards.map((b) => ({ ...b, modu
 const printed = run.printed.map((c) => ({ rank: c.rank, id: c.id, score: c.score, source: c.source ?? "corpus" }));
 const shown = (r) => r.candidates.map(({ rank, id, score, source }) => ({ rank, id, score, source }));
 
-test("from the fingerprint record, the boards whose fixed hardware contradicts the record are out, the probe's first stays first and only maps with a data line held low join", () => {
+test("from the fingerprint record, the boards whose fixed hardware contradicts the record are out, the probe's first stays first and only maps with a data line held low or a reserved console pin join", () => {
   const inventory = br.inventoryFromRecord(run.record), ranked = br.rankPinMaps(inventory, fixedModules);
   const ruledOut = ranked.ruled_out.filter((r) => r.source === "board file").map((r) => r.id);
   assert.deepEqual(ruledOut.filter((id) => boardFiles.has(id)).sort(), ["esp32-2424s012", "m5dial"]);
@@ -22,7 +22,8 @@ test("from the fingerprint record, the boards whose fixed hardware contradicts t
   const kept = printed.filter((c) => !ruledOut.includes(c.id)).map((c) => c.id), ids = idsOf(ranked.candidates);
   const dataHeldLow = (id) => corpus.candidates.some((map) => map.id === id && map.data.slice(0, map.data_width).some((pin) => inventory.pins[String(pin)]?.state === "held_low"));
   assert.equal(ids[0], kept[0]);
-  assert.deepEqual(ids.filter((id) => !kept.includes(id) && !dataHeldLow(id)), []);
+  const consolePin = (id) => corpus.candidates.some((map) => map.id === id && [...map.sig, ...map.data.slice(0, map.data_width)].some((pin) => [43, 44].includes(pin)));
+  assert.deepEqual(ids.filter((id) => !kept.includes(id) && !dataHeldLow(id) && !consolePin(id)), []);
   assert.deepEqual(ids.filter((id) => kept.includes(id)), kept.filter((id) => ids.includes(id)));
 });
 
@@ -362,4 +363,33 @@ test("auxiliary pins (MR-51) only break a tie: never in evidence, agree or weak,
   assert.deepEqual(ranked.explain.tid, { t: "tid", tech: "aux", fired: true, decided: 1, found: null, verdict: "match", ms: 0 });
   const { session } = br.rankConfidence(ranked);
   assert.deepEqual([session.level, session.basis], ["low", []]);
+});
+
+// A board file on GPIO 44 (the TRMNL 7.5" e-paper: chip select on U0RXD) against the owner's S3 record, 43 and 44 reserved or measured. @req HW-116
+test("a reserved console pin is unmeasured: the board using it is kept unless a line came over UART0, and is scored on its measured pins when the pin is measured", () => {
+  const withPins = (words, con) => {
+    const record = ownerRecord({ con }), pins = record.pins.split(" ").map((entry) => (entry.split("=")[0] in words ? `${entry.split("=")[0]}=${words[entry.split("=")[0]]}` : entry)).join(" ");
+    return br.rankPinMaps(br.inventoryFromRecord({ ...record, pins }), corpus);
+  };
+  const reserved = { 43: "R--", 44: "R--" }, measured = { 43: "F10", 44: "H11" };
+  const kept = (ranked) => ranked.candidates.find((c) => c.id === "trmnl-og-75");
+  assert.ok(kept(withPins(reserved, { u0: false, usj: true })), "UART0 saw no line: pin 44 is the probe's policy");
+  assert.ok(kept(withPins(reserved, undefined)), "no console fact: unknown is never a contradiction");
+  const out = withPins(reserved, { u0: true, usj: false });
+  assert.ok(!kept(out) && out.ruled_out.some((r) => r.id === "trmnl-og-75" && r.pin === 44), "a line over UART0 proves a bridge on 44");
+  const held = kept(withPins(measured, { u0: false, usj: true })), blind = kept(withPins(reserved, { u0: false, usj: true }));
+  assert.equal(held.score - blind.score, 2, "measured held high, the chip select scores as a loaded signal pin");
+});
+
+test("a reserved pin that is no console pin still rules a board out, and a layout never rests on a reserved pin", () => {
+  const record = ownerRecord(), flash = { ...record, pins: record.pins.replace("5=L00", "5=R--") };
+  const board = (id) => corpus.candidates.find((c) => c.id === id);
+  const uses = (pin) => corpus.boards.filter((b) => [...b.sig, ...b.data.slice(0, b.data_width)].includes(pin)).map((b) => b.id);
+  assert.ok(uses(5).length > 0, "a corpus board file claims GPIO 5");
+  const ranked = br.rankPinMaps(br.inventoryFromRecord(flash), corpus);
+  assert.ok(uses(5).every((id) => !ranked.candidates.some((c) => c.id === id)), "GPIO 5 reserved");
+  const consoleRecord = { ...record, con: { u0: false, usj: true }, pins: record.pins.replace("44=F10", "44=R--") };
+  assert.ok(br.scoreMap(board("trmnl-og-75"), br.inventoryFromRecord(consoleRecord), true).score >= 0, "ranking keeps the map");
+  assert.equal(br.scoreMap(board("trmnl-og-75"), br.inventoryFromRecord(consoleRecord), true, true).score, -1, "driving refuses it");
+  assert.ok(!br.rankLayouts(br.inventoryFromRecord(consoleRecord), corpus).layouts.some((l) => l.id === "trmnl-og-75"));
 });

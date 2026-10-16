@@ -732,6 +732,126 @@
    }
   },
   {
+   "name": "GPIO 43 and 44 reserved with no line over UART0: the TRMNL file using 44 is not ruled out, the pin is unmeasured",
+   "in": {
+    "rank": "GPIO 43 and 44 reserved with no line over UART0: the TRMNL file using 44 is not ruled out, the pin is unmeasured"
+   },
+   "out": {
+    "version": "confidence/1",
+    "session": {
+     "level": "low",
+     "basis": [],
+     "tie": false,
+     "pct": null,
+     "tier": null
+    },
+    "candidates": [
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "GPIO 43 and 44 reserved after a line over UART0: a bridge is on them, so the TRMNL file using 44 is ruled out",
+   "in": {
+    "rank": "GPIO 43 and 44 reserved after a line over UART0: a bridge is on them, so the TRMNL file using 44 is ruled out"
+   },
+   "out": {
+    "version": "confidence/1",
+    "session": {
+     "level": "low",
+     "basis": [],
+     "tie": false,
+     "pct": null,
+     "tier": null
+    },
+    "candidates": [
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     }
+    ]
+   }
+  },
+  {
    "name": "a record that states neither flash nor PSRAM rules nothing out",
    "in": {
     "rank": "a record that states neither flash nor PSRAM rules nothing out"

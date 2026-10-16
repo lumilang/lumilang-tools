@@ -637,6 +637,10 @@
        "tried": []
       }
      ],
+     "con": {
+      "u0": true,
+      "usj": false
+     },
      "adc": {
       "n": 16,
       "ref": {
@@ -4926,7 +4930,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     },
     "candidates": {
      "format": "probe-corpus",
@@ -5544,7 +5552,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     },
     "candidates": {
      "format": "probe-corpus",
@@ -6037,7 +6049,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     },
     "candidates": {
      "format": "probe-corpus",

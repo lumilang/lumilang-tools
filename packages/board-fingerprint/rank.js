@@ -106,8 +106,14 @@ export function lampFound(records) {
 /** A data line held low neither rules a map out nor scores for it: an i80 panel holds its lines low, and so does a ground. */
 const scoresAsLoaded = (state, isData) => measuredLoaded(state) && !(isData && state === "held_low");
 
-/** A map against an inventory: {score, why, pin}; score -1 when the map is impossible here. */
-export function scoreMap(c, inv, gateBus) {
+/** The console UART's pins per chip: the probe reserves them whenever it cannot tell a UART bridge is absent, so the record speaks for them only with `con.u0` (a line came over UART0). @req HW-116 */
+const CONSOLE_PINS = /** @type {Record<string, number[]>} */ ({ ESP32: [1, 3], "ESP32-S2": [43, 44], "ESP32-S3": [43, 44], "ESP32-C3": [20, 21], "ESP32-P4": [37, 38] });
+/** A pin's state is evidence against a map or board file claiming it: not listed, unusable or reserved; a reserved console pin is unmeasured, and unknown is never a contradiction. */
+const countsAgainst = (inv, pin, state) => state === null || state === "unusable"
+  || (state === "reserved" && !((CONSOLE_PINS[inv.chip ?? ""] ?? []).includes(pin) && inv.con?.u0 !== true));
+
+/** A map against an inventory: {score, why, pin}; score -1 when the map is impossible here; with `driving` (layouts are tried on the board) any reserved pin makes it so. */
+export function scoreMap(c, inv, gateBus, driving = false) {
   const no = (why, pin = -1) => ({ score: -1, why, pin });
   if (!mapDrivable(c)) return no("degenerate");
   if (gateBus && !busDrivable(c.bus, inv.chip)) return no("bus");
@@ -117,7 +123,7 @@ export function scoreMap(c, inv, gateBus) {
     for (const pin of pins) {
       if (pin < 0 || pin > 48) continue;
       const st = inv.pins[String(pin)]?.state ?? null;
-      if (st === null || st === "reserved" || st === "unusable") return no("reserved", pin);
+      if (countsAgainst(inv, pin, st) || (driving && st === "reserved")) return no("reserved", pin);
       if (taken.has(pin)) return no("taken", pin);
       if (scoresAsLoaded(st, data)) s += data ? 1 : 2;
     }
@@ -149,7 +155,7 @@ function pinMatches(inv, corpus) {
     if (b.sig[0] === -1) continue;
     const claimed = [...b.sig, ...b.data.slice(0, b.data_width)].filter((p) => p >= 0);
     const st = (p) => inv.pins[String(p)]?.state ?? "unusable";
-    const bad = claimed.filter((p) => ["reserved", "unusable"].includes(st(p)));
+    const bad = claimed.filter((p) => countsAgainst(inv, p, st(p)));
     if (bad.length) { ruledOut.push({ id: b.id, by: "pin", pin: bad[0], pins: bad.length, of: claimed.length }); continue; }
     const loaded = claimed.filter((p) => wired(st(p))).length;
     const bl = b.sig[blSlot(b.bus)], r = inv.pins[String(bl)];
@@ -218,7 +224,7 @@ const statedPairAnswered = (scans, file) => {
   const touch = declaredTouch(file), pairs = [...(touch?.[0] >= 0 ? [[touch[0], touch[1]]] : []), ...(file?.i2c ?? []).map((device) => [device.sda, device.scl])];
   return (scans ?? []).some((scan) => scan.outcome === "ok" && scan.a.length && pairs.some(([sda, scl]) => scan.sda === sda && scan.scl === scl));
 };
-const unmeasuredTouchPin = (inventory, touch) => (touch ?? []).find((pin) => pin >= 0 && ["reserved", "unusable", undefined].includes(inventory.pins[String(pin)]?.state ?? undefined));
+const unmeasuredTouchPin = (inventory, touch) => (touch ?? []).find((pin) => pin >= 0 && countsAgainst(inventory, pin, inventory.pins[String(pin)]?.state ?? null));
 const MEASURED_ASPECTS = ["touch_pins", "i2c", "pins", "strap"];
 /** The aspects agreeing that come from a measurement of the board; chip, flash and PSRAM size do not rank, so a file that states none is never below one that does. */
 const evidence = (verdict) => MEASURED_ASPECTS.filter((aspect) => verdict.aspects[aspect] === "agree").length;
@@ -414,7 +420,7 @@ export function rankLayouts(inv, corpus, { exclude = [], answers = {}, attribute
   const scores = new Map(), pool = [];
   for (const candidate of corpus.candidates) {
     if (excluded(candidate, exclude) || (candidate.chip && candidate.chip !== inv.chip)) continue;
-    const { score } = scoreMap(candidate, inv, true);
+    const { score } = scoreMap(candidate, inv, true, true);
     if (score < 0) continue;
     scores.set(candidate.id, score);
     pool.push({ id: candidate.id, attrs: attributes[candidate.id] ?? null, w: score + 1 });
@@ -539,7 +545,7 @@ export function inventoryFromRecord(record, answers = {}, lines = []) {
   const decay = parseDecayPins(decayText, record?.v) ?? {};
   const stated = (mb) => (Number.isFinite(mb) ? mb : null);
   const inv = { chip: record?.chip ?? null, flash_mb: stated(record?.flash?.mb), psram_mb: record?.psram?.mode === "none" && !Number.isFinite(record.psram.mb) ? 0 : stated(record?.psram?.mb), pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
-    backlight: lampFound(lines), i2c, adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
+    backlight: lampFound(lines), i2c, ...(record?.con ? { con: record.con } : {}), adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
   const millivolts = (full, hundreds = null) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
   // Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.
   for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
