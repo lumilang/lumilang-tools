@@ -134,7 +134,7 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board fi
   the `tech` answer. `i2c` is the scans of the console `lines` and the record (`./device`) and `touch_bus` the pair a
   touch part answered on (an expander, RTC or PMU alone is no touch bus).
 - A map is impossible on a reserved or unmeasured pin, a pin an answer took, a bus the chip
-  cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin. E-paper cuts
+  cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin (a data pin held low neither rules out nor scores). E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
   files every pin of which reads wired go next (`pin inventory`), then the corpus by the measured aspects agreeing (`touch_pins`, `i2c`, `pins`, `strap`; chip and memory sizes only demote), a touch part confirmed on the pair a
   reference gives the candidate (the part's address answered there), score, a touch-bus reference, then id; a found backlight (the pin one map's white lamp trial lit alone, `lampFound`) keeps only maps that put it there unless that empties the field; the others are in `ruled_out` as `by: "pins"` with `found`. At most

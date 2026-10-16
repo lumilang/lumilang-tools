@@ -84,7 +84,7 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(reversed), ids(corpus));
   const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
   assert.deepEqual(ids(bareNm), ids(corpus), "a file that states no flash or PSRAM is not ranked below one that does");
-  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "m5dial", "esp32_4827s043", "esp32_4827s043c", "esp32_8048s070"]);
+  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "m5dial", "lilygo_t_display_s3", "tft_espi_setup207_lilygo_t_hmi", "arduino_esp32_s3_box"]);
 });
 
 test("the corpus is the one the probe compiled: its counts", () => {

@@ -144,6 +144,11 @@ def lamp_found(records):
     return None
 
 
+def _scores_as_loaded(state, is_data):
+    """A data line held low neither rules a map out nor scores for it: an i80 panel holds its lines low, and so does a ground."""
+    return _measured_loaded(state) and not (is_data and state == "held_low")
+
+
 def _score(c, inv, gate_bus):
     def no(why, pin=-1):
         return {"score": -1, "why": why, "pin": pin}
@@ -162,7 +167,7 @@ def _score(c, inv, gate_bus):
                 return no("reserved", pin)
             if pin in taken:
                 return no("taken", pin)
-            if _measured_loaded(st):
+            if _scores_as_loaded(st, data):
                 s += 1 if data else 2
     return {"score": s, "why": "ok", "pin": -1}
 
@@ -548,9 +553,9 @@ def _explain_refusal(corpus, matched):
 
 
 def _loaded_pins(candidate, inventory):
-    def loaded(pins):
-        return [pin for pin in pins if 0 <= pin <= 48 and _measured_loaded(_state(inventory, pin))]
-    return loaded(candidate["sig"][:8]), loaded(candidate["data"][:candidate["data_width"]])
+    def loaded(pins, is_data):
+        return [pin for pin in pins if 0 <= pin <= 48 and _scores_as_loaded(_state(inventory, pin), is_data)]
+    return loaded(candidate["sig"][:8], False), loaded(candidate["data"][:candidate["data_width"]], True)
 
 
 def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, cut):
@@ -849,7 +854,7 @@ def line_fit(fields, inv):
                 return no("reserved", pin)
             if pin in taken:
                 return no("taken", pin)
-            if _measured_loaded(state):
+            if _scores_as_loaded(state, is_data):
                 score += 1 if is_data else 2
     if touch == "differs":
         return no("touch_bus", sda)

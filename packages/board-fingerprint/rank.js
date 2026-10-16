@@ -101,7 +101,10 @@ export function lampFound(records) {
   return null;
 }
 
-/** A map against an inventory: {score, why, pin}; score -1 when the map is impossible here. A data line held low is loaded, never a refusal: an i80 panel holds its lines low. */
+/** A data line held low neither rules a map out nor scores for it: an i80 panel holds its lines low, and so does a ground. */
+const scoresAsLoaded = (state, isData) => measuredLoaded(state) && !(isData && state === "held_low");
+
+/** A map against an inventory: {score, why, pin}; score -1 when the map is impossible here. */
 export function scoreMap(c, inv, gateBus) {
   const no = (why, pin = -1) => ({ score: -1, why, pin });
   if (!mapDrivable(c)) return no("degenerate");
@@ -114,7 +117,7 @@ export function scoreMap(c, inv, gateBus) {
       const st = inv.pins[String(pin)]?.state ?? null;
       if (st === null || st === "reserved" || st === "unusable") return no("reserved", pin);
       if (taken.has(pin)) return no("taken", pin);
-      if (measuredLoaded(st)) s += data ? 1 : 2;
+      if (scoresAsLoaded(st, data)) s += data ? 1 : 2;
     }
   }
   return { score: s, why: "ok", pin: -1 };
@@ -428,8 +431,8 @@ const explainHeader = (corpus) => ({ version: EXPLAIN_VERSION, matcher: RANK_VER
 const explainRefusal = (corpus, matched) => ({ ...explainHeader(corpus), summary: `refused: the board file ${matched.id} is on the ${matched.bus} bus, which this chip cannot drive`, ruled_out: [], truncated: { ruled_out: 0, addresses: 0 } });
 
 const loadedPins = (candidate, inventory) => {
-  const loaded = (pins) => pins.filter((pin) => pin >= 0 && pin <= 48 && measuredLoaded(inventory.pins[String(pin)]?.state ?? null));
-  return { signal: loaded(candidate.sig.slice(0, 8)), data: loaded(candidate.data.slice(0, candidate.data_width)) };
+  const loaded = (pins, isData) => pins.filter((pin) => pin >= 0 && pin <= 48 && scoresAsLoaded(inventory.pins[String(pin)]?.state ?? null, isData));
+  return { signal: loaded(candidate.sig.slice(0, 8), false), data: loaded(candidate.data.slice(0, candidate.data_width), true) };
 };
 
 /** One aspect's evidence: the record's value beside the board file's, or the pins, addresses and rule that decided it. */
@@ -672,7 +675,7 @@ export function lineFit(fields, inv) {
       const state = inv.pins[String(pin)]?.state ?? null;
       if (state === null || state === "reserved" || state === "unusable") return no("reserved", pin);
       if (taken.has(pin)) return no("taken", pin);
-      if (measuredLoaded(state)) score += isData ? 1 : 2;
+      if (scoresAsLoaded(state, isData)) score += isData ? 1 : 2;
     }
   }
   if (touch === "differs") return no("touch_bus", sda);
