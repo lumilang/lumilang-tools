@@ -1,6 +1,6 @@
 // @lumilang/board-fingerprint: the board fingerprint record (v3, and v2 as stored), its matcher, the setup
 // questions, the library loader and the setup payload builder. No dependencies, no DOM, nothing Node-specific.
-// python/board_fingerprint.py is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38 @req SRV-63
+// python/board_fingerprint.py is its twin; both are held to vectors/*.json. @req HW-34 @req HW-35 @req HW-36 @req HW-38 @req SRV-65
 
 export const VERSION = "0.6.0";
 /** Record version, question-set version and setup-record schema this build speaks. */
