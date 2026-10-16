@@ -271,7 +271,7 @@
    "out": {
     "version": "line-fit/2",
     "fit": true,
-    "score": 6,
+    "score": 5,
     "why": "ok",
     "pin": -1,
     "touch": "not_measured"

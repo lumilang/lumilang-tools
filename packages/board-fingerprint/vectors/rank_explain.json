@@ -1315,119 +1315,16 @@
    },
    "out": {
     "ids": [
-     "esp32_lcdkit_par16",
      "esp32_lcdkit_spi",
      "esp_wrover_kit",
      "makerfabs_makepython",
      "tft_espi_setup201_wt32_sc01",
+     "esp32_lcdkit_par16",
      "gooddisplay_esp32_l"
     ],
     "candidates": [
      {
       "rank": 1,
-      "summary": "esp32_lcdkit_par16: score 12, agrees on nothing (weak); above esp32_lcdkit_spi on id (esp32_lcdkit_par16 against esp32_lcdkit_spi)",
-      "score": 12,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": null,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 12,
-        "evidence": {
-         "signal_loaded": [
-          5
-         ],
-         "data_loaded": [
-          19,
-          21,
-          22,
-          23,
-          32,
-          27,
-          25,
-          12,
-          13,
-          14
-         ],
-         "claimed": 18,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_lcdkit_spi",
-       "step": "id",
-       "mine": "esp32_lcdkit_par16",
-       "theirs": "esp32_lcdkit_spi",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 2,
       "summary": "esp32_lcdkit_spi: score 12, agrees on nothing (weak); above esp_wrover_kit on id (esp32_lcdkit_spi against esp_wrover_kit)",
       "score": 12,
       "agree": 0,
@@ -1524,7 +1421,7 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 2,
       "summary": "esp_wrover_kit: score 12, agrees on chip (weak); above makerfabs_makepython on id (esp_wrover_kit against makerfabs_makepython)",
       "score": 12,
       "agree": 1,
@@ -1621,7 +1518,7 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
+      "rank": 3,
       "summary": "makerfabs_makepython: score 12, agrees on chip (weak); above tft_espi_setup201_wt32_sc01 on id (makerfabs_makepython against tft_espi_setup201_wt32_sc01)",
       "score": 12,
       "agree": 1,
@@ -1718,8 +1615,8 @@
       "unmeasured": []
      },
      {
-      "rank": 5,
-      "summary": "tft_espi_setup201_wt32_sc01: score 12, agrees on chip (weak); above gooddisplay_esp32_l on score (12 against 10)",
+      "rank": 4,
+      "summary": "tft_espi_setup201_wt32_sc01: score 12, agrees on chip (weak); above esp32_lcdkit_par16 on score (12 against 11)",
       "score": 12,
       "agree": 1,
       "aspects": {
@@ -1798,9 +1695,107 @@
        }
       },
       "above": {
-       "id": "gooddisplay_esp32_l",
+       "id": "esp32_lcdkit_par16",
        "step": "score",
        "mine": 12,
+       "theirs": 11,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 5,
+      "summary": "esp32_lcdkit_par16: score 11, agrees on nothing (weak); above gooddisplay_esp32_l on score (11 against 10)",
+      "score": 11,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 11,
+        "evidence": {
+         "signal_loaded": [
+          5
+         ],
+         "data_loaded": [
+          19,
+          21,
+          22,
+          23,
+          32,
+          25,
+          12,
+          13,
+          14
+         ],
+         "claimed": 18,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "gooddisplay_esp32_l",
+       "step": "score",
+       "mine": 11,
        "theirs": 10,
        "equal_before": [
         "evidence",
@@ -9654,9 +9649,9 @@
      "nm-epd-420",
      "trmnl-og-75",
      "m5dial",
-     "esp32_4827s043",
-     "esp32_4827s043c",
-     "esp32_8048s070"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi",
+     "arduino_esp32_s3_box"
     ],
     "candidates": [
      {
@@ -9867,7 +9862,7 @@
      },
      {
       "rank": 3,
-      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above esp32_4827s043 on source (pin inventory against corpus)",
+      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above lilygo_t_display_s3 on source (pin inventory against corpus)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -9954,7 +9949,7 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043",
+       "id": "lilygo_t_display_s3",
        "step": "source",
        "mine": "pin inventory",
        "theirs": "corpus",
@@ -9975,23 +9970,23 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
-      "agree": 0,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -10032,21 +10027,20 @@
         "points": 15,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          9,
+          7,
+          6,
+          5,
+          38
          ],
          "data_loaded": [
+          39,
+          41,
+          42,
           45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
+          48
          ],
-         "claimed": 21,
+         "claimed": 14,
          "failed": null
         }
        },
@@ -10060,27 +10054,23 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043c",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "esp32_4827s043c",
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 5,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, flash; above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
-      "score": 15,
-      "agree": 2,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
+      "score": 11,
+      "agree": 1,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -10091,10 +10081,10 @@
         }
        },
        "flash": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 16,
+         "board_mb": null,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -10132,24 +10122,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 11,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          7,
+          6,
+          38
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
-          45,
-          48
+          48,
+          39,
+          41,
+          42,
+          45
          ],
-         "claimed": 21,
+         "claimed": 12,
          "failed": null
         }
        },
@@ -10163,27 +10150,23 @@
        }
       },
       "above": {
-       "id": "esp32_8048s070",
-       "step": "id",
-       "mine": "esp32_4827s043c",
-       "theirs": "esp32_8048s070",
+       "id": "arduino_esp32_s3_box",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "esp32_8048s070: score 15, agrees on chip, flash; last on the shortlist",
-      "score": 15,
-      "agree": 2,
+      "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); last on the shortlist",
+      "score": 10,
+      "agree": 1,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -10194,10 +10177,10 @@
         }
        },
        "flash": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 16,
+         "board_mb": null,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -10235,24 +10218,17 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          48,
-          45,
-          9,
-          1,
           7,
           6,
-          5
+          5,
+          48,
+          45
          ],
-         "claimed": 21,
+         "data_loaded": [],
+         "claimed": 7,
          "failed": null
         }
        },
@@ -10794,9 +10770,9 @@
      "m5dial",
      "nm-epd-420",
      "trmnl-og-75",
-     "esp32_4827s043",
-     "zx7d00ce01s",
-     "esp32_4827s043c"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi",
+     "arduino_esp32_s3_box"
     ],
     "candidates": [
      {
@@ -11022,7 +10998,7 @@
      },
      {
       "rank": 3,
-      "summary": "trmnl-og-75: score 8, agrees on chip, disagrees on flash, psram (weak); above esp32_4827s043 on source (pin inventory against corpus)",
+      "summary": "trmnl-og-75: score 8, agrees on chip, disagrees on flash, psram (weak); above lilygo_t_display_s3 on source (pin inventory against corpus)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -11104,7 +11080,7 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043",
+       "id": "lilygo_t_display_s3",
        "step": "source",
        "mine": "pin inventory",
        "theirs": "corpus",
@@ -11115,209 +11091,7 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above zx7d00ce01s on id (esp32_4827s043 against zx7d00ce01s)",
-      "score": 15,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 0,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "zx7d00ce01s",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "zx7d00ce01s",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "zx7d00ce01s: score 15, agrees on nothing (weak); above esp32_4827s043c on memory_off (0 against 1)",
-      "score": 15,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 0,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          39,
-          38,
-          5,
-          9,
-          45
-         ],
-         "data_loaded": [
-          10,
-          11,
-          13,
-          7,
-          6
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_4827s043c",
-       "step": "memory_off",
-       "mine": 0,
-       "theirs": 1,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score"
-       ],
-       "rule": "fewer first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, disagrees on flash (weak); last on the shortlist",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, disagrees on flash (weak); above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
       "agree": 1,
       "aspects": {
@@ -11374,21 +11148,208 @@
         "points": 15,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          9,
+          7,
+          6,
+          5,
+          38
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
+          39,
+          41,
+          42,
           45,
           48
          ],
-         "claimed": 21,
+         "claimed": 14,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 5,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
+      "score": 11,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 0,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 11,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          38
+         ],
+         "data_loaded": [
+          48,
+          39,
+          41,
+          42,
+          45
+         ],
+         "claimed": 12,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "arduino_esp32_s3_box",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); last on the shortlist",
+      "score": 10,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 0,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          5,
+          48,
+          45
+         ],
+         "data_loaded": [],
+         "claimed": 7,
          "failed": null
         }
        },
@@ -11945,15 +11906,15 @@
      "esp32_4827s043c",
      "esp32_8048s070",
      "esp32_8048s070c",
-     "esp32_4827s043",
-     "zx7d00ce01s",
-     "lilygo_t_display_s3"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi",
+     "arduino_esp32_s3_box"
     ],
     "candidates": [
      {
       "rank": 1,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, disagrees on flash (weak); above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
-      "score": 15,
+      "summary": "esp32_4827s043c: score 10, agrees on chip, disagrees on flash (weak); above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
+      "score": 10,
       "agree": 1,
       "aspects": {
        "chip": {
@@ -12011,7 +11972,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
           41,
@@ -12020,11 +11981,6 @@
           2
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
           45,
           48
          ],
@@ -12060,8 +12016,8 @@
      },
      {
       "rank": 2,
-      "summary": "esp32_8048s070: score 15, agrees on chip, disagrees on flash (weak); above esp32_8048s070c on id (esp32_8048s070 against esp32_8048s070c)",
-      "score": 15,
+      "summary": "esp32_8048s070: score 10, agrees on chip, disagrees on flash (weak); above esp32_8048s070c on id (esp32_8048s070 against esp32_8048s070c)",
+      "score": 10,
       "agree": 1,
       "aspects": {
        "chip": {
@@ -12119,7 +12075,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
           41,
@@ -12129,12 +12085,7 @@
          ],
          "data_loaded": [
           48,
-          45,
-          9,
-          1,
-          7,
-          6,
-          5
+          45
          ],
          "claimed": 21,
          "failed": null
@@ -12168,8 +12119,8 @@
      },
      {
       "rank": 3,
-      "summary": "esp32_8048s070c: score 15, agrees on chip, disagrees on flash (weak); above esp32_4827s043 on touch_confirmed (1 against 0)",
-      "score": 15,
+      "summary": "esp32_8048s070c: score 10, agrees on chip, disagrees on flash (weak); above lilygo_t_display_s3 on touch_confirmed (1 against 0)",
+      "score": 10,
       "agree": 1,
       "aspects": {
        "chip": {
@@ -12227,7 +12178,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
           41,
@@ -12236,223 +12187,8 @@
           2
          ],
          "data_loaded": [
-          7,
-          6,
-          5,
-          9,
-          1,
           48,
           45
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_4827s043",
-       "step": "touch_confirmed",
-       "mine": 1,
-       "theirs": 0,
-       "equal_before": [
-        "evidence"
-       ],
-       "rule": "higher first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 4,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above zx7d00ce01s on id (esp32_4827s043 against zx7d00ce01s)",
-      "score": 15,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "zx7d00ce01s",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "zx7d00ce01s",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "zx7d00ce01s: score 15, agrees on nothing (weak); above lilygo_t_display_s3 on memory_off (0 against 1)",
-      "score": 15,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          39,
-          38,
-          5,
-          9,
-          45
-         ],
-         "data_loaded": [
-          10,
-          11,
-          13,
-          7,
-          6
          ],
          "claimed": 21,
          "failed": null
@@ -12469,21 +12205,19 @@
       },
       "above": {
        "id": "lilygo_t_display_s3",
-       "step": "memory_off",
-       "mine": 0,
-       "theirs": 1,
+       "step": "touch_confirmed",
+       "mine": 1,
+       "theirs": 0,
        "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score"
+        "evidence"
        ],
-       "rule": "fewer first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 15, agrees on chip, disagrees on flash (weak); last on the shortlist",
+      "rank": 4,
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, disagrees on flash (weak); above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
       "agree": 1,
       "aspects": {
@@ -12559,6 +12293,204 @@
           48
          ],
          "claimed": 14,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 5,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
+      "score": 11,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 11,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          38
+         ],
+         "data_loaded": [
+          48,
+          39,
+          41,
+          42,
+          45
+         ],
+         "claimed": 12,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "arduino_esp32_s3_box",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); last on the shortlist",
+      "score": 10,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          5,
+          48,
+          45
+         ],
+         "data_loaded": [],
+         "claimed": 7,
          "failed": null
         }
        },
@@ -13130,9 +13062,9 @@
      "m5dial",
      "nm-epd-420",
      "trmnl-og-75",
-     "esp32_4827s043",
-     "esp32_4827s043c",
-     "esp32_8048s070"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi",
+     "arduino_esp32_s3_box"
     ],
     "candidates": [
      {
@@ -13392,7 +13324,7 @@
      },
      {
       "rank": 3,
-      "summary": "trmnl-og-75: score 8, agrees on chip (weak); above esp32_4827s043 on source (pin inventory against corpus)",
+      "summary": "trmnl-og-75: score 8, agrees on chip (weak); above lilygo_t_display_s3 on source (pin inventory against corpus)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -13474,7 +13406,7 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043",
+       "id": "lilygo_t_display_s3",
        "step": "source",
        "mine": "pin inventory",
        "theirs": "corpus",
@@ -13502,110 +13434,7 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
-      "score": 15,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": null,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": null,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_4827s043c",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "esp32_4827s043c",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "esp32_4827s043c: score 15, agrees on chip (weak); above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip (weak); above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
       "agree": 1,
       "aspects": {
@@ -13662,21 +13491,20 @@
         "points": 15,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          9,
+          7,
+          6,
+          5,
+          38
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
+          39,
+          41,
+          42,
           45,
           48
          ],
-         "claimed": 21,
+         "claimed": 14,
          "failed": null
         }
        },
@@ -13690,19 +13518,15 @@
        }
       },
       "above": {
-       "id": "esp32_8048s070",
-       "step": "id",
-       "mine": "esp32_4827s043c",
-       "theirs": "esp32_8048s070",
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": [
        {
@@ -13716,9 +13540,9 @@
       ]
      },
      {
-      "rank": 6,
-      "summary": "esp32_8048s070: score 15, agrees on chip (weak); last on the shortlist",
-      "score": 15,
+      "rank": 5,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
+      "score": 11,
       "agree": 1,
       "aspects": {
        "chip": {
@@ -13733,7 +13557,7 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 16,
+         "board_mb": null,
          "record_mb": null,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -13771,24 +13595,113 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 11,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          7,
+          6,
+          38
          ],
          "data_loaded": [
           48,
-          45,
-          9,
-          1,
+          39,
+          41,
+          42,
+          45
+         ],
+         "claimed": 12,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "arduino_esp32_s3_box",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); last on the shortlist",
+      "score": 10,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
           7,
           6,
-          5
+          5,
+          48,
+          45
          ],
-         "claimed": 21,
+         "data_loaded": [],
+         "claimed": 7,
          "failed": null
         }
        },
@@ -13802,16 +13715,7 @@
        }
       },
       "above": null,
-      "unmeasured": [
-       {
-        "aspect": "flash",
-        "needs": "record.flash_mb",
-        "changes": [
-         "agree",
-         "memory_off"
-        ]
-       }
-      ]
+      "unmeasured": []
      }
     ],
     "explain": {
@@ -14750,7 +14654,7 @@
      "esp32_8048s070",
      "esp32_8048s070c",
      "zx3d95ce01s_ar",
-     "esp32_s3_rgb"
+     "dragon_radar"
     ],
     "candidates": [
      {
@@ -15167,8 +15071,8 @@
      },
      {
       "rank": 5,
-      "summary": "zx3d95ce01s_ar: score 14, agrees on nothing (weak); above esp32_s3_rgb on score (14 against 13)",
-      "score": 14,
+      "summary": "zx3d95ce01s_ar: score 13, agrees on nothing (weak); above dragon_radar on score (13 against 12)",
+      "score": 13,
       "agree": 0,
       "aspects": {
        "chip": {
@@ -15226,7 +15130,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 14,
+        "points": 13,
         "evidence": {
          "signal_loaded": [
           13,
@@ -15234,7 +15138,6 @@
           14
          ],
          "data_loaded": [
-          2,
           16,
           1,
           15,
@@ -15257,10 +15160,10 @@
        }
       },
       "above": {
-       "id": "esp32_s3_rgb",
+       "id": "dragon_radar",
        "step": "score",
-       "mine": 14,
-       "theirs": 13,
+       "mine": 13,
+       "theirs": 12,
        "equal_before": [
         "evidence",
         "touch_confirmed"
@@ -15271,15 +15174,15 @@
      },
      {
       "rank": 6,
-      "summary": "esp32_s3_rgb: score 13, agrees on chip (weak); last on the shortlist",
-      "score": 13,
-      "agree": 1,
+      "summary": "dragon_radar: score 12, agrees on nothing (weak); last on the shortlist",
+      "score": 12,
+      "agree": 0,
       "aspects": {
        "chip": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board": "ESP32-S3",
+         "board": null,
          "record": "ESP32-S3"
         }
        },
@@ -15330,22 +15233,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 13,
+        "points": 12,
         "evidence": {
          "signal_loaded": [
           16,
           38
          ],
          "data_loaded": [
-          2,
-          1,
-          10,
-          9,
-          6,
-          15,
-          14,
+          11,
           13,
-          11
+          19,
+          20,
+          9,
+          10,
+          6,
+          15
          ],
          "claimed": 21,
          "failed": null
@@ -17518,15 +17420,15 @@
      "dlc35010r",
      "esp32_4827a043",
      "wt32_sc01_plus",
-     "esp32s3camlcd",
      "tft_espi_setup205_esp32_touchdown_s3",
+     "esp32s3camlcd",
      "ad35_s3"
     ],
     "candidates": [
      {
       "rank": 1,
-      "summary": "dlc35010r: score 5, agrees on chip, flash, psram, i2c; above esp32_4827a043 on source (board file against corpus)",
-      "score": 5,
+      "summary": "dlc35010r: score 0, agrees on chip, flash, psram, i2c; above esp32_4827a043 on source (board file against corpus)",
+      "score": 0,
       "agree": 4,
       "aspects": {
        "chip": {
@@ -17593,16 +17495,10 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 5,
+        "points": 0,
         "evidence": {
          "signal_loaded": [],
-         "data_loaded": [
-          47,
-          3,
-          6,
-          5,
-          4
-         ],
+         "data_loaded": [],
          "claimed": 20,
          "failed": null
         }
@@ -17628,8 +17524,8 @@
      },
      {
       "rank": 2,
-      "summary": "esp32_4827a043: score 13, agrees on nothing (weak); above wt32_sc01_plus on score (13 against 6)",
-      "score": 13,
+      "summary": "esp32_4827a043: score 9, agrees on nothing (weak); above wt32_sc01_plus on score (9 against 5)",
+      "score": 9,
       "agree": 0,
       "aspects": {
        "chip": {
@@ -17682,7 +17578,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 13,
+        "points": 9,
         "evidence": {
          "signal_loaded": [
           47,
@@ -17690,10 +17586,6 @@
           2
          ],
          "data_loaded": [
-          5,
-          6,
-          4,
-          3,
           1,
           39,
           40
@@ -17714,8 +17606,8 @@
       "above": {
        "id": "wt32_sc01_plus",
        "step": "score",
-       "mine": 13,
-       "theirs": 6,
+       "mine": 9,
+       "theirs": 5,
        "equal_before": [
         "evidence",
         "touch_confirmed"
@@ -17726,8 +17618,8 @@
      },
      {
       "rank": 3,
-      "summary": "wt32_sc01_plus: score 6, agrees on chip, flash; above esp32s3camlcd on memory_off (0 against 1)",
-      "score": 6,
+      "summary": "wt32_sc01_plus: score 5, agrees on chip, flash; above tft_espi_setup205_esp32_touchdown_s3 on score (5 against 4)",
+      "score": 5,
       "agree": 2,
       "aspects": {
        "chip": {
@@ -17780,14 +17672,13 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 6,
+        "points": 5,
         "evidence": {
          "signal_loaded": [
           47,
           4
          ],
          "data_loaded": [
-          3,
           17
          ],
          "claimed": 12,
@@ -17804,102 +17695,9 @@
        }
       },
       "above": {
-       "id": "esp32s3camlcd",
-       "step": "memory_off",
-       "mine": 0,
-       "theirs": 1,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score"
-       ],
-       "rule": "fewer first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 4,
-      "summary": "esp32s3camlcd: score 6, agrees on chip, disagrees on flash (weak); above tft_espi_setup205_esp32_touchdown_s3 on score (6 against 4)",
-      "score": 6,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "contradict",
-        "points": 0,
-        "evidence": {
-         "board_mb": 4,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": null,
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 6,
-        "evidence": {
-         "signal_loaded": [
-          4,
-          2
-         ],
-         "data_loaded": [
-          6,
-          5
-         ],
-         "claimed": 10,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
        "id": "tft_espi_setup205_esp32_touchdown_s3",
        "step": "score",
-       "mine": 6,
+       "mine": 5,
        "theirs": 4,
        "equal_before": [
         "evidence",
@@ -17910,8 +17708,8 @@
       "unmeasured": []
      },
      {
-      "rank": 5,
-      "summary": "tft_espi_setup205_esp32_touchdown_s3: score 4, agrees on chip (weak); above ad35_s3 on score (4 against 3)",
+      "rank": 4,
+      "summary": "tft_espi_setup205_esp32_touchdown_s3: score 4, agrees on chip (weak); above esp32s3camlcd on memory_off (0 against 1)",
       "score": 4,
       "agree": 1,
       "aspects": {
@@ -17986,10 +17784,100 @@
        }
       },
       "above": {
+       "id": "esp32s3camlcd",
+       "step": "memory_off",
+       "mine": 0,
+       "theirs": 1,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score"
+       ],
+       "rule": "fewer first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 5,
+      "summary": "esp32s3camlcd: score 4, agrees on chip, disagrees on flash (weak); above ad35_s3 on score (4 against 1)",
+      "score": 4,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 4,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 4,
+        "evidence": {
+         "signal_loaded": [
+          4,
+          2
+         ],
+         "data_loaded": [],
+         "claimed": 10,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
        "id": "ad35_s3",
        "step": "score",
        "mine": 4,
-       "theirs": 3,
+       "theirs": 1,
        "equal_before": [
         "evidence",
         "touch_confirmed"
@@ -18000,8 +17888,8 @@
      },
      {
       "rank": 6,
-      "summary": "ad35_s3: score 3, agrees on chip (weak); last on the shortlist",
-      "score": 3,
+      "summary": "ad35_s3: score 1, agrees on chip (weak); last on the shortlist",
+      "score": 1,
       "agree": 1,
       "aspects": {
        "chip": {
@@ -18054,12 +17942,10 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 3,
+        "points": 1,
         "evidence": {
          "signal_loaded": [],
          "data_loaded": [
-          4,
-          3,
           17
          ],
          "claimed": 10,
@@ -19083,7 +18969,7 @@
      "esp32_8048s070",
      "esp32_8048s070c",
      "zx3d95ce01s_ar",
-     "esp32_s3_rgb"
+     "dragon_radar"
     ],
     "candidates": [
      {
@@ -19500,8 +19386,8 @@
      },
      {
       "rank": 5,
-      "summary": "zx3d95ce01s_ar: score 14, agrees on nothing (weak); above esp32_s3_rgb on score (14 against 13)",
-      "score": 14,
+      "summary": "zx3d95ce01s_ar: score 13, agrees on nothing (weak); above dragon_radar on score (13 against 12)",
+      "score": 13,
       "agree": 0,
       "aspects": {
        "chip": {
@@ -19559,7 +19445,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 14,
+        "points": 13,
         "evidence": {
          "signal_loaded": [
           13,
@@ -19567,7 +19453,6 @@
           14
          ],
          "data_loaded": [
-          2,
           16,
           1,
           15,
@@ -19590,10 +19475,10 @@
        }
       },
       "above": {
-       "id": "esp32_s3_rgb",
+       "id": "dragon_radar",
        "step": "score",
-       "mine": 14,
-       "theirs": 13,
+       "mine": 13,
+       "theirs": 12,
        "equal_before": [
         "evidence",
         "touch_confirmed"
@@ -19604,15 +19489,15 @@
      },
      {
       "rank": 6,
-      "summary": "esp32_s3_rgb: score 13, agrees on chip (weak); last on the shortlist",
-      "score": 13,
-      "agree": 1,
+      "summary": "dragon_radar: score 12, agrees on nothing (weak); last on the shortlist",
+      "score": 12,
+      "agree": 0,
       "aspects": {
        "chip": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board": "ESP32-S3",
+         "board": null,
          "record": "ESP32-S3"
         }
        },
@@ -19663,22 +19548,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 13,
+        "points": 12,
         "evidence": {
          "signal_loaded": [
           16,
           38
          ],
          "data_loaded": [
-          2,
-          1,
-          10,
-          9,
-          6,
-          15,
-          14,
+          11,
           13,
-          11
+          19,
+          20,
+          9,
+          10,
+          6,
+          15
          ],
          "claimed": 21,
          "failed": null
@@ -20280,9 +20164,9 @@
      "nm-epd-420",
      "trmnl-og-75",
      "m5dial",
-     "esp32_4827s043",
-     "esp32_4827s043c",
-     "esp32_8048s070"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi",
+     "arduino_esp32_s3_box"
     ],
     "candidates": [
      {
@@ -20477,7 +20361,7 @@
      },
      {
       "rank": 3,
-      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above esp32_4827s043 on source (pin inventory against corpus)",
+      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above lilygo_t_display_s3 on source (pin inventory against corpus)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -20564,7 +20448,7 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043",
+       "id": "lilygo_t_display_s3",
        "step": "source",
        "mine": "pin inventory",
        "theirs": "corpus",
@@ -20585,23 +20469,23 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
-      "agree": 0,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -20642,21 +20526,20 @@
         "points": 15,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          9,
+          7,
+          6,
+          5,
+          38
          ],
          "data_loaded": [
+          39,
+          41,
+          42,
           45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
+          48
          ],
-         "claimed": 21,
+         "claimed": 14,
          "failed": null
         }
        },
@@ -20670,27 +20553,23 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043c",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "esp32_4827s043c",
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 5,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, flash; above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
-      "score": 15,
-      "agree": 2,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
+      "score": 11,
+      "agree": 1,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -20701,10 +20580,10 @@
         }
        },
        "flash": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 16,
+         "board_mb": null,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -20742,24 +20621,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 11,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          7,
+          6,
+          38
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
-          45,
-          48
+          48,
+          39,
+          41,
+          42,
+          45
          ],
-         "claimed": 21,
+         "claimed": 12,
          "failed": null
         }
        },
@@ -20773,27 +20649,23 @@
        }
       },
       "above": {
-       "id": "esp32_8048s070",
-       "step": "id",
-       "mine": "esp32_4827s043c",
-       "theirs": "esp32_8048s070",
+       "id": "arduino_esp32_s3_box",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "esp32_8048s070: score 15, agrees on chip, flash; last on the shortlist",
-      "score": 15,
-      "agree": 2,
+      "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); last on the shortlist",
+      "score": 10,
+      "agree": 1,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -20804,10 +20676,10 @@
         }
        },
        "flash": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 16,
+         "board_mb": null,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -20845,24 +20717,17 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          48,
-          45,
-          9,
-          1,
           7,
           6,
-          5
+          5,
+          48,
+          45
          ],
-         "claimed": 21,
+         "data_loaded": [],
+         "claimed": 7,
          "failed": null
         }
        },
@@ -21422,9 +21287,9 @@
      "nm-epd-420",
      "trmnl-og-75",
      "m5dial",
-     "esp32_4827s043",
-     "esp32_4827s043c",
-     "esp32_8048s070"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi",
+     "esp32_s3touchlcd4p3"
     ],
     "candidates": [
      {
@@ -21635,7 +21500,7 @@
      },
      {
       "rank": 3,
-      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above esp32_4827s043 on source (pin inventory against corpus)",
+      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above lilygo_t_display_s3 on source (pin inventory against corpus)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -21722,7 +21587,7 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043",
+       "id": "lilygo_t_display_s3",
        "step": "source",
        "mine": "pin inventory",
        "theirs": "corpus",
@@ -21743,23 +21608,23 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
-      "agree": 0,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -21800,21 +21665,20 @@
         "points": 15,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          9,
+          7,
+          6,
+          5,
+          38
          ],
          "data_loaded": [
+          39,
+          41,
+          42,
           45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
+          48
          ],
-         "claimed": 21,
+         "claimed": 14,
          "failed": null
         }
        },
@@ -21828,27 +21692,23 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043c",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "esp32_4827s043c",
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 5,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, flash; above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
-      "score": 15,
-      "agree": 2,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above esp32_s3touchlcd4p3 on score (11 against 10)",
+      "score": 11,
+      "agree": 1,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -21859,10 +21719,10 @@
         }
        },
        "flash": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 16,
+         "board_mb": null,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -21900,24 +21760,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 11,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          7,
+          6,
+          38
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
-          45,
-          48
+          48,
+          39,
+          41,
+          42,
+          45
          ],
-         "claimed": 21,
+         "claimed": 12,
          "failed": null
         }
        },
@@ -21931,26 +21788,22 @@
        }
       },
       "above": {
-       "id": "esp32_8048s070",
-       "step": "id",
-       "mine": "esp32_4827s043c",
-       "theirs": "esp32_8048s070",
+       "id": "esp32_s3touchlcd4p3",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "esp32_8048s070: score 15, agrees on chip, flash; last on the shortlist",
-      "score": 15,
+      "summary": "esp32_s3touchlcd4p3: score 10, agrees on chip, flash; last on the shortlist",
+      "score": 10,
       "agree": 2,
       "aspects": {
        "chip": {
@@ -22003,24 +21856,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          5,
+          7
          ],
          "data_loaded": [
-          48,
+          38,
+          39,
           45,
-          9,
-          1,
-          7,
-          6,
-          5
+          48,
+          42,
+          41
          ],
-         "claimed": 21,
+         "claimed": 20,
          "failed": null
         }
        },
@@ -22576,449 +22426,17 @@
    },
    "out": {
     "ids": [
-     "esp32_4827s043",
-     "esp32_4827s043c",
-     "esp32_8048s070",
-     "esp32_8048s070c",
      "lilygo_t_display_s3",
-     "zx7d00ce01s"
+     "tft_espi_setup207_lilygo_t_hmi",
+     "arduino_esp32_s3_box",
+     "esp-box-lite",
+     "esp32_4827s043",
+     "esp32_4827s043c"
     ],
     "candidates": [
      {
       "rank": 1,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
-      "score": 15,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          39,
-          38
-         ],
-         "seen": [
-          "38"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_4827s043c",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "esp32_4827s043c",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 2,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, flash; above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
-      "score": 15,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          39,
-          38
-         ],
-         "seen": [
-          "38"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
-          45,
-          48
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_8048s070",
-       "step": "id",
-       "mine": "esp32_4827s043c",
-       "theirs": "esp32_8048s070",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 3,
-      "summary": "esp32_8048s070: score 15, agrees on chip, flash; above esp32_8048s070c on id (esp32_8048s070 against esp32_8048s070c)",
-      "score": 15,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          39,
-          38
-         ],
-         "seen": [
-          "38"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          48,
-          45,
-          9,
-          1,
-          7,
-          6,
-          5
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "esp32_8048s070c",
-       "step": "id",
-       "mine": "esp32_8048s070",
-       "theirs": "esp32_8048s070c",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 4,
-      "summary": "esp32_8048s070c: score 15, agrees on chip, flash; above lilygo_t_display_s3 on id (esp32_8048s070c against lilygo_t_display_s3)",
-      "score": 15,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          39,
-          38
-         ],
-         "seen": [
-          "38"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          7,
-          6,
-          5,
-          9,
-          1,
-          48,
-          45
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_8048s070c",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above zx7d00ce01s on id (lilygo_t_display_s3 against zx7d00ce01s)",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
       "agree": 2,
       "aspects": {
@@ -23107,10 +22525,208 @@
        }
       },
       "above": {
-       "id": "zx7d00ce01s",
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
+      "score": 11,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          39,
+          38
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 11,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          38
+         ],
+         "data_loaded": [
+          48,
+          39,
+          41,
+          42,
+          45
+         ],
+         "claimed": 12,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "arduino_esp32_s3_box",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
+      "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); above esp-box-lite on id (arduino_esp32_s3_box against esp-box-lite)",
+      "score": 10,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          39,
+          38
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          5,
+          48,
+          45
+         ],
+         "data_loaded": [],
+         "claimed": 7,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "esp-box-lite",
        "step": "id",
-       "mine": "lilygo_t_display_s3",
-       "theirs": "zx7d00ce01s",
+       "mine": "arduino_esp32_s3_box",
+       "theirs": "esp-box-lite",
        "equal_before": [
         "evidence",
         "touch_confirmed",
@@ -23124,9 +22740,110 @@
       "unmeasured": []
      },
      {
-      "rank": 6,
-      "summary": "zx7d00ce01s: score 15, agrees on nothing (weak); last on the shortlist",
-      "score": 15,
+      "rank": 4,
+      "summary": "esp-box-lite: score 10, agrees on chip (weak); above esp32_4827s043 on id (esp-box-lite against esp32_4827s043)",
+      "score": 10,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          39,
+          38
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          5,
+          48,
+          45
+         ],
+         "data_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_4827s043",
+       "step": "id",
+       "mine": "esp-box-lite",
+       "theirs": "esp32_4827s043",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 5,
+      "summary": "esp32_4827s043: score 10, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
+      "score": 10,
       "agree": 0,
       "aspects": {
        "chip": {
@@ -23184,21 +22901,120 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
+          41,
           39,
-          38,
-          5,
-          9,
-          45
+          42,
+          2
          ],
          "data_loaded": [
-          10,
-          11,
-          13,
-          7,
-          6
+          45,
+          48
+         ],
+         "claimed": 21,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_4827s043c",
+       "step": "id",
+       "mine": "esp32_4827s043",
+       "theirs": "esp32_4827s043c",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "esp32_4827s043c: score 10, agrees on chip, flash; last on the shortlist",
+      "score": 10,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          39,
+          38
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 10,
+        "evidence": {
+         "signal_loaded": [
+          41,
+          39,
+          42,
+          2
+         ],
+         "data_loaded": [
+          45,
+          48
          ],
          "claimed": 21,
          "failed": null
@@ -23804,9 +23620,9 @@
      "nm-epd-420",
      "trmnl-og-75",
      "m5dial",
-     "esp32_4827s043",
-     "esp32_4827s043c",
-     "esp32_8048s070"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi",
+     "esp32_s3touchlcd4p3"
     ],
     "candidates": [
      {
@@ -24017,7 +23833,7 @@
      },
      {
       "rank": 3,
-      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above esp32_4827s043 on source (pin inventory against corpus)",
+      "summary": "m5dial: score 8, agrees on chip, disagrees on flash, psram (weak); above lilygo_t_display_s3 on source (pin inventory against corpus)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -24104,7 +23920,7 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043",
+       "id": "lilygo_t_display_s3",
        "step": "source",
        "mine": "pin inventory",
        "theirs": "corpus",
@@ -24125,23 +23941,23 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
-      "agree": 0,
+      "agree": 2,
       "aspects": {
        "chip": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board": null,
+         "board": "ESP32-S3",
          "record": "ESP32-S3"
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -24182,21 +23998,20 @@
         "points": 15,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          9,
+          7,
+          6,
+          5,
+          38
          ],
          "data_loaded": [
+          39,
+          41,
+          42,
           45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
+          48
          ],
-         "claimed": 21,
+         "claimed": 14,
          "failed": null
         }
        },
@@ -24210,27 +24025,23 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043c",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "esp32_4827s043c",
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 5,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, flash; above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
-      "score": 15,
-      "agree": 2,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above esp32_s3touchlcd4p3 on score (11 against 10)",
+      "score": 11,
+      "agree": 1,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -24241,10 +24052,10 @@
         }
        },
        "flash": {
-        "verdict": "agree",
+        "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "board_mb": 16,
+         "board_mb": null,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -24282,24 +24093,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 11,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          7,
+          6,
+          38
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
-          45,
-          48
+          48,
+          39,
+          41,
+          42,
+          45
          ],
-         "claimed": 21,
+         "claimed": 12,
          "failed": null
         }
        },
@@ -24313,26 +24121,22 @@
        }
       },
       "above": {
-       "id": "esp32_8048s070",
-       "step": "id",
-       "mine": "esp32_4827s043c",
-       "theirs": "esp32_8048s070",
+       "id": "esp32_s3touchlcd4p3",
+       "step": "score",
+       "mine": 11,
+       "theirs": 10,
        "equal_before": [
         "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
+        "touch_confirmed"
        ],
-       "rule": "earlier id first"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "esp32_8048s070: score 15, agrees on chip, flash; last on the shortlist",
-      "score": 15,
+      "summary": "esp32_s3touchlcd4p3: score 10, agrees on chip, flash; last on the shortlist",
+      "score": 10,
       "agree": 2,
       "aspects": {
        "chip": {
@@ -24385,24 +24189,21 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
-          41,
-          39,
-          42,
-          2
+          5,
+          7
          ],
          "data_loaded": [
-          48,
+          38,
+          39,
           45,
-          9,
-          1,
-          7,
-          6,
-          5
+          48,
+          42,
+          41
          ],
-         "claimed": 21,
+         "claimed": 20,
          "failed": null
         }
        },
@@ -24962,14 +24763,14 @@
      "esp32_4827s043c",
      "esp32_8048s070",
      "esp32_8048s070c",
-     "esp32_4827s043",
-     "lilygo_t_display_s3"
+     "lilygo_t_display_s3",
+     "tft_espi_setup207_lilygo_t_hmi"
     ],
     "candidates": [
      {
       "rank": 1,
-      "summary": "dis08070h: score 13, agrees on chip, psram, i2c, disagrees on flash; above esp32_4827s043c on evidence (1 against 0)",
-      "score": 13,
+      "summary": "dis08070h: score 8, agrees on chip, psram, i2c, disagrees on flash; above esp32_4827s043c on evidence (1 against 0)",
+      "score": 8,
       "agree": 3,
       "aspects": {
        "chip": {
@@ -25035,7 +24836,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 13,
+        "points": 8,
         "evidence": {
          "signal_loaded": [
           41,
@@ -25043,11 +24844,6 @@
           2
          ],
          "data_loaded": [
-          7,
-          6,
-          5,
-          9,
-          1,
           48,
           45
          ],
@@ -25076,8 +24872,8 @@
      },
      {
       "rank": 2,
-      "summary": "esp32_4827s043c: score 15, agrees on chip, flash; above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
-      "score": 15,
+      "summary": "esp32_4827s043c: score 10, agrees on chip, flash; above esp32_8048s070 on id (esp32_4827s043c against esp32_8048s070)",
+      "score": 10,
       "agree": 2,
       "aspects": {
        "chip": {
@@ -25135,7 +24931,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
           41,
@@ -25144,11 +24940,6 @@
           2
          ],
          "data_loaded": [
-          9,
-          1,
-          5,
-          6,
-          7,
           45,
           48
          ],
@@ -25184,8 +24975,8 @@
      },
      {
       "rank": 3,
-      "summary": "esp32_8048s070: score 15, agrees on chip, flash; above esp32_8048s070c on id (esp32_8048s070 against esp32_8048s070c)",
-      "score": 15,
+      "summary": "esp32_8048s070: score 10, agrees on chip, flash; above esp32_8048s070c on id (esp32_8048s070 against esp32_8048s070c)",
+      "score": 10,
       "agree": 2,
       "aspects": {
        "chip": {
@@ -25243,7 +25034,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
           41,
@@ -25253,12 +25044,7 @@
          ],
          "data_loaded": [
           48,
-          45,
-          9,
-          1,
-          7,
-          6,
-          5
+          45
          ],
          "claimed": 21,
          "failed": null
@@ -25292,8 +25078,8 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_8048s070c: score 15, agrees on chip, flash; above esp32_4827s043 on touch_confirmed (1 against 0)",
-      "score": 15,
+      "summary": "esp32_8048s070c: score 10, agrees on chip, flash; above lilygo_t_display_s3 on touch_confirmed (1 against 0)",
+      "score": 10,
       "agree": 2,
       "aspects": {
        "chip": {
@@ -25351,7 +25137,7 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 10,
         "evidence": {
          "signal_loaded": [
           41,
@@ -25360,11 +25146,6 @@
           2
          ],
          "data_loaded": [
-          7,
-          6,
-          5,
-          9,
-          1,
           48,
           45
          ],
@@ -25382,7 +25163,7 @@
        }
       },
       "above": {
-       "id": "esp32_4827s043",
+       "id": "lilygo_t_display_s3",
        "step": "touch_confirmed",
        "mine": 1,
        "theirs": 0,
@@ -25395,115 +25176,7 @@
      },
      {
       "rank": 5,
-      "summary": "esp32_4827s043: score 15, agrees on nothing (weak); above lilygo_t_display_s3 on id (esp32_4827s043 against lilygo_t_display_s3)",
-      "score": 15,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 15,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          45,
-          48,
-          5,
-          6,
-          7,
-          9,
-          1
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "lilygo_t_display_s3",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "lilygo_t_display_s3",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; last on the shortlist",
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
       "agree": 2,
       "aspects": {
@@ -25579,6 +25252,107 @@
           48
          ],
          "claimed": 14,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "tft_espi_setup207_lilygo_t_hmi",
+       "step": "score",
+       "mine": 15,
+       "theirs": 11,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); last on the shortlist",
+      "score": 11,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 11,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          6,
+          38
+         ],
+         "data_loaded": [
+          48,
+          39,
+          41,
+          42,
+          45
+         ],
+         "claimed": 12,
          "failed": null
         }
        },
