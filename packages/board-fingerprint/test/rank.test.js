@@ -84,7 +84,7 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
 });
 
 test("the corpus is the one the probe compiled: its counts", () => {
-  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 157, 38]);
+  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 159, 38]);
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
@@ -289,4 +289,16 @@ test("a map whose file states no flash is not ranked below one that does", () =>
   const ranked = br.rankPinMaps({ ...br.inventoryFromRecord(wizee.record, {}, wizee.lines), backlight: null }, { ...corpus, candidates: corpus.candidates.filter((c) => only.has(c.id)) });
   assert.deepEqual(idsOf(ranked.candidates), ["esp32_2432s024", "esp32_2432s028rv3"]);
   assert.deepEqual(ranked.candidates.map((c) => c.aspects.flash), ["unknown", "agree"]);
+});
+
+test("a board file marked probe: answer_key is ranked like any other, and `exclude` leaves it out, aliases included", () => {
+  const wizeeInventory = br.inventoryFromRecord(wizee.record, {}, wizee.lines);
+  const ids = (options) => idsOf(br.rankPinMaps(wizeeInventory, corpus, options).candidates);
+  assert.ok(ids().includes("dis03024h"), "the owner's own board file is offered");
+  assert.deepEqual(ids({ exclude: ["dis03024h"] }), ids().filter((id) => id !== "dis03024h"));
+  const gt911 = read("../vectors/rank.json").cases.find((each) => each.name.startsWith("a GT911 on 19/20 puts")).in;
+  assert.ok(idsOf(br.rankPinMaps(gt911, corpus).candidates).includes("dis08070h"));
+  assert.ok(!idsOf(br.rankPinMaps(gt911, corpus, { exclude: ["dis08070h"] }).candidates).includes("dis08070h"));
+  const twin = { ...corpus, candidates: corpus.candidates.map((entry) => (entry.id === "esp32_2432s024" ? { ...entry, aliases: "wz2432r024" } : entry)) };
+  assert.ok(!idsOf(br.rankPinMaps(wizeeInventory, twin, { exclude: ["wz2432r024"] }).candidates).includes("esp32_2432s024"));
 });

@@ -351,7 +351,14 @@ def _touch_bus(lst, sda, scl, get):
     return (hit[0] if len(hit) == 1 else None), len(hit)
 
 
-def rank_pin_maps(inv, corpus):
+def _excluded(entry, ids):
+    return entry["id"] in ids or any(alias.strip() in ids for alias in str(entry.get("aliases") or "").split(","))
+
+
+def rank_pin_maps(inv, corpus, exclude=()):
+    """rank.js rankPinMaps(); `exclude` is the ids left out of the corpus with every entry that lists one as an alias."""
+    if exclude:
+        corpus = {**corpus, **{key: [entry for entry in corpus[key] if not _excluded(entry, exclude)] for key in ("boards", "candidates", "refs")}}
     tb = inv.get("touch_bus") or {"sda": -1, "scl": -1}
     matched, count = _touch_bus(corpus["boards"], tb["sda"], tb["scl"], lambda b: b["touch"])
     ref, _ = _touch_bus(corpus["refs"], tb["sda"], tb["scl"], lambda r: [r["sda"], r["scl"]])

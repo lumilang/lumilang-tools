@@ -63,7 +63,7 @@ class Vectors(unittest.TestCase):
                                      "normalised": bs.normalise_line(c["in"]["line"])},
             "rank_inventory": lambda c: br.inventory_from_record(c["in"].get("record"), c["in"].get("answers"), c["in"].get("lines")),
             "rank": lambda c: br.rank_pin_maps(c["in"], corpus),
-            "rank_small": lambda c: br.rank_pin_maps(c["in"]["inventory"], c["in"]["corpus"]),
+            "rank_small": lambda c: br.rank_pin_maps(c["in"]["inventory"], c["in"]["corpus"], c["in"].get("exclude", ())),
             "choose": lambda c: bc.choose_step(c["in"]["state"], c["in"]["actions"]),
             "ai_view": lambda c: bc.ai_view(c["in"]),
             "ledger_class": lambda c: bc.classify_exclusion(c["in"]["entry"], c["in"]["rules"]),
@@ -217,6 +217,24 @@ class ModuleField(unittest.TestCase):
         self.assertEqual(bcorp.module_facts({"fixed": True}), {"module": {"fixed": True}})
         self.assertEqual(bcorp.module_facts({"flash_mb": True, "fixed": "yes", "source": "shop"}), {})
         self.assertEqual(bcorp.module_facts(None), {})
+
+
+class AnswerKeys(unittest.TestCase):
+    def test_a_board_file_marked_answer_key_is_a_candidate_and_the_corpus_has_them(self):
+        ids = {entry["id"] for entry in json.load(open(os.path.join(ROOT, "corpus.json")))["candidates"]}
+        self.assertTrue({"dis03024h", "dis08070h"} <= ids)
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML is not installed")
+        import tempfile
+        text = ("id: key\nprobe: answer_key\npanel: {interface: spi, controller: ST7789, width: 240, height: 320, unverified: true, "
+                "pins: {sck: 1, mosi: 2, miso: none, cs: 3, dc: 4, rst: unknown, backlight: 5}}\n")
+        with tempfile.TemporaryDirectory() as directory:
+            open(os.path.join(directory, "key.yml"), "w").write(text)
+            open(os.path.join(directory, "plain.yml"), "w").write(text.replace("id: key", "id: plain").replace("probe: answer_key\n", ""))
+            (found,) = bcorp.answer_keys(directory)
+        self.assertEqual((found["id"], found["sig"], found["aliases"]), ("key", [1, 2, -2, 3, 4, -1, 5, -1], "board file, unverified"))
 
 
 class Transcript(unittest.TestCase):

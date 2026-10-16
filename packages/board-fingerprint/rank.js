@@ -122,6 +122,8 @@ const agrees = (c, f) => (c.bus === "unknown" || f.bus === "unknown" || c.bus ==
   (!(f.w > 0 && f.h > 0 && c.w > 0 && c.h > 0) || (c.w === f.w && c.h === f.h) || (c.w === f.h && c.h === f.w));
 const listed = (list, name) => !!name && list.split(",").map((x) => x.trim()).includes(name);
 const namedByRef = (c, ref) => !!ref && (ref.id === c.id || listed(ref.aliases, c.id) || listed(c.aliases, ref.id));
+/** An entry (board file, candidate or reference) is left out when its id, or an alias it lists, is among the ids to exclude. */
+const excluded = (entry, ids) => ids.includes(entry.id) || String(entry.aliases ?? "").split(",").some((alias) => ids.includes(alias.trim()));
 /** A reference naming this candidate puts a touch part on a pair that answered in the record's I2C scan, at an address that part uses and classifyAnswer() calls touch. */
 const touchConfirmed = (candidate, inventory, references) => references.some((reference) => namedByRef(candidate, reference) && (inventory.i2c ?? []).some((scan) => scan.outcome === "ok"
   && scan.sda === reference.sda && scan.scl === reference.scl && partsNamed(reference.touch).some((part) => part.addresses.some((address) => scan.a.includes(address) && classifyAnswer(address, scan.id?.[address]) === "touch"))));
@@ -262,10 +264,12 @@ function touchBus(list, sda, scl, get) {
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
  * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW) and
- * `aspects` (agreement()). Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair a reference gives it, then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
+ * `aspects` (agreement()). `options.exclude` is a list of ids left out of the corpus before ranking, with every entry that lists one as an alias (a held-out board in an evaluation); a board flagged `probe: answer_key` is ranked like any other. Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair a reference gives it, then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered; so is a map whose backlight is not the found one (`by: "pins"`, `found`).
  */
-export function rankPinMaps(inv, corpus) {
+export function rankPinMaps(inv, corpus, { exclude = [] } = {}) {
+  const keep = (list) => list.filter((entry) => !excluded(entry, exclude));
+  if (exclude.length) corpus = { ...corpus, boards: keep(corpus.boards), candidates: keep(corpus.candidates), refs: keep(corpus.refs) };
   const tb = inv.touch_bus ?? { sda: -1, scl: -1 };
   const file = touchBus(corpus.boards, tb.sda, tb.scl, (b) => b.touch);
   const ref = touchBus(corpus.refs, tb.sda, tb.scl, (r) => [r.sda, r.scl]).one;
