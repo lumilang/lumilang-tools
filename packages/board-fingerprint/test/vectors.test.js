@@ -71,7 +71,7 @@ const groups = {
     return { scans, touch_bus: bd.touchBus(scans), evidence: c.in.boards.map((board) => bd.deviceEvidence(scans, board)) };
   },
   rank: (c) => br.rankPinMaps(c.in, corpus),
-  rank_small: (c) => br.rankPinMaps(c.in.inventory, c.in.corpus),
+  rank_small: (c) => br.rankPinMaps(c.in.inventory, c.in.corpus, { exclude: c.in.exclude }),
   repair_candidates: (c) => brp.repairCandidates(c.in.record, c.in.board, c.in.symptoms, { boards: [...repairBoards, ...c.in.extra] }, c.in.lines),
   touch_controller_order: (c) => brp.touchControllerOrder(c.in.board, { boards: repairBoards }),
   design: (c) => br.designDistance(c.in[0], c.in[1]),

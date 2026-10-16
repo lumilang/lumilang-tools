@@ -576,6 +576,27 @@
      },
      {
       "rank": 4,
+      "id": "dis08070h",
+      "controller": "EK9716BD3+EK73002ACGB",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "board file, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
       "id": "esp32_4827s043",
       "controller": "unknown",
       "bus": "rgb",
@@ -596,7 +617,7 @@
       }
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "esp32_s3_rgb",
       "controller": "ST7701",
       "bus": "rgb",
@@ -608,27 +629,6 @@
       "weak": true,
       "aspects": {
        "chip": "agree",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "gs_t3e",
-      "controller": "ST7701",
-      "bus": "rgb",
-      "score": 26,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 0,
-      "i2c_weight": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
@@ -4202,6 +4202,23 @@
        "strap": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "dis08070h",
+      "by": "pins",
+      "why": "the board file puts the backlight on 2, the lamp search lit the screen with GPIO 9",
+      "pin": 2,
+      "found": 9,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "contradict",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -4822,6 +4839,27 @@
      },
      {
       "rank": 4,
+      "id": "dis08070h",
+      "controller": "EK9716BD3+EK73002ACGB",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "board file, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 5,
       "id": "esp32_4827s043",
       "controller": "unknown",
       "bus": "rgb",
@@ -4842,7 +4880,7 @@
       }
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "esp32_s3_rgb",
       "controller": "ST7701",
       "bus": "rgb",
@@ -4854,27 +4892,6 @@
       "weak": true,
       "aspects": {
        "chip": "agree",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "gs_t3e",
-      "controller": "ST7701",
-      "bus": "rgb",
-      "score": 26,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 0,
-      "i2c_weight": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
@@ -5467,6 +5484,12 @@
      },
      {
       "id": "waveshare_esp32_s3_touch_lcd_35",
+      "by": "taken",
+      "pin": 6,
+      "source": "answer"
+     },
+     {
+      "id": "dis08070h",
       "by": "taken",
       "pin": 6,
       "source": "answer"
@@ -7653,6 +7676,27 @@
      },
      {
       "rank": 2,
+      "id": "dis08070h",
+      "controller": "EK9716BD3+EK73002ACGB",
+      "bus": "rgb",
+      "score": 26,
+      "source": "corpus",
+      "also_known_as": "board file, unverified",
+      "agree": 3,
+      "i2c_weight": 0,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
+     },
+     {
+      "rank": 3,
       "id": "esp32_4827s043",
       "controller": "unknown",
       "bus": "rgb",
@@ -7673,7 +7717,7 @@
       }
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "esp32_s3_rgb",
       "controller": "ST7701",
       "bus": "rgb",
@@ -7694,7 +7738,7 @@
       }
      },
      {
-      "rank": 4,
+      "rank": 5,
       "id": "gs_t3e",
       "controller": "ST7701",
       "bus": "rgb",
@@ -7715,30 +7759,9 @@
       }
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "lilygo_t_rgb",
       "controller": "ST7701",
-      "bus": "rgb",
-      "score": 26,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 0,
-      "i2c_weight": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "wz8048c050",
-      "controller": "unknown",
       "bus": "rgb",
       "score": 26,
       "source": "corpus",
@@ -8819,6 +8842,21 @@
        "chip": "contradict",
        "flash": "unknown",
        "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
@@ -10011,6 +10049,21 @@
        "chip": "contradict",
        "flash": "unknown",
        "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "agree",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
@@ -11286,6 +11339,21 @@
        "strap": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "agree",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -12470,6 +12538,21 @@
      },
      {
       "id": "waveshare_epaper_esp32_driver",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "dis03024h",
       "by": "chip",
       "why": "the board file is ESP32, the record ESP32-S3",
       "aspects": {
@@ -15284,6 +15367,27 @@
        "pins": "unknown",
        "strap": "unknown"
       }
+     },
+     {
+      "rank": 5,
+      "id": "dis03024h",
+      "controller": "ILI9341V",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "board file, unverified",
+      "agree": 2,
+      "i2c_weight": 0,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      }
      }
     ],
     "out_of_reach": null,
@@ -16359,6 +16463,21 @@
        "chip": "contradict",
        "flash": "unknown",
        "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
@@ -17568,6 +17687,21 @@
        "chip": "contradict",
        "flash": "unknown",
        "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
@@ -18845,6 +18979,21 @@
        "strap": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -20045,6 +20194,21 @@
        "chip": "contradict",
        "flash": "unknown",
        "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
@@ -21592,6 +21756,21 @@
        "strap": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -22840,6 +23019,21 @@
        "strap": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -24040,6 +24234,21 @@
        "chip": "contradict",
        "flash": "unknown",
        "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "dis03024h",
+      "by": "chip",
+      "why": "the board file is ESP32, the record ESP32-S3",
+      "aspects": {
+       "chip": "contradict",
+       "flash": "contradict",
+       "psram": "agree",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",

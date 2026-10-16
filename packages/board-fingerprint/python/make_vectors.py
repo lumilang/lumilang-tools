@@ -389,6 +389,19 @@ def small_rank_inputs():
             *memory_rank_inputs()]
 
 
+def exclude_inputs():
+    """Two maps and a reference for one of them: ids left out with `exclude`, by id or by an alias an entry lists, take the reference with them."""
+    candidate = lambda name, signals, aliases="": {"id": name, "aliases": aliases, "controller": "ST7789", "bus": "spi", "w": 240, "h": 320, "sig": signals, "data": [], "data_width": 0}  # noqa: E731
+    corpus = {"boards": [], "candidates": [candidate("confirmed", [10, 11, -1, -1, 12, -1, -1, -1], "twin, board file"), candidate("loaded", [1, 2, -1, -1, 3, -1, -1, -1])],
+              "refs": [{"id": "confirmed", "aliases": "", "mcu": "ESP32-S3", "touch": "GT911", "sda": 19, "scl": 20}]}
+    pins = {str(g): {"state": "held_high" if g < 4 else "free"} for g in (1, 2, 3, 10, 11, 12)}
+    inv = {"chip": "ESP32-S3", "pins": pins, "taken": [], "touch_bus": {"sda": 19, "scl": 20}, "i2c": [{"sda": 19, "scl": 20, "outcome": "ok", "a": ["5d"], "id": {}, "source": "i2cscan", "tried": []}]}
+    return [("an id in exclude leaves its map out and the other is offered", inv, corpus, ["confirmed"]),
+            ("an alias a map lists is excluded by the same id", inv, corpus, ["twin"]),
+            ("an id no entry has leaves the corpus as it is", inv, corpus, ["nothing"]),
+            ("every map excluded: nothing is offered", inv, corpus, ["confirmed", "loaded"])]
+
+
 def line_inputs():
     """Lines whose pins land on straps, native USB, inputs and an unknown bus, each with the chip and console it is judged on."""
     tds3 = "id=t ctrl=ST7789 bus=i80 w=170 h=320 dw=8 sig=8,9,7,6,5,38,-1 data=39,40,41,42,45,46,47,48"
@@ -999,6 +1012,7 @@ def build():
                                                                         "record": {"i2c": [{"sda": 19, "scl": 45, "a": ["5d"]}]}})]]
     v["rank"] = [{"name": n, "in": inv, "out": br.rank_pin_maps(inv, corpus)} for n, inv in rank_inputs()]
     v["rank_small"] = [{"name": n, "in": {"inventory": inv, "corpus": small}, "out": br.rank_pin_maps(inv, small)} for n, inv, small in small_rank_inputs()]
+    v["rank_small"] += [{"name": n, "in": {"inventory": inv, "corpus": small, "exclude": exclude}, "out": br.rank_pin_maps(inv, small, exclude)} for n, inv, small, exclude in exclude_inputs()]
     decayed = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("decay")]
     pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
     undecayed = {k: x for k, x in run["record"].items() if k not in ("decay", "temp_dc", "cpu_mhz")}

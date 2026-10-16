@@ -129,6 +129,42 @@ def hardware(directory):
     return out
 
 
+SIGNALS = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "backlight", "busy"], "i80": ["wr", "rd", "dc", "cs", "rst", "backlight"],
+           "rgb": ["de", "vsync", "hsync", "pclk", "backlight"], "qspi": ["sck", "d0", "d1", "d2", "d3", "cs", "rst", "backlight"]}
+
+
+def pin_number(value):
+    """boardgen's pin(): an int in the GPIO range, -2 for `none`, else -1 (unknown)."""
+    if value == "none":
+        return -2
+    return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 48 else -1
+
+
+def answer_keys(directory):
+    """Each board file marked `probe: answer_key` as a candidate pin map, so the ranker scores it like any other; as a candidate only, since a board file naming a touch bus would cut the maps of every other board on it."""
+    import yaml
+    candidates = []
+    for name in sorted(os.listdir(directory)):
+        document = (yaml.safe_load(open(os.path.join(directory, name))) or {}) if name.endswith(".yml") else {}
+        if document.get("probe") != "answer_key":
+            continue
+        panel = document.get("panel") or {}
+        pins, bus = panel.get("pins") or {}, panel.get("interface", "unknown")
+        data = [pin_number(each) for each in pins["data"]] if isinstance(pins.get("data"), list) else []
+        candidates.append({"id": document["id"], "aliases": "board file, unverified" if panel.get("unverified") else "verified from schematic",
+                           "controller": panel.get("controller", "unknown"), "bus": bus, "w": panel.get("width", 0), "h": panel.get("height", 0),
+                           "sig": ([pin_number(pins.get(signal)) for signal in SIGNALS.get(bus, [])] + [-1] * 8)[:8], "data": (data + [-1] * 16)[:16],
+                           "data_width": len(data)})
+    return candidates
+
+
+def with_answer_keys(c, directory):
+    """The corpus with each answer-key board file among `candidates`, replacing a candidate of its id."""
+    added = answer_keys(directory)
+    c["candidates"] = [each for each in c["candidates"] if each["id"] not in {new["id"] for new in added}] + added
+    return c
+
+
 def reference(path):
     """Each reference-corpus entry's declared chip, `module` flash_mb and, where given, psram_mb, fixed and source."""
     out = {}
@@ -190,7 +226,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
-    ap.add_argument("--boards", help="display-fleet boards/: adds each board file's chip, flash_mb, psram_mb, module {fixed, source} and I2C devices to corpus.json, and each candidate's chip, flash_mb and module from reference/board-corpus.json")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each `probe: answer_key` board file as a board and a candidate, and each board file's chip, flash_mb, psram_mb, module {fixed, source} and I2C devices to corpus.json, and each candidate's chip, flash_mb and module from reference/board-corpus.json")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()
@@ -202,7 +238,9 @@ def main():
     if not a.profiles and not a.boards:
         ap.error("--profiles or --boards is required")
     c = build(open(a.profiles).read(), a.source) if a.profiles else json.load(open(OUT))
-    open(OUT, "w").write(dumps(add_hardware(c, hardware(a.boards), reference(os.path.join(a.boards, "reference", "board-corpus.json"))) if a.boards else c))
+    if a.boards:
+        c = add_hardware(with_answer_keys(c, a.boards), hardware(a.boards), reference(os.path.join(a.boards, "reference", "board-corpus.json")))
+    open(OUT, "w").write(dumps(c))
     return 0
 
 
