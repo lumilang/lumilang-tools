@@ -77,6 +77,10 @@ const groups = {
   },
   rank: (c) => br.rankPinMaps(c.in, corpus),
   rank_small: (c) => br.rankPinMaps(c.in.inventory, c.in.corpus, { exclude: c.in.exclude }),
+  rank_explain: (vector) => {
+    const ranked = br.rankPinMaps(vector.in.inventory, vector.in.corpus ?? corpus, { explain: true });
+    return { ids: ranked.candidates.map((candidate) => candidate.id), candidates: ranked.candidates.map((candidate) => candidate.explain), explain: ranked.explain };
+  },
   repair_candidates: (c) => brp.repairCandidates(c.in.record, c.in.board, c.in.symptoms, { boards: [...repairBoards, ...c.in.extra] }, c.in.lines),
   touch_controller_order: (c) => brp.touchControllerOrder(c.in.board, { boards: repairBoards }),
   design: (c) => br.designDistance(c.in[0], c.in[1]),

@@ -140,6 +140,7 @@ Simulated owner answers from the truth board's declared facts; blind arm (no lib
 | evidence, decision, questions, decay | `vectors/evidence,match_bench,match_synthetic,questions`; `test/decay.test.js`, `rules.test.js` |
 | A/F band | `test/analog_band.test.js`, `vectors/distance` |
 | exclusions, shortlist, I2C weight | `vectors/rank,rank_small,i2c_address,i2c_class,ledger`; `test/rank.test.js` |
+| why the order is what it is (`explain`) | `vectors/rank_explain`; `test/rank_explain.test.js` (incl. mutation of the tie-break) |
 | device evidence | `vectors/device_evidence` |
 | repair | `vectors/repair_candidates,touch_controller_order`; `test/repair.test.js` |
 | chooser, ledger, validator, aiView | `vectors/choose,ledger,ledger_class,validate_choice,ai_view`; `test/choose.test.js` (guard mutations) |

@@ -1,12 +1,15 @@
 // The probe's shortlist, moved to the server (decided 2026-10-13: the API ranks, the probe measures): the candidate pin
 // maps of corpus.json scored against a pin inventory exactly as display-fleet probe/main/logic.c pl_score_candidate(),
 // discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
-// are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36
+// are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36 @req SRV-63
 
 import { classifyAnswer, i2cScans, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import { decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
+export const EXPLAIN_VERSION = "rank-explain/1";
+/** The size bound of `explain`: ruled-out boards kept and I2C addresses listed per list; what is cut is counted in explain.truncated. */
+export const EXPLAIN_CAP = Object.freeze({ RULED_OUT: 8, ADDRESSES: 8 });
 /** discover.c TRY_LIMIT, logic.h PL_INVENTORY_DECIDES_PINS and the backlight tier's millivolt bounds. */
 export const TRY_LIMIT = 6;
 const DECIDES_PINS = 8, ADC_GROUND_MV = 150, PULLUP_LIFT_MV = 2000, DIVIDER_FLOOR_MV = 250, DIVIDER_CEIL_MV = 2900;
@@ -198,6 +201,8 @@ const moduleFixed = (file) => file?.module?.fixed === true && FIXED_SOURCES.incl
 
 const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= MEMORY_TOLERANCE_MB;
 
+const declaredTouch = (file) => (Array.isArray(file?.touch) && file.touch.length >= 4 ? file.touch : null);
+const unmeasuredTouchPin = (inventory, touch) => (touch ?? []).find((pin) => pin >= 0 && ["reserved", "unusable", undefined].includes(inventory.pins[String(pin)]?.state ?? undefined));
 const MEASURED_ASPECTS = ["touch_pins", "i2c", "pins", "strap"];
 /** The aspects agreeing that come from a measurement of the board; chip, flash and PSRAM size do not rank, so a file that states none is never below one that does. */
 const evidence = (verdict) => MEASURED_ASPECTS.filter((aspect) => verdict.aspects[aspect] === "agree").length;
@@ -229,8 +234,7 @@ export function agreement(inv, file, fit = null, rarity = null) {
     else if (moduleFixed(file)) contradict(by, `the board file declares ${megabytes(board)} ${label} in a fixed module (${file.module.source}), the record reads ${megabytes(record)}`, { board_mb: board, record_mb: record });
     else { aspects[by] = "contradict"; memoryOff++; }
   }
-  const touch = Array.isArray(file?.touch) && file.touch.length >= 4 ? file.touch : null;
-  const unmeasured = (touch ?? []).find((pin) => pin >= 0 && ["reserved", "unusable", undefined].includes(inv.pins[String(pin)]?.state ?? undefined));
+  const touch = declaredTouch(file), unmeasured = unmeasuredTouchPin(inv, touch);
   if (unmeasured !== undefined) contradict("touch_pins", `the board file's touch pin ${unmeasured} is reserved or not measured`, { pin: unmeasured });
   if (touch) {
     const declared = touch[0] >= 0 ? [touch[0], touch[1]] : null, bus = touchAnswer(inv);
@@ -266,8 +270,9 @@ function touchBus(list, sda, scl, get) {
  * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW) and
  * `aspects` (agreement()). `options.exclude` is a list of ids left out of the corpus before ranking, with every entry that lists one as an alias (a held-out board in an evaluation); a board flagged `probe: answer_key` is ranked like any other. Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair a reference gives it, then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered; so is a map whose backlight is not the found one (`by: "pins"`, `found`).
+ * With `{explain: true}` the result also carries `explain` (rank-explain/1: the ruled-out boards, the matcher and corpus identity, the size bound) and each candidate its own `explain`; the ranking itself is the same.
  */
-export function rankPinMaps(inv, corpus, { exclude = [] } = {}) {
+export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {}) {
   const keep = (list) => list.filter((entry) => !excluded(entry, exclude));
   if (exclude.length) corpus = { ...corpus, boards: keep(corpus.boards), candidates: keep(corpus.candidates), refs: keep(corpus.refs) };
   const tb = inv.touch_bus ?? { sda: -1, scl: -1 };
@@ -277,7 +282,8 @@ export function rankPinMaps(inv, corpus, { exclude = [] } = {}) {
   const base = { version: RANK_VERSION, matched: matched?.id ?? null, matched_count: file.count, refused: null,
     pin_matches: [], ruled_out: [], candidates: [], out_of_reach: null, backlight_filter: null };
   if (matched && statesPins(matched) && !busDrivable(matched.bus, inv.chip))
-    return { ...base, refused: { id: matched.id, bus: matched.bus, why: "the board file this touch bus names is on a bus this chip cannot drive" } };
+    return { ...base, refused: { id: matched.id, bus: matched.bus, why: "the board file this touch bus names is on a bus this chip cannot drive" },
+      ...(explain ? { explain: explainRefusal(corpus, matched) } : {}) };
 
   const pm = pinMatches(inv, corpus);
   const C = corpus.candidates;
@@ -308,10 +314,19 @@ export function rankPinMaps(inv, corpus, { exclude = [] } = {}) {
     filtered = "applied";
   }
 
-  const outranks = (i, j, byRef) => {
-    const keys = [[evidences[i], evidences[j]], [confirmed[i], confirmed[j]], [score[i], score[j]], [-agreements[i].memory_off, -agreements[j].memory_off], [agreements[i].i2c_weight, agreements[j].i2c_weight], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
-    for (const [mine, theirs] of keys) if (mine !== theirs) return mine > theirs;
-    return C[i].id < C[j].id;
+  const keysOf = (first, second, byReference) => [[evidences[first], evidences[second]], [confirmed[first], confirmed[second]], [score[first], score[second]], [agreements[first].memory_off, agreements[second].memory_off], [agreements[first].i2c_weight, agreements[second].i2c_weight], byReference ? [+namedByRef(C[first], ref), +namedByRef(C[second], ref)] : [0, 0]];
+  const outranks = (first, second, byReference) => {
+    const keys = keysOf(first, second, byReference);
+    for (let step = 0; step < keys.length; step++) {
+      const [mine, theirs] = keys[step];
+      if (mine !== theirs) return ORDER_STEPS[step] === "memory_off" ? mine < theirs : mine > theirs;
+    }
+    return C[first].id < C[second].id;
+  };
+  const decisive = (first, second, byReference) => {
+    const keys = keysOf(first, second, byReference), steps = byReference ? ORDER_STEPS : ORDER_STEPS.slice(0, -1), deciding = keys.findIndex(([mine, theirs]) => mine !== theirs);
+    return deciding < 0 || deciding >= steps.length ? { step: "id", mine: C[first].id, theirs: C[second].id, equal_before: steps }
+      : { step: ORDER_STEPS[deciding], mine: keys[deciding][0], theirs: keys[deciding][1], equal_before: steps.slice(0, deciding) };
   };
   const shortlist = () => {
     const order = [], src = [];
@@ -334,11 +349,12 @@ export function rankPinMaps(inv, corpus, { exclude = [] } = {}) {
       if (best < 0) break;
       order.push(best); src.push("corpus");
     }
-    return order.map((i, k) => ({ rank: k + 1, id: C[i].id, controller: C[i].controller, bus: C[i].bus, score: score[i], source: src[k],
-      also_known_as: C[i].aliases, agree: agreements[i].agree, i2c_weight: agreements[i].i2c_weight, weak: agreements[i].weak, aspects: agreements[i].aspects }));
+    return { order, src, rows: order.map((index, position) => ({ rank: position + 1, id: C[index].id, controller: C[index].controller, bus: C[index].bus, score: score[index], source: src[position],
+      also_known_as: C[index].aliases, agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, weak: agreements[index].weak, aspects: agreements[index].aspects })) };
   };
-  let candidates = shortlist();
-  if (!candidates.length && filtered) { score = before; filtered = "backed_out"; offLamp = []; candidates = shortlist(); }
+  let listing = shortlist();
+  if (!listing.rows.length && filtered) { score = before; filtered = "backed_out"; offLamp = []; listing = shortlist(); }
+  let candidates = listing.rows;
   for (const i of offLamp) {
     const slot = C[i].sig[blSlot(C[i].bus)];
     ruledOut.push({ id: C[i].id, by: "pins", why: `the board file puts the backlight on ${slot >= 0 ? slot : "no pin"}, the lamp search lit the screen with GPIO ${inv.backlight}`,
@@ -353,7 +369,104 @@ export function rankPinMaps(inv, corpus, { exclude = [] } = {}) {
       if (s > best) { best = s; outOfReach = { id: c.id, bus: c.bus, score: s }; }
     }
   }
-  return { ...base, pin_matches: pm.matches, ruled_out: ruledOut, candidates, out_of_reach: outOfReach, backlight_filter: filtered };
+  const ranked = { ...base, pin_matches: pm.matches, ruled_out: ruledOut, candidates, out_of_reach: outOfReach, backlight_filter: filtered };
+  if (!explain) return ranked;
+  const explained = explainRanking({ inventory: inv, corpus, maps: C, files, fits, agreements, ranked, order: listing.order, decisive });
+  return { ...ranked, candidates: candidates.map((row, position) => ({ ...row, explain: explained.candidates[position] })), explain: explained.header };
+}
+
+// ---------------------------------------------------------------------------------------------- explain
+
+/** The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing); each higher wins except memory_off (fewer wins); then the id. */
+const ORDER_STEPS = ["evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "touch_bus_reference"];
+const STEP_RULES = { memory_off: "fewer first", source: "board file, then pin inventory, then corpus", id: "earlier id first" };
+/** What would measure an aspect the record leaves unknown: choose.js's fact keys for the steps, `record.*` for a size the record lacks. */
+const NEEDS = { i2c: "touch_sig", chip: "record.chip", flash: "record.flash_mb", psram: "record.psram_mb" };
+
+const canonical = (value) => (Array.isArray(value) ? `[${value.map(canonical).join(",")}]`
+  : value && typeof value === "object" ? `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}` : JSON.stringify(value));
+const hashed = new WeakMap();
+/** FNV-1a 64 over the corpus as canonical JSON (sorted keys, no spaces): an identity label, not a security hash; cached per object, so a corpus edited in place keeps its first hash. */
+export function corpusHash(corpus) {
+  if (!hashed.has(corpus)) {
+    let hash = 0xcbf29ce484222325n;
+    for (const byte of new TextEncoder().encode(canonical(corpus))) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+    hashed.set(corpus, hash.toString(16).padStart(16, "0"));
+  }
+  return hashed.get(corpus);
+}
+const explainHeader = (corpus) => ({ version: EXPLAIN_VERSION, matcher: RANK_VERSION,
+  corpus: { format: corpus.format ?? null, v: corpus.v ?? null, source: corpus.source ?? null, hash: corpusHash(corpus), boards: corpus.boards.length, candidates: corpus.candidates.length, refs: corpus.refs.length } });
+const explainRefusal = (corpus, matched) => ({ ...explainHeader(corpus), summary: `refused: the board file ${matched.id} is on the ${matched.bus} bus, which this chip cannot drive`, ruled_out: [], truncated: { ruled_out: 0, addresses: 0 } });
+
+const loadedPins = (candidate, inventory) => {
+  const loaded = (pins) => pins.filter((pin) => pin >= 0 && pin <= 48 && measuredLoaded(inventory.pins[String(pin)]?.state ?? null));
+  return { signal: loaded(candidate.sig.slice(0, 8)), data: loaded(candidate.data.slice(0, candidate.data_width)) };
+};
+
+/** One aspect's evidence: the record's value beside the board file's, or the pins, addresses and rule that decided it. */
+function aspectEvidence(name, { inventory, file, candidate, fit, weight, cut }) {
+  const capped = (list) => { cut.addresses += Math.max(0, list.length - EXPLAIN_CAP.ADDRESSES); return list.slice(0, EXPLAIN_CAP.ADDRESSES); };
+  if (name === "chip") return { board: file?.chip ?? null, record: inventory.chip ?? null };
+  if (name === "flash" || name === "psram") {
+    const size = (megabytes) => (Number.isFinite(megabytes) ? megabytes : null);
+    return { board_mb: size(file?.[`${name}_mb`]), record_mb: size(inventory[`${name}_mb`]), tolerance_mb: MEMORY_TOLERANCE_MB, fixed_module: moduleFixed(file) };
+  }
+  if (name === "touch_pins") { const touch = declaredTouch(file); return { pins: touch, unmeasured: unmeasuredTouchPin(inventory, touch) ?? null }; }
+  if (name === "i2c") {
+    const touch = declaredTouch(file), declared = touch && touch[0] >= 0 ? [touch[0], touch[1]] : null, bus = touchAnswer(inventory), pair = declared ?? (bus ? [bus.sda, bus.scl] : null);
+    const devices = pair ? (file?.i2c ?? []).filter((device) => device.sda === pair[0] && device.scl === pair[1]) : [];
+    const seen = pair ? (inventory.i2c ?? []).find((scan) => scan.outcome === "ok" && scan.sda === pair[0] && scan.scl === pair[1])?.a ?? [] : [];
+    return { board_pair: declared, record_pair: bus ? [bus.sda, bus.scl] : null, seen: capped(seen), declared: capped(devices.map((device) => device.addr)),
+      matched: capped(seen.filter((address) => declaredAt(devices, address))), weight };
+  }
+  if (name === "pins") {
+    const { signal, data } = loadedPins(candidate, inventory);
+    return { signal_loaded: signal, data_loaded: data, claimed: candidate.sig.slice(0, 8).filter((pin) => pin >= 0).length + candidate.data.slice(0, candidate.data_width).filter((pin) => pin >= 0).length,
+      failed: fit && fit.why !== "ok" ? { rule: fit.why, pin: fit.pin } : null };
+  }
+  return { board: null, record: null };
+}
+
+const joined = (names) => names.join(", ");
+const showValue = String;
+
+/** The reason of an entry in ruled_out, in words. */
+const reasonOf = (entry) => entry.why ?? (entry.by === "taken" ? `pin ${entry.pin} was taken by an answer` : `${entry.pins} of ${entry.of} claimed pins, first ${entry.pin}, are reserved or not measured`);
+
+/** explain for the shortlist and the best ruled-out boards -> {header, candidates}. Ids, numbers and pin lists only; nothing of the scan beyond I2C addresses. */
+function explainRanking({ inventory, corpus, maps, files, fits, agreements, ranked, order, decisive }) {
+  const cut = { ruled_out: 0, addresses: 0 };
+  const indexOf = new Map(maps.map((candidate, index) => [candidate.id, index]));
+  const evidenceFor = (name, index) => aspectEvidence(name, { inventory, file: files.get(maps[index].id) ?? maps[index], candidate: maps[index], fit: fits[index], weight: agreements[index].i2c_weight, cut });
+  const candidates = order.map((index, position) => {
+    const row = ranked.candidates[position], next = order[position + 1], byRef = row.source === "corpus";
+    const above = next === undefined ? null : ranked.candidates[position + 1].source !== row.source
+      ? { id: maps[next].id, step: "source", mine: row.source, theirs: ranked.candidates[position + 1].source, equal_before: [], rule: STEP_RULES.source }
+      : (({ step, ...rest }) => ({ id: maps[next].id, step, ...rest, rule: STEP_RULES[step] ?? "higher first" }))(decisive(index, next, byRef));
+    const { signal, data } = loadedPins(maps[index], inventory);
+    const aspects = Object.fromEntries(ASPECTS.map((name) => [name, { verdict: row.aspects[name], points: name === "pins" ? 2 * signal.length + data.length : 0, evidence: evidenceFor(name, index) }]));
+    const touchAnswered = touchAnswer(inventory) !== null, file = files.get(maps[index].id) ?? maps[index], testable = declaredTouch(file)?.[0] >= 0 || (file.i2c ?? []).length > 0;
+    const unmeasured = ASPECTS.filter((name) => row.aspects[name] === "unknown" && NEEDS[name]
+      && (name === "i2c" ? !touchAnswered && testable : name === "chip" ? !inventory.chip && !!file.chip : !Number.isFinite(inventory[`${name}_mb`]) && Number.isFinite(file[`${name}_mb`])))
+      .map((name) => ({ aspect: name, needs: NEEDS[name], changes: name === "i2c" ? ["agree", "touch_confirmed", "i2c_weight"] : name === "chip" ? ["agree"] : ["agree", "memory_off"] }));
+    const agreeing = ASPECTS.filter((name) => row.aspects[name] === "agree"), against = ASPECTS.filter((name) => row.aspects[name] === "contradict");
+    const summary = `${row.id}: score ${row.score}, agrees on ${agreeing.length ? joined(agreeing) : "nothing"}${against.length ? `, disagrees on ${joined(against)}` : ""}${row.weak ? " (weak)" : ""}; `
+      + (above ? `above ${above.id} on ${above.step} (${showValue(above.mine)} against ${showValue(above.theirs)})` : "last on the shortlist");
+    return { rank: row.rank, summary, score: row.score, agree: row.agree, aspects, above, unmeasured };
+  });
+  const priority = { "board file": 0, answer: 1, "pin inventory": 2 };
+  const closeness = (entry) => (entry.source === "board file" ? -Object.values(entry.aspects).filter((verdict) => verdict === "agree").length : entry.source === "pin inventory" ? entry.pins / entry.of : 0);
+  const sorted = [...ranked.ruled_out].sort((first, second) => priority[first.source] - priority[second.source] || closeness(first) - closeness(second) || (first.id < second.id ? -1 : first.id > second.id ? 1 : 0));
+  cut.ruled_out = Math.max(0, sorted.length - EXPLAIN_CAP.RULED_OUT);
+  const ruledOut = sorted.slice(0, EXPLAIN_CAP.RULED_OUT).map((entry) => {
+    const index = indexOf.get(entry.id), name = entry.by === "taken" ? "pins" : entry.by;
+    const evidence = entry.source === "pin inventory" ? { pin: entry.pin, claimed_bad: entry.pins, claimed: entry.of } : entry.found !== undefined ? { backlight_pin: entry.pin, found_pin: entry.found }
+      : index === undefined ? null : evidenceFor(name, index);
+    return { id: entry.id, source: entry.source, by: entry.by, summary: `${entry.id}: ruled out by ${entry.by} (${entry.source}): ${reasonOf(entry)}`, evidence };
+  });
+  const summary = `${ranked.candidates.length} offered, ${ranked.ruled_out.length} ruled out${ranked.backlight_filter ? `, backlight filter ${ranked.backlight_filter}` : ""}`;
+  return { candidates, header: { ...explainHeader(corpus), summary, ruled_out_total: ranked.ruled_out.length, ruled_out: ruledOut, truncated: cut } };
 }
 
 /**
