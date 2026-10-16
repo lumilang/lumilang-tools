@@ -247,14 +247,18 @@ def rank_inputs():
         ("the 7-inch Elecrow (4 MB flash, GT911 on 19/20): candidates declaring other flash or chip drop out, a size boards ship in several is not compared, a confirmed GT911 goes before pin score",
          br.inventory_from_record(json.load(open(os.path.join(VEC, "inputs", "seven_inch_gt911.json"))))),
         ("the owner's WZ2432R024 (4 MB, GPIO 27 lit alone with the CYD's map drawn white): the CYD maps on 21 are ruled out by their backlight and esp32_2432s024, whose file states no flash, is offered",
-         owner_wz2432r024_inventory()),
+         owner_inventory("owner_wz2432r024")),
+        ("the owner's CrowPanel 3.5 Terminal (i80, data lines 3 4 5 6 47 held low, an FT part at 0x38 on 38/39): a data line held low rules nothing out, dlc35010r is offered first",
+         owner_inventory("owner_dlc35010r")),
+        ("the owner's CrowPanel 7.0 HMI (4 MB flash, 8 MB PSRAM, a GT911 on 19/20): the answer-key file's own touch pair agrees, dis08070h is offered first",
+         owner_inventory("owner_dis08070h")),
         *i2c_answer_inputs(),
     ]
 
 
-def owner_wz2432r024_inventory():
-    """The owner's ESP32 record and probe lines (inputs/owner_wz2432r024.json): the lamp search found GPIO 27 with the CYD's map drawn white."""
-    export = json.load(open(os.path.join(VEC, "inputs", "owner_wz2432r024.json")))
+def owner_inventory(stem):
+    """An owner's record and probe lines (inputs/<stem>.json), as a session trace exported them."""
+    export = json.load(open(os.path.join(VEC, "inputs", f"{stem}.json")))
     return br.inventory_from_record(export["record"], None, export["lines"])
 
 
@@ -882,13 +886,13 @@ RULE_CASES = {
     "MR-3": {"ledger_class": ["a declared touch pin"], "ledger": ["a declared touch pin"]},
     "MR-4": {"ledger_class": ["a touch part on another pair", "a rule the registry marks defect"], "ledger": ["nm-epd-420 ruled out", "the same exclusion"]},
     "MR-5": {"ledger_class": ["a declared pair scanned clean"]},
-    "MR-6": {"ledger_class": ["a pin the map claims", "a pin an answer took", "a map rule failing"], "ledger": ["the 7-inch family", "a pin an answer took"], "rank": ["golden fp_host_v4_s3", "a pin an answer took"], "line_fit": ["a pin an answer took"]},
+    "MR-6": {"ledger_class": ["a pin the map claims", "a pin an answer took", "a map rule failing"], "ledger": ["the 7-inch family", "a pin an answer took"], "rank": ["golden fp_host_v4_s3", "a pin an answer took", "the owner's CrowPanel"], "line_fit": ["a pin an answer took"]},
     "MR-7": {"ledger": ["the board file the touch bus names"], "rank": ["on a C3 only spi", "on a P4 nothing", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
     "MR-8": {"ledger": ["an e-paper answer drops the parallel maps"], "rank": ["an e-paper answer"]},
     "MR-9": {"rank": ["the touch bus names one board file"]},
     "MR-10": {"rank": ["a found backlight", "a backlight no map uses", "the owner's WZ2432R024"], "rank_inventory": ["a lamp trial", "a lit group", "the map lit", "a map that did not", "a trial nobody", "the first map", "the answers contradict"]},
     "MR-11": {"rank": ["the owner's 16 MB"]},
-    "MR-12": {"rank": ["the owner's 16 MB", "a record that states neither"], "i2c_address": [""]},
+    "MR-12": {"rank": ["the owner's 16 MB", "a record that states neither", "the owner's CrowPanel 7.0"], "i2c_address": [""]},
     "MR-13": {"rank": ["the owner's 16 MB", "a record that states neither"]},
     "MR-14": {"rank": ["golden fp_host_v4_s3"]},
     "MR-15": {"variant": ["same module", "other module", "PSRAM unknown"], "evidence": ["capacity never enters"]},

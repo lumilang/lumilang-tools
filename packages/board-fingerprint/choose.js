@@ -132,7 +132,6 @@ export function ledger(record, candidates, rules = {}) {
     if (listed.has(candidate.id)) continue;
     const fit = scoreMap(candidate, record, true);
     if (fit.why === "reserved") entries.push(entry(candidate.id, "MR-6", `pin ${fit.pin} of the map is reserved or not measured`, "hard"));
-    else if (fit.why === "data_grounded") entries.push(entry(candidate.id, "MR-6", `pin ${fit.pin} carries data and is held low`, "hard"));
     else if (fit.why === "bus") entries.push(entry(candidate.id, "MR-7", `this chip cannot drive the ${candidate.bus} bus`, "hard"));
     else if (record.panel_class === "epaper" && ["i80", "rgb"].includes(candidate.bus)) entries.push(entry(candidate.id, "MR-8", `an e-paper answer drops the ${candidate.bus} map`, "soft"));
   }

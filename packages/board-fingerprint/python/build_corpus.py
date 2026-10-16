@@ -141,7 +141,8 @@ def pin_number(value):
 
 
 def answer_keys(directory):
-    """Each board file marked `probe: answer_key` as a candidate pin map, so the ranker scores it like any other; as a candidate only, since a board file naming a touch bus would cut the maps of every other board on it."""
+    """Each board file marked `probe: answer_key` as a candidate pin map, so the ranker scores it like any other, with its touch pins [sda, scl, rst, int] so a
+    touch part answering on its pair agrees; as a candidate only, since a board file naming a touch bus would cut the maps of every other board on it."""
     import yaml
     candidates = []
     for name in sorted(os.listdir(directory)):
@@ -150,11 +151,12 @@ def answer_keys(directory):
             continue
         panel = document.get("panel") or {}
         pins, bus = panel.get("pins") or {}, panel.get("interface", "unknown")
+        touch_pins = (document.get("touch") or {}).get("pins") or {}
         data = [pin_number(each) for each in pins["data"]] if isinstance(pins.get("data"), list) else []
         candidates.append({"id": document["id"], "aliases": "board file, unverified" if panel.get("unverified") else "verified from schematic",
                            "controller": panel.get("controller", "unknown"), "bus": bus, "w": panel.get("width", 0), "h": panel.get("height", 0),
                            "sig": ([pin_number(pins.get(signal)) for signal in SIGNALS.get(bus, [])] + [-1] * 8)[:8], "data": (data + [-1] * 16)[:16],
-                           "data_width": len(data)})
+                           "data_width": len(data), "touch": [pin_number(touch_pins.get(signal)) for signal in ("sda", "scl", "rst", "int")]})
     return candidates
 
 

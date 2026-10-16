@@ -176,8 +176,6 @@ def ledger(record, candidates, rules=None):
         fit = score_map(candidate, record, True)
         if fit["why"] == "reserved":
             entries.append(entry(candidate["id"], "MR-6", f"pin {fit['pin']} of the map is reserved or not measured", "hard"))
-        elif fit["why"] == "data_grounded":
-            entries.append(entry(candidate["id"], "MR-6", f"pin {fit['pin']} carries data and is held low", "hard"))
         elif fit["why"] == "bus":
             entries.append(entry(candidate["id"], "MR-7", f"this chip cannot drive the {candidate['bus']} bus", "hard"))
         elif record.get("panel_class") == "epaper" and candidate["bus"] in ("i80", "rgb"):
