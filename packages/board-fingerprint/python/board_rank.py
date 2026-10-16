@@ -19,7 +19,9 @@ DECIDES_PINS, ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV =
 # Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`.
 MEMORY_TOLERANCE_MB = 1
 WEAK_BELOW = 2
-ASPECTS = ("chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap")
+ASPECTS = ("chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap", "aux")
+# Rule MR-51: the states in which a stated auxiliary pin (button, battery ADC, SD, LED, power enable) agrees; held low, as a ground or a panel line reads, and any other state say nothing. @req SRV-47
+AUXILIARY_AGREEING = ("held_high", "analog")
 STATES = {"F": "free", "H": "held_high", "L": "held_low", "A": "analog", "X": "active", "U": "unstable", "O": "owned",
           "R": "reserved", "B": "busy", "N": "none"}
 
@@ -322,6 +324,23 @@ def _evidence(verdict):
     return sum(1 for aspect in MEASURED_ASPECTS if verdict["aspects"][aspect] == "agree")
 
 
+def _agree_count(aspects):
+    """rank.js agreeCount(): the aspects counted in `agree` and `weak`, every one but aux."""
+    return sum(1 for name in ASPECTS if name != "aux" and aspects[name] == "agree")
+
+
+def _own_pins(board_file):
+    """rank.js ownPins(): the map's signal and data pins, the touch pins and the I2C pairs a file already accounts for."""
+    return {*(board_file.get("sig") or [])[:8], *(board_file.get("data") or [])[:board_file.get("data_width") or 0], *(_declared_touch(board_file) or []),
+            *(pin for device in board_file.get("i2c") or [] for pin in (device["sda"], device["scl"]))}
+
+
+def _auxiliary_agreeing(inventory, board_file):
+    """rank.js auxiliaryAgreeing(): the auxiliary pins a file states that read in an AUXILIARY_AGREEING state, its own pins left out."""
+    own = _own_pins(board_file)
+    return [pin for pin in board_file.get("aux") or [] if pin not in own and _state(inventory, pin) in AUXILIARY_AGREEING]
+
+
 def agreement(inv, board_file, fit=None, rarity=None):
     """agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}, as rank.js agreement()."""
     board_file = board_file or {}
@@ -378,9 +397,12 @@ def agreement(inv, board_file, fit=None, rarity=None):
     if fit and fit["why"] in ("reserved", "taken"):
         why = "is reserved or not measured" if fit["why"] == "reserved" else "was taken by an answer"
         contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])
-    agree = sum(1 for verdict in aspects.values() if verdict == "agree")
+    auxiliary = len(_auxiliary_agreeing(inv, board_file))
+    if auxiliary:
+        aspects["aux"] = "agree"
+    agree = _agree_count(aspects)
     return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW,
-            "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "memory_off": memory_off, "contradictions": contradictions}
+            "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "aux": auxiliary, "memory_off": memory_off, "contradictions": contradictions}
 
 
 def _touch_bus(lst, sda, scl, get):
@@ -436,6 +458,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     def keys_of(first, second, by_reference):
         return ((evidences[first], evidences[second]), (confirmed[first], confirmed[second]), (score[first], score[second]),
                 (agreements[first]["memory_off"], agreements[second]["memory_off"]), (agreements[first]["i2c_weight"], agreements[second]["i2c_weight"]),
+                (agreements[first]["aux"], agreements[second]["aux"]),
                 (int(_named_by_ref(C[first], ref)), int(_named_by_ref(C[second], ref))) if by_reference else (0, 0))
 
     def outranks(first, second, by_reference):
@@ -470,11 +493,11 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
             return outranks(first, second, first not in pin_first)
         while len(order) < TRY_LIMIT:
             best = -1
-            for i, c in enumerate(C):
-                if i in order or score[i] < 0:
+            for index in range(len(C)):
+                if index in order or score[index] < 0:
                     continue
-                if best < 0 or before(i, best):
-                    best = i
+                if best < 0 or before(index, best):
+                    best = index
             if best < 0:
                 break
             order.append(best)
@@ -532,8 +555,8 @@ def rank_layouts(inv, corpus, exclude=(), answers=None, attributes=None, limit=L
 
 # ---------------------------------------------------------------------------------------------- explain
 
-# The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing); each higher wins except memory_off (fewer wins); then the id.
-ORDER_STEPS = ("evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "touch_bus_reference")
+# The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing; aux: auxiliary pins agreeing); each higher wins except memory_off (fewer wins); then the id.
+ORDER_STEPS = ("evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "aux", "touch_bus_reference")
 STEP_RULES = {"memory_off": "fewer first", "source": "board file, then pin inventory, then corpus", "id": "earlier id first"}
 # What would measure an aspect the record leaves unknown: choose.js's fact keys for the steps, `record.*` for a size the record lacks.
 NEEDS = {"i2c": "touch_sig", "chip": "record.chip", "flash": "record.flash_mb", "psram": "record.psram_mb"}
@@ -568,9 +591,14 @@ def _explain_header(corpus):
                        "boards": len(corpus["boards"]), "candidates": len(corpus["candidates"]), "refs": len(corpus["refs"])}}
 
 
+def _auxiliary_trace(decided, matched):
+    """rank.js auxiliaryTrace(): the aux technique's `tid` trace line, fired when it decided an order on the shortlist."""
+    return {"t": "tid", "tech": "aux", "fired": decided > 0, "decided": decided, "found": None, "verdict": "match" if matched else "no_answer", "ms": 0}
+
+
 def _explain_refusal(corpus, matched):
     return {**_explain_header(corpus), "summary": f"refused: the board file {matched['id']} is on the {matched['bus']} bus, which this chip cannot drive",
-            "ruled_out": [], "truncated": {"ruled_out": 0, "addresses": 0}}
+            "ruled_out": [], "truncated": {"ruled_out": 0, "addresses": 0}, "tid": _auxiliary_trace(0, False)}
 
 
 def _loaded_pins(candidate, inventory):
@@ -608,6 +636,8 @@ def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, cut):
         claimed = len([pin for pin in candidate["sig"][:8] if pin >= 0]) + len([pin for pin in candidate["data"][:candidate["data_width"]] if pin >= 0])
         return {"signal_loaded": signal, "data_loaded": data, "claimed": claimed,
                 "failed": {"rule": fit["why"], "pin": fit["pin"]} if fit and fit["why"] != "ok" else None}
+    if name == "aux":
+        return {"stated": board_file.get("aux") or [], "agreeing": _auxiliary_agreeing(inventory, board_file)}
     return {"board": None, "record": None}
 
 
@@ -659,7 +689,7 @@ def _explain_ranking(inventory, corpus, maps, files, fits, agreements, confirmed
 
     def closeness(entry):
         if entry["source"] == "board file":
-            return -sum(1 for verdict in entry["aspects"].values() if verdict == "agree")
+            return -_agree_count(entry["aspects"])
         return entry["pins"] / entry["of"] if entry["source"] == "pin inventory" else 0
     ordered = sorted(ranked["ruled_out"], key=lambda entry: (priority[entry["source"]], closeness(entry), entry["id"]))
     cut["ruled_out"] = max(0, len(ordered) - EXPLAIN_RULED_OUT_MAX)
@@ -674,7 +704,8 @@ def _explain_ranking(inventory, corpus, maps, files, fits, agreements, confirmed
                           "summary": f"{entry['id']}: ruled out by {entry['by']} ({entry['source']}): {_reason_of(entry)}", "evidence": evidence})
     backlight = f", backlight filter {ranked['backlight_filter']}" if ranked["backlight_filter"] else ""
     summary = f"{len(rows)} offered, {len(ranked['ruled_out'])} ruled out{backlight}"
-    return candidates, {**_explain_header(corpus), "summary": summary, "ruled_out_total": len(ranked["ruled_out"]), "ruled_out": ruled_out, "truncated": cut}
+    tid = _auxiliary_trace(sum(1 for candidate in candidates if (candidate["above"] or {}).get("step") == "aux"), any(row["aspects"]["aux"] == "agree" for row in rows))
+    return candidates, {**_explain_header(corpus), "summary": summary, "ruled_out_total": len(ranked["ruled_out"]), "ruled_out": ruled_out, "truncated": cut, "tid": tid}
 
 
 def inventory_from_record(record, answers=None, lines=None):

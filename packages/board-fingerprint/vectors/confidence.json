@@ -71,7 +71,7 @@
     "session": {
      "level": "low",
      "basis": [],
-     "tie": true,
+     "tie": false,
      "pct": null,
      "tier": null
     },
@@ -79,7 +79,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -561,7 +561,7 @@
     "session": {
      "level": "low",
      "basis": [],
-     "tie": true,
+     "tie": false,
      "pct": null,
      "tier": null
     },
@@ -569,7 +569,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -636,7 +636,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -710,7 +710,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -756,7 +756,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -827,7 +827,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1008,7 +1008,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1110,7 +1110,7 @@
     "session": {
      "level": "low",
      "basis": [],
-     "tie": true,
+     "tie": false,
      "pct": null,
      "tier": null
     },
@@ -1118,7 +1118,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1230,7 +1230,7 @@
     "session": {
      "level": "low",
      "basis": [],
-     "tie": true,
+     "tie": false,
      "pct": null,
      "tier": null
     },
@@ -1238,7 +1238,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1330,7 +1330,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1473,6 +1473,126 @@
    }
   },
   {
+   "name": "auxiliary pins: the Waveshare 2.8 (C5) with its stated pin held goes before the map of equal score, decided by aux",
+   "in": {
+    "rank": "auxiliary pins: the Waveshare 2.8 (C5) with its stated pin held goes before the map of equal score, decided by aux"
+   },
+   "out": {
+    "version": "confidence/1",
+    "session": {
+     "level": "low",
+     "basis": [],
+     "tie": false,
+     "pct": null,
+     "tier": null
+    },
+    "candidates": [
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "auxiliary pins: the 7-inch Sunton with its SD card's pins held enters the shortlist ahead of its pin twin esp32_8048s070, which states none",
+   "in": {
+    "rank": "auxiliary pins: the 7-inch Sunton with its SD card's pins held enters the shortlist ahead of its pin twin esp32_8048s070, which states none"
+   },
+   "out": {
+    "version": "confidence/1",
+    "session": {
+     "level": "low",
+     "basis": [],
+     "tie": false,
+     "pct": null,
+     "tier": null
+    },
+    "candidates": [
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     }
+    ]
+   }
+  },
+  {
    "name": "a perfect match is high whatever the shortlist says",
    "in": {
     "rank": "the owner's 16 MB flash and 8 MB PSRAM rule out m5dial (8 MB, none) and the C3 board; matching boards go first",
@@ -1493,7 +1613,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },

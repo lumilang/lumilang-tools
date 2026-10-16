@@ -129,7 +129,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -151,7 +152,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -287,7 +289,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -309,7 +312,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -445,7 +449,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -467,7 +472,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -603,7 +609,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -625,7 +632,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -761,7 +769,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -783,7 +792,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -919,7 +929,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -941,7 +952,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -1079,7 +1091,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -1101,7 +1114,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -1237,7 +1251,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -1259,7 +1274,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -1397,7 +1413,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -1419,7 +1436,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -1541,7 +1559,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -1563,7 +1582,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -1685,7 +1705,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -1707,7 +1728,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -1829,7 +1851,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -1851,7 +1874,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -1974,7 +1998,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -1996,7 +2021,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -2115,7 +2141,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       },
       "source": "board file"
      }
@@ -2140,7 +2167,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -2259,7 +2287,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       },
       "source": "board file"
      }
@@ -2284,7 +2313,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -2409,7 +2439,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -2431,7 +2462,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -2557,7 +2589,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -2579,7 +2612,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -2705,7 +2739,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -2727,7 +2762,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -3030,7 +3066,8 @@
        "touch_pins": "unknown",
        "i2c": "contradict",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       },
       "source": "board file"
      }
@@ -3055,7 +3092,8 @@
        "touch_pins": "unknown",
        "i2c": "agree",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3077,7 +3115,8 @@
        "touch_pins": "unknown",
        "i2c": "agree",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3099,7 +3138,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3121,7 +3161,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -3422,7 +3463,8 @@
        "touch_pins": "unknown",
        "i2c": "contradict",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       },
       "source": "board file"
      }
@@ -3447,7 +3489,8 @@
        "touch_pins": "unknown",
        "i2c": "agree",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3469,7 +3512,8 @@
        "touch_pins": "unknown",
        "i2c": "agree",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3491,7 +3535,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3513,7 +3558,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -3816,7 +3862,8 @@
        "touch_pins": "unknown",
        "i2c": "contradict",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       },
       "source": "board file"
      }
@@ -3841,7 +3888,8 @@
        "touch_pins": "unknown",
        "i2c": "agree",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3863,7 +3911,8 @@
        "touch_pins": "unknown",
        "i2c": "agree",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3885,7 +3934,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -3907,7 +3957,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -4121,7 +4172,8 @@
        "touch_pins": "unknown",
        "i2c": "agree",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -4143,7 +4195,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -4165,7 +4218,1052 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "auxiliary pins: of two maps on the same pins, the one whose stated button reads held high goes first",
+   "rule": [
+    "MR-34",
+    "MR-51"
+   ],
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "5": {
+       "state": "held_high"
+      },
+      "6": {
+       "state": "free"
+      },
+      "7": {
+       "state": "analog"
+      },
+      "8": {
+       "state": "held_low"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": []
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "a_free",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        6
+       ]
+      },
+      {
+       "id": "b_held",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        5
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "b_held",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "a_free",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "auxiliary pins: a map that states none is unknown, never ruled out, and goes after the one that agrees",
+   "rule": [
+    "MR-34",
+    "MR-51"
+   ],
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "5": {
+       "state": "held_high"
+      },
+      "6": {
+       "state": "free"
+      },
+      "7": {
+       "state": "analog"
+      },
+      "8": {
+       "state": "held_low"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": []
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "a_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "b_held",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        5
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "b_held",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "a_silent",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "auxiliary pins: a stated button read free is unknown, never a contradiction",
+   "rule": [
+    "MR-34",
+    "MR-51"
+   ],
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "5": {
+       "state": "held_high"
+      },
+      "6": {
+       "state": "free"
+      },
+      "7": {
+       "state": "analog"
+      },
+      "8": {
+       "state": "held_low"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": []
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "a_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "b_free",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        6
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "a_silent",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "b_free",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "auxiliary pins: a battery divider read analog agrees, more agreeing pins first",
+   "rule": [
+    "MR-34",
+    "MR-51"
+   ],
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "5": {
+       "state": "held_high"
+      },
+      "6": {
+       "state": "free"
+      },
+      "7": {
+       "state": "analog"
+      },
+      "8": {
+       "state": "held_low"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": []
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "a_one",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        7
+       ]
+      },
+      {
+       "id": "b_two",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        5,
+        7
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "b_two",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "a_one",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "auxiliary pins: a stated pin held low says nothing, as a ground or a panel's data line reads low too",
+   "rule": [
+    "MR-34",
+    "MR-51"
+   ],
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "5": {
+       "state": "held_high"
+      },
+      "6": {
+       "state": "free"
+      },
+      "7": {
+       "state": "analog"
+      },
+      "8": {
+       "state": "held_low"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": []
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "a_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "b_low",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        8
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "a_silent",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "b_low",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "auxiliary pins: a stated pin that is the map's own display pin, a shared SD bus, says nothing",
+   "rule": [
+    "MR-34",
+    "MR-51"
+   ],
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "5": {
+       "state": "held_high"
+      },
+      "6": {
+       "state": "free"
+      },
+      "7": {
+       "state": "analog"
+      },
+      "8": {
+       "state": "held_low"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": []
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "a_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "b_shared",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        1,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "a_silent",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "b_shared",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "auxiliary pins: never outweigh a pin, a map of higher score goes first",
+   "rule": [
+    "MR-34",
+    "MR-51"
+   ],
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "5": {
+       "state": "held_high"
+      },
+      "6": {
+       "state": "free"
+      },
+      "7": {
+       "state": "analog"
+      },
+      "8": {
+       "state": "held_low"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": []
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "a_held",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "aux": [
+        5
+       ]
+      },
+      {
+       "id": "b_scored",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        4,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      }
+     ]
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "b_scored",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 8,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 2,
+      "id": "a_held",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 0,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
       }
      }
     ],
@@ -4304,7 +5402,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -4443,7 +5542,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],
@@ -4582,7 +5682,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      },
      {
@@ -4604,7 +5705,8 @@
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "unknown",
-       "strap": "unknown"
+       "strap": "unknown",
+       "aux": "unknown"
       }
      }
     ],

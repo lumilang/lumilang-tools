@@ -254,7 +254,21 @@ def rank_inputs():
         ("the owner's CrowPanel 7.0 HMI (4 MB flash, 8 MB PSRAM, a GT911 on 19/20): the answer-key file's own touch pair agrees, dis08070h is offered first",
          owner_inventory("owner_dis08070h")),
         *i2c_answer_inputs(),
+        *auxiliary_twin_inputs(),
     ]
+
+
+def auxiliary_twin_inputs():
+    """Twin vectors (MR-51): a corpus map's own pins and the auxiliary pins its entry states held high, every other GPIO free."""
+    maps = {entry["id"]: entry for entry in json.load(open(os.path.join(ROOT, "corpus.json")))["candidates"]}
+
+    def held(board_id):
+        entry = maps[board_id]
+        loaded = {*entry["sig"][:8], *entry["data"][:entry["data_width"]], *entry["aux"]}
+        return {"chip": entry["chip"], "pins": {str(gpio): {"state": "held_high" if gpio in loaded else "free", "mv": -1, "mv_up": -1} for gpio in range(49)},
+                "taken": [], "touch_bus": None, "i2c": []}
+    return [("auxiliary pins: the Waveshare 2.8 (C5) with its stated pin held goes before the map of equal score, decided by aux", held("waveshare_esp32_touch_lcd_2_8")),
+            ("auxiliary pins: the 7-inch Sunton with its SD card's pins held enters the shortlist ahead of its pin twin esp32_8048s070, which states none", held("esp32_8048s070c"))]
 
 
 @functools.cache
@@ -426,7 +440,25 @@ def small_rank_inputs():
             ("an address touch shares with other parts is confirmed by the touch identity read there", read_as("11"), focal),
             ("the same address without an identity read confirms nothing", read_as(None), focal),
             ("an address a register read named an expander confirms nothing", read_as("CH422G"), focal),
-            *memory_rank_inputs(), *stated_i2c_inputs()]
+            *memory_rank_inputs(), *stated_i2c_inputs(), *auxiliary_inputs()]
+
+
+def auxiliary_inputs():
+    """Two maps on the same pins, a button or battery pin stated for one or both (MR-51): agreement only, a tie-break after score."""
+    candidate = lambda name, signals, aux=None: {"id": name, "aliases": "", "controller": "ST7789", "bus": "spi", "w": 240, "h": 320, "sig": signals, "data": [], "data_width": 0,  # noqa: E731
+                                                 **({"aux": aux} if aux else {})}
+    twin = [1, 2, -1, -1, 3, -1, -1, -1]
+    states = {1: "held_high", 2: "held_high", 3: "held_high", 4: "held_high", 5: "held_high", 6: "free", 7: "analog", 8: "held_low"}
+
+    def ranked(*maps):
+        return {"chip": "ESP32-S3", "pins": {str(gpio): {"state": state} for gpio, state in states.items()}, "taken": [], "touch_bus": None, "i2c": []}, {"boards": [], "refs": [], "candidates": list(maps)}
+    return [("auxiliary pins: of two maps on the same pins, the one whose stated button reads held high goes first", *ranked(candidate("a_free", twin, [6]), candidate("b_held", twin, [5]))),
+            ("auxiliary pins: a map that states none is unknown, never ruled out, and goes after the one that agrees", *ranked(candidate("a_silent", twin), candidate("b_held", twin, [5]))),
+            ("auxiliary pins: a stated button read free is unknown, never a contradiction", *ranked(candidate("a_silent", twin), candidate("b_free", twin, [6]))),
+            ("auxiliary pins: a battery divider read analog agrees, more agreeing pins first", *ranked(candidate("a_one", twin, [7]), candidate("b_two", twin, [5, 7]))),
+            ("auxiliary pins: a stated pin held low says nothing, as a ground or a panel's data line reads low too", *ranked(candidate("a_silent", twin), candidate("b_low", twin, [8]))),
+            ("auxiliary pins: a stated pin that is the map's own display pin, a shared SD bus, says nothing", *ranked(candidate("a_silent", twin), candidate("b_shared", twin, [1, 2]))),
+            ("auxiliary pins: never outweigh a pin, a map of higher score goes first", *ranked(candidate("a_held", twin, [5]), candidate("b_scored", [1, 2, -1, -1, 3, 4, -1, -1])))]
 
 
 def stated_i2c_inputs():
@@ -1020,6 +1052,7 @@ RULE_CASES = {
     "MR-48": {"validate_choice": [""]},
     "MR-49": {"ledger_class": [""], "ledger": [""]},
     "MR-50": {"ai_view": [""], "choose": ["a scanned board and its unscanned twin"], "validate_choice": ["a library-sourced"]},
+    "MR-51": {"rank": ["auxiliary pins"], "rank_small": ["auxiliary pins"]},
 }
 
 
