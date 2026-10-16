@@ -40,7 +40,7 @@ Scope: the matcher of `@lumilang/board-fingerprint` (JS `index.js rank.js device
 | prior `new_min`/`new_max` | 0.1 / 0.9 | clip of Good-Turing missing mass |
 | `Q_MIN_GAIN`, `Q_MAX`, `Q_MAX_OPTIONS` | 0.2 bit, 3, 8 | question must be worth a person's time |
 | `W_DECAY W_I2C W_USB W_STRAP`, `T_UNIT`, `T_PINS`, `T_DECAY` | .5 .3 .1 .05, .15, .4, .8 | distance weights; seen-unit, cluster, outlier cuts (outlier = 2x T_DECAY) |
-| `MAX_CANDIDATES`, `RECORD_MAX_BYTES` | 10, 3072 | answer and record size bounds |
+| `MAX_CANDIDATES`, `RECORD_MAX_BYTES` | 10, 3584 | answer and record size bounds |
 | `MARGIN_X`, `MARGIN_ADD` | 1.5, 0.1 | defined, unused by any code (O) |
 | `TRY_LIMIT`, `DECIDES_PINS` | 6, 8 | probe's shortlist; map of 8 or fewer pins kept unchecked |
 | `MEMORY_TOLERANCE_MB`, `WEAK_BELOW` | 1, 2 | size rounding; agreeing aspects under 2 is weak |
