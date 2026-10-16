@@ -1,7 +1,7 @@
 """The board fingerprint record (v3, and v2 as stored), its matcher, the setup questions, the library loader and the setup payload builder.
 
 Pure standard library. The twin of ../index.js: same names in snake_case, same results on ../vectors/*.json.
-@req HW-34 @req HW-35 @req HW-36 @req HW-38 @req SRV-63
+@req HW-34 @req HW-35 @req HW-36 @req HW-38 @req SRV-65
 """
 
 import json
