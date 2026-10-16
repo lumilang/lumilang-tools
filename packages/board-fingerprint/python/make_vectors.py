@@ -240,8 +240,30 @@ def rank_inputs():
          br.inventory_from_record({k: x for k, x in owner_record().items() if k not in ("flash", "psram")})),
         ("the 7-inch Elecrow (4 MB flash, GT911 on 19/20): candidates declaring other flash or chip drop out, a size boards ship in several is not compared, a confirmed GT911 goes before pin score",
          br.inventory_from_record(json.load(open(os.path.join(VEC, "inputs", "seven_inch_gt911.json"))))),
+        ("the owner's WZ2432R024 (4 MB, GPIO 27 lit alone with the CYD's map drawn white): the CYD maps on 21 are ruled out by their backlight and esp32_2432s024, whose file states no flash, is offered",
+         owner_wz2432r024_inventory()),
         *i2c_answer_inputs(),
     ]
+
+
+def owner_wz2432r024_inventory():
+    """The owner's ESP32 record and probe lines (inputs/owner_wz2432r024.json): the lamp search found GPIO 27 with the CYD's map drawn white."""
+    export = json.load(open(os.path.join(VEC, "inputs", "owner_wz2432r024.json")))
+    return br.inventory_from_record(export["record"], None, export["lines"])
+
+
+def lamp_inventory_inputs():
+    """Probe lamp lines alone: the backlight pin only a white trial of one map found alone gives the inventory."""
+    def lamp(asked, answer, map_id="cyd", **more):
+        return {"t": "lamp", "map": map_id, "pwr": "", "asked": asked, "drove": [], "white": True, "answer": answer, "failed": [], "hold_ms": 20000, "ignored": "", **more}
+    dark_map = lamp("", "dark")
+    return [("a lamp trial: dark with the map alone, lit with a group, lit with its half, lit with the pin alone, dark with the other", {"lines": [dark_map, lamp("23:1,27:1,4:1,16:1", "lit"), lamp("23:1,27:1", "lit"), lamp("23:1", "dark"), lamp("27:1", "lit")]}),
+            ("a lit group not yet narrowed to one pin has found nothing", {"lines": [dark_map, lamp("23:1,27:1,4:1,16:1", "lit"), lamp("23:1,27:1", "lit")]}),
+            ("the map lit with nothing driven is its own lamp: no pin found", {"lines": [lamp("", "lit"), lamp("27:1", "lit")]}),
+            ("a map that did not come up white found nothing", {"lines": [dark_map, lamp("27:1", "lit"), lamp("", "failed", white="failed")]}),
+            ("a trial nobody answered is not dark", {"lines": [lamp("", None), lamp("27:1", "lit")]}),
+            ("the first map found nothing, the second found GPIO 5", {"lines": [dark_map, lamp("27:1", "dark"), lamp("", "dark", map_id="other"), lamp("5:1", "lit", map_id="other")]}),
+            ("the answers contradict each other: the pin the half cleared is not found", {"lines": [dark_map, lamp("5:1,6:1", "lit"), lamp("5:1", "dark"), lamp("6:1", "dark")]})]
 
 
 def i2c_answer_inputs():
@@ -324,9 +346,11 @@ def memory_rank_inputs():
     rival = lambda sig: candidate("b_rival", sig, chip="ESP32-S3")  # noqa: E731
     corpus = lambda truth, sig=loaded, other=loaded: {"boards": [], "candidates": [candidate("a_truth", sig, chip="ESP32-S3", **truth), rival(other)], "refs": []}  # noqa: E731
     fixed = lambda source: {"module": {"fixed": True, **({"source": source} if source else {})}}  # noqa: E731
+    stated = {"boards": [], "candidates": [candidate("a_truth", loaded, chip="ESP32-S3"), candidate("b_rival", spare, chip="ESP32-S3", flash_mb=4, psram_mb=8)], "refs": []}
     return [("4 MB measured against a 16 MB declaration keeps the board and ranks it first on higher pin score", inv, corpus({"flash_mb": 16}, loaded, spare)),
             ("the same disagreement on equal pin score ranks the board behind one that states no size", inv, corpus({"flash_mb": 16})),
             ("a PSRAM size disagreement demotes the same way", inv, corpus({"psram_mb": 16})),
+            ("a map that states no size keeps its higher pin score over one that states the measured sizes", inv, stated),
             ("a fixed module with a datasheet source rules the board out on flash", inv, corpus({"flash_mb": 16, **fixed("datasheet")})),
             ("a fixed module with a shop source rules the board out on PSRAM", inv, corpus({"psram_mb": 16, **fixed("shop")})),
             ("a fixed module without a source does not rule the board out", inv, corpus({"flash_mb": 16, **fixed(None)})),
@@ -831,7 +855,7 @@ RULE_CASES = {
     "MR-7": {"ledger": ["the board file the touch bus names"], "rank": ["on a C3 only spi", "on a P4 nothing", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
     "MR-8": {"ledger": ["an e-paper answer drops the parallel maps"], "rank": ["an e-paper answer"]},
     "MR-9": {"rank": ["the touch bus names one board file"]},
-    "MR-10": {"rank": ["a found backlight", "a backlight no map uses"]},
+    "MR-10": {"rank": ["a found backlight", "a backlight no map uses", "the owner's WZ2432R024"], "rank_inventory": ["a lamp trial", "a lit group", "the map lit", "a map that did not", "a trial nobody", "the first map", "the answers contradict"]},
     "MR-11": {"rank": ["the owner's 16 MB"]},
     "MR-12": {"rank": ["the owner's 16 MB", "a record that states neither"], "i2c_address": [""]},
     "MR-13": {"rank": ["the owner's 16 MB", "a record that states neither"]},
@@ -843,7 +867,7 @@ RULE_CASES = {
     "MR-18": {"evidence": ["decay compared on six", "decay on five shared", "a stored full-sweep", "a v4 scan against", "one float class"]},
     "MR-19": {"evidence": ["mV differs by 3 classes"]},
     "MR-20": {"evidence": ["capacity never enters"]},
-    "MR-21": {"rank": ["the touch bus names one board file", "a GT911 on 19/20 puts", "the owner's 16 MB"]},
+    "MR-21": {"rank": ["the touch bus names one board file", "a GT911 on 19/20 puts", "the owner's 16 MB", "the owner's WZ2432R024"], "rank_small": ["a map that states no size"]},
     "MR-22": {"device_evidence": ["the 4827S043 run", "a GT911 at 0x14", "an FT part at 0x38", "a CST816 on 33/32", "silent after its reset", "a CH422G alone", "an expander, a PMU"]},
     "MR-23": {"rank": ["golden dev-35984978-esp32-classic"]},
     "MR-24": {"match_bench": ["silicon only", "bench esp32-4848s040c 2026-09-18a-inv, its sample", "a 7-inch panel with a GT911"]},
@@ -953,6 +977,7 @@ def build():
         ("PSRAM mode none with no size is no PSRAM", owner_record(psram={"mb": None, "mode": "none", "src": "none"})),
         ("an unread PSRAM size is unstated, not none", owner_record(psram={"mb": None, "mode": None, "src": "mr"})),
         ("a record without flash or psram states neither", {k: x for k, x in owner_record().items() if k not in ("flash", "psram")})]]
+    v["rank_inventory"] += [{"name": n, "in": i, "out": br.inventory_from_record(i.get("record"), None, i.get("lines"))} for n, i in lamp_inventory_inputs()]
     v["rank_inventory"] += [{"name": n, "in": i, "out": br.inventory_from_record(i.get("record"), None, i.get("lines"))} for n, i in [
         ("the 4827S043 run: its stage-2 GT911 names the touch bus", {"lines": dev["run_4827s043"]}),
         ("DEV session 740c506e: every pair scanned stuck low, no touch bus", {"lines": dev["dev_740c506e"]}),

@@ -8782,6 +8782,436 @@
    }
   },
   {
+   "name": "a lamp trial: dark with the map alone, lit with a group, lit with its half, lit with the pin alone, dark with the other",
+   "rule": "MR-10",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:1,27:1,4:1,16:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:1,27:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:1",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "27:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": 27,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
+   "name": "a lit group not yet narrowed to one pin has found nothing",
+   "rule": "MR-10",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:1,27:1,4:1,16:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:1,27:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
+   "name": "the map lit with nothing driven is its own lamp: no pin found",
+   "rule": "MR-10",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "27:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
+   "name": "a map that did not come up white found nothing",
+   "rule": "MR-10",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "27:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": "failed",
+      "answer": "failed",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
+   "name": "a trial nobody answered is not dark",
+   "rule": "MR-10",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": null,
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "27:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
+   "name": "the first map found nothing, the second found GPIO 5",
+   "rule": "MR-10",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "27:1",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "other",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "other",
+      "pwr": "",
+      "asked": "5:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": 5,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
+   "name": "the answers contradict each other: the pin the half cleared is not found",
+   "rule": "MR-10",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "5:1,6:1",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "5:1",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "6:1",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
    "name": "the 4827S043 run: its stage-2 GT911 names the touch bus",
    "in": {
     "lines": [

@@ -7,7 +7,7 @@ import math
 import re
 
 from board_fingerprint import RISKY_STRAPS
-from board_rank import backlight_tier
+from board_rank import backlight_tier, lamp_answered, lamp_pins, lit_group
 from board_setup import line_roles
 
 RAIL_VERSION = "rail/4"
@@ -303,27 +303,6 @@ def map_pins(line):
     return sorted(out)
 
 
-def _lamp_pins(l):
-    return [int(w.split(":")[0]) for w in str(l.get("asked") or "").split(",") if w]
-
-
-def _answered(l):
-    return l.get("answer") in ("lit", "dark")
-
-
-def _narrowed(group, later):
-    left = _lamp_pins(group)
-    for l in later:
-        pins = _lamp_pins(l)
-        if not pins or not all(g in left for g in pins):
-            continue
-        if len(pins) == len(left):
-            left = [] if l.get("answer") == "dark" else left
-        else:
-            left = pins if l.get("answer") == "lit" else [g for g in left if g not in pins]
-    return left
-
-
 def _lamp_search(map_, groups, records):
     staged = lamp_map_lines(map_)
     done = {"test": None, "found": None}
@@ -333,7 +312,7 @@ def _lamp_search(map_, groups, records):
     def step(pins, white, kind, why):
         # rail.js lampSearch(): a timed-out question is asked once more, then the search stops.
         silent = sum(1 for record in records if record.get("answer") is None and record.get("white") is white
-                     and (not white or record.get("map") == map_["id"]) and _lamp_pins(record) == pins)
+                     and (not white or record.get("map") == map_["id"]) and lamp_pins(record) == pins)
         if silent > 1:
             return dict(done, kind="unanswered_twice", why="the lamp question was not answered twice")
         command = "lamp" + (" pins=" + ",".join(f"{g}:1" for g in pins) if pins else "") + (" white=1" if white else "") + f" hold={LAMP_HOLD_MS}"
@@ -344,29 +323,29 @@ def _lamp_search(map_, groups, records):
     mine = [l for l in records if l.get("map") == map_["id"]]
     if any(l.get("white") == "failed" for l in mine):
         return dict(done, kind="no_frame", why=f"{map_['id']} did not come up on the probe, so no white frame shows a lamp; the board-settings test decides")
-    tried = [l for l in mine if _answered(l)]
-    alone = next((l for l in tried if not _lamp_pins(l)), None)
+    tried = [l for l in mine if lamp_answered(l)]
+    alone = next((l for l in tried if not lamp_pins(l)), None)
     if alone is None:
         return step([], True, "map_trial", f"{map_['id']} drawn white with its own pins: does it light the screen?")
     if alone.get("answer") == "lit":
-        bare = next((l for l in records if l.get("white") is False and not _lamp_pins(l) and _answered(l)), None)
+        bare = next((l for l in records if l.get("white") is False and not lamp_pins(l) and lamp_answered(l)), None)
         if bare is None:
             return step([], False, "always_on_check", f"{map_['id']} lights the screen: is it lit with nothing driven at all?")
         if bare.get("answer") == "lit":
             return dict(done, kind="always_on", why="lit with nothing driven: the lamp is always on")
         return dict(done, kind="map_lamp", why=f"the lamp is a pin {map_['id']} drives")
-    groups_tried = [l for l in tried if _lamp_pins(l)]
-    lit = next((l for l in groups_tried if l.get("answer") == "lit"), None)
-    if lit is None:
-        seen = {",".join(map(str, _lamp_pins(l))) for l in groups_tried}
+    groups_tried = [l for l in tried if lamp_pins(l)]
+    group = lit_group(groups_tried)
+    if group is None:
+        seen = {",".join(map(str, lamp_pins(l))) for l in groups_tried}
         nxt = next((i for i, g in enumerate(groups) if ",".join(map(str, g)) not in seen), -1)
         if nxt >= 0:
             return step(groups[nxt], True, "group_search", f"{map_['id']} white with group {nxt + 1} of {len(groups)} held")
         return dict(done, kind="exhausted", why=f"every safe group was held with {map_['id']} white and the screen stayed dark")
-    left = _narrowed(lit, groups_tried[groups_tried.index(lit) + 1:])
+    left = group["left"]
     if not left:
         return dict(done, kind="lost", why="the answers contradict each other: no pin of the lit group is left")
-    if len(left) == 1 and any(l.get("answer") == "lit" and _lamp_pins(l) == left for l in groups_tried):
+    if group["gpio"] is not None:
         return dict(done, kind="found", found={"gpio": left[0], "level": 1}, why=f"GPIO {left[0]} lights the screen with {map_['id']} white")
     half = left if len(left) == 1 else left[:math.ceil(len(left) / 2)]
     return step(half, True, "halving", f"GPIO {left[0]} alone, to confirm" if len(left) == 1 else f"halving the lit group: {len(half)} of {len(left)}")

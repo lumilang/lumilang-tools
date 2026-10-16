@@ -83,6 +83,50 @@ def _state(inv, pin, missing=None):
     return p["state"] if p else missing
 
 
+def lamp_pins(record):
+    return [int(word.split(":")[0]) for word in str(record.get("asked") or "").split(",") if word]
+
+
+def lamp_answered(record):
+    return record.get("answer") in ("lit", "dark")
+
+
+def _narrowed(group, later):
+    left = lamp_pins(group)
+    for record in later:
+        pins = lamp_pins(record)
+        if not pins or not all(gpio in left for gpio in pins):
+            continue
+        if len(pins) == len(left):
+            left = [] if record.get("answer") == "dark" else left
+        else:
+            left = pins if record.get("answer") == "lit" else [gpio for gpio in left if gpio not in pins]
+    return left
+
+
+def lit_group(groups_tried):
+    """rank.js litGroup()."""
+    lit = next((record for record in groups_tried if record.get("answer") == "lit"), None)
+    if lit is None:
+        return None
+    left = _narrowed(lit, groups_tried[groups_tried.index(lit) + 1:])
+    alone = len(left) == 1 and any(record.get("answer") == "lit" and lamp_pins(record) == left for record in groups_tried)
+    return {"left": left, "gpio": left[0] if alone else None}
+
+
+def lamp_found(records):
+    """rank.js lampFound(): the pin one map's answered white trials found alone, else None."""
+    lamps = [record for record in records or [] if record.get("t") == "lamp" and record.get("map")]
+    for map_id in dict.fromkeys(record["map"] for record in lamps):
+        mine = [record for record in lamps if record["map"] == map_id]
+        tried = [record for record in mine if lamp_answered(record)]
+        bare = next((record for record in tried if not lamp_pins(record)), None)
+        group = lit_group([record for record in tried if lamp_pins(record)])
+        if not any(record.get("white") == "failed" for record in mine) and bare and bare.get("answer") == "dark" and group and group["gpio"] is not None:
+            return group["gpio"]
+    return None
+
+
 def _score(c, inv, gate_bus):
     def no(why, pin=-1):
         return {"score": -1, "why": why, "pin": pin}
@@ -220,6 +264,14 @@ def _module_fixed(board_file):
     return isinstance(module, dict) and module.get("fixed") is True and module.get("source") in FIXED_SOURCES
 
 
+MEASURED_ASPECTS = ("touch_pins", "i2c", "pins", "strap")
+
+
+def _evidence(verdict):
+    """rank.js evidence(): the measured aspects agreeing; chip and memory sizes never rank."""
+    return sum(1 for aspect in MEASURED_ASPECTS if verdict["aspects"][aspect] == "agree")
+
+
 def agreement(inv, board_file, fit=None, rarity=None):
     """agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}, as rank.js agreement()."""
     board_file = board_file or {}
@@ -305,6 +357,7 @@ def rank_pin_maps(inv, corpus):
     files = {b["id"]: b for b in corpus["boards"]}
     rarity = address_rarity(corpus["boards"])
     agreements = [agreement(inv, files.get(c["id"]) or c, f, rarity) for c, f in zip(C, fits)]
+    evidences = [_evidence(verdict) for verdict in agreements]
     confirmed = [int(_touch_confirmed(c, inv, corpus["refs"])) for c in C]
     for i, c in enumerate(C):
         if score[i] >= 0 and agreements[i]["contradictions"]:
@@ -316,14 +369,15 @@ def rank_pin_maps(inv, corpus):
     if matched:
         matched_ci = next((i for i, c in enumerate(C) if c["id"] == matched["id"]), -1)
         score = [-1 if s >= 0 and not _agrees(C[i], matched) else s for i, s in enumerate(score)]
-    filtered, before = None, score
-    bl = inv.get("backlight")
-    if isinstance(bl, int) and not isinstance(bl, bool):
-        score = [-1 if s >= 0 and C[i]["sig"][_bl_slot(C[i]["bus"])] != bl else s for i, s in enumerate(score)]
+    filtered, before, found = None, score, inv.get("backlight")
+    off_lamp = []
+    if isinstance(found, int) and not isinstance(found, bool):
+        off_lamp = [i for i, c in enumerate(C) if score[i] >= 0 and c["sig"][_bl_slot(c["bus"])] != found]
+        score = [-1 if i in off_lamp else s for i, s in enumerate(score)]
         filtered = "applied"
 
     def outranks(i, j, by_ref):
-        keys = ((agreements[i]["agree"], agreements[j]["agree"]), (confirmed[i], confirmed[j]), (score[i], score[j]),
+        keys = ((evidences[i], evidences[j]), (confirmed[i], confirmed[j]), (score[i], score[j]),
                 (-agreements[i]["memory_off"], -agreements[j]["memory_off"]), (agreements[i]["i2c_weight"], agreements[j]["i2c_weight"]),
                 (int(_named_by_ref(C[i], ref)), int(_named_by_ref(C[j], ref))) if by_ref else (0, 0))
         for mine, theirs in keys:
@@ -363,8 +417,12 @@ def rank_pin_maps(inv, corpus):
 
     candidates = shortlist()
     if not candidates and filtered:
-        score, filtered = before, "backed_out"
+        score, filtered, off_lamp = before, "backed_out", []
         candidates = shortlist()
+    for i in off_lamp:
+        slot = C[i]["sig"][_bl_slot(C[i]["bus"])]
+        ruled_out.append({"id": C[i]["id"], "by": "pins", "why": f"the board file puts the backlight on {slot if slot >= 0 else 'no pin'}, the lamp search lit the screen with GPIO {found}",
+                          "pin": slot, "found": found, "aspects": dict(agreements[i]["aspects"], pins="contradict"), "source": "board file"})
     out_of_reach = None
     if not candidates:
         best = -1
@@ -390,7 +448,7 @@ def inventory_from_record(record, answers=None, lines=None):
     flash_mb = (record.get("flash") or {}).get("mb") if isinstance(record.get("flash"), dict) else None
     inv = {"chip": record.get("chip"), "flash_mb": flash_mb if _is_size(flash_mb) else None,
            "psram_mb": psram_mb if _is_size(psram_mb) else None, "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
-           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": None, "i2c": i2c, "adc": record.get("adc"),
+           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": lamp_found(lines), "i2c": i2c, "adc": record.get("adc"),
            "decay": {**settings, "cpu_mhz": record.get("cpu_mhz"), "temp_dc": record.get("temp_dc")} if sweep else None,
            "race": record.get("race")}
 

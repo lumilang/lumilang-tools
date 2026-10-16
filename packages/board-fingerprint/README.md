@@ -136,8 +136,8 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board fi
 - A map is impossible on a reserved or unmeasured pin, a pin an answer took, a data line held low, a bus the chip
   cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin. E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
-  files every pin of which reads wired go next (`pin inventory`), then the corpus by `agree`, a touch part confirmed on the pair a
-  reference gives the candidate (the part's address answered there), score, a touch-bus reference, then id; a found backlight keeps only maps that put it there unless that empties the field. At most
+  files every pin of which reads wired go next (`pin inventory`), then the corpus by the measured aspects agreeing (`touch_pins`, `i2c`, `pins`, `strap`; chip and memory sizes only demote), a touch part confirmed on the pair a
+  reference gives the candidate (the part's address answered there), score, a touch-bus reference, then id; a found backlight (the pin one map's white lamp trial lit alone, `lampFound`) keeps only maps that put it there unless that empties the field; the others are in `ruled_out` as `by: "pins"` with `found`. At most
   `TRY_LIMIT` (6). With nothing drivable left, `out_of_reach` names the best map on a bus the chip cannot drive.
 - `agreement(inventory, boardFile)` (`agreement/1`): a board is offered only when its file does not contradict what was
   detected. Per aspect `agree`, `contradict` or `unknown` (a side does not state it): chip, flash and PSRAM size (within

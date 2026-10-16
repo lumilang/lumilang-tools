@@ -79,8 +79,8 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   const ids = (c) => br.rankPinMaps(inventory, c).candidates.map((x) => x.id);
   assert.deepEqual(ids(reversed), ids(corpus));
   const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
-  assert.deepEqual(ids(bareNm).slice(0, 1), ["trmnl-og-75"], "pin evidence alone does not outrank a board whose flash, PSRAM and chip match");
-  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "m5dial", "lilygo_t_display_s3", "esp32_s3touchlcd2p8", "fri3d_2024_esp32s3"]);
+  assert.deepEqual(ids(bareNm), ids(corpus), "a file that states no flash or PSRAM is not ranked below one that does");
+  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "m5dial", "lilygo_t_display_s3", "tft_espi_setup207_lilygo_t_hmi", "arduino_esp32_s3_box"]);
 });
 
 test("the corpus is the one the probe compiled: its counts", () => {
@@ -268,4 +268,25 @@ test("agreement/1: an address answered on a declared pair weighs by its rarity; 
   assert.match(epdRuledOut(rankedWith({ i2c_complete: true })).why, /declares none at 3b/);
   const first = rankedWith({}).candidates[0];
   assert.deepEqual([first.id, first.aspects.i2c, first.i2c_weight], ["nm-epd-420", "agree", br.addressRarity(corpus.boards)["18"]]);
+});
+
+// The owner's ESP32 WZ2432R024 session (4 MB flash): GPIO 27 lit the glass alone while the CYD's map (backlight 21) was drawn white.
+const wizee = read("../vectors/inputs/owner_wz2432r024.json");
+const wizeeRanked = (backlight) => br.rankPinMaps({ ...br.inventoryFromRecord(wizee.record, {}, wizee.lines), backlight }, corpus);
+
+test("the backlight a lamp trial found alone is the inventory's, and the maps that put it elsewhere are ruled out, not rewritten", () => {
+  assert.equal(br.inventoryFromRecord(wizee.record, {}, wizee.lines).backlight, 27);
+  const ranked = wizeeRanked(27);
+  const cyd = ranked.ruled_out.find((entry) => entry.id === "esp32_2432s028rv3");
+  assert.deepEqual([cyd.by, cyd.found, cyd.pin, cyd.aspects.pins], ["pins", 27, 21, "contradict"]);
+  assert.ok(!idsOf(ranked.candidates).includes("esp32_2432s028rv3"));
+  assert.ok(idsOf(ranked.candidates).slice(0, 3).includes("esp32_2432s024"), "the map of the owner's board is in the first three");
+  assert.equal(wizeeRanked(null).backlight_filter, null);
+});
+
+test("a map whose file states no flash is not ranked below one that does", () => {
+  const only = new Set(["esp32_2432s024", "esp32_2432s028rv3"]);
+  const ranked = br.rankPinMaps({ ...br.inventoryFromRecord(wizee.record, {}, wizee.lines), backlight: null }, { ...corpus, candidates: corpus.candidates.filter((c) => only.has(c.id)) });
+  assert.deepEqual(idsOf(ranked.candidates), ["esp32_2432s024", "esp32_2432s028rv3"]);
+  assert.deepEqual(ranked.candidates.map((c) => c.aspects.flash), ["unknown", "agree"]);
 });
