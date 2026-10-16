@@ -934,7 +934,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -951,8 +951,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -1895,7 +1895,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -2853,7 +2853,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -2870,8 +2870,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -3230,7 +3230,7 @@
     "candidates": [
      {
       "rank": 1,
-      "summary": "m5dial: score 12, agrees on chip, i2c, disagrees on flash, psram; above arduino_esp32_s3_box on source (board file against corpus)",
+      "summary": "m5dial: score 12, agrees on chip, i2c, disagrees on flash, psram; above arduino_esp32_s3_box on evidence (1 against 0)",
       "score": 12,
       "agree": 2,
       "aspects": {
@@ -3323,11 +3323,11 @@
       },
       "above": {
        "id": "arduino_esp32_s3_box",
-       "step": "source",
-       "mine": "board file",
-       "theirs": "corpus",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
        "equal_before": [],
-       "rule": "board file, then pin inventory, then corpus"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
@@ -3824,13 +3824,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 18 ruled out",
-     "ruled_out_total": 18,
+     "summary": "6 offered, 17 ruled out",
+     "ruled_out_total": 17,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -3841,8 +3841,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -3865,23 +3865,6 @@
         "declared": [
          "38"
         ],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "nm-epd-420",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 11/12",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         11,
-         12
-        ],
-        "seen": [],
-        "declared": [],
         "matched": [],
         "weight": 0
        }
@@ -3935,10 +3918,20 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "esp32_s2_kaluga_kit",
+       "source": "board file",
+       "by": "chip",
+       "summary": "esp32_s2_kaluga_kit: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-S2",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 10,
+      "ruled_out": 9,
       "addresses": 0
      }
     }
@@ -4218,7 +4211,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -4700,7 +4693,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -4717,8 +4710,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -5734,7 +5727,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -5751,8 +5744,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -6758,7 +6751,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -7723,7 +7716,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -8090,7 +8083,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -8405,16 +8398,114 @@
    },
    "out": {
     "ids": [
+     "nm-epd-420",
      "esp32_4827a043",
      "esp32_4827s043",
      "esp32_s3_rgb",
      "gs_t3e",
-     "lilygo_t_rgb",
-     "wz8048c050"
+     "lilygo_t_rgb"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "nm-epd-420: score 12, agrees on chip, psram, disagrees on flash; above esp32_4827a043 on source (pin inventory against corpus)",
+      "score": 12,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 8,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 12,
+        "evidence": {
+         "signal_loaded": [
+          2,
+          1,
+          46,
+          4,
+          5,
+          6
+         ],
+         "data_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "esp32_4827a043",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "esp32_4827a043: score 28, agrees on nothing (weak); above esp32_4827s043 on score (28 against 26)",
       "score": 28,
       "agree": 0,
@@ -8527,7 +8618,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "esp32_4827s043: score 26, agrees on nothing (weak); above esp32_s3_rgb on id (esp32_4827s043 against esp32_s3_rgb)",
       "score": 26,
       "agree": 0,
@@ -8643,7 +8734,7 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 4,
       "summary": "esp32_s3_rgb: score 26, agrees on chip (weak); above gs_t3e on id (esp32_s3_rgb against gs_t3e)",
       "score": 26,
       "agree": 1,
@@ -8759,7 +8850,7 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
+      "rank": 5,
       "summary": "gs_t3e: score 26, agrees on nothing (weak); above lilygo_t_rgb on id (gs_t3e against lilygo_t_rgb)",
       "score": 26,
       "agree": 0,
@@ -8875,8 +8966,8 @@
       "unmeasured": []
      },
      {
-      "rank": 5,
-      "summary": "lilygo_t_rgb: score 26, agrees on nothing (weak); above wz8048c050 on id (lilygo_t_rgb against wz8048c050)",
+      "rank": 6,
+      "summary": "lilygo_t_rgb: score 26, agrees on nothing (weak); last on the shortlist",
       "score": 26,
       "agree": 0,
       "aspects": {
@@ -8973,122 +9064,6 @@
         }
        }
       },
-      "above": {
-       "id": "wz8048c050",
-       "step": "id",
-       "mine": "lilygo_t_rgb",
-       "theirs": "wz8048c050",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "wz8048c050: score 26, agrees on nothing (weak); last on the shortlist",
-      "score": 26,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 26,
-        "evidence": {
-         "signal_loaded": [
-          40,
-          41,
-          39,
-          0,
-          2
-         ],
-         "data_loaded": [
-          45,
-          48,
-          47,
-          21,
-          14,
-          5,
-          6,
-          7,
-          15,
-          16,
-          4,
-          8,
-          3,
-          46,
-          9,
-          1
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -9100,13 +9075,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 19 ruled out",
-     "ruled_out_total": 19,
+     "summary": "6 offered, 18 ruled out",
+     "ruled_out_total": 18,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -9117,8 +9092,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -9141,23 +9116,6 @@
         "declared": [
          "38"
         ],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "nm-epd-420",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [],
-        "declared": [],
         "matched": [],
         "weight": 0
        }
@@ -9223,10 +9181,20 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "esp32_s2_kaluga_1",
+       "source": "board file",
+       "by": "chip",
+       "summary": "esp32_s2_kaluga_1: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-S2",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 11,
+      "ruled_out": 10,
       "addresses": 0
      }
     }
@@ -10252,7 +10220,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -10269,8 +10237,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -11373,7 +11341,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -11400,8 +11368,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -11906,9 +11874,9 @@
      "esp32_4827s043c",
      "esp32_8048s070",
      "esp32_8048s070c",
-     "lilygo_t_display_s3",
-     "tft_espi_setup207_lilygo_t_hmi",
-     "arduino_esp32_s3_box"
+     "nm-epd-420",
+     "trmnl-og-75",
+     "lilygo_t_display_s3"
     ],
     "candidates": [
      {
@@ -12119,7 +12087,7 @@
      },
      {
       "rank": 3,
-      "summary": "esp32_8048s070c: score 10, agrees on chip, disagrees on flash (weak); above lilygo_t_display_s3 on touch_confirmed (1 against 0)",
+      "summary": "esp32_8048s070c: score 10, agrees on chip, disagrees on flash (weak); above nm-epd-420 on touch_confirmed (1 against 0)",
       "score": 10,
       "agree": 1,
       "aspects": {
@@ -12204,7 +12172,7 @@
        }
       },
       "above": {
-       "id": "lilygo_t_display_s3",
+       "id": "nm-epd-420",
        "step": "touch_confirmed",
        "mine": 1,
        "theirs": 0,
@@ -12217,7 +12185,209 @@
      },
      {
       "rank": 4,
-      "summary": "lilygo_t_display_s3: score 15, agrees on chip, disagrees on flash (weak); above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
+      "summary": "nm-epd-420: score 8, agrees on chip, psram, disagrees on flash; above trmnl-og-75 on id (nm-epd-420 against trmnl-og-75)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 8,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          2,
+          1,
+          5,
+          6
+         ],
+         "data_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "trmnl-og-75",
+       "step": "id",
+       "mine": "nm-epd-420",
+       "theirs": "trmnl-og-75",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 5,
+      "summary": "trmnl-og-75: score 8, agrees on chip, psram, disagrees on flash; above lilygo_t_display_s3 on source (pin inventory against corpus)",
+      "score": 8,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 8,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          38
+         ],
+         "data_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_display_s3",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "lilygo_t_display_s3: score 15, agrees on chip, disagrees on flash (weak); last on the shortlist",
       "score": 15,
       "agree": 1,
       "aspects": {
@@ -12305,204 +12475,6 @@
         }
        }
       },
-      "above": {
-       "id": "tft_espi_setup207_lilygo_t_hmi",
-       "step": "score",
-       "mine": 15,
-       "theirs": 11,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed"
-       ],
-       "rule": "higher first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 5,
-      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
-      "score": 11,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 11,
-        "evidence": {
-         "signal_loaded": [
-          7,
-          6,
-          38
-         ],
-         "data_loaded": [
-          48,
-          39,
-          41,
-          42,
-          45
-         ],
-         "claimed": 12,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
-      "above": {
-       "id": "arduino_esp32_s3_box",
-       "step": "score",
-       "mine": 11,
-       "theirs": 10,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed"
-       ],
-       "rule": "higher first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); last on the shortlist",
-      "score": 10,
-      "agree": 1,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 10,
-        "evidence": {
-         "signal_loaded": [
-          7,
-          6,
-          5,
-          48,
-          45
-         ],
-         "data_loaded": [],
-         "claimed": 7,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -12514,13 +12486,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 49 ruled out",
-     "ruled_out_total": 49,
+     "summary": "6 offered, 47 ruled out",
+     "ruled_out_total": 47,
      "ruled_out": [
       {
        "id": "dis08070h",
@@ -12531,8 +12503,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -12555,44 +12527,6 @@
         "declared": [
          "38"
         ],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "nm-epd-420",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [
-         "5d"
-        ],
-        "declared": [],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "trmnl-og-75",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "trmnl-og-75: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [
-         "5d"
-        ],
-        "declared": [],
         "matched": [],
         "weight": 0
        }
@@ -12636,10 +12570,30 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "esp32_2432s022c",
+       "source": "board file",
+       "by": "chip",
+       "summary": "esp32_2432s022c: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "esp32_2432s028rv3",
+       "source": "board file",
+       "by": "chip",
+       "summary": "esp32_2432s028rv3: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 41,
+      "ruled_out": 39,
       "addresses": 0
      }
     }
@@ -13725,7 +13679,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -13742,8 +13696,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -14653,8 +14607,8 @@
      "esp32_4827s043c",
      "esp32_8048s070",
      "esp32_8048s070c",
-     "zx3d95ce01s_ar",
-     "dragon_radar"
+     "nm-epd-420",
+     "zx3d95ce01s_ar"
     ],
     "candidates": [
      {
@@ -14698,8 +14652,8 @@
          "pins": [
           19,
           20,
-          -2,
-          38
+          38,
+          -2
          ],
          "unmeasured": null
         }
@@ -14719,9 +14673,13 @@
          "seen": [
           "5d"
          ],
-         "declared": [],
-         "matched": [],
-         "weight": 1
+         "declared": [
+          "5d"
+         ],
+         "matched": [
+          "5d"
+         ],
+         "weight": 2
         }
        },
        "pins": {
@@ -14972,7 +14930,7 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_8048s070c: score 8, agrees on chip, disagrees on flash (weak); above zx3d95ce01s_ar on touch_confirmed (1 against 0)",
+      "summary": "esp32_8048s070c: score 8, agrees on chip, disagrees on flash (weak); above nm-epd-420 on touch_confirmed (2 against 0)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -15058,9 +15016,9 @@
        }
       },
       "above": {
-       "id": "zx3d95ce01s_ar",
+       "id": "nm-epd-420",
        "step": "touch_confirmed",
-       "mine": 1,
+       "mine": 2,
        "theirs": 0,
        "equal_before": [
         "evidence"
@@ -15071,7 +15029,104 @@
      },
      {
       "rank": 5,
-      "summary": "zx3d95ce01s_ar: score 13, agrees on nothing (weak); above dragon_radar on score (13 against 12)",
+      "summary": "nm-epd-420: score 6, agrees on chip, psram, disagrees on flash; above zx3d95ce01s_ar on source (pin inventory against corpus)",
+      "score": 6,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 8,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 6,
+        "evidence": {
+         "signal_loaded": [
+          2,
+          1,
+          6
+         ],
+         "data_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "zx3d95ce01s_ar",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "zx3d95ce01s_ar: score 13, agrees on nothing (weak); last on the shortlist",
       "score": 13,
       "agree": 0,
       "aspects": {
@@ -15159,109 +15214,6 @@
         }
        }
       },
-      "above": {
-       "id": "dragon_radar",
-       "step": "score",
-       "mine": 13,
-       "theirs": 12,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed"
-       ],
-       "rule": "higher first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "dragon_radar: score 12, agrees on nothing (weak); last on the shortlist",
-      "score": 12,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 12,
-        "evidence": {
-         "signal_loaded": [
-          16,
-          38
-         ],
-         "data_loaded": [
-          11,
-          13,
-          19,
-          20,
-          9,
-          10,
-          6,
-          15
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -15273,13 +15225,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 20 ruled out",
-     "ruled_out_total": 20,
+     "summary": "6 offered, 19 ruled out",
+     "ruled_out_total": 19,
      "ruled_out": [
       {
        "id": "dlc35010r",
@@ -15321,25 +15273,6 @@
         "declared": [
          "5d"
         ],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "nm-epd-420",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [
-         "5d"
-        ],
-        "declared": [],
         "matched": [],
         "weight": 0
        }
@@ -15405,10 +15338,20 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "esp32_p4_eye",
+       "source": "board file",
+       "by": "chip",
+       "summary": "esp32_p4_eye: ruled out by chip (board file): the board file is ESP32-P4, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-P4",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 12,
+      "ruled_out": 11,
       "addresses": 0
      }
     }
@@ -16452,7 +16395,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -17427,7 +17370,7 @@
     "candidates": [
      {
       "rank": 1,
-      "summary": "dlc35010r: score 0, agrees on chip, flash, psram, i2c; above esp32_4827a043 on source (board file against corpus)",
+      "summary": "dlc35010r: score 0, agrees on chip, flash, psram, i2c; above esp32_4827a043 on evidence (1 against 0)",
       "score": 0,
       "agree": 4,
       "aspects": {
@@ -17514,11 +17457,11 @@
       },
       "above": {
        "id": "esp32_4827a043",
-       "step": "source",
-       "mine": "board file",
-       "theirs": "corpus",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
        "equal_before": [],
-       "rule": "board file, then pin inventory, then corpus"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
@@ -17972,7 +17915,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -18968,8 +18911,8 @@
      "esp32_4827s043c",
      "esp32_8048s070",
      "esp32_8048s070c",
-     "zx3d95ce01s_ar",
-     "dragon_radar"
+     "nm-epd-420",
+     "zx3d95ce01s_ar"
     ],
     "candidates": [
      {
@@ -19013,8 +18956,8 @@
          "pins": [
           19,
           20,
-          -2,
-          38
+          38,
+          -2
          ],
          "unmeasured": null
         }
@@ -19034,9 +18977,13 @@
          "seen": [
           "5d"
          ],
-         "declared": [],
-         "matched": [],
-         "weight": 1
+         "declared": [
+          "5d"
+         ],
+         "matched": [
+          "5d"
+         ],
+         "weight": 2
         }
        },
        "pins": {
@@ -19287,7 +19234,7 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_8048s070c: score 8, agrees on chip, disagrees on flash (weak); above zx3d95ce01s_ar on touch_confirmed (1 against 0)",
+      "summary": "esp32_8048s070c: score 8, agrees on chip, disagrees on flash (weak); above nm-epd-420 on touch_confirmed (2 against 0)",
       "score": 8,
       "agree": 1,
       "aspects": {
@@ -19373,9 +19320,9 @@
        }
       },
       "above": {
-       "id": "zx3d95ce01s_ar",
+       "id": "nm-epd-420",
        "step": "touch_confirmed",
-       "mine": 1,
+       "mine": 2,
        "theirs": 0,
        "equal_before": [
         "evidence"
@@ -19386,7 +19333,104 @@
      },
      {
       "rank": 5,
-      "summary": "zx3d95ce01s_ar: score 13, agrees on nothing (weak); above dragon_radar on score (13 against 12)",
+      "summary": "nm-epd-420: score 6, agrees on chip, psram, disagrees on flash; above zx3d95ce01s_ar on source (pin inventory against corpus)",
+      "score": 6,
+      "agree": 2,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "contradict",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 4,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 8,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 6,
+        "evidence": {
+         "signal_loaded": [
+          2,
+          1,
+          6
+         ],
+         "data_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "zx3d95ce01s_ar",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 6,
+      "summary": "zx3d95ce01s_ar: score 13, agrees on nothing (weak); last on the shortlist",
       "score": 13,
       "agree": 0,
       "aspects": {
@@ -19474,109 +19518,6 @@
         }
        }
       },
-      "above": {
-       "id": "dragon_radar",
-       "step": "score",
-       "mine": 13,
-       "theirs": 12,
-       "equal_before": [
-        "evidence",
-        "touch_confirmed"
-       ],
-       "rule": "higher first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "dragon_radar: score 12, agrees on nothing (weak); last on the shortlist",
-      "score": 12,
-      "agree": 0,
-      "aspects": {
-       "chip": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 4,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          19,
-          20
-         ],
-         "seen": [
-          "5d"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 12,
-        "evidence": {
-         "signal_loaded": [
-          16,
-          38
-         ],
-         "data_loaded": [
-          11,
-          13,
-          19,
-          20,
-          9,
-          10,
-          6,
-          15
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -19588,13 +19529,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 20 ruled out",
-     "ruled_out_total": 20,
+     "summary": "6 offered, 19 ruled out",
+     "ruled_out_total": 19,
      "ruled_out": [
       {
        "id": "dlc35010r",
@@ -19636,25 +19577,6 @@
         "declared": [
          "5d"
         ],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "nm-epd-420",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [
-         "5d"
-        ],
-        "declared": [],
         "matched": [],
         "weight": 0
        }
@@ -19720,10 +19642,20 @@
         "board": "ESP32-C3",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "esp32_p4_eye",
+       "source": "board file",
+       "by": "chip",
+       "summary": "esp32_p4_eye: ruled out by chip (board file): the board file is ESP32-P4, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-P4",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 12,
+      "ruled_out": 11,
       "addresses": 0
      }
     }
@@ -20751,7 +20683,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -20768,8 +20700,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -21894,7 +21826,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -21911,8 +21843,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -21996,7 +21928,7 @@
    }
   },
   {
-   "name": "0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares none and is ruled out",
+   "name": "0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares an AHT20 there and is ruled out by that identity read",
    "in": {
     "inventory": {
      "chip": "ESP32-S3",
@@ -22426,16 +22358,114 @@
    },
    "out": {
     "ids": [
+     "trmnl-og-75",
      "lilygo_t_display_s3",
      "tft_espi_setup207_lilygo_t_hmi",
      "arduino_esp32_s3_box",
      "esp-box-lite",
-     "esp32_4827s043",
-     "esp32_4827s043c"
+     "esp32_4827s043"
     ],
     "candidates": [
      {
       "rank": 1,
+      "summary": "trmnl-og-75: score 8, agrees on chip, flash, psram; above lilygo_t_display_s3 on source (pin inventory against corpus)",
+      "score": 8,
+      "agree": 3,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-S3",
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 8,
+         "record_mb": 8,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          39,
+          38
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          7,
+          9,
+          10,
+          38
+         ],
+         "data_loaded": [],
+         "claimed": 6,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "lilygo_t_display_s3",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
       "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
       "score": 15,
       "agree": 2,
@@ -22538,7 +22568,7 @@
       "unmeasured": []
      },
      {
-      "rank": 2,
+      "rank": 3,
       "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); above arduino_esp32_s3_box on score (11 against 10)",
       "score": 11,
       "agree": 1,
@@ -22639,7 +22669,7 @@
       "unmeasured": []
      },
      {
-      "rank": 3,
+      "rank": 4,
       "summary": "arduino_esp32_s3_box: score 10, agrees on chip (weak); above esp-box-lite on id (arduino_esp32_s3_box against esp-box-lite)",
       "score": 10,
       "agree": 1,
@@ -22740,7 +22770,7 @@
       "unmeasured": []
      },
      {
-      "rank": 4,
+      "rank": 5,
       "summary": "esp-box-lite: score 10, agrees on chip (weak); above esp32_4827s043 on id (esp-box-lite against esp32_4827s043)",
       "score": 10,
       "agree": 1,
@@ -22841,8 +22871,8 @@
       "unmeasured": []
      },
      {
-      "rank": 5,
-      "summary": "esp32_4827s043: score 10, agrees on nothing (weak); above esp32_4827s043c on id (esp32_4827s043 against esp32_4827s043c)",
+      "rank": 6,
+      "summary": "esp32_4827s043: score 10, agrees on nothing (weak); last on the shortlist",
       "score": 10,
       "agree": 0,
       "aspects": {
@@ -22926,109 +22956,6 @@
         }
        }
       },
-      "above": {
-       "id": "esp32_4827s043c",
-       "step": "id",
-       "mine": "esp32_4827s043",
-       "theirs": "esp32_4827s043c",
-       "equal_before": [
-        "evidence",
-        "touch_confirmed",
-        "score",
-        "memory_off",
-        "i2c_weight",
-        "touch_bus_reference"
-       ],
-       "rule": "earlier id first"
-      },
-      "unmeasured": []
-     },
-     {
-      "rank": 6,
-      "summary": "esp32_4827s043c: score 10, agrees on chip, flash; last on the shortlist",
-      "score": 10,
-      "agree": 2,
-      "aspects": {
-       "chip": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board": "ESP32-S3",
-         "record": "ESP32-S3"
-        }
-       },
-       "flash": {
-        "verdict": "agree",
-        "points": 0,
-        "evidence": {
-         "board_mb": 16,
-         "record_mb": 16,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "psram": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_mb": null,
-         "record_mb": 8,
-         "tolerance_mb": 1,
-         "fixed_module": false
-        }
-       },
-       "touch_pins": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "pins": null,
-         "unmeasured": null
-        }
-       },
-       "i2c": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board_pair": null,
-         "record_pair": [
-          39,
-          38
-         ],
-         "seen": [
-          "38"
-         ],
-         "declared": [],
-         "matched": [],
-         "weight": 0
-        }
-       },
-       "pins": {
-        "verdict": "unknown",
-        "points": 10,
-        "evidence": {
-         "signal_loaded": [
-          41,
-          39,
-          42,
-          2
-         ],
-         "data_loaded": [
-          45,
-          48
-         ],
-         "claimed": 21,
-         "failed": null
-        }
-       },
-       "strap": {
-        "verdict": "unknown",
-        "points": 0,
-        "evidence": {
-         "board": null,
-         "record": null
-        }
-       }
-      },
       "above": null,
       "unmeasured": []
      }
@@ -23040,13 +22967,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 49 ruled out",
-     "ruled_out_total": 49,
+     "summary": "6 offered, 48 ruled out",
+     "ruled_out_total": 48,
      "ruled_out": [
       {
        "id": "dlc35010r",
@@ -23074,7 +23001,7 @@
        "id": "nm-epd-420",
        "source": "board file",
        "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 39/38",
+       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares a peripheral part at 38 on 39/38, the identity read there names a touch part",
        "evidence": {
         "board_pair": null,
         "record_pair": [
@@ -23095,25 +23022,6 @@
        }
       },
       {
-       "id": "trmnl-og-75",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "trmnl-og-75: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 39/38",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         39,
-         38
-        ],
-        "seen": [
-         "38"
-        ],
-        "declared": [],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
        "id": "dis08070h",
        "source": "board file",
        "by": "touch_pins",
@@ -23122,8 +23030,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -23179,10 +23087,20 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "cyd_2432s028r_2usb",
+       "source": "board file",
+       "by": "chip",
+       "summary": "cyd_2432s028r_2usb: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 41,
+      "ruled_out": 40,
       "addresses": 0
      }
     }
@@ -24227,7 +24145,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -24244,8 +24162,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -24329,7 +24247,7 @@
    }
   },
   {
-   "name": "a GT911 on 19/20 with matching flash: the boards that declare no touch there are ruled out by i2c, as before",
+   "name": "a GT911 on 19/20 with matching flash: the boards that put touch on another pair are ruled out by i2c, a file that states no touch pair is not",
    "in": {
     "inventory": {
      "chip": "ESP32-S3",
@@ -24763,8 +24681,8 @@
      "esp32_4827s043c",
      "esp32_8048s070",
      "esp32_8048s070c",
-     "lilygo_t_display_s3",
-     "tft_espi_setup207_lilygo_t_hmi"
+     "nm-epd-420",
+     "trmnl-og-75"
     ],
     "candidates": [
      {
@@ -24808,8 +24726,8 @@
          "pins": [
           19,
           20,
-          -2,
-          38
+          38,
+          -2
          ],
          "unmeasured": null
         }
@@ -24829,9 +24747,13 @@
          "seen": [
           "5d"
          ],
-         "declared": [],
-         "matched": [],
-         "weight": 1
+         "declared": [
+          "5d"
+         ],
+         "matched": [
+          "5d"
+         ],
+         "weight": 2
         }
        },
        "pins": {
@@ -25078,7 +25000,7 @@
      },
      {
       "rank": 4,
-      "summary": "esp32_8048s070c: score 10, agrees on chip, flash; above lilygo_t_display_s3 on touch_confirmed (1 against 0)",
+      "summary": "esp32_8048s070c: score 10, agrees on chip, flash; above nm-epd-420 on touch_confirmed (2 against 0)",
       "score": 10,
       "agree": 2,
       "aspects": {
@@ -25163,9 +25085,9 @@
        }
       },
       "above": {
-       "id": "lilygo_t_display_s3",
+       "id": "nm-epd-420",
        "step": "touch_confirmed",
-       "mine": 1,
+       "mine": 2,
        "theirs": 0,
        "equal_before": [
         "evidence"
@@ -25176,9 +25098,9 @@
      },
      {
       "rank": 5,
-      "summary": "lilygo_t_display_s3: score 15, agrees on chip, flash; above tft_espi_setup207_lilygo_t_hmi on score (15 against 11)",
-      "score": 15,
-      "agree": 2,
+      "summary": "nm-epd-420: score 8, agrees on chip, flash, psram; above trmnl-og-75 on id (nm-epd-420 against trmnl-og-75)",
+      "score": 8,
+      "agree": 3,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -25199,10 +25121,10 @@
         }
        },
        "psram": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 8,
          "record_mb": 8,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -25212,7 +25134,12 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "pins": null,
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
          "unmeasured": null
         }
        },
@@ -25235,23 +25162,16 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 15,
+        "points": 8,
         "evidence": {
          "signal_loaded": [
-          9,
-          7,
-          6,
+          2,
+          1,
           5,
-          38
+          6
          ],
-         "data_loaded": [
-          39,
-          41,
-          42,
-          45,
-          48
-         ],
-         "claimed": 14,
+         "data_loaded": [],
+         "claimed": 6,
          "failed": null
         }
        },
@@ -25265,23 +25185,26 @@
        }
       },
       "above": {
-       "id": "tft_espi_setup207_lilygo_t_hmi",
-       "step": "score",
-       "mine": 15,
-       "theirs": 11,
+       "id": "trmnl-og-75",
+       "step": "id",
+       "mine": "nm-epd-420",
+       "theirs": "trmnl-og-75",
        "equal_before": [
         "evidence",
-        "touch_confirmed"
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight"
        ],
-       "rule": "higher first"
+       "rule": "earlier id first"
       },
       "unmeasured": []
      },
      {
       "rank": 6,
-      "summary": "tft_espi_setup207_lilygo_t_hmi: score 11, agrees on chip (weak); last on the shortlist",
-      "score": 11,
-      "agree": 1,
+      "summary": "trmnl-og-75: score 8, agrees on chip, flash, psram; last on the shortlist",
+      "score": 8,
+      "agree": 3,
       "aspects": {
        "chip": {
         "verdict": "agree",
@@ -25292,20 +25215,20 @@
         }
        },
        "flash": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 16,
          "record_mb": 16,
          "tolerance_mb": 1,
          "fixed_module": false
         }
        },
        "psram": {
-        "verdict": "unknown",
+        "verdict": "agree",
         "points": 0,
         "evidence": {
-         "board_mb": null,
+         "board_mb": 8,
          "record_mb": 8,
          "tolerance_mb": 1,
          "fixed_module": false
@@ -25315,7 +25238,12 @@
         "verdict": "unknown",
         "points": 0,
         "evidence": {
-         "pins": null,
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
          "unmeasured": null
         }
        },
@@ -25338,21 +25266,16 @@
        },
        "pins": {
         "verdict": "unknown",
-        "points": 11,
+        "points": 8,
         "evidence": {
          "signal_loaded": [
           7,
-          6,
+          9,
+          10,
           38
          ],
-         "data_loaded": [
-          48,
-          39,
-          41,
-          42,
-          45
-         ],
-         "claimed": 12,
+         "data_loaded": [],
+         "claimed": 6,
          "failed": null
         }
        },
@@ -25376,13 +25299,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 67 ruled out",
-     "ruled_out_total": 67,
+     "summary": "6 offered, 65 ruled out",
+     "ruled_out_total": 65,
      "ruled_out": [
       {
        "id": "dlc35010r",
@@ -25424,44 +25347,6 @@
         "declared": [
          "5d"
         ],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "nm-epd-420",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [
-         "5d"
-        ],
-        "declared": [],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "trmnl-og-75",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "trmnl-og-75: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 19/20",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         19,
-         20
-        ],
-        "seen": [
-         "5d"
-        ],
-        "declared": [],
         "matched": [],
         "weight": 0
        }
@@ -25517,10 +25402,30 @@
         "board": "ESP32-S2",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "adafruit_funhouse",
+       "source": "board file",
+       "by": "chip",
+       "summary": "adafruit_funhouse: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-S2",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "cyd_2432s028r_2usb",
+       "source": "board file",
+       "by": "chip",
+       "summary": "cyd_2432s028r_2usb: ruled out by chip (board file): the board file is ESP32, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 59,
+      "ruled_out": 57,
       "addresses": 0
      }
     }
@@ -25967,7 +25872,7 @@
     "candidates": [
      {
       "rank": 1,
-      "summary": "m5dial: score 8, agrees on chip, flash, psram, i2c; above arduino_esp32_s3_box on source (board file against corpus)",
+      "summary": "m5dial: score 8, agrees on chip, flash, psram, i2c; above arduino_esp32_s3_box on evidence (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -26062,11 +25967,11 @@
       },
       "above": {
        "id": "arduino_esp32_s3_box",
-       "step": "source",
-       "mine": "board file",
-       "theirs": "corpus",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
        "equal_before": [],
-       "rule": "board file, then pin inventory, then corpus"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
@@ -26564,13 +26469,13 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
      },
-     "summary": "6 offered, 48 ruled out",
-     "ruled_out_total": 48,
+     "summary": "6 offered, 46 ruled out",
+     "ruled_out_total": 46,
      "ruled_out": [
       {
        "id": "dis03024h",
@@ -26591,8 +26496,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -26640,44 +26545,6 @@
        }
       },
       {
-       "id": "nm-epd-420",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "nm-epd-420: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 11/12",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         11,
-         12
-        ],
-        "seen": [
-         "38"
-        ],
-        "declared": [],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
-       "id": "trmnl-og-75",
-       "source": "board file",
-       "by": "i2c",
-       "summary": "trmnl-og-75: ruled out by i2c (board file): the board file declares no I2C touch, a touch part answered on 11/12",
-       "evidence": {
-        "board_pair": null,
-        "record_pair": [
-         11,
-         12
-        ],
-        "seen": [
-         "38"
-        ],
-        "declared": [],
-        "matched": [],
-        "weight": 0
-       }
-      },
-      {
        "id": "adafruit_35_featherwing",
        "source": "board file",
        "by": "chip",
@@ -26686,10 +26553,30 @@
         "board": "ESP32",
         "record": "ESP32-S3"
        }
+      },
+      {
+       "id": "adafruit_feather_esp32s2_tft",
+       "source": "board file",
+       "by": "chip",
+       "summary": "adafruit_feather_esp32s2_tft: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-S2",
+        "record": "ESP32-S3"
+       }
+      },
+      {
+       "id": "adafruit_funhouse",
+       "source": "board file",
+       "by": "chip",
+       "summary": "adafruit_funhouse: ruled out by chip (board file): the board file is ESP32-S2, the record ESP32-S3",
+       "evidence": {
+        "board": "ESP32-S2",
+        "record": "ESP32-S3"
+       }
       }
      ],
      "truncated": {
-      "ruled_out": 40,
+      "ruled_out": 38,
       "addresses": 0
      }
     }
@@ -27134,7 +27021,7 @@
     "candidates": [
      {
       "rank": 1,
-      "summary": "m5dial: score 8, agrees on chip, flash, psram, i2c; above arduino_esp32_s3_box on source (board file against corpus)",
+      "summary": "m5dial: score 8, agrees on chip, flash, psram, i2c; above arduino_esp32_s3_box on evidence (1 against 0)",
       "score": 8,
       "agree": 4,
       "aspects": {
@@ -27226,11 +27113,11 @@
       },
       "above": {
        "id": "arduino_esp32_s3_box",
-       "step": "source",
-       "mine": "board file",
-       "theirs": "corpus",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
        "equal_before": [],
-       "rule": "board file, then pin inventory, then corpus"
+       "rule": "higher first"
       },
       "unmeasured": []
      },
@@ -27703,7 +27590,7 @@
       "format": "probe-corpus",
       "v": 1,
       "source": "5d627291ef136177aff474f01ca16e29b64c8603",
-      "hash": "2b407b99f1328981",
+      "hash": "95fc437d5c26eecf",
       "boards": 7,
       "candidates": 159,
       "refs": 38
@@ -27730,8 +27617,8 @@
         "pins": [
          19,
          20,
-         -2,
-         38
+         38,
+         -2
         ],
         "unmeasured": 19
        }
@@ -29721,7 +29608,7 @@
     "candidates": [
      {
       "rank": 1,
-      "summary": "confirmed: score 0, agrees on nothing (weak); above loaded on touch_confirmed (1 against 0)",
+      "summary": "confirmed: score 0, agrees on nothing (weak); above loaded on touch_confirmed (2 against 0)",
       "score": 0,
       "agree": 0,
       "aspects": {
@@ -29800,7 +29687,7 @@
       "above": {
        "id": "loaded",
        "step": "touch_confirmed",
-       "mine": 1,
+       "mine": 2,
        "theirs": 0,
        "equal_before": [
         "evidence"
@@ -32947,6 +32834,2557 @@
       "refs": 0
      },
      "summary": "2 offered, 0 ruled out",
+     "ruled_out_total": 0,
+     "ruled_out": [],
+     "truncated": {
+      "ruled_out": 0,
+      "addresses": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "a GT911 read by its id on the pair a map states it on leads, the pair alone comes next, maps silent on I2C stay and another stated pair is ruled out",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "8": {
+       "state": "free"
+      },
+      "9": {
+       "state": "free"
+      },
+      "10": {
+       "state": "free"
+      },
+      "11": {
+       "state": "free"
+      },
+      "12": {
+       "state": "free"
+      },
+      "13": {
+       "state": "free"
+      },
+      "14": {
+       "state": "free"
+      },
+      "15": {
+       "state": "free"
+      },
+      "16": {
+       "state": "free"
+      },
+      "17": {
+       "state": "free"
+      },
+      "18": {
+       "state": "free"
+      },
+      "19": {
+       "state": "free"
+      },
+      "20": {
+       "state": "free"
+      },
+      "21": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": {
+      "sda": 19,
+      "scl": 20
+     },
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 20,
+       "outcome": "ok",
+       "a": [
+        "5d"
+       ],
+       "id": {
+        "5d": "911"
+       },
+       "source": "i2cscan",
+       "tried": []
+      }
+     ]
+    },
+    "corpus": {
+     "boards": [
+      {
+       "id": "file_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        -1,
+        -1,
+        -1,
+        -1
+       ]
+      }
+     ],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "file_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        -1,
+        -1,
+        -1,
+        -1
+       ]
+      },
+      {
+       "id": "silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        4,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "stated",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        10,
+        11,
+        -1,
+        -1,
+        12,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ],
+       "i2c": [
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      },
+      {
+       "id": "pair_only",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        13,
+        14,
+        -1,
+        -1,
+        15,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ]
+      },
+      {
+       "id": "other_pair",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        16,
+        17,
+        -1,
+        -1,
+        18,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        8,
+        9,
+        -1,
+        -1
+       ],
+       "i2c": [
+        {
+         "sda": 8,
+         "scl": 9,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "ids": [
+     "stated",
+     "pair_only",
+     "file_silent",
+     "silent"
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "summary": "stated: score 0, agrees on i2c (weak); above pair_only on touch_confirmed (2 against 0)",
+      "score": 0,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          19,
+          20,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": [
+          19,
+          20
+         ],
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [
+          "5d"
+         ],
+         "matched": [
+          "5d"
+         ],
+         "weight": 1
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "pair_only",
+       "step": "touch_confirmed",
+       "mine": 2,
+       "theirs": 0,
+       "equal_before": [
+        "evidence"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
+      "summary": "pair_only: score 0, agrees on i2c (weak); above file_silent on evidence (1 against 0)",
+      "score": 0,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          19,
+          20,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": [
+          19,
+          20
+         ],
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 1
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "file_silent",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
+       "equal_before": [],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
+      "summary": "file_silent: score 6, agrees on nothing (weak); above silent on source (pin inventory against corpus)",
+      "score": 6,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 6,
+        "evidence": {
+         "signal_loaded": [
+          1,
+          2,
+          3
+         ],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "silent",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 4,
+      "summary": "silent: score 8, agrees on nothing (weak); last on the shortlist",
+      "score": 8,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "data_loaded": [],
+         "claimed": 4,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": null,
+      "unmeasured": []
+     }
+    ],
+    "explain": {
+     "version": "rank-explain/1",
+     "matcher": "probe-rank/2",
+     "corpus": {
+      "format": null,
+      "v": null,
+      "source": null,
+      "hash": "7c4bc7fdc8a4e6d0",
+      "boards": 1,
+      "candidates": 5,
+      "refs": 0
+     },
+     "summary": "4 offered, 1 ruled out",
+     "ruled_out_total": 1,
+     "ruled_out": [
+      {
+       "id": "other_pair",
+       "source": "board file",
+       "by": "i2c",
+       "summary": "other_pair: ruled out by i2c (board file): the board file puts touch on 8/9, a touch part answered on 19/20",
+       "evidence": {
+        "board_pair": [
+         8,
+         9
+        ],
+        "record_pair": [
+         19,
+         20
+        ],
+        "seen": [],
+        "declared": [
+         "5d"
+        ],
+        "matched": [],
+        "weight": 0
+       }
+      }
+     ],
+     "truncated": {
+      "ruled_out": 0,
+      "addresses": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "the same GT911 answered without an identity read still confirms the stated part",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "8": {
+       "state": "free"
+      },
+      "9": {
+       "state": "free"
+      },
+      "10": {
+       "state": "free"
+      },
+      "11": {
+       "state": "free"
+      },
+      "12": {
+       "state": "free"
+      },
+      "13": {
+       "state": "free"
+      },
+      "14": {
+       "state": "free"
+      },
+      "15": {
+       "state": "free"
+      },
+      "16": {
+       "state": "free"
+      },
+      "17": {
+       "state": "free"
+      },
+      "18": {
+       "state": "free"
+      },
+      "19": {
+       "state": "free"
+      },
+      "20": {
+       "state": "free"
+      },
+      "21": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": {
+      "sda": 19,
+      "scl": 20
+     },
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 20,
+       "outcome": "ok",
+       "a": [
+        "5d"
+       ],
+       "id": {},
+       "source": "i2cscan",
+       "tried": []
+      }
+     ]
+    },
+    "corpus": {
+     "boards": [
+      {
+       "id": "file_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        -1,
+        -1,
+        -1,
+        -1
+       ]
+      }
+     ],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "file_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        -1,
+        -1,
+        -1,
+        -1
+       ]
+      },
+      {
+       "id": "silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        4,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "stated",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        10,
+        11,
+        -1,
+        -1,
+        12,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ],
+       "i2c": [
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      },
+      {
+       "id": "pair_only",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        13,
+        14,
+        -1,
+        -1,
+        15,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ]
+      },
+      {
+       "id": "other_pair",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        16,
+        17,
+        -1,
+        -1,
+        18,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        8,
+        9,
+        -1,
+        -1
+       ],
+       "i2c": [
+        {
+         "sda": 8,
+         "scl": 9,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "ids": [
+     "stated",
+     "pair_only",
+     "file_silent",
+     "silent"
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "summary": "stated: score 0, agrees on i2c (weak); above pair_only on touch_confirmed (1 against 0)",
+      "score": 0,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          19,
+          20,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": [
+          19,
+          20
+         ],
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [
+          "5d"
+         ],
+         "matched": [
+          "5d"
+         ],
+         "weight": 1
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "pair_only",
+       "step": "touch_confirmed",
+       "mine": 1,
+       "theirs": 0,
+       "equal_before": [
+        "evidence"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
+      "summary": "pair_only: score 0, agrees on i2c (weak); above file_silent on evidence (1 against 0)",
+      "score": 0,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          19,
+          20,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": [
+          19,
+          20
+         ],
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 1
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "file_silent",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
+       "equal_before": [],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
+      "summary": "file_silent: score 6, agrees on nothing (weak); above silent on source (pin inventory against corpus)",
+      "score": 6,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 6,
+        "evidence": {
+         "signal_loaded": [
+          1,
+          2,
+          3
+         ],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "silent",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 4,
+      "summary": "silent: score 8, agrees on nothing (weak); last on the shortlist",
+      "score": 8,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "5d"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "data_loaded": [],
+         "claimed": 4,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": null,
+      "unmeasured": []
+     }
+    ],
+    "explain": {
+     "version": "rank-explain/1",
+     "matcher": "probe-rank/2",
+     "corpus": {
+      "format": null,
+      "v": null,
+      "source": null,
+      "hash": "7c4bc7fdc8a4e6d0",
+      "boards": 1,
+      "candidates": 5,
+      "refs": 0
+     },
+     "summary": "4 offered, 1 ruled out",
+     "ruled_out_total": 1,
+     "ruled_out": [
+      {
+       "id": "other_pair",
+       "source": "board file",
+       "by": "i2c",
+       "summary": "other_pair: ruled out by i2c (board file): the board file puts touch on 8/9, a touch part answered on 19/20",
+       "evidence": {
+        "board_pair": [
+         8,
+         9
+        ],
+        "record_pair": [
+         19,
+         20
+        ],
+        "seen": [],
+        "declared": [
+         "5d"
+        ],
+        "matched": [],
+        "weight": 0
+       }
+      }
+     ],
+     "truncated": {
+      "ruled_out": 0,
+      "addresses": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "a FocalTech part read on the stated pair: the pair agrees, the stated GT911 confirms nothing",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "8": {
+       "state": "free"
+      },
+      "9": {
+       "state": "free"
+      },
+      "10": {
+       "state": "free"
+      },
+      "11": {
+       "state": "free"
+      },
+      "12": {
+       "state": "free"
+      },
+      "13": {
+       "state": "free"
+      },
+      "14": {
+       "state": "free"
+      },
+      "15": {
+       "state": "free"
+      },
+      "16": {
+       "state": "free"
+      },
+      "17": {
+       "state": "free"
+      },
+      "18": {
+       "state": "free"
+      },
+      "19": {
+       "state": "free"
+      },
+      "20": {
+       "state": "free"
+      },
+      "21": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": {
+      "sda": 19,
+      "scl": 20
+     },
+     "i2c": [
+      {
+       "sda": 19,
+       "scl": 20,
+       "outcome": "ok",
+       "a": [
+        "38"
+       ],
+       "id": {
+        "38": "11"
+       },
+       "source": "i2cscan",
+       "tried": []
+      }
+     ]
+    },
+    "corpus": {
+     "boards": [
+      {
+       "id": "file_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        -1,
+        -1,
+        -1,
+        -1
+       ]
+      }
+     ],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "file_silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        -1,
+        -1,
+        -1,
+        -1
+       ]
+      },
+      {
+       "id": "silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        4,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "stated",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        10,
+        11,
+        -1,
+        -1,
+        12,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ],
+       "i2c": [
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      },
+      {
+       "id": "pair_only",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        13,
+        14,
+        -1,
+        -1,
+        15,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ]
+      },
+      {
+       "id": "other_pair",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        16,
+        17,
+        -1,
+        -1,
+        18,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "touch": [
+        8,
+        9,
+        -1,
+        -1
+       ],
+       "i2c": [
+        {
+         "sda": 8,
+         "scl": 9,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "ids": [
+     "pair_only",
+     "stated",
+     "file_silent",
+     "silent"
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "summary": "pair_only: score 0, agrees on i2c (weak); above stated on id (pair_only against stated)",
+      "score": 0,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          19,
+          20,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": [
+          19,
+          20
+         ],
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 1
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "stated",
+       "step": "id",
+       "mine": "pair_only",
+       "theirs": "stated",
+       "equal_before": [
+        "evidence",
+        "touch_confirmed",
+        "score",
+        "memory_off",
+        "i2c_weight",
+        "touch_bus_reference"
+       ],
+       "rule": "earlier id first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
+      "summary": "stated: score 0, agrees on i2c (weak); above file_silent on evidence (1 against 0)",
+      "score": 0,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          19,
+          20,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": [
+          19,
+          20
+         ],
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [
+          "5d"
+         ],
+         "matched": [],
+         "weight": 1
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "file_silent",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
+       "equal_before": [],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
+      "summary": "file_silent: score 6, agrees on nothing (weak); above silent on source (pin inventory against corpus)",
+      "score": 6,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          -1,
+          -1,
+          -1,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 6,
+        "evidence": {
+         "signal_loaded": [
+          1,
+          2,
+          3
+         ],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "silent",
+       "step": "source",
+       "mine": "pin inventory",
+       "theirs": "corpus",
+       "equal_before": [],
+       "rule": "board file, then pin inventory, then corpus"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 4,
+      "summary": "silent: score 8, agrees on nothing (weak); last on the shortlist",
+      "score": 8,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": [
+          19,
+          20
+         ],
+         "seen": [
+          "38"
+         ],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "data_loaded": [],
+         "claimed": 4,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": null,
+      "unmeasured": []
+     }
+    ],
+    "explain": {
+     "version": "rank-explain/1",
+     "matcher": "probe-rank/2",
+     "corpus": {
+      "format": null,
+      "v": null,
+      "source": null,
+      "hash": "7c4bc7fdc8a4e6d0",
+      "boards": 1,
+      "candidates": 5,
+      "refs": 0
+     },
+     "summary": "4 offered, 1 ruled out",
+     "ruled_out_total": 1,
+     "ruled_out": [
+      {
+       "id": "other_pair",
+       "source": "board file",
+       "by": "i2c",
+       "summary": "other_pair: ruled out by i2c (board file): the board file puts touch on 8/9, a touch part answered on 19/20",
+       "evidence": {
+        "board_pair": [
+         8,
+         9
+        ],
+        "record_pair": [
+         19,
+         20
+        ],
+        "seen": [],
+        "declared": [
+         "5d"
+        ],
+        "matched": [],
+        "weight": 0
+       }
+      }
+     ],
+     "truncated": {
+      "ruled_out": 0,
+      "addresses": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "an expander at 0x18 and a TCA9554 by its defaults at 0x20 on the pair a map states them on: it agrees and leads; stated elsewhere is unknown",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "pins": {
+      "1": {
+       "state": "held_high"
+      },
+      "2": {
+       "state": "held_high"
+      },
+      "3": {
+       "state": "held_high"
+      },
+      "4": {
+       "state": "held_high"
+      },
+      "8": {
+       "state": "free"
+      },
+      "9": {
+       "state": "free"
+      },
+      "10": {
+       "state": "free"
+      },
+      "11": {
+       "state": "free"
+      },
+      "12": {
+       "state": "free"
+      },
+      "13": {
+       "state": "free"
+      },
+      "14": {
+       "state": "free"
+      },
+      "15": {
+       "state": "free"
+      },
+      "16": {
+       "state": "free"
+      },
+      "17": {
+       "state": "free"
+      },
+      "18": {
+       "state": "free"
+      },
+      "19": {
+       "state": "free"
+      },
+      "20": {
+       "state": "free"
+      },
+      "21": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": [
+      {
+       "sda": 21,
+       "scl": 22,
+       "outcome": "ok",
+       "a": [
+        "18",
+        "20"
+       ],
+       "id": {
+        "20": "TCA9554 defaults"
+       },
+       "source": "i2cscan",
+       "tried": []
+      }
+     ]
+    },
+    "corpus": {
+     "boards": [],
+     "refs": [],
+     "candidates": [
+      {
+       "id": "silent",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        1,
+        2,
+        -1,
+        -1,
+        3,
+        4,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0
+      },
+      {
+       "id": "expanders",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        10,
+        11,
+        -1,
+        -1,
+        12,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "i2c": [
+        {
+         "sda": 21,
+         "scl": 22,
+         "addr": "18",
+         "part": "PCA9557"
+        },
+        {
+         "sda": 21,
+         "scl": 22,
+         "addr": "20",
+         "part": "TCA9554"
+        }
+       ]
+      },
+      {
+       "id": "expanders_elsewhere",
+       "aliases": "",
+       "controller": "ST7789",
+       "bus": "spi",
+       "w": 240,
+       "h": 320,
+       "sig": [
+        13,
+        14,
+        -1,
+        -1,
+        15,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [],
+       "data_width": 0,
+       "i2c": [
+        {
+         "sda": 4,
+         "scl": 5,
+         "addr": "18",
+         "part": "PCA9557"
+        },
+        {
+         "sda": 4,
+         "scl": 5,
+         "addr": "20",
+         "part": "TCA9554"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "out": {
+    "ids": [
+     "expanders",
+     "silent",
+     "expanders_elsewhere"
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "summary": "expanders: score 0, agrees on i2c (weak); above silent on evidence (1 against 0)",
+      "score": 0,
+      "agree": 1,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 1
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "silent",
+       "step": "evidence",
+       "mine": 1,
+       "theirs": 0,
+       "equal_before": [],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 2,
+      "summary": "silent: score 8, agrees on nothing (weak); above expanders_elsewhere on score (8 against 0)",
+      "score": 8,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 8,
+        "evidence": {
+         "signal_loaded": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "data_loaded": [],
+         "claimed": 4,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": {
+       "id": "expanders_elsewhere",
+       "step": "score",
+       "mine": 8,
+       "theirs": 0,
+       "equal_before": [
+        "evidence",
+        "touch_confirmed"
+       ],
+       "rule": "higher first"
+      },
+      "unmeasured": []
+     },
+     {
+      "rank": 3,
+      "summary": "expanders_elsewhere: score 0, agrees on nothing (weak); last on the shortlist",
+      "score": 0,
+      "agree": 0,
+      "aspects": {
+       "chip": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": "ESP32-S3"
+        }
+       },
+       "flash": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_mb": null,
+         "record_mb": null,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": null,
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board_pair": null,
+         "record_pair": null,
+         "seen": [],
+         "declared": [],
+         "matched": [],
+         "weight": 0
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "claimed": 3,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       }
+      },
+      "above": null,
+      "unmeasured": [
+       {
+        "aspect": "i2c",
+        "needs": "touch_sig",
+        "changes": [
+         "agree",
+         "touch_confirmed",
+         "i2c_weight"
+        ]
+       }
+      ]
+     }
+    ],
+    "explain": {
+     "version": "rank-explain/1",
+     "matcher": "probe-rank/2",
+     "corpus": {
+      "format": null,
+      "v": null,
+      "source": null,
+      "hash": "8e4e640a15627ccc",
+      "boards": 0,
+      "candidates": 3,
+      "refs": 0
+     },
+     "summary": "3 offered, 0 ruled out",
      "ruled_out_total": 0,
      "ruled_out": [],
      "truncated": {

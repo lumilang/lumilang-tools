@@ -516,7 +516,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -710,7 +710,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -916,7 +916,7 @@
    "out": {
     "version": "confidence/1",
     "session": {
-     "level": "low",
+     "level": "medium",
      "basis": [
       "i2c"
      ],
@@ -926,7 +926,7 @@
     },
     "candidates": [
      {
-      "level": "low",
+      "level": "medium",
       "basis": [
        "i2c"
       ],
@@ -1161,9 +1161,9 @@
    }
   },
   {
-   "name": "0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares none and is ruled out",
+   "name": "0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares an AHT20 there and is ruled out by that identity read",
    "in": {
-    "rank": "0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares none and is ruled out"
+    "rank": "0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares an AHT20 there and is ruled out by that identity read"
    },
    "out": {
     "version": "confidence/1",
@@ -1192,7 +1192,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },
@@ -1281,9 +1281,9 @@
    }
   },
   {
-   "name": "a GT911 on 19/20 with matching flash: the boards that declare no touch there are ruled out by i2c, as before",
+   "name": "a GT911 on 19/20 with matching flash: the boards that put touch on another pair are ruled out by i2c, a file that states no touch pair is not",
    "in": {
-    "rank": "a GT911 on 19/20 with matching flash: the boards that declare no touch there are ruled out by i2c, as before"
+    "rank": "a GT911 on 19/20 with matching flash: the boards that put touch on another pair are ruled out by i2c, a file that states no touch pair is not"
    },
    "out": {
     "version": "confidence/1",
@@ -1330,7 +1330,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -1352,7 +1352,7 @@
    "out": {
     "version": "confidence/1",
     "session": {
-     "level": "low",
+     "level": "medium",
      "basis": [
       "i2c"
      ],
@@ -1362,7 +1362,7 @@
     },
     "candidates": [
      {
-      "level": "low",
+      "level": "medium",
       "basis": [
        "i2c"
       ],
@@ -1416,7 +1416,7 @@
    "out": {
     "version": "confidence/1",
     "session": {
-     "level": "low",
+     "level": "medium",
      "basis": [
       "i2c"
      ],
@@ -1426,7 +1426,7 @@
     },
     "candidates": [
      {
-      "level": "low",
+      "level": "medium",
       "basis": [
        "i2c"
       ],

@@ -6,7 +6,7 @@ import json
 import math
 import re
 
-from board_device import classify_answer, i2c_scans, parts_named, touch_answer_bus, touch_bus as touch_bus_of
+from board_device import classify_answer, i2c_scans, identity_family, parts_named, touch_answer_bus, touch_bus as touch_bus_of
 from board_fingerprint import decay_class, drive_order, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
@@ -188,12 +188,26 @@ def _named_by_ref(c, ref):
     return bool(ref) and (ref["id"] == c["id"] or _listed(ref["aliases"], c["id"]) or _listed(c["aliases"], ref["id"]))
 
 
-def _touch_confirmed(candidate, inventory, references):
-    """A reference naming this candidate puts a touch part on a pair that answered in the record's I2C scan, at an address that part uses and classify_answer() calls touch."""
-    return any(_named_by_ref(candidate, reference) and any(
-        scan["outcome"] == "ok" and scan["sda"] == reference["sda"] and scan["scl"] == reference["scl"]
-        and any(address in scan["a"] and classify_answer(address, (scan.get("id") or {}).get(address)) == "touch" for part in parts_named(reference["touch"]) for address in part["addresses"])
-        for scan in inventory.get("i2c") or []) for reference in references)
+def _stated_touch_parts(candidate, board_file, references):
+    """rank.js statedTouchParts(): the file's touch-class devices on its touch pair, and every reference naming the candidate, as [{sda, scl, part}]."""
+    touch = _declared_touch(board_file)
+    own = [device for device in board_file.get("i2c") or [] if device["sda"] == touch[0] and device["scl"] == touch[1] and _role_of(device.get("part")) == "touch"] if touch and touch[0] >= 0 else []
+    return own + [{"sda": reference["sda"], "scl": reference["scl"], "part": reference["touch"]} for reference in references if _named_by_ref(candidate, reference)]
+
+
+def _touch_confirmed(candidate, board_file, inventory, references):
+    """rank.js touchConfirmed(): 2 when the identity read at a stated touch part's address on its stated pair names that part, 1 when the address answered as touch with no identity read, else 0."""
+    levels = [0]
+    for stated in _stated_touch_parts(candidate, board_file, references):
+        for scan in inventory.get("i2c") or []:
+            if scan["outcome"] != "ok" or scan["sda"] != stated["sda"] or scan["scl"] != stated["scl"]:
+                continue
+            identities = scan.get("id") or {}
+            for part in parts_named(stated["part"]):
+                for address in part["addresses"]:
+                    if address in scan["a"] and classify_answer(address, identities.get(address)) == "touch":
+                        levels.append(1 if not identities.get(address) else 2 if identity_family(address, identities[address]) == part["family"] else 0)
+    return max(levels)
 
 
 def _pin_matches(inv, corpus):
@@ -289,6 +303,13 @@ def _declared_touch(board_file):
     return touch if isinstance(touch, list) and len(touch) >= 4 else None
 
 
+def _stated_pair_answered(scans, board_file):
+    """rank.js statedPairAnswered(): some device answered on the file's touch pair or a pair it puts an I2C device on."""
+    touch = _declared_touch(board_file)
+    pairs = ([[touch[0], touch[1]]] if touch and touch[0] >= 0 else []) + [[device["sda"], device["scl"]] for device in board_file.get("i2c") or []]
+    return any(scan["outcome"] == "ok" and scan["a"] and [scan["sda"], scan["scl"]] in pairs for scan in scans or [])
+
+
 def _unmeasured_touch_pin(inventory, touch):
     return next((pin for pin in (touch or []) if pin >= 0 and _state(inventory, pin) in (None, "reserved", "unusable")), None)
 
@@ -340,9 +361,8 @@ def agreement(inv, board_file, fit=None, rarity=None):
         if bus:
             if declared and declared == [bus["sda"], bus["scl"]]:
                 aspects["i2c"] = "agree"
-            else:
-                put = f"puts touch on {declared[0]}/{declared[1]}" if declared else "declares no I2C touch"
-                contradict("i2c", f"the board file {put}, a touch part answered on {bus['sda']}/{bus['scl']}",
+            elif declared:
+                contradict("i2c", f"the board file puts touch on {declared[0]}/{declared[1]}, a touch part answered on {bus['sda']}/{bus['scl']}",
                            board_pair=declared, record_pair=[bus["sda"], bus["scl"]])
         elif declared:
             scan = next((entry for entry in inv.get("i2c") or [] if entry["sda"] == declared[0] and entry["scl"] == declared[1]), None)
@@ -353,7 +373,7 @@ def agreement(inv, board_file, fit=None, rarity=None):
     weight, against = _address_evidence(inv.get("i2c"), board_file, rarity)
     if against:
         contradict("i2c", against["why"], board_pair=None, record_pair=against["pair"], address=against["address"])
-    elif aspects["i2c"] == "unknown" and weight:
+    elif aspects["i2c"] == "unknown" and (weight or _stated_pair_answered(inv.get("i2c"), board_file)):
         aspects["i2c"] = "agree"
     if fit and fit["why"] in ("reserved", "taken"):
         why = "is reserved or not measured" if fit["why"] == "reserved" else "was taken by an answer"
@@ -395,7 +415,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     rarity = address_rarity(corpus["boards"])
     agreements = [agreement(inv, files.get(c["id"]) or c, f, rarity) for c, f in zip(C, fits)]
     evidences = [_evidence(verdict) for verdict in agreements]
-    confirmed = [int(_touch_confirmed(c, inv, corpus["refs"])) for c in C]
+    confirmed = [_touch_confirmed(c, files.get(c["id"]) or c, inv, corpus["refs"]) for c in C]
     for i, c in enumerate(C):
         if score[i] >= 0 and agreements[i]["contradictions"]:
             ruled_out.append({"id": c["id"], **agreements[i]["contradictions"][0], "aspects": agreements[i]["aspects"], "source": "board file"})
@@ -437,29 +457,30 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
         if matched_ci >= 0 and score[matched_ci] >= 0 and matched["sig"][0] != -1:
             order.append(matched_ci)
             src.append("board file")
-        if not order:
-            for b in kept:
-                i = next((k for k, c in enumerate(C) if c["id"] == b["id"]), -1)
-                if i < 0 or score[i] < 0 or i in order or len(order) >= TRY_LIMIT:
-                    continue
-                pos = len(order)
-                while pos > 0 and outranks(i, order[pos - 1], False):
-                    pos -= 1
-                order.insert(pos, i)
-                src.insert(pos, "pin inventory")
+        pin_first = set() if order else {next((k for k, c in enumerate(C) if c["id"] == b["id"]), -1) for b in kept}
+
+        def before(first, second):
+            """I2C evidence (a confirmed part, then an agreeing pair) outranks the pin-inventory promotion."""
+            if confirmed[first] != confirmed[second]:
+                return confirmed[first] > confirmed[second]
+            if evidences[first] != evidences[second]:
+                return evidences[first] > evidences[second]
+            if (first in pin_first) != (second in pin_first):
+                return first in pin_first
+            return outranks(first, second, first not in pin_first)
         while len(order) < TRY_LIMIT:
             best = -1
             for i, c in enumerate(C):
                 if i in order or score[i] < 0:
                     continue
-                if best < 0 or outranks(i, best, True):
+                if best < 0 or before(i, best):
                     best = i
             if best < 0:
                 break
             order.append(best)
-            src.append("corpus")
+            src.append("pin inventory" if best in pin_first else "corpus")
         return order, [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
-                        "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"],
+                        "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
                         "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
     order, candidates = shortlist()
@@ -483,7 +504,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
                   backlight_filter=filtered)
     if not explain:
         return ranked
-    per_candidate, header = _explain_ranking(inv, corpus, C, files, fits, agreements, ranked, order, decisive)
+    per_candidate, header = _explain_ranking(inv, corpus, C, files, fits, agreements, confirmed, ranked, order, decisive)
     return dict(ranked, candidates=[dict(row, explain=per_candidate[position]) for position, row in enumerate(candidates)], explain=header)
 
 
@@ -595,7 +616,7 @@ def _reason_of(entry):
                                 else f"{entry['pins']} of {entry['of']} claimed pins, first {entry['pin']}, are reserved or not measured")
 
 
-def _explain_ranking(inventory, corpus, maps, files, fits, agreements, ranked, order, decisive):
+def _explain_ranking(inventory, corpus, maps, files, fits, agreements, confirmed, ranked, order, decisive):
     """rank.js explainRanking(): (per candidate explain, header) for the shortlist and the best ruled-out boards; ids, numbers and pin lists only."""
     cut = {"ruled_out": 0, "addresses": 0}
     index_of = {candidate["id"]: index for index, candidate in enumerate(maps)}
@@ -609,7 +630,7 @@ def _explain_ranking(inventory, corpus, maps, files, fits, agreements, ranked, o
         above = None
         if position + 1 < len(order):
             following = order[position + 1]
-            if rows[position + 1]["source"] != row["source"]:
+            if rows[position + 1]["source"] != row["source"] and confirmed[index] == confirmed[following] and _evidence(agreements[index]) == _evidence(agreements[following]):
                 above = {"id": maps[following]["id"], "step": "source", "mine": row["source"], "theirs": rows[position + 1]["source"], "equal_before": [], "rule": STEP_RULES["source"]}
             else:
                 step = decisive(index, following, row["source"] == "corpus")
