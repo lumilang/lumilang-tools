@@ -136,14 +136,14 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board fi
 - A map is impossible on a reserved (a console UART pin without a line over UART0 is unmeasured, not reserved) or unmeasured pin, a pin an answer took, a bus the chip
   cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin (a data pin held low neither rules out nor scores). E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
-  files every pin of which reads wired go next (`pin inventory`), then the corpus by the measured aspects agreeing (`touch_pins`, `i2c`, `pins`, `strap`; chip and memory sizes only demote), a touch part confirmed on the pair its
+  files every pin of which reads wired, with at least `MIN_CREDITED_PINS` of them credited, go next (`pin inventory`), then the corpus by the measured aspects agreeing (`touch_pins`, `i2c`, `pins`, `strap`; chip and memory sizes only demote), a touch part confirmed on the pair its
   file or a reference states (the part's address answered there; a matching identity read counts more, and leads the pin-inventory files), score, a touch-bus reference, then id; a found backlight (the pin one map's white lamp trial lit alone, `lampFound`) keeps only maps that put it there unless that empties the field; the others are in `ruled_out` as `by: "pins"` with `found`. At most
   `TRY_LIMIT` (6). `rankPinMaps(inventory, corpus, { exclude: [id, ...] })` leaves those ids, and every entry listing one as an alias, out of the corpus first (an evaluation holding a board out); a board file marked `probe: answer_key` is ranked like any other. With nothing drivable left, `out_of_reach` names the best map on a bus the chip cannot drive.
 - `agreement(inventory, boardFile)` (`agreement/1`): a board is offered only when its file does not contradict what was
   detected. Per aspect `agree`, `contradict` or `unknown` (a side does not state it): chip, flash and PSRAM size (within
   `MEMORY_TOLERANCE_MB`, PSRAM against none is a contradiction), `touch_pins` (a declared touch pin reserved or unmeasured),
   `i2c` (a touch part answered on another pair than the one the file states; a file that states none is unknown; the declared pair scanned clean after power and
-  reset were tried; `agree` when a device answered on a pair the file states or at an address the file declares on that pair), `pins` (the map's rule failed; loaded pins only add score, never `agree`), `strap` (never declared:
+  reset were tried; `agree` when a device answered on a pair the file states or at an address the file declares on that pair), `pins` (the map's rule failed; `agree` when `MIN_CREDITED_PINS` loaded pins outside `COMMON_PINS` credit it, which is what scores), `strap` (never declared:
   `unknown`). Any contradiction moves the board to `ruled_out` as `{id, by, why, aspects, source: "board file"}`; the rest
   are ordered as above, and each candidate carries `agree`, `weak`
   (under `WEAK_BELOW` agreeing aspects) and `aspects`. What answered is classified by `i2c_parts.json` (`classifyAnswer(address, identity)`, one table for both languages):

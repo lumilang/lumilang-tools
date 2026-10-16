@@ -141,7 +141,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -151,7 +151,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -301,7 +301,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -311,7 +311,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -438,7 +438,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -448,7 +448,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -598,7 +598,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -608,7 +608,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -758,7 +758,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -768,7 +768,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -941,7 +941,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -951,7 +951,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1103,7 +1103,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -1113,7 +1113,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1240,7 +1240,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -1250,7 +1250,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1402,7 +1402,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -1412,7 +1412,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1548,17 +1548,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1694,17 +1694,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1717,17 +1717,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1840,17 +1840,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1863,17 +1863,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "contradict",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -1987,17 +1987,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2140,7 +2140,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       },
@@ -2156,17 +2156,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2286,7 +2286,7 @@
        "psram": "contradict",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       },
@@ -2302,17 +2302,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2428,17 +2428,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2451,17 +2451,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2578,17 +2578,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2601,17 +2601,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2728,17 +2728,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "unknown",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -2751,17 +2751,17 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 1,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": true,
+      "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -3121,36 +3121,13 @@
      },
      {
       "rank": 3,
-      "id": "file_silent",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 6,
-      "source": "pin inventory",
-      "also_known_as": "",
-      "agree": 0,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 4,
       "id": "silent",
       "controller": "ST7789",
       "bus": "spi",
       "score": 8,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -3160,7 +3137,30 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "file_silent",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 1,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -3518,36 +3518,13 @@
      },
      {
       "rank": 3,
-      "id": "file_silent",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 6,
-      "source": "pin inventory",
-      "also_known_as": "",
-      "agree": 0,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 4,
       "id": "silent",
       "controller": "ST7789",
       "bus": "spi",
       "score": 8,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -3557,7 +3534,30 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "file_silent",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 1,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -3917,36 +3917,13 @@
      },
      {
       "rank": 3,
-      "id": "file_silent",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 6,
-      "source": "pin inventory",
-      "also_known_as": "",
-      "agree": 0,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 4,
       "id": "silent",
       "controller": "ST7789",
       "bus": "spi",
       "score": 8,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -3956,7 +3933,30 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "file_silent",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 6,
+      "source": "corpus",
+      "also_known_as": "",
+      "agree": 1,
+      "i2c_weight": 0,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -4184,7 +4184,7 @@
       "score": 8,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4194,7 +4194,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -4335,7 +4335,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4345,7 +4345,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "agree"
       }
@@ -4358,7 +4358,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4368,7 +4368,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -4483,7 +4483,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4493,7 +4493,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "agree"
       }
@@ -4506,7 +4506,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4516,7 +4516,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -4631,7 +4631,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4641,7 +4641,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -4654,7 +4654,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4664,7 +4664,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -4783,7 +4783,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4793,7 +4793,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "agree"
       }
@@ -4806,7 +4806,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4816,7 +4816,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "agree"
       }
@@ -4931,7 +4931,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4941,7 +4941,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -4954,7 +4954,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -4964,7 +4964,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -5080,7 +5080,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -5090,7 +5090,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -5103,7 +5103,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -5113,7 +5113,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -5228,7 +5228,7 @@
       "score": 8,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -5238,7 +5238,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -5251,7 +5251,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -5261,7 +5261,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "agree"
       }
@@ -5391,7 +5391,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -5401,7 +5401,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -5531,7 +5531,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -5541,7 +5541,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -5694,7 +5694,7 @@
       "score": 6,
       "source": "corpus",
       "also_known_as": "",
-      "agree": 0,
+      "agree": 1,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
@@ -5704,7 +5704,7 @@
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }

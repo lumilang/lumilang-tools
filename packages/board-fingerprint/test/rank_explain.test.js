@@ -19,12 +19,13 @@ test("explain is off unless asked, and asking changes no order, score or source"
 });
 
 test("a weak board with the higher score sits above on score, and the explain names the comparison and both values", () => {
-  const [first, second] = rankedRun.candidates;
-  assert.deepEqual([first.weak, second.weak, first.score > second.score], [true, false, true]);
-  assert.deepEqual(first.explain.above, { id: second.id, step: "score", mine: 12, theirs: 10, equal_before: ["evidence", "touch_confirmed"], rule: "higher first" });
-  assert.match(first.explain.summary, /score 12, agrees on chip, aux, disagrees on flash, psram \(weak\); above nm-epd-420 on score \(12 against 10\)/);
-  assert.deepEqual([second.explain.above.step, second.explain.above.mine, second.explain.above.theirs], ["aux", 2, 1], "the run's GPIO 44 is reserved, not measured, so the TRMNL file stays and sits below on its auxiliary pins");
-  assert.deepEqual(second.explain.unmeasured, [{ aspect: "i2c", needs: "touch_sig", changes: ["agree", "touch_confirmed", "i2c_weight"] }]);
+  const map = (id, pins, chip) => ({ id, aliases: "", controller: "ST7789", bus: "spi", w: 240, h: 320, sig: [pins[0], pins[1], -1, -1, pins[2], pins[3] ?? -1, -1, -1], data: [], data_width: 0, ...(chip ? { chip } : {}) });
+  const pins = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((gpio) => [String(gpio), { state: "held_low" }]));
+  const ranked = br.rankPinMaps({ chip: "ESP32-S3", pins, taken: [], touch_bus: null, i2c: [] }, { boards: [], refs: [], candidates: [map("a_four", [1, 2, 3, 4]), map("b_three", [5, 6, 7], "ESP32-S3")] }, { explain: true });
+  const [first, second] = ranked.candidates;
+  assert.deepEqual([first.id, first.weak, second.weak, first.score > second.score], ["a_four", true, false, true]);
+  assert.deepEqual(first.explain.above, { id: second.id, step: "score", mine: 8, theirs: 6, equal_before: ["evidence", "touch_confirmed"], rule: "higher first" });
+  assert.match(first.explain.summary, /score 8, agrees on pins \(weak\); above b_three on score \(8 against 6\)/);
 });
 
 test("every comparison that decided an order is true of its two values, in each case", () => {
