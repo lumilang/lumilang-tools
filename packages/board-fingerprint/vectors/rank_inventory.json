@@ -9142,6 +9142,120 @@
    }
   },
   {
+   "name": "a pin lit alone held low is found as well: the ranker compares the pin",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:0,27:0",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "27:0",
+      "drove": [],
+      "white": true,
+      "answer": "lit",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:0",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": 27,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
+   "name": "a group that stays lit while it blinks found nothing",
+   "in": {
+    "lines": [
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "",
+      "drove": [],
+      "white": true,
+      "answer": "dark",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     },
+     {
+      "t": "lamp",
+      "map": "cyd",
+      "pwr": "",
+      "asked": "23:1,27:1",
+      "drove": [],
+      "white": true,
+      "answer": "steady",
+      "failed": [],
+      "hold_ms": 20000,
+      "ignored": ""
+     }
+    ]
+   },
+   "out": {
+    "chip": null,
+    "flash_mb": null,
+    "psram_mb": null,
+    "pins": {},
+    "panel_class": null,
+    "taken": [],
+    "touch_bus": null,
+    "backlight": null,
+    "i2c": [],
+    "adc": null,
+    "decay": null,
+    "race": null
+   }
+  },
+  {
    "name": "the answers contradict each other: the pin the half cleared is not found",
    "rule": "MR-10",
    "in": {

@@ -263,6 +263,8 @@ def lamp_inventory_inputs():
             ("a map that did not come up white found nothing", {"lines": [dark_map, lamp("27:1", "lit"), lamp("", "failed", white="failed")]}),
             ("a trial nobody answered is not dark", {"lines": [lamp("", None), lamp("27:1", "lit")]}),
             ("the first map found nothing, the second found GPIO 5", {"lines": [dark_map, lamp("27:1", "dark"), lamp("", "dark", map_id="other"), lamp("5:1", "lit", map_id="other")]}),
+            ("a pin lit alone held low is found as well: the ranker compares the pin", {"lines": [dark_map, lamp("23:0,27:0", "lit"), lamp("27:0", "lit"), lamp("23:0", "dark")]}),
+            ("a group that stays lit while it blinks found nothing", {"lines": [dark_map, lamp("23:1,27:1", "steady")]}),
             ("the answers contradict each other: the pin the half cleared is not found", {"lines": [dark_map, lamp("5:1,6:1", "lit"), lamp("5:1", "dark"), lamp("6:1", "dark")]})]
 
 
@@ -539,8 +541,8 @@ def lamp_search_inputs(c):
     corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
     groups = bl.lamp_step(c(map=m), corpus)["groups"]
 
-    def rec(pins, answer, white=True, map_id=m["id"]):
-        return {"t": "lamp", "asked": ",".join(f"{g}:1" for g in pins), "map": map_id if white is not False else "", "white": white,
+    def rec(pins, answer, white=True, map_id=m["id"], level=1):
+        return {"t": "lamp", "asked": ",".join(f"{g}:{level}" for g in pins), "map": map_id if white is not False else "", "white": white,
                 "answer": answer}
     alone_dark, first = rec([], "dark"), groups[0]
     half = first[:(len(first) + 1) // 2]
@@ -568,6 +570,16 @@ def lamp_search_inputs(c):
         ("a group question not answered twice stops the search", c(map=m, lines=[alone_dark, rec(first, None), rec(first, None)])),
         ("the bare check not answered is asked again once", c(map=m, lines=[rec([], "lit"), rec([], None, white=False)])),
         ("one silence, then an answer: the answer decides", c(map=m, lines=[rec([], None), rec([], "dark")])),
+        ("steady with a group blinking is not the lamp: the next group", c(map=m, lines=[alone_dark, rec(first, "steady")])),
+        ("steady with nothing driven is lit: the bare check", c(map=m, lines=[rec([], "steady")])),
+        ("every group dark held high: the first group held low", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups])),
+        ("the second group held low after the first", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups] + [rec(first, "dark", level=0)])),
+        ("a group lit held low: its first half, held low", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups] + [rec(first, "lit", level=0)])),
+        ("that pin lit alone held low: found with level 0",
+         c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups] + [rec(first, "lit", level=0)] + [rec([g], "dark", level=0) for g in first[:-1]]
+           + [rec(first[-1:], "lit", level=0)])),
+        ("a silence held low is asked again at that level", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups] + [rec(first, None, level=0)])),
+        ("every group dark held high and low: exhausted", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups] + [rec(g, "dark", level=0) for g in groups])),
         ("an OLED has no lamp", c(map=m, tech="oled")),
         ("an id the console cannot carry", c(map={"id": "x" * 40, "line": line})),
     ]
