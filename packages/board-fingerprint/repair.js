@@ -5,7 +5,6 @@
 // @req SRV-36 @req SRV-38
 
 import { partsNamed } from "./device.js";
-import { RISKY_STRAPS } from "./index.js";
 import { USB_PINS } from "./rail.js";
 import { agreement, inventoryFromRecord } from "./rank.js";
 
@@ -119,13 +118,12 @@ function claimedPins(board, own) {
 /** `board`'s values for a class: its pin roles in table order, then its flags (backlight polarity is 1 when the board says low). */
 const unitOf = (board, repairClass) => [...Object.values(repairClass.roles).map((path) => pinAt(board, path)), ...Object.values(repairClass.flags).map((path) => (valueAt(board, path) === "low" ? 1 : 0))];
 
-/** Why a pin is never a target, or null: flash, console, and unless `inherited` (the board file has it in that role, or it is the display's pin a role may share) a boot strap or native USB. */
+/** Why a pin is never a target, or null: flash, console, and unless `inherited` (the board file has it in that role, or it is the display's pin a role may share) native USB. */
 function fixedRefusal(pin, inherited, context) {
   const { chip, con } = context;
   if ((NEVER_TARGET.flash[chip] ?? []).includes(pin)) return "flash";
   if ((NEVER_TARGET.console[chip] ?? []).includes(pin)) return "console";
   if (inherited) return null;
-  if ((RISKY_STRAPS[chip] ?? []).includes(pin)) return "a boot strap";
   return (USB_PINS[chip] ?? []).includes(pin) && con?.u0 !== true ? "native USB" : null;
 }
 

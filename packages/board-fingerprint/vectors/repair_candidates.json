@@ -2131,7 +2131,7 @@
    "out": []
   },
   {
-   "name": "a boot strap is never a new target",
+   "name": "a boot strap is a new target like any pin",
    "rule": "MR-30",
    "in": {
     "record": {
@@ -2268,6 +2268,44 @@
      "drives": [
       38,
       39
+     ]
+    },
+    {
+     "change": {
+      "field": [
+       "touch_sda",
+       "touch_scl",
+       "touch_rst",
+       "touch_int"
+      ],
+      "from": [
+       -1,
+       -1,
+       -1,
+       -1
+      ],
+      "to": [
+       41,
+       42,
+       0,
+       2
+      ]
+     },
+     "pins": [
+      0,
+      2,
+      41,
+      42
+     ],
+     "why": "1 board with the same ILI9488 i80 480x320 display wire the touch as touch_sda 41, touch_scl 42, touch_rst 0, touch_int 2",
+     "class": "touch",
+     "peers": [
+      "fixture_strap"
+     ],
+     "drives": [
+      0,
+      41,
+      42
      ]
     },
     {
@@ -2481,7 +2519,7 @@
    ]
   },
   {
-   "name": "the same strap is refused when the board file has another pin there",
+   "name": "the same strap is a target when the board file has another pin there",
    "rule": "MR-30",
    "in": {
     "record": {
@@ -2608,6 +2646,44 @@
      "drives": [
       38,
       39
+     ]
+    },
+    {
+     "change": {
+      "field": [
+       "touch_sda",
+       "touch_scl",
+       "touch_rst",
+       "touch_int"
+      ],
+      "from": [
+       38,
+       39,
+       1,
+       -1
+      ],
+      "to": [
+       41,
+       42,
+       0,
+       2
+      ]
+     },
+     "pins": [
+      0,
+      2,
+      41,
+      42
+     ],
+     "why": "1 board with the same ILI9488 i80 480x320 display wire the touch as touch_sda 41, touch_scl 42, touch_rst 0, touch_int 2",
+     "class": "touch",
+     "peers": [
+      "fixture_strap"
+     ],
+     "drives": [
+      0,
+      41,
+      42
      ]
     }
    ]
@@ -4001,6 +4077,33 @@
      "drives": [
       21
      ]
+    },
+    {
+     "change": {
+      "field": [
+       "bl",
+       "bl_low"
+      ],
+      "from": [
+       22,
+       0
+      ],
+      "to": [
+       5,
+       1
+      ]
+     },
+     "pins": [
+      5
+     ],
+     "why": "1 board with the same ST7789 spi 240x320 display wire the backlight as bl 5, bl_low 1",
+     "class": "backlight",
+     "peers": [
+      "esp_wrover_kit"
+     ],
+     "drives": [
+      5
+     ]
     }
    ]
   },
@@ -4167,6 +4270,33 @@
      "drives": [
       4
      ]
+    },
+    {
+     "change": {
+      "field": [
+       "bl",
+       "bl_low"
+      ],
+      "from": [
+       22,
+       0
+      ],
+      "to": [
+       5,
+       1
+      ]
+     },
+     "pins": [
+      5
+     ],
+     "why": "1 board with the same ST7789 spi 240x320 display wire the backlight as bl 5, bl_low 1",
+     "class": "backlight",
+     "peers": [
+      "esp_wrover_kit"
+     ],
+     "drives": [
+      5
+     ]
     }
    ]
   },
@@ -4248,6 +4378,33 @@
      "drives": [
       21
      ]
+    },
+    {
+     "change": {
+      "field": [
+       "bl",
+       "bl_low"
+      ],
+      "from": [
+       22,
+       0
+      ],
+      "to": [
+       5,
+       1
+      ]
+     },
+     "pins": [
+      5
+     ],
+     "why": "1 board with the same ST7789 spi 240x320 display wire the backlight as bl 5, bl_low 1",
+     "class": "backlight",
+     "peers": [
+      "esp_wrover_kit"
+     ],
+     "drives": [
+      5
+     ]
     }
    ]
   },
@@ -4328,6 +4485,33 @@
      ],
      "drives": [
       21
+     ]
+    },
+    {
+     "change": {
+      "field": [
+       "bl",
+       "bl_low"
+      ],
+      "from": [
+       22,
+       0
+      ],
+      "to": [
+       5,
+       1
+      ]
+     },
+     "pins": [
+      5
+     ],
+     "why": "1 board with the same ST7789 spi 240x320 display wire the backlight as bl 5, bl_low 1",
+     "class": "backlight",
+     "peers": [
+      "esp_wrover_kit"
+     ],
+     "drives": [
+      5
      ]
     }
    ]
@@ -4417,6 +4601,40 @@
      "drives": [
       2,
       15
+     ]
+    },
+    {
+     "change": {
+      "field": [
+       "rst",
+       "dc",
+       "cs"
+      ],
+      "from": [
+       4,
+       2,
+       15
+      ],
+      "to": [
+       17,
+       16,
+       5
+      ]
+     },
+     "pins": [
+      5,
+      16,
+      17
+     ],
+     "why": "1 board with the same ST7789 spi 240x320 display wire the display control as rst 17, dc 16, cs 5",
+     "class": "display_control",
+     "peers": [
+      "tft_espi_setup23_ttgo_tm"
+     ],
+     "drives": [
+      5,
+      16,
+      17
      ]
     }
    ]
@@ -4570,6 +4788,67 @@
      ],
      "drives": [
       21
+     ]
+    },
+    {
+     "change": {
+      "field": [
+       "bl",
+       "bl_low"
+      ],
+      "from": [
+       22,
+       0
+      ],
+      "to": [
+       5,
+       1
+      ]
+     },
+     "pins": [
+      5
+     ],
+     "why": "1 board with the same ST7789 spi 240x320 display wire the backlight as bl 5, bl_low 1",
+     "class": "backlight",
+     "peers": [
+      "esp_wrover_kit"
+     ],
+     "drives": [
+      5
+     ]
+    },
+    {
+     "change": {
+      "field": [
+       "rst",
+       "dc",
+       "cs"
+      ],
+      "from": [
+       4,
+       2,
+       15
+      ],
+      "to": [
+       17,
+       16,
+       5
+      ]
+     },
+     "pins": [
+      5,
+      16,
+      17
+     ],
+     "why": "1 board with the same ST7789 spi 240x320 display wire the display control as rst 17, dc 16, cs 5",
+     "class": "display_control",
+     "peers": [
+      "tft_espi_setup23_ttgo_tm"
+     ],
+     "drives": [
+      5,
+      16,
+      17
      ]
     }
    ]

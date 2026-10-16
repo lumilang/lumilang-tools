@@ -6,7 +6,6 @@ only; held to vectors/rail.json, lamp.json and line_risks.json.
 import math
 import re
 
-from board_fingerprint import RISKY_STRAPS
 from board_rank import backlight_tier, is_lit, lamp_answered, lamp_level, lamp_pins, lit_group
 from board_setup import line_roles
 
@@ -22,13 +21,13 @@ ROLE_ORDER = [2, 3, 1, 0]
 
 
 def line_risks(fields, chip, con=None):
-    """The pins a setup line would drive that the probe never drives on `chip`: a boot strap, or native USB in use."""
-    straps, usb = RISKY_STRAPS.get(chip or "", []), USB_PINS.get(chip or "", [])
+    """The pins a setup line would drive that the probe never drives on `chip`: native USB in use (a strap is driven like any pin)."""
+    usb = USB_PINS.get(chip or "", [])
     out = []
     for r in line_roles(fields):
         if not r["out"]:
             continue
-        why = "a boot strap" if r["gpio"] in straps else "native USB in use" if (con or {}).get("usj") is True and r["gpio"] in usb else None
+        why = "native USB in use" if (con or {}).get("usj") is True and r["gpio"] in usb else None
         if why:
             out.append({"field": r["field"], "role": r["role"], "gpio": r["gpio"], "why": why})
     return out
@@ -137,8 +136,6 @@ def unsafe_pins(ctx, pairs):
             why = "an I2C pair under test"
         elif state in ("reserved", "unusable", "busy", "owned", "none"):
             why = f"{state}"
-        elif gpio in RISKY_STRAPS.get(chip, []):
-            why = "a boot strap"
         elif (ctx.get("con") or {}).get("usj") is True and gpio in USB_PINS.get(chip, []):
             why = "native USB in use"
         elif gpio in (ctx.get("display") or []):

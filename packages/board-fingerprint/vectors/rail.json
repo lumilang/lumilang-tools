@@ -803,7 +803,7 @@
    }
   },
   {
-   "name": "a clamped pair: halve the safe pins, at most eight, straps, USB, the display bus and stiff pins left out",
+   "name": "a clamped pair: halve the safe pins, at most eight, USB, the display bus and stiff pins left out",
    "in": {
     "chip": "ESP32-S3",
     "con": {
@@ -1061,14 +1061,22 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1 hold=1000 pairs=8/18",
+     "command": "step pins=0:1,1:1,2:1,3:1,7:1,9:1,10:1,11:1 hold=1000 pairs=8/18",
      "pins": [
+      {
+       "gpio": 0,
+       "level": 1
+      },
       {
        "gpio": 1,
        "level": 1
       },
       {
        "gpio": 2,
+       "level": 1
+      },
+      {
+       "gpio": 3,
        "level": 1
       },
       {
@@ -1086,14 +1094,6 @@
       {
        "gpio": 11,
        "level": 1
-      },
-      {
-       "gpio": 12,
-       "level": 1
-      },
-      {
-       "gpio": 14,
-       "level": 1
       }
      ],
      "hold_ms": 1000,
@@ -1104,14 +1104,6 @@
      "why": "halving the safe pins at level 1, at most 8 at once"
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -1218,14 +1210,10 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
-    "remaining": 22,
+    "remaining": 28,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
@@ -1481,7 +1469,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1",
+      "asked": "0:1,1:1,2:1,3:1,7:1,9:1,10:1,11:1",
       "pairs": [
        [
         8,
@@ -1505,14 +1493,22 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=1:0,2:0,7:0,9:0,10:0,11:0,12:0,14:0 hold=1000 pairs=8/18",
+     "command": "step pins=0:0,1:0,2:0,3:0,7:0,9:0,10:0,11:0 hold=1000 pairs=8/18",
      "pins": [
+      {
+       "gpio": 0,
+       "level": 0
+      },
       {
        "gpio": 1,
        "level": 0
       },
       {
        "gpio": 2,
+       "level": 0
+      },
+      {
+       "gpio": 3,
        "level": 0
       },
       {
@@ -1530,14 +1526,6 @@
       {
        "gpio": 11,
        "level": 0
-      },
-      {
-       "gpio": 12,
-       "level": 0
-      },
-      {
-       "gpio": 14,
-       "level": 0
       }
      ],
      "hold_ms": 1000,
@@ -1548,14 +1536,6 @@
      "why": "halving the safe pins at level 0, at most 8 at once"
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -1662,14 +1642,10 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
-    "remaining": 14,
+    "remaining": 20,
     "why": "halving the safe pins at level 0, at most 8 at once"
    }
   },
@@ -1925,7 +1901,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1",
+      "asked": "0:1,1:1,2:1,3:1,7:1,9:1,10:1,11:1",
       "pairs": [
        [
         8,
@@ -1942,7 +1918,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:0,2:0,7:0,9:0,10:0,11:0,12:0,14:0",
+      "asked": "0:0,1:0,2:0,3:0,7:0,9:0,10:0,11:0",
       "pairs": [
        [
         8,
@@ -1966,8 +1942,12 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=1:0,2:0,7:0,9:0 hold=1000 pairs=8/18",
+     "command": "step pins=0:0,1:0,2:0,3:0 hold=1000 pairs=8/18",
      "pins": [
+      {
+       "gpio": 0,
+       "level": 0
+      },
       {
        "gpio": 1,
        "level": 0
@@ -1977,11 +1957,7 @@
        "level": 0
       },
       {
-       "gpio": 7,
-       "level": 0
-      },
-      {
-       "gpio": 9,
+       "gpio": 3,
        "level": 0
       }
      ],
@@ -1993,14 +1969,6 @@
      "why": "halving the group that raised 8,18"
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -2107,11 +2075,7 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
     "remaining": 4,
@@ -2370,7 +2334,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1",
+      "asked": "0:1,1:1,2:1,3:1,7:1,9:1,10:1,11:1",
       "pairs": [
        [
         8,
@@ -2387,7 +2351,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:0,2:0,7:0,9:0,10:0,11:0,12:0,14:0",
+      "asked": "0:0,1:0,2:0,3:0,7:0,9:0,10:0,11:0",
       "pairs": [
        [
         8,
@@ -2404,7 +2368,7 @@
      {
       "t": "step",
       "group": "test",
-      "asked": "1:0",
+      "asked": "0:0",
       "pairs": [
        [
         8,
@@ -2430,7 +2394,7 @@
     "test": null,
     "excluded": [],
     "remaining": 0,
-    "why": "GPIO 1 at 0 brings 8,18 up"
+    "why": "GPIO 0 at 0 brings 8,18 up"
    }
   },
   {
@@ -2714,14 +2678,6 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
@@ -2827,11 +2783,7 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
     "remaining": 0,
@@ -3120,14 +3072,6 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
@@ -3233,11 +3177,7 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
     "remaining": 0,
@@ -3245,7 +3185,7 @@
    }
   },
   {
-   "name": "a named enable on a strap is never driven",
+   "name": "a named enable on a strap goes first like any other",
    "in": {
     "chip": "ESP32-S3",
     "con": {
@@ -3509,14 +3449,22 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=1:1,2:1,7:1,9:1,10:1,11:1,12:1,14:1 hold=1000 pairs=8/18",
+     "command": "step pins=0:1,1:1,2:1,3:1,7:1,9:1,10:1,11:1 hold=1000 pairs=8/18",
      "pins": [
+      {
+       "gpio": 0,
+       "level": 1
+      },
       {
        "gpio": 1,
        "level": 1
       },
       {
        "gpio": 2,
+       "level": 1
+      },
+      {
+       "gpio": 3,
        "level": 1
       },
       {
@@ -3534,14 +3482,6 @@
       {
        "gpio": 11,
        "level": 1
-      },
-      {
-       "gpio": 12,
-       "level": 1
-      },
-      {
-       "gpio": 14,
-       "level": 1
       }
      ],
      "hold_ms": 1000,
@@ -3552,14 +3492,6 @@
      "why": "halving the safe pins at level 1, at most 8 at once"
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
@@ -3666,14 +3598,10 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
-    "remaining": 22,
+    "remaining": 28,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
@@ -3954,14 +3882,6 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
@@ -4063,11 +3983,7 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
     "remaining": 1,
@@ -4359,14 +4275,6 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
@@ -4468,11 +4376,7 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
     "remaining": 0,
@@ -5022,14 +4926,6 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 4,
       "why": "held by something stronger than a pull, a divider or a rail"
      },
@@ -5131,11 +5027,7 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
     "remaining": 0,
@@ -6775,8 +6667,16 @@
      "scl": 18
     },
     "test": {
-     "command": "step pins=7:1,9:1,10:1,11:1,12:1,14:1,15:1 hold=1000 pairs=8/18",
+     "command": "step pins=0:1,3:1,7:1,9:1,10:1,11:1,12:1,14:1 hold=1000 pairs=8/18",
      "pins": [
+      {
+       "gpio": 0,
+       "level": 1
+      },
+      {
+       "gpio": 3,
+       "level": 1
+      },
       {
        "gpio": 7,
        "level": 1
@@ -6800,10 +6700,6 @@
       {
        "gpio": 14,
        "level": 1
-      },
-      {
-       "gpio": 15,
-       "level": 1
       }
      ],
      "hold_ms": 1000,
@@ -6815,20 +6711,12 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 1,
       "why": "an I2C pair under test"
      },
      {
       "gpio": 2,
       "why": "an I2C pair under test"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
      },
      {
       "gpio": 4,
@@ -6936,14 +6824,10 @@
      },
      {
       "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
+      "why": "held by something stronger than a pull, a divider or a rail"
      }
     ],
-    "remaining": 19,
+    "remaining": 24,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
@@ -7413,14 +7297,22 @@
      "scl": 20
     },
     "test": {
-     "command": "step pins=1:1,2:1,4:1,5:1,6:1,7:1,12:1,13:1 hold=1000 pairs=19/20",
+     "command": "step pins=0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1 hold=1000 pairs=19/20",
      "pins": [
+      {
+       "gpio": 0,
+       "level": 1
+      },
       {
        "gpio": 1,
        "level": 1
       },
       {
        "gpio": 2,
+       "level": 1
+      },
+      {
+       "gpio": 3,
        "level": 1
       },
       {
@@ -7438,14 +7330,6 @@
       {
        "gpio": 7,
        "level": 1
-      },
-      {
-       "gpio": 12,
-       "level": 1
-      },
-      {
-       "gpio": 13,
-       "level": 1
       }
      ],
      "hold_ms": 1000,
@@ -7456,14 +7340,6 @@
      "why": "halving the safe pins at level 1, at most 8 at once"
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 8,
       "why": "an I2C pair under test"
@@ -7559,17 +7435,9 @@
      {
       "gpio": 44,
       "why": "reserved"
-     },
-     {
-      "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
      }
     ],
-    "remaining": 9,
+    "remaining": 13,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
@@ -8379,14 +8247,22 @@
      "scl": 20
     },
     "test": {
-     "command": "step pins=1:1,2:1,4:1,5:1,6:1,7:1,12:1,13:1 hold=1000 pairs=19/20",
+     "command": "step pins=0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1 hold=1000 pairs=19/20",
      "pins": [
+      {
+       "gpio": 0,
+       "level": 1
+      },
       {
        "gpio": 1,
        "level": 1
       },
       {
        "gpio": 2,
+       "level": 1
+      },
+      {
+       "gpio": 3,
        "level": 1
       },
       {
@@ -8404,14 +8280,6 @@
       {
        "gpio": 7,
        "level": 1
-      },
-      {
-       "gpio": 12,
-       "level": 1
-      },
-      {
-       "gpio": 13,
-       "level": 1
       }
      ],
      "hold_ms": 1000,
@@ -8422,14 +8290,6 @@
      "why": "halving the safe pins at level 1, at most 8 at once"
     },
     "excluded": [
-     {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
      {
       "gpio": 8,
       "why": "an I2C pair under test"
@@ -8525,17 +8385,9 @@
      {
       "gpio": 44,
       "why": "reserved"
-     },
-     {
-      "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
      }
     ],
-    "remaining": 9,
+    "remaining": 13,
     "why": "halving the safe pins at level 1, at most 8 at once"
    }
   },
@@ -9007,14 +8859,6 @@
     "test": null,
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 8,
       "why": "an I2C pair under test"
      },
@@ -9109,14 +8953,6 @@
      {
       "gpio": 44,
       "why": "reserved"
-     },
-     {
-      "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
      }
     ],
     "remaining": 0,
@@ -9605,14 +9441,6 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 8,
       "why": "an I2C pair under test"
      },
@@ -9707,14 +9535,6 @@
      {
       "gpio": 44,
       "why": "reserved"
-     },
-     {
-      "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
      }
     ],
     "remaining": 1,
@@ -10219,14 +10039,6 @@
     },
     "excluded": [
      {
-      "gpio": 0,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 3,
-      "why": "a boot strap"
-     },
-     {
       "gpio": 8,
       "why": "an I2C pair under test"
      },
@@ -10321,14 +10133,6 @@
      {
       "gpio": 44,
       "why": "reserved"
-     },
-     {
-      "gpio": 45,
-      "why": "a boot strap"
-     },
-     {
-      "gpio": 46,
-      "why": "a boot strap"
      }
     ],
     "remaining": 1,

@@ -152,8 +152,7 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board fi
   A file contradicts only by a declared part whose class an identity read there denies, or, when it says `i2c_complete: true` (default unknown; `build_corpus.py --boards` copies it), by an answered address it does not declare on that pair.
 - `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,
   its record), and `vectors/rank.json` holds both languages to each other.
-- `designDistance(a, b)` (`design/1`): how far two records' boards are apart by decay alone, as the share of shared pins (straps 0
-  and 45 left out, at least 6) whose class differs with `m` read as `n` and a held pin split by its pin class's direction (H/L).
+- `designDistance(a, b)` (`design/1`): how far two records' boards are apart by decay alone, as the share of shared pins (straps included, at least 6) whose class differs with `m` read as `n` and a held pin split by its pin class's direction (H/L).
   `DESIGN` holds provisional cuts from research/scan-overlay-2026-10-13: same unit at most 1 pin in 29, same model 0.1 (a proxy:
   no two units of one model were scanned), different design 0.4. The bench: repeats 0, designs 0.74-0.90.
 - `i2cPairs(record, corpus)`: the touch-bus pairs the corpus's references use on this chip, most boards first; USB-Serial-JTAG in
@@ -194,7 +193,7 @@ record measured. Held to `vectors/repair_candidates.json` and `touch_controller_
   is the table; each class is one unit read whole from one peer, never a pin from two. Display data and sync pins, power enables and anything unlisted are not repaired.
 - Each candidate is `{change: {field, from, to}, pins, why, class, peers, drives}`, most peers first. `field` lists setup-line pin roles (`bl_low` included), `from` the board's
   values, `to` the peer's (-1: none); `drives` are the pins the trial drives, for the consent card. No peers, no symptom or no difference gives none.
-- A unit is dropped for a flash or console pin, a strap (unless the board file already has it in that role), 19/20 on S2/S3 without UART0 input, a pin the board file gives the
+- A unit is dropped for a flash or console pin, 19/20 on S2/S3 without UART0 input, a pin the board file gives the
   display or another device, a pin used twice, a pin the record measured reserved or does not list, a touch pair other than the one that answered, or one scanned clamped or reserved.
 - Not in the table: the claimed-board field of a session (the API's), the matcher, the shortlist and the decay.
 
@@ -218,7 +217,7 @@ as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2
   once, then halving inside a group that raised it). High and silent, or such a low pair once its supplies are spent: `reset_search`
   with `touchrst`, the resets board files give on this pair, then on any pair, then safe pins a pull-up holds high, INT from the board
   file held low (a GT911 then answers at 0x5D). Nothing safe left: `exhausted`.
-- Never driven (`unsafePins`): the pairs under test, reserved or unmeasured pins, the chip's risky straps (S3 0/3/45/46), native USB in
+- Never driven (`unsafePins`): the pairs under test, reserved or unmeasured pins, native USB in
   use, the display bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never`.
 
 `lampStep(ctx, corpus)` orders the lamp search (HW-76, decided 2026-10-13): every safe pin, not only pins a map names, by the catalogue

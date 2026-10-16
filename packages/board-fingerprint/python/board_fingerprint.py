@@ -10,8 +10,6 @@ import re
 
 VERSION = "0.5.0"
 RECORD_V = 4
-RISKY_STRAPS = {"ESP32-S3": [0, 3, 45, 46], "ESP32-S2": [0, 45, 46], "ESP32": [0, 2, 5, 12, 15], "ESP32-C3": [2, 8, 9],
-                "ESP32-C6": [8, 9, 15], "ESP32-P4": [34, 35, 36, 37, 38]}
 # Record versions this build reads: v2 is what panels on older firmware send and what is stored.
 RECORD_VERSIONS = [2, 3, 4]
 QS = 2
