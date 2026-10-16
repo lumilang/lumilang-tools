@@ -572,6 +572,10 @@
       "tried": []
      }
     ],
+    "con": {
+     "u0": true,
+     "usj": false
+    },
     "adc": {
      "n": 16,
      "ref": {
@@ -1235,6 +1239,10 @@
       "tried": []
      }
     ],
+    "con": {
+     "u0": true,
+     "usj": false
+    },
     "adc": {
      "path": 1,
      "scheme": [
@@ -2298,6 +2306,10 @@
       "tried": []
      }
     ],
+    "con": {
+     "u0": false,
+     "usj": false
+    },
     "adc": {
      "path": 1,
      "scheme": [
@@ -3416,6 +3428,10 @@
       "tried": []
      }
     ],
+    "con": {
+     "u0": false,
+     "usj": false
+    },
     "adc": {
      "path": 1,
      "scheme": [
@@ -4372,6 +4388,10 @@
       "tried": []
      }
     ],
+    "con": {
+     "u0": true,
+     "usj": false
+    },
     "adc": {
      "path": 1,
      "scheme": [
@@ -5413,6 +5433,10 @@
       "tried": []
      }
     ],
+    "con": {
+     "u0": false,
+     "usj": false
+    },
     "adc": {
      "path": 1,
      "scheme": [
@@ -6320,6 +6344,10 @@
     "touch_bus": null,
     "backlight": null,
     "i2c": [],
+    "con": {
+     "u0": false,
+     "usj": true
+    },
     "adc": null,
     "decay": {
      "sweep": "full",
@@ -7071,6 +7099,10 @@
     "touch_bus": null,
     "backlight": null,
     "i2c": [],
+    "con": {
+     "u0": false,
+     "usj": true
+    },
     "adc": null,
     "decay": {
      "sweep": "full",
@@ -11064,6 +11096,10 @@
       "tried": []
      }
     ],
+    "con": {
+     "u0": false,
+     "usj": true
+    },
     "adc": null,
     "decay": {
      "sweep": "full",

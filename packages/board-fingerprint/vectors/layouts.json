@@ -375,6 +375,10 @@
      "touch_bus": null,
      "backlight": null,
      "i2c": [],
+     "con": {
+      "u0": false,
+      "usj": true
+     },
      "adc": null,
      "decay": null,
      "race": null
@@ -841,6 +845,10 @@
      "touch_bus": null,
      "backlight": null,
      "i2c": [],
+     "con": {
+      "u0": false,
+      "usj": true
+     },
      "adc": null,
      "decay": null,
      "race": null
@@ -1311,6 +1319,10 @@
      "touch_bus": null,
      "backlight": null,
      "i2c": [],
+     "con": {
+      "u0": false,
+      "usj": true
+     },
      "adc": null,
      "decay": null,
      "race": null
@@ -1779,6 +1791,10 @@
      "touch_bus": null,
      "backlight": null,
      "i2c": [],
+     "con": {
+      "u0": false,
+      "usj": true
+     },
      "adc": null,
      "decay": null,
      "race": null
@@ -2247,6 +2263,10 @@
      "touch_bus": null,
      "backlight": null,
      "i2c": [],
+     "con": {
+      "u0": false,
+      "usj": true
+     },
      "adc": null,
      "decay": null,
      "race": null
@@ -2717,6 +2737,10 @@
      "touch_bus": null,
      "backlight": null,
      "i2c": [],
+     "con": {
+      "u0": false,
+      "usj": true
+     },
      "adc": null,
      "decay": null,
      "race": null
@@ -3673,6 +3697,508 @@
    "out": {
     "version": "layouts/1",
     "layouts": []
+   }
+  },
+  {
+   "name": "a layout never rests on a reserved console pin",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-S3",
+     "flash_mb": 16,
+     "psram_mb": 8,
+     "pins": {
+      "0": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "1": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "2": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "3": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "4": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "5": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "6": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "7": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "8": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "9": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "10": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "11": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "12": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "13": {
+       "state": "held_low",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "14": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "15": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "16": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "17": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "18": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "19": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "20": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "21": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "22": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "23": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "24": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "25": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "26": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "27": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "28": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "29": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "30": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "31": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "32": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "33": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "34": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "35": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "36": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "37": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "38": {
+       "state": "held_high",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "39": {
+       "state": "held_high",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "40": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "41": {
+       "state": "held_high",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "42": {
+       "state": "held_high",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "43": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "44": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "45": {
+       "state": "held_high",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "46": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "47": {
+       "state": "free",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      },
+      "48": {
+       "state": "held_high",
+       "mv": -1,
+       "mv_up": -1,
+       "mv_both": -1,
+       "spread": -1,
+       "decay": null
+      }
+     },
+     "panel_class": null,
+     "taken": [],
+     "touch_bus": null,
+     "backlight": null,
+     "i2c": [],
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "adc": null,
+     "decay": null,
+     "race": null
+    },
+    "answers": {}
+   },
+   "out": {
+    "version": "layouts/1",
+    "layouts": [
+     {
+      "rank": 1,
+      "id": "lilygo_t_display_s3",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 15,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
+     },
+     {
+      "rank": 2,
+      "id": "tft_espi_setup207_lilygo_t_hmi",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 11,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 3,
+      "id": "arduino_esp32_s3_box",
+      "controller": "ILI9342",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 4,
+      "id": "esp-box-lite",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 5,
+      "id": "esp32_4827s043",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 6,
+      "id": "esp32_4827s043c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "ESP32-4827S043C"
+     },
+     {
+      "rank": 7,
+      "id": "esp32_8048s070",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 8,
+      "id": "esp32_8048s070c",
+      "controller": "ST7262",
+      "bus": "rgb",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "ESP32-8048S070C"
+     }
+    ]
    }
   }
  ]

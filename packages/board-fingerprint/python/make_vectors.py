@@ -221,6 +221,12 @@ def band_pairs(owner):
             ("a sample with no millivolts leaves the classes as they are", (owner, reread(near, {g: "F10" for g in ("1", "6", "9", "14", "15", "16")})))]
 
 
+def console_pins_reserved(con):
+    """owner_record() with GPIO 43 and 44 marked reserved and the console fact `con` (the probe's `con` block)."""
+    record = owner_record(con=con)
+    return reread(record, {"43": "R--", "44": "R--"})
+
+
 def rank_inputs():
     """The golden v4 S3 and v3 classic, then the S3 inventory with one input changed per case."""
     base = golden_inventory(GOLDEN_S3)
@@ -243,6 +249,10 @@ def rank_inputs():
          br.inventory_from_record(owner_record(flash={"mb": 8}, psram={"mb": None, "mode": "none", "src": "none"}))),
         ("a confirmed GT911 on 19/20 and 4 MB flash: no board file in the corpus declares them, none is offered first",
          br.inventory_from_record(owner_record(flash={"mb": 4}, i2c=[{"sda": 19, "scl": 20, "a": ["5d"]}]))),
+        ("GPIO 43 and 44 reserved with no line over UART0: the TRMNL file using 44 is not ruled out, the pin is unmeasured",
+         br.inventory_from_record(console_pins_reserved({"u0": False, "usj": True}))),
+        ("GPIO 43 and 44 reserved after a line over UART0: a bridge is on them, so the TRMNL file using 44 is ruled out",
+         br.inventory_from_record(console_pins_reserved({"u0": True, "usj": False}))),
         ("a record that states neither flash nor PSRAM rules nothing out",
          br.inventory_from_record({k: x for k, x in owner_record().items() if k not in ("flash", "psram")})),
         ("the 7-inch Elecrow (4 MB flash, GT911 on 19/20): candidates declaring other flash or chip drop out, a size boards ship in several is not compared, a confirmed GT911 goes before pin score",
@@ -290,6 +300,7 @@ def layout_inputs():
         ("at most the limit", given(limit=3)),
         ("on a C3 only spi layouts of a C3 or of no stated chip", given(br.inventory_from_record(owner_record(chip="ESP32-C3")))),
         ("on a P4 nothing is drivable", given(br.inventory_from_record(owner_record(chip="ESP32-P4")))),
+        ("a layout never rests on a reserved console pin", given(br.inventory_from_record(console_pins_reserved({"u0": False, "usj": True})))),
     ]
 
 

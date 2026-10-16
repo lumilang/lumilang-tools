@@ -151,7 +151,18 @@ def _scores_as_loaded(state, is_data):
     return _measured_loaded(state) and not (is_data and state == "held_low")
 
 
-def _score(c, inv, gate_bus):
+# The console UART's pins per chip: the probe reserves them whenever it cannot tell a UART bridge is absent, so the record speaks for them only with con.u0. @req HW-116
+CONSOLE_PINS = {"ESP32": [1, 3], "ESP32-S2": [43, 44], "ESP32-S3": [43, 44], "ESP32-C3": [20, 21], "ESP32-P4": [37, 38]}
+
+
+def _counts_against(inv, pin, state):
+    """rank.js countsAgainst(): not listed, unusable or reserved is evidence against a claim; a reserved console pin is unmeasured."""
+    if state in (None, "unusable"):
+        return True
+    return state == "reserved" and not (pin in CONSOLE_PINS.get(inv.get("chip"), []) and (inv.get("con") or {}).get("u0") is not True)
+
+
+def _score(c, inv, gate_bus, driving=False):
     def no(why, pin=-1):
         return {"score": -1, "why": why, "pin": pin}
     if not _map_drivable(c):
@@ -165,7 +176,7 @@ def _score(c, inv, gate_bus):
             if pin < 0 or pin > 48:
                 continue
             st = _state(inv, pin)
-            if st in (None, "reserved", "unusable"):
+            if _counts_against(inv, pin, st) or (driving and st == "reserved"):
                 return no("reserved", pin)
             if pin in taken:
                 return no("taken", pin)
@@ -218,7 +229,7 @@ def _pin_matches(inv, corpus):
         if b["sig"][0] == -1:
             continue
         claimed = [p for p in b["sig"] + b["data"][:b["data_width"]] if p >= 0]
-        bad = [p for p in claimed if _state(inv, p, "unusable") in ("reserved", "unusable")]
+        bad = [p for p in claimed if _counts_against(inv, p, _state(inv, p, "unusable"))]
         if bad:
             ruled_out.append({"id": b["id"], "by": "pin", "pin": bad[0], "pins": len(bad), "of": len(claimed)})
             continue
@@ -313,7 +324,7 @@ def _stated_pair_answered(scans, board_file):
 
 
 def _unmeasured_touch_pin(inventory, touch):
-    return next((pin for pin in (touch or []) if pin >= 0 and _state(inventory, pin) in (None, "reserved", "unusable")), None)
+    return next((pin for pin in (touch or []) if pin >= 0 and _counts_against(inventory, pin, _state(inventory, pin))), None)
 
 
 MEASURED_ASPECTS = ("touch_pins", "i2c", "pins", "strap")
@@ -541,7 +552,7 @@ def rank_layouts(inv, corpus, exclude=(), answers=None, attributes=None, limit=L
     for candidate in corpus["candidates"]:
         if _excluded(candidate, exclude) or (candidate.get("chip") and candidate["chip"] != inv["chip"]):
             continue
-        score = _score(candidate, inv, True)["score"]
+        score = _score(candidate, inv, True, True)["score"]
         if score < 0:
             continue
         scores[candidate["id"]] = score
@@ -720,7 +731,7 @@ def inventory_from_record(record, answers=None, lines=None):
     flash_mb = (record.get("flash") or {}).get("mb") if isinstance(record.get("flash"), dict) else None
     inv = {"chip": record.get("chip"), "flash_mb": flash_mb if _is_size(flash_mb) else None,
            "psram_mb": psram_mb if _is_size(psram_mb) else None, "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
-           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": lamp_found(lines), "i2c": i2c, "adc": record.get("adc"),
+           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": lamp_found(lines), "i2c": i2c, **({"con": record["con"]} if record.get("con") else {}), "adc": record.get("adc"),
            "decay": {**settings, "cpu_mhz": record.get("cpu_mhz"), "temp_dc": record.get("temp_dc")} if sweep else None,
            "race": record.get("race")}
 

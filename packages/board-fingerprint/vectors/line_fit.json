@@ -265,7 +265,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -541,7 +545,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -817,7 +825,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -1093,7 +1105,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -1369,7 +1385,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -1645,7 +1665,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -1921,7 +1945,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -2197,7 +2225,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -2473,7 +2505,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -2749,7 +2785,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -3025,7 +3065,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -3301,7 +3345,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -3577,7 +3625,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -3853,7 +3905,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -4129,7 +4185,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -4405,7 +4465,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -4681,7 +4745,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -4957,7 +5025,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -5233,7 +5305,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -5509,7 +5585,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -5785,7 +5865,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -6061,7 +6145,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -6337,7 +6425,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -6613,7 +6705,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -6894,7 +6990,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -7175,7 +7275,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -7454,7 +7558,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -7730,7 +7838,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -8009,7 +8121,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -8285,7 +8401,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {
@@ -8560,7 +8680,11 @@
        "source": "i2cscan",
        "tried": []
       }
-     ]
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
     }
    },
    "out": {

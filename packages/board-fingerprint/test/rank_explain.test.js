@@ -23,7 +23,7 @@ test("a weak board with the higher score sits above on score, and the explain na
   assert.deepEqual([first.weak, second.weak, first.score > second.score], [true, false, true]);
   assert.deepEqual(first.explain.above, { id: second.id, step: "score", mine: 12, theirs: 10, equal_before: ["evidence", "touch_confirmed"], rule: "higher first" });
   assert.match(first.explain.summary, /score 12, agrees on chip, aux, disagrees on flash, psram \(weak\); above nm-epd-420 on score \(12 against 10\)/);
-  assert.deepEqual([second.explain.above.step, second.explain.above.mine, second.explain.above.theirs], ["source", "pin inventory", "corpus"], "a pin inventory board is tried before the corpus fill");
+  assert.deepEqual([second.explain.above.step, second.explain.above.mine, second.explain.above.theirs], ["aux", 2, 1], "the run's GPIO 44 is reserved, not measured, so the TRMNL file stays and sits below on its auxiliary pins");
   assert.deepEqual(second.explain.unmeasured, [{ aspect: "i2c", needs: "touch_sig", changes: ["agree", "touch_confirmed", "i2c_weight"] }]);
 });
 
