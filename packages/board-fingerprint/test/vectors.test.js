@@ -27,6 +27,8 @@ const libs = {
 };
 const corpus = JSON.parse(readFileSync(new URL("../corpus.json", import.meta.url), "utf8"));
 const repairBoards = JSON.parse(readFileSync(new URL("../vectors/inputs/repair.json", import.meta.url), "utf8")).corpus.boards;
+// The catalogue's attributes by corpus id, as make_vectors.py layout_attributes() reads them.
+const attributes = Object.fromEntries(libs.bench.catalogue.filter((entry) => entry.attrs).map((entry) => [entry.id.split(":").pop(), entry.attrs]));
 const view = (r) => {
   const { pool, ...rest } = r;
   return { ...rest, pool: { size: pool.length, ids: pool.map((c) => c.id).slice(0, 12) } };
@@ -77,6 +79,8 @@ const groups = {
   },
   rank: (c) => br.rankPinMaps(c.in, corpus),
   rank_small: (c) => br.rankPinMaps(c.in.inventory, c.in.corpus, { exclude: c.in.exclude }),
+  layouts: (vector) => br.rankLayouts(vector.in.inventory, corpus, { exclude: vector.in.exclude, answers: vector.in.answers, attributes, limit: vector.in.limit }),
+  confidence: (vector) => br.rankConfidence(br.rankPinMaps(load("rank").find((ranked) => ranked.name === vector.in.rank).in, corpus, { explain: true }), { perfect: vector.in.perfect }),
   rank_explain: (vector) => {
     const ranked = br.rankPinMaps(vector.in.inventory, vector.in.corpus ?? corpus, { explain: true });
     return { ids: ranked.candidates.map((candidate) => candidate.id), candidates: ranked.candidates.map((candidate) => candidate.explain), explain: ranked.explain };

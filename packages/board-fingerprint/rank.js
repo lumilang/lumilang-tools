@@ -1,10 +1,10 @@
 // The probe's shortlist, moved to the server (decided 2026-10-13: the API ranks, the probe measures): the candidate pin
 // maps of corpus.json scored against a pin inventory; the probe no longer ranks, and unlike it a data line held low rules
 // no map out. python/board_rank.py is its twin; both are held to vectors/rank.json, and test/rank.test.js to the
-// shortlist a real probe run printed. @req SRV-36 @req SRV-63
+// shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38
 
 import { classifyAnswer, i2cScans, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
-import { decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
+import { decayClass, driveOrder, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
 export const EXPLAIN_VERSION = "rank-explain/1";
@@ -374,6 +374,35 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   return { ...ranked, candidates: candidates.map((row, position) => ({ ...row, explain: explained.candidates[position] })), explain: explained.header };
 }
 
+// ---------------------------------------------------------------------------------------------- layouts
+
+export const LAYOUT_VERSION = "layouts/1";
+/** The layouts one task consent may try. */
+export const LAYOUT_LIMIT = 8;
+
+/**
+ * The corpus maps as pin layouts, for when no board is recognised or its file is ruled out: a map is eligible when the chip it states (if any) is
+ * the record's, the chip can drive its bus and none of its pins is reserved, unmeasured or taken. A flash or PSRAM size, a touch pair or any other
+ * contradiction of the board file is ignored: only the pins are wanted. Weight: loaded-pin score + 1, then the owner's `answers` soft by the
+ * `attributes` {id: catalogue attrs} as driveOrder() does (a map without attributes is not moved; an e-paper answer against a known other technology removes it).
+ * -> {version, layouts: [{rank, id, controller, bus, score, board: null, source: "layout", also_known_as}] at most `limit`}.
+ */
+export function rankLayouts(inv, corpus, { exclude = [], answers = {}, attributes = {}, limit = LAYOUT_LIMIT } = {}) {
+  const scores = new Map(), pool = [];
+  for (const candidate of corpus.candidates) {
+    if (excluded(candidate, exclude) || (candidate.chip && candidate.chip !== inv.chip)) continue;
+    const { score } = scoreMap(candidate, inv, true);
+    if (score < 0) continue;
+    scores.set(candidate.id, score);
+    pool.push({ id: candidate.id, attrs: attributes[candidate.id] ?? null, w: score + 1 });
+  }
+  const { offered } = driveOrder(pool, answers, undefined, limit);
+  const byId = new Map(corpus.candidates.map((candidate) => [candidate.id, candidate]));
+  const layouts = offered.map((id, position) => ({ rank: position + 1, id, controller: byId.get(id).controller, bus: byId.get(id).bus, score: scores.get(id),
+    board: null, source: "layout", also_known_as: byId.get(id).aliases }));
+  return { version: LAYOUT_VERSION, layouts };
+}
+
 // ---------------------------------------------------------------------------------------------- explain
 
 /** The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing); each higher wins except memory_off (fewer wins); then the id. */
@@ -650,4 +679,36 @@ export function lineFit(fields, inv) {
   const backlight = sig[blSlot(bus)];
   if (Number.isInteger(inv.backlight) && backlight >= 0 && backlight !== inv.backlight) return no("backlight", backlight);
   return { version: LINE_FIT_VERSION, fit: true, score: touch === "none_on_line" ? score - LINE_TOUCH_PENALTY : score, why: "ok", pin: -1, touch };
+}
+
+// ---------------------------------------------------------------------------------------------- confidence
+
+export const CONFIDENCE_VERSION = "confidence/1";   // @req SRV-68
+/** The measured aspects that tell a board from a sibling with the same pins; only these lift a leader to medium. */
+const IDENTITY_ASPECTS = ["touch_pins", "i2c"];
+const DECIDING_STEPS = ["evidence", "touch_confirmed"];
+
+/**
+ * Rule confidence/1 for one candidate -> {level, basis, tie, pct: null, tier: null}: `basis` the counted aspects that agree (or "perfect_match"); high only for a `perfect`
+ * match; medium only for the leader whose `margin` over the next is "decisive", with an identity aspect agreeing and no aspect contradicting; low otherwise. `margin`:
+ * "decisive", "minor" (score and the later tie-breaks), "tie" (decided by id alone) or null (unknown). `pct` stays null and `tier` is the calibration's to fill.
+ */
+export function confidence({ aspects = {}, margin = null, leader = false, perfect = false } = {}) {
+  const basis = perfect ? ["perfect_match"] : MEASURED_ASPECTS.filter((name) => aspects[name] === "agree");
+  const contradicted = ASPECTS.some((name) => aspects[name] === "contradict");
+  const medium = !perfect && leader && margin === "decisive" && !contradicted && IDENTITY_ASPECTS.some((name) => basis.includes(name));
+  return { level: perfect ? "high" : medium ? "medium" : "low", basis, tie: margin === "tie", pct: null, tier: null };
+}
+
+/**
+ * confidence/1 over a ranking made with `{explain: true}` (each row's `explain.above.step` is the margin; a row without explain has none and is low) ->
+ * {version, session, candidates}: per candidate its own; the session is the leader's, or high when the service found a `perfect` match, or low with no candidate.
+ */
+export function rankConfidence(ranked, { perfect = false } = {}) {
+  const candidates = ranked.candidates.map((row, position) => {
+    const above = row.explain?.above;
+    const margin = !row.explain ? null : !above || DECIDING_STEPS.includes(above.step) ? "decisive" : above.step === "id" ? "tie" : "minor";
+    return confidence({ aspects: row.aspects, margin, leader: position === 0 });
+  });
+  return { version: CONFIDENCE_VERSION, session: perfect ? confidence({ perfect: true }) : candidates[0] ?? confidence(), candidates };
 }

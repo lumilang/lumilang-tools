@@ -170,6 +170,15 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board fi
 - `lineFit(fields, inventory)` (`line-fit/2`): a setup line's display pins scored against the probe's inventory as the shortlist
   scores a map, plus the measured touch bus and backlight; how the API checks a candidate it did not rank itself (an AI hypothesis).
   A line with no touch pair on a board whose touch part answered fits less `LINE_TOUCH_PENALTY` (a resistive variant shares its map).
+- `rankLayouts(inventory, corpus, {exclude, answers, attributes, limit})` (`layouts/1`, SRV-38): the corpus maps as pin layouts
+  (`board: null`, `source: "layout"`) for when no board is recognised or every board file is ruled out: eligible by the chip a map
+  states, a bus the chip can drive and no reserved, unmeasured or taken pin; flash, PSRAM and touch in the board file are ignored.
+  Ordered by loaded-pin score, then the owner's answers soft as `driveOrder()` does; at most `LAYOUT_LIMIT` (8, one task consent).
+  `vectors/layouts.json`, `test/layouts.test.js` (the owner's CrowPanel 1.28, 16 MB flash, in no corpus file).
+- `confidence({aspects, margin, leader, perfect})` and `rankConfidence(ranked, {perfect})` (`confidence/1`, SRV-68): `high` only for
+  a perfect match; `medium` only for the leader of an `{explain: true}` ranking whose `above` step is `evidence` or `touch_confirmed`,
+  with `touch_pins` or `i2c` agreeing and nothing contradicting; else `low`. `basis` counts only measured aspects (chip, flash and
+  PSRAM agree from silicon alone); `tie` when the id decided; `pct` stays null until a held-out backtest holds. `vectors/confidence.json`.
 
 ## I2C answers as board evidence (`@lumilang/board-fingerprint/device`, `python/board_device.py`)
 
@@ -223,10 +232,12 @@ as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2
 
 `lampStep(ctx, corpus)` orders the lamp search (HW-76, decided 2026-10-13): every safe pin, not only pins a map names, by the catalogue
 prior (corpus maps with their backlight on that pin, a shortlisted map counting ten), then free, pulled and unknown tier and pin
-number; never the shown map's bus, its power enable or the live touch bus; `groups` of at most eight. With `ctx.map` {id, line} and
+number; never the shown map's bus, its power enable or the live touch bus; strap pins are searched (DEC-161); `groups` of at most eight.
+Without `ctx.map` nothing is drawn: each group is held alone with `white=0`, blinking, high then low, and halved as below (the glass
+shows at most a faint glow, so the person is asked about blinking). With `ctx.map` {id, line} and
 the probe's `lamp` records in `ctx.lines`, `search` is the white-first step (probe HW-86): the map alone drawn white (`map_trial`);
 lit, nothing driven tells `always_on` from `map_lamp`; dark, the groups held high with it white (`group_search`), then held low (an active-low lamp), then the lit group
-halved to one pin at its level (`halving`, `found` with its `level`); `exhausted`, `lost` (answers contradict), `no_frame` (the map did not come up), `no_map`,
+halved to one pin at its level (`halving`, `found` with its `level`); `exhausted`, `lost` (answers contradict), `no_frame` (the map did not come up), `no_map` (the map's id or line does not fit the console),
 `skip` (`ctx.tech` oled, amoled or e-paper). A question whose record has answer null (timed out) is neither lit nor dark: it is asked once more, the same
 commands with `search.test.retry` 1; unanswered twice the kind is `unanswered_twice`, no test, nothing driven. `search.test.commands` are the console lines, `lampMapLines` staging the map (its colour order, byte swap and window gap included, for the probe's `draw`) in 95-byte
 lines, and `search.test.question` the person's question. A step that has something to blink carries `blink` true and `blink_ms` (the group blinks, with no

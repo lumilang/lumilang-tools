@@ -9,6 +9,7 @@ implementations agree case by case. Whether an output is *right* is held by the 
 probe/FINGERPRINT.md rules each case is named after.
 """
 
+import functools
 import json
 import math
 import os
@@ -254,6 +255,35 @@ def rank_inputs():
          owner_inventory("owner_dis08070h")),
         *i2c_answer_inputs(),
     ]
+
+
+@functools.cache
+def layout_attributes():
+    """The catalogue's attributes by corpus id (the library lists a corpus board as `corpus:<id>`); the cases of layouts.json run against exactly these."""
+    return {entry["id"].split(":")[-1]: entry["attrs"] for entry in json.load(open(os.path.join(ROOT, "library.json")))["catalogue"] if entry.get("attrs")}
+
+
+def layout_inputs():
+    """rank_layouts() on the owner's CrowPanel 1.28 (ESP32-S3, 16 MB flash, 8 MB PSRAM: in no corpus file; inputs/crowpanel_128.json), with the answers it gave and without."""
+    crowpanel = br.inventory_from_record(json.load(open(os.path.join(VEC, "inputs", "crowpanel_128.json")))["record"])
+    given = lambda inventory=crowpanel, **changes: {"inventory": inventory, "answers": {}, **changes}  # noqa: E731
+    return [
+        ("the CrowPanel 1.28 with no answer: layouts by loaded pins, the 8 MB board files among them", given()),
+        ("round, colour and 1.28 answered: the round 1.28 layouts go first", given(answers={"shape": "round", "tech": "colour", "diagonal": "1.28"})),
+        ("a wrong 4.3 answer only reorders: nothing is removed", given(answers={"diagonal": "4.3"})),
+        ("an e-paper answer removes the layouts known to be colour", given(answers={"tech": "epaper"})),
+        ("an excluded board and its aliases are left out", given(exclude=["lilygo_t_display_s3", "tft_espi_setup206_lilygo_t_display_s3"])),
+        ("at most the limit", given(limit=3)),
+        ("on a C3 only spi layouts of a C3 or of no stated chip", given(br.inventory_from_record(owner_record(chip="ESP32-C3")))),
+        ("on a P4 nothing is drivable", given(br.inventory_from_record(owner_record(chip="ESP32-P4")))),
+    ]
+
+
+def confidence_inputs():
+    """Every rank_inputs() case, named as rank.json names it (the owner field units among them), and one perfect match."""
+    names = [name for name, _ in rank_inputs()]
+    return [(name, {"rank": name}) for name in names] + [
+        ("a perfect match is high whatever the shortlist says", {"rank": next(name for name in names if name.startswith("the owner's 16 MB")), "perfect": True})]
 
 
 def owner_inventory(stem):
@@ -604,7 +634,27 @@ def lamp_search_inputs(c):
         ("a silence held low is asked again at that level", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups] + [rec(first, None, level=0)])),
         ("every group dark held high and low: exhausted", c(map=m, lines=[alone_dark] + [rec(g, "dark") for g in groups] + [rec(g, "dark", level=0) for g in groups])),
         ("an OLED has no lamp", c(map=m, tech="oled")),
+        *lamp_blind_inputs(c, rec),
         ("an id the console cannot carry", c(map={"id": "x" * 40, "line": line})),
+    ]
+
+
+def lamp_blind_inputs(c, rec):
+    """The search with no map (nothing drawn, white=0): every group blinks held alone, high and then low (DEC-165); strap pins are searched like any other (DEC-161)."""
+    no_map = lambda **changes: c(display=[], **changes)  # noqa: E731
+    groups = bl.lamp_step(no_map(), json.load(open(os.path.join(ROOT, "corpus.json"))))["groups"]
+    first = groups[0]
+    half = first[:(len(first) + 1) // 2]
+    held = lambda pins, answer, **changes: rec(pins, answer, white=False, **changes)  # noqa: E731
+    return [
+        ("no map: the first group held alone with white=0, blinking", no_map()),
+        ("no map, the first group dark: the next", no_map(lines=[held(first, "dark")])),
+        ("no map, a group lit: its first half", no_map(lines=[held(first, "lit")])),
+        ("no map, the first half dark: the other half is halved", no_map(lines=[held(first, "lit"), held(half, "dark")])),
+        ("no map, one pin lit alone by elimination: found", no_map(lines=[held(first, "lit")] + [held([gpio], "dark") for gpio in first[:-1]] + [held(first[-1:], "lit")])),
+        ("no map, every group dark held high: the first group held low", no_map(lines=[held(group, "dark") for group in groups])),
+        ("no map, a group question not answered twice stops the search", no_map(lines=[held(first, None), held(first, None)])),
+        ("no map, every group dark held high and low: exhausted", no_map(lines=[held(group, "dark") for group in groups] + [held(group, "dark", level=0) for group in groups])),
     ]
 
 
@@ -1027,6 +1077,12 @@ def build():
     v["rank_small"] += [{"name": n, "in": {"inventory": inv, "corpus": small, "exclude": exclude}, "out": br.rank_pin_maps(inv, small, exclude)} for n, inv, small, exclude in exclude_inputs()]
     v["rank_explain"] = [{"name": case_name, "in": {"inventory": inventory, "corpus": None}, "out": explain_view(br.rank_pin_maps(inventory, corpus, explain=True))} for case_name, inventory in rank_inputs()] + [
         {"name": case_name, "in": {"inventory": inventory, "corpus": small}, "out": explain_view(br.rank_pin_maps(inventory, small, explain=True))} for case_name, inventory, small in small_rank_inputs()]
+    attributes = layout_attributes()
+    v["layouts"] = [{"name": name, "in": given, "out": br.rank_layouts(given["inventory"], corpus, given.get("exclude", ()), given["answers"], attributes,
+                                                                         given.get("limit", br.LAYOUT_LIMIT))} for name, given in layout_inputs()]
+    inventories = dict(rank_inputs())
+    v["confidence"] = [{"name": name, "in": given, "out": br.rank_confidence(br.rank_pin_maps(inventories[given["rank"]], corpus, explain=True), given.get("perfect", False))}
+                       for name, given in confidence_inputs()]
     decayed = [(b, sm["sample"], sm["fp"]) for b, x in bench["boards"].items() for sm in x["samples"] if sm["fp"].get("decay")]
     pairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(decayed) for (b2, s2, f2) in decayed[i + 1:]]
     undecayed = {k: x for k, x in run["record"].items() if k not in ("decay", "temp_dc", "cpu_mhz")}
