@@ -1672,10 +1672,10 @@ PROMOTE = {"v": 1, "W_QR": 1.0, "W_DIGITS": 0.5, "W_NONE": 0.25, "W_FAILED": -1.
            "DAYS": 2, "PER_BOARD": 20}
 
 
-def confirmation_weight(c):
-    """One confirmation's weight; see index.js confirmationWeight."""
-    if not _is_obj(c) or c.get("success") is not True:
-        return PROMOTE["W_FAILED"] if _is_obj(c) and c.get("success") is False else 0
+TOUCH_COUNTS = ["pass", "no", "untestable", "absent"]
+
+
+def _proof_weight(c):
     if c.get("proof") == "qr":
         return PROMOTE["W_QR"] if c.get("plausible") is True else 0
     if c.get("proof") == "digits":
@@ -1683,6 +1683,16 @@ def confirmation_weight(c):
     if c.get("proof") in ("none", "skipped"):
         return PROMOTE["W_NONE"]
     return 0
+
+
+def confirmation_weight(c):
+    """One confirmation's weight; see index.js confirmationWeight."""
+    if not _is_obj(c) or c.get("success") is not True:
+        return PROMOTE["W_FAILED"] if _is_obj(c) and c.get("success") is False else 0
+    if c.get("touch_required") is True and c.get("touch") not in TOUCH_COUNTS:
+        return 0
+    weight = _proof_weight(c)
+    return min(weight, PROMOTE["W_NONE"]) if c.get("touch_denied") is True else weight
 
 
 def promote(confirmations, library=None):

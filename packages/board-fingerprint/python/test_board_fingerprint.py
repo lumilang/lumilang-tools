@@ -21,6 +21,7 @@ import board_rail as bl  # noqa: E402
 import board_choose as bc  # noqa: E402
 import board_rank as br  # noqa: E402
 import board_setup as bs  # noqa: E402
+import board_touch as bt  # noqa: E402
 import build_corpus as bcorp  # noqa: E402
 import make_vectors as mv  # noqa: E402
 
@@ -94,6 +95,7 @@ class Vectors(unittest.TestCase):
             "observations": lambda c: bs.check_observations(c["in"]),
             "setup_rules": lambda c: bs.next_line(c["in"]["line"], c["in"]["observations"]),
             "touch_evidence": lambda c: bs.check_evidence(c["in"]),
+            "touch_judge": lambda c: bt.judge_touch(c["in"]["record"], c["in"]["context"]),
             "touch_fit": lambda c: {"fit": bs.fit_touch(c["in"]["evidence"], c["in"]["line"]),
                                     "observations": bs.evidence_observations(c["in"]["evidence"], c["in"]["line"])},
         }
@@ -185,6 +187,23 @@ class Rules(unittest.TestCase):
         text = open(os.path.join(ROOT, "library.json")).read().lower()
         for bad in ("mac", "board_hash", "serial"):
             self.assertNotIn(f'"{bad}"', text)
+
+
+class TouchGuards(unittest.TestCase):
+    def test_switching_any_guard_off_fails_a_vector(self):
+        source = open(os.path.join(HERE, "board_touch.py")).read().split("\n")
+        guards = [line.split("# guard:")[1] for line in source if "# guard:" in line]
+        self.assertGreaterEqual(len(guards), 19)
+        for guard in guards:
+            switched = lambda line: line.replace("if ", "if False and (", 1).replace(":  # guard", "):  # guard", 1)  # noqa: E731
+            mutated = "\n".join(switched(line) if line.endswith(f"# guard:{guard}") else line for line in source)
+            module = types.ModuleType("mutated_touch")
+            exec(compile(mutated, "mutated_touch.py", "exec"), module.__dict__)
+            try:
+                failed = any(norm(module.judge_touch(c["in"]["record"], c["in"]["context"])) != c["out"] for c in cases("touch_judge"))
+            except (IndexError, TypeError):
+                failed = True
+            self.assertTrue(failed, f"no vector fails with {guard} off")
 
 
 class ChooseGuards(unittest.TestCase):

@@ -36,6 +36,10 @@
       "types": "./types/choose.d.ts",
       "default": "./choose.js"
     },
+    "./touch": {
+      "types": "./types/touch.d.ts",
+      "default": "./touch.js"
+    },
     "./corpus.json": "./corpus.json",
     "./library.json": "./library.json",
     "./schema/record.v2.schema.json": "./schema/record.v2.schema.json",
@@ -50,6 +54,7 @@
     "device.js",
     "repair.js",
     "choose.js",
+    "touch.js",
     "library.json",
     "corpus.json",
     "i2c_parts.json",
@@ -61,6 +66,7 @@
     "python/board_device.py",
     "python/board_repair.py",
     "python/board_choose.py",
+    "python/board_touch.py",
     "vectors/",
     "fixtures/",
     "types/"

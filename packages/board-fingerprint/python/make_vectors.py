@@ -26,6 +26,8 @@ import board_rail as bl  # noqa: E402
 import board_rank as br  # noqa: E402
 import board_repair as brp  # noqa: E402
 import board_setup as bs  # noqa: E402
+import board_touch as bt  # noqa: E402
+import board_touch as bt  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 VEC = os.path.join(ROOT, "vectors")
@@ -177,6 +179,280 @@ def touch_inputs():
         {"name": "an invalid line is refused with valid evidence", "in": {"evidence": bad, "line": "id=t mac=1"}},
     ]
     return out
+
+
+NONCE = "tVq3x0Zr8KpLm2YdW9aBcE"
+TOUCH_MARKS = [[24, 24], [776, 24], [776, 456], [24, 456], [400, 240]]
+HUMAN_REACTION = [420, 380, 510, 465, 400, 440, 395, 480, 430, 410]
+HUMAN_HOLD = [85, 110, 64, 97, 140, 72, 120, 90, 105, 68]
+HUMAN_OFFSET = [(5, -9), (-11, 7), (3, 12), (-8, -4), (10, 6), (-6, 9), (8, -7), (-4, -11), (12, 3), (-9, 5)]
+
+
+def finger_set(marks=TOUCH_MARKS, order=(0, 1, 2, 3, 4), bus="spi", controller="XPT2046", width=800, height=480, **given):
+    """A touch/1 record of a finger on each mark in `order`, with human-sized, varied offsets, reactions and holds."""
+    reaction, hold = given.get("reaction", HUMAN_REACTION), given.get("hold", HUMAN_HOLD)
+    offset, clock, tuples = given.get("offset", HUMAN_OFFSET), 0, []
+    for step, mark in enumerate(order):
+        x, y = marks[mark][0] + offset[step][0], marks[mark][1] + offset[step][1]
+        down = clock + reaction[step]
+        raw_x, raw_y = (x * 4095 // width + 3 * step, y * 4095 // height - 2 * step) if bus == "spi" else (-1, -1)
+        tuples.append([clock, down, down + hold[step], raw_x, raw_y, x, y, 30 + 5 * step if bus == "spi" else -1, mark, 1])
+        clock = down + hold[step] + 60
+    return {"t": "touch", "v": 1, "nonce": NONCE, "bus": bus, "ctrl": controller, "w": width, "h": height, "rot": 0, "target": 48,
+            "round": False, "marks": marks, "ev": tuples, "dropped": 0}
+
+
+def genuine_context(record, **more):
+    """The server's view of a set a person made: inside its clock, and the page's arrival times lag the probe's by a steady 140 ms."""
+    last = record["ev"][-1][2] if record["ev"] else 0
+    return {"nonce": NONCE, "nonce_used": False, "elapsed_ms": last + 3000, "rx": [tap[1] + 140 + 4 * index for index, tap in enumerate(record["ev"])], **more}
+
+
+def touch_judge_inputs():
+    cases = []
+
+    def add(name, record, context="genuine", **more):
+        context = genuine_context(record, **more) if context == "genuine" else context
+        cases.append({"name": name, "in": {"record": record, "context": context}})
+
+    human = finger_set()
+    gt911 = finger_set(bus="i2c", controller="GT911")
+    four = finger_set(marks=TOUCH_MARKS[:4], order=(2, 0, 3, 1), bus="i2c", controller="FT5x06")
+    add("five finger taps on an XPT2046 pass", human)
+    add("a GT911 with no raw point and no pressure passes", gt911)
+    add("four marks in the order the server named pass without a centre mark", four, marks=four["marks"])
+    stray = [[0, 420, 505, 600, 900, 300, 300, 30, 0, 0]]
+    add("a retry round that fixes a missed mark passes", dict(human, ev=stray + [[tap[0] + 600, tap[1] + 600, tap[2] + 600] + tap[3:] for tap in human["ev"]]))
+    claimed = [human["ev"][0][:5] + [700, 100] + human["ev"][0][7:]] + human["ev"][1:]
+    add("a tap that claims a hit in the wrong place is a fail", dict(human, ev=claimed))
+
+    fast = finger_set(reaction=[60, 70, 55, 80, 65], hold=[12, 15, 10, 14, 11])
+    add("taps faster than a finger react are flagged", fast)
+    add("one tap a hundred milliseconds after its mark appeared is flagged", dict(human, ev=[human["ev"][0][:1] + [100, 185] + human["ev"][0][3:]] + human["ev"][1:]))
+    constant = finger_set(reaction=[400] * 5, hold=[90] * 5)
+    add("identical reaction and hold on every tap is flagged", constant)
+    perfect = finger_set(offset=[(0, 0)] * 5, reaction=[300] * 5, hold=[80] * 5)
+    add("a perfect grid with constant timing carries every synthetic flag", perfect)
+    add("exact mark centres with human timing are a shape flag alone", finger_set(offset=[(0, 0), (1, 0), (0, -1), (-1, 1), (0, 0)]))
+    add("the same offset from every mark is a shape flag alone", finger_set(offset=[(7, -5)] * 5))
+    same_point = [list(tap) for tap in human["ev"]]
+    for tap in same_point[:3]:
+        tap[5:7], tap[3:5] = [400, 240], [2000, 2000]
+    add("three taps on one point are flagged", dict(human, ev=same_point))
+    add("raw readings that never move 400 counts on an SPI bus are a shape flag", finger_set(bus="spi", offset=HUMAN_OFFSET) | {"ev": [tap[:3] + [2000 + 20 * index, 2000 + 15 * index] + tap[5:] for index, tap in enumerate(finger_set()["ev"])]})
+    first_up = human["ev"][0][2]
+    leap = [first_up - 300, first_up + 10, first_up + 100] + human["ev"][1][3:]
+    add("a second tap before the finger could cross the glass is flagged", dict(human, ev=[human["ev"][0], leap] + human["ev"][2:]))
+    held = human["ev"][4][:2] + [human["ev"][4][1] + 11000] + human["ev"][4][3:]
+    add("a hold of eleven seconds is a shape flag", dict(human, ev=human["ev"][:4] + [held]), elapsed_ms=60000)
+
+    add("a replayed nonce is flagged", human, nonce_used=True)
+    add("a nonce from another step is flagged", human, nonce="aaaaaaaaaaaaaaaaaaaaaa")
+    span = human["ev"][-1][2]
+    add("a span two seconds and a millisecond longer than the server's clock is flagged", human, elapsed_ms=span - 2001)
+    add("a span two seconds longer than the server's clock passes", human, elapsed_ms=span - 2000)
+    add("page gaps two seconds off the probe's gaps are flagged", human, rx=[tap[1] + 140 + (2000 if index >= 3 else 0) for index, tap in enumerate(human["ev"])])
+    add("page arrival times that run backwards are flagged", human, rx=[2000 - 100 * index for index in range(5)])
+    add("a page that stamped fewer events than the probe sent is flagged", human, rx=[500, 1500])
+    add("a pass needs no page stamps", human, rx=None)
+    backwards = [list(tap) for tap in human["ev"]]
+    backwards[2][1], backwards[2][2] = backwards[2][0] - 30, backwards[2][0] + 40
+    add("a finger down before its mark was shown is a clock regress", dict(human, ev=backwards))
+    overlap = [list(tap) for tap in human["ev"]]
+    overlap[1][1], overlap[1][2] = overlap[0][2] - 20, overlap[0][2] + 60
+    add("a tap that lands before the previous finger lifted is a clock regress", dict(human, ev=overlap))
+    add("a finger lifted before it landed is a clock regress", dict(human, ev=[human["ev"][0][:2] + [human["ev"][0][1] - 10] + human["ev"][0][3:]] + human["ev"][1:]))
+
+    add("two of five marks tapped while the owner has not stopped is unclear", dict(human, ev=human["ev"][:2]))
+    add("two of five marks tapped after the owner stopped is a fail", dict(human, ev=human["ev"][:2]), stopped=True)
+    add("no tap at all after the owner stopped is a fail", dict(human, ev=[]), stopped=True)
+    add("no tap at all is unclear", dict(human, ev=[]), None)
+
+    def moved(change):
+        return dict(human, ev=[tap[:5] + list(change(tap[5], tap[6])) + tap[7:] for tap in human["ev"]])
+
+    add("x mirrored on the way in is a fail with transform:mirror_x", moved(lambda x, y: (800 - x, y)))
+    add("y mirrored on the way in is a fail with transform:mirror_y", moved(lambda x, y: (x, 480 - y)))
+    add("both axes mirrored is a fail with transform:mirror_x+mirror_y", moved(lambda x, y: (800 - x, 480 - y)))
+    square_marks = [[24, 24], [456, 24], [456, 456], [24, 456], [240, 240]]
+    square = finger_set(marks=square_marks, width=480, height=480)
+    square_swapped = dict(square, ev=[tap[:5] + [tap[6], tap[5]] + tap[7:] for tap in square["ev"]])
+    add("x and y swapped on a square glass is a fail with transform:swap_xy", square_swapped)
+    one_off = [list(tap) for tap in human["ev"]]
+    one_off[1][5], one_off[1][6] = 40, 400
+    add("one tap in the wrong corner is a fail without a transform", dict(human, ev=one_off))
+    close = [list(tap) for tap in human["ev"]]
+    close[0][5], close[0][6] = 60, 70
+    add("a tap in the right quadrant but outside the grown box is near and unclear", dict(human, ev=close))
+    edge = [list(tap) for tap in human["ev"]]
+    edge[0][5], edge[0][6] = 24 + 36, 24 - 24
+    add("a tap on the grown box's edge is a hit", dict(human, ev=edge))
+    off_centre = [list(tap) for tap in human["ev"]]
+    off_centre[4][5], off_centre[4][6] = 400 + 80, 240 + 60
+    add("a centre tap within two targets of the centre is near and unclear", dict(human, ev=off_centre))
+    unknown = [list(tap) for tap in human["ev"]]
+    unknown[2][5] = -1
+    add("a tap with an unknown position is unclear", dict(human, ev=unknown))
+    untimed = [list(tap) for tap in human["ev"]]
+    untimed[2][1] = -1
+    add("a tap with an unknown time is unclear", dict(human, ev=untimed), rx=None)
+
+    add("a marks list the server did not draw is unclear", human, marks=[[24, 24], [776, 24], [776, 456], [24, 456], [300, 200]])
+    clustered = [[400, 240], [410, 240], [410, 250], [400, 250], [405, 245]]
+    add("marks clustered in the middle are unclear", finger_set(marks=clustered, bus="i2c", offset=[(2, 1), (-3, 2), (4, -4), (-1, 3), (3, 3)]), {})
+    add("three marks are too few", dict(human, marks=human["marks"][:3], ev=human["ev"][:3]))
+
+    add("a legacy touch line with a verdict and no version is unclear", {"t": "touch", "outcome": "passed", "hits": [[40, 30, -1], [760, 30, -1]]}, {})
+    add("an unknown version is unclear", dict(human, v=2))
+    add("a version given as text is unclear", dict(human, v="1"))
+    add("a tuple of nine values is malformed", dict(human, ev=[human["ev"][0][:9]]))
+    add("thirteen tuples are malformed", dict(human, ev=(human["ev"] * 3)[:13]))
+    add("a mark id past the marks drawn is malformed", dict(human, ev=[human["ev"][0][:8] + [5, 1]]))
+    add("a bus that is neither i2c nor spi is malformed", dict(human, bus="uart"))
+    add("a record that is not an object is unclear", ["touch"], {})
+    return cases
+
+
+NONCE = "tVq3x0Zr8KpLm2YdW9aBcE"
+TOUCH_MARKS = [[24, 24], [776, 24], [776, 456], [24, 456], [400, 240]]
+HUMAN_REACTION = [420, 380, 510, 465, 400, 440, 395, 480, 430, 410]
+HUMAN_HOLD = [85, 110, 64, 97, 140, 72, 120, 90, 105, 68]
+HUMAN_OFFSET = [(5, -9), (-11, 7), (3, 12), (-8, -4), (10, 6), (-6, 9), (8, -7), (-4, -11), (12, 3), (-9, 5)]
+
+
+def finger_set(marks=TOUCH_MARKS, order=(0, 1, 2, 3, 4), bus="spi", controller="XPT2046", width=800, height=480, **given):
+    """A touch/1 record of a finger on each mark in `order`, with human-sized, varied offsets, reactions and holds."""
+    reaction, hold = given.get("reaction", HUMAN_REACTION), given.get("hold", HUMAN_HOLD)
+    offset, clock, tuples = given.get("offset", HUMAN_OFFSET), 0, []
+    for step, mark in enumerate(order):
+        x, y = marks[mark][0] + offset[step][0], marks[mark][1] + offset[step][1]
+        down = clock + reaction[step]
+        raw_x, raw_y = (x * 4095 // width + 3 * step, y * 4095 // height - 2 * step) if bus == "spi" else (-1, -1)
+        tuples.append([clock, down, down + hold[step], raw_x, raw_y, x, y, 30 + 5 * step if bus == "spi" else -1, mark, 1])
+        clock = down + hold[step] + 60
+    return {"t": "touch", "v": 1, "nonce": NONCE, "bus": bus, "ctrl": controller, "w": width, "h": height, "rot": 0, "target": 48,
+            "round": False, "marks": marks, "ev": tuples, "dropped": 0}
+
+
+def genuine_context(record, **more):
+    """The server's view of a set a person made: inside its clock, and the page's arrival times lag the probe's by a steady 140 ms."""
+    last = record["ev"][-1][2] if record["ev"] else 0
+    return {"nonce": NONCE, "nonce_used": False, "elapsed_ms": last + 3000, "rx": [tap[1] + 140 + 4 * index for index, tap in enumerate(record["ev"])], **more}
+
+
+def touch_judge_inputs():
+    cases = []
+
+    def add(name, record, context="genuine", **more):
+        context = genuine_context(record, **more) if context == "genuine" else context
+        cases.append({"name": name, "in": {"record": record, "context": context}})
+
+    human = finger_set()
+    gt911 = finger_set(bus="i2c", controller="GT911")
+    four = finger_set(marks=TOUCH_MARKS[:4], order=(2, 0, 3, 1), bus="i2c", controller="FT5x06")
+    add("five finger taps on an XPT2046 pass", human)
+    add("a GT911 with no raw point and no pressure passes", gt911)
+    add("four marks in the order the server named pass without a centre mark", four, marks=four["marks"])
+    stray = [[0, 420, 505, 600, 900, 300, 300, 30, 0, 0]]
+    add("a retry round that fixes a missed mark passes", dict(human, ev=stray + [[tap[0] + 600, tap[1] + 600, tap[2] + 600] + tap[3:] for tap in human["ev"]]))
+    claimed = [human["ev"][0][:5] + [700, 100] + human["ev"][0][7:]] + human["ev"][1:]
+    add("a tap that claims a hit in the wrong place is a fail", dict(human, ev=claimed))
+
+    fast = finger_set(reaction=[60, 70, 55, 80, 65], hold=[12, 15, 10, 14, 11])
+    add("taps faster than a finger react are flagged", fast)
+    add("one tap a hundred milliseconds after its mark appeared is flagged", dict(human, ev=[human["ev"][0][:1] + [100, 185] + human["ev"][0][3:]] + human["ev"][1:]))
+    constant = finger_set(reaction=[400] * 5, hold=[90] * 5)
+    add("identical reaction and hold on every tap is flagged", constant)
+    perfect = finger_set(offset=[(0, 0)] * 5, reaction=[300] * 5, hold=[80] * 5)
+    add("a perfect grid with constant timing carries every synthetic flag", perfect)
+    add("exact mark centres with human timing are a shape flag alone", finger_set(offset=[(0, 0), (1, 0), (0, -1), (-1, 1), (0, 0)]))
+    add("the same offset from every mark is a shape flag alone", finger_set(offset=[(7, -5)] * 5))
+    same_point = [list(tap) for tap in human["ev"]]
+    for tap in same_point[:3]:
+        tap[5:7], tap[3:5] = [400, 240], [2000, 2000]
+    add("three taps on one point are flagged", dict(human, ev=same_point))
+    add("raw readings that never move 400 counts on an SPI bus are a shape flag", finger_set(bus="spi", offset=HUMAN_OFFSET) | {"ev": [tap[:3] + [2000 + 20 * index, 2000 + 15 * index] + tap[5:] for index, tap in enumerate(finger_set()["ev"])]})
+    first_up = human["ev"][0][2]
+    leap = [first_up - 300, first_up + 10, first_up + 100] + human["ev"][1][3:]
+    add("a second tap before the finger could cross the glass is flagged", dict(human, ev=[human["ev"][0], leap] + human["ev"][2:]))
+    held = human["ev"][4][:2] + [human["ev"][4][1] + 11000] + human["ev"][4][3:]
+    add("a hold of eleven seconds is a shape flag", dict(human, ev=human["ev"][:4] + [held]), elapsed_ms=60000)
+
+    add("a replayed nonce is flagged", human, nonce_used=True)
+    add("a nonce from another step is flagged", human, nonce="aaaaaaaaaaaaaaaaaaaaaa")
+    span = human["ev"][-1][2]
+    add("a span two seconds and a millisecond longer than the server's clock is flagged", human, elapsed_ms=span - 2001)
+    add("a span two seconds longer than the server's clock passes", human, elapsed_ms=span - 2000)
+    add("page gaps two seconds off the probe's gaps are flagged", human, rx=[tap[1] + 140 + (2000 if index >= 3 else 0) for index, tap in enumerate(human["ev"])])
+    add("page arrival times that run backwards are flagged", human, rx=[2000 - 100 * index for index in range(5)])
+    add("a page that stamped fewer events than the probe sent is flagged", human, rx=[500, 1500])
+    add("a pass needs no page stamps", human, rx=None)
+    backwards = [list(tap) for tap in human["ev"]]
+    backwards[2][1], backwards[2][2] = backwards[2][0] - 30, backwards[2][0] + 40
+    add("a finger down before its mark was shown is a clock regress", dict(human, ev=backwards))
+    overlap = [list(tap) for tap in human["ev"]]
+    overlap[1][1], overlap[1][2] = overlap[0][2] - 20, overlap[0][2] + 60
+    add("a tap that lands before the previous finger lifted is a clock regress", dict(human, ev=overlap))
+    add("a finger lifted before it landed is a clock regress", dict(human, ev=[human["ev"][0][:2] + [human["ev"][0][1] - 10] + human["ev"][0][3:]] + human["ev"][1:]))
+
+    add("two of five marks tapped while the owner has not stopped is unclear", dict(human, ev=human["ev"][:2]))
+    add("two of five marks tapped after the owner stopped is a fail", dict(human, ev=human["ev"][:2]), stopped=True)
+    add("no tap at all after the owner stopped is a fail", dict(human, ev=[]), stopped=True)
+    add("no tap at all is unclear", dict(human, ev=[]), None)
+
+    def moved(change):
+        return dict(human, ev=[tap[:5] + list(change(tap[5], tap[6])) + tap[7:] for tap in human["ev"]])
+
+    add("x mirrored on the way in is a fail with transform:mirror_x", moved(lambda x, y: (800 - x, y)))
+    add("y mirrored on the way in is a fail with transform:mirror_y", moved(lambda x, y: (x, 480 - y)))
+    add("both axes mirrored is a fail with transform:mirror_x+mirror_y", moved(lambda x, y: (800 - x, 480 - y)))
+    square_marks = [[24, 24], [456, 24], [456, 456], [24, 456], [240, 240]]
+    square = finger_set(marks=square_marks, width=480, height=480)
+    square_swapped = dict(square, ev=[tap[:5] + [tap[6], tap[5]] + tap[7:] for tap in square["ev"]])
+    add("x and y swapped on a square glass is a fail with transform:swap_xy", square_swapped)
+    one_off = [list(tap) for tap in human["ev"]]
+    one_off[1][5], one_off[1][6] = 40, 400
+    add("one tap in the wrong corner is a fail without a transform", dict(human, ev=one_off))
+    close = [list(tap) for tap in human["ev"]]
+    close[0][5], close[0][6] = 60, 70
+    add("a tap in the right quadrant but outside the grown box is near and unclear", dict(human, ev=close))
+    edge = [list(tap) for tap in human["ev"]]
+    edge[0][5], edge[0][6] = 24 + 36, 24 - 24
+    add("a tap on the grown box's edge is a hit", dict(human, ev=edge))
+    off_centre = [list(tap) for tap in human["ev"]]
+    off_centre[4][5], off_centre[4][6] = 400 + 80, 240 + 60
+    add("a centre tap within two targets of the centre is near and unclear", dict(human, ev=off_centre))
+    unknown = [list(tap) for tap in human["ev"]]
+    unknown[2][5] = -1
+    add("a tap with an unknown position is unclear", dict(human, ev=unknown))
+    untimed = [list(tap) for tap in human["ev"]]
+    untimed[2][1] = -1
+    add("a tap with an unknown time is unclear", dict(human, ev=untimed), rx=None)
+
+    add("a marks list the server did not draw is unclear", human, marks=[[24, 24], [776, 24], [776, 456], [24, 456], [300, 200]])
+    clustered = [[400, 240], [410, 240], [410, 250], [400, 250], [405, 245]]
+    add("marks clustered in the middle are unclear", finger_set(marks=clustered, bus="i2c", offset=[(2, 1), (-3, 2), (4, -4), (-1, 3), (3, 3)]), {})
+    add("three marks are too few", dict(human, marks=human["marks"][:3], ev=human["ev"][:3]))
+
+    add("a legacy touch line with a verdict and no version is unclear", {"t": "touch", "outcome": "passed", "hits": [[40, 30, -1], [760, 30, -1]]}, {})
+    add("an unknown version is unclear", dict(human, v=2))
+    add("a version given as text is unclear", dict(human, v="1"))
+    add("a tuple of nine values is malformed", dict(human, ev=[human["ev"][0][:9]]))
+    add("thirteen tuples are malformed", dict(human, ev=(human["ev"] * 3)[:13]))
+    add("a mark id past the marks drawn is malformed", dict(human, ev=[human["ev"][0][:8] + [5, 1]]))
+    add("a bus that is neither i2c nor spi is malformed", dict(human, bus="uart"))
+    clean = {"t": "touch", "v": 1, "nonce": NONCE, "bus": "none", "absent": {"scan": "clean", "pins": 4}, "ev": []}
+    add("touch absent on the probe's clean scan of the touch pins is absent", clean, {"nonce": NONCE, "nonce_used": False, "no_touch_variant": True})
+    add("absent with no variant in the board data stated is still absent", clean, {"nonce": NONCE})
+    add("absent claimed without scan evidence is unclear", dict(clean, absent=True), {"nonce": NONCE})
+    add("absent with a scan that was not clean is unclear", dict(clean, absent={"scan": "answered", "pins": 4}), {"nonce": NONCE})
+    add("absent beside taps is unclear", dict(clean, ev=human["ev"]), {"nonce": NONCE})
+    add("absent where the board data has no variant without touch is unclear", clean, {"nonce": NONCE, "no_touch_variant": False})
+    add("absent with a replayed nonce is unclear", clean, {"nonce": NONCE, "nonce_used": True})
+    add("a record that omits touch evidence is unclear", {"t": "touch", "v": 1, "nonce": NONCE}, {"nonce": NONCE})
+    add("present with every mark drawn and no tap is unclear", dict(human, ev=[]))
+    add("a record that is not an object is unclear", ["touch"], {})
+    return cases
 
 
 def golden(stem):
@@ -1231,6 +1507,8 @@ def build():
     v["touch_fit"] = [{"name": c["name"], "in": c["in"], "out": {
         "fit": bs.fit_touch(c["in"]["evidence"], c["in"]["line"]),
         "observations": bs.evidence_observations(c["in"]["evidence"], c["in"]["line"])}} for c in touch]
+    v["touch_judge"] = [{"name": c["name"], "in": c["in"], "out": bt.judge_touch(c["in"]["record"], c["in"]["context"])} for c in touch_judge_inputs()]
+    v["touch_judge"] = [{"name": c["name"], "in": c["in"], "out": bt.judge_touch(c["in"]["record"], c["in"]["context"])} for c in touch_judge_inputs()]
     # the bench: every sample with pins, against the library without that sample and without its whole board,
     # with no further step possible; plus answers on one board and the staged first step.
     q = []

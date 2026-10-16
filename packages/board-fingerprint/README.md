@@ -86,6 +86,18 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
   (`dev-35984978-esp32-classic`). `test/golden.test.js` reads each losslessly into `inventoryFromRecord`, and
   `vectors/rank_inventory.json` holds the Python twin to the same inventories.
 
+## Touch judge (`@lumilang/board-fingerprint/touch`, `python/board_touch.py`)
+
+`judgeTouch(record, context)` (`touch-judge/1`, SRV-74, SRV-75) turns a probe's or panel's touch/1 record (the marks drawn and one
+tuple per tap: shown, down, up, raw and mapped position, pressure, mark) into `{verdict: pass|fail|unclear, marks, reasons, flags,
+features, judge}`; the record's own hit bit and any outcome are never read. A record carrying `absent: {scan: "clean", pins}` (the probe's clean scan of the touch pins) is `absent`, which neither fails nor blocks; a bare claim, taps beside it or no scan evidence is `unclear`. A mark is `hit` inside the target box grown by
+max(12 px, target/4), `near` in its quadrant only, else `miss`; a miss pattern one swap or mirror explains is a fail with
+`transform:mirror_x` and the like. Flags (`replayed_nonce`, `clock_regress`, `clock_mismatch`, `too_fast`, `duplicate_point`,
+`zero_variance`, `shape`) leave the set unclear, as do a legacy line, an unknown version and near marks only. `context` carries what
+only the server knows: the step's `nonce`, `nonce_used`, `elapsed_ms`, the page's `rx` stamps, the `marks` drawn and `stopped`. The
+thresholds are `LIMITS`, starting values. Both implementations give exactly `vectors/touch_judge.json`; the Python twin's
+`# guard:` lines are each held by a vector. `confirmationWeight` takes `touch_required`, `touch` and `touch_denied`.
+
 ## Setup sessions (`@lumilang/board-fingerprint/setup`, `python/board_setup.py`)
 
 What an attempt saw and what to try next (display-fleet `research/setup-sessions-2026-10/DESIGN.md`, SRV-35, SRV-36, HW-75).

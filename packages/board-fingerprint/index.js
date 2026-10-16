@@ -1397,16 +1397,28 @@ export const PROMOTE = Object.freeze({
   v: 1, W_QR: 1.0, W_DIGITS: 0.5, W_NONE: 0.25, W_FAILED: -1.0, SCORE: 3.0, SESSIONS: 3, DAYS: 2, PER_BOARD: 20,
 });
 
-/**
- * One confirmation's weight. c: {success, proof: "qr"|"digits"|"none", plausible, digits_ok}.
- * A failure counts against; a QR scan counts only when it passed the plausibility check.
- */
-export function confirmationWeight(c) {
-  if (!isObj(c) || c.success !== true) return isObj(c) && c.success === false ? PROMOTE.W_FAILED : 0;
+/** The touch verdicts that let a success count when a touch test is required: a judged pass, the owner's no, an untestable unknown part, a scan-proven absent touch. */
+export const TOUCH_COUNTS = Object.freeze(["pass", "no", "untestable", "absent"]);
+
+/** What the proof alone is worth (see confirmationWeight). */
+function proofWeight(c) {
   if (c.proof === "qr") return c.plausible === true ? PROMOTE.W_QR : 0;
   if (c.proof === "digits") return c.digits_ok === true ? PROMOTE.W_DIGITS : 0;
   if (c.proof === "none" || c.proof === "skipped") return PROMOTE.W_NONE;
   return 0;
+}
+
+/**
+ * One confirmation's weight. c: {success, proof: "qr"|"digits"|"none", plausible, digits_ok, touch_required, touch, touch_denied}.
+ * A failure counts against; a QR scan counts only when it passed the plausibility check. When a touch test is required (SRV-75)
+ * a success weighs nothing unless `touch` is one of TOUCH_COUNTS (a judged pass, the owner's no, an untestable unknown part);
+ * `touch_denied` (the owner said no touch to a candidate that declares it) caps the weight at W_NONE.
+ */
+export function confirmationWeight(c) {
+  if (!isObj(c) || c.success !== true) return isObj(c) && c.success === false ? PROMOTE.W_FAILED : 0;
+  if (c.touch_required === true && !TOUCH_COUNTS.includes(c.touch)) return 0;
+  const weight = proofWeight(c);
+  return c.touch_denied === true ? Math.min(weight, PROMOTE.W_NONE) : weight;
 }
 
 /**
