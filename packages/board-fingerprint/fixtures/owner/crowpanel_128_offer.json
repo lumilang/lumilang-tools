@@ -1,0 +1,152 @@
+{
+ "note": "The owner's round Elecrow CrowPanel 1.28 (ESP32-S3, 16 MB flash, 8 MB octal PSRAM), a DEV probe run of 2026-10-16 after display-fleet#2439 freed GPIO 43/44, so pin 44 reads held high. The board is in no corpus file. The record is as the probe sent it, with no identifier in it; test/offer_order.test.js ranks it.",
+ "record": {
+  "t": "fp",
+  "v": 4,
+  "fw": "edbc00d",
+  "adc": {
+   "n": 16,
+   "ref": {
+    "dn": 0,
+    "up": 3198,
+    "pin": 4,
+    "both": 1499
+   },
+   "path": 1,
+   "atten": 12,
+   "scheme": [
+    "curve_fitting",
+    "curve_fitting"
+   ],
+   "pull_held": true,
+   "settle_us": 500
+  },
+  "blk": 104,
+  "con": {
+   "u0": false,
+   "usj": true
+  },
+  "fwk": "probe",
+  "i2c": [],
+  "pkg": 0,
+  "rev": 2,
+  "rst": 21,
+  "src": "probe",
+  "usb": {
+   "pid": 4097,
+   "vid": 12346
+  },
+  "chip": "ESP32-S3",
+  "pins": "0=F10 1=L00:1300,0,865~1 2=L00:1311,0,874~2 3=A10:1945,0,1494~227 4=F10:3198,0,1499~2 5=L00:1537,0,1336~85 6=L00:1338,692,954~187 7=L00:1308,657,937~176 8=F10:3198,0,1469~0 9=L00:1565,0,1374~79 10=L00:1636,0,1411~107 11=L00:1680,4,1442~116 12=F10:-,7,1507~1 13=L00:1302,702,927~197 14=F10:-,3,1511~4 15=F10:-,7,1504~1 16=F10:-,7,1494~3 17=F10:-,7,1497~1 18=F10:-,7,1489~3 19=R-- 20=R-- 21=F10 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=H11 39=H11 40=F10 41=H11 42=H11 43=H11 44=H11 45=H11 46=F10 47=F10 48=H11",
+  "race": {
+   "n": 8,
+   "fall": [
+    [
+     8,
+     [
+      0,
+      4,
+      8,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18,
+      21,
+      40,
+      46,
+      47
+     ]
+    ]
+   ],
+   "pins": [
+    0,
+    3,
+    4,
+    8,
+    12,
+    14,
+    15,
+    16,
+    17,
+    18,
+    21,
+    40,
+    46,
+    47
+   ],
+   "rise": [
+    [
+     4,
+     [
+      0,
+      4,
+      8,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18,
+      21,
+      40,
+      47
+     ],
+     [
+      46
+     ]
+    ],
+    [
+     4,
+     [
+      4,
+      8,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18,
+      21,
+      40,
+      46,
+      47
+     ],
+     [
+      0
+     ]
+    ]
+   ]
+  },
+  "cores": 2,
+  "decay": {
+   "pins": "0=u53d45a0b0i1 3=u109d69a0b0i1 4=u61d53a0b0i0 8=u45d37a0b0i1 12=u53d45a0b0i1 14=u101d85a0b0i0 15=u45d37a0b0i0 16=u45d37a0b0i1 17=u45d37a0b0i0 18=u45d37a0b0i1 21=u45d37a0b0i0 40=u21d53r26a1b0i1 46=u117d45f26a0b1i0 47=u45d37a0b0i1",
+   "input": "dedic",
+   "order": "up",
+   "polls": 64,
+   "sweep": "quick",
+   "cap_us": 1000,
+   "method": "reg",
+   "trials": 1,
+   "poll_cyc": 381,
+   "watch_us": 0,
+   "floor_cyc": 21,
+   "pull_cap_us": 1000
+  },
+  "flash": {
+   "mb": 16,
+   "dev": "4018",
+   "mfr": "ba"
+  },
+  "psram": {
+   "mb": 8,
+   "src": "efuse",
+   "vid": null,
+   "mode": "oct"
+  },
+  "strap": 24,
+  "cpu_mhz": 160,
+  "temp_dc": 298
+ }
+}

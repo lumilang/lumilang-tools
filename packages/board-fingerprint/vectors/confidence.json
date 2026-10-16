@@ -10,50 +10,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -70,7 +84,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": false,
      "pct": null,
      "tier": null
@@ -78,42 +94,54 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -130,50 +158,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -191,7 +233,8 @@
     "session": {
      "level": "low",
      "basis": [
-      "i2c"
+      "i2c",
+      "pins"
      ],
      "tie": false,
      "pct": null,
@@ -201,7 +244,8 @@
      {
       "level": "low",
       "basis": [
-       "i2c"
+       "i2c",
+       "pins"
       ],
       "tie": false,
       "pct": null,
@@ -209,35 +253,45 @@
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -271,7 +325,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": false,
      "pct": null,
      "tier": null
@@ -279,14 +335,18 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -303,50 +363,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -363,7 +437,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": true,
      "pct": null,
      "tier": null
@@ -371,42 +447,54 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -423,7 +511,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": false,
      "pct": null,
      "tier": null
@@ -431,42 +521,54 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -500,50 +602,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -560,50 +676,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -620,50 +750,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -709,21 +853,27 @@
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -740,50 +890,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -800,50 +964,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -860,7 +1038,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": true,
      "pct": null,
      "tier": null
@@ -868,42 +1048,54 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -921,7 +1113,8 @@
     "session": {
      "level": "medium",
      "basis": [
-      "i2c"
+      "i2c",
+      "pins"
      ],
      "tie": false,
      "pct": null,
@@ -931,7 +1124,8 @@
      {
       "level": "medium",
       "basis": [
-       "i2c"
+       "i2c",
+       "pins"
       ],
       "tie": false,
       "pct": null,
@@ -939,35 +1133,45 @@
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -984,7 +1188,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": false,
      "pct": null,
      "tier": null
@@ -992,35 +1198,45 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1056,7 +1272,9 @@
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1071,7 +1289,7 @@
      {
       "level": "low",
       "basis": [],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -1102,7 +1320,8 @@
     "session": {
      "level": "medium",
      "basis": [
-      "i2c"
+      "i2c",
+      "pins"
      ],
      "tie": false,
      "pct": null,
@@ -1112,7 +1331,8 @@
      {
       "level": "medium",
       "basis": [
-       "i2c"
+       "i2c",
+       "pins"
       ],
       "tie": false,
       "pct": null,
@@ -1120,35 +1340,45 @@
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1166,7 +1396,8 @@
     "session": {
      "level": "medium",
      "basis": [
-      "i2c"
+      "i2c",
+      "pins"
      ],
      "tie": false,
      "pct": null,
@@ -1176,7 +1407,8 @@
      {
       "level": "medium",
       "basis": [
-       "i2c"
+       "i2c",
+       "pins"
       ],
       "tie": false,
       "pct": null,
@@ -1184,35 +1416,45 @@
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1229,50 +1471,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1289,50 +1545,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1349,50 +1619,64 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
-     "tie": false,
+     "basis": [
+      "pins"
+     ],
+     "tie": true,
      "pct": null,
      "tier": null
     },
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1449,14 +1733,18 @@
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1474,7 +1762,8 @@
     "session": {
      "level": "medium",
      "basis": [
-      "i2c"
+      "i2c",
+      "pins"
      ],
      "tie": false,
      "pct": null,
@@ -1484,7 +1773,8 @@
      {
       "level": "medium",
       "basis": [
-       "i2c"
+       "i2c",
+       "pins"
       ],
       "tie": false,
       "pct": null,
@@ -1492,35 +1782,45 @@
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1538,7 +1838,8 @@
     "session": {
      "level": "medium",
      "basis": [
-      "i2c"
+      "i2c",
+      "pins"
      ],
      "tie": false,
      "pct": null,
@@ -1548,7 +1849,8 @@
      {
       "level": "medium",
       "basis": [
-       "i2c"
+       "i2c",
+       "pins"
       ],
       "tie": false,
       "pct": null,
@@ -1556,35 +1858,45 @@
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": true,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1601,7 +1913,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": false,
      "pct": null,
      "tier": null
@@ -1609,42 +1923,54 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1661,7 +1987,9 @@
     "version": "confidence/1",
     "session": {
      "level": "low",
-     "basis": [],
+     "basis": [
+      "pins"
+     ],
      "tie": false,
      "pct": null,
      "tier": null
@@ -1669,42 +1997,54 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1732,42 +2072,54 @@
     "candidates": [
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
+      "basis": [
+       "pins"
+      ],
+      "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null

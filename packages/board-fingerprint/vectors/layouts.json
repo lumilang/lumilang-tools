@@ -390,26 +390,6 @@
     "layouts": [
      {
       "rank": 1,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 15,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
-     },
-     {
-      "rank": 2,
-      "id": "esp32_s3touchlcd4p3",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 12,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B"
-     },
-     {
-      "rank": 3,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -419,51 +399,71 @@
       "also_known_as": ""
      },
      {
+      "rank": 2,
+      "id": "tft_espi_setup70h_esp32_s3_gc9a01",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 3,
+      "id": "waveshare_esp32_s3_touch_lcd_35",
+      "controller": "ST7796",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "ESP32-S3-Touch-LCD-3.5"
+     },
+     {
       "rank": 4,
-      "id": "esp32_4827s043",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 11,
+      "id": "esp32_1732s019",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 5,
-      "id": "esp32_4827s043c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 11,
+      "id": "esp32_2424012",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
-      "also_known_as": "ESP32-4827S043C"
+      "also_known_as": ""
      },
      {
       "rank": 6,
-      "id": "esp32_8048s070",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 11,
+      "id": "esp32_s3_usb_otg",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 7,
-      "id": "esp32_8048s070c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 11,
+      "id": "lilygo_t_display_s3",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 8,
       "board": null,
       "source": "layout",
-      "also_known_as": "ESP32-8048S070C"
+      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
      },
      {
       "rank": 8,
-      "id": "tft_espi_setup207_lilygo_t_hmi",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 11,
+      "id": "lilygo_t_track",
+      "controller": "JD9613",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
@@ -914,16 +914,6 @@
      },
      {
       "rank": 6,
-      "id": "zx2d10ge10r_v4848",
-      "controller": "ST7701",
-      "bus": "rgb",
-      "score": 10,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 7,
       "id": "waveshare_esp32_s3_touch_lcd_35",
       "controller": "ST7796",
       "bus": "spi",
@@ -933,14 +923,24 @@
       "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      },
      {
-      "rank": 8,
-      "id": "dis08070h",
-      "controller": "EK9716BD3+EK73002ACGB",
-      "bus": "rgb",
-      "score": 9,
+      "rank": 7,
+      "id": "tft_espi_setup205_esp32_touchdown_s3",
+      "controller": "ILI9488",
+      "bus": "i80",
+      "score": 6,
       "board": null,
       "source": "layout",
-      "also_known_as": "board file, unverified"
+      "also_known_as": ""
+     },
+     {
+      "rank": 8,
+      "id": "atd35s3",
+      "controller": "unknown",
+      "bus": "spi",
+      "score": 6,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
      }
     ]
    }
@@ -1336,56 +1336,6 @@
     "layouts": [
      {
       "rank": 1,
-      "id": "esp32_s3touchlcd4p3",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 12,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B"
-     },
-     {
-      "rank": 2,
-      "id": "esp32_4827s043",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 11,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 3,
-      "id": "esp32_4827s043c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 11,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "ESP32-4827S043C"
-     },
-     {
-      "rank": 4,
-      "id": "zx3d95ce01s_tr",
-      "controller": "GC9503V",
-      "bus": "rgb",
-      "score": 11,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 5,
-      "id": "esp32_4827a043",
-      "controller": "NV3041A",
-      "bus": "i80",
-      "score": 10,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 6,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -1395,7 +1345,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 7,
+      "rank": 2,
       "id": "waveshare_esp32_s3_touch_lcd_35",
       "controller": "ST7796",
       "bus": "spi",
@@ -1405,11 +1355,61 @@
       "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      },
      {
-      "rank": 8,
-      "id": "gs_t3e",
-      "controller": "ST7701",
+      "rank": 3,
+      "id": "nm-epd-420",
+      "controller": "SSD1683",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "board file, unverified"
+     },
+     {
+      "rank": 4,
+      "id": "atd35s3",
+      "controller": "unknown",
+      "bus": "spi",
+      "score": 6,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 5,
+      "id": "esp32_s3touchlcd4p3",
+      "controller": "ST7262",
       "bus": "rgb",
-      "score": 10,
+      "score": 6,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B"
+     },
+     {
+      "rank": 6,
+      "id": "tamc_termod_s3",
+      "controller": "unknown",
+      "bus": "spi",
+      "score": 6,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 7,
+      "id": "tft_espi_setup205_esp32_touchdown_s3",
+      "controller": "ILI9488",
+      "bus": "i80",
+      "score": 6,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 8,
+      "id": "zx7d00ce01s",
+      "controller": "unknown",
+      "bus": "rgb",
+      "score": 5,
       "board": null,
       "source": "layout",
       "also_known_as": ""
@@ -1828,26 +1828,6 @@
      },
      {
       "rank": 3,
-      "id": "dis08070h",
-      "controller": "EK9716BD3+EK73002ACGB",
-      "bus": "rgb",
-      "score": 9,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 4,
-      "id": "tamc_termod_s3",
-      "controller": "unknown",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 5,
       "id": "atd35s3",
       "controller": "unknown",
       "bus": "spi",
@@ -1857,8 +1837,8 @@
       "also_known_as": ""
      },
      {
-      "rank": 6,
-      "id": "heltec_vision_master_t190",
+      "rank": 4,
+      "id": "tamc_termod_s3",
       "controller": "unknown",
       "bus": "spi",
       "score": 6,
@@ -1867,11 +1847,31 @@
       "also_known_as": ""
      },
      {
-      "rank": 7,
+      "rank": 5,
       "id": "atd147_s3",
       "controller": "unknown",
       "bus": "spi",
-      "score": 4,
+      "score": 0,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 6,
+      "id": "dis08070h",
+      "controller": "EK9716BD3+EK73002ACGB",
+      "bus": "rgb",
+      "score": 0,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "board file, unverified"
+     },
+     {
+      "rank": 7,
+      "id": "heltec_vision_master_t190",
+      "controller": "unknown",
+      "bus": "spi",
+      "score": 0,
       "board": null,
       "source": "layout",
       "also_known_as": ""
@@ -1881,7 +1881,7 @@
       "id": "pcbcupid_cypher",
       "controller": "unknown",
       "bus": "spi",
-      "score": 2,
+      "score": 0,
       "board": null,
       "source": "layout",
       "also_known_as": ""
@@ -2282,16 +2282,6 @@
     "layouts": [
      {
       "rank": 1,
-      "id": "esp32_s3touchlcd4p3",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 12,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B"
-     },
-     {
-      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -2301,64 +2291,74 @@
       "also_known_as": ""
      },
      {
-      "rank": 3,
-      "id": "esp32_4827s043",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 11,
+      "rank": 2,
+      "id": "tft_espi_setup70h_esp32_s3_gc9a01",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 10,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
-      "rank": 4,
-      "id": "esp32_4827s043c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 11,
+      "rank": 3,
+      "id": "waveshare_esp32_s3_touch_lcd_35",
+      "controller": "ST7796",
+      "bus": "spi",
+      "score": 10,
       "board": null,
       "source": "layout",
-      "also_known_as": "ESP32-4827S043C"
+      "also_known_as": "ESP32-S3-Touch-LCD-3.5"
+     },
+     {
+      "rank": 4,
+      "id": "esp32_1732s019",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
      },
      {
       "rank": 5,
-      "id": "esp32_8048s070",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 11,
+      "id": "esp32_2424012",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 6,
-      "id": "esp32_8048s070c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 11,
+      "id": "esp32_s3_usb_otg",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
-      "also_known_as": "ESP32-8048S070C"
+      "also_known_as": ""
      },
      {
       "rank": 7,
-      "id": "tft_espi_setup207_lilygo_t_hmi",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 11,
+      "id": "lilygo_t_track",
+      "controller": "JD9613",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 8,
-      "id": "zx3d95ce01s_tr",
-      "controller": "GC9503V",
-      "bus": "rgb",
-      "score": 11,
+      "id": "m5dial",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
-      "also_known_as": ""
+      "also_known_as": "board file, unverified"
      }
     ]
    }
@@ -2753,26 +2753,6 @@
     "layouts": [
      {
       "rank": 1,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 15,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
-     },
-     {
-      "rank": 2,
-      "id": "esp32_s3touchlcd4p3",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 12,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B"
-     },
-     {
-      "rank": 3,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -2780,6 +2760,26 @@
       "board": null,
       "source": "layout",
       "also_known_as": ""
+     },
+     {
+      "rank": 2,
+      "id": "tft_espi_setup70h_esp32_s3_gc9a01",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": ""
+     },
+     {
+      "rank": 3,
+      "id": "waveshare_esp32_s3_touch_lcd_35",
+      "controller": "ST7796",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      }
     ]
    }
@@ -4120,83 +4120,83 @@
     "layouts": [
      {
       "rank": 1,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 15,
+      "id": "lilygo_t_qt_pro",
+      "controller": "GC9107",
+      "bus": "spi",
+      "score": 10,
       "board": null,
       "source": "layout",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
+      "also_known_as": ""
      },
      {
       "rank": 2,
-      "id": "tft_espi_setup207_lilygo_t_hmi",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 11,
+      "id": "tft_espi_setup70h_esp32_s3_gc9a01",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 10,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 3,
-      "id": "arduino_esp32_s3_box",
-      "controller": "ILI9342",
+      "id": "esp32_1732s019",
+      "controller": "ST7789",
       "bus": "spi",
-      "score": 10,
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 4,
-      "id": "esp-box-lite",
-      "controller": "ST7789",
+      "id": "esp32_2424012",
+      "controller": "GC9A01",
       "bus": "spi",
-      "score": 10,
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 5,
-      "id": "esp32_4827s043",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 10,
+      "id": "esp32_s3_usb_otg",
+      "controller": "ST7789",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 6,
-      "id": "esp32_4827s043c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 10,
+      "id": "lilygo_t_display_s3",
+      "controller": "ST7789",
+      "bus": "i80",
+      "score": 8,
       "board": null,
       "source": "layout",
-      "also_known_as": "ESP32-4827S043C"
+      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
      },
      {
       "rank": 7,
-      "id": "esp32_8048s070",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 10,
+      "id": "lilygo_t_track",
+      "controller": "JD9613",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
       "also_known_as": ""
      },
      {
       "rank": 8,
-      "id": "esp32_8048s070c",
-      "controller": "ST7262",
-      "bus": "rgb",
-      "score": 10,
+      "id": "m5dial",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
       "board": null,
       "source": "layout",
-      "also_known_as": "ESP32-8048S070C"
+      "also_known_as": "board file, unverified"
      }
     ]
    }

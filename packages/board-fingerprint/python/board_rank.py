@@ -15,7 +15,10 @@ EXPLAIN_VERSION = "rank-explain/1"
 EXPLAIN_RULED_OUT_MAX = 8
 EXPLAIN_ADDRESSES_MAX = 8
 TRY_LIMIT = 6
-DECIDES_PINS, ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV = 8, 150, 2000, 250, 2900
+ADC_GROUND_MV, PULLUP_LIFT_MV, DIVIDER_FLOOR_MV, DIVIDER_CEIL_MV = 150, 2000, 250, 2900
+# MR-52: pins an ESP32-S3 board loads whatever its display (USB 19/20, the 38-48 cluster of JTAG, console UART and straps) credit no map; a map needs MIN_CREDITED_PINS of the others loaded before any scores.
+COMMON_PINS = {"ESP32-S3": (19, 20, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48)}
+MIN_CREDITED_PINS = 3
 # Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`.
 MEMORY_TOLERANCE_MB = 1
 WEAK_BELOW = 2
@@ -162,6 +165,10 @@ def _counts_against(inv, pin, state):
     return state == "reserved" and not (pin in CONSOLE_PINS.get(inv.get("chip"), []) and (inv.get("con") or {}).get("u0") is not True)
 
 
+def _is_common(inv, pin):
+    return pin in COMMON_PINS.get(inv.get("chip"), ())
+
+
 def _score(c, inv, gate_bus, driving=False):
     def no(why, pin=-1):
         return {"score": -1, "why": why, "pin": pin}
@@ -170,7 +177,7 @@ def _score(c, inv, gate_bus, driving=False):
     if gate_bus and not bus_drivable(c["bus"], inv["chip"]):
         return no("bus")
     taken = set(inv.get("taken") or [])
-    s = 0
+    s = credited = 0
     for pins, data in ((c["sig"][:8], False), (c["data"][:c["data_width"]], True)):
         for pin in pins:
             if pin < 0 or pin > 48:
@@ -180,9 +187,10 @@ def _score(c, inv, gate_bus, driving=False):
                 return no("reserved", pin)
             if pin in taken:
                 return no("taken", pin)
-            if _scores_as_loaded(st, data):
+            if _scores_as_loaded(st, data) and not _is_common(inv, pin):
                 s += 1 if data else 2
-    return {"score": s, "why": "ok", "pin": -1}
+                credited += 1
+    return {"score": s if credited >= MIN_CREDITED_PINS else 0, "why": "ok", "pin": -1}
 
 
 def _agrees(c, f):
@@ -239,7 +247,7 @@ def _pin_matches(inv, corpus):
         tier = backlight_tier(_state(inv, bl, "unusable"), r.get("mv", -1), r.get("mv_up", -1)) if bl >= 0 else "never"
         agreed = loaded == len(claimed) and tier != "never"
         out.append({"id": b["id"], "loaded": loaded, "of": len(claimed), "backlight": bl, "bl_tier": tier, "agreed": agreed})
-        if agreed or len(claimed) <= DECIDES_PINS:
+        if agreed and _score(b, inv, True)["score"] > 0:
             kept.append(b)
     return out, ruled_out, kept
 
@@ -332,7 +340,7 @@ MEASURED_ASPECTS = ("touch_pins", "i2c", "pins", "strap")
 
 def _evidence(verdict):
     """rank.js evidence(): the measured aspects agreeing; chip and memory sizes never rank."""
-    return sum(1 for aspect in MEASURED_ASPECTS if verdict["aspects"][aspect] == "agree")
+    return sum(1 for aspect in MEASURED_ASPECTS if aspect != "pins" and verdict["aspects"][aspect] == "agree")
 
 
 def _agree_count(aspects):
@@ -408,6 +416,8 @@ def agreement(inv, board_file, fit=None, rarity=None):
     if fit and fit["why"] in ("reserved", "taken"):
         why = "is reserved or not measured" if fit["why"] == "reserved" else "was taken by an answer"
         contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])
+    elif fit and fit["score"] > 0:
+        aspects["pins"] = "agree"
     auxiliary = len(_auxiliary_agreeing(inv, board_file))
     if auxiliary:
         aspects["aux"] = "agree"
@@ -613,9 +623,12 @@ def _explain_refusal(corpus, matched):
 
 
 def _loaded_pins(candidate, inventory):
+    """rank.js loadedPins(): the map's loaded pins that can credit it (signal, data) and the common ones that cannot."""
     def loaded(pins, is_data):
         return [pin for pin in pins if 0 <= pin <= 48 and _scores_as_loaded(_state(inventory, pin), is_data)]
-    return loaded(candidate["sig"][:8], False), loaded(candidate["data"][:candidate["data_width"]], True)
+    signal, data = loaded(candidate["sig"][:8], False), loaded(candidate["data"][:candidate["data_width"]], True)
+    return ([pin for pin in signal if not _is_common(inventory, pin)], [pin for pin in data if not _is_common(inventory, pin)],
+            [pin for pin in signal + data if _is_common(inventory, pin)])
 
 
 def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, cut):
@@ -643,9 +656,9 @@ def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, cut):
         return {"board_pair": declared, "record_pair": [bus["sda"], bus["scl"]] if bus else None, "seen": capped(seen),
                 "declared": capped([device["addr"] for device in devices]), "matched": capped([address for address in seen if _declared_at(devices, address)]), "weight": weight}
     if name == "pins":
-        signal, data = _loaded_pins(candidate, inventory)
+        signal, data, common = _loaded_pins(candidate, inventory)
         claimed = len([pin for pin in candidate["sig"][:8] if pin >= 0]) + len([pin for pin in candidate["data"][:candidate["data_width"]] if pin >= 0])
-        return {"signal_loaded": signal, "data_loaded": data, "claimed": claimed,
+        return {"signal_loaded": signal, "data_loaded": data, "common_loaded": common, "claimed": claimed,
                 "failed": {"rule": fit["why"], "pin": fit["pin"]} if fit and fit["why"] != "ok" else None}
     if name == "aux":
         return {"stated": board_file.get("aux") or [], "agreeing": _auxiliary_agreeing(inventory, board_file)}
@@ -676,8 +689,7 @@ def _explain_ranking(inventory, corpus, maps, files, fits, agreements, confirmed
             else:
                 step = decisive(index, following, row["source"] == "corpus")
                 above = {"id": maps[following]["id"], **step, "rule": STEP_RULES.get(step["step"], "higher first")}
-        signal, data = _loaded_pins(maps[index], inventory)
-        aspects = {name: {"verdict": row["aspects"][name], "points": 2 * len(signal) + len(data) if name == "pins" else 0, "evidence": evidence_for(name, index)} for name in ASPECTS}
+        aspects = {name: {"verdict": row["aspects"][name], "points": max(0, fits[index]["score"]) if name == "pins" else 0, "evidence": evidence_for(name, index)} for name in ASPECTS}
         board_file = files.get(maps[index]["id"]) or maps[index]
         touch = _declared_touch(board_file)
         testable = bool(touch and touch[0] >= 0) or bool(board_file.get("i2c"))
