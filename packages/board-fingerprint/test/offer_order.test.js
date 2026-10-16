@@ -1,4 +1,4 @@
-// The offer order on an S3 whose own board is in no corpus file: a board file is led by the pins it measures that only it shares, not by pins every S3 loads. @req SRV-77 @req SRV-78
+// The offer order on an S3 whose own board is in no corpus file: a board file is led by the pins it measures that only it shares, not by pins every S3 loads. @req SRV-81 @req SRV-78
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";

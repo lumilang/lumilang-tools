@@ -1,7 +1,7 @@
 // The probe's shortlist, moved to the server (decided 2026-10-13: the API ranks, the probe measures): the candidate pin
 // maps of corpus.json scored against a pin inventory; the probe no longer ranks, and unlike it a data line held low rules
 // no map out. python/board_rank.py is its twin; both are held to vectors/rank.json, and test/rank.test.js to the
-// shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38 @req SRV-77 @req SRV-78 @req SRV-79
+// shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38 @req SRV-81 @req SRV-78 @req SRV-79
 
 import { classifyAnswer, i2cScans, identityFamily, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import { decayClass, driveOrder, foldDecay, parseDecayPins, parsePins } from "./index.js";
@@ -12,7 +12,7 @@ export const EXPLAIN_VERSION = "rank-explain/1";
 export const EXPLAIN_CAP = Object.freeze({ RULED_OUT: 8, ADDRESSES: 8 });
 /** discover.c TRY_LIMIT and the backlight tier's millivolt bounds. */
 export const TRY_LIMIT = 6;
-/** MR-52: pins an ESP32-S3 board loads whatever its display (USB 19/20, the 38-48 cluster of JTAG, console UART and straps that reads held high on the owner's records) credit no map. @req SRV-77 */
+/** MR-52: pins an ESP32-S3 board loads whatever its display (USB 19/20, the 38-48 cluster of JTAG, console UART and straps that reads held high on the owner's records) credit no map. @req SRV-81 */
 export const COMMON_PINS = Object.freeze({ "ESP32-S3": Object.freeze([19, 20, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]) });
 /** MR-52: the loaded pins outside COMMON_PINS a map needs before any of them scores; with fewer its score is 0 and its pins aspect stays unknown. */
 export const MIN_CREDITED_PINS = 3;
