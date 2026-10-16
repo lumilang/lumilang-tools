@@ -1,0 +1,262 @@
+{
+  "document": "excavator",
+  "keys": [
+    {
+      "key": "status_text",
+      "role": "read",
+      "type": "text",
+      "range": "unknown",
+      "unit": "unknown",
+      "default": "All systems normal",
+      "label": "unknown",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "eng_oil_bar",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "bar",
+      "default": 4.1,
+      "label": "Engine oil",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "coolant_c",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "°C",
+      "default": 88,
+      "label": "Coolant",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "eng_rpm",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "rpm",
+      "default": 1850,
+      "label": "Engine",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "p1_bar",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "bar",
+      "default": 286,
+      "label": "Pump P1",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "p2_bar",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "bar",
+      "default": 254,
+      "label": "Pump P2",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "pilot_bar",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "bar",
+      "default": 38,
+      "label": "Pilot",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "hyd_oil_c",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "°C",
+      "default": 64,
+      "label": "Hyd oil",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "boom_bar",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "bar",
+      "default": 212,
+      "label": "Boom cyl",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "arm_bar",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "bar",
+      "default": 178,
+      "label": "Arm cyl",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "bucket_bar",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "bar",
+      "default": 236,
+      "label": "Bucket cyl",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "fuel_pct",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "%",
+      "default": 64,
+      "label": "Fuel",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "def_pct",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "%",
+      "default": 48,
+      "label": "DEF",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "batt_v",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "V",
+      "default": 27.8,
+      "label": "Battery",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "hours",
+      "role": "read",
+      "type": "number",
+      "range": "unknown",
+      "unit": "h",
+      "default": 4812,
+      "label": "Hours",
+      "emit": "none",
+      "writers": []
+    },
+    {
+      "key": "boom_deg",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": -10,
+        "hi": 60,
+        "step": 1
+      },
+      "unit": "unknown",
+      "default": 28,
+      "label": "unknown",
+      "emit": "boom.set",
+      "writers": [
+        {
+          "node": "drag_boom",
+          "by": "drag",
+          "emit": "boom.set"
+        }
+      ]
+    },
+    {
+      "key": "arm_deg",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": 30,
+        "hi": 150,
+        "step": 1
+      },
+      "unit": "unknown",
+      "default": 82,
+      "label": "unknown",
+      "emit": "arm.set",
+      "writers": [
+        {
+          "node": "drag_arm",
+          "by": "drag",
+          "emit": "arm.set"
+        }
+      ]
+    },
+    {
+      "key": "bucket_deg",
+      "role": "write",
+      "type": "number",
+      "range": {
+        "lo": 0,
+        "hi": 130,
+        "step": 1
+      },
+      "unit": "unknown",
+      "default": 95,
+      "label": "unknown",
+      "emit": "bucket.set",
+      "writers": [
+        {
+          "node": "drag_bkt",
+          "by": "drag",
+          "emit": "bucket.set"
+        }
+      ]
+    },
+    {
+      "key": "grab",
+      "role": "write",
+      "type": "unknown",
+      "range": "unknown",
+      "unit": "unknown",
+      "default": "unknown",
+      "label": "unknown",
+      "emit": "none",
+      "writers": [
+        {
+          "node": "drag_boom_h",
+          "by": "tap set",
+          "emit": "none"
+        },
+        {
+          "node": "drag_arm_h",
+          "by": "tap set",
+          "emit": "none"
+        },
+        {
+          "node": "drag_bkt_h",
+          "by": "tap set",
+          "emit": "none"
+        }
+      ]
+    }
+  ],
+  "derived": [],
+  "verbs": []
+}

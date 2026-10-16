@@ -15,6 +15,7 @@
     "lumilanglib.js",
     "libload.js",
     "libcheck.js",
-    "libcli.js"
+    "libcli.js",
+    "lumilanginterface.js"
   ]
 }

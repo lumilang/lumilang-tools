@@ -1,0 +1,102 @@
+# DRAFT for audio_mixer: replace each {{placeholder}} with an exposed entity or service, then delete this line.
+bindings:
+  # A / B; range -50..50 step 1; unit unknown; write
+  xf: "{{entity_xf}}"
+  # MASTER; range -60..10 step 0.5; unit unknown; write
+  master.v: "{{entity_master_v}}"
+  # CH 1; range -60..10 step 0.5; unit unknown; write
+  ch1.fader.v: "{{entity_ch1_fader_v}}"
+  # CH 1 / GAIN; range -12..12 step 0.5; unit unknown; write
+  ch1.gain.v: "{{entity_ch1_gain_v}}"
+  # CH 1 / EQ; range -12..12 step 0.5; unit unknown; write
+  ch1.eq.v: "{{entity_ch1_eq_v}}"
+  # CH 2; range -60..10 step 0.5; unit unknown; write
+  ch2.fader.v: "{{entity_ch2_fader_v}}"
+  # CH 2 / GAIN; range -12..12 step 0.5; unit unknown; write
+  ch2.gain.v: "{{entity_ch2_gain_v}}"
+  # CH 2 / EQ; range -12..12 step 0.5; unit unknown; write
+  ch2.eq.v: "{{entity_ch2_eq_v}}"
+  # CH 3; range -60..10 step 0.5; unit unknown; write
+  ch3.fader.v: "{{entity_ch3_fader_v}}"
+  # CH 3 / GAIN; range -12..12 step 0.5; unit unknown; write
+  ch3.gain.v: "{{entity_ch3_gain_v}}"
+  # CH 3 / EQ; range -12..12 step 0.5; unit unknown; write
+  ch3.eq.v: "{{entity_ch3_eq_v}}"
+  # CH 4; range -60..10 step 0.5; unit unknown; write
+  ch4.fader.v: "{{entity_ch4_fader_v}}"
+  # CH 4 / GAIN; range -12..12 step 0.5; unit unknown; write
+  ch4.gain.v: "{{entity_ch4_gain_v}}"
+  # CH 4 / EQ; range -12..12 step 0.5; unit unknown; write
+  ch4.eq.v: "{{entity_ch4_eq_v}}"
+actions:
+  # A / B; reports xf (value)
+  xf.set:
+    - action: "{{service_xf}}"
+      target: {entity_id: "{{entity_xf}}"}
+  # MASTER; reports master.v (value)
+  master.v.set:
+    - action: "{{service_master_v}}"
+      target: {entity_id: "{{entity_master_v}}"}
+  # CH 1; reports ch1.fader.v (value)
+  ch1.fader.v.set:
+    - action: "{{service_ch1_fader_v}}"
+      target: {entity_id: "{{entity_ch1_fader_v}}"}
+  # CH 1 / GAIN; reports ch1.gain.v (value)
+  ch1.gain.v.set:
+    - action: "{{service_ch1_gain_v}}"
+      target: {entity_id: "{{entity_ch1_gain_v}}"}
+  # CH 1 / EQ; reports ch1.eq.v (value)
+  ch1.eq.v.set:
+    - action: "{{service_ch1_eq_v}}"
+      target: {entity_id: "{{entity_ch1_eq_v}}"}
+  # CH 2; reports ch2.fader.v (value)
+  ch2.fader.v.set:
+    - action: "{{service_ch2_fader_v}}"
+      target: {entity_id: "{{entity_ch2_fader_v}}"}
+  # CH 2 / GAIN; reports ch2.gain.v (value)
+  ch2.gain.v.set:
+    - action: "{{service_ch2_gain_v}}"
+      target: {entity_id: "{{entity_ch2_gain_v}}"}
+  # CH 2 / EQ; reports ch2.eq.v (value)
+  ch2.eq.v.set:
+    - action: "{{service_ch2_eq_v}}"
+      target: {entity_id: "{{entity_ch2_eq_v}}"}
+  # CH 3; reports ch3.fader.v (value)
+  ch3.fader.v.set:
+    - action: "{{service_ch3_fader_v}}"
+      target: {entity_id: "{{entity_ch3_fader_v}}"}
+  # CH 3 / GAIN; reports ch3.gain.v (value)
+  ch3.gain.v.set:
+    - action: "{{service_ch3_gain_v}}"
+      target: {entity_id: "{{entity_ch3_gain_v}}"}
+  # CH 3 / EQ; reports ch3.eq.v (value)
+  ch3.eq.v.set:
+    - action: "{{service_ch3_eq_v}}"
+      target: {entity_id: "{{entity_ch3_eq_v}}"}
+  # CH 4; reports ch4.fader.v (value)
+  ch4.fader.v.set:
+    - action: "{{service_ch4_fader_v}}"
+      target: {entity_id: "{{entity_ch4_fader_v}}"}
+  # CH 4 / GAIN; reports ch4.gain.v (value)
+  ch4.gain.v.set:
+    - action: "{{service_ch4_gain_v}}"
+      target: {entity_id: "{{entity_ch4_gain_v}}"}
+  # CH 4 / EQ; reports ch4.eq.v (value)
+  ch4.eq.v.set:
+    - action: "{{service_ch4_eq_v}}"
+      target: {entity_id: "{{entity_ch4_eq_v}}"}
+state:
+  xf: 0
+  master.v: 0
+  ch1.fader.v: 0
+  ch1.gain.v: 3
+  ch1.eq.v: 0
+  ch2.fader.v: -6
+  ch2.gain.v: 0
+  ch2.eq.v: 2.5
+  ch3.fader.v: 4
+  ch3.gain.v: -3
+  ch3.eq.v: -4
+  ch4.fader.v: -12
+  ch4.gain.v: 6
+  ch4.eq.v: 0

@@ -1,0 +1,390 @@
+{
+  "lumilang": 1,
+  "id": "audio_mixer",
+  "classes": {
+    "strip": { "background_color": "surface_1", "border_radius": "1.5mm", "padding": "1mm" },
+    "name": { "font": "label", "text_align": "center" },
+    "cap": {
+      "background_color": "surface_3",
+      "gradient_to": "surface_1",
+      "gradient_direction": "to_bottom",
+      "border_width": 1,
+      "border_color": "outline",
+      "border_radius": "1mm",
+      "while": [{ "state": "dragging", "border_color": "accent" }]
+    }
+  },
+  "components": {
+    "knob": {
+      "params": { "label": null, "lo": -12, "hi": 12 },
+      "root": {
+        "type": "col",
+        "gap": "0.3mm",
+        "align": "center",
+        "children": [
+          {
+            "type": "box",
+            "id": "k",
+            "width": "12mm",
+            "height": "12mm",
+            "padding": 0,
+            "drag": {
+              "mode": "relative",
+              "slop": "2mm",
+              "zone": { "pad": "2mm" },
+              "y": {
+                "set": "v",
+                "min": { "param": "lo" },
+                "max": { "param": "hi" },
+                "step": 0.5,
+                "direction": "to_top",
+                "travel": "30mm"
+              }
+            },
+            "on": { "drag_end": "v.set" },
+            "children": [
+              {
+                "_doc": "Eleven fixed marks in one widget. A bolder min/centre/max line cost 3 KB of heap and 3 KB of pool.",
+                "type": "line",
+                "width": "fill",
+                "height": "fill",
+                "style": { "stroke_color": "muted", "stroke_width": 1 },
+                "ticks": { "count": 11, "from": 120, "to": 60, "inner": 44, "outer": 50 }
+              },
+              {
+                "type": "shapes",
+                "width": "fill",
+                "height": "fill",
+                "binding": {
+                  "turn": {
+                    "_doc": "Degrees from twelve o'clock, -150..150: v's share of lo..hi over the 300 degree travel, less half of it. The skirt and the pointer rotate by it.",
+                    "expr": "(v - lo) * 300 / (hi - lo) - 150"
+                  }
+                },
+                "children": [
+                  {
+                    "_doc": "One 8-tooth star as 16 points, radius alternating 35/41 every 22.5 degrees. Two overlapped stars would look the same and cost each of the eight instances ~1 KB of heap.",
+                    "type": "polygon",
+                    "points": [
+                      { "radius": 35, "angle": 0 },
+                      { "radius": 41, "angle": 22.5 },
+                      { "radius": 35, "angle": 45 },
+                      { "radius": 41, "angle": 67.5 },
+                      { "radius": 35, "angle": 90 },
+                      { "radius": 41, "angle": 112.5 },
+                      { "radius": 35, "angle": 135 },
+                      { "radius": 41, "angle": 157.5 },
+                      { "radius": 35, "angle": 180 },
+                      { "radius": 41, "angle": 202.5 },
+                      { "radius": 35, "angle": 225 },
+                      { "radius": 41, "angle": 247.5 },
+                      { "radius": 35, "angle": 270 },
+                      { "radius": 41, "angle": 292.5 },
+                      { "radius": 35, "angle": 315 },
+                      { "radius": 41, "angle": 337.5 }
+                    ],
+                    "rotate": { "expr": "turn" },
+                    "style": { "fill_color": "surface_3" }
+                  },
+                  {
+                    "type": "box",
+                    "width": "62%",
+                    "height": "62%",
+                    "style": {
+                      "border_radius": 256,
+                      "background_color": "surface_2",
+                      "gradient_to": "surface_1",
+                      "gradient_direction": "to_bottom",
+                      "border_width": 1,
+                      "border_color": "outline"
+                    }
+                  },
+                  {
+                    "type": "line",
+                    "points": [[50, 8], [50, 42]],
+                    "rotate": { "expr": "turn" },
+                    "style": { "stroke_color": "accent", "stroke_width": "0.4mm" }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "text": { "param": "label" },
+            "style": { "font": "caption", "color": "muted", "text_align": "center" }
+          }
+        ]
+      }
+    },
+    "fader": {
+      "root": {
+        "_doc": "The padding is half the cap's height, so the cap's centre reaches both ends of the slot.",
+        "type": "box",
+        "width": "fill",
+        "max_width": "11mm",
+        "height": "fill",
+        "padding": "2.5mm",
+        "drag": { "y": { "set": "v", "min": -60, "max": 10, "step": 0.5, "direction": "to_top" } },
+        "on": { "drag_end": "v.set" },
+        "children": [
+          {
+            "type": "scale",
+            "id": "marks",
+            "width": "2mm",
+            "height": "100%",
+            "at": [12, 50],
+            "style": { "scale_color": "muted", "scale_width": 1, "scale_tick_length": "1.2mm" },
+            "scale_mode": "vertical_left",
+            "scale_labels": false,
+            "min": -60,
+            "max": 10,
+            "scale_ticks": 15,
+            "scale_major_every": 2
+          },
+          {
+            "type": "box",
+            "id": "slot",
+            "width": "1.2mm",
+            "height": "100%",
+            "at": [60, 50],
+            "style": {
+              "background_color": "bg",
+              "border_radius": "0.6mm",
+              "border_width": 1,
+              "border_color": "outline"
+            }
+          },
+          {
+            "type": "box",
+            "id": "cap",
+            "class": "cap",
+            "width": "7mm",
+            "height": "5mm",
+            "at": { "x": 60, "y": { "expr": "(10 - v) * 100 / 70", "ease": {} } }
+          }
+        ]
+      }
+    },
+    "vu_meter": {
+      "params": { "db": -60, "seed": 0 },
+      "classes": {
+        "cell": { "width": "100%", "height": "8%", "border_radius": "0.3mm" },
+        "dim": { "background_opacity": 25 }
+      },
+      "root": {
+        "type": "shapes",
+        "width": "3mm",
+        "height": "fill",
+        "binding": {
+          "level": {
+            "expr": "clamp(floor((db + 8 * rand(floor(g.uptime / 100) + seed) + 22) / 4), 0, 10)"
+          }
+        },
+        "children": [
+          {
+            "type": "repeat",
+            "count": 7,
+            "children": [
+              {
+                "type": "box",
+                "class": ["cell", { "expr": "level > i + 0", "else": "dim" }],
+                "style": { "background_color": "ok" },
+                "at": { "x": 50, "y": { "expr": "95 - (i + 0) * 10" } }
+              }
+            ]
+          },
+          {
+            "type": "repeat",
+            "count": 2,
+            "children": [
+              {
+                "type": "box",
+                "class": ["cell", { "expr": "level > i + 7", "else": "dim" }],
+                "style": { "background_color": "warn" },
+                "at": { "x": 50, "y": { "expr": "95 - (i + 7) * 10" } }
+              }
+            ]
+          },
+          {
+            "type": "repeat",
+            "count": 1,
+            "children": [
+              {
+                "type": "box",
+                "class": ["cell", { "expr": "level > i + 9", "else": "dim" }],
+                "style": { "background_color": "danger" },
+                "at": { "x": 50, "y": { "expr": "95 - (i + 9) * 10" } }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "channel_strip": {
+      "params": { "label": null, "xfade": 0, "seed": 0 },
+      "root": {
+        "type": "col",
+        "class": "strip",
+        "height": "fill",
+        "gap": "1mm",
+        "align": "center",
+        "children": [
+          { "type": "label", "class": "name", "width": "fill", "text": { "param": "label" } },
+          {
+            "type": "knob",
+            "id": "gain",
+            "label": "GAIN",
+            "when": { "compact": { "hidden": true } }
+          },
+          { "type": "knob", "id": "eq", "label": "EQ", "when": { "compact": { "hidden": true } } },
+          {
+            "type": "row",
+            "width": "fill",
+            "height": "fill",
+            "gap": "1mm",
+            "justify": "center",
+            "children": [
+              { "type": "fader", "id": "fader" },
+              {
+                "type": "vu_meter",
+                "id": "vu",
+                "db": { "expr": "fader.v + gain.v / 4 + xfade + /master.v" },
+                "seed": { "param": "seed" }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": "1.5mm",
+    "gap": "1.5mm",
+    "children": [
+      {
+        "type": "row",
+        "width": "fill",
+        "height": "fill",
+        "gap": "1.5mm",
+        "children": [
+          {
+            "type": "channel_strip",
+            "id": "ch1",
+            "label": "CH 1",
+            "grow": 1,
+            "seed": 11,
+            "xfade": { "expr": "-0.8 * max(xf, 0)" }
+          },
+          {
+            "type": "channel_strip",
+            "id": "ch2",
+            "label": "CH 2",
+            "grow": 1,
+            "seed": 22,
+            "xfade": { "expr": "-0.8 * max(xf, 0)" }
+          },
+          {
+            "type": "channel_strip",
+            "id": "ch3",
+            "label": "CH 3",
+            "grow": 1,
+            "seed": 33,
+            "xfade": { "expr": "0.8 * min(xf, 0)" }
+          },
+          {
+            "type": "channel_strip",
+            "id": "ch4",
+            "label": "CH 4",
+            "grow": 1,
+            "seed": 44,
+            "xfade": { "expr": "0.8 * min(xf, 0)" }
+          },
+          {
+            "type": "col",
+            "class": "strip",
+            "height": "fill",
+            "grow": 1,
+            "gap": "1mm",
+            "align": "center",
+            "children": [
+              { "type": "label", "class": "name", "width": "fill", "text": "MASTER" },
+              {
+                "type": "row",
+                "height": "fill",
+                "gap": "1mm",
+                "justify": "center",
+                "children": [
+                  { "type": "fader", "id": "master" },
+                  {
+                    "_doc": "The louder group, each through its side of the cross fade.",
+                    "type": "vu_meter",
+                    "id": "mix",
+                    "db": {
+                      "expr": "master.v + max(max(ch1.fader.v, ch2.fader.v) - 0.8 * max(xf, 0), max(ch3.fader.v, ch4.fader.v) + 0.8 * min(xf, 0))"
+                    },
+                    "seed": 7
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "height": "hug",
+        "gap": "2mm",
+        "align": "center",
+        "children": [
+          { "type": "label", "class": "name", "text": "A" },
+          {
+            "type": "box",
+            "id": "xfader",
+            "width": "fill",
+            "height": "9mm",
+            "padding": "3mm",
+            "drag": { "x": { "set": "xf", "min": -50, "max": 50, "step": 1 } },
+            "on": { "drag_end": "xf.set" },
+            "children": [
+              {
+                "type": "box",
+                "id": "xf_track",
+                "width": "100%",
+                "height": "1.2mm",
+                "at": [50, 50],
+                "style": {
+                  "background_color": "bg",
+                  "border_radius": "0.6mm",
+                  "border_width": 1,
+                  "border_color": "outline"
+                }
+              },
+              {
+                "type": "line",
+                "id": "xf_centre",
+                "width": "100%",
+                "height": "100%",
+                "at": [50, 50],
+                "style": { "stroke_color": "muted", "stroke_width": 1 },
+                "points": [[50, 10], [50, 90]]
+              },
+              {
+                "type": "box",
+                "id": "xf_cap",
+                "class": "cap",
+                "width": "6mm",
+                "height": "7mm",
+                "at": { "x": { "expr": "xf + 50", "ease": {} }, "y": 50 }
+              }
+            ]
+          },
+          { "type": "label", "class": "name", "text": "B" }
+        ]
+      }
+    ]
+  }
+}

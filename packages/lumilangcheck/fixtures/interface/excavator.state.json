@@ -1,0 +1,20 @@
+{
+  "status_text": "All systems normal",
+  "eng_oil_bar": 4.1,
+  "coolant_c": 88,
+  "eng_rpm": 1850,
+  "p1_bar": 286,
+  "p2_bar": 254,
+  "pilot_bar": 38,
+  "hyd_oil_c": 64,
+  "boom_bar": 212,
+  "arm_bar": 178,
+  "bucket_bar": 236,
+  "fuel_pct": 64,
+  "def_pct": 48,
+  "batt_v": 27.8,
+  "hours": 4812,
+  "boom_deg": 28,
+  "arm_deg": 82,
+  "bucket_deg": 95
+}
