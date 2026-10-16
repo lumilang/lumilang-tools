@@ -2375,13 +2375,6 @@
      "class": "hard",
      "evidence": "the board file is ESP32-C3, the record ESP32-S3",
      "source": "measured"
-    },
-    {
-     "id": "dlc35010r",
-     "rule": "MR-6",
-     "evidence": "pin 13 carries data and is held low",
-     "class": "hard",
-     "source": "measured"
     }
    ]
   },

@@ -270,10 +270,10 @@
    },
    "out": {
     "version": "line-fit/2",
-    "fit": false,
-    "score": -1,
-    "why": "data_grounded",
-    "pin": 6,
+    "fit": true,
+    "score": 6,
+    "why": "ok",
+    "pin": -1,
     "touch": "not_measured"
    }
   },
@@ -824,8 +824,8 @@
     "version": "line-fit/2",
     "fit": false,
     "score": -1,
-    "why": "data_grounded",
-    "pin": 6,
+    "why": "reserved",
+    "pin": 20,
     "touch": "not_measured"
    }
   },

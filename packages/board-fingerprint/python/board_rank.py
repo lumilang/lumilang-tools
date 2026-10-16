@@ -1,5 +1,5 @@
-"""rank.js's twin: the probe's shortlist of corpus.json's pin maps against a pin inventory, as display-fleet
-probe/main/logic.c, discover.c and pins.c rank them. Standard library only; held to vectors/rank.json. @req SRV-36
+"""rank.js's twin: the probe's former shortlist of corpus.json's pin maps against a pin inventory, where a data line
+held low rules no map out. Standard library only; held to vectors/rank.json. @req SRV-36
 """
 
 import json
@@ -162,8 +162,6 @@ def _score(c, inv, gate_bus):
                 return no("reserved", pin)
             if pin in taken:
                 return no("taken", pin)
-            if data and st == "held_low":
-                return no("data_grounded", pin)
             if _measured_loaded(st):
                 s += 1 if data else 2
     return {"score": s, "why": "ok", "pin": -1}
@@ -352,8 +350,8 @@ def agreement(inv, board_file, fit=None, rarity=None):
         contradict("i2c", against["why"], board_pair=None, record_pair=against["pair"], address=against["address"])
     elif aspects["i2c"] == "unknown" and weight:
         aspects["i2c"] = "agree"
-    if fit and fit["why"] in ("reserved", "data_grounded", "taken"):
-        why = {"reserved": "is reserved or not measured", "taken": "was taken by an answer"}.get(fit["why"], "carries data and is held low")
+    if fit and fit["why"] in ("reserved", "taken"):
+        why = "is reserved or not measured" if fit["why"] == "reserved" else "was taken by an answer"
         contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])
     agree = sum(1 for verdict in aspects.values() if verdict == "agree")
     return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW,
@@ -829,8 +827,6 @@ def line_fit(fields, inv):
                 return no("reserved", pin)
             if pin in taken:
                 return no("taken", pin)
-            if is_data and state == "held_low":
-                return no("data_grounded", pin)
             if _measured_loaded(state):
                 score += 1 if is_data else 2
     if touch == "differs":

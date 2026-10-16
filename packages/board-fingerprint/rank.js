@@ -1,7 +1,7 @@
 // The probe's shortlist, moved to the server (decided 2026-10-13: the API ranks, the probe measures): the candidate pin
-// maps of corpus.json scored against a pin inventory exactly as display-fleet probe/main/logic.c pl_score_candidate(),
-// discover.c's shortlist and pins.c probe_match_boards_by_pins() rank them. python/board_rank.py is its twin; both
-// are held to vectors/rank.json, and test/rank.test.js to the shortlist a real probe run printed. @req SRV-36 @req SRV-63
+// maps of corpus.json scored against a pin inventory; the probe no longer ranks, and unlike it a data line held low rules
+// no map out. python/board_rank.py is its twin; both are held to vectors/rank.json, and test/rank.test.js to the
+// shortlist a real probe run printed. @req SRV-36 @req SRV-63
 
 import { classifyAnswer, i2cScans, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import { decayClass, foldDecay, parseDecayPins, parsePins } from "./index.js";
@@ -101,7 +101,7 @@ export function lampFound(records) {
   return null;
 }
 
-/** logic.c score_impl(): {score, why, pin}; score -1 when the map is impossible here. */
+/** A map against an inventory: {score, why, pin}; score -1 when the map is impossible here. A data line held low is loaded, never a refusal: an i80 panel holds its lines low. */
 export function scoreMap(c, inv, gateBus) {
   const no = (why, pin = -1) => ({ score: -1, why, pin });
   if (!mapDrivable(c)) return no("degenerate");
@@ -114,7 +114,6 @@ export function scoreMap(c, inv, gateBus) {
       const st = inv.pins[String(pin)]?.state ?? null;
       if (st === null || st === "reserved" || st === "unusable") return no("reserved", pin);
       if (taken.has(pin)) return no("taken", pin);
-      if (data && st === "held_low") return no("data_grounded", pin);
       if (measuredLoaded(st)) s += data ? 1 : 2;
     }
   }
@@ -131,7 +130,7 @@ const excluded = (entry, ids) => ids.includes(entry.id) || String(entry.aliases 
 const touchConfirmed = (candidate, inventory, references) => references.some((reference) => namedByRef(candidate, reference) && (inventory.i2c ?? []).some((scan) => scan.outcome === "ok"
   && scan.sda === reference.sda && scan.scl === reference.scl && partsNamed(reference.touch).some((part) => part.addresses.some((address) => scan.a.includes(address) && classifyAnswer(address, scan.id?.[address]) === "touch"))));
 
-/** pins.c probe_match_boards_by_pins(): board files every claimed pin of which the chip has, and those tried first. */
+/** Board files every claimed pin of which the chip has, and those tried first. */
 function pinMatches(inv, corpus) {
   const out = [], ruledOut = [], kept = [];
   for (const b of corpus.boards) {
@@ -214,7 +213,7 @@ const evidence = (verdict) => MEASURED_ASPECTS.filter((aspect) => verdict.aspect
  * part answered on its pair, or any answered address is one its `i2c` declares on that pair, weighted by addressRarity() as `i2c_weight`, a tie-break after score
  * so it never outweighs a pin; a declared part whose class an identity read there contradicts, or, only when the file says `i2c_complete: true`, an answered address it
  * does not declare on that pair, contradicts. An answer is a touch part by device.js classifyAnswer():
- * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved, grounded data pin, taken; never `agree`, loaded pins only score);
+ * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved or taken; never `agree`, loaded pins only score);
  * strap (the corpus declares none: always `unknown`). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out, except a flash or
  * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, a tie-break after score, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
  */
@@ -252,8 +251,8 @@ export function agreement(inv, file, fit = null, rarity = null) {
   const { weight, against } = addressEvidence(inv.i2c, file, rarity);
   if (against) contradict("i2c", against.why, { board_pair: null, record_pair: against.pair, address: against.address });
   else if (aspects.i2c === "unknown" && weight) aspects.i2c = "agree";
-  if (fit && ["reserved", "data_grounded", "taken"].includes(fit.why))
-    contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : fit.why === "taken" ? "was taken by an answer" : "carries data and is held low"}`, { pin: fit.pin });
+  if (fit && ["reserved", "taken"].includes(fit.why))
+    contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : "was taken by an answer"}`, { pin: fit.pin });
   const agree = Object.values(aspects).filter((verdict) => verdict === "agree").length;
   return { aspects, agree, weak: agree < WEAK_BELOW, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, memory_off: memoryOff, contradictions };
 }
@@ -624,7 +623,7 @@ const listOf = (v, length) => {
 
 /**
  * A setup line's fields (parseLine().fields) against an inventory -> {version, fit, score, why, pin, touch}: as the probe's
- * map scoring, every display pin must be measured and not reserved, taken or (a data line) held low; the bus must be
+ * map scoring, every display pin must be measured and not reserved or taken; the bus must be
  * drivable on the chip; a measured touch bus and backlight must be the line's. Score: 2 a loaded signal, 1 a data line,
  * less LINE_TOUCH_PENALTY when a touch part answered and the line names no touch pair (`touch`: agrees, differs,
  * none_on_line, not_measured).
@@ -644,7 +643,6 @@ export function lineFit(fields, inv) {
       const state = inv.pins[String(pin)]?.state ?? null;
       if (state === null || state === "reserved" || state === "unusable") return no("reserved", pin);
       if (taken.has(pin)) return no("taken", pin);
-      if (isData && state === "held_low") return no("data_grounded", pin);
       if (measuredLoaded(state)) score += isData ? 1 : 2;
     }
   }

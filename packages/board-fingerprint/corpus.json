@@ -6398,6 +6398,12 @@
     -1
    ],
    "data_width": 0,
+   "touch": [
+    -2,
+    -2,
+    -1,
+    -1
+   ],
    "chip": "ESP32",
    "flash_mb": 4,
    "psram_mb": 0
@@ -6438,6 +6444,12 @@
     45
    ],
    "data_width": 16,
+   "touch": [
+    19,
+    20,
+    -2,
+    38
+   ],
    "chip": "ESP32-S3",
    "flash_mb": 4,
    "psram_mb": 8

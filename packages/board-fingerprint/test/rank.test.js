@@ -1,9 +1,10 @@
-// The server's ranking is the probe's: on the owner's run's record it gives the shortlist the probe printed, rank for rank.
+// The server's ranking is the probe's: on the owner's run's record it keeps the shortlist the probe printed, adding only maps the probe refused for a data line held low.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as br from "../rank.js";
 import { classifyAnswer } from "../device.js";
+import { ledger } from "../choose.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const corpus = read("../corpus.json"), run = read("../vectors/inputs/rank_run.json");
@@ -13,13 +14,16 @@ const fixedModules = { ...corpus, boards: corpus.boards.map((b) => ({ ...b, modu
 const printed = run.printed.map((c) => ({ rank: c.rank, id: c.id, score: c.score, source: c.source ?? "corpus" }));
 const shown = (r) => r.candidates.map(({ rank, id, score, source }) => ({ rank, id, score, source }));
 
-test("from the fingerprint record, the boards whose fixed hardware contradicts the record are out and the probe's first two stay first", () => {
-  const ranked = br.rankPinMaps(br.inventoryFromRecord(run.record), fixedModules);
+test("from the fingerprint record, the boards whose fixed hardware contradicts the record are out, the probe's first stays first and only maps with a data line held low join", () => {
+  const inventory = br.inventoryFromRecord(run.record), ranked = br.rankPinMaps(inventory, fixedModules);
   const ruledOut = ranked.ruled_out.filter((r) => r.source === "board file").map((r) => r.id);
   assert.deepEqual(ruledOut.filter((id) => boardFiles.has(id)).sort(), ["esp32-2424s012", "m5dial"]);
   assert.ok(ruledOut.includes("esp32_s2_kaluga_1"), "a candidate declaring another chip");
-  const kept = printed.filter((c) => !ruledOut.includes(c.id)).map((c) => c.id);
-  assert.deepEqual(ranked.candidates.slice(0, 2).map((c) => c.id), kept.slice(0, 2));
+  const kept = printed.filter((c) => !ruledOut.includes(c.id)).map((c) => c.id), ids = idsOf(ranked.candidates);
+  const dataHeldLow = (id) => corpus.candidates.some((map) => map.id === id && map.data.slice(0, map.data_width).some((pin) => inventory.pins[String(pin)]?.state === "held_low"));
+  assert.equal(ids[0], kept[0]);
+  assert.deepEqual(ids.filter((id) => !kept.includes(id) && !dataHeldLow(id)), []);
+  assert.deepEqual(ids.filter((id) => kept.includes(id)), kept.filter((id) => ids.includes(id)));
 });
 
 // The owner's ESP32-S3 (rev 2, 16 MB flash, 8 MB octal PSRAM): 38 39 41 42 45 48 held high, 1 2 5-7 9-11 13 held low.
@@ -56,7 +60,7 @@ test("agreement/1: a module marked fixed rules out only with a datasheet or shop
 
 test("agreement/1: PSRAM against none is a contradiction, rounding of a size is not, an unstated side is not compared", () => {
   const why = (record) => br.rankPinMaps(br.inventoryFromRecord(record), fixedModules).ruled_out.filter((r) => r.source === "board file" && boardFiles.has(r.id)).map((r) => `${r.id}:${r.by}`);
-  assert.deepEqual(why(ownerRecord({ flash: { mb: 8 } })).sort(), ["esp32-2424s012:chip", "m5dial:psram", "nm-epd-420:flash", "trmnl-og-75:flash"]);
+  assert.deepEqual(why(ownerRecord({ flash: { mb: 8 } })).sort(), ["dlc35010r:flash", "esp32-2424s012:chip", "m5dial:psram", "nm-epd-420:flash", "trmnl-og-75:flash"]);
   assert.deepEqual(why(ownerRecord({ flash: { mb: 15.5 } })).filter((x) => x.startsWith("nm-")), [], "within the 1 MB tolerance");
   assert.deepEqual(why(ownerRecord({ psram: { mb: null, mode: null, src: "mr" }, flash: undefined })).sort(), ["esp32-2424s012:chip"], "nothing stated but the chip: only the C3 board's chip is compared");
 });
@@ -80,7 +84,7 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(reversed), ids(corpus));
   const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
   assert.deepEqual(ids(bareNm), ids(corpus), "a file that states no flash or PSRAM is not ranked below one that does");
-  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "m5dial", "lilygo_t_display_s3", "tft_espi_setup207_lilygo_t_hmi", "arduino_esp32_s3_box"]);
+  assert.deepEqual(ids(corpus), ["nm-epd-420", "trmnl-og-75", "m5dial", "esp32_4827s043", "esp32_4827s043c", "esp32_8048s070"]);
 });
 
 test("the corpus is the one the probe compiled: its counts", () => {
@@ -272,6 +276,8 @@ test("agreement/1: an address answered on a declared pair weighs by its rarity; 
 
 // The owner's ESP32 WZ2432R024 session (4 MB flash): GPIO 27 lit the glass alone while the CYD's map (backlight 21) was drawn white.
 const wizee = read("../vectors/inputs/owner_wz2432r024.json");
+// The owner's CrowPanel 7.0 HMI session: a GT911 answered on 19/20, the pair its answer-key board file declares.
+const crowPanelSeven = read("../vectors/inputs/owner_dis08070h.json");
 const wizeeRanked = (backlight) => br.rankPinMaps({ ...br.inventoryFromRecord(wizee.record, {}, wizee.lines), backlight }, corpus);
 
 test("the backlight a lamp trial found alone is the inventory's, and the maps that put it elsewhere are ruled out, not rewritten", () => {
@@ -296,9 +302,25 @@ test("a board file marked probe: answer_key is ranked like any other, and `exclu
   const ids = (options) => idsOf(br.rankPinMaps(wizeeInventory, corpus, options).candidates);
   assert.ok(ids().includes("dis03024h"), "the owner's own board file is offered");
   assert.deepEqual(ids({ exclude: ["dis03024h"] }), ids().filter((id) => id !== "dis03024h"));
-  const gt911 = read("../vectors/rank.json").cases.find((each) => each.name.startsWith("a GT911 on 19/20 puts")).in;
-  assert.ok(idsOf(br.rankPinMaps(gt911, corpus).candidates).includes("dis08070h"));
-  assert.ok(!idsOf(br.rankPinMaps(gt911, corpus, { exclude: ["dis08070h"] }).candidates).includes("dis08070h"));
+  const sevenInchInventory = br.inventoryFromRecord(crowPanelSeven.record, {}, crowPanelSeven.lines);
+  assert.ok(idsOf(br.rankPinMaps(sevenInchInventory, corpus).candidates).includes("dis08070h"));
+  assert.ok(!idsOf(br.rankPinMaps(sevenInchInventory, corpus, { exclude: ["dis08070h"] }).candidates).includes("dis08070h"));
   const twin = { ...corpus, candidates: corpus.candidates.map((entry) => (entry.id === "esp32_2432s024" ? { ...entry, aliases: "wz2432r024" } : entry)) };
   assert.ok(!idsOf(br.rankPinMaps(wizeeInventory, twin, { exclude: ["wz2432r024"] }).candidates).includes("esp32_2432s024"));
+});
+
+// The owner's CrowPanel 3.5 Terminal session (i80 ILI9488): the probe read data lines 3, 4, 5, 6 and 47 held low.
+const crowPanel = read("../vectors/inputs/owner_dlc35010r.json");
+
+test("a data line held low rules no map out: the owner's CrowPanel 3.5 Terminal is offered first and is not in the ledger", () => {
+  const inventory = br.inventoryFromRecord(crowPanel.record, {}, crowPanel.lines);
+  assert.equal(inventory.pins["47"].state, "held_low");
+  assert.equal(br.rankPinMaps(inventory, corpus).candidates[0].id, "dlc35010r");
+  assert.deepEqual(ledger(inventory, corpus).filter((entry) => entry.id === "dlc35010r"), []);
+});
+
+
+test("an answer-key board file whose touch pair answered agrees on i2c: the owner's CrowPanel 7.0 HMI is offered first", () => {
+  const first = br.rankPinMaps(br.inventoryFromRecord(crowPanelSeven.record, {}, crowPanelSeven.lines), corpus).candidates[0];
+  assert.deepEqual([first.id, first.aspects.i2c, first.aspects.flash], ["dis08070h", "agree", "agree"]);
 });
