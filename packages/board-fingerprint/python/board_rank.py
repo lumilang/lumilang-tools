@@ -88,7 +88,16 @@ def lamp_pins(record):
 
 
 def lamp_answered(record):
-    return record.get("answer") in ("lit", "dark")
+    return record.get("answer") in ("lit", "dark", "steady")
+
+
+def lamp_level(record):
+    first = str(record.get("asked") or "").split(",")[0].split(":")
+    return 0 if len(first) > 1 and first[1] == "0" else 1
+
+
+def is_lit(record):
+    return record.get("answer") == "lit" or (record.get("answer") == "steady" and not lamp_pins(record))
 
 
 def _narrowed(group, later):
@@ -98,20 +107,23 @@ def _narrowed(group, later):
         if not pins or not all(gpio in left for gpio in pins):
             continue
         if len(pins) == len(left):
-            left = [] if record.get("answer") == "dark" else left
+            left = left if is_lit(record) else []
         else:
-            left = pins if record.get("answer") == "lit" else [gpio for gpio in left if gpio not in pins]
+            left = pins if is_lit(record) else [gpio for gpio in left if gpio not in pins]
     return left
 
 
 def lit_group(groups_tried):
     """rank.js litGroup()."""
-    lit = next((record for record in groups_tried if record.get("answer") == "lit"), None)
-    if lit is None:
-        return None
-    left = _narrowed(lit, groups_tried[groups_tried.index(lit) + 1:])
-    alone = len(left) == 1 and any(record.get("answer") == "lit" and lamp_pins(record) == left for record in groups_tried)
-    return {"left": left, "gpio": left[0] if alone else None}
+    for level in (1, 0):
+        held = [record for record in groups_tried if lamp_level(record) == level]
+        lit = next((record for record in held if is_lit(record)), None)
+        if lit is None:
+            continue
+        left = _narrowed(lit, held[held.index(lit) + 1:])
+        alone = len(left) == 1 and any(is_lit(record) and lamp_pins(record) == left for record in held)
+        return {"left": left, "gpio": left[0] if alone else None, "level": level}
+    return None
 
 
 def lamp_found(records):
@@ -122,7 +134,7 @@ def lamp_found(records):
         tried = [record for record in mine if lamp_answered(record)]
         bare = next((record for record in tried if not lamp_pins(record)), None)
         group = lit_group([record for record in tried if lamp_pins(record)])
-        if not any(record.get("white") == "failed" for record in mine) and bare and bare.get("answer") == "dark" and group and group["gpio"] is not None:
+        if not any(record.get("white") == "failed" for record in mine) and bare and not is_lit(bare) and group and group["gpio"] is not None:
             return group["gpio"]
     return None
 

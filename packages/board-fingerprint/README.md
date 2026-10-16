@@ -225,8 +225,10 @@ as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2
 prior (corpus maps with their backlight on that pin, a shortlisted map counting ten), then free, pulled and unknown tier and pin
 number; never the shown map's bus, its power enable or the live touch bus; `groups` of at most eight. With `ctx.map` {id, line} and
 the probe's `lamp` records in `ctx.lines`, `search` is the white-first step (probe HW-86): the map alone drawn white (`map_trial`);
-lit, nothing driven tells `always_on` from `map_lamp`; dark, the groups held with it white (`group_search`), then the lit group
-halved to one pin (`halving`, `found`); `exhausted`, `lost` (answers contradict), `no_frame` (the map did not come up), `no_map`,
+lit, nothing driven tells `always_on` from `map_lamp`; dark, the groups held high with it white (`group_search`), then held low (an active-low lamp), then the lit group
+halved to one pin at its level (`halving`, `found` with its `level`); `exhausted`, `lost` (answers contradict), `no_frame` (the map did not come up), `no_map`,
 `skip` (`ctx.tech` oled, amoled or e-paper). A question whose record has answer null (timed out) is neither lit nor dark: it is asked once more, the same
 commands with `search.test.retry` 1; unanswered twice the kind is `unanswered_twice`, no test, nothing driven. `search.test.commands` are the console lines, `lampMapLines` staging the map (its colour order, byte swap and window gap included, for the probe's `draw`) in 95-byte
-lines, and `search.test.question` the person's question. vectors/rail.json and lamp.json.
+lines, and `search.test.question` the person's question. A step that has something to blink carries `blink` true and `blink_ms` (the group blinks, with no
+pins the frame does; the nothing-driven check stays steady) and `level`; the answers are lit (blinking, or lit), dark, steady (lit, not changing: not the lamp
+when a group blinks, lit when nothing is driven) and again, which is a request and no answer. vectors/rail.json and lamp.json.

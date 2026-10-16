@@ -57,7 +57,11 @@ function mapDrivable(c) {
 }
 
 export const lampPins = (record) => String(record.asked ?? "").split(",").filter(Boolean).map((word) => Number(word.split(":")[0]));
-export const lampAnswered = (record) => record.answer === "lit" || record.answer === "dark";
+export const lampAnswered = (record) => record.answer === "lit" || record.answer === "dark" || record.answer === "steady";
+/** The level a group was held at: 1 unless its first pin says 0. */
+export const lampLevel = (record) => (String(record.asked ?? "").split(",")[0].split(":")[1] === "0" ? 0 : 1);
+/** Lit for the search: a group that stays lit while it blinks is not the lamp (`steady`); with nothing driven, steady is lit. */
+export const isLit = (record) => record.answer === "lit" || (record.answer === "steady" && !lampPins(record).length);
 
 /** What is left of a lit group after the halving records that followed it; [] when the answers contradict each other. */
 function narrowed(group, later) {
@@ -65,19 +69,22 @@ function narrowed(group, later) {
   for (const record of later) {
     const pins = lampPins(record);
     if (!pins.length || !pins.every((gpio) => left.includes(gpio))) continue;
-    if (pins.length === left.length) left = record.answer === "dark" ? [] : left;
-    else left = record.answer === "lit" ? pins : left.filter((gpio) => !pins.includes(gpio));
+    if (pins.length === left.length) left = isLit(record) ? left : [];
+    else left = isLit(record) ? pins : left.filter((gpio) => !pins.includes(gpio));
   }
   return left;
 }
 
-/** The first lit group of one map's answered group records -> {left, gpio} or null: what the halvings left of it, and `gpio` when one pin was lit alone. */
+/** The first lit group of one map's answered group records, held high before held low -> {left, gpio, level} or null: what the halvings at its level left of it, and `gpio` when one pin was lit alone. */
 export function litGroup(groupsTried) {
-  const lit = groupsTried.find((record) => record.answer === "lit");
-  if (!lit) return null;
-  const left = narrowed(lit, groupsTried.slice(groupsTried.indexOf(lit) + 1));
-  const alone = left.length === 1 && groupsTried.some((record) => record.answer === "lit" && lampPins(record).join(",") === String(left[0]));
-  return { left, gpio: alone ? left[0] : null };
+  for (const level of [1, 0]) {
+    const held = groupsTried.filter((record) => lampLevel(record) === level), lit = held.find(isLit);
+    if (!lit) continue;
+    const left = narrowed(lit, held.slice(held.indexOf(lit) + 1));
+    const alone = left.length === 1 && held.some((record) => isLit(record) && lampPins(record).join(",") === String(left[0]));
+    return { left, gpio: alone ? left[0] : null, level };
+  }
+  return null;
 }
 
 /** The backlight pin one map's white trials found alone (rail.js lampSearch's `found`), else null: the screen was dark with nothing held and lit with that pin. */
@@ -86,7 +93,7 @@ export function lampFound(records) {
   for (const id of new Set(lamps.map((record) => record.map))) {
     const mine = lamps.filter((record) => record.map === id), tried = mine.filter(lampAnswered);
     const bare = tried.find((record) => !lampPins(record).length), group = litGroup(tried.filter((record) => lampPins(record).length));
-    if (!mine.some((record) => record.white === "failed") && bare?.answer === "dark" && group?.gpio != null) return group.gpio;
+    if (!mine.some((record) => record.white === "failed") && bare && !isLit(bare) && group?.gpio != null) return group.gpio;
   }
   return null;
 }
