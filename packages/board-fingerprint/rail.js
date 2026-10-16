@@ -287,9 +287,10 @@ export function mapPins(line) {
  * (the frame, with no pins) while the question is open; the nothing-driven check stays steady. `records` are the probe's `{"t":"lamp"}` lines. A question whose record has answer null
  * is asked again once, the same commands with `test.retry` 1 (an already-sent check must let it through); asked twice without an
  * answer the kind is `unanswered_twice`, no test: a silence is not "dark", and the group search drives eight pins at once.
+ * With `map` null the search skips the map and its checks: each group is held with `white=0` and blinking until one pin is lit alone (the glass may show only a faint glow).
  */
 function lampSearch(map, groups, records) {
-  const staged = lampMapLines(map);
+  const staged = map ? lampMapLines(map) : [];
   const done = { test: null, found: null };
   if (!staged) return { ...done, kind: "no_map", why: "the map's id or a word of its line does not fit the probe's console line" };
   const step = (pins, white, kind, why, level = 1) => {
@@ -297,20 +298,22 @@ function lampSearch(map, groups, records) {
     const silent = records.filter((record) => record.answer == null && record.white === white && (!white || record.map === map.id) && lampPins(record).join() === pins.join() && (!pins.length || lampLevel(record) === level)).length;
     if (silent > 1) return { ...done, kind: "unanswered_twice", why: "the lamp question was not answered twice" };
     const blink = pins.length > 0 || white;   // nothing to blink in the bare check
-    const command = `lamp${pins.length ? ` pins=${pins.map((gpio) => `${gpio}:${level}`).join(",")}` : ""}${white ? " white=1" : ""} hold=${LAMP_HOLD_MS}${blink ? ` blink=${LAMP_BLINK_MS}` : ""}`;
+    const command = `lamp${pins.length ? ` pins=${pins.map((gpio) => `${gpio}:${level}`).join(",")}` : ""}${white ? " white=1" : map ? "" : " white=0"} hold=${LAMP_HOLD_MS}${blink ? ` blink=${LAMP_BLINK_MS}` : ""}`;
     return { kind, found: null, why, test: { commands: [...(white ? staged : []), command], command, pins, level, white, hold_ms: LAMP_HOLD_MS, blink, ...(blink && { blink_ms: LAMP_BLINK_MS }),
       question: blink ? LAMP_BLINK_QUESTION : LAMP_QUESTION, why, ...(silent && { retry: 1 }) } };
   };
-  const mine = records.filter((l) => l.map === map.id);
-  if (mine.some((l) => l.white === "failed")) return { ...done, kind: "no_frame", why: `${map.id} did not come up on the probe, so no white frame shows a lamp; the board-settings test decides` };
-  const tried = mine.filter(lampAnswered);
-  const alone = tried.find((l) => !lampPins(l).length);
-  if (!alone) return step([], true, "map_trial", `${map.id} drawn white with its own pins: does it light the screen?`);
-  if (isLit(alone)) {
-    const bare = records.find((l) => l.white === false && !lampPins(l).length && lampAnswered(l));
-    if (!bare) return step([], false, "always_on_check", `${map.id} lights the screen: is it lit with nothing driven at all?`);
-    return isLit(bare) ? { ...done, kind: "always_on", why: "lit with nothing driven: the lamp is always on" }
-      : { ...done, kind: "map_lamp", why: `the lamp is a pin ${map.id} drives` };
+  const mine = map ? records.filter((l) => l.map === map.id) : records.filter((l) => l.white === false && !l.map);
+  const tried = mine.filter(lampAnswered), shown = map ? `${map.id} white` : "no map drawn";
+  if (map) {
+    if (mine.some((l) => l.white === "failed")) return { ...done, kind: "no_frame", why: `${map.id} did not come up on the probe, so no white frame shows a lamp; the board-settings test decides` };
+    const alone = tried.find((l) => !lampPins(l).length);
+    if (!alone) return step([], true, "map_trial", `${map.id} drawn white with its own pins: does it light the screen?`);
+    if (isLit(alone)) {
+      const bare = records.find((l) => l.white === false && !lampPins(l).length && lampAnswered(l));
+      if (!bare) return step([], false, "always_on_check", `${map.id} lights the screen: is it lit with nothing driven at all?`);
+      return isLit(bare) ? { ...done, kind: "always_on", why: "lit with nothing driven: the lamp is always on" }
+        : { ...done, kind: "map_lamp", why: `the lamp is a pin ${map.id} drives` };
+    }
   }
   const groupsTried = tried.filter((l) => lampPins(l).length);
   const group = litGroup(groupsTried);
@@ -318,15 +321,15 @@ function lampSearch(map, groups, records) {
     for (const level of [1, 0]) {
       const seen = new Set(groupsTried.filter((l) => lampLevel(l) === level).map((l) => lampPins(l).join(",")));
       const next = groups.findIndex((g) => !seen.has(g.join(",")));
-      if (next >= 0) return step(groups[next], true, "group_search", `${map.id} white with group ${next + 1} of ${groups.length} held ${level ? "high" : "low, for an active-low lamp"}`, level);
+      if (next >= 0) return step(groups[next], !!map, "group_search", `${shown} with group ${next + 1} of ${groups.length} held ${level ? "high" : "low, for an active-low lamp"}`, level);
     }
-    return { ...done, kind: "exhausted", why: `every safe group was held high and then low with ${map.id} white and the screen stayed dark` };
+    return { ...done, kind: "exhausted", why: `every safe group was held high and then low with ${shown} and the screen stayed dark` };
   }
   const { left } = group;
   if (!left.length) return { ...done, kind: "lost", why: "the answers contradict each other: no pin of the lit group is left" };
-  if (group.gpio !== null) return { ...done, kind: "found", found: { gpio: left[0], level: group.level }, why: `GPIO ${left[0]} lights the screen with ${map.id} white, held ${group.level ? "high" : "low"}` };
+  if (group.gpio !== null) return { ...done, kind: "found", found: { gpio: left[0], level: group.level }, why: `GPIO ${left[0]} lights the screen with ${shown}, held ${group.level ? "high" : "low"}` };
   const half = left.length === 1 ? left : left.slice(0, Math.ceil(left.length / 2));
-  return step(half, true, "halving", left.length === 1 ? `GPIO ${left[0]} alone, to confirm` : `halving the lit group: ${half.length} of ${left.length}`, group.level);
+  return step(half, !!map, "halving", left.length === 1 ? `GPIO ${left[0]} alone, to confirm` : `halving the lit group: ${half.length} of ${left.length}`, group.level);
 }
 
 /**
@@ -355,8 +358,7 @@ export function lampStep(ctx, corpus) {
   const groups = [];
   for (let at = 0; at < pins.length; at += GROUP_MAX) groups.push(pins.slice(at, at + GROUP_MAX));
   const search = NO_LAMP.includes(ctx.tech) ? { kind: "skip", test: null, found: null, why: `${ctx.tech} glass has no lamp to find` }
-    : ctx.map ? lampSearch(ctx.map, groups, (ctx.lines ?? []).filter((l) => l.t === "lamp"))
-    : { kind: "no_map", test: null, found: null, why: "no map to draw white through: an undriven IPS panel stays black whatever its lamp does" };
+    : lampSearch(ctx.map ?? null, groups, (ctx.lines ?? []).filter((l) => l.t === "lamp"));
   return { version: RAIL_VERSION, pins, groups, prior: Object.fromEntries(pins.filter((g) => prior[g]).map((g) => [g, prior[g]])), excluded,
     why: pins.length ? "every safe pin, the ones corpus maps name as a backlight first" : "no safe pin is left for the lamp", search };
 }

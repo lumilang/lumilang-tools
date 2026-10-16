@@ -1,5 +1,5 @@
 """rank.js's twin: the probe's former shortlist of corpus.json's pin maps against a pin inventory, where a data line
-held low rules no map out. Standard library only; held to vectors/rank.json. @req SRV-36
+held low rules no map out. Standard library only; held to vectors/rank.json. @req SRV-36 @req SRV-38
 """
 
 import json
@@ -7,7 +7,7 @@ import math
 import re
 
 from board_device import classify_answer, i2c_scans, parts_named, touch_answer_bus, touch_bus as touch_bus_of
-from board_fingerprint import decay_class, fold_decay, parse_decay_pins, parse_pins
+from board_fingerprint import decay_class, drive_order, fold_decay, parse_decay_pins, parse_pins
 
 RANK_VERSION = "probe-rank/2"
 EXPLAIN_VERSION = "rank-explain/1"
@@ -482,6 +482,28 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     return dict(ranked, candidates=[dict(row, explain=per_candidate[position]) for position, row in enumerate(candidates)], explain=header)
 
 
+LAYOUT_VERSION = "layouts/1"
+LAYOUT_LIMIT = 8   # the layouts one task consent may try
+
+
+def rank_layouts(inv, corpus, exclude=(), answers=None, attributes=None, limit=LAYOUT_LIMIT):
+    """rank.js rankLayouts(): the corpus maps as pin layouts (board: None) for when no board is recognised or its file is ruled out."""
+    scores, pool = {}, []
+    for candidate in corpus["candidates"]:
+        if _excluded(candidate, exclude) or (candidate.get("chip") and candidate["chip"] != inv["chip"]):
+            continue
+        score = _score(candidate, inv, True)["score"]
+        if score < 0:
+            continue
+        scores[candidate["id"]] = score
+        pool.append({"id": candidate["id"], "attrs": (attributes or {}).get(candidate["id"]), "w": score + 1})
+    offered = drive_order(pool, answers or {}, None, limit)["offered"]
+    by_id = {candidate["id"]: candidate for candidate in corpus["candidates"]}
+    layouts = [{"rank": position + 1, "id": board, "controller": by_id[board]["controller"], "bus": by_id[board]["bus"], "score": scores[board],
+                "board": None, "source": "layout", "also_known_as": by_id[board]["aliases"]} for position, board in enumerate(offered)]
+    return {"version": LAYOUT_VERSION, "layouts": layouts}
+
+
 # ---------------------------------------------------------------------------------------------- explain
 
 # The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing); each higher wins except memory_off (fewer wins); then the id.
@@ -836,3 +858,31 @@ def line_fit(fields, inv):
         return no("backlight", backlight)
     return {"version": LINE_FIT_VERSION, "fit": True, "score": score - LINE_TOUCH_PENALTY if touch == "none_on_line" else score,
             "why": "ok", "pin": -1, "touch": touch}
+
+
+# ---------------------------------------------------------------------------------------------- confidence
+
+CONFIDENCE_VERSION = "confidence/1"   # @req SRV-68
+IDENTITY_ASPECTS = ("touch_pins", "i2c")
+DECIDING_STEPS = ("evidence", "touch_confirmed")
+
+
+def confidence(aspects=None, margin=None, leader=False, perfect=False):
+    """rank.js confidence(): rule confidence/1 for one candidate."""
+    aspects = aspects or {}
+    basis = ["perfect_match"] if perfect else [name for name in MEASURED_ASPECTS if aspects.get(name) == "agree"]
+    contradicted = any(aspects.get(name) == "contradict" for name in ASPECTS)
+    medium = not perfect and leader and margin == "decisive" and not contradicted and any(name in basis for name in IDENTITY_ASPECTS)
+    return {"level": "high" if perfect else "medium" if medium else "low", "basis": basis, "tie": margin == "tie", "pct": None, "tier": None}
+
+
+def rank_confidence(ranked, perfect=False):
+    """rank.js rankConfidence(): confidence/1 over a ranking made with explain=True."""
+    candidates = []
+    for position, row in enumerate(ranked["candidates"]):
+        above = (row.get("explain") or {}).get("above")
+        margin = (None if "explain" not in row else "decisive" if above is None or above["step"] in DECIDING_STEPS
+                  else "tie" if above["step"] == "id" else "minor")
+        candidates.append(confidence(row["aspects"], margin, position == 0))
+    session = confidence(perfect=True) if perfect else candidates[0] if candidates else confidence()
+    return {"version": CONFIDENCE_VERSION, "session": session, "candidates": candidates}
