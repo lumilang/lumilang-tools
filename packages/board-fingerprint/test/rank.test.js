@@ -158,14 +158,15 @@ const sevenInch = () => ownerRecord({ flash: { mb: 4 }, i2c: [{ sda: 19, scl: 20
 const loadedPins = (record, loaded) => ({ ...record, pins: record.pins.split(" ").map((w) => (loaded.includes(+w.split("=")[0]) ? `${w.split("=")[0]}=L00` : w)).join(" ") });
 const own = (id, file) => ({ ...corpus.boards.find((b) => b.id === file), id });
 
-test("a touch part that answered on a pair the board file does not declare rules the file out, and says so", () => {
+test("a touch part that answered on another pair than the one a board file states rules the file out; a file stating no touch pair is never ruled out by it", () => {
   const ranked = br.rankPinMaps(br.inventoryFromRecord(sevenInch()), fixedModules);
   const reason = (id, result = ranked) => result.ruled_out.find((r) => r.id === id && r.source === "board file");
   assert.deepEqual([reason("nm-epd-420").by, reason("m5dial").by], ["flash", "flash"], "the first contradiction is named");
   assert.ok(ranked.candidates.every((c) => !["nm-epd-420", "m5dial"].includes(c.id)));
   const sameFlash = br.rankPinMaps(br.inventoryFromRecord({ ...sevenInch(), flash: { mb: 16 } }), corpus);
-  assert.deepEqual([reason("nm-epd-420", sameFlash).by, reason("nm-epd-420", sameFlash).board_pair, reason("nm-epd-420", sameFlash).record_pair], ["i2c", null, [19, 20]]);
-  assert.ok(sameFlash.candidates.every((c) => c.id !== "nm-epd-420"));
+  assert.deepEqual([reason("m5dial", sameFlash).by, reason("m5dial", sameFlash).board_pair, reason("m5dial", sameFlash).record_pair], ["i2c", [11, 12], [19, 20]]);
+  assert.equal(reason("nm-epd-420", sameFlash), undefined, "nm-epd-420 states no touch pair: unknown");
+  assert.equal(br.agreement(br.inventoryFromRecord({ ...sevenInch(), flash: { mb: 16 } }), corpus.boards.find((b) => b.id === "nm-epd-420")).aspects.i2c, "unknown");
 });
 
 test("a board file declaring that touch pair ranks first; another flash rules it out only in a fixed module", () => {
@@ -214,9 +215,10 @@ test("agreement/1: peripherals and an unresolved 0x38 on a pair the file does no
   assert.equal(lone.candidates.find((candidate) => candidate.id === "nm-epd-420").aspects.i2c, "unknown");
 });
 
-test("agreement/1: 0x38 reading the FocalTech id is a touch part, and a file declaring no touch is ruled out as before", () => {
+test("agreement/1: 0x38 reading the FocalTech id is a touch part, which rules out a file declaring an AHT20 there by the identity read", () => {
   const reason = epdRuledOut(epdRanked({ "0x38": "11" }, []));
-  assert.deepEqual([reason.by, reason.board_pair, reason.record_pair], ["i2c", null, [39, 38]]);
+  assert.deepEqual([reason.by, reason.board_pair, reason.record_pair, reason.address], ["i2c", null, [39, 38], "38"]);
+  assert.match(reason.why, /declares a peripheral part at 38 on 39\/38, the identity read there names a touch part/);
 });
 
 test("classifyAnswer: an address alone, an address with the identity the probe read, an address two parts share, and one no part uses", () => {
@@ -233,6 +235,21 @@ test("a touch part confirmed on the pair a reference gives a candidate goes befo
   const expected = [confirmed, confirmed, unconfirmed, unconfirmed, unconfirmed, confirmed, confirmed, unconfirmed, unconfirmed];
   const cases = read("../vectors/rank_small.json").cases.slice(0, expected.length);
   cases.forEach((testCase, index) => assert.deepEqual(idsOf(testCase.out.candidates), expected[index], testCase.name));
+});
+
+test("an I2C pair with a device on it selects the maps that state it; a map silent on I2C is never ruled out by it", () => {
+  const cases = Object.fromEntries(read("../vectors/rank_small.json").cases.map((testCase) => [testCase.name, testCase.out]));
+  const named = (prefix) => Object.entries(cases).find(([name]) => name.startsWith(prefix))[1];
+  const ruled = (out) => out.ruled_out.filter((entry) => entry.source === "board file").map((entry) => [entry.id, entry.by, entry.board_pair]);
+  const read911 = named("a GT911 read by its id"), unread = named("the same GT911 answered without"), focal = named("a FocalTech part read");
+  assert.deepEqual(idsOf(read911.candidates), ["stated", "pair_only", "file_silent", "silent"], "the stated part leads the pin-inventory file; the pair alone goes before both silent maps");
+  assert.deepEqual(ruled(read911), [["other_pair", "i2c", [8, 9]]], "only the map stating another touch pair is ruled out");
+  assert.deepEqual(idsOf(unread.candidates), idsOf(read911.candidates));
+  assert.deepEqual(idsOf(focal.candidates).slice(0, 2).sort(), ["pair_only", "stated"], "another touch part on the stated pair: the pair still agrees");
+  assert.deepEqual(read911.candidates.find((entry) => entry.id === "silent").aspects.i2c, "unknown");
+  const devices = named("an expander at 0x18");
+  assert.deepEqual(idsOf(devices.candidates), ["expanders", "silent", "expanders_elsewhere"]);
+  assert.deepEqual([devices.candidates[0].aspects.i2c, devices.candidates[2].aspects.i2c, devices.ruled_out.length], ["agree", "unknown", 0]);
 });
 
 test("the 7-inch Elecrow's GT911 on 19/20 puts the Sunton boards ahead of equal-evidence boards of higher pin score", () => {

@@ -320,11 +320,11 @@ def i2c_answer_inputs():
          ours(scan(39, 38, {"0x18": "83"}, ["0x38"]))),
         ("a codec and 0x38 on a pair no board file declares: no touch part, nothing contradicts nm-epd-420, nothing agrees",
          ours(scan(8, 9, {"0x18": "83"}, ["0x38"]))),
-        ("0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares none and is ruled out",
+        ("0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares an AHT20 there and is ruled out by that identity read",
          ours(scan(39, 38, {"0x38": "11"}))),
         ("0x38 acked only on an undeclared pair is neither touch nor contradiction",
          ours(scan(8, 9, acknowledged=["0x38"]))),
-        ("a GT911 on 19/20 with matching flash: the boards that declare no touch there are ruled out by i2c, as before",
+        ("a GT911 on 19/20 with matching flash: the boards that put touch on another pair are ruled out by i2c, a file that states no touch pair is not",
          ours(scan(19, 20, {"0x5d": "911"}), pins=freed)),
         ("a FocalTech id on m5dial's declared pair 11/12: m5dial agrees on i2c", ours(scan(11, 12, {"0x38": "11"}), **no_psram)),
         ("0x38 acked only on m5dial's declared pair: it agrees through the device the file declares there", ours(scan(11, 12, acknowledged=["0x38"]), **no_psram)),
@@ -426,7 +426,31 @@ def small_rank_inputs():
             ("an address touch shares with other parts is confirmed by the touch identity read there", read_as("11"), focal),
             ("the same address without an identity read confirms nothing", read_as(None), focal),
             ("an address a register read named an expander confirms nothing", read_as("CH422G"), focal),
-            *memory_rank_inputs()]
+            *memory_rank_inputs(), *stated_i2c_inputs()]
+
+
+def stated_i2c_inputs():
+    """An I2C pair with a device on it selects the maps that state it: a stated part read by its id leads, pin-inventory files included, a stated pair alone
+    goes before maps silent on I2C, a map stating another touch pair is ruled out, and a map stating nothing is unknown, never ruled out."""
+    candidate = lambda name, signals, **stated: {"id": name, "aliases": "", "controller": "ST7789", "bus": "spi", "w": 240, "h": 320, "sig": signals, "data": [], "data_width": 0, **stated}  # noqa: E731
+    gt911 = lambda sda, scl: {"touch": [sda, scl, -1, -1], "i2c": [{"sda": sda, "scl": scl, "addr": "5d", "part": "GT911"}]}  # noqa: E731
+    silent_file = candidate("file_silent", [1, 2, -1, -1, 3, -1, -1, -1], touch=[-1, -1, -1, -1])
+    touch_corpus = {"boards": [silent_file], "refs": [], "candidates": [silent_file, candidate("silent", [1, 2, -1, -1, 3, 4, -1, -1]), candidate("stated", [10, 11, -1, -1, 12, -1, -1, -1], **gt911(19, 20)),
+                    candidate("pair_only", [13, 14, -1, -1, 15, -1, -1, -1], touch=[19, 20, -1, -1]), candidate("other_pair", [16, 17, -1, -1, 18, -1, -1, -1], **gt911(8, 9))]}
+    expanders = [{"sda": 21, "scl": 22, "addr": "18", "part": "PCA9557"}, {"sda": 21, "scl": 22, "addr": "20", "part": "TCA9554"}]
+    device_corpus = {"boards": [], "refs": [], "candidates": [candidate("silent", [1, 2, -1, -1, 3, 4, -1, -1]), candidate("expanders", [10, 11, -1, -1, 12, -1, -1, -1], i2c=expanders),
+                     candidate("expanders_elsewhere", [13, 14, -1, -1, 15, -1, -1, -1], i2c=[dict(device, sda=4, scl=5) for device in expanders])]}
+    pins = {str(gpio): {"state": "held_high" if gpio < 5 else "free"} for gpio in (1, 2, 3, 4, 8, 9, *range(10, 23))}
+
+    def scanned(pair, answered, identities=None):
+        return {"chip": "ESP32-S3", "pins": pins, "taken": [], "touch_bus": {"sda": pair[0], "scl": pair[1]} if any(address in ("5d", "38") for address in answered) else None,
+                "i2c": [{"sda": pair[0], "scl": pair[1], "outcome": "ok", "a": list(answered), "id": identities or {}, "source": "i2cscan", "tried": []}]}
+    return [("a GT911 read by its id on the pair a map states it on leads, the pair alone comes next, maps silent on I2C stay and another stated pair is ruled out",
+             scanned((19, 20), ["5d"], {"5d": "911"}), touch_corpus),
+            ("the same GT911 answered without an identity read still confirms the stated part", scanned((19, 20), ["5d"]), touch_corpus),
+            ("a FocalTech part read on the stated pair: the pair agrees, the stated GT911 confirms nothing", scanned((19, 20), ["38"], {"38": "11"}), touch_corpus),
+            ("an expander at 0x18 and a TCA9554 by its defaults at 0x20 on the pair a map states them on: it agrees and leads; stated elsewhere is unknown",
+             scanned((21, 22), ["18", "20"], {"20": "TCA9554 defaults"}), device_corpus)]
 
 
 def exclude_inputs():
@@ -885,7 +909,7 @@ def ledger_cases():
     seven = br.inventory_from_record(json.load(open(os.path.join(VEC, "inputs", "seven_inch_gt911.json"))))
     owner = br.inventory_from_record(owner_record())
     answers = dict(i2c_answer_inputs())
-    nm = answers["0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares none and is ruled out"]
+    nm = answers["0x38 reading the FocalTech id 11 on 39/38 is a touch part: nm-epd-420 declares an AHT20 there and is ruled out by that identity read"]
     small = owner_record(flash={"mb": 8}, psram={"mb": None, "mode": "none", "src": "none"})
     reserved = br.inventory_from_record(dict(small, pins=" ".join("11=R--" if entry.startswith("11=") else entry for entry in small["pins"].split(" "))))
     reach = golden_inventory(GOLDEN_S3)

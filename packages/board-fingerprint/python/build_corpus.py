@@ -141,7 +141,7 @@ def pin_number(value):
 
 
 def answer_keys(directory):
-    """Each board file marked `probe: answer_key` as a candidate pin map, so the ranker scores it like any other, with its touch pins [sda, scl, rst, int] so a
+    """Each board file marked `probe: answer_key` as a candidate pin map, so the ranker scores it like any other, with its touch pins [sda, scl, int, rst] (the probe's order) so a
     touch part answering on its pair agrees; as a candidate only, since a board file naming a touch bus would cut the maps of every other board on it."""
     import yaml
     candidates = []
@@ -156,7 +156,7 @@ def answer_keys(directory):
         candidates.append({"id": document["id"], "aliases": "board file, unverified" if panel.get("unverified") else "verified from schematic",
                            "controller": panel.get("controller", "unknown"), "bus": bus, "w": panel.get("width", 0), "h": panel.get("height", 0),
                            "sig": ([pin_number(pins.get(signal)) for signal in SIGNALS.get(bus, [])] + [-1] * 8)[:8], "data": (data + [-1] * 16)[:16],
-                           "data_width": len(data), "touch": [pin_number(touch_pins.get(signal)) for signal in ("sda", "scl", "rst", "int")]})
+                           "data_width": len(data), "touch": [pin_number(touch_pins.get(signal)) for signal in ("sda", "scl", "int", "rst")]})
     return candidates
 
 
@@ -217,7 +217,7 @@ def build(text, source):
 
 def add_hardware(c, facts, declared):
     c["boards"] = [{**b, **facts.get(b["id"], {})} for b in c["boards"]]
-    c["candidates"] = [{**b, **{key: value for key, value in facts.get(b["id"], declared.get(b["id"], {})).items() if key != "i2c"}} for b in c["candidates"]]
+    c["candidates"] = [{**b, **facts.get(b["id"], declared.get(b["id"], {}))} for b in c["candidates"]]
     return c
 
 
@@ -228,7 +228,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
-    ap.add_argument("--boards", help="display-fleet boards/: adds each `probe: answer_key` board file as a board and a candidate, and each board file's chip, flash_mb, psram_mb, module {fixed, source} and I2C devices to corpus.json, and each candidate's chip, flash_mb and module from reference/board-corpus.json")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each `probe: answer_key` board file as a board and a candidate, and each board file's chip, flash_mb, psram_mb, module {fixed, source} and I2C devices to its board and candidate in corpus.json, and each other candidate's chip, flash_mb and module from reference/board-corpus.json")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()

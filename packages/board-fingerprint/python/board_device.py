@@ -79,7 +79,7 @@ def address_of(text):
     return match[1].lower().rjust(2, "0") if match else None
 
 
-def _identity_family(address, text):
+def identity_family(address, text):
     for key in (text, f"{address}:{text}"):
         if key in TOUCH_IDENTITY:
             return TOUCH_IDENTITY[key]
@@ -316,7 +316,7 @@ def device_evidence(scans, board):
             explained.update(hit)
             agree += weight["TOUCH"] if part["role"] == "touch" else weight["PART"]
             note("touch" if part["role"] == "touch" else "part", pair, hit[0])
-            if any(scan["id"].get(address) and _identity_family(address, scan["id"][address]) in part["families"] for address in hit):
+            if any(scan["id"].get(address) and identity_family(address, scan["id"][address]) in part["families"] for address in hit):
                 agree += weight["IDENTITY"]
                 note("identity", pair, hit[0])
         foreign = [address for address in scan["a"]

@@ -62,7 +62,7 @@ const GOODIX = ["14", "5d"];
 const TOUCH_IDENTITY = Object.freeze({ "911": "GT911", "38:11": "FT5x06", "15:b4": "CST816", "15:b5": "CST816", "15:b6": "CST816" });
 
 /** The family an identity read at `address` names, or null. */
-function identityFamily(address, text) {
+export function identityFamily(address, text) {
   const known = [text, `${address}:${text}`].find((key) => Object.hasOwn(TOUCH_IDENTITY, key));
   return known ? TOUCH_IDENTITY[known] : partsNamed(text)[0]?.family ?? null;
 }
