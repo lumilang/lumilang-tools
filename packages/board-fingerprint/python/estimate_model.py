@@ -3,7 +3,7 @@ own samples and, later, proven setups. Writes model/model.json and the MODEL blo
 
     python3 python/estimate_model.py                    write model/model.json and the embedded MODEL blocks
     python3 python/estimate_model.py --check            exit 1 unless they are what this writes
-    python3 python/estimate_model.py --corpus <yaml>    first rebuild model/corpus-pins.json (needs PyYAML)
+    python3 python/estimate_model.py --corpus <boards/reference directory>    first rebuild model/corpus-pins.json (needs PyYAML)
     python3 python/estimate_model.py --setups <export>  also re-estimate answer reliability from proven setups
     python3 python/estimate_model.py --calibration      print the leave-one-out table alpha and thresholds are set by
 
@@ -29,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
+from corpus_boards import load_boards  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 MODEL_DIR = os.path.join(ROOT, "model")
@@ -58,9 +59,7 @@ def beta(prior, k, n):
 
 def corpus_pins(path):
     """The corpus's display/touch pin usage per chip family and GPIO (share of that family's maps)."""
-    import yaml  # dev-time only
-
-    boards = yaml.safe_load(open(path))["boards"]
+    boards = load_boards(path)
     n, use = {}, {}
     for b in boards:
         chip = {"ESP32-S31": "ESP32-S3"}.get((b.get("mcu") or "").strip(), (b.get("mcu") or "").strip())

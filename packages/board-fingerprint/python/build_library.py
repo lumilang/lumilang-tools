@@ -3,7 +3,7 @@
     python3 python/build_library.py                      write library.json
     python3 python/build_library.py --check              exit 1 unless library.json is what this writes
     python3 python/build_library.py --boards <dir>       first rebuild catalogue.json from <dir>/*.yml and
-                                                         <dir>/reference/esp32-display-pinmaps.yaml (needs PyYAML)
+                                                         <dir>/reference (corpus.yaml and boards/<id>.yaml) (needs PyYAML)
     python3 python/build_library.py --promoted <export>  first add the promoted clusters of a service export as samples
 
 The package never reaches into another repository or the network: what it reads is passed by path.
@@ -21,6 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
+from corpus_boards import load_boards  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 LIB = os.path.join(ROOT, "library")
@@ -151,7 +152,7 @@ def catalogue_from(boards_dir):
                     "sku": b.get("sku"),
                     "attrs": _attrs(b["id"], names, panel, b.get("touch"), b.get("diagonal_inch"), panel.get("shape"), b.get("diagonal_source"))})
         seen.add(b["id"])
-    corpus = yaml.safe_load(open(os.path.join(boards_dir, "reference", "esp32-display-pinmaps.yaml")))["boards"]
+    corpus = load_boards(os.path.join(boards_dir, "reference"))
     for b in corpus:
         if b["id"] in seen:
             continue
