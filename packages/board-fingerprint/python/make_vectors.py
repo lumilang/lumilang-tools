@@ -577,6 +577,30 @@ def device_case(given):
     return {"scans": scans, "touch_bus": bd.touch_bus(scans), "evidence": [bd.device_evidence(scans, board) for board in given["boards"]]}
 
 
+def stated_touch_inputs():
+    """The wake step before selection (DEC-170) on the owner's CrowPanel 1.28 record: its board file's CST816 reset and enable."""
+    record = json.load(open(os.path.join(VEC, "inputs", "crowpanel_128.json")))["record"]
+    base = {"chip": "ESP32-S3", "con": record["con"], "pins": br.inventory_from_record(record)["pins"], "display": [], "lines": []}
+    crow = {"board": "crowpanel_128", "sda": 6, "scl": 7, "rst": 13, "int": 5, "enable": {"gpio": 1, "level": 1}, "contradicted": False}
+    first = bl.stated_touch_step(dict(base, touch_stated=[crow]))["test"]["commands"]
+    spi = {"board": "esp32_2432s028", "spi": {"sck": 4, "mosi": 8, "miso": 9, "cs": 10}, "contradicted": False}
+    found = {"t": "tid", "tech": "R", "fired": True, "found": "XPT2046", "at": "4/10", "ms": 320}
+    c = lambda **kw: dict(base, **kw)  # noqa: E731
+    return [
+        ("the stated reset pulsed with the stated enable held", c(touch_stated=[crow])),
+        ("its wake was sent: nothing is left", c(touch_stated=[crow], lines=[{"t": "sent", "kind": "rail", "commands": first}])),
+        ("a board the record contradicts is refused", c(touch_stated=[dict(crow, contradicted=True)])),
+        ("a strap pin as reset is refused: the enable alone", c(touch_stated=[dict(crow, rst=0)])),
+        ("a pin the run did not measure is refused", c(touch_stated=[dict(crow, rst=22, enable=None)])),
+        ("native USB in use is refused", c(touch_stated=[dict(crow, rst=19, enable=None)])),
+        ("a touch part answered on the pair: no wake", c(touch_stated=[crow], lines=[{"t": "i2cscan", "sda": 6, "scl": 7, "outcome": "ok", "confirmed": {"0x15": "b6"}, "acked_only": []}])),
+        ("the second board is tried once the first is spent", c(touch_stated=[dict(crow, rst=30, enable=None), dict(crow, board="other", rst=4, enable=None, int=-1)])),
+        ("a stated SPI set is read at rest first", c(touch_stated=[spi, crow])),
+        ("an SPI set on a reserved pin is refused", c(touch_stated=[dict(spi, spi=dict(spi["spi"], cs=30)), crow])),
+        ("an SPI chip select on a strap is refused", c(touch_stated=[dict(spi, spi=dict(spi["spi"], cs=46))])),
+        ("an XPT2046 found: no more SPI reads", c(touch_stated=[spi, crow], lines=[found])),
+    ]
+
 def device_rail_inputs():
     """The rail step on DEV session 740c506e's records (QEMU): every pair stuck low on pins without an ADC."""
     d = json.load(open(os.path.join(VEC, "inputs", "device.json")))
@@ -1116,6 +1140,7 @@ def build():
     epairs = [(f"{b1} {s1} / {b2} {s2}", f1, f2) for i, (b1, s1, f1) in enumerate(pinned) for (b2, s2, f2) in pinned[i + 1:]]
     epairs.append(("the owner's run against the 4848", run["record"], pinned[0][2]))
     v["rail"] = [{"name": n, "in": c, "out": bl.rail_step(c)} for n, c in rail_inputs() + device_rail_inputs()]
+    v["stated_touch"] = [{"name": n, "in": c, "out": bl.stated_touch_step(c)} for n, c in stated_touch_inputs()]
     subset = json.load(open(os.path.join(VEC, "inputs", "device.json")))["boards"]
     v["device_evidence"] = [{"name": n, "in": i, "out": device_case(i)} for n, i in
                             [(n, {"lines": lines, "record": rec, "boards": boards}) for n, lines, rec, boards in device_inputs()]

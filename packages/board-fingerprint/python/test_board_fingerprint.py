@@ -78,6 +78,7 @@ class Vectors(unittest.TestCase):
             "validate_choice": lambda c: bc.validate_choice(c["in"]["choice"], c["in"]["state"], c["in"]["actions"], c["in"]["consent_state"]),
             "design": lambda c: br.design_distance(c["in"][0], c["in"][1]),
             "rail": lambda c: bl.rail_step(c["in"]),
+            "stated_touch": lambda c: bl.stated_touch_step(c["in"]),
             "lamp": lambda c: bl.lamp_step(c["in"], corpus),
             "line_roles": lambda c: bs.line_roles(c["in"]),
             "line_risks": lambda c: bl.line_risks(c["in"]["fields"], c["in"]["chip"], c["in"]["con"]),

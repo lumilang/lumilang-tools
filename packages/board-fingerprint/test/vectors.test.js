@@ -89,6 +89,7 @@ const groups = {
   touch_controller_order: (c) => brp.touchControllerOrder(c.in.board, { boards: repairBoards }),
   design: (c) => br.designDistance(c.in[0], c.in[1]),
   rail: (c) => bl.railStep(c.in),
+  stated_touch: (c) => bl.statedTouchStep(c.in),
   lamp: (c) => bl.lampStep(c.in, corpus),
   line_roles: (c) => bs.lineRoles(c.in),
   line_risks: (c) => bl.lineRisks(c.in.fields, c.in.chip, c.in.con),

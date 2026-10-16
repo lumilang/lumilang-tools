@@ -227,6 +227,16 @@ test("classifyAnswer: an address alone, an address with the identity the probe r
   ["touch", "touch", "touch", "ambiguous", "peripheral", "peripheral", "peripheral", "touch", "unknown"]);
 });
 
+test("every signature row the probe reads cites a source: a URL, a document and where in it", () => {
+  const signatures = read("../i2c_parts.json").parts.filter((row) => row.id?.kind);
+  assert.ok(signatures.length >= 4);
+  for (const row of signatures) {
+    assert.match(row.source?.url ?? "", /^https:\/\//, row.part);
+    assert.ok(row.source.document && row.source.locator, row.part);
+    assert.ok(["ptr8", "ptr16", "bare"].includes(row.id.kind) && row.id.offset < row.id.length && row.id.reads.length, row.part);
+  }
+});
+
 const elecrow = read("../vectors/inputs/seven_inch_gt911.json");
 const idsOf = (list) => list.map((entry) => entry.id);
 
