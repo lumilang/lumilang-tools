@@ -7,7 +7,7 @@
 // python/board_rail.py is its twin; vectors/rail.json, lamp.json and line_risks.json. @req SRV-36 @req HW-76 @req HW-84 @req HW-85
 
 import { RISKY_STRAPS } from "./index.js";
-import { backlightTier } from "./rank.js";
+import { backlightTier, lampAnswered, lampPins, litGroup } from "./rank.js";
 import { lineRoles } from "./setup.js";
 
 export const RAIL_VERSION = "rail/4";
@@ -279,21 +279,6 @@ export function mapPins(line) {
   return [...out].sort((a, b) => a - b);
 }
 
-const lampPins = (l) => String(l.asked ?? "").split(",").filter(Boolean).map((word) => Number(word.split(":")[0]));
-const answered = (l) => l.answer === "lit" || l.answer === "dark";
-
-/** What is left of a lit group after the halving records that followed it; [] when the answers contradict each other. */
-function narrowed(group, later) {
-  let left = lampPins(group);
-  for (const l of later) {
-    const pins = lampPins(l);
-    if (!pins.length || !pins.every((gpio) => left.includes(gpio))) continue;
-    if (pins.length === left.length) left = l.answer === "dark" ? [] : left;
-    else left = l.answer === "lit" ? pins : left.filter((gpio) => !pins.includes(gpio));
-  }
-  return left;
-}
-
 /**
  * The white-first lamp search's next step through `map` {id, line} (HW-76): the map alone drawn white; lit, then nothing driven at
  * all tells always_on from the map's own pin; dark, the groups in order held with the white frame, then the lit group halved, one
@@ -314,27 +299,26 @@ function lampSearch(map, groups, records) {
   };
   const mine = records.filter((l) => l.map === map.id);
   if (mine.some((l) => l.white === "failed")) return { ...done, kind: "no_frame", why: `${map.id} did not come up on the probe, so no white frame shows a lamp; the board-settings test decides` };
-  const tried = mine.filter(answered);
+  const tried = mine.filter(lampAnswered);
   const alone = tried.find((l) => !lampPins(l).length);
   if (!alone) return step([], true, "map_trial", `${map.id} drawn white with its own pins: does it light the screen?`);
   if (alone.answer === "lit") {
-    const bare = records.find((l) => l.white === false && !lampPins(l).length && answered(l));
+    const bare = records.find((l) => l.white === false && !lampPins(l).length && lampAnswered(l));
     if (!bare) return step([], false, "always_on_check", `${map.id} lights the screen: is it lit with nothing driven at all?`);
     return bare.answer === "lit" ? { ...done, kind: "always_on", why: "lit with nothing driven: the lamp is always on" }
       : { ...done, kind: "map_lamp", why: `the lamp is a pin ${map.id} drives` };
   }
   const groupsTried = tried.filter((l) => lampPins(l).length);
-  const lit = groupsTried.find((l) => l.answer === "lit");
-  if (!lit) {
+  const group = litGroup(groupsTried);
+  if (!group) {
     const seen = new Set(groupsTried.map((l) => lampPins(l).join(",")));
     const next = groups.findIndex((g) => !seen.has(g.join(",")));
     return next >= 0 ? step(groups[next], true, "group_search", `${map.id} white with group ${next + 1} of ${groups.length} held`)
       : { ...done, kind: "exhausted", why: `every safe group was held with ${map.id} white and the screen stayed dark` };
   }
-  const left = narrowed(lit, groupsTried.slice(groupsTried.indexOf(lit) + 1));
+  const { left } = group;
   if (!left.length) return { ...done, kind: "lost", why: "the answers contradict each other: no pin of the lit group is left" };
-  if (left.length === 1 && groupsTried.some((l) => l.answer === "lit" && lampPins(l).join(",") === String(left[0])))
-    return { ...done, kind: "found", found: { gpio: left[0], level: 1 }, why: `GPIO ${left[0]} lights the screen with ${map.id} white` };
+  if (group.gpio !== null) return { ...done, kind: "found", found: { gpio: left[0], level: 1 }, why: `GPIO ${left[0]} lights the screen with ${map.id} white` };
   const half = left.length === 1 ? left : left.slice(0, Math.ceil(left.length / 2));
   return step(half, true, "halving", left.length === 1 ? `GPIO ${left[0]} alone, to confirm` : `halving the lit group: ${half.length} of ${left.length}`);
 }

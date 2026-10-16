@@ -56,6 +56,41 @@ function mapDrivable(c) {
   return false;
 }
 
+export const lampPins = (record) => String(record.asked ?? "").split(",").filter(Boolean).map((word) => Number(word.split(":")[0]));
+export const lampAnswered = (record) => record.answer === "lit" || record.answer === "dark";
+
+/** What is left of a lit group after the halving records that followed it; [] when the answers contradict each other. */
+function narrowed(group, later) {
+  let left = lampPins(group);
+  for (const record of later) {
+    const pins = lampPins(record);
+    if (!pins.length || !pins.every((gpio) => left.includes(gpio))) continue;
+    if (pins.length === left.length) left = record.answer === "dark" ? [] : left;
+    else left = record.answer === "lit" ? pins : left.filter((gpio) => !pins.includes(gpio));
+  }
+  return left;
+}
+
+/** The first lit group of one map's answered group records -> {left, gpio} or null: what the halvings left of it, and `gpio` when one pin was lit alone. */
+export function litGroup(groupsTried) {
+  const lit = groupsTried.find((record) => record.answer === "lit");
+  if (!lit) return null;
+  const left = narrowed(lit, groupsTried.slice(groupsTried.indexOf(lit) + 1));
+  const alone = left.length === 1 && groupsTried.some((record) => record.answer === "lit" && lampPins(record).join(",") === String(left[0]));
+  return { left, gpio: alone ? left[0] : null };
+}
+
+/** The backlight pin one map's white trials found alone (rail.js lampSearch's `found`), else null: the screen was dark with nothing held and lit with that pin. */
+export function lampFound(records) {
+  const lamps = (records ?? []).filter((record) => record.t === "lamp" && record.map);
+  for (const id of new Set(lamps.map((record) => record.map))) {
+    const mine = lamps.filter((record) => record.map === id), tried = mine.filter(lampAnswered);
+    const bare = tried.find((record) => !lampPins(record).length), group = litGroup(tried.filter((record) => lampPins(record).length));
+    if (!mine.some((record) => record.white === "failed") && bare?.answer === "dark" && group?.gpio != null) return group.gpio;
+  }
+  return null;
+}
+
 /** logic.c score_impl(): {score, why, pin}; score -1 when the map is impossible here. */
 export function scoreMap(c, inv, gateBus) {
   const no = (why, pin = -1) => ({ score: -1, why, pin });
@@ -154,6 +189,10 @@ const moduleFixed = (file) => file?.module?.fixed === true && FIXED_SOURCES.incl
 
 const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= MEMORY_TOLERANCE_MB;
 
+const MEASURED_ASPECTS = ["touch_pins", "i2c", "pins", "strap"];
+/** The aspects agreeing that come from a measurement of the board; chip, flash and PSRAM size do not rank, so a file that states none is never below one that does. */
+const evidence = (verdict) => MEASURED_ASPECTS.filter((aspect) => verdict.aspects[aspect] === "agree").length;
+
 /**
  * agreement/1: a board file against what the record detected -> {aspects, agree, weak, contradictions}. Per aspect `agree`, `contradict` or `unknown`
  * (a side that does not state it): chip, flash and PSRAM size; touch_pins (a declared touch pin reserved or unmeasured); i2c (a touch part that answered
@@ -216,8 +255,8 @@ function touchBus(list, sda, scl, get) {
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
  * (the one file the touch bus named), `pin inventory` (promoted files) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW) and
- * `aspects` (agreement()). Order, after the board file: agree, then a touch part confirmed on the pair a reference gives it, then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
- * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered.
+ * `aspects` (agreement()). Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair a reference gives it, then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then a touch-bus reference naming it, then id. A board whose file
+ * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered; so is a map whose backlight is not the found one (`by: "pins"`, `found`).
  */
 export function rankPinMaps(inv, corpus) {
   const tb = inv.touch_bus ?? { sda: -1, scl: -1 };
@@ -237,6 +276,7 @@ export function rankPinMaps(inv, corpus) {
   let score = fits.map((f) => f.score);
   const files = new Map(corpus.boards.map((b) => [b.id, b])), rarity = addressRarity(corpus.boards);
   const agreements = C.map((c, i) => agreement(inv, files.get(c.id) ?? c, fits[i], rarity));
+  const evidences = agreements.map(evidence);
   const confirmed = C.map((c) => +touchConfirmed(c, inv, corpus.refs));
   C.forEach((c, i) => {
     if (score[i] < 0 || !agreements[i].contradictions.length) return;
@@ -249,15 +289,16 @@ export function rankPinMaps(inv, corpus) {
     matchedCi = C.findIndex((c) => c.id === matched.id);
     score = score.map((s, i) => (s >= 0 && !agrees(C[i], matched) ? -1 : s));
   }
-  let filtered = null;
+  let filtered = null, offLamp = [];
   const before = score;
   if (Number.isInteger(inv.backlight)) {
-    score = score.map((s, i) => (s >= 0 && C[i].sig[blSlot(C[i].bus)] !== inv.backlight ? -1 : s));
+    offLamp = C.flatMap((c, i) => (score[i] >= 0 && c.sig[blSlot(c.bus)] !== inv.backlight ? [i] : []));
+    score = score.map((s, i) => (offLamp.includes(i) ? -1 : s));
     filtered = "applied";
   }
 
   const outranks = (i, j, byRef) => {
-    const keys = [[agreements[i].agree, agreements[j].agree], [confirmed[i], confirmed[j]], [score[i], score[j]], [-agreements[i].memory_off, -agreements[j].memory_off], [agreements[i].i2c_weight, agreements[j].i2c_weight], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
+    const keys = [[evidences[i], evidences[j]], [confirmed[i], confirmed[j]], [score[i], score[j]], [-agreements[i].memory_off, -agreements[j].memory_off], [agreements[i].i2c_weight, agreements[j].i2c_weight], byRef ? [+namedByRef(C[i], ref), +namedByRef(C[j], ref)] : [0, 0]];
     for (const [mine, theirs] of keys) if (mine !== theirs) return mine > theirs;
     return C[i].id < C[j].id;
   };
@@ -286,7 +327,12 @@ export function rankPinMaps(inv, corpus) {
       also_known_as: C[i].aliases, agree: agreements[i].agree, i2c_weight: agreements[i].i2c_weight, weak: agreements[i].weak, aspects: agreements[i].aspects }));
   };
   let candidates = shortlist();
-  if (!candidates.length && filtered) { score = before; filtered = "backed_out"; candidates = shortlist(); }
+  if (!candidates.length && filtered) { score = before; filtered = "backed_out"; offLamp = []; candidates = shortlist(); }
+  for (const i of offLamp) {
+    const slot = C[i].sig[blSlot(C[i].bus)];
+    ruledOut.push({ id: C[i].id, by: "pins", why: `the board file puts the backlight on ${slot >= 0 ? slot : "no pin"}, the lamp search lit the screen with GPIO ${inv.backlight}`,
+      pin: slot, found: inv.backlight, aspects: { ...agreements[i].aspects, pins: "contradict" }, source: "board file" });
+  }
   let outOfReach = null;
   if (!candidates.length) {
     let best = -1;
@@ -314,7 +360,7 @@ export function inventoryFromRecord(record, answers = {}, lines = []) {
   const decay = parseDecayPins(decayText, record?.v) ?? {};
   const stated = (mb) => (Number.isFinite(mb) ? mb : null);
   const inv = { chip: record?.chip ?? null, flash_mb: stated(record?.flash?.mb), psram_mb: record?.psram?.mode === "none" && !Number.isFinite(record.psram.mb) ? 0 : stated(record?.psram?.mb), pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
-    backlight: null, i2c, adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
+    backlight: lampFound(lines), i2c, adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
   const millivolts = (full, hundreds = null) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
   // Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.
   for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
