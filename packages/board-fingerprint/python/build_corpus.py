@@ -188,6 +188,45 @@ def with_answer_keys(c, directory):
     return c
 
 
+def as_list(value):
+    return value if isinstance(value, list) else [] if value is None else [value]
+
+
+def complete_map(c):
+    """rank.js mapDrivable(): a controller is named and the bus's own pins are stated, so a pixel can be sent with the map."""
+    known = all(pin >= 0 for pin in c["data"][:c["data_width"]])
+    if c["controller"] == "unknown" or len({pin for pin in c["sig"] if pin >= 0}) < 2:
+        return False
+    if c["bus"] == "spi":
+        return c["sig"][0] >= 0 and c["sig"][1] >= 0 and c["sig"][4] >= 0
+    if c["bus"] == "i80":
+        return c["sig"][0] >= 0 and c["sig"][2] >= 0 and c["data_width"] in (8, 16) and known
+    return c["bus"] == "rgb" and all(pin >= 0 for pin in c["sig"][:4]) and c["data_width"] == 16 and known
+
+
+def reference_maps(path, c):
+    """Each reference-corpus board of a known ESP32 chip with a complete display map (MR-54) whose wiring no candidate has yet, as an unverified candidate: the probe can drive it, and the ranker marks it weak.
+    A board that shares its wiring with a candidate is offered through that map."""
+    wiring = lambda each: (each["bus"], tuple(max(pin, -1) for pin in each["sig"]), tuple(max(pin, -1) for pin in each["data"][:each["data_width"]]))  # noqa: E731
+    known = {wiring(each) for each in c["candidates"]}
+    taken = {each["id"] for each in c["candidates"]} | {each["id"] for each in c["boards"]}
+    added = []
+    for entry in json.load(open(path))["boards"]:
+        panel, pins = entry.get("panel") or {}, entry.get("pins") or {}
+        bus = {"parallel": "i80"}.get(panel.get("bus"), panel.get("bus"))
+        if entry["id"] in taken or bus not in SIGNALS or not re.fullmatch(r"ESP32(-[A-Z0-9]+)?", entry.get("mcu") or ""):
+            continue
+        data = [pin_number(each) for each in pins["data"]] if isinstance(pins.get("data"), list) else []
+        candidate = {"id": entry["id"], "aliases": "reference corpus, unverified", "controller": "+".join(as_list(panel.get("controller"))) or "unknown", "bus": bus,
+                     "w": panel.get("width", 0), "h": panel.get("height", 0), "sig": ([pin_number(pins.get(signal)) for signal in SIGNALS[bus]] + [-1] * 8)[:8],
+                     "data": (data + [-1] * 16)[:16], "data_width": len(data), "unverified": True}
+        if complete_map(candidate) and wiring(candidate) not in known:
+            known.add(wiring(candidate))
+            added.append(candidate)
+    c["candidates"] = c["candidates"] + added
+    return c
+
+
 def reference(path):
     """Each reference-corpus entry's declared chip, `module` flash_mb and, where given, psram_mb, fixed and source, and its auxiliary pins."""
     out = {}
@@ -251,7 +290,7 @@ def dumps(c):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--profiles", help="display-fleet probe/main/board_profiles.h")
-    ap.add_argument("--boards", help="display-fleet boards/: adds each `probe: answer_key` board file as a board and a candidate, and each board file's chip, flash_mb, psram_mb, module {fixed, source}, I2C devices and auxiliary pins to its board and candidate in corpus.json, and each other candidate's chip, flash_mb, module and auxiliary pins from reference/board-corpus.json")
+    ap.add_argument("--boards", help="display-fleet boards/: adds each `probe: answer_key` board file as a board and a candidate, and each board file's chip, flash_mb, psram_mb, module {fixed, source}, I2C devices and auxiliary pins to its board and candidate in corpus.json, and each other candidate's chip, flash_mb, module and auxiliary pins from reference/board-corpus.json; and each reference board with a complete display map no candidate has the wiring of, as an unverified candidate")
     ap.add_argument("--source", default=None, help="the display-fleet commit it was read at, recorded in corpus.json")
     ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is probe-corpus v1 as this writes it")
     a = ap.parse_args()
@@ -264,7 +303,8 @@ def main():
         ap.error("--profiles or --boards is required")
     c = build(open(a.profiles).read(), a.source) if a.profiles else json.load(open(OUT))
     if a.boards:
-        c = add_hardware(with_answer_keys(c, a.boards), hardware(a.boards), reference(os.path.join(a.boards, "reference", "board-corpus.json")))
+        corpus_path = os.path.join(a.boards, "reference", "board-corpus.json")
+        c = add_hardware(reference_maps(corpus_path, with_answer_keys(c, a.boards)), hardware(a.boards), reference(corpus_path))
     open(OUT, "w").write(dumps(c))
     return 0
 

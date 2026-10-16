@@ -400,6 +400,16 @@
      },
      {
       "rank": 2,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -409,7 +419,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "waveshare_esp32_s3_touch_lcd_35",
       "controller": "ST7796",
       "bus": "spi",
@@ -419,7 +429,27 @@
       "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_128_rotary",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 6,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 7,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -429,39 +459,9 @@
       "also_known_as": ""
      },
      {
-      "rank": 5,
+      "rank": 8,
       "id": "esp32_2424012",
       "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 6,
-      "id": "esp32_s3_usb_otg",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 7,
-      "id": "lilygo_t_display_s3",
-      "controller": "ST7789",
-      "bus": "i80",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
-     },
-     {
-      "rank": 8,
-      "id": "lilygo_t_track",
-      "controller": "JD9613",
       "bus": "spi",
       "score": 8,
       "board": null,
@@ -914,6 +914,16 @@
      },
      {
       "rank": 6,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 7,
       "id": "waveshare_esp32_s3_touch_lcd_35",
       "controller": "ST7796",
       "bus": "spi",
@@ -923,24 +933,14 @@
       "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      },
      {
-      "rank": 7,
-      "id": "tft_espi_setup205_esp32_touchdown_s3",
-      "controller": "ILI9488",
-      "bus": "i80",
-      "score": 6,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
       "rank": 8,
-      "id": "atd35s3",
-      "controller": "unknown",
+      "id": "elecrow_crowpanel_128_rotary",
+      "controller": "GC9A01",
       "bus": "spi",
-      "score": 6,
+      "score": 8,
       "board": null,
       "source": "layout",
-      "also_known_as": ""
+      "also_known_as": "reference corpus, unverified"
      }
     ]
    }
@@ -1336,6 +1336,16 @@
     "layouts": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 2,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -1345,7 +1355,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "waveshare_esp32_s3_touch_lcd_35",
       "controller": "ST7796",
       "bus": "spi",
@@ -1355,7 +1365,27 @@
       "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      },
      {
-      "rank": 3,
+      "rank": 4,
+      "id": "elecrow_crowpanel_128_rotary",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 6,
       "id": "nm-epd-420",
       "controller": "SSD1683",
       "bus": "spi",
@@ -1365,7 +1395,7 @@
       "also_known_as": "board file, unverified"
      },
      {
-      "rank": 4,
+      "rank": 7,
       "id": "atd35s3",
       "controller": "unknown",
       "bus": "spi",
@@ -1375,7 +1405,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 5,
+      "rank": 8,
       "id": "esp32_s3touchlcd4p3",
       "controller": "ST7262",
       "bus": "rgb",
@@ -1383,36 +1413,6 @@
       "board": null,
       "source": "layout",
       "also_known_as": "Waveshare ESP32-S3-Touch-LCD-4.3B"
-     },
-     {
-      "rank": 6,
-      "id": "tamc_termod_s3",
-      "controller": "unknown",
-      "bus": "spi",
-      "score": 6,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 7,
-      "id": "tft_espi_setup205_esp32_touchdown_s3",
-      "controller": "ILI9488",
-      "bus": "i80",
-      "score": 6,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 8,
-      "id": "zx7d00ce01s",
-      "controller": "unknown",
-      "bus": "rgb",
-      "score": 5,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
      }
     ]
    }
@@ -1818,6 +1818,16 @@
      },
      {
       "rank": 2,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 3,
       "id": "waveshare_esp32_s3_touch_lcd_35",
       "controller": "ST7796",
       "bus": "spi",
@@ -1827,7 +1837,27 @@
       "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      },
      {
-      "rank": 3,
+      "rank": 4,
+      "id": "elecrow_crowpanel_128_rotary",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 5,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 6,
       "id": "atd35s3",
       "controller": "unknown",
       "bus": "spi",
@@ -1837,7 +1867,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 4,
+      "rank": 7,
       "id": "tamc_termod_s3",
       "controller": "unknown",
       "bus": "spi",
@@ -1847,44 +1877,14 @@
       "also_known_as": ""
      },
      {
-      "rank": 5,
-      "id": "atd147_s3",
-      "controller": "unknown",
-      "bus": "spi",
-      "score": 0,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 6,
-      "id": "dis08070h",
-      "controller": "EK9716BD3+EK73002ACGB",
-      "bus": "rgb",
-      "score": 0,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "board file, unverified"
-     },
-     {
-      "rank": 7,
-      "id": "heltec_vision_master_t190",
-      "controller": "unknown",
-      "bus": "spi",
-      "score": 0,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
       "rank": 8,
-      "id": "pcbcupid_cypher",
-      "controller": "unknown",
-      "bus": "spi",
-      "score": 0,
+      "id": "elecrow_crowpanel_21_rotary",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 5,
       "board": null,
       "source": "layout",
-      "also_known_as": ""
+      "also_known_as": "reference corpus, unverified"
      }
     ]
    }
@@ -2292,6 +2292,16 @@
      },
      {
       "rank": 2,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -2301,7 +2311,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "waveshare_esp32_s3_touch_lcd_35",
       "controller": "ST7796",
       "bus": "spi",
@@ -2311,7 +2321,27 @@
       "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      },
      {
-      "rank": 4,
+      "rank": 5,
+      "id": "elecrow_crowpanel_128_rotary",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 6,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 7,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -2321,7 +2351,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 5,
+      "rank": 8,
       "id": "esp32_2424012",
       "controller": "GC9A01",
       "bus": "spi",
@@ -2329,36 +2359,6 @@
       "board": null,
       "source": "layout",
       "also_known_as": ""
-     },
-     {
-      "rank": 6,
-      "id": "esp32_s3_usb_otg",
-      "controller": "ST7789",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 7,
-      "id": "lilygo_t_track",
-      "controller": "JD9613",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 8,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "board file, unverified"
      }
     ]
    }
@@ -2763,6 +2763,16 @@
      },
      {
       "rank": 2,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -2770,16 +2780,6 @@
       "board": null,
       "source": "layout",
       "also_known_as": ""
-     },
-     {
-      "rank": 3,
-      "id": "waveshare_esp32_s3_touch_lcd_35",
-      "controller": "ST7796",
-      "bus": "spi",
-      "score": 10,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "ESP32-S3-Touch-LCD-3.5"
      }
     ]
    }
@@ -3211,6 +3211,16 @@
      },
      {
       "rank": 2,
+      "id": "elecrow_crowpanel_128_round_c3",
+      "controller": "GC9A01",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 3,
       "id": "esp32-2424s012",
       "controller": "GC9A01",
       "bus": "spi",
@@ -3220,7 +3230,7 @@
       "also_known_as": "board file, unverified"
      },
      {
-      "rank": 3,
+      "rank": 4,
       "id": "esp32_2424012",
       "controller": "GC9A01",
       "bus": "spi",
@@ -3230,7 +3240,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 4,
+      "rank": 5,
       "id": "esp32_c3_lcdkit",
       "controller": "GC9A01",
       "bus": "spi",
@@ -3240,7 +3250,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 5,
+      "rank": 6,
       "id": "lilygo_t_track",
       "controller": "JD9613",
       "bus": "spi",
@@ -3250,7 +3260,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 6,
+      "rank": 7,
       "id": "makerfabs_esp32c3_tft_touch_spi",
       "controller": "ILI9488",
       "bus": "spi",
@@ -3260,19 +3270,9 @@
       "also_known_as": ""
      },
      {
-      "rank": 7,
+      "rank": 8,
       "id": "tft_espi_setup212_lilygo_t_picopro",
       "controller": "ST7796",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 8,
-      "id": "tft_espi_setup70c_esp32_c3_ili9341",
-      "controller": "ILI9341",
       "bus": "spi",
       "score": 8,
       "board": null,
@@ -4120,6 +4120,16 @@
     "layouts": [
      {
       "rank": 1,
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
+      "bus": "spi",
+      "score": 10,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 2,
       "id": "lilygo_t_qt_pro",
       "controller": "GC9107",
       "bus": "spi",
@@ -4129,7 +4139,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 2,
+      "rank": 3,
       "id": "tft_espi_setup70h_esp32_s3_gc9a01",
       "controller": "GC9A01",
       "bus": "spi",
@@ -4139,7 +4149,17 @@
       "also_known_as": ""
      },
      {
-      "rank": 3,
+      "rank": 4,
+      "id": "elecrow_crowpanel_epaper_154",
+      "controller": "SSD1680",
+      "bus": "spi",
+      "score": 8,
+      "board": null,
+      "source": "layout",
+      "also_known_as": "reference corpus, unverified"
+     },
+     {
+      "rank": 5,
       "id": "esp32_1732s019",
       "controller": "ST7789",
       "bus": "spi",
@@ -4149,7 +4169,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 4,
+      "rank": 6,
       "id": "esp32_2424012",
       "controller": "GC9A01",
       "bus": "spi",
@@ -4159,7 +4179,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 5,
+      "rank": 7,
       "id": "esp32_s3_usb_otg",
       "controller": "ST7789",
       "bus": "spi",
@@ -4169,7 +4189,7 @@
       "also_known_as": ""
      },
      {
-      "rank": 6,
+      "rank": 8,
       "id": "lilygo_t_display_s3",
       "controller": "ST7789",
       "bus": "i80",
@@ -4177,26 +4197,6 @@
       "board": null,
       "source": "layout",
       "also_known_as": "tft_espi_setup206_lilygo_t_display_s3"
-     },
-     {
-      "rank": 7,
-      "id": "lilygo_t_track",
-      "controller": "JD9613",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": ""
-     },
-     {
-      "rank": 8,
-      "id": "m5dial",
-      "controller": "GC9A01",
-      "bus": "spi",
-      "score": 8,
-      "board": null,
-      "source": "layout",
-      "also_known_as": "board file, unverified"
      }
     ]
    }
