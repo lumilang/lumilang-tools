@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://display-fleet/board-fingerprint/record.v2.schema.json",
  "title": "Board fingerprint record v2 (probe/FINGERPRINT.md \u00a71)",
- "description": "Documentation of the contract; the validator in index.js / python/board_fingerprint.py is normative and also checks the pin and decay grammars' order, that the written decay classes are the ones the raw values give, and the 3072-byte budget. Version 2 is the only version a reader accepts. Fields are only ever added within v2, all optional; a reader ignores (and warns about) a field it does not know, so additionalProperties is true. A decay section needs cpu_mhz and temp_dc beside it.",
+ "description": "Documentation of the contract; the validator in index.js / python/board_fingerprint.py is normative and also checks the pin and decay grammars' order, that the written decay classes are the ones the raw values give, and the 3584-byte budget. Version 2 is the only version a reader accepts. Fields are only ever added within v2, all optional; a reader ignores (and warns about) a field it does not know, so additionalProperties is true. A decay section needs cpu_mhz and temp_dc beside it.",
  "type": "object",
  "additionalProperties": true,
  "required": [

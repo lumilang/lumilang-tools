@@ -28,7 +28,7 @@ export function pinReserved(chip, pkgVer, gpio) {
     case "ESP32-P4":
       if (gpio >= 14 && gpio <= 19) return true;
       if (gpio === 24 || gpio === 25 || gpio === 54) return true;
-      if (gpio >= 34 && gpio <= 38) return true;
+      if (gpio === 37 || gpio === 38) return true;
       return gpio > 54;
     case "ESP32-C3":
       if (gpio >= 12 && gpio <= 17) return true;

@@ -13,6 +13,8 @@ test("pl_pin_reserved's rows", () => {
   assert.ok(pinReserved("ESP32", 2, 16) && pinReserved("ESP32", 4, 17));
   for (const g of [19, 20, 22, 26, 32, 37, 43, 44, 49]) assert.ok(pinReserved("ESP32-S3", 0, g), `S3 ${g}`);
   for (const g of [0, 3, 21, 38, 45, 46, 47, 48]) assert.ok(!pinReserved("ESP32-S3", 0, g), `S3 ${g}`);
+  for (const g of [14, 24, 37, 38, 54, 55]) assert.ok(pinReserved("ESP32-P4", 0, g), `P4 ${g}`);
+  for (const g of [34, 35, 36]) assert.ok(!pinReserved("ESP32-P4", 0, g), `P4 strap ${g}`);
   assert.deepEqual(Object.keys(reservedTable()), ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-P4"]);
 });
 

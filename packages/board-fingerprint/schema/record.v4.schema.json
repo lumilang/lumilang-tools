@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://display-fleet/board-fingerprint/record.v4.schema.json",
  "title": "Board fingerprint record v4 (probe/FINGERPRINT.md §1)",
- "description": "Documentation of the contract; the validator in index.js / python/board_fingerprint.py is normative and also checks the pin and decay grammars' order, that every decay pin is one decayEligible names, and the 3072-byte budget. v4 is v3 with a decay that writes only crossings: no class letters and no codes. A pin decayEligible names and decay.pins leaves out did not cross; decayClass derives the classes. Fields are only ever added within v4, all optional; a reader ignores (and warns about) a field it does not know.",
+ "description": "Documentation of the contract; the validator in index.js / python/board_fingerprint.py is normative and also checks the pin and decay grammars' order, that every decay pin is one decayEligible names, and the 3584-byte budget. v4 is v3 with a decay that writes only crossings: no class letters and no codes. A pin decayEligible names and decay.pins leaves out did not cross; decayClass derives the classes. Fields are only ever added within v4, all optional; a reader ignores (and warns about) a field it does not know.",
  "type": "object",
  "additionalProperties": true,
  "required": [
