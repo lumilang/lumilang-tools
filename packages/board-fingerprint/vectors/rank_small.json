@@ -7201,6 +7201,1143 @@
    }
   },
   {
+   "name": "a dense 31/32 bus the probe called implausible lists the Tab5's parts and a camera: the Tab5 is offered first on the weak list, marked not drivable",
+   "rule": "MR-34",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-P4",
+     "flash_mb": 16,
+     "psram_mb": 32,
+     "pins": {
+      "7": {
+       "state": "free"
+      },
+      "8": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      },
+      "23": {
+       "state": "free"
+      },
+      "31": {
+       "state": "free"
+      },
+      "32": {
+       "state": "free"
+      },
+      "33": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": [
+      {
+       "sda": 31,
+       "scl": 32,
+       "outcome": "implausible",
+       "a": [],
+       "id": {},
+       "source": "i2cscan",
+       "tried": [],
+       "seen": [
+        "10",
+        "32",
+        "36",
+        "40",
+        "41",
+        "43",
+        "44",
+        "55",
+        "68"
+       ]
+      }
+     ]
+    },
+    "corpus": {
+     "boards": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "candidates": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "refs": []
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "waveshare-p4-7b",
+      "loaded": 0,
+      "of": 2,
+      "backlight": -1,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [],
+    "candidates": [
+     {
+      "rank": 1,
+      "id": "m5stack-tab5",
+      "controller": "ST7123",
+      "bus": "dsi",
+      "score": 0,
+      "source": "corpus",
+      "also_known_as": "m5stack_tab5, m5stack_tab5_v2",
+      "drivable": false,
+      "agree": 4,
+      "i2c_weight": 1,
+      "touch_confirmed": 0,
+      "i2c_seen": 7,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "agree",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     }
+    ],
+    "out_of_reach": null,
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "a dense P4 bus listing only two of the Tab5's parts offers no board",
+   "rule": "MR-34",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-P4",
+     "flash_mb": 16,
+     "psram_mb": 32,
+     "pins": {
+      "7": {
+       "state": "free"
+      },
+      "8": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      },
+      "23": {
+       "state": "free"
+      },
+      "31": {
+       "state": "free"
+      },
+      "32": {
+       "state": "free"
+      },
+      "33": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": [
+      {
+       "sda": 31,
+       "scl": 32,
+       "outcome": "implausible",
+       "a": [],
+       "id": {},
+       "source": "i2cscan",
+       "tried": [],
+       "seen": [
+        "10",
+        "36",
+        "43",
+        "7f"
+       ]
+      }
+     ]
+    },
+    "corpus": {
+     "boards": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "candidates": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "refs": []
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "waveshare-p4-7b",
+      "loaded": 0,
+      "of": 2,
+      "backlight": -1,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [],
+    "candidates": [],
+    "out_of_reach": {
+     "id": "m5stack-tab5",
+     "bus": "dsi",
+     "score": 0
+    },
+    "backlight_filter": null
+   }
+  },
+  {
+   "name": "a dense P4 bus that listed no address, as the probe reported it before, offers no board",
+   "rule": "MR-34",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-P4",
+     "flash_mb": 16,
+     "psram_mb": 32,
+     "pins": {
+      "7": {
+       "state": "free"
+      },
+      "8": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      },
+      "23": {
+       "state": "free"
+      },
+      "31": {
+       "state": "free"
+      },
+      "32": {
+       "state": "free"
+      },
+      "33": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": null,
+     "i2c": [
+      {
+       "sda": 31,
+       "scl": 32,
+       "outcome": "implausible",
+       "a": [],
+       "id": {},
+       "source": "i2cscan",
+       "tried": []
+      }
+     ]
+    },
+    "corpus": {
+     "boards": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "candidates": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "refs": []
+    }
+   },
+   "out": {
+    "version": "probe-rank/2",
+    "matched": null,
+    "matched_count": 0,
+    "refused": null,
+    "pin_matches": [
+     {
+      "id": "waveshare-p4-7b",
+      "loaded": 0,
+      "of": 2,
+      "backlight": -1,
+      "bl_tier": "never",
+      "agreed": false
+     }
+    ],
+    "ruled_out": [],
+    "candidates": [],
+    "out_of_reach": {
+     "id": "m5stack-tab5",
+     "bus": "dsi",
+     "score": 0
+    },
+    "backlight_filter": null
+   }
+  },
+  {
    "name": "an id in exclude leaves its map out and the other is offered",
    "rule": "MR-34",
    "in": {

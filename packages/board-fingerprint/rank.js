@@ -222,6 +222,20 @@ function addressEvidence(scans, file, rarity) {
   return { weight, against };
 }
 
+/** Declared parts that a dense bus's `seen` list must hold before it supports a board (SRV-89: three of the Tab5's). @req SRV-90 */
+const DENSE_MATCH_MIN = 3;
+/** The implausible scan whose unconfirmed `seen` list holds most of the addresses the file declares on that pair -> {scan, matched: [declared address]}. It never contradicts. @req SRV-90 */
+function denseMatch(scans, file) {
+  let best = { scan: null, matched: [] };
+  for (const scan of scans ?? []) {
+    if (scan.outcome !== "implausible") continue;
+    const devices = (file?.i2c ?? []).filter((device) => device.sda === scan.sda && device.scl === scan.scl);
+    const matched = [...new Set((scan.seen ?? []).flatMap((address) => declaredAt(devices, address)?.addr ?? []))].sort();
+    if (matched.length > best.matched.length) best = { scan, matched };
+  }
+  return best;
+}
+
 // A module is silicon-fixed only on the file's say-so with a datasheet or shop source; a missing source is soft.
 const FIXED_SOURCES = ["datasheet", "shop"];
 const moduleFixed = (file) => file?.module?.fixed === true && FIXED_SOURCES.includes(file.module.source);
@@ -252,7 +266,7 @@ const auxiliaryAgreeing = (inventory, file) => { const own = ownPins(file); retu
  * (a side that does not state it): chip, flash and PSRAM size; touch_pins (a declared touch pin reserved or unmeasured); i2c (a touch part that answered
  * on another pair than the touch pair the file states; a file that states none is unknown, never contradicted; the file's pair scanned clean after power and reset were tried;
  * `agree` when the part answered on its pair, a device answered on a pair the file states, or any answered address is one its `i2c` declares on that pair, weighted by addressRarity() as `i2c_weight`, a tie-break after score
- * so it never outweighs a pin; a declared part whose class an identity read there contradicts, or, only when the file says `i2c_complete: true`, an answered address it
+ * so it never outweighs a pin; failing those, an `implausible` scan's unconfirmed `seen` list (device.js) holding three or more addresses the file declares on that pair agrees at weight 1 (`i2c_seen`, SRV-90) and contradicts nothing; a declared part whose class an identity read there contradicts, or, only when the file says `i2c_complete: true`, an answered address it
  * does not declare on that pair, contradicts. An answer is a touch part by device.js classifyAnswer():
  * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved or taken; `agree` when MIN_CREDITED_PINS loaded pins that are not common credit it, which is what scores, MR-52);
  * strap (the corpus declares none: always `unknown`); aux (MR-51: `agree` when a stated auxiliary pin reads held high or analog, counted in `aux`, a tie-break after score, memory_off and i2c_weight and never in `agree`; never `contradict`,
@@ -292,13 +306,15 @@ export function agreement(inv, file, fit = null, rarity = null) {
   const { weight, against } = addressEvidence(inv.i2c, file, rarity);
   if (against) contradict("i2c", against.why, { board_pair: null, record_pair: against.pair, address: against.address });
   else if (aspects.i2c === "unknown" && (weight || statedPairAnswered(inv.i2c, file))) aspects.i2c = "agree";
+  const dense = aspects.i2c === "unknown" ? denseMatch(inv.i2c, file).matched.length : 0;
+  if (dense >= DENSE_MATCH_MIN) aspects.i2c = "agree";
   if (fit && ["reserved", "taken"].includes(fit.why))
     contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : "was taken by an answer"}`, { pin: fit.pin });
   else if (fit?.score > 0) aspects.pins = "agree";
   const auxiliary = auxiliaryAgreeing(inv, file).length;
   if (auxiliary) aspects.aux = "agree";
   const agree = agreeCount(aspects);
-  return { aspects, agree, weak: agree < WEAK_BELOW || file?.unverified === true, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, aux: auxiliary, memory_off: memoryOff, contradictions };
+  return { aspects, agree, weak: agree < WEAK_BELOW || file?.unverified === true, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, i2c_seen: dense >= DENSE_MATCH_MIN ? dense : 0, aux: auxiliary, memory_off: memoryOff, contradictions };
 }
 
 function touchBus(list, sda, scl, get) {
@@ -391,7 +407,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
       order.push(best); src.push(pinFirst.has(best) ? "pin inventory" : "corpus");
     }
     return { order, src, rows: order.map((index, position) => ({ rank: position + 1, id: C[index].id, controller: C[index].controller, bus: C[index].bus, score: score[index], source: src[position],
-      also_known_as: C[index].aliases, ...(busDrivable(C[index].bus, inv.chip) ? {} : { drivable: false }), agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], weak: agreements[index].weak, aspects: agreements[index].aspects })) };
+      also_known_as: C[index].aliases, ...(busDrivable(C[index].bus, inv.chip) ? {} : { drivable: false }), agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], ...(agreements[index].i2c_seen ? { i2c_seen: agreements[index].i2c_seen } : {}), weak: agreements[index].weak, aspects: agreements[index].aspects })) };
   };
   let listing = shortlist();
   if (!listing.rows.length && filtered) { score = before; filtered = "backed_out"; offLamp = []; listing = shortlist(); }
@@ -479,7 +495,7 @@ const loadedPins = (candidate, inventory) => {
 };
 
 /** One aspect's evidence: the record's value beside the board file's, or the pins, addresses and rule that decided it. */
-function aspectEvidence(name, { inventory, file, candidate, fit, weight, cut }) {
+function aspectEvidence(name, { inventory, file, candidate, fit, weight, dense, cut }) {
   const capped = (list) => { cut.addresses += Math.max(0, list.length - EXPLAIN_CAP.ADDRESSES); return list.slice(0, EXPLAIN_CAP.ADDRESSES); };
   if (name === "chip") return { board: file?.chip ?? null, record: inventory.chip ?? null };
   if (name === "flash" || name === "psram") {
@@ -491,8 +507,10 @@ function aspectEvidence(name, { inventory, file, candidate, fit, weight, cut }) 
     const touch = declaredTouch(file), declared = touch && touch[0] >= 0 ? [touch[0], touch[1]] : null, bus = touchAnswer(inventory), pair = declared ?? (bus ? [bus.sda, bus.scl] : null);
     const devices = pair ? (file?.i2c ?? []).filter((device) => device.sda === pair[0] && device.scl === pair[1]) : [];
     const seen = pair ? (inventory.i2c ?? []).find((scan) => scan.outcome === "ok" && scan.sda === pair[0] && scan.scl === pair[1])?.a ?? [] : [];
+    const listed = dense ? denseMatch(inventory.i2c, file) : null;
     return { board_pair: declared, record_pair: bus ? [bus.sda, bus.scl] : null, seen: capped(seen), declared: capped(devices.map((device) => device.addr)),
-      matched: capped(seen.filter((address) => declaredAt(devices, address))), weight };
+      matched: capped(seen.filter((address) => declaredAt(devices, address))), weight,
+      ...(listed ? { dense: { listed: capped(listed.scan.seen), matched: capped(listed.matched), needed: DENSE_MATCH_MIN } } : {}) };
   }
   if (name === "pins") {
     const { signal, data, common } = loadedPins(candidate, inventory);
@@ -513,7 +531,7 @@ const reasonOf = (entry) => entry.why ?? (entry.by === "taken" ? `pin ${entry.pi
 function explainRanking({ inventory, corpus, maps, files, fits, agreements, confirmed, ranked, order, decisive }) {
   const cut = { ruled_out: 0, addresses: 0 };
   const indexOf = new Map(maps.map((candidate, index) => [candidate.id, index]));
-  const evidenceFor = (name, index) => aspectEvidence(name, { inventory, file: files.get(maps[index].id) ?? maps[index], candidate: maps[index], fit: fits[index], weight: agreements[index].i2c_weight, cut });
+  const evidenceFor = (name, index) => aspectEvidence(name, { inventory, file: files.get(maps[index].id) ?? maps[index], candidate: maps[index], fit: fits[index], weight: agreements[index].i2c_weight, dense: agreements[index].i2c_seen, cut });
   const candidates = order.map((index, position) => {
     const row = ranked.candidates[position], next = order[position + 1], byRef = row.source === "corpus";
     const above = next === undefined ? null : ranked.candidates[position + 1].source !== row.source && confirmed[index] === confirmed[next] && evidence(agreements[index]) === evidence(agreements[next])

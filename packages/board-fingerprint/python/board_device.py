@@ -126,10 +126,11 @@ def i2c_scans(lines, record=None):
             identity = _identities(line.get("confirmed"))
             acked = [address_of(x) for x in (line["acked_only"] if isinstance(line.get("acked_only"), list) else []) if address_of(x)]
             outcome = line.get("outcome")
+            seen = sorted({address_of(x) for x in line["seen"] if address_of(x)}) if outcome == "implausible" and isinstance(line.get("seen"), list) else []
             scans[_pair_key(line["sda"], line["scl"])] = {
                 "sda": line["sda"], "scl": line["scl"], "outcome": "unknown" if outcome is None else _js_string(outcome),
                 "a": sorted(set(list(identity) + acked)), "id": identity, "source": "i2cscan",
-                "tried": tried.get(_pair_key(line["sda"], line["scl"]), [])}
+                "tried": tried.get(_pair_key(line["sda"], line["scl"]), []), **({"seen": seen} if seen else {})}
         elif kind == "i2c" and _is_pin(line.get("sda")) and _is_pin(line.get("scl")) and address_of(line.get("addr")) \
                 and line.get("confirmed") is not False:
             key = _pair_key(line["sda"], line["scl"])
