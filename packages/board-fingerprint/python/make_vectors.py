@@ -727,7 +727,30 @@ def small_rank_inputs():
             ("an address touch shares with other parts is confirmed by the touch identity read there", read_as("11"), focal),
             ("the same address without an identity read confirms nothing", read_as(None), focal),
             ("an address a register read named an expander confirms nothing", read_as("CH422G"), focal),
-            *memory_rank_inputs(), *stated_i2c_inputs(), *auxiliary_inputs()]
+            *memory_rank_inputs(), *stated_i2c_inputs(), *auxiliary_inputs(), *p4_inputs()]
+
+
+def p4_inputs():
+    """MR-55: a P4 board is offered on its chip and I2C answers although the probe cannot drive its bus, marked not drivable; the Tab5's facts and a second DSI board."""
+    def part(address, name, sda=31, scl=32):
+        return {"sda": sda, "scl": scl, "addr": address, "part": name}
+    blank = [-1] * 16
+    tab5 = {"id": "m5stack-tab5", "aliases": "m5stack_tab5, m5stack_tab5_v2", "controller": "ST7123", "bus": "dsi", "w": 720, "h": 1280, "sig": [-1, 22, -1, -1, -1, -1, -1, -1],
+            "data": blank, "data_width": 0, "touch": [31, 32, 23, -1], "chip": "ESP32-P4", "flash_mb": 16, "psram_mb": 32,
+            "i2c": [part("43", "PI4IOE5V6408"), part("44", "PI4IOE5V6408"), part("10", "ES8388"), part("40", "ES7210"), part("68", "BMI270"), part("32", "RX8130"), part("55", "ST7123")]}
+    seven = {"id": "waveshare-p4-7b", "aliases": "", "controller": "EK79007", "bus": "dsi", "w": 1024, "h": 600, "sig": [33, 32, -1, -1, -1, -1, -1, -1], "data": blank, "data_width": 0,
+             "touch": [7, 8, -1, -1], "chip": "ESP32-P4", "flash_mb": 16, "psram_mb": 32, "i2c": [part("5d", "GT911", 7, 8)]}
+    corpus = {"boards": [tab5, seven], "candidates": [tab5, seven], "refs": []}
+    pins = {str(gpio): {"state": "free"} for gpio in (7, 8, 22, 23, 31, 32, 33)}
+
+    def scanned(addresses, pair=(31, 32), chip="ESP32-P4"):
+        scans = [{"sda": pair[0], "scl": pair[1], "outcome": "ok", "a": list(addresses), "id": {}, "source": "i2cscan", "tried": []}] if addresses else []
+        return {"chip": chip, "flash_mb": 16, "psram_mb": 32, "pins": pins, "taken": [], "touch_bus": {"sda": pair[0], "scl": pair[1]} if addresses else {"sda": -1, "scl": -1}, "i2c": scans}
+    return [("a P4 with the Tab5's parts answering on 31/32: the Tab5 is offered first, marked not drivable", scanned(["43", "44", "10", "40", "68", "32", "55"]), corpus),
+            ("a P4 with three of the Tab5's parts on 31/32: offered the same", scanned(["43", "44", "10"]), corpus),
+            ("a P4 with no I2C answer offers no board: the best map out of the probe's reach is named", scanned([]), corpus),
+            ("a GT911 on 7/8 of a P4: the board declaring it is offered, not the Tab5", scanned(["5d"], (7, 8)), corpus),
+            ("the Tab5's parts on an S3 offer nothing: only a chip the probe cannot drive is offered on I2C answers", scanned(["43", "44", "10", "40", "68", "32", "55"], chip="ESP32-S3"), corpus)]
 
 
 def auxiliary_inputs():
@@ -1304,6 +1327,7 @@ RULE_CASES = {
     "MR-4": {"ledger_class": ["a touch part on another pair", "a rule the registry marks defect"], "ledger": ["nm-epd-420 ruled out", "the same exclusion"]},
     "MR-5": {"ledger_class": ["a declared pair scanned clean"]},
     "MR-6": {"ledger_class": ["a pin the map claims", "a pin an answer took", "a map rule failing"], "ledger": ["the 7-inch family", "a pin an answer took"], "rank": ["golden fp_host_v4_s3", "a pin an answer took", "the owner's CrowPanel"], "line_fit": ["a pin an answer took"]},
+    "MR-55": {"rank_small": ["a P4 "]},
     "MR-7": {"ledger": ["the board file the touch bus names"], "rank": ["on a C3 only spi", "on a P4 nothing", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
     "MR-8": {"ledger": ["an e-paper answer drops the parallel maps"], "rank": ["an e-paper answer"]},
     "MR-9": {"rank": ["the touch bus names one board file"]},

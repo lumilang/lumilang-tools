@@ -144,7 +144,7 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
   the `tech` answer. `i2c` is the scans of the console `lines` and the record (`./device`) and `touch_bus` the pair a
   touch part answered on (an expander, RTC or PMU alone is no touch bus).
 - A map is impossible on a reserved (a console UART pin without a line over UART0 is unmeasured, not reserved) or unmeasured pin, a pin an answer took, a bus the chip
-  cannot drive or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin (a data pin held low neither rules out nor scores). E-paper cuts
+  cannot drive (a P4's board is still offered when its chip and I2C answers agree, with `drivable: false`, MR-55) or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin (a data pin held low neither rules out nor scores). E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
   files every pin of which reads wired, with at least `MIN_CREDITED_PINS` of them credited, go next (`pin inventory`), then the corpus by the measured aspects agreeing (`touch_pins`, `i2c`, `pins`, `strap`; chip and memory sizes only demote), a touch part confirmed on the pair its
   file or a reference states (the part's address answered there; a matching identity read counts more, and leads the pin-inventory files), score, a touch-bus reference, then id; a found backlight (the pin one map's white lamp trial lit alone, `lampFound`) keeps only maps that put it there unless that empties the field; the others are in `ruled_out` as `by: "pins"` with `found`. At most

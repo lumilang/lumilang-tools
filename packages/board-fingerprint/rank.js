@@ -1,7 +1,7 @@
 // The probe's shortlist, moved to the server (decided 2026-10-13: the API ranks, the probe measures): the candidate pin
 // maps of corpus.json scored against a pin inventory; the probe no longer ranks, and unlike it a data line held low rules
 // no map out. python/board_rank.py is its twin; both are held to vectors/rank.json, and test/rank.test.js to the
-// shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38 @req SRV-81 @req SRV-78 @req SRV-79
+// shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38 @req SRV-81 @req SRV-78 @req SRV-79 @req SRV-89
 
 import { classifyAnswer, i2cScans, identityFamily, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import { decayClass, driveOrder, foldDecay, parseDecayPins, parsePins } from "./index.js";
@@ -37,6 +37,10 @@ export function busDrivable(bus, chip) {
   if (bus === "rgb") return k === "s3";
   return false;
 }
+/** A bus the probe cannot drive but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4; the probe draws and tests none of them. */
+export function offerable(bus, chip) {
+  return busDrivable(bus, chip) || chipKind(chip) === "p4";
+}
 const blSlot = (bus) => (bus === "spi" ? 6 : bus === "rgb" ? 4 : 5);
 const measuredLoaded = (s) => !!s && s !== "free" && s !== "reserved";
 const wired = (s) => s !== "free" && s !== "reserved" && s !== "unusable";
@@ -56,8 +60,9 @@ function degenerate(sig) {
   return new Set(sig.filter((p) => p >= 0)).size < 2;
 }
 
-/** logic.c pl_map_drivable(): enough of a map to send a pixel with. */
+/** logic.c pl_map_drivable(): enough of a map to send a pixel with; a DSI map is only offered, and its pins are the reset and the backlight (SRV-89). */
 function mapDrivable(c) {
+  if (c.bus === "dsi") return c.sig[1] >= 0;
   if (degenerate(c.sig)) return false;
   const known = () => c.data.slice(0, c.data_width).every((p) => p >= 0);
   if (c.bus === "spi") return c.sig[0] >= 0 && c.sig[1] >= 0 && c.sig[4] >= 0;
@@ -305,7 +310,7 @@ function touchBus(list, sda, scl, get) {
  * The probe's shortlist for an inventory {chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus,
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
- * (the one file the touch bus named), `pin inventory` (promoted files, before corpus maps unless a map's touch part is confirmed further) or `corpus`; with `agree` (aspects agreeing), `weak` (under WEAK_BELOW, or a candidate flagged `unverified`: a reference-corpus map no probe has driven, MR-54), `touch_confirmed` (touchConfirmed(), 0 to 2) and
+ * (the one file the touch bus named), `pin inventory` (promoted files, before corpus maps unless a map's touch part is confirmed further) or `corpus`; with `agree` (aspects agreeing), `drivable: false` (only where the probe cannot drive the bus: a P4's board, offered on chip and I2C agreement, MR-55), `weak` (under WEAK_BELOW, or a candidate flagged `unverified`: a reference-corpus map no probe has driven, MR-54), `touch_confirmed` (touchConfirmed(), 0 to 2) and
  * `aspects` (agreement()). `options.exclude` is a list of ids left out of the corpus before ranking, with every entry that lists one as an alias (a held-out board in an evaluation); a board flagged `probe: answer_key` is ranked like any other. Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair its file or a reference states (touchConfirmed(): 2 by a matching identity read, 1 by address), then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then the more auxiliary pins agreeing (`aux`, MR-51), then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered; so is a map whose backlight is not the found one (`by: "pins"`, `found`).
  * With `{explain: true}` the result also carries `explain` (rank-explain/1: the ruled-out boards, the matcher and corpus identity, the size bound, the aux technique's `tid` line) and each candidate its own `explain`; the ranking itself is the same.
@@ -319,13 +324,13 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   const matched = file.one, statesPins = (b) => b.sig[0] !== -1;
   const base = { version: RANK_VERSION, matched: matched?.id ?? null, matched_count: file.count, refused: null,
     pin_matches: [], ruled_out: [], candidates: [], out_of_reach: null, backlight_filter: null };
-  if (matched && statesPins(matched) && !busDrivable(matched.bus, inv.chip))
+  if (matched && statesPins(matched) && !offerable(matched.bus, inv.chip))
     return { ...base, refused: { id: matched.id, bus: matched.bus, why: "the board file this touch bus names is on a bus this chip cannot drive" },
       ...(explain ? { explain: explainRefusal(corpus, matched) } : {}) };
 
   const pm = pinMatches(inv, corpus);
   const C = corpus.candidates;
-  const fits = C.map((c) => scoreMap(c, inv, true));
+  const fits = C.map((c) => scoreMap(c, inv, !offerable(c.bus, inv.chip)));
   const ruledOut = [...pm.ruledOut.map((r) => ({ ...r, source: "pin inventory" })),
     ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
   let score = fits.map((f) => f.score);
@@ -333,6 +338,8 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   const agreements = C.map((c, i) => agreement(inv, files.get(c.id) ?? c, fits[i], rarity));
   const evidences = agreements.map(evidence);
   const confirmed = C.map((c) => touchConfirmed(c, files.get(c.id) ?? c, inv, corpus.refs));
+  // A P4's pins cannot be probed: its boards are offered on a chip and an I2C answer that both agree, never on pins.
+  C.forEach((c, i) => { if (score[i] >= 0 && !busDrivable(c.bus, inv.chip) && !(agreements[i].aspects.chip === "agree" && agreements[i].aspects.i2c === "agree")) score[i] = -1; });
   C.forEach((c, i) => {
     if (score[i] < 0 || !agreements[i].contradictions.length) return;
     ruledOut.push({ id: c.id, ...agreements[i].contradictions[0], aspects: agreements[i].aspects, source: "board file" });
@@ -384,7 +391,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
       order.push(best); src.push(pinFirst.has(best) ? "pin inventory" : "corpus");
     }
     return { order, src, rows: order.map((index, position) => ({ rank: position + 1, id: C[index].id, controller: C[index].controller, bus: C[index].bus, score: score[index], source: src[position],
-      also_known_as: C[index].aliases, agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], weak: agreements[index].weak, aspects: agreements[index].aspects })) };
+      also_known_as: C[index].aliases, ...(busDrivable(C[index].bus, inv.chip) ? {} : { drivable: false }), agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], weak: agreements[index].weak, aspects: agreements[index].aspects })) };
   };
   let listing = shortlist();
   if (!listing.rows.length && filtered) { score = before; filtered = "backed_out"; offLamp = []; listing = shortlist(); }

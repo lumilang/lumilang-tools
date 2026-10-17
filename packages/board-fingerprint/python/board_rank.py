@@ -46,6 +46,11 @@ def bus_drivable(bus, chip):
     return False
 
 
+def offerable(bus, chip):
+    """A bus the probe cannot drive but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4."""
+    return bus_drivable(bus, chip) or _chip_kind(chip) == "p4"
+
+
 def _bl_slot(bus):
     return 6 if bus == "spi" else 4 if bus == "rgb" else 5
 
@@ -75,6 +80,8 @@ def backlight_tier(state, mv, mv_up):
 
 
 def _map_drivable(c):
+    if c["bus"] == "dsi":
+        return c["sig"][1] >= 0
     if len({p for p in c["sig"] if p >= 0}) < 2:
         return False
     data = c["data"][:c["data_width"]]
@@ -444,13 +451,13 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     ref, _ = _touch_bus(corpus["refs"], tb["sda"], tb["scl"], lambda r: [r["sda"], r["scl"]])
     base = {"version": RANK_VERSION, "matched": matched["id"] if matched else None, "matched_count": count, "refused": None,
             "pin_matches": [], "ruled_out": [], "candidates": [], "out_of_reach": None, "backlight_filter": None}
-    if matched and matched["sig"][0] != -1 and not bus_drivable(matched["bus"], inv["chip"]):
+    if matched and matched["sig"][0] != -1 and not offerable(matched["bus"], inv["chip"]):
         refusal = dict(base, refused={"id": matched["id"], "bus": matched["bus"],
                                       "why": "the board file this touch bus names is on a bus this chip cannot drive"})
         return dict(refusal, explain=_explain_refusal(corpus, matched)) if explain else refusal
     matches, pm_ruled_out, kept = _pin_matches(inv, corpus)
     C = corpus["candidates"]
-    fits = [_score(c, inv, True) for c in C]
+    fits = [_score(c, inv, not offerable(c["bus"], inv["chip"])) for c in C]
     ruled_out = [dict(r, source="pin inventory") for r in pm_ruled_out] + [
         {"id": c["id"], "by": "taken", "pin": f["pin"], "source": "answer"} for c, f in zip(C, fits) if f["why"] == "taken"]
     score = [f["score"] for f in fits]
@@ -459,6 +466,10 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     agreements = [agreement(inv, files.get(c["id"]) or c, f, rarity) for c, f in zip(C, fits)]
     evidences = [_evidence(verdict) for verdict in agreements]
     confirmed = [_touch_confirmed(c, files.get(c["id"]) or c, inv, corpus["refs"]) for c in C]
+    for i, c in enumerate(C):
+        # A P4's pins cannot be probed: its boards are offered on a chip and an I2C answer that both agree, never on pins.
+        if score[i] >= 0 and not bus_drivable(c["bus"], inv["chip"]) and not (agreements[i]["aspects"]["chip"] == "agree" and agreements[i]["aspects"]["i2c"] == "agree"):
+            score[i] = -1
     for i, c in enumerate(C):
         if score[i] >= 0 and agreements[i]["contradictions"]:
             ruled_out.append({"id": c["id"], **agreements[i]["contradictions"][0], "aspects": agreements[i]["aspects"], "source": "board file"})
@@ -524,7 +535,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
             order.append(best)
             src.append("pin inventory" if best in pin_first else "corpus")
         return order, [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
-                        "source": src[k], "also_known_as": C[i]["aliases"], "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
+                        "source": src[k], "also_known_as": C[i]["aliases"], **({} if bus_drivable(C[i]["bus"], inv["chip"]) else {"drivable": False}), "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
                         "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
     order, candidates = shortlist()
