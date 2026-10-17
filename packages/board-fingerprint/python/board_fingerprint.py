@@ -38,7 +38,7 @@ EXPERIMENTAL = (
 K = {
     "T_PINS": 0.4, "T_DECAY": 0.8, "T_UNIT": 0.15, "MARGIN_X": 1.5, "MARGIN_ADD": 0.1, "MIN_LOADED": 4, "MIN_DECAY": 6,
     "MV_DIFF": 3, "W_DECAY": 0.5, "W_I2C": 0.3, "W_USB": 0.1, "W_STRAP": 0.05,
-    "Q_MIN_GAIN": 0.1, "Q_MAX": 4, "Q_MAX_OPTIONS": 8, "SIZE_SIGMA": 0.29, "SIZE_FLOOR": 0.1, "SIZE_SNAP": 0.03, "DRIVE_TOP": 3, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 3584,
+    "Q_MIN_GAIN": 0.1, "Q_MAX": 4, "Q_MAX_OPTIONS": 8, "SIZE_SIGMA": 0.29, "SIZE_FLOOR": 0.1, "SIZE_SNAP": 0.03, "SIZE_HARD": 0.1, "DRIVE_TOP": 3, "MAX_CANDIDATES": 10, "RECORD_MAX_BYTES": 3584,
 }
 
 CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"]
@@ -1281,13 +1281,26 @@ def answer_evidence(qid, answer, attrs, model=None):
     return A["diff"]
 
 
-def _tech_final(answer, tech):
-    """E-paper against a known other technology is final, and the reverse."""
-    return tech is not None and (answer == "epaper") != (tech == "epaper")
+def owner_contradicts(qid, answer, attrs):
+    """Whether the owner's answer rules a board out on a fact its file states (index.js ownerContradicts); a fact the board does not state, and dont_know, never do."""
+    if not isinstance(answer, str) or answer == "dont_know" or not attrs:
+        return False
+    if qid == "shape":
+        return isinstance(attrs.get("shape"), str) and (answer == "round") != (attrs["shape"] == "round")
+    if qid == "tech":
+        return answer in QUESTIONS[1]["answers"] and isinstance(attrs.get("tech"), str) and (answer == "epaper") != (attrs["tech"] == "epaper")
+    if qid == "touch":
+        return contradicts(qid, answer, attrs)
+    inches = attrs.get("diag_in")
+    if qid != "diagonal" or not isinstance(inches, (int, float)) or isinstance(inches, bool) or inches <= 0:
+        return False
+    if _full(_SIZE_ANSWER, answer):
+        return abs(math.log(float(answer) / inches)) > math.log(1 + K["SIZE_HARD"])
+    return contradicts(qid, answer, attrs)
 
 
 def answer_effects(answers, pool, model=None, answered_at=None):
-    """Per candidate and answer {id, question, answer, weight (centibits), class, at?}: soft, or hard-by-owner for a tech answer against a known technology; dont_know adds nothing."""
+    """Per candidate and answer {id, question, answer, weight (centibits), class, at?}: soft, or hard-by-owner where owner_contradicts; dont_know adds nothing."""
     m = model or MODEL
     effects = []
     for q in QUESTIONS:
@@ -1295,7 +1308,7 @@ def answer_effects(answers, pool, model=None, answered_at=None):
         if not isinstance(answer, str) or answer == "dont_know":
             continue
         for c in pool:
-            final = q["id"] == "tech" and answer in q["answers"] and _tech_final(answer, outcome("tech", c["attrs"]))
+            final = q["id"] != "resolution" and owner_contradicts(q["id"], answer, c["attrs"])
             weight = answer_evidence(q["id"], answer, c["attrs"], m)
             if final or weight != 0:
                 effect = {"id": c["id"], "question": q["id"], "answer": answer, "weight": weight,
@@ -1307,18 +1320,20 @@ def answer_effects(answers, pool, model=None, answered_at=None):
 
 
 def drive_order(pool, answers, model=None, cap=None, answered_at=None):
-    """Drive order: pool weight x 2^(soft weights / 100), ties by id; `offered` is the first `cap`, `removed` the hard-by-owner ones, never driven."""
+    """Drive order: pool weight x 2^(weights / 100), ties by id; `offered` is the first `cap`, `removed` the hard-by-owner ones, never driven. If they would be every board, none is removed and `fallback` is true."""
     cap = K["DRIVE_TOP"] if cap is None else cap
     effects = answer_effects(answers, pool, model, answered_at)
-    removed = sorted({e["id"] for e in effects if e["class"] == "hard-by-owner"})
+    hard = sorted({e["id"] for e in effects if e["class"] == "hard-by-owner"})
+    fallback = bool(hard) and all(c["id"] in hard for c in pool)
+    removed = [] if fallback else hard
 
     def shift(board):
-        return sum(e["weight"] for e in effects if e["id"] == board and e["class"] == "soft")
+        return sum(e["weight"] for e in effects if e["id"] == board)
 
     ranked = sorted(((c["id"], c["w"] * 2 ** (shift(c["id"]) / 100)) for c in pool if c["id"] not in removed),
                     key=lambda row: (-row[1], row[0]))
     order = [row[0] for row in ranked]
-    return {"offered": order[:cap], "rest": order[cap:], "removed": removed, "effects": effects}
+    return {"offered": order[:cap], "rest": order[cap:], "removed": removed, "fallback": fallback, "effects": effects}
 
 
 def owner_conflicts(answers, measured):

@@ -106,15 +106,20 @@ test("the order of two askable questions follows their gain, and the chosen one 
   assert.ok(first.left > 1 && first.left < 4);
 });
 
-test("a wrong size answer lowers the true board and removes nobody; an e-paper answer is final; don't know changes nothing", () => {
+test("a size answer outside 10 percent removes the board, one inside only weighs; an e-paper answer is final; don't know changes nothing", () => {
   const pool = [board("a", { diag_in: 7 }), ...[1.28, 2.4, 3.5, 4.2].map((diag_in, at) => board(`b${at}`, { diag_in }))];
   const wrong = bf.driveOrder(pool, { diagonal: "3.5" });
-  assert.equal(wrong.removed.length, 0);
-  assert.ok([...wrong.offered, ...wrong.rest].includes("a"));
+  assert.deepEqual(wrong.removed, ["a", "b0", "b1", "b3"], "only 3.5 itself is within 10 percent of 3.5");
+  assert.equal(wrong.fallback, false);
   assert.equal(bf.driveOrder(pool, {}).offered[0], "a");
-  assert.notEqual(wrong.offered[0], "a");
+  assert.deepEqual(bf.driveOrder(pool, { diagonal: "7.5" }).removed, ["b0", "b1", "b2", "b3"], "7 inch is 6.9 percent from 7.5");
+  assert.deepEqual(bf.driveOrder(pool, { diagonal: "9" }), { ...bf.driveOrder(pool, { diagonal: "9" }), removed: [], fallback: true }, "every board outside: none removed, the soft order stands");
   const mixed = [board("lcd"), board("paper", { tech: "epaper" }), board("unknown", { tech: null })];
   assert.deepEqual(bf.driveOrder(mixed, { tech: "epaper" }).removed, ["lcd"]);
+  const round = [board("r", { shape: "round", touch: false }), board("t", { shape: "rect", touch: true }), board("u", { shape: null, touch: null })];
+  assert.deepEqual(bf.driveOrder(round, { shape: "rect" }).removed, ["r"]);
+  assert.deepEqual(bf.driveOrder(round, { touch: "no" }).removed, ["t"]);
+  assert.deepEqual(bf.driveOrder(round, { touch: "yes" }).removed, ["r"]);
   assert.deepEqual(bf.driveOrder(mixed, { tech: "colour" }).removed, ["paper"]);
   assert.deepEqual(bf.driveOrder(pool, { diagonal: "dont_know", tech: "dont_know" }), bf.driveOrder(pool, {}));
   assert.deepEqual(bf.driveOrder(mixed, { tech: "epaper" }, undefined, undefined, { tech: "t" }).effects.map((e) => e.at).filter(Boolean), ["t", "t"]);
@@ -128,6 +133,6 @@ test("an answered size changes no board fact: the pool is read, never written, a
   const order = bf.driveOrder(frozen, { diagonal: "7" });
   bf.chooseQuestion(frozen, []);
   assert.equal(JSON.stringify(frozen), before);
-  assert.deepEqual(Object.keys(order).sort(), ["effects", "offered", "removed", "rest"]);
+  assert.deepEqual(Object.keys(order).sort(), ["effects", "fallback", "offered", "removed", "rest"]);
   for (const e of order.effects) assert.deepEqual(Object.keys(e).sort(), ["answer", "class", "id", "question", "weight"]);
 });

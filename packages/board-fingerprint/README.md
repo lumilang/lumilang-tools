@@ -185,7 +185,7 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board fi
 - `rankLayouts(inventory, corpus, {exclude, answers, attributes, limit})` (`layouts/1`, SRV-38): the corpus maps as pin layouts
   (`board: null`, `source: "layout"`) for when no board is recognised or every board file is ruled out: eligible by the chip a map
   states, a bus the chip can drive and no reserved, unmeasured or taken pin; flash, PSRAM and touch in the board file are ignored.
-  Ordered by loaded-pin score, then the owner's answers soft as `driveOrder()` does; at most `LAYOUT_LIMIT` (8, one task consent).
+  Ordered by loaded-pin score, then the owner's answers as `driveOrder()` does (SPEC.md); at most `LAYOUT_LIMIT` (8, one task consent).
   `vectors/layouts.json`, `test/layouts.test.js` (the owner's CrowPanel 1.28, 16 MB flash, in no corpus file).
 - `confidence({aspects, margin, leader, perfect})` and `rankConfidence(ranked, {perfect})` (`confidence/1`, SRV-68): `high` only for
   a perfect match; `medium` only for the leader of an `{explain: true}` ranking whose `above` step is `evidence` or `touch_confirmed`,
