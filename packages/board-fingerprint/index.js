@@ -29,7 +29,7 @@ export const EXPERIMENTAL =
 export const K = Object.freeze({
   T_PINS: 0.4, T_DECAY: 0.8, T_UNIT: 0.15, MARGIN_X: 1.5, MARGIN_ADD: 0.1, MIN_LOADED: 4, MIN_DECAY: 6,
   MV_DIFF: 3, W_DECAY: 0.5, W_I2C: 0.3, W_USB: 0.1, W_STRAP: 0.05,
-  Q_MIN_GAIN: 0.1, Q_MAX: 4, Q_MAX_OPTIONS: 8, SIZE_SIGMA: 0.29, SIZE_FLOOR: 0.1, SIZE_SNAP: 0.03, DRIVE_TOP: 3, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 3584,
+  Q_MIN_GAIN: 0.1, Q_MAX: 4, Q_MAX_OPTIONS: 8, SIZE_SIGMA: 0.29, SIZE_FLOOR: 0.1, SIZE_SNAP: 0.03, SIZE_HARD: 0.1, DRIVE_TOP: 3, MAX_CANDIDATES: 10, RECORD_MAX_BYTES: 3584,
 });
 
 export const CHIPS = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "ESP32-P4"];
@@ -1054,17 +1054,29 @@ export function answerEvidence(qid, answer, attrs, model = MODEL) {
   return A.diff;
 }
 
-/** E-paper against a known other technology is final, and the reverse. */
-const techFinal = (answer, tech) => tech !== null && (answer === "epaper") !== (tech === "epaper");
+/**
+ * Whether the owner's answer rules a board out on a fact its file states: a round board against a non-round answer (and the reverse; rect and square
+ * stand together), e-paper against a known other technology (or the reverse; colour against mono stands), a known touch against the other, a diagonal beyond K.SIZE_HARD of the board's inches (a bucket
+ * answer: 0.2 in past its edges). A fact the board does not state, and dont_know, never rule out. @req SRV-85
+ */
+export function ownerContradicts(qid, answer, attrs) {
+  if (typeof answer !== "string" || answer === "dont_know" || !attrs) return false;
+  if (qid === "shape") return (answer === "round") !== (attrs.shape === "round") && typeof attrs.shape === "string";
+  if (qid === "tech") return QUESTIONS[1].answers.includes(answer) && typeof attrs.tech === "string" && (answer === "epaper") !== (attrs.tech === "epaper");
+  if (qid === "touch") return contradicts(qid, answer, attrs);
+  if (qid !== "diagonal" || typeof attrs.diag_in !== "number" || attrs.diag_in <= 0) return false;
+  if (SIZE_ANSWER.test(answer)) return Math.abs(Math.log(+answer / attrs.diag_in)) > Math.log(1 + K.SIZE_HARD);
+  return contradicts(qid, answer, attrs);
+}
 
-/** Per candidate and answer {id, question, answer, weight (centibits), class, at?}: soft, or hard-by-owner for a tech answer against a known technology; dont_know adds nothing. */
+/** Per candidate and answer {id, question, answer, weight (centibits), class, at?}: soft, or hard-by-owner where ownerContradicts; dont_know adds nothing. */
 export function answerEffects(answers, pool, model = MODEL, answeredAt = {}) {
   const effects = [];
   for (const q of QUESTIONS) {
     const answer = answers?.[q.id];
     if (typeof answer !== "string" || answer === "dont_know") continue;
     for (const c of pool) {
-      const final = q.id === "tech" && q.answers.includes(answer) && techFinal(answer, outcome("tech", c.attrs));
+      const final = q.id !== "resolution" && ownerContradicts(q.id, answer, c.attrs);
       const weight = answerEvidence(q.id, answer, c.attrs, model);
       if (final || weight !== 0) effects.push({ id: c.id, question: q.id, answer, weight, class: final ? "hard-by-owner" : "soft", ...(answeredAt?.[q.id] ? { at: answeredAt[q.id] } : {}) });
     }
@@ -1072,14 +1084,15 @@ export function answerEffects(answers, pool, model = MODEL, answeredAt = {}) {
   return effects;
 }
 
-/** Drive order: pool weight × 2^(soft weights / 100), ties by id; `offered` is the first `cap`, `removed` the hard-by-owner ones, never driven. */
+/** Drive order: pool weight × 2^(weights / 100), ties by id; `offered` is the first `cap`, `removed` the hard-by-owner ones, never driven. If they would be every board, none is removed and `fallback` is true. */
 export function driveOrder(pool, answers, model = MODEL, cap = K.DRIVE_TOP, answeredAt = {}) {
   const effects = answerEffects(answers, pool, model, answeredAt);
-  const removed = [...new Set(effects.filter((e) => e.class === "hard-by-owner").map((e) => e.id))].sort();
-  const shift = (id) => effects.filter((e) => e.id === id && e.class === "soft").reduce((sum, e) => sum + e.weight, 0);
+  const hard = [...new Set(effects.filter((e) => e.class === "hard-by-owner").map((e) => e.id))].sort();
+  const fallback = hard.length > 0 && pool.every((c) => hard.includes(c.id)), removed = fallback ? [] : hard;
+  const shift = (id) => effects.filter((e) => e.id === id).reduce((sum, e) => sum + e.weight, 0);
   const order = pool.filter((c) => !removed.includes(c.id)).map((c) => ({ id: c.id, rank: c.w * 2 ** (shift(c.id) / 100) }))
     .sort((x, y) => y.rank - x.rank || (x.id < y.id ? -1 : 1)).map((c) => c.id);
-  return { offered: order.slice(0, cap), rest: order.slice(cap), removed, effects };
+  return { offered: order.slice(0, cap), rest: order.slice(cap), removed, fallback, effects };
 }
 
 /** [{question, answer, measured}] when the tech answer and the measured panel class disagree on e-paper: a conflict, never an override. */
