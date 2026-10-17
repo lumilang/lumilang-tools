@@ -2,7 +2,7 @@
 // the setup line's fields, the `obs/1` observation vocabulary, the rule table from observations to the next line,
 // the touch test's raw evidence (HW-75) and the touch transform it implies. No dependencies; python/board_setup.py
 // is its twin and both are held to vectors/{setup_line,observations,setup_rules,touch_evidence,touch_fit}.json.
-// @req SRV-35 @req SRV-36 @req HW-75
+// @req SRV-35 @req SRV-36 @req HW-75 @req SRV-89
 import { secretKey } from "./index.js";
 
 export const OBS_SCHEMA = "obs/1";
@@ -70,7 +70,8 @@ function valueOk(key, v) {
 /**
  * A setup line -> {ok, errors, fields, board}: only the panel's own keys, each once, each value of its kind; `mac`,
  * `ssid`, `pass` and secret-like keys are `forbidden`. `pins` (a record's parsed pins) adds the chip's check: a
- * GPIO the chip lacks is `pin_absent`, one the record marks `R` (flash, PSRAM, console, native USB) `pin_reserved`.
+ * GPIO the chip lacks is `pin_absent`, one the record marks `R` (flash, PSRAM, console, native USB) `pin_reserved`;
+ * `sdio` is the coprocessor's declared lines, so its own pins are never `pin_reserved` (another field using one still is).
  * @param {unknown} line
  * @param {Record<string, {c: string}> | null} [pins]
  */
@@ -93,7 +94,7 @@ export function parseLine(line, pins = null) {
       if (!Object.hasOwn(fields, key)) continue;
       const gpios = fields[key].split(",").map((v) => toInt(v.split(":")[0])).filter((g) => g >= 0);
       if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
-      else if (gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
+      else if (key !== "sdio" && gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
     }
   }
   const unique = [...new Set(errors)];

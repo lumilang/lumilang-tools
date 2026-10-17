@@ -112,7 +112,7 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 
 - **The line.** `SETUP_FIELDS` is panel_setup.c's field table (`pwr=G:L,...`, the power enables the panel holds from boot, HW-83, among them); `parseLine(line, pins?)` refuses an unknown, repeated or
   ill-typed key, `mac`/`ssid`/`pass` and secret-like keys, and with a record's parsed pins a GPIO the chip lacks
-  (`pin_absent`) or one the record marks `R` (`pin_reserved`). `normaliseLine` orders the fields as the table does, one
+  (`pin_absent`) or one the record marks `R` (`pin_reserved`), except the pins of `sdio`, the coprocessor's own lines. `normaliseLine` orders the fields as the table does, one
   space apart: a configuration's content address is the sha256 of that string.
 - **Pin roles.** `lineRoles(fields)` names what each GPIO of a line does by panel.h's slot order per bus (`sck mosi miso cs dc rst bl busy`,
   `wr rd dc cs rst bl`, `de vsync hsync pclk bl`, `rst bl`; `sig<n>` on another bus), `d<n>` up to `dw`, the touch, init-SPI, expander

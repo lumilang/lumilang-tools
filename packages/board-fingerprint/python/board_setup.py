@@ -109,7 +109,7 @@ def parse_line(line, pins=None):
             gpios = [g for g in (_to_int(x.split(":")[0]) for x in fields[key].split(",")) if g >= 0]
             if any(str(g) not in pins for g in gpios):
                 errors.append(f"line.{key}:pin_absent")
-            elif any(pins[str(g)]["c"] == "R" for g in gpios):
+            elif key != "sdio" and any(pins[str(g)]["c"] == "R" for g in gpios):
                 errors.append(f"line.{key}:pin_reserved")
     unique = list(dict.fromkeys(errors))
     return {"ok": not unique, "errors": unique, "fields": fields, "board": fields.get("id")}
