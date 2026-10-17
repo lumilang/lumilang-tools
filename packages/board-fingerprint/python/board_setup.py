@@ -28,7 +28,7 @@ SETUP_FIELDS = {
     "epd": [S, ["proven", "tricolour"]], "epdopt": [S], "rgb": [L, 8], "rgbrst": [B], "bb": [I], "gap": [L, 2],
     "ispi": [L, 3], "keys": [L, 6],
     "dsi": [L, 4], "exp": [S], "expa": [I], "expbus": [L, 2], "expio": [L, 7], "explow": [I], "expup": [I], "exhold": [H],
-    "pwr": [P], "sdio": [L, 7],
+    "pwr": [P], "sdio": [L, 7], "batt": [L, 4],
 }
 KEYS = list(SETUP_FIELDS)
 PIN_FIELDS = ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio"]

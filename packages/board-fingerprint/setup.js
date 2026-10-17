@@ -26,7 +26,7 @@ export const SETUP_FIELDS = Object.freeze({
   tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I], tcal: [F],
   wmm: [I], hmm: [I], dmm: [I], pxa: [I], pxby: [S, ["auto", "off", "stretch", "ppa"]], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
   rgb: [L, 8], rgbrst: [B], bb: [I], gap: [L, 2], ispi: [L, 3], keys: [L, 6], dsi: [L, 4],
-  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 7], explow: [I], expup: [I], exhold: [H], pwr: [P], sdio: [L, 7],
+  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 7], explow: [I], expup: [I], exhold: [H], pwr: [P], sdio: [L, 7], batt: [L, 4],   // batt: HW-132, ADC pin, divider in hundredths, enable pin, chemistry code
 });
 const KEYS = Object.keys(SETUP_FIELDS);
 /** Fields that hold GPIOs of the chip (-1: none); expander pins (`expio`) are the expander's. */
