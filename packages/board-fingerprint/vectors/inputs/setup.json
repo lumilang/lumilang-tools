@@ -166,6 +166,18 @@
    }
   },
   {
+   "name": "batt= is the ADC pin, the divider in hundredths, the enable pin and the chemistry code (HW-132)",
+   "in": {
+    "line": "id=trmnl-og-75 ctrl=UC8179 bus=spi w=800 h=480 batt=1,200,6,0"
+   }
+  },
+  {
+   "name": "batt= over four numbers is refused",
+   "in": {
+    "line": "id=t batt=1,200,6,0,1"
+   }
+  },
+  {
    "name": "tcal= is an XPT2046's fit as the probe reports it, normalised after tmiso (HW-40)",
    "in": {
     "line": "tcal=369,3862,3820,557,0 id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12"
