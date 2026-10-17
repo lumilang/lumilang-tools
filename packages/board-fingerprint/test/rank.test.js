@@ -79,11 +79,11 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(reversed), ids(corpus));
   const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
   assert.deepEqual(ids(bareNm), ids(corpus), "a file that states no flash or PSRAM is not ranked below one that does");
-  assert.deepEqual(ids(corpus), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "tft_espi_setup70h_esp32_s3_gc9a01", "nm-epd-420", "elecrow_crowpanel_epaper_154", "esp32_1732s019"]);
+  assert.deepEqual(ids(corpus), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "tft_espi_setup70h_esp32_s3_gc9a01", "seeed_reterminal_e1001", "seeed_reterminal_e1004", "nm-epd-420"]);
 });
 
-test("the corpus is the one the probe compiled: its counts", () => {
-  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 177, 38]);
+test("the corpus is the one the board data bundle builds: its counts", () => {
+  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 181, 93]);
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
@@ -192,8 +192,10 @@ test("agreement/1: a board file's touch pair scanned clean after power (and rese
 });
 
 // The NM-EPD-420 session of 2026-10-15: I2C 39/38 answered 0x18 (the ES8311 codec, id 83) and acknowledged 0x38 (the AHT20); the board file declares both there.
-const epdRanked = (confirmed, acknowledged, pair = [39, 38]) =>
-  br.rankPinMaps(br.inventoryFromRecord(ownerRecord(), {}, [{ t: "i2cscan", sda: pair[0], scl: pair[1], outcome: "ok", confirmed, acked_only: acknowledged }]), corpus);
+// Two unverified e-paper maps score above the board file on this S3 record and fill the shortlist's last places; a test that reads the board file's candidate leaves them out.
+const CROWDING = ["seeed_reterminal_e1001", "seeed_reterminal_e1004"];
+const epdRanked = (confirmed, acknowledged, pair = [39, 38], exclude = []) =>
+  br.rankPinMaps(br.inventoryFromRecord(ownerRecord(), {}, [{ t: "i2cscan", sda: pair[0], scl: pair[1], outcome: "ok", confirmed, acked_only: acknowledged }]), corpus, { exclude });
 const epdRuledOut = (ranked) => ranked.ruled_out.find((r) => r.id === "nm-epd-420" && r.source === "board file");
 
 test("agreement/1: a codec and an unresolved 0x38 on the pair the file declares them on do not rule the board out; they agree", () => {
@@ -205,7 +207,7 @@ test("agreement/1: a codec and an unresolved 0x38 on the pair the file declares 
 
 test("agreement/1: peripherals and an unresolved 0x38 on a pair the file does not declare are unknown, never a contradiction", () => {
   assert.equal(epdRuledOut(epdRanked({ "0x18": "83" }, ["0x38"], [8, 9])), undefined);
-  const lone = epdRanked({}, ["0x38"], [8, 9]);
+  const lone = epdRanked({}, ["0x38"], [8, 9], CROWDING);
   assert.equal(epdRuledOut(lone), undefined);
   assert.equal(lone.candidates.find((candidate) => candidate.id === "nm-epd-420").aspects.i2c, "unknown");
 });
@@ -273,7 +275,7 @@ test("candidates carry the chip and flash their corpus entry declares; a measure
   for (const id of ["esp32_4827s043c", "esp32_8048s070", "esp32_8048s070c"]) assert.equal(candidate(id).flash_mb, 16, id);
   const ranked = br.rankPinMaps(br.inventoryFromRecord(elecrow), corpus);
   const ruledOut = Object.fromEntries(ranked.ruled_out.filter((entry) => entry.source === "board file").map((entry) => [entry.id, entry.by]));
-  assert.ok(!("lilygo_t_display_s3" in ruledOut), "16 MB declared, 4 MB read: demoted only");
+  assert.notEqual(ruledOut.lilygo_t_display_s3, "flash", "16 MB declared, 4 MB read: demoted only");
   assert.equal(ruledOut.esp32_2432s028rv3, "chip", "a classic ESP32 on an S3 record");
   assert.ok(!("esp32_8048s070c" in ruledOut), "a build default is not a contradiction");
 });

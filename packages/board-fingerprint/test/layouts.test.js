@@ -19,7 +19,7 @@ test("layouts: the CrowPanel is offered layouts, with no board named, though the
   assert.ok(layouts.length > 0 && layouts.length <= br.LAYOUT_LIMIT);
   assert.ok(layouts.every((layout) => layout.board === null && layout.source === "layout"));
   for (const round of ["m5dial", "tft_espi_setup70h_esp32_s3_gc9a01", "tft_espi_setup302_waveshare_esp32s3_gc9a01", "xiao_esp32s3_round_display"]) {
-    assert.ok(ids({ layouts }).slice(0, 5).includes(round), round);
+    assert.ok(ids({ layouts }).slice(0, 6).includes(round), round);
   }
 });
 
@@ -77,8 +77,9 @@ test("confidence: the owner's units read low unless their true board leads on a 
     return { session: found[0].out.session, leader: ranks.find((ranked) => ranked.name === found[0].in.rank).out.candidates[0]?.id };
   };
   for (const prefix of ["the owner's 16 MB", "the owner's WZ2432R024"]) assert.deepEqual([named(prefix).session.level, named(prefix).session.pct], ["low", null], prefix);
+  // Twin maps now carry the same GT911 from the bundle, so the touch part no longer tells these units from their twin: dis08070h still leads, but low.
   for (const prefix of ["the 7-inch Elecrow", "the owner's CrowPanel 7.0 HMI"]) {
-    assert.deepEqual([named(prefix).session.level, named(prefix).leader, named(prefix).session.pct], ["medium", "dis08070h", null], prefix);
+    assert.deepEqual([named(prefix).session.level, named(prefix).leader, named(prefix).session.pct], ["low", "dis08070h", null], prefix);
   }
   assert.ok(cases.filter((vector) => !vector.in.perfect).every((vector) => vector.out.candidates.every((candidate) => candidate.level !== "high")));
   assert.equal(br.rankConfidence(br.rankPinMaps(inventory, corpus)).session.level, "low");

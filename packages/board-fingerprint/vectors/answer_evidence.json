@@ -119,7 +119,7 @@
      "res": "480x480"
     }
    ],
-   "out": 331
+   "out": 361
   },
   {
    "name": "resolution contradicts",
@@ -149,7 +149,7 @@
      "res": "1234x567"
     }
    ],
-   "out": 722
+   "out": 778
   },
   {
    "name": "an answer outside the question's list is ignored",

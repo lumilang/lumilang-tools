@@ -75,9 +75,9 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
   board configuration keeps its shape but loses secret-like keys (`secretKey`). Labels pass `normaliseLabel`.
 - `library.json` is built by `python3 python/build_library.py` from `library/samples/*.json` (one sample per file,
   `prov.origin` either `bench` or `confirmed`, `unit` an opaque label, never a MAC) and `library/catalogue.json`.
-  `--boards <display-fleet>/boards` refreshes the catalogue (needs PyYAML). `--promoted <export>` adds the fleet API's
+  `--bundle <display-fleet>/boards/board-data.json` rebuilds the catalogue from the board data bundle, one row per record (needs PyYAML). `--promoted <export>` adds the fleet API's
   promoted clusters after re-checking the rule (at most 20 per board per build). `--check` fails when the committed file is
-  stale.
+  stale, and with `--bundle` when the catalogue is not what the bundle builds (CI runs both against the display-fleet commit `corpus.json` records).
 - `vectors/*.json` are written by `python3 python/make_vectors.py` from `vectors/inputs/` (hand-written cases and
   synthetic scans from display-fleet's `probe/test/fingerprint_sim.py`) and the bench library. `npm test` runs both
   implementations against them.
@@ -136,10 +136,8 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 
 Decided 2026-10-13: the probe measures and the API ranks. `rankPinMaps(inventory, corpus)` is display-fleet's
 probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c's board-file matching, over
-`corpus.json` (the probe's 157 harvested maps, 7 board files and 38 touch-bus references, built by
-`python3 python/build_corpus.py --profiles <display-fleet>/probe/main/board_profiles.h --source <commit>`; `--boards <display-fleet>/boards`
-adds each board file's `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none) and `i2c`, the parts it declares with a bus and an address, and each
-candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board file or reference entry may state `module: {flash_mb, psram_mb, fixed, source}`; only `fixed: true` is kept, and a flash or PSRAM disagreement excludes only there and with source `datasheet` or `shop`, otherwise it orders after pin score; the reference states PSRAM as a flag, so no candidate carries a PSRAM size).
+`corpus.json` (the probe's harvested maps, 7 board files and the touch-bus references, built from display-fleet's board data bundle by
+`python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --source <commit>`: each map takes its `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none), `i2c` (every part the bundle puts on an address, the touch part on its pair), `touch` pins and `aux` pins from the bundle, and a fact the bundle holds as unknown is left out, never written as none; `library/corpus-changes.txt` lists what the first bundle build changed).
 
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
   `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and
@@ -161,7 +159,7 @@ candidate's `chip` and `flash_mb` from `reference/board-corpus.json`; a board fi
   (under `WEAK_BELOW` agreeing aspects) and `aspects`. What answered is classified by `i2c_parts.json` (`classifyAnswer(address, identity)`, one table for both languages):
   a codec, expander, RTC or sensor never contradicts, and 0x38, 0x24, 0x3b and 0x40, which a touch part shares with them, are `ambiguous` until an identity read names one.
   An answered address that the file declares on that pair agrees, whatever its class, and `i2c_weight` (1 to 3, `addressRarity()`: 3 when 4c <= T, 2 when 2c <= T, else 1, for c of the T boards declaring I2C devices) breaks ties after score, so it never outweighs a pin.
-  A file contradicts only by a declared part whose class an identity read there denies, or, when it says `i2c_complete: true` (default unknown; `build_corpus.py --boards` copies it), by an answered address it does not declare on that pair.
+  A file contradicts only by a declared part whose class an identity read there denies, or, when it says `i2c_complete: true` (default unknown; `build_corpus.py` copies it from the bundle), by an answered address it does not declare on that pair.
 - `rankPinMaps(inventory, corpus, {explain: true})` (`rank-explain/1`, `vectors/rank_explain.json`) adds why: per candidate the evidence of each aspect (record value beside the board file's, pins loaded or failed with the rule, I2C addresses seen against declared), the score points per aspect, the comparison that put it above the next board (`above`: step, both values, the steps equal before it), the aspects the record leaves unmeasured with what would measure them (`touch_sig`, `record.*`) and a one-line `summary`; in `explain` the matcher version, the corpus hash (`corpusHash()`, FNV-1a 64 of its canonical JSON) and the first `EXPLAIN_CAP.RULED_OUT` ruled-out boards, closest first. Numbers and ids only, I2C addresses at most `EXPLAIN_CAP.ADDRESSES` a list; what is cut is counted in `explain.truncated`; under 16 KB a ranking. The ranking is the same with or without it. Not in the C twin (`probe/main/logic.c` ranks locally, without agreement).
 - `test/rank.test.js` holds it to the shortlist the owner's ESP32-S3 run printed (`vectors/inputs/rank_run.json`,
   its record), and `vectors/rank.json` holds both languages to each other.

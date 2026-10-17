@@ -832,12 +832,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "dlc35010r",
-       "bus": "i80",
        "controller": "ILI9488",
+       "bus": "i80",
        "w": 480,
        "h": 320,
        "sig": [
@@ -885,12 +885,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
        "id": "esp32-2424s012",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -942,8 +948,8 @@
       },
       {
        "id": "esp32-4848s040c",
-       "bus": "rgb",
        "controller": "ST7701",
+       "bus": "rgb",
        "w": 480,
        "h": 480,
        "sig": [
@@ -995,8 +1001,8 @@
       },
       {
        "id": "m5dial",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -1051,8 +1057,8 @@
       },
       {
        "id": "nm-epd-420",
-       "bus": "spi",
        "controller": "SSD1683",
+       "bus": "spi",
        "w": 400,
        "h": 300,
        "sig": [
@@ -1109,6 +1115,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -1161,6 +1171,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "touch": [
+        38,
+        39,
+        -2,
+        -2
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
@@ -1209,6 +1231,12 @@
          "addr": "15",
          "part": "CST816"
         }
+       ],
+       "touch": [
+        4,
+        5,
+        0,
+        1
        ]
       },
       {
@@ -1257,6 +1285,12 @@
          "addr": "5d",
          "part": "GT911"
         }
+       ],
+       "touch": [
+        19,
+        45,
+        -2,
+        -2
        ]
       },
       {
@@ -1305,6 +1339,12 @@
          "addr": "38",
          "part": "FT3267"
         }
+       ],
+       "touch": [
+        11,
+        12,
+        14,
+        -2
        ],
        "aux": [
         42
@@ -1365,6 +1405,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -1407,6 +1451,20 @@
        "data_width": 16,
        "chip": "ESP32-S3",
        "flash_mb": 16,
+       "i2c": [
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ],
+       "touch": [
+        19,
+        20,
+        18,
+        38
+       ],
        "aux": [
         10,
         11,
@@ -1451,7 +1509,27 @@
        ],
        "data_width": 16,
        "chip": "ESP32-S3",
-       "flash_mb": 16
+       "flash_mb": 16,
+       "i2c": [
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "14",
+         "part": "GT911"
+        },
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ],
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ]
       },
       {
        "id": "esp32_8048s070c",
@@ -1491,6 +1569,20 @@
        "data_width": 16,
        "chip": "ESP32-S3",
        "flash_mb": 16,
+       "i2c": [
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ],
+       "touch": [
+        19,
+        20,
+        18,
+        38
+       ],
        "aux": [
         10,
         11,
@@ -1952,12 +2044,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "dlc35010r",
-       "bus": "i80",
        "controller": "ILI9488",
+       "bus": "i80",
        "w": 480,
        "h": 320,
        "sig": [
@@ -2005,12 +2097,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
        "id": "esp32-2424s012",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -2062,8 +2160,8 @@
       },
       {
        "id": "esp32-4848s040c",
-       "bus": "rgb",
        "controller": "ST7701",
+       "bus": "rgb",
        "w": 480,
        "h": 480,
        "sig": [
@@ -2115,8 +2213,8 @@
       },
       {
        "id": "m5dial",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -2171,8 +2269,8 @@
       },
       {
        "id": "nm-epd-420",
-       "bus": "spi",
        "controller": "SSD1683",
+       "bus": "spi",
        "w": 400,
        "h": 300,
        "sig": [
@@ -2229,6 +2327,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -2281,6 +2383,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "touch": [
+        38,
+        39,
+        -2,
+        -2
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
@@ -2329,6 +2443,12 @@
          "addr": "15",
          "part": "CST816"
         }
+       ],
+       "touch": [
+        4,
+        5,
+        0,
+        1
        ]
       },
       {
@@ -2377,6 +2497,12 @@
          "addr": "5d",
          "part": "GT911"
         }
+       ],
+       "touch": [
+        19,
+        45,
+        -2,
+        -2
        ]
       },
       {
@@ -2425,6 +2551,12 @@
          "addr": "38",
          "part": "FT3267"
         }
+       ],
+       "touch": [
+        11,
+        12,
+        14,
+        -2
        ],
        "aux": [
         42
@@ -2485,6 +2617,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -2928,12 +3064,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "dlc35010r",
-       "bus": "i80",
        "controller": "ILI9488",
+       "bus": "i80",
        "w": 480,
        "h": 320,
        "sig": [
@@ -2981,12 +3117,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
        "id": "m5dial",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -3041,8 +3183,8 @@
       },
       {
        "id": "nm-epd-420",
-       "bus": "spi",
        "controller": "SSD1683",
+       "bus": "spi",
        "w": 400,
        "h": 300,
        "sig": [
@@ -3099,6 +3241,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -3151,6 +3297,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "touch": [
+        38,
+        39,
+        -2,
+        -2
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
@@ -3199,6 +3357,12 @@
          "addr": "38",
          "part": "FT3267"
         }
+       ],
+       "touch": [
+        11,
+        12,
+        14,
+        -2
        ],
        "aux": [
         42
@@ -3259,6 +3423,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -3719,12 +3887,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "m5dial",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -3779,8 +3947,8 @@
       },
       {
        "id": "nm-epd-420",
-       "bus": "spi",
        "controller": "SSD1683",
+       "bus": "spi",
        "w": 400,
        "h": 300,
        "sig": [
@@ -3837,6 +4005,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -3889,6 +4061,12 @@
          "addr": "38",
          "part": "FT3267"
         }
+       ],
+       "touch": [
+        11,
+        12,
+        14,
+        -2
        ],
        "aux": [
         42
@@ -3949,6 +4127,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -4409,12 +4591,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "m5dial",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -4469,8 +4651,8 @@
       },
       {
        "id": "nm-epd-420",
-       "bus": "spi",
        "controller": "SSD1683",
+       "bus": "spi",
        "w": 400,
        "h": 300,
        "sig": [
@@ -4527,6 +4709,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -4579,6 +4765,12 @@
          "addr": "38",
          "part": "FT3267"
         }
+       ],
+       "touch": [
+        11,
+        12,
+        14,
+        -2
        ],
        "aux": [
         42
@@ -4639,6 +4831,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -4939,12 +5135,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "dlc35010r",
-       "bus": "i80",
        "controller": "ILI9488",
+       "bus": "i80",
        "w": 480,
        "h": 320,
        "sig": [
@@ -4992,12 +5188,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
        "id": "esp32-4848s040c",
-       "bus": "rgb",
        "controller": "ST7701",
+       "bus": "rgb",
        "w": 480,
        "h": 480,
        "sig": [
@@ -5049,8 +5251,8 @@
       },
       {
        "id": "m5dial",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -5151,6 +5353,18 @@
          "addr": "38",
          "part": "FT6236/FT5x06"
         }
+       ],
+       "touch": [
+        38,
+        39,
+        -2,
+        -2
+       ],
+       "aux": [
+        1,
+        2,
+        41,
+        42
        ]
       },
       {
@@ -5199,6 +5413,12 @@
          "addr": "5d",
          "part": "GT911"
         }
+       ],
+       "touch": [
+        19,
+        45,
+        -2,
+        -2
        ]
       },
       {
@@ -5247,6 +5467,12 @@
          "addr": "38",
          "part": "FT3267"
         }
+       ],
+       "touch": [
+        11,
+        12,
+        14,
+        -2
        ],
        "aux": [
         42
@@ -5561,12 +5787,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "esp32-4848s040c",
-       "bus": "rgb",
        "controller": "ST7701",
+       "bus": "rgb",
        "w": 480,
        "h": 480,
        "sig": [
@@ -5618,8 +5844,8 @@
       },
       {
        "id": "m5dial",
-       "bus": "spi",
        "controller": "GC9A01",
+       "bus": "spi",
        "w": 240,
        "h": 240,
        "sig": [
@@ -5720,6 +5946,12 @@
          "addr": "5d",
          "part": "GT911"
         }
+       ],
+       "touch": [
+        19,
+        45,
+        -2,
+        -2
        ]
       },
       {
@@ -5768,6 +6000,12 @@
          "addr": "38",
          "part": "FT3267"
         }
+       ],
+       "touch": [
+        11,
+        12,
+        14,
+        -2
        ],
        "aux": [
         42
@@ -6058,12 +6296,12 @@
     "candidates": {
      "format": "probe-corpus",
      "v": 1,
-     "source": "5d627291ef136177aff474f01ca16e29b64c8603",
+     "source": "58fa17beb213cc8b384f34330e985204abaff68d",
      "boards": [
       {
        "id": "nm-epd-420",
-       "bus": "spi",
        "controller": "SSD1683",
+       "bus": "spi",
        "w": 400,
        "h": 300,
        "sig": [
@@ -6120,6 +6358,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -6181,6 +6423,10 @@
        ],
        "aux": [
         3,
+        7,
+        9,
+        10,
+        11,
         43,
         45
        ]
@@ -6222,7 +6468,27 @@
        ],
        "data_width": 16,
        "chip": "ESP32-S3",
-       "flash_mb": 16
+       "flash_mb": 16,
+       "i2c": [
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "14",
+         "part": "GT911"
+        },
+        {
+         "sda": 19,
+         "scl": 20,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ],
+       "touch": [
+        19,
+        20,
+        -1,
+        -1
+       ]
       }
      ],
      "refs": []
@@ -6232,9 +6498,9 @@
    "out": [
     {
      "id": "esp32_8048s070",
-     "rule": "MR-8",
-     "evidence": "an e-paper answer drops the rgb map",
-     "class": "soft",
+     "rule": "MR-3",
+     "class": "hard",
+     "evidence": "the board file's touch pin 19 is reserved or not measured",
      "source": "measured"
     }
    ]

@@ -45,20 +45,82 @@
    },
    "out": [
     {
+     "sda": 15,
+     "scl": 16,
+     "boards": [
+      "elecrow_crowpanel_advance_24",
+      "elecrow_crowpanel_advance_28",
+      "elecrow_crowpanel_advance_35",
+      "elecrow_crowpanel_advance_43",
+      "elecrow_crowpanel_advance_43_v11",
+      "elecrow_crowpanel_advance_50",
+      "elecrow_crowpanel_advance_50_v11",
+      "elecrow_crowpanel_advance_70",
+      "elecrow_crowpanel_advance_70_v12"
+     ]
+    },
+    {
+     "sda": 38,
+     "scl": 39,
+     "boards": [
+      "dlc35010r",
+      "elecrow_crowpanel_21_rotary",
+      "elecrow_terminal_35_spi",
+      "makerfabs_esp32s3_tft_touch_parallel16",
+      "makerfabs_esp32s3_tft_touch_spi"
+     ]
+    },
+    {
+     "sda": 8,
+     "scl": 9,
+     "boards": [
+      "esp32_s3touchlcd4p3",
+      "esp32_s3touchlcd7",
+      "waveshare_esp32_s3_touch_lcd_43_family",
+      "waveshare_esp32_s3_touch_lcd_7b"
+     ]
+    },
+    {
      "sda": 8,
      "scl": 18,
      "boards": [
-      "esp32_s3_lcd_ev_board",
-      "esp32_s3_box_v3",
       "esp-box",
-      "esp-box-3"
+      "esp-box-3",
+      "esp32_s3_box_v3",
+      "esp32_s3_lcd_ev_board"
+     ]
+    },
+    {
+     "sda": 47,
+     "scl": 48,
+     "boards": [
+      "m5stack_papermono",
+      "waveshare-esp32-s3-smart-86-box",
+      "waveshare_esp32_s3_touch_lcd_4b",
+      "waveshare_esp32_s3_touch_lcd_7c"
+     ]
+    },
+    {
+     "sda": 6,
+     "scl": 7,
+     "boards": [
+      "elecrow_crowpanel_128_rotary",
+      "elecrow_crowpanel_146_rotary"
+     ]
+    },
+    {
+     "sda": 12,
+     "scl": 11,
+     "boards": [
+      "m5stack_core_s3",
+      "m5stack_cores3"
      ]
     },
     {
      "sda": 1,
      "scl": 3,
      "boards": [
-      "Waveshare ESP32-S3-Touch-LCD-2.8"
+      "esp32_s3touchlcd2p8"
      ]
     },
     {
@@ -69,38 +131,45 @@
      ]
     },
     {
-     "sda": 6,
-     "scl": 5,
+     "sda": 3,
+     "scl": 2,
      "boards": [
-      "wt32_sc01_plus"
+      "seeed_reterminal_sticky"
+     ]
+    },
+    {
+     "sda": 4,
+     "scl": 3,
+     "boards": [
+      "elecrow_crowpanel_201_watch"
+     ]
+    },
+    {
+     "sda": 4,
+     "scl": 8,
+     "boards": [
+      "jc3248w535"
      ]
     },
     {
      "sda": 8,
      "scl": 4,
      "boards": [
-      "JC4827W543C"
+      "jc4827w543c"
      ]
     },
     {
      "sda": 8,
      "scl": 7,
      "boards": [
-      "ESP32-S3-Touch-LCD-3.5"
-     ]
-    },
-    {
-     "sda": 8,
-     "scl": 9,
-     "boards": [
-      "ESP32-S3-Touch-LCD-7B"
+      "waveshare_esp32_s3_touch_lcd_35"
      ]
     },
     {
      "sda": 9,
      "scl": 46,
      "boards": [
-      "CYD 1.9 inch"
+      "esp32_1732s019c"
      ]
     },
     {
@@ -111,13 +180,6 @@
      ]
     },
     {
-     "sda": 12,
-     "scl": 11,
-     "boards": [
-      "m5stack_core_s3"
-     ]
-    },
-    {
      "sda": 17,
      "scl": 18,
      "boards": [
@@ -125,10 +187,10 @@
      ]
     },
     {
-     "sda": 38,
-     "scl": 39,
+     "sda": 18,
+     "scl": 17,
      "boards": [
-      "makerfabs_esp32s3_tft_touch_parallel16"
+      "lilygo_t_display_s3"
      ]
     },
     {
@@ -139,10 +201,10 @@
      ]
     },
     {
-     "sda": 47,
-     "scl": 48,
+     "sda": 41,
+     "scl": 42,
      "boards": [
-      "ESP32-S3-Touch-LCD-4B"
+      "m5stack_papers3"
      ]
     }
    ]
@@ -191,20 +253,109 @@
    },
    "out": [
     {
+     "sda": 19,
+     "scl": 20,
+     "boards": [
+      "dis08070h",
+      "elecrow_crowpanel_hmi_50_v3",
+      "elecrow_crowpanel_hmi_70_v3",
+      "esp32_4827s043c",
+      "esp32_8048s043c",
+      "esp32_8048s050c",
+      "esp32_8048s070",
+      "esp32_8048s070c",
+      "esp32_8048s550c",
+      "jc8048w550c",
+      "seeed_reterminal_e1003"
+     ]
+    },
+    {
+     "sda": 15,
+     "scl": 16,
+     "boards": [
+      "elecrow_crowpanel_advance_24",
+      "elecrow_crowpanel_advance_28",
+      "elecrow_crowpanel_advance_35",
+      "elecrow_crowpanel_advance_43",
+      "elecrow_crowpanel_advance_43_v11",
+      "elecrow_crowpanel_advance_50",
+      "elecrow_crowpanel_advance_50_v11",
+      "elecrow_crowpanel_advance_70",
+      "elecrow_crowpanel_advance_70_v12"
+     ]
+    },
+    {
+     "sda": 38,
+     "scl": 39,
+     "boards": [
+      "dlc35010r",
+      "elecrow_crowpanel_21_rotary",
+      "elecrow_terminal_35_spi",
+      "makerfabs_esp32s3_tft_touch_parallel16",
+      "makerfabs_esp32s3_tft_touch_spi"
+     ]
+    },
+    {
+     "sda": 8,
+     "scl": 9,
+     "boards": [
+      "esp32_s3touchlcd4p3",
+      "esp32_s3touchlcd7",
+      "waveshare_esp32_s3_touch_lcd_43_family",
+      "waveshare_esp32_s3_touch_lcd_7b"
+     ]
+    },
+    {
      "sda": 8,
      "scl": 18,
      "boards": [
-      "esp32_s3_lcd_ev_board",
-      "esp32_s3_box_v3",
       "esp-box",
-      "esp-box-3"
+      "esp-box-3",
+      "esp32_s3_box_v3",
+      "esp32_s3_lcd_ev_board"
+     ]
+    },
+    {
+     "sda": 19,
+     "scl": 45,
+     "boards": [
+      "esp32-4848s040c",
+      "esp32_4848s040_86box_guition",
+      "esp32_4848s040ciy1",
+      "esp32_4848s040ciy3"
+     ]
+    },
+    {
+     "sda": 47,
+     "scl": 48,
+     "boards": [
+      "m5stack_papermono",
+      "waveshare-esp32-s3-smart-86-box",
+      "waveshare_esp32_s3_touch_lcd_4b",
+      "waveshare_esp32_s3_touch_lcd_7c"
+     ]
+    },
+    {
+     "sda": 6,
+     "scl": 7,
+     "boards": [
+      "elecrow_crowpanel_128_rotary",
+      "elecrow_crowpanel_146_rotary"
+     ]
+    },
+    {
+     "sda": 12,
+     "scl": 11,
+     "boards": [
+      "m5stack_core_s3",
+      "m5stack_cores3"
      ]
     },
     {
      "sda": 1,
      "scl": 3,
      "boards": [
-      "Waveshare ESP32-S3-Touch-LCD-2.8"
+      "esp32_s3touchlcd2p8"
      ]
     },
     {
@@ -215,38 +366,45 @@
      ]
     },
     {
-     "sda": 6,
-     "scl": 5,
+     "sda": 3,
+     "scl": 2,
      "boards": [
-      "wt32_sc01_plus"
+      "seeed_reterminal_sticky"
+     ]
+    },
+    {
+     "sda": 4,
+     "scl": 3,
+     "boards": [
+      "elecrow_crowpanel_201_watch"
+     ]
+    },
+    {
+     "sda": 4,
+     "scl": 8,
+     "boards": [
+      "jc3248w535"
      ]
     },
     {
      "sda": 8,
      "scl": 4,
      "boards": [
-      "JC4827W543C"
+      "jc4827w543c"
      ]
     },
     {
      "sda": 8,
      "scl": 7,
      "boards": [
-      "ESP32-S3-Touch-LCD-3.5"
-     ]
-    },
-    {
-     "sda": 8,
-     "scl": 9,
-     "boards": [
-      "ESP32-S3-Touch-LCD-7B"
+      "waveshare_esp32_s3_touch_lcd_35"
      ]
     },
     {
      "sda": 9,
      "scl": 46,
      "boards": [
-      "CYD 1.9 inch"
+      "esp32_1732s019c"
      ]
     },
     {
@@ -257,13 +415,6 @@
      ]
     },
     {
-     "sda": 12,
-     "scl": 11,
-     "boards": [
-      "m5stack_core_s3"
-     ]
-    },
-    {
      "sda": 17,
      "scl": 18,
      "boards": [
@@ -271,24 +422,10 @@
      ]
     },
     {
-     "sda": 19,
-     "scl": 20,
+     "sda": 18,
+     "scl": 17,
      "boards": [
-      "ESP32-4827S043C"
-     ]
-    },
-    {
-     "sda": 19,
-     "scl": 45,
-     "boards": [
-      "ESP32-4848S040CIY1"
-     ]
-    },
-    {
-     "sda": 38,
-     "scl": 39,
-     "boards": [
-      "makerfabs_esp32s3_tft_touch_parallel16"
+      "lilygo_t_display_s3"
      ]
     },
     {
@@ -299,10 +436,10 @@
      ]
     },
     {
-     "sda": 47,
-     "scl": 48,
+     "sda": 41,
+     "scl": 42,
      "boards": [
-      "ESP32-S3-Touch-LCD-4B"
+      "m5stack_papers3"
      ]
     }
    ]
@@ -358,24 +495,106 @@
      "sda": 19,
      "scl": 20,
      "boards": [
-      "ESP32-4827S043C"
+      "dis08070h",
+      "elecrow_crowpanel_hmi_50_v3",
+      "elecrow_crowpanel_hmi_70_v3",
+      "esp32_4827s043c",
+      "esp32_8048s043c",
+      "esp32_8048s050c",
+      "esp32_8048s070",
+      "esp32_8048s070c",
+      "esp32_8048s550c",
+      "jc8048w550c",
+      "seeed_reterminal_e1003"
+     ]
+    },
+    {
+     "sda": 15,
+     "scl": 16,
+     "boards": [
+      "elecrow_crowpanel_advance_24",
+      "elecrow_crowpanel_advance_28",
+      "elecrow_crowpanel_advance_35",
+      "elecrow_crowpanel_advance_43",
+      "elecrow_crowpanel_advance_43_v11",
+      "elecrow_crowpanel_advance_50",
+      "elecrow_crowpanel_advance_50_v11",
+      "elecrow_crowpanel_advance_70",
+      "elecrow_crowpanel_advance_70_v12"
+     ]
+    },
+    {
+     "sda": 38,
+     "scl": 39,
+     "boards": [
+      "dlc35010r",
+      "elecrow_crowpanel_21_rotary",
+      "elecrow_terminal_35_spi",
+      "makerfabs_esp32s3_tft_touch_parallel16",
+      "makerfabs_esp32s3_tft_touch_spi"
+     ]
+    },
+    {
+     "sda": 8,
+     "scl": 9,
+     "boards": [
+      "esp32_s3touchlcd4p3",
+      "esp32_s3touchlcd7",
+      "waveshare_esp32_s3_touch_lcd_43_family",
+      "waveshare_esp32_s3_touch_lcd_7b"
      ]
     },
     {
      "sda": 8,
      "scl": 18,
      "boards": [
-      "esp32_s3_lcd_ev_board",
-      "esp32_s3_box_v3",
       "esp-box",
-      "esp-box-3"
+      "esp-box-3",
+      "esp32_s3_box_v3",
+      "esp32_s3_lcd_ev_board"
+     ]
+    },
+    {
+     "sda": 19,
+     "scl": 45,
+     "boards": [
+      "esp32-4848s040c",
+      "esp32_4848s040_86box_guition",
+      "esp32_4848s040ciy1",
+      "esp32_4848s040ciy3"
+     ]
+    },
+    {
+     "sda": 47,
+     "scl": 48,
+     "boards": [
+      "m5stack_papermono",
+      "waveshare-esp32-s3-smart-86-box",
+      "waveshare_esp32_s3_touch_lcd_4b",
+      "waveshare_esp32_s3_touch_lcd_7c"
+     ]
+    },
+    {
+     "sda": 6,
+     "scl": 7,
+     "boards": [
+      "elecrow_crowpanel_128_rotary",
+      "elecrow_crowpanel_146_rotary"
+     ]
+    },
+    {
+     "sda": 12,
+     "scl": 11,
+     "boards": [
+      "m5stack_core_s3",
+      "m5stack_cores3"
      ]
     },
     {
      "sda": 1,
      "scl": 3,
      "boards": [
-      "Waveshare ESP32-S3-Touch-LCD-2.8"
+      "esp32_s3touchlcd2p8"
      ]
     },
     {
@@ -386,38 +605,45 @@
      ]
     },
     {
-     "sda": 6,
-     "scl": 5,
+     "sda": 3,
+     "scl": 2,
      "boards": [
-      "wt32_sc01_plus"
+      "seeed_reterminal_sticky"
+     ]
+    },
+    {
+     "sda": 4,
+     "scl": 3,
+     "boards": [
+      "elecrow_crowpanel_201_watch"
+     ]
+    },
+    {
+     "sda": 4,
+     "scl": 8,
+     "boards": [
+      "jc3248w535"
      ]
     },
     {
      "sda": 8,
      "scl": 4,
      "boards": [
-      "JC4827W543C"
+      "jc4827w543c"
      ]
     },
     {
      "sda": 8,
      "scl": 7,
      "boards": [
-      "ESP32-S3-Touch-LCD-3.5"
-     ]
-    },
-    {
-     "sda": 8,
-     "scl": 9,
-     "boards": [
-      "ESP32-S3-Touch-LCD-7B"
+      "waveshare_esp32_s3_touch_lcd_35"
      ]
     },
     {
      "sda": 9,
      "scl": 46,
      "boards": [
-      "CYD 1.9 inch"
+      "esp32_1732s019c"
      ]
     },
     {
@@ -428,13 +654,6 @@
      ]
     },
     {
-     "sda": 12,
-     "scl": 11,
-     "boards": [
-      "m5stack_core_s3"
-     ]
-    },
-    {
      "sda": 17,
      "scl": 18,
      "boards": [
@@ -442,17 +661,10 @@
      ]
     },
     {
-     "sda": 19,
-     "scl": 45,
+     "sda": 18,
+     "scl": 17,
      "boards": [
-      "ESP32-4848S040CIY1"
-     ]
-    },
-    {
-     "sda": 38,
-     "scl": 39,
-     "boards": [
-      "makerfabs_esp32s3_tft_touch_parallel16"
+      "lilygo_t_display_s3"
      ]
     },
     {
@@ -463,10 +675,10 @@
      ]
     },
     {
-     "sda": 47,
-     "scl": 48,
+     "sda": 41,
+     "scl": 42,
      "boards": [
-      "ESP32-S3-Touch-LCD-4B"
+      "m5stack_papers3"
      ]
     }
    ]
@@ -515,20 +727,24 @@
    },
    "out": [
     {
-     "sda": 21,
-     "scl": 22,
-     "boards": [
-      "ESP32-2432S022C",
-      "m5core2_lvglkconfig",
-      "m5stack_tough"
-     ]
-    },
-    {
      "sda": 33,
      "scl": 32,
      "boards": [
-      "ESP32-2432S024C",
-      "ESP32-2432S032C"
+      "esp32_2432s024c",
+      "esp32_2432s032c",
+      "esp32_3248s035c",
+      "guition_jc2432w328c",
+      "jc2432w328c"
+     ]
+    },
+    {
+     "sda": 21,
+     "scl": 22,
+     "boards": [
+      "esp32_2432s022c",
+      "m5paper",
+      "m5stack_core_2",
+      "m5stack_tough"
      ]
     },
     {
@@ -542,7 +758,7 @@
      "sda": 23,
      "scl": 32,
      "boards": [
-      "tft_espi_setup45_ttgo_t_watch"
+      "ttgo_t_watch"
      ]
     },
     {
@@ -598,17 +814,19 @@
    },
    "out": [
     {
+     "sda": 4,
+     "scl": 5,
+     "boards": [
+      "elecrow_crowpanel_128_round_c3",
+      "esp32-2424s012",
+      "esp32_2424s012c"
+     ]
+    },
+    {
      "sda": 2,
      "scl": 3,
      "boards": [
       "makerfabs_esp32c3_tft_touch_spi"
-     ]
-    },
-    {
-     "sda": 4,
-     "scl": 5,
-     "boards": [
-      "1.28 inch round"
      ]
     }
    ]
@@ -660,17 +878,40 @@
      "sda": 7,
      "scl": 8,
      "boards": [
+      "esp32_p4_function_ev_board",
+      "esp32_p4_function_ev_board_ili9881c",
+      "guition_jc4880p443",
+      "guition_jc1060p470_v2",
+      "guition_jc8012p4a1_v2",
+      "guition_jc8012p4a1_v3",
+      "jc1060p470",
       "jc8012p4a1",
-      "JC8012P4A1 V2",
-      "JC1060P470 V2"
+      "waveshare-p4-7b",
+      "waveshare_esp32_p4_86_panel"
+     ]
+    },
+    {
+     "sda": 45,
+     "scl": 46,
+     "boards": [
+      "elecrow_crowpanel_advanced_5_p4",
+      "elecrow_crowpanel_advanced_7_p4",
+      "elecrow_crowpanel_advanced_9_p4",
+      "elecrow_crowpanel_101_p4"
      ]
     },
     {
      "sda": 31,
      "scl": 32,
      "boards": [
-      "m5stack_tab5",
-      "m5stack_tab5"
+      "m5stack-tab5"
+     ]
+    },
+    {
+     "sda": 37,
+     "scl": 38,
+     "boards": [
+      "seeed_reterminal_d1001"
      ]
     }
    ]
