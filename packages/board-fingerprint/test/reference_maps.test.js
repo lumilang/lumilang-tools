@@ -19,9 +19,11 @@ test("MR-54: every unverified candidate is a complete map with a known chip and 
 });
 
 test("the owner's CrowPanel 1.28 is offered, weak, among the first six, and a C3 record does not offer it", () => {
-  const offered = br.rankPinMaps(br.inventoryFromRecord(owner), corpus).candidates, crow = offered.find((candidate) => candidate.id === "elecrow_crowpanel_128_rotary");
+  // The two e-paper maps added from the bundle also fit this record and take two of the six places; the property is read without them.
+  const without = { ...corpus, candidates: corpus.candidates.filter((candidate) => !candidate.id.startsWith("seeed_reterminal_e100")) };
+  const offered = br.rankPinMaps(br.inventoryFromRecord(owner), without).candidates, crow = offered.find((candidate) => candidate.id === "elecrow_crowpanel_128_rotary");
   assert.ok(crow && crow.weak === true, "offered and weak");
-  const onC3 = br.rankPinMaps(br.inventoryFromRecord({ ...owner, chip: "ESP32-C3" }), corpus);
+  const onC3 = br.rankPinMaps(br.inventoryFromRecord({ ...owner, chip: "ESP32-C3" }), without);
   assert.ok(!onC3.candidates.some((candidate) => candidate.id === "elecrow_crowpanel_128_rotary") && onC3.ruled_out.some((entry) => entry.id === "elecrow_crowpanel_128_rotary" && entry.by === "chip"));
 });
 

@@ -3,6 +3,7 @@
     python3 python/test_board_fingerprint.py
 """
 
+import importlib.util
 import json
 import math
 import os
@@ -23,6 +24,8 @@ import board_rank as br  # noqa: E402
 import board_setup as bs  # noqa: E402
 import board_touch as bt  # noqa: E402
 import build_corpus as bcorp  # noqa: E402
+import build_library as blib  # noqa: E402
+import bundle_boards as bb  # noqa: E402
 import make_vectors as mv  # noqa: E402
 
 
@@ -236,52 +239,140 @@ class ChooseGuards(unittest.TestCase):
         self.assertEqual(twins[0]["out"], twins[1]["out"])
 
 
-class ModuleField(unittest.TestCase):
-    def test_module_facts_keeps_sizes_and_only_a_true_fixed(self):
-        self.assertEqual(bcorp.module_facts({"flash_mb": 4, "psram": True, "psram_type": "oct"}), {"flash_mb": 4})
-        self.assertEqual(bcorp.module_facts({"flash_mb": 8, "psram_mb": 0, "fixed": True, "source": "datasheet"}),
-                         {"flash_mb": 8, "psram_mb": 0, "module": {"fixed": True, "source": "datasheet"}})
-        self.assertEqual(bcorp.module_facts({"fixed": True}), {"module": {"fixed": True}})
-        self.assertEqual(bcorp.module_facts({"flash_mb": True, "fixed": "yes", "source": "shop"}), {})
-        self.assertEqual(bcorp.module_facts(None), {})
+FACT_NAMES = ["chip", "flash_mb", "psram_mb", "display_bus", "display_controller", "display_width", "display_height", "display_pins", "touch_part", "touch_addr",
+              "touch_pins", "i2c_buses", "expanders", "battery", "aux_pins", "i2c_complete"]
+NONE_OF = {"psram_mb": 0, "i2c_buses": []}
 
 
-class AnswerKeys(unittest.TestCase):
-    def test_a_board_file_marked_answer_key_is_a_candidate_and_the_corpus_has_them(self):
-        ids = {entry["id"] for entry in json.load(open(os.path.join(ROOT, "corpus.json")))["candidates"]}
-        self.assertTrue({"dis03024h", "dis08070h"} <= ids)
-        try:
-            import yaml  # noqa: F401
-        except ImportError:
-            self.skipTest("PyYAML is not installed")
+def bundle_record(identifier, curated=False, aliases=(), none=(), revisions=(), **facts):
+    """A bundle record: each keyword a stated fact (None leaves it unknown), each name in `none` a fact a source says is none, every other fact unknown."""
+    stated = {"layer": "curated" if curated else "reference", "source": ["test"], "unverified": True}
+    record_facts = {name: {"state": "unknown", "value": None} for name in FACT_NAMES}
+    record_facts.update({name: {**stated, "state": "value", "value": value} for name, value in facts.items() if value is not None})
+    record_facts.update({name: {**stated, "state": "none", "value": NONE_OF[name]} for name in none})
+    return {"id": identifier, "name": None, "vendor": None, "aliases": list(aliases), "labels": [], "verified": False, "facts": record_facts, "revisions": list(revisions),
+            "layers": {"curated": f"boards/{identifier}.yml" if curated else None, "reference": [] if curated else [identifier]}}
+
+
+# PyYAML is a dev tool; CI's bundle step has it and builds the real files through the same code.
+needs_yaml = unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML reads the board files")
+
+
+def write_bundle(directory, records, files=None):
+    """boards/board-data.json holding `records`, and the board files named in `files` {id: text}, in `directory`."""
+    path = os.path.join(directory, "board-data.json")
+    json.dump({"format": "board-data", "v": 1, "facts": FACT_NAMES, "boards": records}, open(path, "w"))
+    for identifier, text in (files or {}).items():
+        open(os.path.join(directory, f"{identifier}.yml"), "w").write(text)
+    return bb.Bundle(path)
+
+
+SPI_PINS = {"sck": 1, "mosi": 2, "miso": 3, "cs": 4, "dc": 5, "rst": 6, "backlight": 7}
+SPI_MAP = {"chip": "ESP32-S3", "display_bus": "spi", "display_controller": "ST7789", "display_width": 240, "display_height": 320}
+
+
+def spi_record(identifier, pins=None, **change):
+    """A reference board on an SPI display; `pins` changes the wiring (None removes a pin), `change` any other fact."""
+    wiring = {role: pin for role, pin in {**SPI_PINS, **(pins or {})}.items() if pin is not None}
+    return bundle_record(identifier, **{**SPI_MAP, "display_pins": wiring, **change})
+
+
+class BundleMaps(unittest.TestCase):
+    @staticmethod
+    def built(records, previous=None, files=None):
         import tempfile
-        text = ("id: key\nprobe: answer_key\npanel: {interface: spi, controller: ST7789, width: 240, height: 320, unverified: true, "
-                "pins: {sck: 1, mosi: 2, miso: none, cs: 3, dc: 4, rst: unknown, backlight: 5}}\n")
         with tempfile.TemporaryDirectory() as directory:
-            open(os.path.join(directory, "key.yml"), "w").write(text)
-            open(os.path.join(directory, "plain.yml"), "w").write(text.replace("id: key", "id: plain").replace("probe: answer_key\n", ""))
-            (found,) = bcorp.answer_keys(directory)
-        self.assertEqual((found["id"], found["sig"], found["aliases"]), ("key", [1, 2, -2, 3, 4, -1, 5, -1], "board file, unverified"))
+            return bcorp.build(write_bundle(directory, records, files), "commit", previous or {"boards": [], "candidates": []})
+
+    @staticmethod
+    def previous_map(identifier):
+        return {"boards": [], "candidates": [{"id": identifier}]}
+
+    def test_a_fact_the_bundle_does_not_know_is_left_out_and_a_stated_none_is_kept(self):
+        records = [spi_record("unknown_all"), spi_record("says_none", none=("psram_mb", "i2c_buses"))]
+        unknown, none = self.built(records, {"boards": [], "candidates": [{"id": "unknown_all"}, {"id": "says_none"}]})["candidates"]
+        self.assertTrue(all(key not in unknown for key in ("flash_mb", "psram_mb", "i2c", "touch", "aux")), unknown)
+        self.assertEqual((none["psram_mb"], "i2c" in none), (0, False))
+
+    def test_a_previous_map_keeps_its_id_and_takes_the_bundles_facts(self):
+        record = spi_record("canonical", aliases=["old_name"], display_controller="GC9A01")
+        (found,) = self.built([record], self.previous_map("Old-Name"))["candidates"]
+        self.assertEqual((found["id"], found["controller"], found["sig"][:3]), ("Old-Name", "GC9A01", [1, 2, 3]))
+
+    def test_a_map_the_bundle_no_longer_knows_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self.built([spi_record("other")], self.previous_map("gone"))
+
+    def test_a_pin_the_source_says_is_not_wired_is_minus_two_and_an_unstated_one_minus_one(self):
+        (found,) = self.built([spi_record("a", {"miso": "none", "rst": None})], self.previous_map("a"))["candidates"]
+        self.assertEqual(found["sig"], [1, 2, -2, 4, 5, -1, 7, -1])
+
+    def test_a_reference_board_with_a_complete_map_and_new_wiring_is_an_unverified_map(self):
+        records = [spi_record("have"), spi_record("fresh", {"sck": 11}), spi_record("twin_of_fresh", {"sck": 11}), spi_record("same_wiring"),
+                   spi_record("no_dc", {"sck": 12, "dc": None}), spi_record("no_chip", {"sck": 13}, chip=None), spi_record("no_controller", {"sck": 14}, display_controller=None)]
+        maps = self.built(records, self.previous_map("have"))["candidates"]
+        self.assertEqual([each["id"] for each in maps], ["have", "fresh"])
+        self.assertEqual((maps[1]["unverified"], maps[1]["aliases"], maps[1]["sig"][:2]), (True, "reference corpus, unverified", [11, 2]))
+
+    @needs_yaml
+    def test_a_board_file_is_a_map_and_a_board_only_when_the_previous_corpus_had_it_and_an_answer_key_is_only_a_map(self):
+        text = "id: {}\npanel: {{interface: spi}}\n"
+        records = [spi_record(name, curated=True) for name in ("known_file", "new_file", "the_key")]
+        files = {"known_file": text.format("known_file"), "new_file": text.format("new_file"), "the_key": text.format("the_key") + "probe: answer_key\n"}
+        previous = {"boards": [{"id": "known_file"}, {"id": "the_key"}], "candidates": []}
+        corpus = self.built(records, previous, files)
+        self.assertEqual([each["id"] for each in corpus["boards"]], ["known_file"])
+        self.assertEqual([each["id"] for each in corpus["candidates"]], ["known_file", "new_file", "the_key"])
+
+    @needs_yaml
+    def test_the_data_lines_come_from_the_board_file_that_states_the_display_pins(self):
+        text = "id: wide\npanel:\n  pins:\n    data: [4, 5, none, 7, 8, 9, 10, 11]\n"
+        record = bundle_record("wide", curated=True, **{**SPI_MAP, "display_bus": "i80", "display_pins": {"wr": 1, "dc": 2}})
+        (found,) = self.built([record], self.previous_map("wide"), {"wide": text})["candidates"]
+        self.assertEqual((found["data"][:8], found["data"][8:], found["data_width"]), ([4, 5, -2, 7, 8, 9, 10, 11], [-1] * 8, 8))
+
+    def test_a_touch_part_on_an_i2c_pair_is_a_device_on_it_and_one_reference_names_every_revision_part(self):
+        revision = {"id": "second", "reference": None, "detect": None, "facts": {"touch_part": {"state": "value", "value": "ST7123", "source": ["t"], "unverified": True}}}
+        record = spi_record("tablet", revisions=[revision], touch_part="GT911", touch_addr=["0x14", "0x5d"], touch_pins={"sda": 31, "scl": 32, "int": "none"})
+        corpus = self.built([record], self.previous_map("tablet"))
+        (found,) = corpus["candidates"]
+        self.assertEqual([(each["sda"], each["scl"], each["addr"], each["part"]) for each in found["i2c"]], [(31, 32, "14", "GT911"), (31, 32, "5d", "GT911")])
+        self.assertEqual(found["touch"], [31, 32, -2, -1])
+        self.assertEqual([(each["id"], each["touch"], each["sda"], each["scl"]) for each in corpus["refs"]], [("tablet", "GT911 / ST7123", 31, 32)])
+
+    def test_the_committed_corpus_keeps_the_answer_keys_as_maps_and_not_as_boards(self):
+        corpus = json.load(open(os.path.join(ROOT, "corpus.json")))
+        self.assertEqual(len({each["id"] for each in corpus["candidates"]}), len(corpus["candidates"]))
+        self.assertTrue({"elecrow_crowpanel_128_rotary", "dis03024h", "dis08070h"} <= {each["id"] for each in corpus["candidates"]})
+        self.assertFalse({"dis03024h", "dis08070h"} & {each["id"] for each in corpus["boards"]})
 
 
-class ReferenceMaps(unittest.TestCase):
-    def test_a_reference_board_with_a_complete_map_and_new_wiring_is_an_unverified_candidate(self):
+class CatalogueFromBundle(unittest.TestCase):
+    @staticmethod
+    def rows(records, files=None):
         import tempfile
-        pins = {"sck": 1, "mosi": 2, "miso": -1, "cs": 3, "dc": 4, "rst": 5, "backlight": 6}
-        board = lambda name, **change: {"id": name, "mcu": "ESP32-S3", "panel": {"bus": "spi", "controller": "ST7789", "width": 240, "height": 320}, "pins": {**pins, **change}}  # noqa: E731
-        boards = [board("fresh", sck=11), board("twin_of_fresh", sck=11), board("same_wiring"), board("same_but_none", miso=-2), board("no_dc", dc=None),
-                  {**board("no_chip", sck=12), "mcu": "unknown"}, {**board("no_controller", sck=13), "panel": {"bus": "spi"}}]
-        existing = {"id": "have", "bus": "spi", "sig": [1, 2, -1, 3, 4, 5, 6, -1], "data": [-1] * 16, "data_width": 0}
         with tempfile.TemporaryDirectory() as directory:
-            path = os.path.join(directory, "board-corpus.json")
-            json.dump({"boards": boards}, open(path, "w"))
-            corpus = bcorp.reference_maps(path, {"candidates": [existing], "boards": []})
-        (added,) = corpus["candidates"][1:]
-        self.assertEqual((added["id"], added["unverified"], added["controller"], added["sig"][:2]), ("fresh", True, "ST7789", [11, 2]))
+            return blib.catalogue_from(write_bundle(directory, records, files))
 
-    def test_the_corpus_has_the_owner_crowpanel_as_an_unverified_candidate(self):
-        found = {entry["id"]: entry for entry in json.load(open(os.path.join(ROOT, "corpus.json")))["candidates"]}
-        self.assertEqual((found["elecrow_crowpanel_128_rotary"]["unverified"], found["elecrow_crowpanel_128_rotary"]["sig"][:2]), (True, [10, 11]))
+    def test_touch_is_true_from_a_stated_part_false_from_none_and_null_when_unknown(self):
+        records = [bundle_record("has", touch_part="GT911"), bundle_record("lacks"), bundle_record("silent")]
+        records[1]["facts"]["touch_part"] = {"state": "none", "value": "none", "source": ["t"], "unverified": True, "layer": "reference"}
+        self.assertEqual([row["attrs"]["touch"] for row in self.rows(records)], [True, False, None])
+
+    @needs_yaml
+    def test_a_merged_board_is_one_row_with_its_other_ids_as_aliases_and_a_reference_board_is_prefixed(self):
+        records = [spi_record("board-file", curated=True, aliases=["board_file_v2"]), spi_record("only_reference")]
+        rows = self.rows(records, {"board-file": "id: board-file\nsku: SKU1\ndiagonal_inch: 3.5\n"})
+        self.assertEqual([row["id"] for row in rows], ["board-file", "corpus:only_reference"])
+        self.assertEqual((rows[0]["aliases"], rows[0]["sku"], rows[0]["attrs"]["diag_in"], "aliases" in rows[1]), (["board_file_v2"], "SKU1", 3.5, False))
+
+    def test_every_sample_board_and_every_corpus_map_resolves_in_the_committed_catalogue(self):
+        catalogue = json.load(open(os.path.join(ROOT, "library", "catalogue.json")))
+        names = {bb.normal(name) for row in catalogue for name in [row["id"], *row.get("aliases", [])]}
+        boards = {sample["board"] for sample in (json.load(open(os.path.join(ROOT, "library", "samples", file))) for file in os.listdir(os.path.join(ROOT, "library", "samples")))}
+        maps = {each["id"] for each in json.load(open(os.path.join(ROOT, "corpus.json")))["candidates"]}
+        self.assertEqual([name for name in sorted(boards | maps) if bb.normal(name) not in names], [])
+        self.assertTrue(any(row["id"] == "m5stack-tab5" and "m5stack_tab5" in row["aliases"] for row in catalogue))
 
 
 class Transcript(unittest.TestCase):

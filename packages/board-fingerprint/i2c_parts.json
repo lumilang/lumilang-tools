@@ -35,6 +35,9 @@
   {"part": "MAG3110 magnetometer", "class": "peripheral", "addresses": ["0e"], "id": null, "source": "the part's datasheet address"},
   {"part": "AHT20 temperature and humidity", "class": "peripheral", "addresses": ["38"], "id": null, "source": "the part's datasheet address; no id register (a status byte answers any read)"},
   {"part": "BH1750 light", "class": "peripheral", "addresses": ["23", "5c"], "id": null, "source": "the part's datasheet address"},
-  {"part": "HTS221 humidity", "class": "peripheral", "addresses": ["5f"], "id": null, "source": "the part's datasheet address"}
+  {"part": "HTS221 humidity", "class": "peripheral", "addresses": ["5f"], "id": null, "source": "the part's datasheet address"},
+  {"part": "INA226 power monitor", "class": "peripheral", "addresses": ["41"], "id": null, "source": "the board data bundle, m5stack-tab5: boards/m5stack-tab5.yml:82,95,122-127 [D] [M]"},
+  {"part": "PCAL6416A expander", "class": "peripheral", "addresses": ["20"], "id": null, "source": "the board data bundle, soldered_inkplate_13spectra: tesserae_firmware:boards/soldered_inkplate_13spectra.h:83-84"},
+  {"part": "STC8H1K28 backlight and expander controller", "class": "peripheral", "addresses": ["30"], "id": null, "source": "the board data bundle, elecrow_crowpanel_advance_43_v11, _50_v11 and _70_v12: https://www.elecrow.com/wiki/CrowPanel_Advance_4.3-HMI_ESP32_AI_Display.html"}
  ]
 }

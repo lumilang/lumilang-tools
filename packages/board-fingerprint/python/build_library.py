@@ -1,13 +1,14 @@
 """Build library.json from library/samples/*.json and library/catalogue.json (probe/FINGERPRINT.md §3, HW-36).
 
     python3 python/build_library.py                      write library.json
-    python3 python/build_library.py --check              exit 1 unless library.json is what this writes
-    python3 python/build_library.py --boards <dir>       first rebuild catalogue.json from <dir>/*.yml and
-                                                         <dir>/reference (corpus.yaml and boards/<id>.yaml) (needs PyYAML)
+    python3 python/build_library.py --check              exit 1 unless library.json is what this writes; with --bundle,
+                                                         also unless catalogue.json is what the bundle builds
+    python3 python/build_library.py --bundle <file>      first rebuild catalogue.json from display-fleet's board data bundle
+                                                         (boards/board-data.json; needs PyYAML for the board files it names)
     python3 python/build_library.py --promoted <export>  first add the promoted clusters of a service export as samples
 
 The package never reaches into another repository or the network: what it reads is passed by path.
-@req HW-36
+@req HW-36 @req HW-146
 """
 
 import argparse
@@ -21,7 +22,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
-from corpus_boards import load_boards  # noqa: E402
+from bundle_boards import Bundle  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 LIB = os.path.join(ROOT, "library")
@@ -106,62 +107,43 @@ def diagonal(bid, stated=None):
     return float(m.group(1)) if m else None
 
 
-def _attrs(bid, names, panel, touch, stated_diag=None, stated_shape=None, stated_source=None):
-    """Shape, technology, touch, diagonal and resolution a person could answer about this board, or None each."""
-    ctl = panel.get("controller")
-    ctls = [c for c in (ctl if isinstance(ctl, list) else [ctl]) if isinstance(c, str)]
-    c0 = ctls[0].split()[0].upper() if ctls else None
-    w, h = panel.get("width"), panel.get("height")
-    res = (w, h) if isinstance(w, int) and isinstance(h, int) else None
-    shape = stated_shape if stated_shape == "round" else None
-    if shape is None and (c0 in ROUND_CTL or "round" in names or bid in KNOWN["round"]):
+def attributes(bundle, record, document):
+    """Shape, technology, touch, diagonal and resolution a person could answer about this board, or None each. A fact the bundle does not know is None, never a no."""
+    controller = bundle.fact(record, "display_controller")
+    first_controller = controller.split()[0].split("+")[0].upper() if isinstance(controller, str) and controller else None
+    width, height = bundle.fact(record, "display_width"), bundle.fact(record, "display_height")
+    resolution = (width, height) if width and height else None
+    names = " ".join([record["id"], str(record["name"] or ""), *record["aliases"], *record["labels"]]).lower()
+    panel = document.get("panel") or {}
+    shape = "round" if panel.get("shape") == "round" else None
+    if shape is None and (first_controller in ROUND_CTL or "round" in names or record["id"] in KNOWN["round"]):
         shape = "round"
-    elif shape is None and res:
-        shape = "square" if w == h else "rect"
+    elif shape is None and resolution:
+        shape = "square" if width == height else "rect"
     tech = None
-    if c0:
-        tech = "epaper" if EPD.match(c0) else "mono" if c0 in MONO else "colour"
-    elif panel.get("bus") in ("rgb", "mipi_dsi", "qspi", "i80") or panel.get("interface") in ("rgb", "mipi_dsi", "qspi", "i80"):
+    if first_controller:
+        tech = "epaper" if EPD.match(first_controller) else "mono" if first_controller in MONO else "colour"
+    elif bundle.fact(record, "display_bus") in ("rgb", "mipi_dsi", "qspi", "i80"):
         tech = "colour"
-    if not touch:
-        has_touch = False
-    else:
-        tc = str(touch.get("controller") or touch.get("type") or "")
-        has_touch = None if "-or-" in tc or not tc else True
-    attrs = {"shape": shape, "tech": tech, "diag_in": diagonal(bid, stated_diag), "touch": has_touch,
-             "res": f"{max(res)}x{min(res)}" if res else None}
-    if stated_source in ("declared", "spec", "computed", "name"):
-        attrs["diag_src"] = stated_source  # how the diagonal was found; shown in the explain output, never weighed
+    part = bundle.fact(record, "touch_part")
+    touch = None if part is None else False if part == "none" else None if "-or-" in part else True
+    stated = document.get("diagonal_inch")
+    diag = next((found for found in (diagonal(name, stated) for name in [record["id"], *record["aliases"]]) if found is not None), None)
+    attrs = {"shape": shape, "tech": tech, "diag_in": diag, "touch": touch, "res": f"{max(resolution)}x{min(resolution)}" if resolution else None}
+    if document.get("diagonal_source") in ("declared", "spec", "computed", "name"):
+        attrs["diag_src"] = document["diagonal_source"]  # how the diagonal was found; shown in the explain output, never weighed
     return attrs
 
 
-def catalogue_from(boards_dir):
-    import yaml  # dev-time only: the runtime twin is pure stdlib
-
-    out, seen = [], set()
-    for f in sorted(os.listdir(boards_dir)):
-        if not f.endswith(".yml"):
-            continue
-        b = yaml.safe_load(open(os.path.join(boards_dir, f))) or {}
-        if not b.get("id"):
-            continue  # an inert board file is deliberately not in play
-        panel = b.get("panel") or {}
-        mcu = b.get("mcu") or {}
-        names = " ".join([b["id"], str(b.get("name") or "")]).lower()
-        out.append({"id": b["id"], "chip": mcu.get("chip"), "vendor": b.get("vendor"), "name": b.get("name"),
-                    "sku": b.get("sku"),
-                    "attrs": _attrs(b["id"], names, panel, b.get("touch"), b.get("diagonal_inch"), panel.get("shape"), b.get("diagonal_source"))})
-        seen.add(b["id"])
-    corpus = load_boards(os.path.join(boards_dir, "reference"))
-    for b in corpus:
-        if b["id"] in seen:
-            continue
-        seen.add(b["id"])
-        aliases = b.get("aliases") or []
-        names = " ".join([b["id"]] + [str(x) for x in aliases]).lower()
-        out.append({"id": f"corpus:{b['id']}", "chip": b.get("mcu") if b.get("mcu") in bf.CHIPS else None,
-                    "vendor": b.get("vendor"), "name": aliases[0] if aliases else None, "sku": None,
-                    "attrs": _attrs(b["id"], names, b.get("panel") or {}, b.get("touch"))})
+def catalogue_from(bundle):
+    """One row per bundle record: a board file keeps its id, a reference board is `corpus:<id>` (library samples name it so); every other spelling is in `aliases`."""
+    out = []
+    for record in bundle.records:
+        document = bundle.curated_document(record)
+        chip = bundle.fact(record, "chip")
+        row = {"id": record["id"] if record["layers"]["curated"] else f"corpus:{record['id']}", "chip": chip if chip in bf.CHIPS else None,
+               "vendor": record["vendor"], "name": record["name"], "sku": document.get("sku"), "attrs": attributes(bundle, record, document)}
+        out.append({**row, **({"aliases": record["aliases"]} if record["aliases"] else {})})
     return out
 
 
@@ -205,11 +187,12 @@ def add_promoted(export, samples):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--boards")
+    ap.add_argument("--bundle", help="display-fleet boards/board-data.json")
     ap.add_argument("--promoted", help="a GET /v1/boards/promotable export (JSON list)")
     a = ap.parse_args()
-    if a.boards:
-        open(os.path.join(LIB, "catalogue.json"), "w").write(dumps(catalogue_from(a.boards)))
+    built = dumps(catalogue_from(Bundle(a.bundle))) if a.bundle else None
+    if built and not a.check:
+        open(os.path.join(LIB, "catalogue.json"), "w").write(built)
     samples, problems = load_samples()
     if a.promoted:
         add_promoted(json.load(open(a.promoted)), samples)
@@ -220,6 +203,9 @@ def main():
     meta = json.load(open(os.path.join(LIB, "meta.json")))
     text = dumps(build(samples, json.load(open(os.path.join(LIB, "catalogue.json"))), meta["version"]))
     if a.check:
+        if built and open(os.path.join(LIB, "catalogue.json")).read() != built:
+            print("library/catalogue.json is not what the bundle builds: run build_library.py --bundle and commit the result", file=sys.stderr)
+            return 1
         if not os.path.exists(OUT) or open(OUT).read() != text:
             print("library.json is not what build_library.py writes: run it and commit the result", file=sys.stderr)
             return 1
