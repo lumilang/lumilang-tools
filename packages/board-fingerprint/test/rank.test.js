@@ -410,6 +410,27 @@ test("a P4 board is offered first on three or more of its parts, carries drivabl
   assert.deepEqual([none, soc].map((testCase) => [testCase.out.candidates.length, testCase.out.out_of_reach.id]), [[0, "m5stack-tab5"], [0, "m5stack-tab5"]], "no answer on a P4, or the same answers on an S3: none offered, the map out of reach is named");
 });
 
+// SRV-90: a dense bus the probe called implausible supports a board on three declared parts, as a weak list that never rules one out.
+const denseCases = () => read("../vectors/rank_small.json").cases.filter((testCase) => testCase.name.includes("dense"));
+test("a dense P4 bus offers the Tab5 on three listed parts, with i2c_seen and weight 1, and the explain says so; two parts or no list offer none", () => {
+  const [listed, two, bare] = denseCases();
+  const [row] = listed.out.candidates;
+  assert.deepEqual([row.id, row.drivable, row.i2c_weight, row.i2c_seen, row.aspects.i2c, row.touch_confirmed, listed.out.ruled_out.length], ["m5stack-tab5", false, 1, 7, "agree", 0, 0]);
+  const dense = br.rankPinMaps(listed.in.inventory, listed.in.corpus, { explain: true }).candidates[0].explain.aspects.i2c.evidence.dense;
+  assert.deepEqual(dense, { listed: ["10", "32", "36", "40", "41", "43", "44", "55"], matched: ["10", "32", "40", "43", "44", "55", "68"], needed: 3 });
+  assert.deepEqual([two, bare].map((testCase) => testCase.out.candidates.length), [0, 0]);
+  assert.ok(read("../vectors/rank.json").cases.every((testCase) => testCase.out.candidates.every((entry) => !("i2c_seen" in entry))), "no other ranking carries the key");
+});
+
+test("an implausible scan never rules a board out, even when its file is complete and the list names a part it does not declare", () => {
+  const { inventory, corpus: fixture } = denseCases()[0].in;
+  const complete = { ...fixture, boards: fixture.boards.map((file) => ({ ...file, i2c_complete: true })) };
+  const stray = { ...inventory, i2c: [{ ...inventory.i2c[0], seen: [...inventory.i2c[0].seen, "7f"] }] };
+  const ranked = br.rankPinMaps(stray, complete);
+  assert.equal(ranked.candidates[0].id, "m5stack-tab5");
+  assert.deepEqual(ranked.ruled_out, []);
+});
+
 test("a P4 board is not offered unless its chip and its I2C answers both agree, and the layouts the probe draws stay empty on a P4", () => {
   const { corpus: fixture, inventory } = p4Cases()[0].in;
   const offered = (corpusChange, inventoryChange = {}) => br.rankPinMaps({ ...inventory, ...inventoryChange }, corpusChange(fixture)).candidates.map((row) => row.id);

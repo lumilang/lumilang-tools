@@ -635,7 +635,8 @@ def i2c_answer_inputs():
 def i2c_address_case(case):
     """agreement/1's i2c verdict for scans against one board file, with address rarity taken from the other boards' declared devices."""
     got = br.agreement(dict(case["inventory"], i2c=case["scans"]), case["file"], None, br.address_rarity(case["boards"]))
-    return {"i2c": got["aspects"]["i2c"], "i2c_weight": got["i2c_weight"], "contradictions": [contradiction["why"] for contradiction in got["contradictions"]]}
+    return {"i2c": got["aspects"]["i2c"], "i2c_weight": got["i2c_weight"], **({"i2c_seen": got["i2c_seen"]} if got["i2c_seen"] else {}),
+            "contradictions": [contradiction["why"] for contradiction in got["contradictions"]]}
 
 
 def i2c_address_inputs():
@@ -650,7 +651,14 @@ def i2c_address_inputs():
     focaltech = {"touch": [39, 38, -1, -1], "i2c": declare(("38", "FT6236/FT5x06"))}
     goodix = {"touch": [39, 38, -1, -1], "i2c": declare(("5d", "GT911"))}
     case = lambda name, scans, file, boards=others: (name, {"inventory": measured, "scans": scans, "file": file, "boards": boards})  # noqa: E731
+    dense = lambda seen, pair=(39, 38): {"sda": pair[0], "scl": pair[1], "outcome": "implausible", "a": [], "id": {}, "source": "i2cscan", "tried": [], "seen": seen}  # noqa: E731
+    system = {"touch": [39, 38, -1, -1], "i2c": declare(("10", "ES8388"), ("43", "PI4IOE5V6408"), ("44", "PI4IOE5V6408"), ("55", "ST7123"))}
     return [
+        case("a dense bus lists three of the four parts the file declares on its pair: weak agreement at weight 1", [dense(["10", "36", "43", "44", "68"])], system),
+        case("the same bus listing only two of them says nothing", [dense(["10", "36", "43", "68"])], system),
+        case("a dense bus on another pair says nothing", [dense(["10", "43", "44", "55"], (8, 9))], system),
+        case("a dense bus never contradicts a complete file, whatever it lists", [dense(["10", "43", "44", "7f"])], dict(system, i2c_complete=True)),
+        case("a dense bus beside an ok scan that answered a declared part: the ok scan decides, the list adds nothing", [dense(["10", "43", "44", "55"]), scan(["10"])], system),
         case("0x38 acked on the pair the file declares an AHT20 on: agrees, 0x38 is declared by 3 of the 8 boards that declare I2C", [scan(["38"])], nm),
         case("the same address declared by 5 of 8 boards weighs least", [scan(["38"])], nm, crowded),
         case("0x18 declared by one board of 8 weighs most", [scan(["18"])], nm),
@@ -746,11 +754,18 @@ def p4_inputs():
     def scanned(addresses, pair=(31, 32), chip="ESP32-P4"):
         scans = [{"sda": pair[0], "scl": pair[1], "outcome": "ok", "a": list(addresses), "id": {}, "source": "i2cscan", "tried": []}] if addresses else []
         return {"chip": chip, "flash_mb": 16, "psram_mb": 32, "pins": pins, "taken": [], "touch_bus": {"sda": pair[0], "scl": pair[1]} if addresses else {"sda": -1, "scl": -1}, "i2c": scans}
+    def dense(seen):
+        scan = {"sda": 31, "scl": 32, "outcome": "implausible", "a": [], "id": {}, "source": "i2cscan", "tried": [], **({"seen": seen} if seen else {})}
+        return dict(scanned([]), i2c=[scan], touch_bus=None)   # the touch bus is null while no scan names a touch part
     return [("a P4 with the Tab5's parts answering on 31/32: the Tab5 is offered first, marked not drivable", scanned(["43", "44", "10", "40", "68", "32", "55"]), corpus),
             ("a P4 with three of the Tab5's parts on 31/32: offered the same", scanned(["43", "44", "10"]), corpus),
             ("a P4 with no I2C answer offers no board: the best map out of the probe's reach is named", scanned([]), corpus),
             ("a GT911 on 7/8 of a P4: the board declaring it is offered, not the Tab5", scanned(["5d"], (7, 8)), corpus),
-            ("the Tab5's parts on an S3 offer nothing: only a chip the probe cannot drive is offered on I2C answers", scanned(["43", "44", "10", "40", "68", "32", "55"], chip="ESP32-S3"), corpus)]
+            ("the Tab5's parts on an S3 offer nothing: only a chip the probe cannot drive is offered on I2C answers", scanned(["43", "44", "10", "40", "68", "32", "55"], chip="ESP32-S3"), corpus),
+            ("a dense 31/32 bus the probe called implausible lists the Tab5's parts and a camera: the Tab5 is offered first on the weak list, marked not drivable",
+             dense(["10", "32", "36", "40", "41", "43", "44", "55", "68"]), corpus),
+            ("a dense P4 bus listing only two of the Tab5's parts offers no board", dense(["10", "36", "43", "7f"]), corpus),
+            ("a dense P4 bus that listed no address, as the probe reported it before, offers no board", dense([]), corpus)]
 
 
 def auxiliary_inputs():

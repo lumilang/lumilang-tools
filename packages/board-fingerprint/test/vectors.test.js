@@ -101,7 +101,7 @@ const groups = {
   i2c_pairs: (c) => br.i2cPairs(c.in, corpus),
   i2c_address: (vector) => {
     const got = br.agreement({ ...vector.in.inventory, i2c: vector.in.scans }, vector.in.file, null, br.addressRarity(vector.in.boards));
-    return { i2c: got.aspects.i2c, i2c_weight: got.i2c_weight, contradictions: got.contradictions.map((contradiction) => contradiction.why) };
+    return { i2c: got.aspects.i2c, i2c_weight: got.i2c_weight, ...(got.i2c_seen ? { i2c_seen: got.i2c_seen } : {}), contradictions: got.contradictions.map((contradiction) => contradiction.why) };
   },
   i2c_class: (vector) => bd.classifyAnswer(vector.in.address, vector.in.id),
   choose: (c) => bc.chooseStep(c.in.state, c.in.actions),

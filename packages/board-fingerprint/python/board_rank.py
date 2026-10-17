@@ -310,6 +310,22 @@ def _address_evidence(scans, board_file, rarity):
     return weight, against
 
 
+DENSE_MATCH_MIN = 3
+
+
+def _dense_match(scans, board_file):
+    """rank.js denseMatch(): (scan, matched) for the implausible scan whose `seen` list holds most of the addresses the file declares on that pair."""
+    best_scan, best = None, []
+    for scan in scans or []:
+        if scan["outcome"] != "implausible":
+            continue
+        devices = [device for device in board_file.get("i2c") or [] if device["sda"] == scan["sda"] and device["scl"] == scan["scl"]]
+        found = {device["addr"] for device in (_declared_at(devices, address) for address in scan.get("seen", [])) if device}
+        if len(found) > len(best):
+            best_scan, best = scan, sorted(found)
+    return best_scan, best
+
+
 def _is_size(mb):
     return isinstance(mb, (int, float)) and not isinstance(mb, bool)
 
@@ -420,6 +436,9 @@ def agreement(inv, board_file, fit=None, rarity=None):
         contradict("i2c", against["why"], board_pair=None, record_pair=against["pair"], address=against["address"])
     elif aspects["i2c"] == "unknown" and (weight or _stated_pair_answered(inv.get("i2c"), board_file)):
         aspects["i2c"] = "agree"
+    dense = len(_dense_match(inv.get("i2c"), board_file)[1]) if aspects["i2c"] == "unknown" else 0
+    if dense >= DENSE_MATCH_MIN:
+        aspects["i2c"] = "agree"
     if fit and fit["why"] in ("reserved", "taken"):
         why = "is reserved or not measured" if fit["why"] == "reserved" else "was taken by an answer"
         contradict("pins", f"pin {fit['pin']} {why}", pin=fit["pin"])
@@ -430,7 +449,7 @@ def agreement(inv, board_file, fit=None, rarity=None):
         aspects["aux"] = "agree"
     agree = _agree_count(aspects)
     return {"aspects": aspects, "agree": agree, "weak": agree < WEAK_BELOW or board_file.get("unverified") is True,
-            "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "aux": auxiliary, "memory_off": memory_off, "contradictions": contradictions}
+            "i2c_weight": max(weight, 1) if aspects["i2c"] == "agree" else 0, "i2c_seen": dense if dense >= DENSE_MATCH_MIN else 0, "aux": auxiliary, "memory_off": memory_off, "contradictions": contradictions}
 
 
 def _touch_bus(lst, sda, scl, get):
@@ -536,7 +555,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
             src.append("pin inventory" if best in pin_first else "corpus")
         return order, [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
                         "source": src[k], "also_known_as": C[i]["aliases"], **({} if bus_drivable(C[i]["bus"], inv["chip"]) else {"drivable": False}), "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
-                        "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
+                        **({"i2c_seen": agreements[i]["i2c_seen"]} if agreements[i]["i2c_seen"] else {}), "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
     order, candidates = shortlist()
     if not candidates and filtered:
@@ -642,7 +661,7 @@ def _loaded_pins(candidate, inventory):
             [pin for pin in signal + data if _is_common(inventory, pin)])
 
 
-def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, cut):
+def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, dense, cut):
     """rank.js aspectEvidence(): one aspect's evidence, the record's value beside the board file's, or the pins, addresses and rule that decided it."""
     def capped(items):
         cut["addresses"] += max(0, len(items) - EXPLAIN_ADDRESSES_MAX)
@@ -664,8 +683,10 @@ def _aspect_evidence(name, inventory, board_file, candidate, fit, weight, cut):
         devices = [device for device in board_file.get("i2c") or [] if pair and device["sda"] == pair[0] and device["scl"] == pair[1]]
         scan = next((entry for entry in inventory.get("i2c") or [] if pair and entry["outcome"] == "ok" and entry["sda"] == pair[0] and entry["scl"] == pair[1]), None)
         seen = scan["a"] if scan else []
+        listed, matched = _dense_match(inventory.get("i2c"), board_file) if dense else (None, [])
         return {"board_pair": declared, "record_pair": [bus["sda"], bus["scl"]] if bus else None, "seen": capped(seen),
-                "declared": capped([device["addr"] for device in devices]), "matched": capped([address for address in seen if _declared_at(devices, address)]), "weight": weight}
+                "declared": capped([device["addr"] for device in devices]), "matched": capped([address for address in seen if _declared_at(devices, address)]), "weight": weight,
+                **({"dense": {"listed": capped(listed["seen"]), "matched": capped(matched), "needed": DENSE_MATCH_MIN}} if dense else {})}
     if name == "pins":
         signal, data, common = _loaded_pins(candidate, inventory)
         claimed = len([pin for pin in candidate["sig"][:8] if pin >= 0]) + len([pin for pin in candidate["data"][:candidate["data_width"]] if pin >= 0])
@@ -687,7 +708,7 @@ def _explain_ranking(inventory, corpus, maps, files, fits, agreements, confirmed
     index_of = {candidate["id"]: index for index, candidate in enumerate(maps)}
 
     def evidence_for(name, index):
-        return _aspect_evidence(name, inventory, files.get(maps[index]["id"]) or maps[index], maps[index], fits[index], agreements[index]["i2c_weight"], cut)
+        return _aspect_evidence(name, inventory, files.get(maps[index]["id"]) or maps[index], maps[index], fits[index], agreements[index]["i2c_weight"], agreements[index]["i2c_seen"], cut)
     rows = ranked["candidates"]
     candidates = []
     for position, index in enumerate(order):

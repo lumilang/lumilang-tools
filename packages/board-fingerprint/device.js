@@ -103,10 +103,11 @@ const pairKey = (sda, scl) => `${sda}/${scl}`;
  * The probe's I2C records as scans, one per pair in the order first seen -> [{sda, scl, outcome, a, id, source, tried}]:
  * the last `i2cscan` of a pair wins (addresses confirmed and acked, `id` the confirmed names), else its stage-2 `i2c` hits
  * (asked twice), else the record's `i2c` entry. `a` is ascending two-digit hex as a record writes it; `tried` the rail
- * tests (reset, power, expander) that ran on the pair before its last scan.
+ * tests (reset, power, expander) that ran on the pair before its last scan; `seen` (only on an `implausible` scan that listed any) the unconfirmed addresses
+ * of a dense bus, never in `a` (SRV-90).
  * @param {any[] | null | undefined} lines
  * @param {any} [record]
- * @returns {{sda: number, scl: number, outcome: string, a: string[], id: Record<string, string>, source: string, tried: string[]}[]}
+ * @returns {{sda: number, scl: number, outcome: string, a: string[], id: Record<string, string>, source: string, tried: string[], seen?: string[]}[]}
  */
 export function i2cScans(lines, record = null) {
   const scans = new Map(), tried = new Map();
@@ -119,8 +120,9 @@ export function i2cScans(lines, record = null) {
     if (line.t === "i2cscan" && isPin(line.sda) && isPin(line.scl)) {
       const id = identities(line.confirmed);
       const acked = (Array.isArray(line.acked_only) ? line.acked_only : []).map(addressOf).filter(Boolean);
+      const seen = line.outcome === "implausible" && Array.isArray(line.seen) ? [...new Set(line.seen.map(addressOf).filter(Boolean))].sort() : [];
       scans.set(pairKey(line.sda, line.scl), { sda: line.sda, scl: line.scl, outcome: String(line.outcome ?? "unknown"),
-        a: [...new Set([...Object.keys(id), ...acked])].sort(), id, source: "i2cscan", tried: tried.get(pairKey(line.sda, line.scl)) ?? [] });
+        a: [...new Set([...Object.keys(id), ...acked])].sort(), id, source: "i2cscan", tried: tried.get(pairKey(line.sda, line.scl)) ?? [], ...(seen.length ? { seen } : {}) });
     } else if (line.t === "i2c" && isPin(line.sda) && isPin(line.scl) && addressOf(line.addr) && line.confirmed !== false) {
       const key = pairKey(line.sda, line.scl), known = scans.get(key);
       if (known && known.source !== "i2c") continue;

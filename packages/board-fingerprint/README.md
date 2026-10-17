@@ -195,7 +195,8 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 `device/1`, held to `vectors/device_evidence.json` (corpus boards and recorded runs in `vectors/inputs/device.json`). Ranking only.
 
 - `i2cScans(lines, record?)`: one scan per pair from the last `i2cscan`, else stage-2 `i2c` hits, else the record's `i2c`; addresses
-  as a record writes them (`5d`), `tried` the rail tests run on the pair before its scan. `touchBus(scans)`: the pair a touch part answered on.
+  as a record writes them (`5d`), `tried` the rail tests run on the pair before its scan, `seen` the unconfirmed addresses of an `implausible` (dense) bus. `touchBus(scans)`: the pair a touch part answered on.
+  A `seen` list is weak evidence in the ranker only: three declared parts on its pair agree at weight 1 (`i2c_seen`), and it never rules a board out.
 - `deviceEvidence(scans, board)` against a reference-corpus board (display-fleet `board-corpus.json`): agree when a pair it uses
   answers, its touch part or another part it names (expander, PMU, RTC, codec, IMU) answers where it puts it, an identity read agrees;
   contradict when another touch part answers on its touch pair, a touch part answers on a pair it does not use while its touch is
