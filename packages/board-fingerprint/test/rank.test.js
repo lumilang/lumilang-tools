@@ -83,7 +83,7 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
 });
 
 test("the corpus is the one the board data bundle builds: its counts", () => {
-  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 181, 93]);
+  assert.deepEqual([corpus.boards.length, corpus.candidates.length, corpus.refs.length], [7, 191, 93]);
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {

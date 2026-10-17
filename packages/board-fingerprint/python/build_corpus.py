@@ -4,8 +4,8 @@
     python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --check            exit 1 unless corpus.json is what the bundle builds
     python3 python/build_corpus.py --check                                                            exit 1 unless corpus.json is probe-corpus v1 as this writes it
 
-A board file the previous corpus had is a `boards` row; the maps are corpus.json's own ids (never dropped) plus every board file on a spi, i80 or rgb display and every reference board of a known
-ESP32 chip with a complete display map whose wiring no map has yet (unverified, MR-54). Each map's facts are the bundle's; an unknown fact is left out, never written as none.
+A board file the previous corpus had is a `boards` row; the maps are corpus.json's own ids (never dropped) plus every board file on a spi, i80, rgb or MIPI-DSI display and every reference board of a known
+ESP32 chip with a complete display map whose wiring no map has yet (unverified, MR-54). A DSI map is complete once its backlight pin is stated: the data lanes are not GPIOs, and the ranker offers it on chip and I2C (MR-55). Each map's facts are the bundle's; an unknown fact is left out, never written as none.
 A board file marked `probe: answer_key` is a map only. `--source` is the display-fleet commit the bundle was read at (the CI check reads the bundle there).
 @req HW-146
 """
@@ -26,7 +26,7 @@ OUT = os.path.join(ROOT, "corpus.json")
 SIGNALS = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "backlight", "busy"], "i80": ["wr", "rd", "dc", "cs", "rst", "backlight"],
            "rgb": ["de", "vsync", "hsync", "pclk", "backlight"], "qspi": ["sck", "d0", "d1", "d2", "d3", "cs", "rst", "backlight"], "mipi_dsi": ["rst", "backlight"]}
 CORPUS_BUS = {"spi": "spi", "i80": "i80", "rgb": "rgb", "mipi_dsi": "dsi"}
-MAP_BUSES = ("spi", "i80", "rgb")
+MAP_BUSES = ("spi", "i80", "rgb", "mipi_dsi")
 CHIP = re.compile(r"ESP32(-[A-Z0-9]+)?")
 OWN_ALIAS = {False: "verified from schematic", True: "board file, unverified"}
 REFERENCE_ALIAS = "reference corpus, unverified"
@@ -122,7 +122,9 @@ def candidate_row(bundle, record, kind, identifier=None):
 
 
 def complete_map(row):
-    """rank.js mapDrivable(): a controller is named and the bus's own pins are stated, so a pixel can be sent with the map."""
+    """rank.js mapDrivable(): a controller is named and the bus's own pins are stated, so a pixel can be sent with the map; a DSI map needs only its backlight."""
+    if row["bus"] == "dsi":
+        return row["sig"][1] >= 0
     known = all(pin >= 0 for pin in row["data"][:row["data_width"]])
     if row["controller"] == "unknown" or len({pin for pin in row["sig"] if pin >= 0}) < 2:
         return False
@@ -147,7 +149,7 @@ def candidates(bundle, previous):
         taken.add(record["id"])
         kind = "own" if record["layers"]["curated"] else "refresh" if old.get("unverified") else "reference"
         row = candidate_row(bundle, record, kind, old["id"])
-        if row["bus"] not in MAP_BUSES:
+        if bundle.fact(record, "display_bus") not in MAP_BUSES:
             raise SystemExit(f"build_corpus: map {old['id']} is on bus {row['bus']} in the bundle")
         rows.append(row)
     drawable = [record for record in bundle.records if record["id"] not in taken and bundle.fact(record, "display_bus") in MAP_BUSES]

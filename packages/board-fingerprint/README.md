@@ -137,7 +137,7 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 Decided 2026-10-13: the probe measures and the API ranks. `rankPinMaps(inventory, corpus)` is display-fleet's
 probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c's board-file matching, over
 `corpus.json` (the probe's harvested maps, 7 board files and the touch-bus references, built from display-fleet's board data bundle by
-`python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --source <commit>`: each map takes its `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none), `i2c` (every part the bundle puts on an address, the touch part on its pair), `touch` pins and `aux` pins from the bundle, and a fact the bundle holds as unknown is left out, never written as none; `library/corpus-changes.txt` lists what the first bundle build changed).
+`python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --source <commit>`: each map takes its `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none), `i2c` (every part the bundle puts on an address, the touch part on its pair), `touch` pins and `aux` pins from the bundle, and a fact the bundle holds as unknown is left out, never written as none; a MIPI-DSI board file or reference board is a map too, with the backlight as its signal pin; `library/corpus-changes.txt` lists what each bundle build changed).
 
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
   `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and
