@@ -388,3 +388,35 @@ test("a reserved pin that is no console pin still rules a board out, and a layou
   assert.equal(br.scoreMap(board("trmnl-og-75"), br.inventoryFromRecord(consoleRecord), true, true).score, -1, "driving refuses it");
   assert.ok(!br.rankLayouts(br.inventoryFromRecord(consoleRecord), corpus).layouts.some((l) => l.id === "trmnl-og-75"));
 });
+
+// MR-55 (SRV-89): a board on a P4 is offered on its chip and I2C answers, marked not drivable; the draw path is unchanged.
+const p4Cases = () => read("../vectors/rank_small.json").cases.filter((testCase) => testCase.name.startsWith("a P4 ") || testCase.name.startsWith("a GT911 on 7/8 of a P4") || testCase.name.startsWith("the Tab5's parts on an S3"));
+
+test("busDrivable, which the draw path rests on, is false for every bus on a P4 and as before elsewhere; only offerable differs", () => {
+  const buses = ["spi", "i80", "rgb", "dsi", "qspi", "unknown"], chips = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-P4", undefined];
+  const drivable = { ESP32: [true, true, false], "ESP32-S2": [true, true, false], "ESP32-S3": [true, true, true], "ESP32-C3": [true, false, false], "ESP32-P4": [false, false, false] };
+  for (const chip of chips) for (const [index, bus] of buses.entries()) {
+    const expected = (drivable[chip] ?? [true, false, false])[index] ?? false;
+    assert.equal(br.busDrivable(bus, chip), expected, `${chip} ${bus}`);
+    assert.equal(br.offerable(bus, chip), expected || chip === "ESP32-P4", `${chip} ${bus} offerable`);
+  }
+});
+
+test("a P4 board is offered first on three or more of its parts, carries drivable false, and nothing else carries the key", () => {
+  const [seven, three, none, gt911, soc] = p4Cases();
+  for (const testCase of [seven, three]) assert.deepEqual([testCase.out.candidates[0].id, testCase.out.candidates[0].drivable, testCase.out.refused], ["m5stack-tab5", false, null], testCase.name);
+  assert.equal(gt911.out.candidates[0].id, "waveshare-p4-7b");
+  assert.ok(read("../vectors/rank.json").cases.every((testCase) => testCase.in.chip === "ESP32-P4" || testCase.out.candidates.every((row) => !("drivable" in row))), "no row of another chip carries the key");
+  assert.deepEqual([none, soc].map((testCase) => [testCase.out.candidates.length, testCase.out.out_of_reach.id]), [[0, "m5stack-tab5"], [0, "m5stack-tab5"]], "no answer on a P4, or the same answers on an S3: none offered, the map out of reach is named");
+});
+
+test("a P4 board is not offered unless its chip and its I2C answers both agree, and the layouts the probe draws stay empty on a P4", () => {
+  const { corpus: fixture, inventory } = p4Cases()[0].in;
+  const offered = (corpusChange, inventoryChange = {}) => br.rankPinMaps({ ...inventory, ...inventoryChange }, corpusChange(fixture)).candidates.map((row) => row.id);
+  const without = (...keys) => (corpus) => ({ ...corpus, candidates: corpus.candidates.map((entry) => Object.fromEntries(Object.entries(entry).filter(([key]) => !keys.includes(key)))), boards: [] });
+  assert.deepEqual(offered((corpus) => corpus), ["m5stack-tab5"]);
+  assert.deepEqual(offered(without("chip")), [], "a map that states no chip");
+  assert.deepEqual(offered(without("i2c", "touch")), [], "a map that declares no I2C part and no touch pair");
+  assert.deepEqual(offered((corpus) => corpus, { i2c: [], touch_bus: { sda: -1, scl: -1 } }), [], "no answer");
+  assert.deepEqual(br.rankLayouts(inventory, fixture).layouts, []);
+});
