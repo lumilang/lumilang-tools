@@ -314,6 +314,15 @@ class BundleMaps(unittest.TestCase):
         self.assertEqual([each["id"] for each in maps], ["have", "fresh"])
         self.assertEqual((maps[1]["unverified"], maps[1]["aliases"], maps[1]["sig"][:2]), (True, "reference corpus, unverified", [11, 2]))
 
+    def test_a_dsi_reference_board_is_a_map_with_its_backlight_and_an_unstated_reset_stays_unknown(self):
+        dsi = {"chip": "ESP32-P4", "display_bus": "mipi_dsi", "display_controller": None}
+        records = [bundle_record("first", **dsi, display_pins={"backlight": 23}), bundle_record("reset_none", **dsi, display_pins={"backlight": 24, "rst": "none"}),
+                   bundle_record("same_pins", **dsi, display_pins={"backlight": 23}), bundle_record("no_backlight", **dsi, display_pins={"rst": 5}),
+                   bundle_record("no_chip", **{**dsi, "chip": None}, display_pins={"backlight": 25})]
+        maps = self.built(records)["candidates"]
+        self.assertEqual([(each["id"], each["bus"], each["sig"][:2], each["unverified"]) for each in maps],
+                         [("first", "dsi", [-1, 23], True), ("reset_none", "dsi", [-2, 24], True)])
+
     @needs_yaml
     def test_a_board_file_is_a_map_and_a_board_only_when_the_previous_corpus_had_it_and_an_answer_key_is_only_a_map(self):
         text = "id: {}\npanel: {{interface: spi}}\n"

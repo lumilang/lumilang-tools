@@ -308,3 +308,14 @@ ref removed: makerfabs_esp32s2_tft_touch_parallel16 FT5x06-or-NS2009 on 38/39
 ref removed: makerfabs_touchcamera_ili9341 FT5x06-or-NS2009 on 26/27
 ref removed: tft_espi_setup45_ttgo_t_watch FT5x06 on 23/32
 ref removed: wt32_sc01_plus ? on 6/5
+# MIPI-DSI maps (generate-dsi-maps): the 10 ESP32-P4 maps added; every other board, map and reference row is unchanged (bit-equal).
+map added: m5stack-tab5
+map added: waveshare-p4-7b
+map added: elecrow_crowpanel_advanced_7_p4
+map added: esp32_p4_function_ev_board
+map added: esp32_p4_function_ev_board_hdmi
+map added: esp32_p4_function_ev_board_ili9881c
+map added: esp32p4_4ds_mipi
+map added: guition_jc4880p443
+map added: seeed_reterminal_d1001
+map added: guition_jc1060p470_v2

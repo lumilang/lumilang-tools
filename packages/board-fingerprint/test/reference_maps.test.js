@@ -13,6 +13,10 @@ test("MR-54: every unverified candidate is a complete map with a known chip and 
   const wiring = corpus.candidates.map((candidate) => JSON.stringify([candidate.bus, candidate.sig.map((pin) => Math.max(pin, -1)), candidate.data.slice(0, candidate.data_width).map((pin) => Math.max(pin, -1))]));
   assert.equal(new Set(wiring).size, wiring.length);
   for (const candidate of unverified) {
+    if (candidate.bus === "dsi") {
+      assert.ok(candidate.chip && candidate.sig[1] >= 0, `${candidate.id} is a DSI map with its backlight (offered on chip and I2C, MR-55)`);
+      continue;
+    }
     assert.ok(candidate.chip && candidate.controller !== "unknown", candidate.id);
     assert.ok(br.scoreMap(candidate, { chip: candidate.chip, pins: Object.fromEntries(Array.from({ length: 49 }, (_, pin) => [String(pin), { state: "free" }])), taken: [] }, true).score >= 0, `${candidate.id} is drivable`);
   }
