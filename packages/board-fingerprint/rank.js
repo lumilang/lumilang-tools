@@ -96,11 +96,12 @@ const isCommon = (inv, pin) => params.common_pins && (COMMON_PINS[inv.chip ?? ""
 const AUXILIARY_AGREEING = ["held_high", "analog"];
 const STATES = { F: "free", H: "held_high", L: "held_low", A: "analog", X: "active", U: "unstable", O: "owned", R: "reserved", B: "busy", N: "none" };
 
-/** The probe's chip kinds: which buses its silicon can drive (logic.c pl_bus_drivable). */
+/** The probe's chip kinds: which buses its silicon can draw on (logic.c pl_bus_probe_draws). */
 function chipKind(chip) {
   return { ESP32: "esp32", "ESP32-S2": "s2s3", "ESP32-S3": "s3", "ESP32-P4": "p4" }[chip] ?? "spi-only";
 }
-export function busDrivable(bus, chip) {
+/** Whether the detection probe can draw a test image on a bus of a chip: false on every P4 bus, and on a bus the probe's image has no code for. */
+export function probeDraws(bus, chip) {
   const k = chipKind(chip);
   if (k === "p4") return false;
   if (bus === "spi") return true;
@@ -108,9 +109,32 @@ export function busDrivable(bus, chip) {
   if (bus === "rgb") return k === "s3";
   return false;
 }
-/** A bus the probe cannot drive but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4; the probe draws and tests none of them. */
+/** A bus the probe cannot draw on but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4. */
 export function offerable(bus, chip) {
-  return busDrivable(bus, chip) || chipKind(chip) === "p4";
+  return probeDraws(bus, chip) || chipKind(chip) === "p4";
+}
+/** The chips the panel and probe images are built for (build.yml, plugin/targets.json), and the buses each chip's LCD peripherals carry (soc_caps.h). */
+const BUILT_CHIPS = Object.freeze(["ESP32", "ESP32-S3", "ESP32-C3", "ESP32-P4"]);
+const BUS_CHIPS = Object.freeze({ i80: ["ESP32", "ESP32-S3", "ESP32-P4"], rgb: ["ESP32-S3", "ESP32-P4"], dsi: ["ESP32-P4"] });
+/** What panel_display.c drives from a setup line, by bus and controller prefix (tools/mksite.py PANEL_DRIVES; display-fleet's test ties the two). */
+export const PANEL_DRIVES = Object.freeze({
+  i80: ["ILI9341", "ILI9342", "ILI9488", "ST7789", "ST7796"],
+  spi: ["ILI9341", "ILI9342", "SSD1683", "UC8179", "GC9A01", "ST7789", "ST7796", "ST7735"],
+  qspi: ["AXS15231B", "SH8601", "CO5300"],
+  rgb: ["ST7701", "ST7262", "EK9716"],
+  dsi: ["EK79007", "JD9365", "JD9165", "ILI9881C", "ST7703", "ST7123", "ST7121", "ST7701"],
+});
+/** Spellings of one controller family, and the driver combinations the panel image refuses (experimental_boards.py DRIVER_WHY). */
+const FAMILY = (prefix) => (prefix === "ILI9342" ? "ILI9341" : prefix);
+const REFUSED = Object.freeze({ spi: ["ILI9488", "SSD1683X2"] });
+/** Whether some firmware in this repository drives a display of this controller on this bus of this chip, whatever the probe can draw (SRV-95): a built chip, its peripheral, the controller's own driver. A name listing several controllers is told apart only by reading the panel, which no firmware does yet. */
+export function firmwareDrives(bus, chip, controller) {
+  if (!BUILT_CHIPS.includes(chip) || !(bus in PANEL_DRIVES) || (BUS_CHIPS[bus] && !BUS_CHIPS[bus].includes(chip))) return false;
+  const names = String(controller ?? "").toUpperCase().split(/[/+,]| OR /).map((name) => name.trim());
+  const known = Object.values(PANEL_DRIVES).flat();
+  const families = new Set(names.map((name) => known.find((prefix) => name.startsWith(prefix))).filter(Boolean).map(FAMILY));
+  if (families.size > 1 || (REFUSED[bus] ?? []).some((prefix) => names[0].startsWith(prefix))) return false;
+  return PANEL_DRIVES[bus].some((prefix) => names[0].startsWith(prefix));
 }
 const blSlot = (bus) => (bus === "spi" ? 6 : bus === "rgb" ? 4 : 5);
 const measuredLoaded = (s) => !!s && s !== "free" && s !== "reserved";
@@ -197,7 +221,7 @@ const countsAgainst = (inv, pin, state) => state === null || state === "unusable
 export function scoreMap(c, inv, gateBus, driving = false) {
   const no = (why, pin = -1) => ({ score: -1, why, pin });
   if (!mapDrivable(c)) return no("degenerate");
-  if (gateBus && !busDrivable(c.bus, inv.chip)) return no("bus");
+  if (gateBus && !probeDraws(c.bus, inv.chip)) return no("bus");
   const taken = new Set(inv.taken ?? []);
   let s = 0, credited = 0;
   for (const [pins, data] of [[c.sig.slice(0, 8), false], [c.data.slice(0, c.data_width), true]]) {
@@ -411,7 +435,7 @@ function touchBus(list, sda, scl, get) {
  * The probe's shortlist for an inventory {chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus,
  * backlight} -> {version, matched, refused, pin_matches, ruled_out, candidates, out_of_reach, backlight_filter}.
  * `candidates` are at most TRY_LIMIT `{rank, id, controller, bus, score, source, also_known_as}`, source `board file`
- * (the one file the touch bus named), `pin inventory` (promoted files, before corpus maps unless a map's touch part is confirmed further) or `corpus`; with `agree` (aspects agreeing), `drivable: false` (only where the probe cannot drive the bus: a P4's board, offered on chip and I2C agreement, SRV-89), `weak` (under WEAK_BELOW, or a candidate flagged `unverified`: a reference-corpus map no probe has driven, MR-54), `touch_confirmed` (touchConfirmed(), 0 to 2) and
+ * (the one file the touch bus named), `pin inventory` (promoted files, before corpus maps unless a map's touch part is confirmed further) or `corpus`; with `agree` (aspects agreeing), `probe_draws: false` (the probe cannot draw on the bus: a P4's board, offered on chip and I2C agreement, SRV-89; information only), `drivable: false` (no firmware here drives this controller on this bus of the scanned chip, firmwareDrives(), SRV-95; information only), `weak` (under WEAK_BELOW, or a candidate flagged `unverified`: a reference-corpus map no probe has driven, MR-54), `touch_confirmed` (touchConfirmed(), 0 to 2) and
  * `aspects` (agreement()). `options.exclude` is a list of ids left out of the corpus before ranking, with every entry that lists one as an alias (a held-out board in an evaluation); a board flagged `probe: answer_key` is ranked like any other. Order, after the board file: the measured aspects agreeing (touch_pins, i2c, pins, strap; chip and memory sizes only demote, through ruled_out and memory_off), then a touch part confirmed on the pair its file or a reference states (touchConfirmed(): 2 by a matching identity read, 1 by address), then score, then the fewer flash/PSRAM disagreements, then i2c_weight, then the more auxiliary pins agreeing (`aux`, MR-51), then a touch-bus reference naming it, then id. A board whose file
  * contradicts the record in any aspect is in `ruled_out` as {id, by, why, aspects, source: "board file", ...detail} and is never offered; so is a map whose backlight is not the found one (`by: "pins"`, `found`).
  * With `{explain: true}` the result also carries `explain` (rank-explain/1: the ruled-out boards, the matcher and corpus identity, the size bound, the aux technique's `tid` line) and each candidate its own `explain`; the ranking itself is the same.
@@ -440,7 +464,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   const evidences = agreements.map(evidence);
   const confirmed = C.map((c) => touchConfirmed(c, files.get(c.id) ?? c, inv, corpus.refs));
   // A P4's pins cannot be probed: its boards are offered on a chip and an I2C answer that both agree, never on pins.
-  C.forEach((c, i) => { if (params.p4_needs_chip_i2c && score[i] >= 0 && !busDrivable(c.bus, inv.chip) && !(agreements[i].aspects.chip === "agree" && agreements[i].aspects.i2c === "agree")) score[i] = -1; });
+  C.forEach((c, i) => { if (params.p4_needs_chip_i2c && score[i] >= 0 && !probeDraws(c.bus, inv.chip) && !(agreements[i].aspects.chip === "agree" && agreements[i].aspects.i2c === "agree")) score[i] = -1; });
   const ruling = { chip: params.rule_out_chip, flash: params.rule_out_memory, psram: params.rule_out_memory, touch_pins: params.rule_out_touch_pins, i2c: params.rule_out_i2c };
   C.forEach((c, i) => {
     const hard = agreements[i].contradictions.filter((contradiction) => ruling[contradiction.by] !== false);
@@ -501,7 +525,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
       order.push(best); src.push(pinFirst.has(best) ? "pin inventory" : "corpus");
     }
     return { order, src, rows: order.map((index, position) => ({ rank: position + 1, id: C[index].id, controller: C[index].controller, bus: C[index].bus, score: score[index], source: src[position],
-      also_known_as: C[index].aliases, ...(busDrivable(C[index].bus, inv.chip) ? {} : { drivable: false }), agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], ...(agreements[index].i2c_seen ? { i2c_seen: agreements[index].i2c_seen } : {}), weak: agreements[index].weak, aspects: agreements[index].aspects })) };
+      also_known_as: C[index].aliases, ...(probeDraws(C[index].bus, inv.chip) ? {} : { probe_draws: false }), ...(firmwareDrives(C[index].bus, inv.chip, C[index].controller) ? {} : { drivable: false }), agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], ...(agreements[index].i2c_seen ? { i2c_seen: agreements[index].i2c_seen } : {}), weak: agreements[index].weak, aspects: agreements[index].aspects })) };
   };
   let listing = shortlist();
   if (!listing.rows.length && filtered) { score = before; filtered = "backed_out"; offLamp = []; listing = shortlist(); }
@@ -515,7 +539,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   if (!candidates.length) {
     let best = -1;
     for (const c of C) {
-      if (busDrivable(c.bus, inv.chip) || (matched && !agrees(c, matched))) continue;
+      if (probeDraws(c.bus, inv.chip) || (matched && !agrees(c, matched))) continue;
       const s = scoreMap(c, inv, false).score;
       if (s > best) { best = s; outOfReach = { id: c.id, bus: c.bus, score: s }; }
     }
@@ -819,7 +843,7 @@ export function lineFit(fields, inv) {
   const touch = !measured ? "not_measured" : sda < 0 ? "none_on_line" : sda === measured.sda && scl === measured.scl ? "agrees" : "differs";
   const no = (why, pin = -1) => ({ version: LINE_FIT_VERSION, fit: false, score: -1, why, pin, touch });
   const bus = fields.bus ?? "spi";
-  if (["spi", "i80", "rgb"].includes(bus) && !busDrivable(bus, inv.chip)) return no("bus");
+  if (["spi", "i80", "rgb"].includes(bus) && !probeDraws(bus, inv.chip)) return no("bus");
   const sig = listOf(fields.sig, 8), data = listOf(fields.data, 16).slice(0, Math.max(0, integer(fields.dw ?? "0")));
   const taken = new Set(inv.taken ?? []);
   let score = 0;

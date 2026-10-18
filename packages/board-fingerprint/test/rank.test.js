@@ -389,24 +389,24 @@ test("a reserved pin that is no console pin still rules a board out, and a layou
   assert.ok(!br.rankLayouts(br.inventoryFromRecord(consoleRecord), corpus).layouts.some((l) => l.id === "trmnl-og-75"));
 });
 
-// MR-55 (SRV-89): a board on a P4 is offered on its chip and I2C answers, marked not drivable; the draw path is unchanged.
+// MR-55 (SRV-89): a board on a P4 is offered on its chip and I2C answers, marked probe_draws false; the draw path is unchanged.
 const p4Cases = () => read("../vectors/rank_small.json").cases.filter((testCase) => testCase.name.startsWith("a P4 ") || testCase.name.startsWith("a GT911 on 7/8 of a P4") || testCase.name.startsWith("the Tab5's parts on an S3"));
 
-test("busDrivable, which the draw path rests on, is false for every bus on a P4 and as before elsewhere; only offerable differs", () => {
+test("probeDraws, which the draw path rests on, is false for every bus on a P4 and as before elsewhere; only offerable differs", () => {
   const buses = ["spi", "i80", "rgb", "dsi", "qspi", "unknown"], chips = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-P4", undefined];
   const drivable = { ESP32: [true, true, false], "ESP32-S2": [true, true, false], "ESP32-S3": [true, true, true], "ESP32-C3": [true, false, false], "ESP32-P4": [false, false, false] };
   for (const chip of chips) for (const [index, bus] of buses.entries()) {
     const expected = (drivable[chip] ?? [true, false, false])[index] ?? false;
-    assert.equal(br.busDrivable(bus, chip), expected, `${chip} ${bus}`);
+    assert.equal(br.probeDraws(bus, chip), expected, `${chip} ${bus}`);
     assert.equal(br.offerable(bus, chip), expected || chip === "ESP32-P4", `${chip} ${bus} offerable`);
   }
 });
 
-test("a P4 board is offered first on three or more of its parts, carries drivable false, and nothing else carries the key", () => {
+test("a P4 board is offered first on three or more of its parts, carries probe_draws false and, being driven by the panel image, no drivable key; nothing else carries probe_draws", () => {
   const [seven, three, none, gt911, soc] = p4Cases();
-  for (const testCase of [seven, three]) assert.deepEqual([testCase.out.candidates[0].id, testCase.out.candidates[0].drivable, testCase.out.refused], ["m5stack-tab5", false, null], testCase.name);
+  for (const testCase of [seven, three]) assert.deepEqual([testCase.out.candidates[0].id, testCase.out.candidates[0].probe_draws, testCase.out.candidates[0].drivable, testCase.out.refused], ["m5stack-tab5", false, undefined, null], testCase.name);
   assert.equal(gt911.out.candidates[0].id, "waveshare-p4-7b");
-  assert.ok(read("../vectors/rank.json").cases.every((testCase) => testCase.in.chip === "ESP32-P4" || testCase.out.candidates.every((row) => !("drivable" in row))), "no row of another chip carries the key");
+  assert.ok(read("../vectors/rank.json").cases.every((testCase) => testCase.in.chip === "ESP32-P4" || testCase.out.candidates.every((row) => !("probe_draws" in row))), "no row of another chip carries the key");
   assert.deepEqual([none, soc].map((testCase) => [testCase.out.candidates.length, testCase.out.out_of_reach.id]), [[0, "m5stack-tab5"], [0, "m5stack-tab5"]], "no answer on a P4, or the same answers on an S3: none offered, the map out of reach is named");
 });
 
@@ -415,7 +415,7 @@ const denseCases = () => read("../vectors/rank_small.json").cases.filter((testCa
 test("a dense P4 bus offers the Tab5 on three listed parts, with i2c_seen and weight 1, and the explain says so; two parts or no list offer none", () => {
   const [listed, two, bare] = denseCases();
   const [row] = listed.out.candidates;
-  assert.deepEqual([row.id, row.drivable, row.i2c_weight, row.i2c_seen, row.aspects.i2c, row.touch_confirmed, listed.out.ruled_out.length], ["m5stack-tab5", false, 1, 7, "agree", 0, 0]);
+  assert.deepEqual([row.id, row.probe_draws, row.i2c_weight, row.i2c_seen, row.aspects.i2c, row.touch_confirmed, listed.out.ruled_out.length], ["m5stack-tab5", false, 1, 7, "agree", 0, 0]);
   const dense = br.rankPinMaps(listed.in.inventory, listed.in.corpus, { explain: true }).candidates[0].explain.aspects.i2c.evidence.dense;
   assert.deepEqual(dense, { listed: ["10", "32", "36", "40", "41", "43", "44", "55"], matched: ["10", "32", "40", "43", "44", "55", "68"], needed: 3 });
   assert.deepEqual([two, bare].map((testCase) => testCase.out.candidates.length), [0, 0]);
@@ -440,4 +440,16 @@ test("a P4 board is not offered unless its chip and its I2C answers both agree, 
   assert.deepEqual(offered(without("i2c", "touch")), [], "a map that declares no I2C part and no touch pair");
   assert.deepEqual(offered((corpus) => corpus, { i2c: [], touch_bus: { sda: -1, scl: -1 } }), [], "no answer");
   assert.deepEqual(br.rankLayouts(inventory, fixture).layouts, []);
+});
+
+// SRV-95: whether a firmware here drives a board's display is its own question, answered from the panel image's tables and the chip.
+test("firmwareDrives follows the panel image's controllers, buses and chips, not the probe's reach", () => {
+  const yes = [["dsi", "ESP32-P4", "ST7123"], ["dsi", "ESP32-P4", "EK79007"], ["qspi", "ESP32-S3", "CO5300"], ["spi", "ESP32", "ST7789V"], ["i80", "ESP32-S3", "ILI9488"],
+    ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"]];
+  const no = [["dsi", "ESP32-S3", "ST7123"], ["dsi", "ESP32-P4", "LT8912B"], ["qspi", "ESP32-S3", "RM690B0"], ["spi", "ESP32", "ILI9488"], ["spi", "ESP32", "SSD1683x2"], ["rgb", "ESP32", "ST7701"],
+    ["rgb", "ESP32-C3", "ST7701"], ["i80", "ESP32-C3", "ILI9341"], ["spi", "ESP32-S2", "ST7789"], ["spi", "ESP32-C6", "ST7789"], ["spi", undefined, "ST7789"], ["spi", "ESP32", ""], ["spi", "ESP32", undefined],
+    ["spi", "ESP32", "ST7735S+ILI9341"], ["spi", "ESP32", "ST7789 / ILI9341 runtime auto-detected"], ["i2c", "ESP32", "SSD1306"], ["spi", "ESP32", "GC9107"], ["spi", "ESP32", "IT8951"]];
+  for (const [bus, chip, controller] of yes) assert.equal(br.firmwareDrives(bus, chip, controller), true, `${bus} ${chip} ${controller}`);
+  for (const [bus, chip, controller] of no) assert.equal(br.firmwareDrives(bus, chip, controller), false, `${bus} ${chip} ${controller}`);
+  assert.ok(br.firmwareDrives("dsi", "ESP32-P4", "ST7123") && !br.probeDraws("dsi", "ESP32-P4"), "a P4 DSI board: the panel image drives it, the probe does not draw on it");
 });
