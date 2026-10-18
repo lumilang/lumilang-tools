@@ -45,6 +45,7 @@ Scope: the matcher of `@lumilang/board-fingerprint` (JS `index.js rank.js device
 | `MARGIN_X`, `MARGIN_ADD` | 1.5, 0.1 | defined, unused by any code (O) |
 | `TRY_LIMIT`, `MIN_CREDITED_PINS`, `COMMON_PINS` | 6, 3, S3: 19 20 38-48 | probe's shortlist; loaded pins outside COMMON_PINS a map needs before any scores, and the pins every S3 loads that credit none (MR-52) |
 | `MEMORY_TOLERANCE_MB`, `WEAK_BELOW` | 1, 2 | size rounding; agreeing aspects under 2 is weak |
+| `RANK_PARAM_SPEC` (rank.js) | 33 names, each with range and default | the ranker's numbers, gates and switches, among them `TRY_LIMIT`, `MIN_CREDITED_PINS`, `MEMORY_TOLERANCE_MB` and `WEAK_BELOW`; defaults are production's; `setRankParams()` is for studies, `board_rank.py` ignores a change (SRV-92) |
 | backlight tier mV: ground / lift / floor / ceil | 150 / 2000 / 250 / 2900 | pl_backlight_tier of the probe |
 | `DESIGN` MIN_PINS / SAME_UNIT / SAME_MODEL / DIFFERENT | 6 / .035 / .1 / .4 | decay share; same-model is a proxy |
 | `ELECTRICAL` MIN_PINS / SAME_MODEL / DIFFERENT / FULL_SCALE_MV | 6 / .15 / .48 / 1650 | pin-reading stream; provisional |
