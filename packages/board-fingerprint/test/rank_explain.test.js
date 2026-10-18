@@ -87,8 +87,8 @@ const mutate = async (from, to) => {
 };
 
 test("mutation: the unbroken copy matches every golden, a broken tie-break fails them", async () => {
-  assert.equal(await mutate("const ORDER_STEPS", "const ORDER_STEPS"), 0);
-  assert.ok(await mutate('["evidence", "touch_confirmed", "score", "memory_off"', '["score", "touch_confirmed", "evidence", "memory_off"') > 0, "step names swapped");
+  assert.equal(await mutate("const stepsOf", "const stepsOf"), 0);
+  assert.ok(await mutate('["evidence", "touch_confirmed", ...params.tail_order]', '["touch_confirmed", "evidence", ...params.tail_order]') > 0, "step names swapped");
   assert.ok(await mutate("return C[first].id < C[second].id;", "return C[first].id > C[second].id;") > 0, "the id tie-break reversed");
-  assert.ok(await mutate('ORDER_STEPS[step] === "memory_off" ? mine < theirs : mine > theirs', "mine > theirs") > 0, "fewer size disagreements no longer wins");
+  assert.ok(await mutate('steps[step] === "memory_off" ? mine < theirs : mine > theirs', "mine > theirs") > 0, "fewer size disagreements no longer wins");
 });

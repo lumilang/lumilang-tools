@@ -10,17 +10,88 @@ export const RANK_VERSION = "probe-rank/2";
 export const EXPLAIN_VERSION = "rank-explain/1";
 /** The size bound of `explain`: ruled-out boards kept and I2C addresses listed per list; what is cut is counted in explain.truncated. */
 export const EXPLAIN_CAP = Object.freeze({ RULED_OUT: 8, ADDRESSES: 8 });
-/** discover.c TRY_LIMIT and the backlight tier's millivolt bounds. */
-export const TRY_LIMIT = 6;
+
+/**
+ * Every number, gate and switch the ranking reads, with its allowed range; the defaults are the behaviour of production and of python/board_rank.py (which ignores a change).
+ * An experiment sets overrides with setRankParams(); no production call does. Not here, by design: the tiers of backlightTier (they mirror logic.c), the ids of ASPECTS, CONSOLE_PINS, COMMON_PINS and AUXILIARY_AGREEING (data).
+ * kind: int and float are closed ranges [min, max]; bool is true or false; order is a permutation of TAIL_STEPS. @req SRV-92
+ */
+export const RANK_PARAM_SPEC = Object.freeze({
+  try_limit: { kind: "int", min: 1, max: 12, default: 6, doc: "boards on the shortlist (TRY_LIMIT, discover.c)" },
+  min_credited_pins: { kind: "int", min: 0, max: 8, default: 3, doc: "loaded non-common pins before a map scores (MR-52)" },
+  common_pins: { kind: "bool", default: true, doc: "false: the S3 console/JTAG pins credit a map like any other" },
+  display_pin_credit: { kind: "bool", default: true, doc: "false: no loaded pin credits a map (its score is 0; the reserved rule-out stays)" },
+  credit_held_high: { kind: "bool", default: true, doc: "false: a map's pin read held high does not credit it" },
+  credit_held_low: { kind: "bool", default: true, doc: "false: a map's pin read held low does not credit it" },
+  credit_analog: { kind: "bool", default: true, doc: "false: a map's pin read analog does not credit it" },
+  credit_active: { kind: "bool", default: true, doc: "false: a map's pin read active or unstable does not credit it" },
+  credit_chip_physical_pins: { kind: "bool", default: true, doc: "false: the chip's strapping, flash, USB and UART pins (PHYSICAL_PINS) do not credit a map" },
+  rule_out_reserved: { kind: "bool", default: true, doc: "false: a map's pin read reserved or unmeasured no longer rules it out; keep true, it protects the probe" },
+  signal_points: { kind: "int", min: 0, max: 4, default: 2, doc: "score of a loaded signal pin" },
+  data_points: { kind: "int", min: 0, max: 4, default: 1, doc: "score of a loaded data pin" },
+  data_low_scores: { kind: "bool", default: false, doc: "true: a data line held low credits a map" },
+  memory_tolerance_mb: { kind: "int", min: 0, max: 8, default: 1, doc: "rounding allowed between flash or PSRAM sizes" },
+  weak_below: { kind: "int", min: 0, max: 5, default: 2, doc: "agreeing aspects under which a board is weak" },
+  rule_out_chip: { kind: "bool", default: true, doc: "a chip contradiction rules a board out" },
+  rule_out_memory: { kind: "bool", default: true, doc: "a flash/PSRAM contradiction of a fixed module rules a board out" },
+  rule_out_touch_pins: { kind: "bool", default: true, doc: "an unmeasured touch pin rules a board out" },
+  rule_out_i2c: { kind: "bool", default: true, doc: "an I2C contradiction rules a board out" },
+  dense_match_min: { kind: "int", min: 0, max: 6, default: 3, doc: "declared addresses an implausible bus's seen list must hold (SRV-90); 0: any implausible scan on a pair the file declares a device on" },
+  dense_weight: { kind: "float", min: 0, max: 3, default: 1, doc: "evidence points of a dense-bus agreement; a full agreeing aspect is 1" },
+  dense_rarity: { kind: "float", min: 0, max: 1, default: 0, doc: "share of dense_weight scaled by the matched addresses' mean log(T/df)/log(T) over the files declaring any I2C" },
+  pair_alive_weight: { kind: "float", min: 0, max: 1, default: 0, doc: "evidence points when an implausible scan answered at least one address on a pair the file declares and no address matched" },
+  seen_mismatch_penalty: { kind: "float", min: 0, max: 1, default: 0, doc: "evidence points taken when a dense scan on the file's pair answered and matched none of its addresses; never rules out" },
+  rarity_high_divisor: { kind: "int", min: 2, max: 8, default: 4, doc: "addressRarity: weight 3 when divisor*count <= boards declaring any I2C" },
+  rarity_mid_divisor: { kind: "int", min: 1, max: 4, default: 2, doc: "addressRarity: weight 2 when divisor*count <= boards declaring any I2C" },
+  tail_order: { kind: "order", default: ["score", "memory_off", "i2c_weight", "aux", "touch_bus_reference"], doc: "order of the comparisons after evidence and touch_confirmed" },
+  use_aux: { kind: "bool", default: true, doc: "false: auxiliary pins agreeing never decide an order" },
+  pin_promotion: { kind: "bool", default: true, doc: "false: no board file is promoted on the pin inventory" },
+  board_file_first: { kind: "bool", default: true, doc: "false: the one file the touch bus named is not put first" },
+  backlight_filter: { kind: "bool", default: true, doc: "false: the found lamp pin removes no map" },
+  epaper_filter: { kind: "bool", default: true, doc: "false: an e-paper answer removes no i80 or rgb map" },
+  p4_needs_chip_i2c: { kind: "bool", default: true, doc: "false: a P4 board is offered on its map alone" },
+});
+const TAIL_STEPS = ["score", "memory_off", "i2c_weight", "aux", "touch_bus_reference"];
+/** discover.c TRY_LIMIT: the shortlist length. */
+export const TRY_LIMIT = RANK_PARAM_SPEC.try_limit.default;
+export const RANK_PARAMS_DEFAULT = Object.freeze(Object.fromEntries(Object.entries(RANK_PARAM_SPEC).map(([name, spec]) => [name, spec.default])));
+let params = RANK_PARAMS_DEFAULT;
+/** The parameters in force. */
+export const rankParams = () => params;
+/** Sets the parameters (defaults for any not named; null restores them); throws on an unknown name or a value out of range; returns the ones in force. */
+export function setRankParams(overrides = null) {
+  const next = { ...RANK_PARAMS_DEFAULT };
+  for (const [name, value] of Object.entries(overrides ?? {})) {
+    const spec = RANK_PARAM_SPEC[name];
+    const good = !spec ? false : spec.kind === "bool" ? typeof value === "boolean" : spec.kind === "int" ? Number.isInteger(value) && value >= spec.min && value <= spec.max
+      : spec.kind === "float" ? Number.isFinite(value) && value >= spec.min && value <= spec.max : Array.isArray(value) && value.length === TAIL_STEPS.length && TAIL_STEPS.every((step) => value.includes(step));
+    if (!good) throw new Error(`rank parameter ${name}=${JSON.stringify(value)} is unknown or out of range`);
+    next[name] = value;
+  }
+  params = Object.freeze(next);
+  return params;
+}
 /** MR-52: pins an ESP32-S3 board loads whatever its display (USB 19/20, the 38-48 cluster of JTAG, console UART and straps that reads held high on the owner's records) credit no map. @req SRV-81 */
 export const COMMON_PINS = Object.freeze({ "ESP32-S3": Object.freeze([19, 20, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]) });
 /** MR-52: the loaded pins outside COMMON_PINS a map needs before any of them scores; with fewer its score is 0 and its pins aspect stays unknown. */
-export const MIN_CREDITED_PINS = 3;
+export const MIN_CREDITED_PINS = RANK_PARAM_SPEC.min_credited_pins.default;
 const ADC_GROUND_MV = 150, PULLUP_LIFT_MV = 2000, DIVIDER_FLOOR_MV = 250, DIVIDER_CEIL_MV = 2900;
 /** Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`. */
-export const MEMORY_TOLERANCE_MB = 1, WEAK_BELOW = 2;
+export const MEMORY_TOLERANCE_MB = RANK_PARAM_SPEC.memory_tolerance_mb.default, WEAK_BELOW = RANK_PARAM_SPEC.weak_below.default;
 const ASPECTS = ["chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap", "aux"];
-const isCommon = (inv, pin) => (COMMON_PINS[inv.chip ?? ""] ?? []).includes(pin);
+/** Strapping, flash, USB and UART pins per chip (datasheets): they load on any board of the chip, so a reading on them says little about the display. */
+const PHYSICAL_PINS = Object.freeze({
+  ESP32: [0, 2, 5, 12, 15, 6, 7, 8, 9, 10, 11, 1, 3],
+  "ESP32-S2": [0, 45, 46, 26, 27, 28, 29, 30, 31, 32, 19, 20, 43, 44],
+  "ESP32-S3": [0, 3, 45, 46, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 19, 20, 43, 44],
+  "ESP32-C3": [2, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+  "ESP32-P4": [34, 35, 36, 37, 38, 24, 25],
+});
+const LETTER_CREDIT = { held_high: "credit_held_high", held_low: "credit_held_low", analog: "credit_analog", active: "credit_active", unstable: "credit_active" };
+/** Whether a pin reading credits a map: it is loaded, its letter, role and pin may credit, and it is not a common pin (MR-52). */
+const credits = (inv, pin, state, isData) => scoresAsLoaded(state, isData) && params.display_pin_credit && params[LETTER_CREDIT[state]] !== false
+  && (params.credit_chip_physical_pins || !(PHYSICAL_PINS[inv.chip ?? ""] ?? []).includes(pin)) && !isCommon(inv, pin);
+const isCommon = (inv, pin) => params.common_pins && (COMMON_PINS[inv.chip ?? ""] ?? []).includes(pin);
 /** Rule MR-51: the states in which a stated auxiliary pin (button, battery ADC, SD, LED, power enable) agrees; held low, as a ground or a panel line reads, and any other state say nothing. @req SRV-47 */
 const AUXILIARY_AGREEING = ["held_high", "analog"];
 const STATES = { F: "free", H: "held_high", L: "held_low", A: "analog", X: "active", U: "unstable", O: "owned", R: "reserved", B: "busy", N: "none" };
@@ -114,7 +185,7 @@ export function lampFound(records) {
 }
 
 /** A data line held low neither rules a map out nor scores for it: an i80 panel holds its lines low, and so does a ground. */
-const scoresAsLoaded = (state, isData) => measuredLoaded(state) && !(isData && state === "held_low");
+const scoresAsLoaded = (state, isData) => measuredLoaded(state) && (params.data_low_scores || !(isData && state === "held_low"));
 
 /** The console UART's pins per chip: the probe reserves them whenever it cannot tell a UART bridge is absent, so the record speaks for them only with `con.u0` (a line came over UART0). @req HW-116 */
 const CONSOLE_PINS = /** @type {Record<string, number[]>} */ ({ ESP32: [1, 3], "ESP32-S2": [43, 44], "ESP32-S3": [43, 44], "ESP32-C3": [20, 21], "ESP32-P4": [37, 38] });
@@ -133,12 +204,12 @@ export function scoreMap(c, inv, gateBus, driving = false) {
     for (const pin of pins) {
       if (pin < 0 || pin > 48) continue;
       const st = inv.pins[String(pin)]?.state ?? null;
-      if (countsAgainst(inv, pin, st) || (driving && st === "reserved")) return no("reserved", pin);
+      if ((params.rule_out_reserved && countsAgainst(inv, pin, st)) || (driving && st === "reserved")) return no("reserved", pin);
       if (taken.has(pin)) return no("taken", pin);
-      if (scoresAsLoaded(st, data) && !isCommon(inv, pin)) { s += data ? 1 : 2; credited++; }
+      if (credits(inv, pin, st, data)) { s += data ? params.data_points : params.signal_points; credited++; }
     }
   }
-  return { score: credited >= MIN_CREDITED_PINS ? s : 0, why: "ok", pin: -1 };
+  return { score: credited >= params.min_credited_pins ? s : 0, why: "ok", pin: -1 };
 }
 
 const agrees = (c, f) => (c.bus === "unknown" || f.bus === "unknown" || c.bus === f.bus) &&
@@ -166,7 +237,7 @@ function pinMatches(inv, corpus) {
     const claimed = [...b.sig, ...b.data.slice(0, b.data_width)].filter((p) => p >= 0);
     const st = (p) => inv.pins[String(p)]?.state ?? "unusable";
     const bad = claimed.filter((p) => countsAgainst(inv, p, st(p)));
-    if (bad.length) { ruledOut.push({ id: b.id, by: "pin", pin: bad[0], pins: bad.length, of: claimed.length }); continue; }
+    if (bad.length && params.rule_out_reserved) { ruledOut.push({ id: b.id, by: "pin", pin: bad[0], pins: bad.length, of: claimed.length }); continue; }
     const loaded = claimed.filter((p) => wired(st(p))).length;
     const bl = b.sig[blSlot(b.bus)], r = inv.pins[String(bl)];
     const tier = bl >= 0 ? backlightTier(st(bl), r?.mv ?? -1, r?.mv_up ?? -1) : "never";
@@ -194,10 +265,17 @@ const roleOf = (part) => { const found = partsNamed(part)[0]; return found ? (fo
  * declaring the address, 3 when 4c <= T, 2 when 2c <= T, else 1. Integers, so both languages agree; the cap of 3 is a tie-break after score.
  */
 export function addressRarity(boards) {
-  const declaring = (boards ?? []).filter((board) => board?.i2c?.length), count = {};
-  for (const board of declaring) for (const address of new Set(board.i2c.map((device) => device.addr))) count[address] = (count[address] ?? 0) + 1;
-  return Object.fromEntries(Object.entries(count).map(([address, boardCount]) => [address, 4 * boardCount <= declaring.length ? 3 : 2 * boardCount <= declaring.length ? 2 : 1]));
+  const { counts, total } = addressCounts(boards);
+  return Object.fromEntries(Object.entries(counts).map(([address, boardCount]) => [address, params.rarity_high_divisor * boardCount <= total ? 3 : params.rarity_mid_divisor * boardCount <= total ? 2 : 1]));
 }
+/** How many of the boards declaring any I2C device declare each address -> {counts, total}. */
+export function addressCounts(boards) {
+  const declaring = (boards ?? []).filter((board) => board?.i2c?.length), counts = {};
+  for (const board of declaring) for (const address of new Set(board.i2c.map((device) => device.addr))) counts[address] = (counts[address] ?? 0) + 1;
+  return { counts, total: declaring.length };
+}
+/** The rarity of an address as log(T/df)/log(T), 0..1 (1 when T is 1). */
+const addressInformation = ({ counts, total }, address) => (total < 2 ? 1 : Math.log(total / Math.max(1, counts[address] ?? 1)) / Math.log(total));
 
 /**
  * What an ok scan says about the devices the file declares on its pair -> {weight, against}: weight the rarest address answered that the file
@@ -222,16 +300,15 @@ function addressEvidence(scans, file, rarity) {
   return { weight, against };
 }
 
-/** Declared parts that a dense bus's `seen` list must hold before it supports a board (SRV-89: three of the Tab5's). @req SRV-90 */
-const DENSE_MATCH_MIN = 3;
-/** The implausible scan whose unconfirmed `seen` list holds most of the addresses the file declares on that pair -> {scan, matched: [declared address]}. It never contradicts. @req SRV-90 */
+/** The implausible scan on a pair the file declares a device on whose unconfirmed `seen` list holds most of that file's addresses there -> {scan, matched: [declared address]}; scan null when none is on such a pair. It never contradicts; rankParams().dense_match_min of them support the board (SRV-89: three of the Tab5's). @req SRV-90 */
 function denseMatch(scans, file) {
   let best = { scan: null, matched: [] };
   for (const scan of scans ?? []) {
     if (scan.outcome !== "implausible") continue;
     const devices = (file?.i2c ?? []).filter((device) => device.sda === scan.sda && device.scl === scan.scl);
+    if (!devices.length) continue;
     const matched = [...new Set((scan.seen ?? []).flatMap((address) => declaredAt(devices, address)?.addr ?? []))].sort();
-    if (matched.length > best.matched.length) best = { scan, matched };
+    if (!best.scan || matched.length > best.matched.length) best = { scan, matched };
   }
   return best;
 }
@@ -240,7 +317,7 @@ function denseMatch(scans, file) {
 const FIXED_SOURCES = ["datasheet", "shop"];
 const moduleFixed = (file) => file?.module?.fixed === true && FIXED_SOURCES.includes(file.module.source);
 
-const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= MEMORY_TOLERANCE_MB;
+const sizesAgree = (board, record) => (board === 0) === (record === 0) && Math.abs(board - record) <= params.memory_tolerance_mb;
 
 const declaredTouch = (file) => (Array.isArray(file?.touch) && file.touch.length >= 4 ? file.touch : null);
 /** Some device answered on a pair the file states, its touch pair or a pair it puts an I2C device on. */
@@ -250,8 +327,8 @@ const statedPairAnswered = (scans, file) => {
 };
 const unmeasuredTouchPin = (inventory, touch) => (touch ?? []).find((pin) => pin >= 0 && countsAgainst(inventory, pin, inventory.pins[String(pin)]?.state ?? null));
 const MEASURED_ASPECTS = ["touch_pins", "i2c", "pins", "strap"];
-/** The aspects agreeing that tell a board from a sibling; chip, flash and PSRAM size do not rank, so a file that states none is never below one that does, and pins rank through score, never above an I2C answer. */
-const evidence = (verdict) => MEASURED_ASPECTS.filter((aspect) => aspect !== "pins" && verdict.aspects[aspect] === "agree").length;
+/** The evidence that tells a board from a sibling: one point per measured aspect agreeing but pins (a dense bus's agreement is dense_weight points), pair_alive_weight for a live dense pair that matched nothing, less seen_mismatch_penalty for it; chip, flash and PSRAM size do not rank, so a file that states none is never below one that does, and pins rank through score, never above an I2C answer. */
+const evidence = (verdict) => verdict.points;
 /** The aspects counted in `agree` and `weak`: every one but aux, a weak agreement that never makes a board less weak. */
 const agreeCount = (aspects) => ASPECTS.filter((name) => name !== "aux" && aspects[name] === "agree").length;
 
@@ -273,7 +350,7 @@ const auxiliaryAgreeing = (inventory, file) => { const own = ownPins(file); retu
  * since a button without an external pull reads free). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out, except a flash or
  * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, a tie-break after score, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
  */
-export function agreement(inv, file, fit = null, rarity = null) {
+export function agreement(inv, file, fit = null, rarity = null, counts = null) {
   const aspects = Object.fromEntries(ASPECTS.map((name) => [name, "unknown"])), contradictions = [];
   let memoryOff = 0;
   const contradict = (by, why, detail = {}) => { aspects[by] = "contradict"; contradictions.push({ by, why, ...detail }); };
@@ -306,15 +383,23 @@ export function agreement(inv, file, fit = null, rarity = null) {
   const { weight, against } = addressEvidence(inv.i2c, file, rarity);
   if (against) contradict("i2c", against.why, { board_pair: null, record_pair: against.pair, address: against.address });
   else if (aspects.i2c === "unknown" && (weight || statedPairAnswered(inv.i2c, file))) aspects.i2c = "agree";
-  const dense = aspects.i2c === "unknown" ? denseMatch(inv.i2c, file).matched.length : 0;
-  if (dense >= DENSE_MATCH_MIN) aspects.i2c = "agree";
+  const listed = aspects.i2c === "unknown" ? denseMatch(inv.i2c, file) : { scan: null, matched: [] };
+  const dense = listed.scan ? listed.matched.length : -1, denseAgrees = dense >= params.dense_match_min && dense >= 0;
+  if (denseAgrees) aspects.i2c = "agree";
+  // A dense scan that answered on a pair the file declares and did not agree: the bus is alive, or lists nothing the file declares.
+  const answered = !denseAgrees && listed.scan !== null && (listed.scan.seen ?? []).length > 0;
   if (fit && ["reserved", "taken"].includes(fit.why))
     contradict("pins", `pin ${fit.pin} ${fit.why === "reserved" ? "is reserved or not measured" : "was taken by an answer"}`, { pin: fit.pin });
   else if (fit?.score > 0) aspects.pins = "agree";
   const auxiliary = auxiliaryAgreeing(inv, file).length;
   if (auxiliary) aspects.aux = "agree";
   const agree = agreeCount(aspects);
-  return { aspects, agree, weak: agree < WEAK_BELOW || file?.unverified === true, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, i2c_seen: dense >= DENSE_MATCH_MIN ? dense : 0, aux: auxiliary, memory_off: memoryOff, contradictions };
+  const information = denseAgrees && params.dense_rarity > 0 && counts && listed.matched.length
+    ? listed.matched.reduce((sum, address) => sum + addressInformation(counts, address), 0) / listed.matched.length : 1;
+  const denseOnly = denseAgrees && aspects.i2c === "agree";
+  let points = ["touch_pins", "strap"].filter((aspect) => aspects[aspect] === "agree").length + (aspects.i2c !== "agree" ? 0 : denseOnly ? params.dense_weight * (1 - params.dense_rarity + params.dense_rarity * information) : 1);
+  if (answered) points += params.pair_alive_weight - (listed.matched.length === 0 ? params.seen_mismatch_penalty : 0);
+  return { aspects, agree, points, weak: agree < params.weak_below || file?.unverified === true, i2c_weight: aspects.i2c === "agree" ? Math.max(weight, 1) : 0, i2c_seen: denseAgrees ? dense : 0, aux: auxiliary, memory_off: memoryOff, contradictions };
 }
 
 function touchBus(list, sda, scl, get) {
@@ -350,18 +435,20 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   const ruledOut = [...pm.ruledOut.map((r) => ({ ...r, source: "pin inventory" })),
     ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
   let score = fits.map((f) => f.score);
-  const files = new Map(corpus.boards.map((b) => [b.id, b])), rarity = addressRarity(corpus.boards);
-  const agreements = C.map((c, i) => agreement(inv, files.get(c.id) ?? c, fits[i], rarity));
+  const files = new Map(corpus.boards.map((b) => [b.id, b])), rarity = addressRarity(corpus.boards), counts = addressCounts(corpus.boards);
+  const agreements = C.map((c, i) => agreement(inv, files.get(c.id) ?? c, fits[i], rarity, counts));
   const evidences = agreements.map(evidence);
   const confirmed = C.map((c) => touchConfirmed(c, files.get(c.id) ?? c, inv, corpus.refs));
   // A P4's pins cannot be probed: its boards are offered on a chip and an I2C answer that both agree, never on pins.
-  C.forEach((c, i) => { if (score[i] >= 0 && !busDrivable(c.bus, inv.chip) && !(agreements[i].aspects.chip === "agree" && agreements[i].aspects.i2c === "agree")) score[i] = -1; });
+  C.forEach((c, i) => { if (params.p4_needs_chip_i2c && score[i] >= 0 && !busDrivable(c.bus, inv.chip) && !(agreements[i].aspects.chip === "agree" && agreements[i].aspects.i2c === "agree")) score[i] = -1; });
+  const ruling = { chip: params.rule_out_chip, flash: params.rule_out_memory, psram: params.rule_out_memory, touch_pins: params.rule_out_touch_pins, i2c: params.rule_out_i2c };
   C.forEach((c, i) => {
-    if (score[i] < 0 || !agreements[i].contradictions.length) return;
-    ruledOut.push({ id: c.id, ...agreements[i].contradictions[0], aspects: agreements[i].aspects, source: "board file" });
+    const hard = agreements[i].contradictions.filter((contradiction) => ruling[contradiction.by] !== false);
+    if (score[i] < 0 || !hard.length) return;
+    ruledOut.push({ id: c.id, ...hard[0], aspects: agreements[i].aspects, source: "board file" });
     score[i] = -1;
   });
-  if (inv.panel_class === "epaper") score = score.map((s, i) => (s >= 0 && ["i80", "rgb"].includes(C[i].bus) ? -1 : s));
+  if (params.epaper_filter && inv.panel_class === "epaper") score = score.map((s, i) => (s >= 0 && ["i80", "rgb"].includes(C[i].bus) ? -1 : s));
   let matchedCi = -1;
   if (matched) {
     matchedCi = C.findIndex((c) => c.id === matched.id);
@@ -369,35 +456,42 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   }
   let filtered = null, offLamp = [];
   const before = score;
-  if (Number.isInteger(inv.backlight)) {
+  if (params.backlight_filter && Number.isInteger(inv.backlight)) {
     offLamp = C.flatMap((c, i) => (score[i] >= 0 && c.sig[blSlot(c.bus)] !== inv.backlight ? [i] : []));
     score = score.map((s, i) => (offLamp.includes(i) ? -1 : s));
     filtered = "applied";
   }
 
-  const keysOf = (first, second, byReference) => [[evidences[first], evidences[second]], [confirmed[first], confirmed[second]], [score[first], score[second]], [agreements[first].memory_off, agreements[second].memory_off], [agreements[first].i2c_weight, agreements[second].i2c_weight], [agreements[first].aux, agreements[second].aux], byReference ? [+namedByRef(C[first], ref), +namedByRef(C[second], ref)] : [0, 0]];
+  /** The comparisons that order two boards, first to decide first: evidence, touch_confirmed (0 to 2), then params.tail_order; each higher wins except memory_off (fewer wins); then the id. */
+  const stepsOf = (byReference) => ["evidence", "touch_confirmed", ...params.tail_order].filter((step) => byReference || step !== "touch_bus_reference");
+  const memoryOffs = agreements.map((a) => a.memory_off), i2cWeights = agreements.map((a) => a.i2c_weight), auxiliaries = agreements.map((a) => (params.use_aux ? a.aux : 0));
+  const keysOf = (first, second, byReference) => stepsOf(byReference).map((step) => {
+    const both = (list) => [list[first], list[second]];
+    return step === "evidence" ? both(evidences) : step === "touch_confirmed" ? both(confirmed) : step === "score" ? both(score) : step === "memory_off" ? both(memoryOffs)
+      : step === "i2c_weight" ? both(i2cWeights) : step === "aux" ? both(auxiliaries) : [+namedByRef(C[first], ref), +namedByRef(C[second], ref)];
+  });
   const outranks = (first, second, byReference) => {
-    const keys = keysOf(first, second, byReference);
+    const keys = keysOf(first, second, byReference), steps = stepsOf(byReference);
     for (let step = 0; step < keys.length; step++) {
       const [mine, theirs] = keys[step];
-      if (mine !== theirs) return ORDER_STEPS[step] === "memory_off" ? mine < theirs : mine > theirs;
+      if (mine !== theirs) return steps[step] === "memory_off" ? mine < theirs : mine > theirs;
     }
     return C[first].id < C[second].id;
   };
   const decisive = (first, second, byReference) => {
-    const keys = keysOf(first, second, byReference), steps = byReference ? ORDER_STEPS : ORDER_STEPS.slice(0, -1), deciding = keys.findIndex(([mine, theirs]) => mine !== theirs);
-    return deciding < 0 || deciding >= steps.length ? { step: "id", mine: C[first].id, theirs: C[second].id, equal_before: steps }
-      : { step: ORDER_STEPS[deciding], mine: keys[deciding][0], theirs: keys[deciding][1], equal_before: steps.slice(0, deciding) };
+    const keys = keysOf(first, second, byReference), steps = stepsOf(byReference), deciding = keys.findIndex(([mine, theirs]) => mine !== theirs);
+    return deciding < 0 ? { step: "id", mine: C[first].id, theirs: C[second].id, equal_before: steps }
+      : { step: steps[deciding], mine: keys[deciding][0], theirs: keys[deciding][1], equal_before: steps.slice(0, deciding) };
   };
   const shortlist = () => {
     const order = [], src = [];
-    if (matchedCi >= 0 && score[matchedCi] >= 0 && statesPins(matched)) { order.push(matchedCi); src.push("board file"); }
-    const pinFirst = new Set(order.length ? [] : pm.kept.map((board) => C.findIndex((c) => c.id === board.id)));
+    if (params.board_file_first && matchedCi >= 0 && score[matchedCi] >= 0 && statesPins(matched)) { order.push(matchedCi); src.push("board file"); }
+    const pinFirst = new Set(order.length || !params.pin_promotion ? [] : pm.kept.map((board) => C.findIndex((c) => c.id === board.id)));
     // I2C evidence (a confirmed part, then an agreeing pair) outranks the pin-inventory promotion.
     const before = (first, second) => (confirmed[first] !== confirmed[second] ? confirmed[first] > confirmed[second]
       : evidences[first] !== evidences[second] ? evidences[first] > evidences[second]
         : pinFirst.has(first) !== pinFirst.has(second) ? pinFirst.has(first) : outranks(first, second, !pinFirst.has(first)));
-    while (order.length < TRY_LIMIT) {
+    while (order.length < params.try_limit) {
       let best = -1;
       C.forEach((c, i) => {
         if (order.includes(i) || score[i] < 0) return;
@@ -463,8 +557,6 @@ export function rankLayouts(inv, corpus, { exclude = [], answers = {}, attribute
 
 // ---------------------------------------------------------------------------------------------- explain
 
-/** The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing; touch_confirmed 0 to 2; aux: auxiliary pins agreeing); each higher wins except memory_off (fewer wins); then the id. */
-const ORDER_STEPS = ["evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "aux", "touch_bus_reference"];
 const STEP_RULES = { memory_off: "fewer first", source: "board file, then pin inventory, then corpus", id: "earlier id first" };
 /** What would measure an aspect the record leaves unknown: choose.js's fact keys for the steps, `record.*` for a size the record lacks. */
 const NEEDS = { i2c: "touch_sig", chip: "record.chip", flash: "record.flash_mb", psram: "record.psram_mb" };
@@ -500,7 +592,7 @@ function aspectEvidence(name, { inventory, file, candidate, fit, weight, dense, 
   if (name === "chip") return { board: file?.chip ?? null, record: inventory.chip ?? null };
   if (name === "flash" || name === "psram") {
     const size = (megabytes) => (Number.isFinite(megabytes) ? megabytes : null);
-    return { board_mb: size(file?.[`${name}_mb`]), record_mb: size(inventory[`${name}_mb`]), tolerance_mb: MEMORY_TOLERANCE_MB, fixed_module: moduleFixed(file) };
+    return { board_mb: size(file?.[`${name}_mb`]), record_mb: size(inventory[`${name}_mb`]), tolerance_mb: params.memory_tolerance_mb, fixed_module: moduleFixed(file) };
   }
   if (name === "touch_pins") { const touch = declaredTouch(file); return { pins: touch, unmeasured: unmeasuredTouchPin(inventory, touch) ?? null }; }
   if (name === "i2c") {
@@ -510,7 +602,7 @@ function aspectEvidence(name, { inventory, file, candidate, fit, weight, dense, 
     const listed = dense ? denseMatch(inventory.i2c, file) : null;
     return { board_pair: declared, record_pair: bus ? [bus.sda, bus.scl] : null, seen: capped(seen), declared: capped(devices.map((device) => device.addr)),
       matched: capped(seen.filter((address) => declaredAt(devices, address))), weight,
-      ...(listed ? { dense: { listed: capped(listed.scan.seen), matched: capped(listed.matched), needed: DENSE_MATCH_MIN } } : {}) };
+      ...(listed ? { dense: { listed: capped(listed.scan.seen), matched: capped(listed.matched), needed: params.dense_match_min } } : {}) };
   }
   if (name === "pins") {
     const { signal, data, common } = loadedPins(candidate, inventory);
