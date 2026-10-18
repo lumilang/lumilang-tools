@@ -11,7 +11,7 @@ afterEach(() => br.setRankParams(null));
 
 test("SRV-92: the defaults are the constants production reads, and the set in force is frozen", () => {
   const spec = br.RANK_PARAM_SPEC;
-  assert.equal(Object.keys(spec).length, 33);
+  assert.equal(Object.keys(spec).length, 34);
   assert.deepEqual(br.rankParams(), br.RANK_PARAMS_DEFAULT);
   assert.ok(Object.isFrozen(br.rankParams()));
   assert.deepEqual([br.TRY_LIMIT, br.MIN_CREDITED_PINS, br.MEMORY_TOLERANCE_MB, br.WEAK_BELOW], [6, 3, 1, 2]);
@@ -36,4 +36,19 @@ test("SRV-92: a parameter changes the ranking and null restores the defaults, by
   assert.equal(br.rankParams().try_limit, 6, "each call replaces the whole set");
   br.setRankParams(null);
   assert.deepEqual(ids(), before);
+});
+
+// SRV-96: the bus gate is a probe-reach rule, off it a map on a bus the probe cannot draw on is scored like any other; the P4 gate keys on the chip.
+test("SRV-96: bus_gate false offers an rgb map on a C3 that the gate keeps out of reach, marked probe_draws and drivable false", () => {
+  const inventory = { ...br.inventoryFromRecord(owner), chip: "ESP32-C3" };
+  const maps = corpus.candidates.filter((candidate) => candidate.bus === "rgb").slice(0, 3).map((candidate) => ({ ...candidate, chip: null, flash_mb: null, psram_mb: null, i2c: [], touch: [-1, -1, -2, -2] }));
+  const small = { ...corpus, boards: [], refs: [], candidates: maps };
+  const gated = br.rankPinMaps(inventory, small);
+  assert.equal(gated.candidates.length, 0, "gate on: nothing offered");
+  assert.ok(maps.some((candidate) => candidate.id === gated.out_of_reach.id), "the best map is out of reach");
+  br.setRankParams({ bus_gate: false });
+  const open = br.rankPinMaps(inventory, small);
+  assert.deepEqual([open.candidates[0].id, open.candidates[0].probe_draws, open.candidates[0].drivable, open.out_of_reach], [gated.out_of_reach.id, false, false, null]);
+  br.setRankParams({ bus_gate: false, p4_needs_chip_i2c: true });
+  assert.equal(br.rankPinMaps({ ...inventory, chip: "ESP32-S3" }, small).candidates.every((row) => row.score >= 0), true, "the P4 gate does not touch a map on another chip");
 });

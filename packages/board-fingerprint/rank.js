@@ -50,6 +50,7 @@ export const RANK_PARAM_SPEC = Object.freeze({
   backlight_filter: { kind: "bool", default: true, doc: "false: the found lamp pin removes no map" },
   epaper_filter: { kind: "bool", default: true, doc: "false: an e-paper answer removes no i80 or rgb map" },
   p4_needs_chip_i2c: { kind: "bool", default: true, doc: "false: a P4 board is offered on its map alone" },
+  bus_gate: { kind: "bool", default: true, doc: "false: a map on a bus the probe cannot draw on is scored like any other (SRV-96)" },
 });
 const TAIL_STEPS = ["score", "memory_off", "i2c_weight", "aux", "touch_bus_reference"];
 /** discover.c TRY_LIMIT: the shortlist length. */
@@ -449,13 +450,13 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   const matched = file.one, statesPins = (b) => b.sig[0] !== -1;
   const base = { version: RANK_VERSION, matched: matched?.id ?? null, matched_count: file.count, refused: null,
     pin_matches: [], ruled_out: [], candidates: [], out_of_reach: null, backlight_filter: null };
-  if (matched && statesPins(matched) && !offerable(matched.bus, inv.chip))
+  if (params.bus_gate && matched && statesPins(matched) && !offerable(matched.bus, inv.chip))
     return { ...base, refused: { id: matched.id, bus: matched.bus, why: "the board file this touch bus names is on a bus this chip cannot drive" },
       ...(explain ? { explain: explainRefusal(corpus, matched) } : {}) };
 
   const pm = pinMatches(inv, corpus);
   const C = corpus.candidates;
-  const fits = C.map((c) => scoreMap(c, inv, !offerable(c.bus, inv.chip)));
+  const fits = C.map((c) => scoreMap(c, inv, params.bus_gate && !offerable(c.bus, inv.chip)));
   const ruledOut = [...pm.ruledOut.map((r) => ({ ...r, source: "pin inventory" })),
     ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
   let score = fits.map((f) => f.score);
@@ -464,7 +465,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   const evidences = agreements.map(evidence);
   const confirmed = C.map((c) => touchConfirmed(c, files.get(c.id) ?? c, inv, corpus.refs));
   // A P4's pins cannot be probed: its boards are offered on a chip and an I2C answer that both agree, never on pins.
-  C.forEach((c, i) => { if (params.p4_needs_chip_i2c && score[i] >= 0 && !probeDraws(c.bus, inv.chip) && !(agreements[i].aspects.chip === "agree" && agreements[i].aspects.i2c === "agree")) score[i] = -1; });
+  C.forEach((c, i) => { if (params.p4_needs_chip_i2c && score[i] >= 0 && chipKind(inv.chip) === "p4" && !(agreements[i].aspects.chip === "agree" && agreements[i].aspects.i2c === "agree")) score[i] = -1; });
   const ruling = { chip: params.rule_out_chip, flash: params.rule_out_memory, psram: params.rule_out_memory, touch_pins: params.rule_out_touch_pins, i2c: params.rule_out_i2c };
   C.forEach((c, i) => {
     const hard = agreements[i].contradictions.filter((contradiction) => ruling[contradiction.by] !== false);
