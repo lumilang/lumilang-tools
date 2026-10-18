@@ -804,6 +804,252 @@
     },
     "normalised": null
    }
+  },
+  {
+   "name": "dsicopy is who copies a DSI flush, after pxby in the panel's order (HW-93)",
+   "in": {
+    "line": "id=a dsicopy=cpu pxby=ppa bus=dsi"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "a",
+      "dsicopy": "cpu",
+      "pxby": "ppa",
+      "bus": "dsi"
+     },
+     "board": "a"
+    },
+    "normalised": "id=a bus=dsi pxby=ppa dsicopy=cpu"
+   }
+  },
+  {
+   "name": "dsicopy takes auto, ppa or cpu",
+   "in": {
+    "line": "id=a dsicopy=gpu"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.dsicopy:value"
+     ],
+     "fields": {
+      "id": "a"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "rotby=ppa is a rotation path (HW-70)",
+   "in": {
+    "line": "id=a rotby=ppa"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "a",
+      "rotby": "ppa"
+     },
+     "board": "a"
+    },
+    "normalised": "id=a rotby=ppa"
+   }
+  },
+  {
+   "name": "rotby takes auto, controller, cpu or ppa",
+   "in": {
+    "line": "id=a rotby=dma"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.rotby:value"
+     ],
+     "fields": {
+      "id": "a"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "rgb= holds exactly its eight numbers",
+   "in": {
+    "line": "id=a bus=rgb rgb=16000000,4,43,8,4,12,8"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.rgb:value"
+     ],
+     "fields": {
+      "id": "a",
+      "bus": "rgb"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "pxa outside 750 to 1333 is a measurement gone wrong (HW-95)",
+   "in": {
+    "line": "id=a pxa=1400"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.pxa:value"
+     ],
+     "fields": {
+      "id": "a"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "madctl is a byte or -1",
+   "in": {
+    "line": "id=a madctl=256"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.madctl:value"
+     ],
+     "fields": {
+      "id": "a"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "an id fills the panel's 32-byte buffer at 31 characters",
+   "in": {
+    "line": "id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "board": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "normalised": "id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "an id of 32 characters does not fit",
+   "in": {
+    "line": "id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.id:value",
+      "line.id:required"
+     ],
+     "fields": {},
+     "board": null
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "a controller name of 24 characters does not fit",
+   "in": {
+    "line": "id=a ctrl=cccccccccccccccccccccccc"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line.ctrl:value"
+     ],
+     "fields": {
+      "id": "a"
+     },
+     "board": "a"
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "a line over 511 bytes is refused whole, not cut",
+   "in": {
+    "line": "id=a bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0 bl_low=0"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line:value"
+     ],
+     "fields": {},
+     "board": null
+    },
+    "normalised": null
+   }
+  },
+  {
+   "name": "a body of 505 bytes fills the panel's 511 with its verb",
+   "in": {
+    "line": "id=a sig=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 keys=123456789,123456789,123456789,123456789,123456789,123456789 expio=123456789,123456789,123456789,123456789,123456789,123456789,123456789 sdio=123456789,123456789,123456789,123456789,123456789,123456789,123456789 rgb=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 dsi=123456789,123456789,123456789,123456789 data=111111111,111111111,111111111,111111111,111111111,111111111,1111111"
+   },
+   "out": {
+    "parse": {
+     "ok": true,
+     "errors": [],
+     "fields": {
+      "id": "a",
+      "sig": "123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789",
+      "keys": "123456789,123456789,123456789,123456789,123456789,123456789",
+      "expio": "123456789,123456789,123456789,123456789,123456789,123456789,123456789",
+      "sdio": "123456789,123456789,123456789,123456789,123456789,123456789,123456789",
+      "rgb": "123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789",
+      "dsi": "123456789,123456789,123456789,123456789",
+      "data": "111111111,111111111,111111111,111111111,111111111,111111111,1111111"
+     },
+     "board": "a"
+    },
+    "normalised": "id=a sig=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 data=111111111,111111111,111111111,111111111,111111111,111111111,1111111 rgb=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 keys=123456789,123456789,123456789,123456789,123456789,123456789 dsi=123456789,123456789,123456789,123456789 expio=123456789,123456789,123456789,123456789,123456789,123456789,123456789 sdio=123456789,123456789,123456789,123456789,123456789,123456789,123456789"
+   }
+  },
+  {
+   "name": "a body of 506 bytes does not",
+   "in": {
+    "line": "id=a sig=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 keys=123456789,123456789,123456789,123456789,123456789,123456789 expio=123456789,123456789,123456789,123456789,123456789,123456789,123456789 sdio=123456789,123456789,123456789,123456789,123456789,123456789,123456789 rgb=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 dsi=123456789,123456789,123456789,123456789 data=111111111,111111111,111111111,111111111,111111111,111111111,11111111"
+   },
+   "out": {
+    "parse": {
+     "ok": false,
+     "errors": [
+      "line:value"
+     ],
+     "fields": {},
+     "board": null
+    },
+    "normalised": null
+   }
   }
  ]
 }

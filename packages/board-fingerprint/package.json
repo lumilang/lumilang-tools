@@ -40,6 +40,7 @@
       "types": "./types/touch.d.ts",
       "default": "./touch.js"
     },
+    "./setup_fields.json": "./setup_fields.json",
     "./corpus.json": "./corpus.json",
     "./library.json": "./library.json",
     "./schema/record.v2.schema.json": "./schema/record.v2.schema.json",
@@ -49,6 +50,7 @@
   "files": [
     "index.js",
     "setup.js",
+    "setup_fields.json",
     "rank.js",
     "rail.js",
     "device.js",

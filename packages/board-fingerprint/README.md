@@ -101,7 +101,7 @@ thresholds are `LIMITS`, starting values. Both implementations give exactly `vec
 ## Setup sessions (`@lumilang/board-fingerprint/setup`, `python/board_setup.py`)
 
 What an attempt saw and what to try next (display-fleet `research/setup-sessions-2026-10/DESIGN.md`, SRV-35, SRV-36, HW-75).
-Both implementations give exactly `vectors/{setup_line,line_roles,observations,setup_rules,touch_evidence,touch_fit}.json`.
+Both implementations give exactly `vectors/{setup_line,compose_line,line_roles,observations,setup_rules,touch_evidence,touch_fit}.json`.
 
 ```js
 import { parseLine, normaliseLine, checkObservations, nextLine, checkEvidence, fitTouch, evidenceObservations }
@@ -110,10 +110,11 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 // {ok, line: "id=x bus=spi invert=1", rules: ["invert"], flip: ["invert"], blocked: [], unruled: []}
 ```
 
-- **The line.** `SETUP_FIELDS` is panel_setup.c's field table (`pwr=G:L,...`, the power enables the panel holds from boot, HW-83, among them); `parseLine(line, pins?)` refuses an unknown, repeated or
+- **The line.** `setup_fields.json` is the schema of every key (HW-149): kind, length or words, unit, absent default, the panel's `panel_config_t` member, NVS keys, confirm class, capability and need per bus. `SETUP_FIELDS` is its rows by key, in the panel's table order. `parseLine(line, pins?)` refuses an unknown, repeated or
   ill-typed key, `mac`/`ssid`/`pass` and secret-like keys, and with a record's parsed pins a GPIO the chip lacks
   (`pin_absent`) or one the record marks `R` (`pin_reserved`), except the pins of `sdio`, the coprocessor's own lines. `normaliseLine` orders the fields as the table does, one
   space apart: a configuration's content address is the sha256 of that string.
+- **The composer.** `composeLine(fields, {caps?})` (`compose_line` in Python) is the one way to write a line: the schema's order, `dmm` derived whenever a size is stated (a stated one more than 2 mm off is refused), every field the bus requires, the panel's own whole-line refusals, a body of at most `BODY_MAX` bytes. It answers `{ok, errors, line, lacks, dropped}`: `lacks` are fields a board should state (size; `sdio` on dsi), `dropped` those the image's `setup_<key>` capabilities do not read. `sealLine(line)` puts `len=N` in front for the sender; add `mac=`, `fp=` and `share=` before sealing, within `LINE_MAX`.
 - **Pin roles.** `lineRoles(fields)` names what each GPIO of a line does by panel.h's slot order per bus (`sck mosi miso cs dc rst bl busy`,
   `wr rd dc cs rst bl`, `de vsync hsync pclk bl`, `rst bl`; `sig<n>` on another bus), `d<n>` up to `dw`, the touch, init-SPI, expander
   and key pins, and whether the chip drives it; `PIN_ROLES` lists every role.

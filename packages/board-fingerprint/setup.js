@@ -1,9 +1,10 @@
 // What a setup attempt saw and what to try next (display-fleet research/setup-sessions-2026-10/DESIGN.md §2, §3):
 // the setup line's fields, the `obs/1` observation vocabulary, the rule table from observations to the next line,
 // the touch test's raw evidence (HW-75) and the touch transform it implies. No dependencies; python/board_setup.py
-// is its twin and both are held to vectors/{setup_line,observations,setup_rules,touch_evidence,touch_fit}.json.
-// @req SRV-35 @req SRV-36 @req HW-75 @req SRV-89
+// is its twin and both are held to vectors/{setup_line,compose_line,observations,setup_rules,touch_evidence,touch_fit}.json.
+// @req SRV-35 @req SRV-36 @req HW-75 @req SRV-89 @req HW-149
 import { secretKey } from "./index.js";
+import SCHEMA from "./setup_fields.json" with { type: "json" };
 
 export const OBS_SCHEMA = "obs/1";
 export const RULES_VERSION = "rules/1";
@@ -11,30 +12,28 @@ export const FIT_VERSION = "touch-fit/1";
 export const OBS_MAX = 32;
 export const OBS_TEXT_MAX = 200;
 export const EVENTS_MAX = 24;
-export const LINE_MAX = 1024;
 
 // ---------------------------------------------------------------------------------------------- the setup line
 
-const B = "bool", I = "int", L = "list", S = "str", R = "rot", P = "power", H = "holds", F = "fit";
-/** display-fleet panel/main/panel_setup.c FIELDS in its order, and `pxa`, which it takes unread (HW-11):
- * `pxby` (HW-95) is the pixel-aspect fix; absent is auto:
- * key -> [kind, list length or allowed words]. */
-export const SETUP_FIELDS = Object.freeze({
-  id: [S], ctrl: [S], bus: [S, ["spi", "rgb", "qspi", "dsi", "i80"]], w: [I], h: [I], dw: [I], sig: [L, 8], data: [L, 16],
-  bl_low: [B], swap_xy: [B], mirror_x: [B], mirror_y: [B], bgr: [B], swap_bytes: [B], invert: [B],
-  rot: [R], rotm: [R], rotby: [S, ["auto", "controller", "cpu"]], madctl: [I],
-  tsda: [I], tscl: [I], trst: [I], tctrl: [S], tirq: [I], tadr: [I], tcs: [I], tmiso: [I], tcal: [F],
-  wmm: [I], hmm: [I], dmm: [I], pxa: [I], pxby: [S, ["auto", "off", "stretch", "ppa"]], shape: [S, ["rect", "round"]], epd: [S, ["proven", "tricolour"]], epdopt: [S],
-  rgb: [L, 8], rgbrst: [B], bb: [I], gap: [L, 2], ispi: [L, 3], keys: [L, 6], dsi: [L, 4],
-  exp: [S], expa: [I], expbus: [L, 2], expio: [L, 7], explow: [I], expup: [I], exhold: [H], pwr: [P], sdio: [L, 7], batt: [L, 4],   // batt: HW-132, ADC pin, divider in hundredths, enable pin, chemistry code
-});
+/**
+ * One row of setup_fields.json: the schema the panel's table, both twins and the composers are held to (HW-149).
+ * @typedef {{key: string, kind: string, count?: number, size?: number, words?: string[], word_caps?: Record<string, string>,
+ *   range?: number[], min?: Record<string, number>, unit?: string, default?: string | null, default_from?: string, member: string,
+ *   nvs: string[], confirm: "confirm" | "free", cap: string, need: string | Record<string, string>, pins?: boolean,
+ *   complete?: boolean, lack?: string, req?: string[], note?: string, help: string}} SetupField
+ */
+/** A line body's limit: the panel's 511 bytes hold the `setup ` verb too. */
+export const LINE_MAX = SCHEMA.line_max - SCHEMA.verb.length;
+export const BODY_MAX = SCHEMA.body_max;
+/** key -> its row, in the panel's table order. */
+export const SETUP_FIELDS = Object.freeze(Object.fromEntries(SCHEMA.fields.map((row) => [row.key, Object.freeze(row)])));
 const KEYS = Object.keys(SETUP_FIELDS);
 /** Fields that hold GPIOs of the chip (-1: none); expander pins (`expio`) are the expander's. */
-export const PIN_FIELDS = Object.freeze(["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio"]);
+export const PIN_FIELDS = Object.freeze(SCHEMA.fields.filter((row) => row.pins).map((row) => row.key));
 const FORBIDDEN = new Set(["mac", "ssid", "pass"]);
 const WORD = /^[\x21-\x7e]{1,64}$/;
 const INT = /^-?(?:[0-9]{1,9}|0x[0-9a-fA-F]{1,8})$/;
-const BOARD = /^[A-Za-z0-9:_.-]{1,32}$/;
+const BOARD = /^[A-Za-z0-9:_.-]{1,31}$/;
 
 const toInt = (v) => (v.includes("x") ? parseInt(v, 16) : parseInt(v, 10));
 /** panel_setup.c's pwr= (board_io_power_parse): 1-4 GPIO:level pairs, GPIO 0-48 without a leading zero, each GPIO once. */
@@ -52,19 +51,21 @@ const fitOk = (v) => {
 };
 const holdsOk = (v) => HOLDS.test(v) && new Set(v.toLowerCase().split(",").map((hold) => hold.split(":").slice(0, 2).join(":"))).size === v.split(",").length;
 
-function valueOk(key, v) {
-  const [kind, arg] = SETUP_FIELDS[key];
-  if (kind === B) return v === "0" || v === "1";
-  if (kind === I) return INT.test(v);
-  if (kind === R) return ["0", "90", "180", "270"].includes(v);
-  if (kind === P) return powerOk(v);
-  if (kind === F) return fitOk(v);
-  if (kind === H) return holdsOk(v);
-  if (kind === L) {
-    const parts = v.split(",");
-    return parts.length <= arg && parts.every((p) => INT.test(p));
+/** A value of its row's kind; the kinds' own checks are code (panel_setup.c's parsers), the sets and limits are the row's. */
+function valueOk(row, value) {
+  if (row.words) return row.words.includes(value);
+  switch (row.kind) {
+    case "bool": return value === "0" || value === "1";
+    case "int": case "byte": case "aspect": return INT.test(value) && (!row.range || (toInt(value) >= row.range[0] && toInt(value) <= row.range[1]));
+    case "power": return powerOk(value);
+    case "fit": return fitOk(value);
+    case "holds": return holdsOk(value);
+    case "list": case "rgb": {
+      const parts = value.split(",");
+      return (row.kind === "rgb" ? parts.length === row.count : parts.length <= row.count) && parts.every((part) => INT.test(part));
+    }
+    default: return WORD.test(value) && value.length < row.size && !value.includes('"') && !value.includes("\\");
   }
-  return Array.isArray(arg) ? arg.includes(v) : WORD.test(v) && !v.includes('"') && !v.includes("\\");
 }
 
 /**
@@ -85,10 +86,10 @@ export function parseLine(line, pins = null) {
     if (FORBIDDEN.has(key.toLowerCase())) errors.push(`line.${k}:forbidden`);
     else if (!Object.hasOwn(SETUP_FIELDS, key)) errors.push(`line.${k}:${secretKey(key) ? "forbidden" : "unknown"}`);
     else if (Object.hasOwn(fields, key)) errors.push(`line.${key}:repeated`);
-    else if (!valueOk(key, value)) errors.push(`line.${key}:value`);
+    else if (!valueOk(SETUP_FIELDS[key], value)) errors.push(`line.${key}:value`);
     else fields[key] = value;
   }
-  if (!fields.id || !BOARD.test(fields.id)) errors.push("line.id:required");
+  if (!fields.id || !BOARD.test(fields.id) || fields.id.length >= SETUP_FIELDS.id.size) errors.push("line.id:required");
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
@@ -149,6 +150,104 @@ export function applyEdits(line, edits) {
   const p = parseLine(line);
   if (!p.ok) return null;
   return normaliseLine(Object.entries({ ...p.fields, ...edits }).map(([k, v]) => `${k}=${v}`).join(" "));
+}
+
+// ---------------------------------------------------------------------------------------------- the composer
+
+const needOf = (/** @type {SetupField} */ row, /** @type {string | undefined} */ bus) =>
+  typeof row.need === "string" ? row.need : (bus !== undefined && row.need[bus]) || row.need["*"];
+const listOf = (/** @type {Record<string, string>} */ fields, /** @type {string} */ key) => (Object.hasOwn(fields, key) ? fields[key].split(",").map(toInt) : []);
+const wired = (/** @type {number[]} */ list, /** @type {number} */ at) => (list[at] ?? -1) >= 0;
+
+/** What the panel refuses of a whole line whose every field passed alone (panel_setup.c config_refused). */
+function configProblems(/** @type {Record<string, string>} */ fields, /** @type {string[]} */ problems) {
+  const bus = fields.bus, sig = listOf(fields, "sig"), rgb = listOf(fields, "rgb"), expio = listOf(fields, "expio"), link = listOf(fields, "dsi");
+  for (const key of ["w", "h", ...(bus === "i80" || bus === "rgb" ? ["dw"] : [])]) if (Object.hasOwn(fields, key) && toInt(fields[key]) <= 0) problems.push(`line.${key}:value`);
+  const min = SETUP_FIELDS.sig.min?.[bus];
+  if (Object.hasOwn(fields, "sig") && min !== undefined) {
+    if (sig.length < min) problems.push("line.sig:too_short");
+    else if (bus !== "dsi" && !wired(sig, 0)) problems.push("line.sig:unwired");
+  }
+  if (bus === "rgb" || bus === "dsi") {
+    if (Object.hasOwn(fields, "rgb") && rgb[0] <= 0) problems.push("line.rgb:value");
+    if (bus === "dsi" && Object.hasOwn(fields, "dsi") && !(link[0] > 0 && link[1] > 0)) problems.push("line.dsi:value");
+  }
+  if (bus === "rgb") {
+    if (Object.hasOwn(fields, "sig") && !(wired(sig, 1) && wired(sig, 2) && wired(sig, 3))) problems.push("line.sig:unwired");
+    const expanderBus = Object.hasOwn(fields, "exp") && wired(expio, 4) && wired(expio, 5) && wired(expio, 6);
+    const initBus = listOf(fields, "ispi");
+    if (/^st7701/i.test(fields.ctrl ?? "") && !expanderBus && !(wired(initBus, 0) && wired(initBus, 1) && wired(initBus, 2))) problems.push("line.ispi:required");
+  }
+  const expanderPins = listOf(fields, "expbus");
+  if (Object.hasOwn(fields, "exp") && !(wired(expanderPins, 0) && wired(expanderPins, 1))) problems.push("line.expbus:required");
+  if (fields.epd === "tricolour" && fields.epdopt !== "bwr" && fields.epdopt !== "bwy") problems.push("line.epdopt:required");
+}
+
+/** The fields a board should state and the line lacks, with what the panel does without them: [{field, why}]. */
+function lacksOf(/** @type {Record<string, string>} */ fields) {
+  const lacks = [], grouped = new Set();
+  for (const [name, group] of Object.entries(SCHEMA.groups)) {
+    group.any.flat().forEach((key) => grouped.add(key));
+    if (!group.any.some((keys) => keys.every((key) => Object.hasOwn(fields, key)))) lacks.push({ field: name, why: group.lack });
+  }
+  for (const row of SCHEMA.fields) {
+    if (needOf(row, fields.bus) !== "expected" || grouped.has(row.key)) continue;
+    if (!Object.hasOwn(fields, row.key) || (row.complete && listOf(fields, row.key).some((item) => item < 0))) lacks.push({ field: row.key, why: row.lack ?? "" });
+  }
+  for (const rule of SCHEMA.expect_with) {
+    if (!rule.when.some((key) => Object.hasOwn(fields, key))) continue;
+    for (const key of rule.keys) if (!Object.hasOwn(fields, key)) lacks.push({ field: key, why: rule.lack });
+  }
+  return lacks;
+}
+
+/**
+ * The setup line for a board's fields (key -> string, number, boolean or an array of them): the fields in the schema's order,
+ * `dmm` derived whenever a size is stated, every field the bus requires present and the line the panel accepts. `lacks` lists
+ * what a board should state and the line omits; `options.caps` (the image's `setup_<key>` capabilities) drops what it does not
+ * read into `dropped`. The body is at most BODY_MAX bytes: the sender adds `mac=`, `fp=` and `share=`, then `sealLine`.
+ * @param {Record<string, unknown>} input
+ * @param {{caps?: string[]}} [options]
+ * @returns {{ok: boolean, errors: string[], line: string | null, lacks: {field: string, why: string}[], dropped: string[]}}
+ */
+export function composeLine(input, options = {}) {
+  const words = Object.entries(input).filter(([, value]) => value !== undefined && value !== null)
+    .map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(",") : typeof value === "boolean" ? Number(value) : value}`);
+  const parsed = parseLine(words.join(" "));
+  const refused = (/** @type {string[]} */ errors) => ({ ok: false, errors, line: null, lacks: [], dropped: [] });
+  if (!parsed.ok) return refused(parsed.errors);
+  const fields = parsed.fields, problems = [], dropped = [];
+  const { from: [width, height], tolerance_mm: tolerance, limit_mm: limit } = SCHEMA.derive.dmm;
+  for (const key of [width, height]) if (Object.hasOwn(fields, key) && !(toInt(fields[key]) > 0 && toInt(fields[key]) <= limit)) problems.push(`line.${key}:value`);
+  if (Object.hasOwn(fields, width) !== Object.hasOwn(fields, height)) problems.push(`line.${Object.hasOwn(fields, width) ? height : width}:required`);
+  else if (Object.hasOwn(fields, width) && !problems.length) {
+    const derived = Math.floor(Math.sqrt(toInt(fields[width]) ** 2 + toInt(fields[height]) ** 2) + 0.5);
+    if (Object.hasOwn(fields, "dmm") && Math.abs(toInt(fields.dmm) - derived) > tolerance) problems.push("line.dmm:size_disagrees");
+    fields.dmm = String(derived);
+  }
+  if (options.caps) {
+    const have = new Set(options.caps);
+    for (const key of Object.keys(fields)) {
+      const row = SETUP_FIELDS[key], wordCap = row.word_caps?.[fields[key]];
+      if ((row.cap !== "baseline" && !have.has(row.cap)) || (wordCap && !have.has(wordCap))) { dropped.push(key); delete fields[key]; }
+    }
+  }
+  for (const row of SCHEMA.fields) {
+    if (needOf(row, fields.bus) === "required" && !Object.hasOwn(fields, row.key)) problems.push(`line.${row.key}:required`);
+  }
+  if (fields.bus) configProblems(fields, problems);
+  const line = KEYS.filter((key) => Object.hasOwn(fields, key)).map((key) => `${key}=${fields[key]}`).join(" ");
+  if (new TextEncoder().encode(line).length > BODY_MAX) problems.push("line:too_long");
+  const errors = [...new Set(problems)];
+  return { ok: errors.length === 0, errors, line: errors.length ? null : line, lacks: errors.length ? [] : lacksOf(fields), dropped };
+}
+
+/**
+ * `len=N` in front of a composed line, N its UTF-8 bytes: the panel (HW-147) refuses a line that arrives with a different count.
+ * @param {string} line
+ */
+export function sealLine(line) {
+  return `len=${new TextEncoder().encode(line).length} ${line}`;
 }
 
 // ---------------------------------------------------------------------------------------------- observations

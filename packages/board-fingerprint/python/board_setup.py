@@ -1,8 +1,11 @@
 """setup.js's twin: the setup line's fields, the obs/1 vocabulary, the rule table, the touch test's raw evidence
 (HW-75) and the touch transform it implies. Standard library only; held to the same vectors. @req SRV-35 @req SRV-36
-@req HW-75
+@req HW-75 @req HW-149
 """
 
+import json
+import math
+import os
 import re
 
 from board_fingerprint import secret_key
@@ -13,25 +16,16 @@ FIT_VERSION = "touch-fit/1"
 OBS_MAX = 32
 OBS_TEXT_MAX = 200
 EVENTS_MAX = 24
-LINE_MAX = 1024
 
 # ---------------------------------------------------------------------------------------------- the setup line
 
-B, I, L, S, R, P, H, F = "bool", "int", "list", "str", "rot", "power", "holds", "fit"
-SETUP_FIELDS = {
-    "id": [S], "ctrl": [S], "bus": [S, ["spi", "rgb", "qspi", "dsi", "i80"]], "w": [I], "h": [I], "dw": [I],
-    "sig": [L, 8], "data": [L, 16],
-    "bl_low": [B], "swap_xy": [B], "mirror_x": [B], "mirror_y": [B], "bgr": [B], "swap_bytes": [B], "invert": [B],
-    "rot": [R], "rotm": [R], "rotby": [S, ["auto", "controller", "cpu"]], "madctl": [I],
-    "tsda": [I], "tscl": [I], "trst": [I], "tctrl": [S], "tirq": [I], "tadr": [I], "tcs": [I], "tmiso": [I], "tcal": [F],
-    "wmm": [I], "hmm": [I], "dmm": [I], "pxa": [I], "pxby": [S, ["auto", "off", "stretch", "ppa"]], "shape": [S, ["rect", "round"]],
-    "epd": [S, ["proven", "tricolour"]], "epdopt": [S], "rgb": [L, 8], "rgbrst": [B], "bb": [I], "gap": [L, 2],
-    "ispi": [L, 3], "keys": [L, 6],
-    "dsi": [L, 4], "exp": [S], "expa": [I], "expbus": [L, 2], "expio": [L, 7], "explow": [I], "expup": [I], "exhold": [H],
-    "pwr": [P], "sdio": [L, 7], "batt": [L, 4],
-}
+# setup_fields.json: the schema the panel's table, both twins and the composers are held to (HW-149).
+SCHEMA = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "setup_fields.json")))
+LINE_MAX = SCHEMA["line_max"] - len(SCHEMA["verb"])  # a line body: the panel's 511 bytes hold the verb too
+BODY_MAX = SCHEMA["body_max"]
+SETUP_FIELDS = {row["key"]: row for row in SCHEMA["fields"]}
 KEYS = list(SETUP_FIELDS)
-PIN_FIELDS = ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio"]
+PIN_FIELDS = [row["key"] for row in SCHEMA["fields"] if row.get("pins")]
 # panel_setup.c's pwr= (board_io_power_parse): 1-4 GPIO:level pairs, GPIO 0-48 without a leading zero, each GPIO once.
 POWER = re.compile(r"(?:[0-9]|[1-3][0-9]|4[0-8]):[01](?:,(?:[0-9]|[1-3][0-9]|4[0-8]):[01]){0,3}")
 # panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once.
@@ -40,7 +34,7 @@ HOLDS = re.compile(rf"{HOLD}(?:,{HOLD}){{0,3}}")
 FORBIDDEN = {"mac", "ssid", "pass"}
 WORD = re.compile(r"[\x21-\x7e]{1,64}")
 INT = re.compile(r"-?(?:[0-9]{1,9}|0x[0-9a-fA-F]{1,8})")
-BOARD = re.compile(r"[A-Za-z0-9:_.-]{1,32}")
+BOARD = re.compile(r"[A-Za-z0-9:_.-]{1,31}")
 
 
 def _to_int(v):
@@ -56,29 +50,28 @@ def _fit_ok(v):
     return abs(x1 - x0) >= 400 and abs(y1 - y0) >= 400 and swap in (0, 1)
 
 
-def _value_ok(key, v):
-    spec = SETUP_FIELDS[key]
-    kind, arg = spec[0], spec[1] if len(spec) > 1 else None
-    if kind == B:
+def _value_ok(row, v):
+    """A value of its row's kind; the kinds' own checks are code (panel_setup.c's parsers), the sets and limits are the row's."""
+    kind = row["kind"]
+    if "words" in row:
+        return v in row["words"]
+    if kind == "bool":
         return v in ("0", "1")
-    if kind == I:
-        return INT.fullmatch(v) is not None
-    if kind == R:
-        return v in ("0", "90", "180", "270")
-    if kind == F:
-        return _fit_ok(v)
-    if kind == P:
+    if kind in ("int", "byte", "aspect"):
+        low, high = row.get("range", (None, None))
+        return INT.fullmatch(v) is not None and (low is None or low <= _to_int(v) <= high)
+    if kind == "power":
         gpios = [pair.split(":")[0] for pair in v.split(",")]
         return POWER.fullmatch(v) is not None and len(set(gpios)) == len(gpios)
-    if kind == H:
+    if kind == "fit":
+        return _fit_ok(v)
+    if kind == "holds":
         holds = [":".join(hold.split(":")[:2]) for hold in v.lower().split(",")]
         return HOLDS.fullmatch(v) is not None and len(set(holds)) == len(holds)
-    if kind == L:
+    if kind in ("list", "rgb"):
         parts = v.split(",")
-        return len(parts) <= arg and all(INT.fullmatch(p) for p in parts)
-    if isinstance(arg, list):
-        return v in arg
-    return WORD.fullmatch(v) is not None and '"' not in v and "\\" not in v
+        return (len(parts) == row["count"] if kind == "rgb" else len(parts) <= row["count"]) and all(INT.fullmatch(p) for p in parts)
+    return WORD.fullmatch(v) is not None and len(v) < row["size"] and '"' not in v and "\\" not in v
 
 
 def parse_line(line, pins=None):
@@ -96,11 +89,11 @@ def parse_line(line, pins=None):
             errors.append(f"line.{k}:{'forbidden' if secret_key(key) else 'unknown'}")
         elif key in fields:
             errors.append(f"line.{key}:repeated")
-        elif not _value_ok(key, value):
+        elif not _value_ok(SETUP_FIELDS[key], value):
             errors.append(f"line.{key}:value")
         else:
             fields[key] = value
-    if not fields.get("id") or not BOARD.fullmatch(fields["id"]):
+    if not fields.get("id") or not BOARD.fullmatch(fields["id"]) or len(fields["id"]) >= SETUP_FIELDS["id"]["size"]:
         errors.append("line.id:required")
     if pins:
         for key in PIN_FIELDS:
@@ -165,6 +158,121 @@ def apply_edits(line, edits):
     if not p["ok"]:
         return None
     return normalise_line(" ".join(f"{k}={v}" for k, v in {**p["fields"], **edits}.items()))
+
+
+# ---------------------------------------------------------------------------------------------- the composer
+
+
+def _need(row, bus):
+    need = row["need"]
+    return need if isinstance(need, str) else need.get(bus, need["*"])
+
+
+def _list_of(fields, key):
+    return [_to_int(item) for item in fields[key].split(",")] if key in fields else []
+
+
+def _wired(items, at):
+    return at < len(items) and items[at] >= 0
+
+
+def _config_problems(fields, problems):
+    """What the panel refuses of a whole line whose every field passed alone (panel_setup.c config_refused)."""
+    bus, sig, rgb, expio = fields["bus"], _list_of(fields, "sig"), _list_of(fields, "rgb"), _list_of(fields, "expio")
+    link, expander_pins = _list_of(fields, "dsi"), _list_of(fields, "expbus")
+    for key in ("w", "h", *(("dw",) if bus in ("i80", "rgb") else ())):
+        if key in fields and _to_int(fields[key]) <= 0:
+            problems.append(f"line.{key}:value")
+    minimum = SETUP_FIELDS["sig"]["min"].get(bus)
+    if "sig" in fields and minimum is not None:
+        if len(sig) < minimum:
+            problems.append("line.sig:too_short")
+        elif bus != "dsi" and not _wired(sig, 0):
+            problems.append("line.sig:unwired")
+    if bus in ("rgb", "dsi"):
+        if "rgb" in fields and rgb[0] <= 0:
+            problems.append("line.rgb:value")
+        if bus == "dsi" and "dsi" in fields and not (link[0] > 0 and link[1] > 0):
+            problems.append("line.dsi:value")
+    if bus == "rgb":
+        if "sig" in fields and not (_wired(sig, 1) and _wired(sig, 2) and _wired(sig, 3)):
+            problems.append("line.sig:unwired")
+        expander_bus = "exp" in fields and _wired(expio, 4) and _wired(expio, 5) and _wired(expio, 6)
+        init_bus = _list_of(fields, "ispi")
+        if fields.get("ctrl", "").lower().startswith("st7701") and not expander_bus and not all(_wired(init_bus, at) for at in range(3)):
+            problems.append("line.ispi:required")
+    if "exp" in fields and not (_wired(expander_pins, 0) and _wired(expander_pins, 1)):
+        problems.append("line.expbus:required")
+    if fields.get("epd") == "tricolour" and fields.get("epdopt") not in ("bwr", "bwy"):
+        problems.append("line.epdopt:required")
+
+
+def _lacks(fields):
+    """The fields a board should state and the line lacks, with what the panel does without them: [{field, why}]."""
+    lacks, grouped = [], set()
+    for name, group in SCHEMA["groups"].items():
+        grouped.update(key for keys in group["any"] for key in keys)
+        if not any(all(key in fields for key in keys) for keys in group["any"]):
+            lacks.append({"field": name, "why": group["lack"]})
+    for row in SCHEMA["fields"]:
+        if _need(row, fields.get("bus")) != "expected" or row["key"] in grouped:
+            continue
+        if row["key"] not in fields or (row.get("complete") and any(item < 0 for item in _list_of(fields, row["key"]))):
+            lacks.append({"field": row["key"], "why": row.get("lack", "")})
+    for rule in SCHEMA["expect_with"]:
+        if any(key in fields for key in rule["when"]):
+            lacks.extend({"field": key, "why": rule["lack"]} for key in rule["keys"] if key not in fields)
+    return lacks
+
+
+def compose_line(fields_in, caps=None):
+    """The setup line for a board's fields (key -> string, number, boolean or a list of them) -> {ok, errors, line, lacks, dropped}:
+    the schema's order, `dmm` derived whenever a size is stated, every field the bus requires present, the line the panel accepts.
+    `lacks` is what a board should state and the line omits; `caps` (the image's setup_<key> capabilities) drops what it does not
+    read into `dropped`. The body is at most BODY_MAX bytes: the sender adds mac=, fp= and share=, then seal_line."""
+    def text(value):
+        if isinstance(value, (list, tuple)):
+            return ",".join(str(item) for item in value)
+        return str(int(value)) if isinstance(value, bool) else str(value)
+
+    parsed = parse_line(" ".join(f"{key}={text(value)}" for key, value in fields_in.items() if value is not None))
+    if not parsed["ok"]:
+        return {"ok": False, "errors": parsed["errors"], "line": None, "lacks": [], "dropped": []}
+    fields, problems, dropped = parsed["fields"], [], []
+    derive = SCHEMA["derive"]["dmm"]
+    width, height = derive["from"]
+    for key in (width, height):
+        if key in fields and not 0 < _to_int(fields[key]) <= derive["limit_mm"]:
+            problems.append(f"line.{key}:value")
+    if (width in fields) != (height in fields):
+        problems.append(f"line.{height if width in fields else width}:required")
+    elif width in fields and not problems:
+        derived = math.floor(math.sqrt(_to_int(fields[width]) ** 2 + _to_int(fields[height]) ** 2) + 0.5)
+        if "dmm" in fields and abs(_to_int(fields["dmm"]) - derived) > derive["tolerance_mm"]:
+            problems.append("line.dmm:size_disagrees")
+        fields["dmm"] = str(derived)
+    if caps is not None:
+        for key in list(fields):
+            row = SETUP_FIELDS[key]
+            word_cap = row.get("word_caps", {}).get(fields[key])
+            if (row["cap"] != "baseline" and row["cap"] not in caps) or (word_cap and word_cap not in caps):
+                dropped.append(key)
+                del fields[key]
+    for row in SCHEMA["fields"]:
+        if _need(row, fields.get("bus")) == "required" and row["key"] not in fields:
+            problems.append(f"line.{row['key']}:required")
+    if "bus" in fields:
+        _config_problems(fields, problems)
+    line = " ".join(f"{key}={fields[key]}" for key in KEYS if key in fields)
+    if len(line.encode()) > BODY_MAX:
+        problems.append("line:too_long")
+    errors = list(dict.fromkeys(problems))
+    return {"ok": not errors, "errors": errors, "line": None if errors else line, "lacks": [] if errors else _lacks(fields), "dropped": dropped}
+
+
+def seal_line(line):
+    """`len=N` in front of a composed line, N its UTF-8 bytes: the panel (HW-147) refuses a line that arrives with a different count."""
+    return f"len={len(line.encode())} {line}"
 
 
 # ---------------------------------------------------------------------------------------------- observations

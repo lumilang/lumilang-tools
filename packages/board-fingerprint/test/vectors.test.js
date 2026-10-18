@@ -68,6 +68,10 @@ const groups = {
   confirmation_weight: (c) => bf.confirmationWeight(c.in),
   promote: (c) => bf.promote(c.in.confirmations, bf.loadLibrary(libs[c.in.library]).library),
   setup_line: (c) => ({ parse: bs.parseLine(c.in.line, "pins" in c.in ? bf.parsePins(c.in.pins) : null), normalised: bs.normaliseLine(c.in.line) }),
+  compose_line: (c) => {
+    const composed = bs.composeLine(c.in.fields, c.in.caps ? { caps: c.in.caps } : {});
+    return { compose: composed, sealed: composed.ok ? bs.sealLine(composed.line) : null };
+  },
   observations: (c) => bs.checkObservations(c.in),
   setup_rules: (c) => bs.nextLine(c.in.line, c.in.observations),
   touch_evidence: (c) => bs.checkEvidence(c.in),
