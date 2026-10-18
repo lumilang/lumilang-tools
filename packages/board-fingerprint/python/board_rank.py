@@ -33,7 +33,8 @@ def _chip_kind(chip):
     return {"ESP32": "esp32", "ESP32-S2": "s2s3", "ESP32-S3": "s3", "ESP32-P4": "p4"}.get(chip, "spi-only")
 
 
-def bus_drivable(bus, chip):
+def probe_draws(bus, chip):
+    """Whether the detection probe can draw a test image on a bus of a chip: false on every P4 bus, and on a bus the probe's image has no code for."""
     k = _chip_kind(chip)
     if k == "p4":
         return False
@@ -47,8 +48,39 @@ def bus_drivable(bus, chip):
 
 
 def offerable(bus, chip):
-    """A bus the probe cannot drive but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4."""
-    return bus_drivable(bus, chip) or _chip_kind(chip) == "p4"
+    """A bus the probe cannot draw on but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4."""
+    return probe_draws(bus, chip) or _chip_kind(chip) == "p4"
+
+
+# The chips the panel and probe images are built for (build.yml, plugin/targets.json), and the buses each chip's LCD peripherals carry (soc_caps.h).
+BUILT_CHIPS = ("ESP32", "ESP32-S3", "ESP32-C3", "ESP32-P4")
+BUS_CHIPS = {"i80": ("ESP32", "ESP32-S3", "ESP32-P4"), "rgb": ("ESP32-S3", "ESP32-P4"), "dsi": ("ESP32-P4",)}
+# What panel_display.c drives from a setup line, by bus and controller prefix (tools/mksite.py PANEL_DRIVES; display-fleet's test ties the two).
+PANEL_DRIVES = {
+    "i80": ("ILI9341", "ILI9342", "ILI9488", "ST7789", "ST7796"),
+    "spi": ("ILI9341", "ILI9342", "SSD1683", "UC8179", "GC9A01", "ST7789", "ST7796", "ST7735"),
+    "qspi": ("AXS15231B", "SH8601", "CO5300"),
+    "rgb": ("ST7701", "ST7262", "EK9716"),
+    "dsi": ("EK79007", "JD9365", "JD9165", "ILI9881C", "ST7703", "ST7123", "ST7121", "ST7701"),
+}
+# The driver combinations the panel image refuses (experimental_boards.py DRIVER_WHY).
+REFUSED = {"spi": ("ILI9488", "SSD1683X2")}
+
+
+def firmware_drives(bus, chip, controller):
+    """Whether some firmware in this repository drives a display of this controller on this bus of this chip, whatever the probe can draw (SRV-95). A name listing several controllers is told apart only by reading the panel, which no firmware does yet."""
+    if chip not in BUILT_CHIPS or bus not in PANEL_DRIVES or (bus in BUS_CHIPS and chip not in BUS_CHIPS[bus]):
+        return False
+    names = [name.strip() for name in re.split(r"[/+,]| OR ", str(controller or "").upper())]
+    known = [prefix for prefixes in PANEL_DRIVES.values() for prefix in prefixes]
+    families = set()
+    for name in names:
+        prefix = next((candidate for candidate in known if name.startswith(candidate)), None)
+        if prefix:
+            families.add("ILI9341" if prefix == "ILI9342" else prefix)
+    if len(families) > 1 or any(names[0].startswith(prefix) for prefix in REFUSED.get(bus, ())):
+        return False
+    return any(names[0].startswith(prefix) for prefix in PANEL_DRIVES[bus])
 
 
 def _bl_slot(bus):
@@ -181,7 +213,7 @@ def _score(c, inv, gate_bus, driving=False):
         return {"score": -1, "why": why, "pin": pin}
     if not _map_drivable(c):
         return no("degenerate")
-    if gate_bus and not bus_drivable(c["bus"], inv["chip"]):
+    if gate_bus and not probe_draws(c["bus"], inv["chip"]):
         return no("bus")
     taken = set(inv.get("taken") or [])
     s = credited = 0
@@ -487,7 +519,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     confirmed = [_touch_confirmed(c, files.get(c["id"]) or c, inv, corpus["refs"]) for c in C]
     for i, c in enumerate(C):
         # A P4's pins cannot be probed: its boards are offered on a chip and an I2C answer that both agree, never on pins.
-        if score[i] >= 0 and not bus_drivable(c["bus"], inv["chip"]) and not (agreements[i]["aspects"]["chip"] == "agree" and agreements[i]["aspects"]["i2c"] == "agree"):
+        if score[i] >= 0 and not probe_draws(c["bus"], inv["chip"]) and not (agreements[i]["aspects"]["chip"] == "agree" and agreements[i]["aspects"]["i2c"] == "agree"):
             score[i] = -1
     for i, c in enumerate(C):
         if score[i] >= 0 and agreements[i]["contradictions"]:
@@ -554,7 +586,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
             order.append(best)
             src.append("pin inventory" if best in pin_first else "corpus")
         return order, [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
-                        "source": src[k], "also_known_as": C[i]["aliases"], **({} if bus_drivable(C[i]["bus"], inv["chip"]) else {"drivable": False}), "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
+                        "source": src[k], "also_known_as": C[i]["aliases"], **({} if probe_draws(C[i]["bus"], inv["chip"]) else {"probe_draws": False}), **({} if firmware_drives(C[i]["bus"], inv["chip"], C[i]["controller"]) else {"drivable": False}), "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
                         **({"i2c_seen": agreements[i]["i2c_seen"]} if agreements[i]["i2c_seen"] else {}), "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
     order, candidates = shortlist()
@@ -569,7 +601,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     if not candidates:
         best = -1
         for c in C:
-            if bus_drivable(c["bus"], inv["chip"]) or (matched and not _agrees(c, matched)):
+            if probe_draws(c["bus"], inv["chip"]) or (matched and not _agrees(c, matched)):
                 continue
             s = _score(c, inv, False)["score"]
             if s > best:
@@ -946,7 +978,7 @@ def line_fit(fields, inv):
         return {"version": LINE_FIT_VERSION, "fit": False, "score": -1, "why": why, "pin": pin, "touch": touch}
 
     bus = fields.get("bus", "spi")
-    if bus in ("spi", "i80", "rgb") and not bus_drivable(bus, inv.get("chip")):
+    if bus in ("spi", "i80", "rgb") and not probe_draws(bus, inv.get("chip")):
         return no("bus")
     sig = _list_of(fields.get("sig"), 8)
     data = _list_of(fields.get("data"), 16)[:max(0, _integer(fields.get("dw", "0")))]
