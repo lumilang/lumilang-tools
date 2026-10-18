@@ -9,14 +9,15 @@ const cases = (n) => JSON.parse(readFileSync(new URL(`../vectors/${n}.json`, imp
 
 test("the bench library loads whole", () => {
   assert.equal(lib.ok, true, lib.errors.join("; "));
-  assert.deepEqual(Object.keys(lib.library.boards).sort(),
-    ["corpus:esp32_4827s043c", "corpus:ttgo_t4_display", "dlc35010r", "esp32-4848s040c", "nm-epd-420"]);
+  const files = readdirSync(new URL("../library/samples/", import.meta.url)).filter((name) => name.endsWith(".json"));
+  assert.deepEqual(Object.keys(lib.library.boards).sort(), [...new Set(files.map((name) => name.split("--")[0].replace(/^corpus_/, "corpus:")))].sort());
 });
 
 test("every bench scan matches its own board, and a board left out is never matched to another", () => {
   for (const c of cases("match_bench")) {
     if (c.name.endsWith("its sample left out") && c.out.best !== null && c.truth) {
       if (c.truth === "corpus:ttgo_t4_display") continue; // the only ESP32 sample: nothing left to match
+      if (lib.library.boards[c.truth].samples.length < 2) continue; // a board of one sample has none left
       assert.equal(c.out.decision, "match", c.name);
       assert.equal(c.out.best, c.truth, c.name);
     }

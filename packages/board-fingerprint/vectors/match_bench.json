@@ -58,13 +58,13 @@
     "candidates": [
      {
       "board": "corpus:esp32_4827s043c",
-      "L": 1673,
+      "L": 1572,
       "p": 1.0,
-      "e": 2164,
-      "prior": -491,
+      "e": 2104,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 1710,
+       "pins": 1650,
        "mv": 118,
        "decay": 0,
        "i2c": 140,
@@ -78,14 +78,35 @@
       "sample": "2026-09-18-inv"
      },
      {
-      "board": "esp32-4848s040c",
-      "L": -3422,
+      "board": "trmnl-og-75",
+      "L": -2861,
       "p": 0.0,
-      "e": -2931,
-      "prior": -491,
+      "e": -2329,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2562,
+       "pins": -1842,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.883333,
+      "loaded": 12,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -3509,
+      "p": 0.0,
+      "e": -2977,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2608,
        "mv": 118,
        "decay": 0,
        "i2c": 0,
@@ -100,13 +121,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -4568,
+      "L": -4633,
       "p": 0.0,
-      "e": -4077,
-      "prior": -491,
+      "e": -4101,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -3590,
+       "pins": -3614,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -178,18 +199,39 @@
     "library": "2026.10.17.1",
     "decision": "new",
     "reason": "evidence",
-    "best": "esp32-4848s040c",
+    "best": "trmnl-og-75",
     "p_new": 1.0,
     "candidates": [
      {
-      "board": "esp32-4848s040c",
-      "L": -3363,
+      "board": "trmnl-og-75",
+      "L": -2820,
       "p": 0.0,
-      "e": -2931,
-      "prior": -432,
+      "e": -2329,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -2562,
+       "pins": -1842,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.883333,
+      "loaded": 12,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -3468,
+      "p": 0.0,
+      "e": -2977,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2608,
        "mv": 118,
        "decay": 0,
        "i2c": 0,
@@ -204,13 +246,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -4509,
+      "L": -4592,
       "p": 0.0,
-      "e": -4077,
-      "prior": -432,
+      "e": -4101,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -3590,
+       "pins": -3614,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -314,13 +356,13 @@
     "candidates": [
      {
       "board": "corpus:esp32_4827s043c",
-      "L": 1673,
+      "L": 1572,
       "p": 1.0,
-      "e": 2164,
-      "prior": -491,
+      "e": 2104,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 1710,
+       "pins": 1650,
        "mv": 118,
        "decay": 0,
        "i2c": 140,
@@ -334,14 +376,35 @@
       "sample": "2026-09-14-inv"
      },
      {
-      "board": "esp32-4848s040c",
-      "L": -3422,
+      "board": "trmnl-og-75",
+      "L": -2861,
       "p": 0.0,
-      "e": -2931,
-      "prior": -491,
+      "e": -2329,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2562,
+       "pins": -1842,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.883333,
+      "loaded": 12,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -3509,
+      "p": 0.0,
+      "e": -2977,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2608,
        "mv": 118,
        "decay": 0,
        "i2c": 0,
@@ -356,13 +419,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -4568,
+      "L": -4633,
       "p": 0.0,
-      "e": -4077,
-      "prior": -491,
+      "e": -4101,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -3590,
+       "pins": -3614,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -434,18 +497,39 @@
     "library": "2026.10.17.1",
     "decision": "new",
     "reason": "evidence",
-    "best": "esp32-4848s040c",
+    "best": "trmnl-og-75",
     "p_new": 1.0,
     "candidates": [
      {
-      "board": "esp32-4848s040c",
-      "L": -3363,
+      "board": "trmnl-og-75",
+      "L": -2820,
       "p": 0.0,
-      "e": -2931,
-      "prior": -432,
+      "e": -2329,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -2562,
+       "pins": -1842,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.883333,
+      "loaded": 12,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -3468,
+      "p": 0.0,
+      "e": -2977,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2608,
        "mv": 118,
        "decay": 0,
        "i2c": 0,
@@ -460,13 +544,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -4509,
+      "L": -4592,
       "p": 0.0,
-      "e": -4077,
-      "prior": -432,
+      "e": -4101,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -3590,
+       "pins": -3614,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -565,20 +649,20 @@
     "decision": "match",
     "best": "corpus:esp32_4827s043c",
     "d": 0.0625,
-    "p": 1.0,
+    "p": 0.999,
     "unit": "seen",
     "variant": "same",
-    "p_new": 0.0,
+    "p_new": 0.001,
     "candidates": [
      {
       "board": "corpus:esp32_4827s043c",
-      "L": 1215,
-      "p": 1.0,
-      "e": 1706,
-      "prior": -491,
+      "L": 1074,
+      "p": 0.999,
+      "e": 1606,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 1510,
+       "pins": 1410,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -592,14 +676,35 @@
       "sample": "2026-09-14-inv"
      },
      {
-      "board": "esp32-4848s040c",
-      "L": -3302,
+      "board": "trmnl-og-75",
+      "L": -3053,
       "p": 0.0,
-      "e": -2811,
-      "prior": -491,
+      "e": -2521,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2324,
+       "pins": -1894,
+       "mv": 0,
+       "decay": -140,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.40119,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -3428,
+      "p": 0.0,
+      "e": -2896,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2409,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -614,13 +719,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -4685,
+      "L": -4785,
       "p": 0.0,
-      "e": -4194,
-      "prior": -491,
+      "e": -4253,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -3707,
+       "pins": -3766,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -694,18 +799,39 @@
     "library": "2026.10.17.1",
     "decision": "new",
     "reason": "evidence",
-    "best": "esp32-4848s040c",
+    "best": "trmnl-og-75",
     "p_new": 1.0,
     "candidates": [
      {
-      "board": "esp32-4848s040c",
-      "L": -3243,
+      "board": "trmnl-og-75",
+      "L": -3012,
       "p": 0.0,
-      "e": -2811,
-      "prior": -432,
+      "e": -2521,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -2324,
+       "pins": -1894,
+       "mv": 0,
+       "decay": -140,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.40119,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -3387,
+      "p": 0.0,
+      "e": -2896,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2409,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -720,13 +846,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -4626,
+      "L": -4744,
       "p": 0.0,
-      "e": -4194,
-      "prior": -432,
+      "e": -4253,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -3707,
+       "pins": -3766,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -993,13 +1119,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 3278,
+      "L": 3373,
       "p": 1.0,
-      "e": 3769,
-      "prior": -491,
+      "e": 3905,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 1062,
        "decay": 0,
        "i2c": 0,
@@ -1014,13 +1140,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -1917,
+      "L": -1820,
       "p": 0.0,
-      "e": -1426,
-      "prior": -491,
+      "e": -1288,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1035,13 +1161,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2609,
+      "L": -2525,
       "p": 0.0,
-      "e": -2118,
-      "prior": -491,
+      "e": -1993,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1053,6 +1179,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3892,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -1109,13 +1256,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": -1858,
+      "L": -1779,
       "p": 0.0,
-      "e": -1426,
-      "prior": -432,
+      "e": -1288,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1130,13 +1277,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2550,
+      "L": -2484,
       "p": 0.0,
-      "e": -2118,
-      "prior": -432,
+      "e": -1993,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1148,6 +1295,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3851,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -1231,13 +1399,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 3278,
+      "L": 3373,
       "p": 1.0,
-      "e": 3769,
-      "prior": -491,
+      "e": 3905,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 1062,
        "decay": 0,
        "i2c": 0,
@@ -1252,13 +1420,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -1917,
+      "L": -1820,
       "p": 0.0,
-      "e": -1426,
-      "prior": -491,
+      "e": -1288,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1273,13 +1441,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2609,
+      "L": -2525,
       "p": 0.0,
-      "e": -2118,
-      "prior": -491,
+      "e": -1993,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1291,6 +1459,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3892,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -1347,13 +1536,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": -1858,
+      "L": -1779,
       "p": 0.0,
-      "e": -1426,
-      "prior": -432,
+      "e": -1288,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1368,13 +1557,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2550,
+      "L": -2484,
       "p": 0.0,
-      "e": -2118,
-      "prior": -432,
+      "e": -1993,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1386,6 +1575,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3851,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -1469,13 +1679,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 3278,
+      "L": 3373,
       "p": 1.0,
-      "e": 3769,
-      "prior": -491,
+      "e": 3905,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 1062,
        "decay": 0,
        "i2c": 0,
@@ -1490,13 +1700,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -1917,
+      "L": -1820,
       "p": 0.0,
-      "e": -1426,
-      "prior": -491,
+      "e": -1288,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1511,13 +1721,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2609,
+      "L": -2525,
       "p": 0.0,
-      "e": -2118,
-      "prior": -491,
+      "e": -1993,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1529,6 +1739,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3892,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -1585,13 +1816,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": -1858,
+      "L": -1779,
       "p": 0.0,
-      "e": -1426,
-      "prior": -432,
+      "e": -1288,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1606,13 +1837,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2550,
+      "L": -2484,
       "p": 0.0,
-      "e": -2118,
-      "prior": -432,
+      "e": -1993,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1624,6 +1855,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3851,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -1718,13 +1970,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 2216,
+      "L": 2311,
       "p": 1.0,
-      "e": 2707,
-      "prior": -491,
+      "e": 2843,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1739,13 +1991,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -1740,
+      "L": -1638,
       "p": 0.0,
-      "e": -1249,
-      "prior": -491,
+      "e": -1106,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1445,
+       "pins": -1302,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1760,13 +2012,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2749,
+      "L": -2665,
       "p": 0.0,
-      "e": -2258,
-      "prior": -491,
+      "e": -2133,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": -140,
        "i2c": 0,
@@ -1778,6 +2030,27 @@
       "decay": true,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3962,
+      "p": 0.0,
+      "e": -3430,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": -70,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.259524,
+      "loaded": 20,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -1845,13 +2118,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": -1681,
+      "L": -1597,
       "p": 0.0,
-      "e": -1249,
-      "prior": -432,
+      "e": -1106,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1445,
+       "pins": -1302,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1866,13 +2139,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2690,
+      "L": -2624,
       "p": 0.0,
-      "e": -2258,
-      "prior": -432,
+      "e": -2133,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": -140,
        "i2c": 0,
@@ -1884,6 +2157,27 @@
       "decay": true,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3921,
+      "p": 0.0,
+      "e": -3430,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": -70,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.259524,
+      "loaded": 20,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -1978,13 +2272,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 2216,
+      "L": 2311,
       "p": 1.0,
-      "e": 2707,
-      "prior": -491,
+      "e": 2843,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -1999,13 +2293,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -1740,
+      "L": -1638,
       "p": 0.0,
-      "e": -1249,
-      "prior": -491,
+      "e": -1106,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1445,
+       "pins": -1302,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2020,13 +2314,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2749,
+      "L": -2665,
       "p": 0.0,
-      "e": -2258,
-      "prior": -491,
+      "e": -2133,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": -140,
        "i2c": 0,
@@ -2038,6 +2332,27 @@
       "decay": true,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3962,
+      "p": 0.0,
+      "e": -3430,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": -70,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.259524,
+      "loaded": 20,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -2105,13 +2420,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": -1681,
+      "L": -1597,
       "p": 0.0,
-      "e": -1249,
-      "prior": -432,
+      "e": -1106,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1445,
+       "pins": -1302,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2126,13 +2441,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2690,
+      "L": -2624,
       "p": 0.0,
-      "e": -2258,
-      "prior": -432,
+      "e": -2133,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": -140,
        "i2c": 0,
@@ -2144,6 +2459,27 @@
       "decay": true,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3921,
+      "p": 0.0,
+      "e": -3430,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": -70,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.259524,
+      "loaded": 20,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -2238,13 +2574,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 2216,
+      "L": 2311,
       "p": 1.0,
-      "e": 2707,
-      "prior": -491,
+      "e": 2843,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2259,13 +2595,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -1740,
+      "L": -1638,
       "p": 0.0,
-      "e": -1249,
-      "prior": -491,
+      "e": -1106,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1445,
+       "pins": -1302,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2280,13 +2616,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2828,
+      "L": -2744,
       "p": 0.0,
-      "e": -2337,
-      "prior": -491,
+      "e": -2212,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -1850,
+       "pins": -1725,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2298,6 +2634,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-14-inv"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3962,
+      "p": 0.0,
+      "e": -3430,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": -70,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.259524,
+      "loaded": 20,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -2365,13 +2722,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": -1681,
+      "L": -1597,
       "p": 0.0,
-      "e": -1249,
-      "prior": -432,
+      "e": -1106,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1445,
+       "pins": -1302,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2386,13 +2743,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2690,
+      "L": -2624,
       "p": 0.0,
-      "e": -2258,
-      "prior": -432,
+      "e": -2133,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": -140,
        "i2c": 0,
@@ -2404,6 +2761,27 @@
       "decay": true,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3921,
+      "p": 0.0,
+      "e": -3430,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": -70,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.259524,
+      "loaded": 20,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -2434,6 +2812,492 @@
       "corpus:dfrobot_firebeetle2_esp32s3",
       "corpus:dfrobot_lorawan_esp32s3",
       "corpus:dfrobot_romeo_esp32s3"
+     ]
+    }
+   },
+   "truth": null
+  },
+  {
+   "name": "bench m5stack-tab5 2026-10-17-decay, its sample left out",
+   "in": {
+    "library": "bench",
+    "exclude": {
+     "sample": "2026-10-17-decay"
+    },
+    "record": {
+     "t": "fp",
+     "v": 4,
+     "src": "probe",
+     "fw": "e916077",
+     "fwk": "probe",
+     "chip": "ESP32-P4",
+     "rev": 103,
+     "cores": 2,
+     "cpu_mhz": 360,
+     "pkg": 0,
+     "blk": 3,
+     "strap": 524,
+     "rst": 23,
+     "flash": {
+      "mb": 16,
+      "mfr": "46",
+      "dev": "4018"
+     },
+     "psram": {
+      "mb": 32,
+      "mode": "hex",
+      "vid": null,
+      "src": "mr"
+     },
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "usb": {
+      "vid": 12346,
+      "pid": 4097
+     },
+     "pins": "0=F10 1=F10 2=F10 3=F10 4=F10 5=F10 6=F10 7=F10 8=H11 9=H11 10=H11 11=H11 12=H11 13=H11 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=F10:3341,4,1533~4 21=H11:3341,3339,3349~10 22=L00:399,3,303~1 23=H11:3342,3073,3116~10 24=R-- 25=R-- 26=F10 27=F10 28=L00 29=F10 30=F10 31=H11 32=H11 33=F10 34=L00 35=H11 36=H11 37=R-- 38=R-- 39=H11 40=H11 41=H11 42=H11 43=H11 44=H11 45=F10 46=F10 47=F10 48=F10 49=F10:3352,5,1532~5 50=F10:3347,5,1493~2 51=F10:3345,5,1543~7 52=F10:3347,5,1526~0 53=F10:3344,5,1535~4 54=R--",
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "curve_fitting",
+       "curve_fitting"
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": true,
+      "ref": {
+       "dn": 4,
+       "up": 3341,
+       "pin": 20,
+       "both": 1533
+      }
+     },
+     "temp_dc": 235,
+     "decay": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "method": "reg",
+      "input": "dedic",
+      "polls": 64,
+      "poll_cyc": 521,
+      "floor_cyc": 198,
+      "pins": "0=u265d224a0b0i1 1=u256d236a0b0i1 2=u248d214a0b0i1 3=u234d212a0b0i1 4=u234d212a0b0i1 5=u250d228a0b0i1 6=u246d226a0b0i1 7=u228d204a0b0i1 20=u230d216f111a0b1i0 26=u198d174a0b0i1 27=u202d220r19a1b0i1 29=u214d214r19a1b0i1 30=u226d192a0b0i0 33=u220d196a0b0i0 45=u234d210a0b0i0 46=u201d180a0b0i0 47=u257d228a0b0i0 48=u245d220a0b0i1"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       20,
+       26,
+       27,
+       29,
+       30,
+       33,
+       45,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        4,
+        [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ]
+       ],
+       [
+        4,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         0
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        4,
+        [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ]
+       ],
+       [
+        4,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "i2c": []
+    },
+    "can": []
+   },
+   "out": {
+    "matcher": "0.6.0",
+    "qs": 2,
+    "v": 4,
+    "library": "2026.10.17.1",
+    "decision": "new",
+    "reason": "chip",
+    "best": null,
+    "p_new": null,
+    "candidates": [],
+    "next": "questions",
+    "question": {
+     "id": "shape",
+     "text": "What shape is the screen?",
+     "answers": [
+      "rect",
+      "square",
+      "round",
+      "dont_know"
+     ],
+     "gain": 0.548116,
+     "left": 18.151026
+    },
+    "pool": {
+     "size": 24,
+     "ids": [
+      "corpus:elecrow_crowpanel_advanced_5_p4",
+      "corpus:elecrow_crowpanel_advanced_7_p4",
+      "corpus:elecrow_crowpanel_advanced_9_p4",
+      "corpus:esp32_p4_eye",
+      "corpus:esp32_p4_function_ev_board",
+      "corpus:esp32_p4_function_ev_board_hdmi",
+      "corpus:esp32_p4_function_ev_board_ili9881c",
+      "corpus:esp32p4_4ds_mipi",
+      "corpus:esp32p4_4ds_mipi_round",
+      "corpus:elecrow_crowpanel_101_p4",
+      "corpus:guition_jc4880p443",
+      "corpus:seeed_reterminal_d1001"
+     ]
+    }
+   },
+   "truth": "m5stack-tab5"
+  },
+  {
+   "name": "bench m5stack-tab5 2026-10-17-decay, its board left out",
+   "in": {
+    "library": "bench",
+    "exclude": {
+     "board": "m5stack-tab5"
+    },
+    "record": {
+     "t": "fp",
+     "v": 4,
+     "src": "probe",
+     "fw": "e916077",
+     "fwk": "probe",
+     "chip": "ESP32-P4",
+     "rev": 103,
+     "cores": 2,
+     "cpu_mhz": 360,
+     "pkg": 0,
+     "blk": 3,
+     "strap": 524,
+     "rst": 23,
+     "flash": {
+      "mb": 16,
+      "mfr": "46",
+      "dev": "4018"
+     },
+     "psram": {
+      "mb": 32,
+      "mode": "hex",
+      "vid": null,
+      "src": "mr"
+     },
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "usb": {
+      "vid": 12346,
+      "pid": 4097
+     },
+     "pins": "0=F10 1=F10 2=F10 3=F10 4=F10 5=F10 6=F10 7=F10 8=H11 9=H11 10=H11 11=H11 12=H11 13=H11 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=F10:3341,4,1533~4 21=H11:3341,3339,3349~10 22=L00:399,3,303~1 23=H11:3342,3073,3116~10 24=R-- 25=R-- 26=F10 27=F10 28=L00 29=F10 30=F10 31=H11 32=H11 33=F10 34=L00 35=H11 36=H11 37=R-- 38=R-- 39=H11 40=H11 41=H11 42=H11 43=H11 44=H11 45=F10 46=F10 47=F10 48=F10 49=F10:3352,5,1532~5 50=F10:3347,5,1493~2 51=F10:3345,5,1543~7 52=F10:3347,5,1526~0 53=F10:3344,5,1535~4 54=R--",
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "curve_fitting",
+       "curve_fitting"
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": true,
+      "ref": {
+       "dn": 4,
+       "up": 3341,
+       "pin": 20,
+       "both": 1533
+      }
+     },
+     "temp_dc": 235,
+     "decay": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "method": "reg",
+      "input": "dedic",
+      "polls": 64,
+      "poll_cyc": 521,
+      "floor_cyc": 198,
+      "pins": "0=u265d224a0b0i1 1=u256d236a0b0i1 2=u248d214a0b0i1 3=u234d212a0b0i1 4=u234d212a0b0i1 5=u250d228a0b0i1 6=u246d226a0b0i1 7=u228d204a0b0i1 20=u230d216f111a0b1i0 26=u198d174a0b0i1 27=u202d220r19a1b0i1 29=u214d214r19a1b0i1 30=u226d192a0b0i0 33=u220d196a0b0i0 45=u234d210a0b0i0 46=u201d180a0b0i0 47=u257d228a0b0i0 48=u245d220a0b0i1"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       20,
+       26,
+       27,
+       29,
+       30,
+       33,
+       45,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        4,
+        [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ]
+       ],
+       [
+        4,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         0
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        4,
+        [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ]
+       ],
+       [
+        4,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         20,
+         26,
+         27,
+         29,
+         30,
+         33,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "i2c": []
+    },
+    "can": []
+   },
+   "out": {
+    "matcher": "0.6.0",
+    "qs": 2,
+    "v": 4,
+    "library": "2026.10.17.1",
+    "decision": "new",
+    "reason": "chip",
+    "best": null,
+    "p_new": null,
+    "candidates": [],
+    "next": "questions",
+    "question": {
+     "id": "shape",
+     "text": "What shape is the screen?",
+     "answers": [
+      "rect",
+      "square",
+      "round",
+      "dont_know"
+     ],
+     "gain": 0.548116,
+     "left": 18.151026
+    },
+    "pool": {
+     "size": 24,
+     "ids": [
+      "corpus:elecrow_crowpanel_advanced_5_p4",
+      "corpus:elecrow_crowpanel_advanced_7_p4",
+      "corpus:elecrow_crowpanel_advanced_9_p4",
+      "corpus:esp32_p4_eye",
+      "corpus:esp32_p4_function_ev_board",
+      "corpus:esp32_p4_function_ev_board_hdmi",
+      "corpus:esp32_p4_function_ev_board_ili9881c",
+      "corpus:esp32p4_4ds_mipi",
+      "corpus:esp32p4_4ds_mipi_round",
+      "corpus:elecrow_crowpanel_101_p4",
+      "corpus:guition_jc4880p443",
+      "corpus:seeed_reterminal_d1001"
      ]
     }
    },
@@ -2487,13 +3351,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": 4640,
+      "L": 4748,
       "p": 1.0,
-      "e": 5131,
-      "prior": -491,
+      "e": 5280,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 3519,
+       "pins": 3668,
        "mv": 1416,
        "decay": 0,
        "i2c": 0,
@@ -2508,13 +3372,13 @@
      },
      {
       "board": "esp32-4848s040c",
-      "L": -1029,
+      "L": -926,
       "p": 0.0,
-      "e": -538,
-      "prior": -491,
+      "e": -394,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -734,
+       "pins": -590,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2528,14 +3392,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "corpus:esp32_4827s043c",
-      "L": -3031,
+      "board": "trmnl-og-75",
+      "L": -2829,
       "p": 0.0,
-      "e": -2540,
-      "prior": -491,
+      "e": -2297,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2053,
+       "pins": -1810,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2936,
+      "p": 0.0,
+      "e": -2404,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -1917,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2599,17 +3484,17 @@
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
-    "p_new": 0.999,
+    "p_new": 0.998,
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": -970,
-      "p": 0.001,
-      "e": -538,
-      "prior": -432,
+      "L": -885,
+      "p": 0.002,
+      "e": -394,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -734,
+       "pins": -590,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2623,14 +3508,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "corpus:esp32_4827s043c",
-      "L": -2972,
+      "board": "trmnl-og-75",
+      "L": -2788,
       "p": 0.0,
-      "e": -2540,
-      "prior": -432,
+      "e": -2297,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -2053,
+       "pins": -1810,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2895,
+      "p": 0.0,
+      "e": -2404,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -1917,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2725,13 +3631,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": 4640,
+      "L": 4748,
       "p": 1.0,
-      "e": 5131,
-      "prior": -491,
+      "e": 5280,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 3519,
+       "pins": 3668,
        "mv": 1416,
        "decay": 0,
        "i2c": 0,
@@ -2746,13 +3652,13 @@
      },
      {
       "board": "esp32-4848s040c",
-      "L": -1029,
+      "L": -926,
       "p": 0.0,
-      "e": -538,
-      "prior": -491,
+      "e": -394,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -734,
+       "pins": -590,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2766,14 +3672,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "corpus:esp32_4827s043c",
-      "L": -3031,
+      "board": "trmnl-og-75",
+      "L": -2829,
       "p": 0.0,
-      "e": -2540,
-      "prior": -491,
+      "e": -2297,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2053,
+       "pins": -1810,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2936,
+      "p": 0.0,
+      "e": -2404,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -1917,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2837,17 +3764,17 @@
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
-    "p_new": 0.999,
+    "p_new": 0.998,
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": -970,
-      "p": 0.001,
-      "e": -538,
-      "prior": -432,
+      "L": -885,
+      "p": 0.002,
+      "e": -394,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -734,
+       "pins": -590,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2861,14 +3788,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "corpus:esp32_4827s043c",
-      "L": -2972,
+      "board": "trmnl-og-75",
+      "L": -2788,
       "p": 0.0,
-      "e": -2540,
-      "prior": -432,
+      "e": -2297,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -2053,
+       "pins": -1810,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2895,
+      "p": 0.0,
+      "e": -2404,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -1917,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2974,13 +3922,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": 2322,
+      "L": 2389,
       "p": 1.0,
-      "e": 2813,
-      "prior": -491,
+      "e": 2921,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 2617,
+       "pins": 2725,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -2995,13 +3943,13 @@
      },
      {
       "board": "esp32-4848s040c",
-      "L": -1237,
+      "L": -1178,
       "p": 0.0,
-      "e": -746,
-      "prior": -491,
+      "e": -646,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -942,
+       "pins": -842,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3016,13 +3964,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -3134,
+      "L": -3082,
       "p": 0.0,
-      "e": -2643,
-      "prior": -491,
+      "e": -2550,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2156,
+       "pins": -2063,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3034,6 +3982,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-14-inv"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3141,
+      "p": 0.0,
+      "e": -2609,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -1982,
+       "mv": 0,
+       "decay": -140,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.240476,
+      "loaded": 21,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -3101,13 +4070,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": -1178,
+      "L": -1137,
       "p": 0.0,
-      "e": -746,
-      "prior": -432,
+      "e": -646,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -942,
+       "pins": -842,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3122,13 +4091,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -3075,
+      "L": -3041,
       "p": 0.0,
-      "e": -2643,
-      "prior": -432,
+      "e": -2550,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -2156,
+       "pins": -2063,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3140,6 +4109,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-14-inv"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3100,
+      "p": 0.0,
+      "e": -2609,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -1982,
+       "mv": 0,
+       "decay": -140,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.240476,
+      "loaded": 21,
+      "decay": true,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -3223,13 +4213,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": 4640,
+      "L": 4748,
       "p": 1.0,
-      "e": 5131,
-      "prior": -491,
+      "e": 5280,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 3519,
+       "pins": 3668,
        "mv": 1416,
        "decay": 0,
        "i2c": 0,
@@ -3244,13 +4234,13 @@
      },
      {
       "board": "esp32-4848s040c",
-      "L": -1029,
+      "L": -926,
       "p": 0.0,
-      "e": -538,
-      "prior": -491,
+      "e": -394,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -734,
+       "pins": -590,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3264,14 +4254,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "corpus:esp32_4827s043c",
-      "L": -3031,
+      "board": "trmnl-og-75",
+      "L": -2829,
       "p": 0.0,
-      "e": -2540,
-      "prior": -491,
+      "e": -2297,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2053,
+       "pins": -1810,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2936,
+      "p": 0.0,
+      "e": -2404,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -1917,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3335,17 +4346,17 @@
     "decision": "new",
     "reason": "evidence",
     "best": "esp32-4848s040c",
-    "p_new": 0.999,
+    "p_new": 0.998,
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": -970,
-      "p": 0.001,
-      "e": -538,
-      "prior": -432,
+      "L": -885,
+      "p": 0.002,
+      "e": -394,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -734,
+       "pins": -590,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3359,14 +4370,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "corpus:esp32_4827s043c",
-      "L": -2972,
+      "board": "trmnl-og-75",
+      "L": -2788,
       "p": 0.0,
-      "e": -2540,
-      "prior": -432,
+      "e": -2297,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -2053,
+       "pins": -1810,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2895,
+      "p": 0.0,
+      "e": -2404,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -1917,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3378,6 +4410,686 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     }
+    ],
+    "next": "questions",
+    "question": {
+     "id": "shape",
+     "text": "What shape is the screen?",
+     "answers": [
+      "rect",
+      "square",
+      "round",
+      "dont_know"
+     ],
+     "gain": 0.673753,
+     "left": 123.509341
+    },
+    "pool": {
+     "size": 189,
+     "ids": [
+      "corpus:ad35_s3",
+      "corpus:adafruit_camera_esp32s3",
+      "corpus:adafruit_feather_esp32s3_reversetft",
+      "corpus:adafruit_feather_esp32s3_tft",
+      "corpus:adafruit_qualia_s3_rgb666",
+      "corpus:arduino_esp32_s3_box",
+      "corpus:atd147_s3",
+      "corpus:atd35s3",
+      "corpus:circuitart_zero_s3",
+      "corpus:dfrobot_firebeetle2_esp32s3",
+      "corpus:dfrobot_lorawan_esp32s3",
+      "corpus:dfrobot_romeo_esp32s3"
+     ]
+    }
+   },
+   "truth": null
+  },
+  {
+   "name": "bench trmnl-og-75 2026-10-16-decay, its sample left out",
+   "in": {
+    "library": "bench",
+    "exclude": {
+     "sample": "2026-10-16-decay"
+    },
+    "record": {
+     "t": "fp",
+     "v": 4,
+     "src": "probe",
+     "fw": "6f90f8b",
+     "fwk": "probe",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 104,
+     "strap": 41,
+     "rst": 21,
+     "flash": {
+      "mb": 16,
+      "mfr": "85",
+      "dev": "2018"
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": null,
+      "src": "efuse"
+     },
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "usb": {
+      "vid": 12346,
+      "pid": 4097
+     },
+     "pins": "0=H11 1=L00:710,0,362~120 2=H11:3148,2519,2723~262 3=H11:3148,2535,2734~258 4=F10:3148,0,1456~2 5=H11:3148,2519,2725~266 6=A10:2624,0,1167~5 7=F10:3148,0,1469~0 8=F10:3148,0,1463~4 9=F10:3148,0,1477~1 10=F10:3148,0,1454~1 11=F10:-,4,1485~2 12=L00:531,3,540~13 13=L00:531,4,544~22 14=F10:-,5,1456~2 15=F10:-,6,1464~1 16=F10:-,5,1480~1 17=F10:-,6,1460~3 18=F10:-,6,1467~3 19=R-- 20=R-- 21=F10 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=F10 39=F10 40=L00 41=F10 42=F10 43=F10 44=F10 45=F10 46=F10 47=F10 48=F10",
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "curve_fitting",
+       "curve_fitting"
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": true,
+      "ref": {
+       "dn": 0,
+       "up": 3148,
+       "pin": 4,
+       "both": 1456
+      }
+     },
+     "temp_dc": 288,
+     "decay": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "method": "reg",
+      "input": "dedic",
+      "polls": 64,
+      "poll_cyc": 381,
+      "floor_cyc": 29,
+      "pins": "4=u85d77a0b0i1 6=u69d37f27a0b1i0 7=u93d77a0b0i1 8=u61d53a0b0i0 9=u93d85a0b0i1 10=u85d77a0b0i0 11=u93d77a0b0i0 14=u53d45a0b0i0 15=u53d45a0b0i1 16=u53d45a0b0i0 17=u53d45a0b0i0 18=u53d45a0b0i0 21=u29d69r27a1b0i1 38=u93d77a0b0i0 39=u85d77a0b0i0 41=u1253d1085a0b0i1 42=u1237d1077a0b0i1 43=u85d45f26a0b1i0 44=u93d77a0b0i0 45=u45d37a0b0i0 46=u45d37a0b0i0 47=u53d45a0b0i0 48=u53d45a0b0i0"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       4,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       14,
+       15,
+       16,
+       17,
+       18,
+       21,
+       38,
+       39,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        4,
+        [
+         4,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         41,
+         42
+        ]
+       ],
+       [
+        4,
+        [
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         4,
+         6
+        ],
+        [
+         41,
+         42
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        4,
+        [
+         4,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         41,
+         42
+        ]
+       ],
+       [
+        4,
+        [
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         4
+        ],
+        [
+         41,
+         42
+        ]
+       ]
+      ]
+     },
+     "i2c": []
+    },
+    "can": []
+   },
+   "out": {
+    "matcher": "0.6.0",
+    "qs": 2,
+    "v": 4,
+    "library": "2026.10.17.1",
+    "decision": "new",
+    "reason": "evidence",
+    "best": "corpus:esp32_4827s043c",
+    "p_new": 1.0,
+    "candidates": [
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2393,
+      "p": 0.0,
+      "e": -1902,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -1415,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.883333,
+      "loaded": 12,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-09-14-inv"
+     },
+     {
+      "board": "nm-epd-420",
+      "L": -4086,
+      "p": 0.0,
+      "e": -3595,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -3108,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-09-18a-inv"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -4283,
+      "p": 0.0,
+      "e": -3792,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -3305,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-09-18a-inv"
+     }
+    ],
+    "next": "questions",
+    "question": {
+     "id": "shape",
+     "text": "What shape is the screen?",
+     "answers": [
+      "rect",
+      "square",
+      "round",
+      "dont_know"
+     ],
+     "gain": 0.673753,
+     "left": 123.509341
+    },
+    "pool": {
+     "size": 189,
+     "ids": [
+      "corpus:ad35_s3",
+      "corpus:adafruit_camera_esp32s3",
+      "corpus:adafruit_feather_esp32s3_reversetft",
+      "corpus:adafruit_feather_esp32s3_tft",
+      "corpus:adafruit_qualia_s3_rgb666",
+      "corpus:arduino_esp32_s3_box",
+      "corpus:atd147_s3",
+      "corpus:atd35s3",
+      "corpus:circuitart_zero_s3",
+      "corpus:dfrobot_firebeetle2_esp32s3",
+      "corpus:dfrobot_lorawan_esp32s3",
+      "corpus:dfrobot_romeo_esp32s3"
+     ]
+    }
+   },
+   "truth": "trmnl-og-75"
+  },
+  {
+   "name": "bench trmnl-og-75 2026-10-16-decay, its board left out",
+   "in": {
+    "library": "bench",
+    "exclude": {
+     "board": "trmnl-og-75"
+    },
+    "record": {
+     "t": "fp",
+     "v": 4,
+     "src": "probe",
+     "fw": "6f90f8b",
+     "fwk": "probe",
+     "chip": "ESP32-S3",
+     "rev": 2,
+     "cores": 2,
+     "cpu_mhz": 160,
+     "pkg": 0,
+     "blk": 104,
+     "strap": 41,
+     "rst": 21,
+     "flash": {
+      "mb": 16,
+      "mfr": "85",
+      "dev": "2018"
+     },
+     "psram": {
+      "mb": 8,
+      "mode": "oct",
+      "vid": null,
+      "src": "efuse"
+     },
+     "con": {
+      "u0": false,
+      "usj": true
+     },
+     "usb": {
+      "vid": 12346,
+      "pid": 4097
+     },
+     "pins": "0=H11 1=L00:710,0,362~120 2=H11:3148,2519,2723~262 3=H11:3148,2535,2734~258 4=F10:3148,0,1456~2 5=H11:3148,2519,2725~266 6=A10:2624,0,1167~5 7=F10:3148,0,1469~0 8=F10:3148,0,1463~4 9=F10:3148,0,1477~1 10=F10:3148,0,1454~1 11=F10:-,4,1485~2 12=L00:531,3,540~13 13=L00:531,4,544~22 14=F10:-,5,1456~2 15=F10:-,6,1464~1 16=F10:-,5,1480~1 17=F10:-,6,1460~3 18=F10:-,6,1467~3 19=R-- 20=R-- 21=F10 26=R-- 27=R-- 28=R-- 29=R-- 30=R-- 31=R-- 32=R-- 33=R-- 34=R-- 35=R-- 36=R-- 37=R-- 38=F10 39=F10 40=L00 41=F10 42=F10 43=F10 44=F10 45=F10 46=F10 47=F10 48=F10",
+     "adc": {
+      "path": 1,
+      "scheme": [
+       "curve_fitting",
+       "curve_fitting"
+      ],
+      "atten": 12,
+      "settle_us": 500,
+      "n": 16,
+      "pull_held": true,
+      "ref": {
+       "dn": 0,
+       "up": 3148,
+       "pin": 4,
+       "both": 1456
+      }
+     },
+     "temp_dc": 288,
+     "decay": {
+      "sweep": "quick",
+      "cap_us": 1000,
+      "pull_cap_us": 1000,
+      "watch_us": 0,
+      "trials": 1,
+      "order": "up",
+      "method": "reg",
+      "input": "dedic",
+      "polls": 64,
+      "poll_cyc": 381,
+      "floor_cyc": 29,
+      "pins": "4=u85d77a0b0i1 6=u69d37f27a0b1i0 7=u93d77a0b0i1 8=u61d53a0b0i0 9=u93d85a0b0i1 10=u85d77a0b0i0 11=u93d77a0b0i0 14=u53d45a0b0i0 15=u53d45a0b0i1 16=u53d45a0b0i0 17=u53d45a0b0i0 18=u53d45a0b0i0 21=u29d69r27a1b0i1 38=u93d77a0b0i0 39=u85d77a0b0i0 41=u1253d1085a0b0i1 42=u1237d1077a0b0i1 43=u85d45f26a0b1i0 44=u93d77a0b0i0 45=u45d37a0b0i0 46=u45d37a0b0i0 47=u53d45a0b0i0 48=u53d45a0b0i0"
+     },
+     "race": {
+      "n": 8,
+      "pins": [
+       4,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       14,
+       15,
+       16,
+       17,
+       18,
+       21,
+       38,
+       39,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48
+      ],
+      "rise": [
+       [
+        4,
+        [
+         4,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         41,
+         42
+        ]
+       ],
+       [
+        4,
+        [
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         4,
+         6
+        ],
+        [
+         41,
+         42
+        ]
+       ]
+      ],
+      "fall": [
+       [
+        4,
+        [
+         4,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         41,
+         42
+        ]
+       ],
+       [
+        4,
+        [
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         14,
+         15,
+         16,
+         17,
+         18,
+         21,
+         38,
+         39,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48
+        ],
+        [
+         4
+        ],
+        [
+         41,
+         42
+        ]
+       ]
+      ]
+     },
+     "i2c": []
+    },
+    "can": []
+   },
+   "out": {
+    "matcher": "0.6.0",
+    "qs": 2,
+    "v": 4,
+    "library": "2026.10.17.1",
+    "decision": "new",
+    "reason": "evidence",
+    "best": "corpus:esp32_4827s043c",
+    "p_new": 1.0,
+    "candidates": [
+     {
+      "board": "corpus:esp32_4827s043c",
+      "L": -2393,
+      "p": 0.0,
+      "e": -1902,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -1415,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.883333,
+      "loaded": 12,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-09-14-inv"
+     },
+     {
+      "board": "nm-epd-420",
+      "L": -4086,
+      "p": 0.0,
+      "e": -3595,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -3108,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.731818,
+      "loaded": 22,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-09-18a-inv"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -4283,
+      "p": 0.0,
+      "e": -3792,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -3305,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-09-18a-inv"
      }
     ],
     "next": "questions",
@@ -3525,13 +5237,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 2976,
+      "L": 3071,
       "p": 1.0,
-      "e": 3769,
-      "prior": -491,
+      "e": 3905,
+      "prior": -532,
       "answers": -302,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 1062,
        "decay": 0,
        "i2c": 0,
@@ -3546,13 +5258,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -2219,
+      "L": -2122,
       "p": 0.0,
-      "e": -1426,
-      "prior": -491,
+      "e": -1288,
+      "prior": -532,
       "answers": -302,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3567,13 +5279,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2911,
+      "L": -2827,
       "p": 0.0,
-      "e": -2118,
-      "prior": -491,
+      "e": -1993,
+      "prior": -532,
       "answers": -302,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3585,6 +5297,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -4194,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -532,
+      "answers": -302,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -3647,13 +5380,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 2976,
+      "L": 3071,
       "p": 1.0,
-      "e": 3769,
-      "prior": -491,
+      "e": 3905,
+      "prior": -532,
       "answers": -302,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 1062,
        "decay": 0,
        "i2c": 0,
@@ -3668,13 +5401,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -2219,
+      "L": -2122,
       "p": 0.0,
-      "e": -1426,
-      "prior": -491,
+      "e": -1288,
+      "prior": -532,
       "answers": -302,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3689,13 +5422,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2911,
+      "L": -2827,
       "p": 0.0,
-      "e": -2118,
-      "prior": -491,
+      "e": -1993,
+      "prior": -532,
       "answers": -302,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3707,6 +5440,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -4194,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -532,
+      "answers": -302,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -3769,13 +5523,13 @@
     "candidates": [
      {
       "board": "esp32-4848s040c",
-      "L": 3534,
+      "L": 3629,
       "p": 1.0,
-      "e": 3769,
-      "prior": -491,
+      "e": 3905,
+      "prior": -532,
       "answers": 256,
       "terms": {
-       "pins": 2511,
+       "pins": 2647,
        "mv": 1062,
        "decay": 0,
        "i2c": 0,
@@ -3790,13 +5544,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -2262,
+      "L": -2165,
       "p": 0.0,
-      "e": -1426,
-      "prior": -491,
+      "e": -1288,
+      "prior": -532,
       "answers": -345,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3811,13 +5565,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2954,
+      "L": -2870,
       "p": 0.0,
-      "e": -2118,
-      "prior": -491,
+      "e": -1993,
+      "prior": -532,
       "answers": -345,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3829,6 +5583,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -4237,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -532,
+      "answers": -345,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": null,
@@ -3883,13 +5658,13 @@
     "candidates": [
      {
       "board": "nm-epd-420",
-      "L": -1858,
+      "L": -1779,
       "p": 0.0,
-      "e": -1426,
-      "prior": -432,
+      "e": -1288,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1622,
+       "pins": -1484,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3904,13 +5679,13 @@
      },
      {
       "board": "corpus:esp32_4827s043c",
-      "L": -2550,
+      "L": -2484,
       "p": 0.0,
-      "e": -2118,
-      "prior": -432,
+      "e": -1993,
+      "prior": -491,
       "answers": 0,
       "terms": {
-       "pins": -1631,
+       "pins": -1506,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -3922,6 +5697,27 @@
       "decay": false,
       "variant": "other",
       "sample": "2026-09-20-decay"
+     },
+     {
+      "board": "trmnl-og-75",
+      "L": -3851,
+      "p": 0.0,
+      "e": -3360,
+      "prior": -491,
+      "answers": 0,
+      "terms": {
+       "pins": -2873,
+       "mv": 0,
+       "decay": 0,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 0.95,
+      "loaded": 20,
+      "decay": false,
+      "variant": "same",
+      "sample": "2026-10-16-decay"
      }
     ],
     "next": "questions",
@@ -4206,17 +6002,17 @@
     "decision": "new",
     "reason": "evidence",
     "best": "corpus:esp32_4827s043c",
-    "p_new": 0.138,
+    "p_new": 0.164,
     "candidates": [
      {
       "board": "corpus:esp32_4827s043c",
-      "L": 249,
-      "p": 0.862,
-      "e": 740,
-      "prior": -491,
+      "L": 220,
+      "p": 0.836,
+      "e": 752,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 404,
+       "pins": 416,
        "mv": 0,
        "decay": 0,
        "i2c": 140,
@@ -4231,13 +6027,13 @@
      },
      {
       "board": "esp32-4848s040c",
-      "L": -3369,
+      "L": -3363,
       "p": 0.0,
-      "e": -2878,
-      "prior": -491,
+      "e": -2831,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2251,
+       "pins": -2204,
        "mv": 0,
        "decay": -140,
        "i2c": 0,
@@ -4251,14 +6047,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "nm-epd-420",
-      "L": -4444,
+      "board": "trmnl-og-75",
+      "L": -3838,
       "p": 0.0,
-      "e": -3953,
-      "prior": -491,
+      "e": -3306,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -3326,
+       "pins": -1984,
+       "mv": -304,
+       "decay": -140,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 1.467434,
+      "loaded": 16,
+      "decay": true,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "nm-epd-420",
+      "L": -4415,
+      "p": 0.0,
+      "e": -3883,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -3256,
        "mv": 0,
        "decay": -140,
        "i2c": 0,
@@ -4540,17 +6357,17 @@
     "decision": "new",
     "reason": "evidence",
     "best": "corpus:esp32_4827s043c",
-    "p_new": 0.138,
+    "p_new": 0.164,
     "candidates": [
      {
       "board": "corpus:esp32_4827s043c",
-      "L": 249,
-      "p": 0.862,
-      "e": 740,
-      "prior": -491,
+      "L": 220,
+      "p": 0.836,
+      "e": 752,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 404,
+       "pins": 416,
        "mv": 0,
        "decay": 0,
        "i2c": 140,
@@ -4565,13 +6382,13 @@
      },
      {
       "board": "esp32-4848s040c",
-      "L": -3229,
+      "L": -3223,
       "p": 0.0,
-      "e": -2738,
-      "prior": -491,
+      "e": -2691,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2251,
+       "pins": -2204,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -4585,14 +6402,35 @@
       "sample": "2026-09-19a-decay"
      },
      {
-      "board": "nm-epd-420",
-      "L": -4304,
+      "board": "trmnl-og-75",
+      "L": -3698,
       "p": 0.0,
-      "e": -3813,
-      "prior": -491,
+      "e": -3166,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -3326,
+       "pins": -1984,
+       "mv": -304,
+       "decay": 0,
+       "i2c": 0,
+       "usb": -391,
+       "strap": -487
+      },
+      "d": 0.99375,
+      "loaded": 16,
+      "decay": false,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "nm-epd-420",
+      "L": -4275,
+      "p": 0.0,
+      "e": -3743,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -3256,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -4708,13 +6546,13 @@
     "candidates": [
      {
       "board": "corpus:esp32_4827s043c",
-      "L": 1574,
+      "L": 1433,
       "p": 1.0,
-      "e": 2065,
-      "prior": -491,
+      "e": 1965,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": 1729,
+       "pins": 1629,
        "mv": 0,
        "decay": 0,
        "i2c": 140,
@@ -4728,14 +6566,35 @@
       "sample": "2026-09-20-decay"
      },
      {
-      "board": "esp32-4848s040c",
-      "L": -3302,
+      "board": "trmnl-og-75",
+      "L": -3053,
       "p": 0.0,
-      "e": -2811,
-      "prior": -491,
+      "e": -2521,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -2324,
+       "pins": -1894,
+       "mv": 0,
+       "decay": -140,
+       "i2c": 0,
+       "usb": 0,
+       "strap": -487
+      },
+      "d": 1.40119,
+      "loaded": 12,
+      "decay": true,
+      "variant": "other",
+      "sample": "2026-10-16-decay"
+     },
+     {
+      "board": "esp32-4848s040c",
+      "L": -3428,
+      "p": 0.0,
+      "e": -2896,
+      "prior": -532,
+      "answers": 0,
+      "terms": {
+       "pins": -2409,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
@@ -4750,13 +6609,13 @@
      },
      {
       "board": "nm-epd-420",
-      "L": -4685,
+      "L": -4785,
       "p": 0.0,
-      "e": -4194,
-      "prior": -491,
+      "e": -4253,
+      "prior": -532,
       "answers": 0,
       "terms": {
-       "pins": -3707,
+       "pins": -3766,
        "mv": 0,
        "decay": 0,
        "i2c": 0,
