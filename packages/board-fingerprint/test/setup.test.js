@@ -2,6 +2,7 @@
 // panel's fields and undo themselves, and the table covers every symptom a person can report.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as bs from "../setup.js";
 
 const ALL = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({ swap_xy: (n & 4) > 0, mirror_x: (n & 2) > 0, mirror_y: (n & 1) > 0 }));
@@ -46,7 +47,7 @@ test("the fit names the wiring, whatever the panel was configured to, from raw p
 test("every rule flips bool fields the panel has, and applying its answer twice returns the line", () => {
   const line = "id=t bus=spi w=240 h=320 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0";
   for (const r of bs.RULES) {
-    for (const f of r.flip) assert.equal(bs.SETUP_FIELDS[f][0], "bool", `${r.id}: ${f}`);
+    for (const f of r.flip) assert.equal(bs.SETUP_FIELDS[f].kind, "bool", `${r.id}: ${f}`);
     assert.ok(bs.OBS_KINDS[r.kind][1].includes("user"), `${r.id} answers a kind a person reports`);
     const o = [{ kind: r.kind, value: r.value ?? true, origin: "user" }];
     const once = bs.nextLine(line, o);
@@ -75,4 +76,51 @@ test("evidence from glass with non-square pixels states dpi_x and dpi_y and fits
   assert.deepEqual(bs.checkEvidence(wide), bs.checkEvidence(plain));
   assert.deepEqual(bs.fitTouch(wide, lineOf(1024, 600, ALL[0])), bs.fitTouch(plain, lineOf(1024, 600, ALL[0])));
   for (const bad of [-1, 2001, "168", true, null]) assert.deepEqual(bs.checkEvidence({ ...wide, dpi_x: bad }).errors, ["evidence.dpi_x:value"]);
+});
+
+const schema = JSON.parse(readFileSync(new URL("../setup_fields.json", import.meta.url), "utf8"));
+const KINDS = ["str", "int", "bool", "list", "bus", "shape", "rgb", "epd", "rot", "path", "byte", "power", "holds", "fit", "aspect", "pixel_by", "copy"];
+
+test("every schema row is whole: a kind, a default of its length, its NVS keys, a capability and a need per bus (HW-149)", () => {
+  assert.equal(new Set(schema.fields.map((row) => row.key)).size, schema.fields.length, "a key once");
+  for (const row of schema.fields) {
+    const what = row.key;
+    assert.ok(KINDS.includes(row.kind), what);
+    assert.ok(row.nvs.length > 0 && row.member && row.help, what);
+    assert.ok(["confirm", "free"].includes(row.confirm), what);
+    assert.ok(row.cap === "baseline" || row.cap === `setup_${row.key}`, `${what}: a key's capability is baseline or setup_<key>`);
+    for (const cap of Object.values(row.word_caps ?? {})) assert.match(cap, new RegExp(`^setup_${row.key}_[a-z]+$`), what);
+    for (const word of Object.keys(row.word_caps ?? {})) assert.ok(row.words.includes(word), what);
+    for (const need of typeof row.need === "string" ? [row.need] : Object.values(row.need)) assert.ok(["required", "expected", "optional"].includes(need), what);
+    if (typeof row.need === "object") for (const bus of Object.keys(row.need)) assert.ok(bus === "*" || schema.buses.includes(bus), `${what}: ${bus}`);
+    for (const bus of Object.keys(row.min ?? {})) assert.ok(schema.buses.includes(bus), what);
+    if (row.kind === "str") assert.ok(row.size > 1, what);
+    if (["list", "fit", "rgb"].includes(row.kind)) {
+      assert.ok(row.count > 0, what);
+      assert.equal(row.default.split(",").length, row.count, `${what}: the default has one item per slot`);
+      if (row.kind === "list") assert.equal(row.nvs.length, row.count, `${what}: one NVS key per slot`);
+    }
+    if (row.words && row.default !== undefined && row.default !== "") assert.ok(row.words.includes(row.default), what);
+  }
+  assert.ok(schema.fields.every((row) => row.default !== undefined || schema.fields.some((other) => other.key === row.default_from)));
+  for (const key of [...schema.derive.dmm.from, "dmm", ...schema.groups.size.any.flat(), ...schema.expect_with.flatMap((rule) => [...rule.when, ...rule.keys])])
+    assert.ok(Object.hasOwn(bs.SETUP_FIELDS, key), key);
+});
+
+test("the schema holds the keys twins once refused: dsicopy, batt, sdio and rotby=ppa", () => {
+  for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7"]) assert.equal(bs.parseLine(line).ok, true, line);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio"]);
+});
+
+test("a composed line parses, is its own normal form, and its seal counts its bytes (HW-147)", () => {
+  const cases = JSON.parse(readFileSync(new URL("../vectors/compose_line.json", import.meta.url), "utf8")).cases.filter((c) => c.out.compose.ok);
+  assert.ok(cases.length > 10);
+  for (const c of cases) {
+    const line = c.out.compose.line;
+    assert.equal(bs.normaliseLine(line), line, c.name);
+    assert.deepEqual(bs.composeLine(bs.parseLine(line).fields).line, line, c.name);
+    assert.ok(line.length <= bs.BODY_MAX, c.name);
+    assert.equal(c.out.sealed, `len=${line.length} ${line}`, c.name);
+    if ("wmm" in bs.parseLine(line).fields) assert.ok("dmm" in bs.parseLine(line).fields, `${c.name}: a stated size carries dmm`);
+  }
 });

@@ -1456,6 +1456,12 @@ def build():
         return {"parse": bs.parse_line(c["in"]["line"], pins), "normalised": bs.normalise_line(c["in"]["line"])}
 
     v["setup_line"] = [{"name": c["name"], "in": c["in"], "out": line_case(c)} for c in setup["setup_line"]]
+
+    def compose_case(c):
+        composed = bs.compose_line(c["in"]["fields"], c["in"].get("caps"))
+        return {"compose": composed, "sealed": bs.seal_line(composed["line"]) if composed["ok"] else None}
+
+    v["compose_line"] = [{"name": c["name"], "in": c["in"], "out": compose_case(c)} for c in setup["compose_line"]]
     v["observations"] = [{"name": c["name"], "in": c["in"], "out": bs.check_observations(c["in"])} for c in setup["observations"]]
     v["setup_rules"] = [{"name": c["name"], "in": c["in"], "out": bs.next_line(c["in"]["line"], c["in"]["observations"])}
                         for c in setup["setup_rules"]]
