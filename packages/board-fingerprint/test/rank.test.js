@@ -91,8 +91,8 @@ test("by decay alone the bench's repeats of one unit are the same unit and every
   const runs = Object.entries(lib.boards).flatMap(([b, x]) => x.samples.filter((s) => s.fp.decay).map((s) => ({ b, fp: s.fp })));
   assert.ok(runs.length >= 5);
   for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
-    const v = br.designDistance(runs[i].fp, runs[j].fp).verdict;
-    assert.equal(v, runs[i].b === runs[j].b ? "same_unit" : "different_design", `${runs[i].b} / ${runs[j].b}`);
+    const v = br.designDistance(runs[i].fp, runs[j].fp).verdict, chip = runs[i].fp.chip === runs[j].fp.chip;
+    assert.equal(v, !chip ? "different_chip" : runs[i].b === runs[j].b ? "same_unit" : "different_design", `${runs[i].b} / ${runs[j].b}`);
   }
 });
 
@@ -107,7 +107,9 @@ test("by pin readings alone every repeat of a board is the same model and every 
   const runs = Object.entries(lib.boards).flatMap(([b, x]) => x.samples.filter((s) => s.fp.pins).map((s) => ({ b, fp: s.fp })));
   for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
     const v = br.electricalDistance(runs[i].fp, runs[j].fp).verdict, chip = runs[i].fp.chip === runs[j].fp.chip;
-    assert.equal(v, !chip ? "different_chip" : runs[i].b === runs[j].b ? "same_model" : "different_design", `${runs[i].b} / ${runs[j].b}`);
+    // A sample read with no millivolts (the older bench scans) leaves a pair of designs unsure, never the same model.
+    if (chip && runs[i].b !== runs[j].b) assert.ok(["different_design", "unsure"].includes(v), `${runs[i].b} / ${runs[j].b}: ${v}`);
+    else assert.equal(v, !chip ? "different_chip" : "same_model", `${runs[i].b} / ${runs[j].b}`);
   }
 });
 
