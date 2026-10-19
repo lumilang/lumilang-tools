@@ -974,69 +974,6 @@
     "backlight": null,
     "i2c": [
      {
-      "sda": 22,
-      "scl": 21,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 18,
-      "scl": 17,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 21,
-      "scl": 22,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 17,
-      "scl": 18,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 15,
-      "scl": 16,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 33,
-      "scl": 32,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 19,
-      "scl": 18,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
       "sda": 4,
       "scl": 5,
       "outcome": "ok",
@@ -1055,8 +992,71 @@
       "tried": []
      },
      {
+      "sda": 15,
+      "scl": 16,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 17,
+      "scl": 18,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 18,
+      "scl": 17,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 18,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 21,
+      "scl": 22,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 22,
+      "scl": 21,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
       "sda": 25,
       "scl": 26,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 33,
+      "scl": 32,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -3335,6 +3335,741 @@
       "aspects": {
        "chip": "contradict",
        "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "agree",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "ad35_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "adafruit_qualia_s3_rgb666",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_1732s019",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_4827a043",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_4827s043",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp-box-lite",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_s3_rgb",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_s3_rpi_dpi",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32s3camlcd",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "fri3d_2024_esp32s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "gs_t3e",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "heltec_vision_master_t190",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "ibubly",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "lilygo_t_display_s3_pro",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "lilygo_t_rgb",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "lilygo_t_track",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "wemos_lolin_s3_pro_st7735",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "makerfabs_esp32_s3_tft_4_0",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup205_esp32_touchdown_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup207_lilygo_t_hmi",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup209_lilygo_t_dongle_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup210_lilygo_t_embed_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup212_lilygo_t_picopro",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tamc_termod_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "waveshare_esp32_s3_lcd_1_47",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "wz8048c050",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "zx2d10ge10r_v4848",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "zx3d95ce01s_tr",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "zx7d00ce01s",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_154",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_29",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "waveshare_esp32_s3_lcd_driver_board_1024",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_e1001",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_e1004",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -22212,89 +22947,8 @@
     "backlight": 27,
     "i2c": [
      {
-      "sda": 22,
-      "scl": 21,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 18,
-      "scl": 17,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 21,
-      "scl": 22,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 17,
-      "scl": 18,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 15,
-      "scl": 16,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 33,
-      "scl": 32,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 19,
-      "scl": 18,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
       "sda": 4,
       "scl": 5,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 13,
-      "scl": 14,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 25,
-      "scl": 26,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -22320,44 +22974,35 @@
       "tried": []
      },
      {
-      "sda": 18,
-      "scl": 19,
-      "outcome": "ok",
+      "sda": 7,
+      "scl": 8,
+      "outcome": "reserved",
       "a": [],
       "id": {},
       "source": "i2cscan",
       "tried": []
      },
      {
-      "sda": 23,
-      "scl": 32,
-      "outcome": "ok",
+      "sda": 8,
+      "scl": 9,
+      "outcome": "reserved",
       "a": [],
       "id": {},
       "source": "i2cscan",
       "tried": []
      },
      {
-      "sda": 26,
-      "scl": 27,
-      "outcome": "clamped",
+      "sda": 11,
+      "scl": 12,
+      "outcome": "reserved",
       "a": [],
       "id": {},
       "source": "i2cscan",
       "tried": []
      },
      {
-      "sda": 16,
-      "scl": 15,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 32,
-      "scl": 33,
+      "sda": 13,
+      "scl": 14,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -22374,15 +23019,6 @@
       "tried": []
      },
      {
-      "sda": 26,
-      "scl": 25,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
       "sda": 15,
       "scl": 4,
       "outcome": "ok",
@@ -22392,8 +23028,8 @@
       "tried": []
      },
      {
-      "sda": 32,
-      "scl": 23,
+      "sda": 15,
+      "scl": 16,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -22401,9 +23037,45 @@
       "tried": []
      },
      {
-      "sda": 38,
-      "scl": 39,
-      "outcome": "reserved",
+      "sda": 16,
+      "scl": 15,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 17,
+      "scl": 18,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 18,
+      "scl": 17,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 18,
+      "scl": 19,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 18,
+      "outcome": "ok",
       "a": [],
       "id": {},
       "source": "i2cscan",
@@ -22428,18 +23100,54 @@
       "tried": []
      },
      {
-      "sda": 11,
-      "scl": 12,
-      "outcome": "reserved",
+      "sda": 21,
+      "scl": 22,
+      "outcome": "ok",
       "a": [],
       "id": {},
       "source": "i2cscan",
       "tried": []
      },
      {
-      "sda": 7,
-      "scl": 8,
-      "outcome": "reserved",
+      "sda": 22,
+      "scl": 21,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 23,
+      "scl": 32,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 25,
+      "scl": 26,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 26,
+      "scl": 25,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 26,
+      "scl": 27,
+      "outcome": "clamped",
       "a": [],
       "id": {},
       "source": "i2cscan",
@@ -22455,8 +23163,35 @@
       "tried": []
      },
      {
-      "sda": 47,
-      "scl": 48,
+      "sda": 32,
+      "scl": 23,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 32,
+      "scl": 33,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 33,
+      "scl": 32,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 38,
+      "scl": 39,
       "outcome": "reserved",
       "a": [],
       "id": {},
@@ -22464,8 +23199,8 @@
       "tried": []
      },
      {
-      "sda": 8,
-      "scl": 9,
+      "sda": 47,
+      "scl": 48,
       "outcome": "reserved",
       "a": [],
       "id": {},
@@ -24064,29 +24799,18 @@
     "backlight": null,
     "i2c": [
      {
-      "sda": 38,
-      "scl": 39,
-      "outcome": "ok",
-      "a": [
-       "38"
-      ],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 19,
-      "scl": 20,
-      "outcome": "ok",
+      "sda": 7,
+      "scl": 8,
+      "outcome": "stuck_low",
       "a": [],
       "id": {},
       "source": "i2cscan",
       "tried": []
      },
      {
-      "sda": 19,
-      "scl": 45,
-      "outcome": "ok",
+      "sda": 8,
+      "scl": 9,
+      "outcome": "stuck_low",
       "a": [],
       "id": {},
       "source": "i2cscan",
@@ -24102,8 +24826,8 @@
       "tried": []
      },
      {
-      "sda": 7,
-      "scl": 8,
+      "sda": 13,
+      "scl": 14,
       "outcome": "stuck_low",
       "a": [],
       "id": {},
@@ -24129,19 +24853,30 @@
       "tried": []
      },
      {
-      "sda": 13,
-      "scl": 14,
-      "outcome": "stuck_low",
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
       "a": [],
       "id": {},
       "source": "i2cscan",
       "tried": []
      },
      {
-      "sda": 8,
-      "scl": 9,
-      "outcome": "stuck_low",
+      "sda": 19,
+      "scl": 45,
+      "outcome": "ok",
       "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 38,
+      "scl": 39,
+      "outcome": "ok",
+      "a": [
+       "38"
+      ],
       "id": {},
       "source": "i2cscan",
       "tried": []
@@ -24347,8 +25082,8 @@
    },
    "out": {
     "version": "probe-rank/2",
-    "matched": "dlc35010r",
-    "matched_count": 1,
+    "matched": null,
+    "matched_count": 0,
     "refused": null,
     "pin_matches": [
      {
@@ -24689,7 +25424,7 @@
       "controller": "ILI9488",
       "bus": "i80",
       "score": 0,
-      "source": "board file",
+      "source": "corpus",
       "also_known_as": "verified from schematic",
       "agree": 4,
       "i2c_weight": 2,
@@ -24708,10 +25443,81 @@
      },
      {
       "rank": 2,
-      "id": "esp32_4827a043",
-      "controller": "NV3041A",
-      "bus": "i80",
-      "score": 5,
+      "id": "elecrow_terminal_35_spi",
+      "controller": "ILI9488",
+      "bus": "spi",
+      "score": 0,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "drivable": false,
+      "agree": 2,
+      "i2c_weight": 2,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "agree",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 3,
+      "id": "makerfabs_esp32s3_tft_touch_spi",
+      "controller": "ILI9488",
+      "bus": "spi",
+      "score": 0,
+      "source": "corpus",
+      "also_known_as": "",
+      "drivable": false,
+      "agree": 2,
+      "i2c_weight": 2,
+      "touch_confirmed": 0,
+      "weak": false,
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "agree",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 4,
+      "id": "elecrow_crowpanel_21_rotary",
+      "controller": "ST7701",
+      "bus": "rgb",
+      "score": 0,
+      "source": "corpus",
+      "also_known_as": "reference corpus, unverified",
+      "agree": 3,
+      "i2c_weight": 1,
+      "touch_confirmed": 0,
+      "weak": true,
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "agree",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      }
+     },
+     {
+      "rank": 5,
+      "id": "lilygo_t_qt_pro",
+      "controller": "GC9107",
+      "bus": "spi",
+      "score": 10,
       "source": "corpus",
       "also_known_as": "",
       "drivable": false,
@@ -24731,95 +25537,24 @@
       }
      },
      {
-      "rank": 3,
-      "id": "wt32_sc01_plus",
-      "controller": "unknown",
-      "bus": "i80",
-      "score": 0,
+      "rank": 6,
+      "id": "nm-epd-420",
+      "controller": "SSD1683",
+      "bus": "spi",
+      "score": 10,
       "source": "corpus",
-      "also_known_as": "",
-      "drivable": false,
-      "agree": 2,
+      "also_known_as": "board file, unverified",
+      "agree": 4,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": false,
       "aspects": {
        "chip": "agree",
        "flash": "agree",
-       "psram": "unknown",
+       "psram": "agree",
        "touch_pins": "unknown",
        "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown",
-       "aux": "agree"
-      }
-     },
-     {
-      "rank": 4,
-      "id": "ad35_s3",
-      "controller": "ST7796",
-      "bus": "i80",
-      "score": 0,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "agree",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 5,
-      "id": "tft_espi_setup205_esp32_touchdown_s3",
-      "controller": "ILI9488",
-      "bus": "i80",
-      "score": 0,
-      "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "agree",
-       "flash": "unknown",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
-       "strap": "unknown",
-       "aux": "unknown"
-      }
-     },
-     {
-      "rank": 6,
-      "id": "esp32s3camlcd",
-      "controller": "unknown",
-      "bus": "i80",
-      "score": 0,
-      "source": "corpus",
-      "also_known_as": "",
-      "drivable": false,
-      "agree": 1,
-      "i2c_weight": 0,
-      "touch_confirmed": 0,
-      "weak": true,
-      "aspects": {
-       "chip": "agree",
-       "flash": "contradict",
-       "psram": "unknown",
-       "touch_pins": "unknown",
-       "i2c": "unknown",
-       "pins": "unknown",
+       "pins": "agree",
        "strap": "unknown",
        "aux": "unknown"
       }
@@ -25450,6 +26185,60 @@
     "backlight": null,
     "i2c": [
      {
+      "sda": 4,
+      "scl": 5,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 7,
+      "scl": 8,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 11,
+      "scl": 12,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 17,
+      "scl": 18,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 18,
+      "scl": 17,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 18,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
       "sda": 19,
       "scl": 20,
       "outcome": "ok",
@@ -25472,62 +26261,8 @@
       "tried": []
      },
      {
-      "sda": 11,
-      "scl": 12,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 7,
-      "scl": 8,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 18,
-      "scl": 17,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
       "sda": 47,
       "scl": 48,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 17,
-      "scl": 18,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 19,
-      "scl": 18,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 4,
-      "scl": 5,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -37946,6 +38681,846 @@
        "aux": "unknown"
       },
       "source": "board file"
+     },
+     {
+      "id": "nm-epd-420",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "trmnl-og-75",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "contradict",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "ad35_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "adafruit_qualia_s3_rgb666",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_1732s019",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_4827a043",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_4827s043",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_lcdkit_par8b",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp-box-lite",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_s3_rgb",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32_s3_rpi_dpi",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "esp32s3camlcd",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "fri3d_2024_esp32s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "gs_t3e",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "heltec_vision_master_t190",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "ibubly",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "lilygo_t_display_s3_pro",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "lilygo_t_rgb",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "lilygo_t_track",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "lionbits3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "wemos_lolin_s3_pro_st7735",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "m5stack_atoms3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "makerfabs_esp32_s3_tft_4_0",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup205_esp32_touchdown_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup207_lilygo_t_hmi",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup209_lilygo_t_dongle_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup210_lilygo_t_embed_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup212_lilygo_t_picopro",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tft_espi_setup70d_ili9488_s3_parallel",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "tamc_termod_s3",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "agree",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "waveshare_esp32_s3_lcd_1_47",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "wz8048c050",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "zx2d10ge10r_v4848",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "zx3d95ce01s_tr",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "zx7d00ce01s",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "unknown",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_154",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "elecrow_crowpanel_epaper_29",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "waveshare_esp32_s3_lcd_driver_board_1024",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "unknown",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "unknown",
+       "strap": "unknown",
+       "aux": "unknown"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_e1001",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
+     },
+     {
+      "id": "seeed_reterminal_e1004",
+      "by": "i2c",
+      "why": "a touch part answered on 11/12, the pair of m5dial; this map differs in bus or size",
+      "board_pair": null,
+      "record_pair": [
+       11,
+       12
+      ],
+      "aspects": {
+       "chip": "agree",
+       "flash": "contradict",
+       "psram": "unknown",
+       "touch_pins": "unknown",
+       "i2c": "unknown",
+       "pins": "agree",
+       "strap": "unknown",
+       "aux": "agree"
+      },
+      "source": "board file"
      }
     ],
     "candidates": [
@@ -38519,8 +40094,8 @@
    },
    "out": {
     "version": "probe-rank/2",
-    "matched": "m5dial",
-    "matched_count": 1,
+    "matched": null,
+    "matched_count": 0,
     "refused": null,
     "pin_matches": [
      {
@@ -39441,7 +41016,7 @@
       "controller": "GC9A01",
       "bus": "spi",
       "score": 8,
-      "source": "board file",
+      "source": "corpus",
       "also_known_as": "board file, unverified",
       "agree": 5,
       "i2c_weight": 2,
@@ -39507,19 +41082,19 @@
      },
      {
       "rank": 4,
-      "id": "esp32_s3_usb_otg",
-      "controller": "ST7789",
+      "id": "seeed_reterminal_e1001",
+      "controller": "UC8179",
       "bus": "spi",
-      "score": 8,
+      "score": 10,
       "source": "corpus",
-      "also_known_as": "ESP32-S3-USB-OTG",
-      "agree": 3,
+      "also_known_as": "reference corpus, unverified",
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": false,
+      "weak": true,
       "aspects": {
        "chip": "agree",
-       "flash": "agree",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
@@ -39530,42 +41105,44 @@
      },
      {
       "rank": 5,
-      "id": "esp32_2424012",
-      "controller": "GC9A01",
+      "id": "seeed_reterminal_e1004",
+      "controller": "T133A01",
       "bus": "spi",
-      "score": 8,
+      "score": 10,
       "source": "corpus",
-      "also_known_as": "",
-      "agree": 1,
+      "also_known_as": "reference corpus, unverified",
+      "drivable": false,
+      "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
       "weak": true,
       "aspects": {
-       "chip": "unknown",
-       "flash": "unknown",
+       "chip": "agree",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",
        "pins": "agree",
        "strap": "unknown",
-       "aux": "unknown"
+       "aux": "agree"
       }
      },
      {
       "rank": 6,
-      "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
-      "controller": "GC9A01",
+      "id": "elecrow_crowpanel_201_watch",
+      "controller": "GC9309",
       "bus": "spi",
-      "score": 8,
+      "score": 10,
       "source": "corpus",
-      "also_known_as": "",
+      "also_known_as": "reference corpus, unverified",
+      "drivable": false,
       "agree": 2,
       "i2c_weight": 0,
       "touch_confirmed": 0,
-      "weak": false,
+      "weak": true,
       "aspects": {
        "chip": "agree",
-       "flash": "unknown",
+       "flash": "contradict",
        "psram": "unknown",
        "touch_pins": "unknown",
        "i2c": "unknown",

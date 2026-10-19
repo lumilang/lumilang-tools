@@ -497,7 +497,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     """rank.js rankPinMaps(); `exclude` is the ids left out of the corpus with every entry that lists one as an alias."""
     if exclude:
         corpus = {**corpus, **{key: [entry for entry in corpus[key] if not _excluded(entry, exclude)] for key in ("boards", "candidates", "refs")}}
-    tb = inv.get("touch_bus") or {"sda": -1, "scl": -1}
+    tb = _touch_answer(inv) or {"sda": -1, "scl": -1}
     matched, count = _touch_bus(corpus["boards"], tb["sda"], tb["scl"], lambda b: b["touch"])
     ref, _ = _touch_bus(corpus["refs"], tb["sda"], tb["scl"], lambda r: [r["sda"], r["scl"]])
     base = {"version": RANK_VERSION, "matched": matched["id"] if matched else None, "matched_count": count, "refused": None,
@@ -530,7 +530,11 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     matched_ci = -1
     if matched:
         matched_ci = next((i for i, c in enumerate(C) if c["id"] == matched["id"]), -1)
-        score = [-1 if s >= 0 and not _agrees(C[i], matched) else s for i, s in enumerate(score)]
+        for i, c in enumerate(C):
+            if score[i] >= 0 and not _agrees(c, matched):
+                ruled_out.append({"id": c["id"], "by": "i2c", "why": f"a touch part answered on {tb['sda']}/{tb['scl']}, the pair of {matched['id']}; this map differs in bus or size",
+                                  "board_pair": None, "record_pair": [tb["sda"], tb["scl"]], "aspects": agreements[i]["aspects"], "source": "board file"})
+                score[i] = -1
     filtered, before, found = None, score, inv.get("backlight")
     off_lamp = []
     if isinstance(found, int) and not isinstance(found, bool):
@@ -970,7 +974,7 @@ def _list_of(v, length):
 
 
 def line_fit(fields, inv):
-    sda, scl, measured = _integer(fields.get("tsda", "-1")), _integer(fields.get("tscl", "-1")), inv.get("touch_bus")
+    sda, scl, measured = _integer(fields.get("tsda", "-1")), _integer(fields.get("tscl", "-1")), _touch_answer(inv)
     touch = "not_measured" if not measured else "none_on_line" if sda < 0 else \
         "agrees" if sda == measured["sda"] and scl == measured["scl"] else "differs"
 

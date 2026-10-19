@@ -7575,6 +7575,284 @@
    }
   },
   {
+   "name": "a bare 0x38 answered elsewhere is no touch answer: the line's touch pair stands",
+   "in": {
+    "fields": {
+     "id": "esp32-2424s012",
+     "bus": "spi",
+     "sig": "6,7,-2,10,2,-2,3,-1",
+     "data": "-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
+     "dw": "0",
+     "tsda": "19",
+     "tscl": "20"
+    },
+    "inventory": {
+     "chip": "ESP32-S3",
+     "flash_mb": 4,
+     "psram_mb": 8,
+     "pins": {
+      "0": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "1": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "2": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "3": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "4": {
+       "state": "held_high",
+       "mv": 3139,
+       "mv_up": 3139
+      },
+      "5": {
+       "state": "analog",
+       "mv": 1650,
+       "mv_up": 1650
+      },
+      "6": {
+       "state": "held_low",
+       "mv": 0,
+       "mv_up": 0
+      },
+      "7": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "8": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "9": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "10": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "11": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "12": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "13": {
+       "state": "held_high",
+       "mv": 3139,
+       "mv_up": 3139
+      },
+      "14": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "15": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "16": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "17": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "18": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "19": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "20": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "21": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "26": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "27": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "28": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "29": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "30": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "31": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "32": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "33": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "34": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "35": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "36": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "37": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "38": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "39": {
+       "state": "analog",
+       "mv": 1650,
+       "mv_up": 1650
+      },
+      "40": {
+       "state": "held_high",
+       "mv": 3139,
+       "mv_up": 3139
+      },
+      "41": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "42": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "43": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "44": {
+       "state": "reserved",
+       "mv": -1,
+       "mv_up": -1
+      },
+      "45": {
+       "state": "held_low",
+       "mv": 0,
+       "mv_up": 0
+      },
+      "46": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "47": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      },
+      "48": {
+       "state": "free",
+       "mv": 0,
+       "mv_up": 3139
+      }
+     },
+     "panel_class": null,
+     "taken": [],
+     "touch_bus": {
+      "sda": 11,
+      "scl": 12
+     },
+     "backlight": null,
+     "i2c": [
+      {
+       "sda": 11,
+       "scl": 12,
+       "outcome": "ok",
+       "a": [
+        "38"
+       ],
+       "id": {},
+       "source": "i2cscan",
+       "tried": []
+      }
+     ],
+     "con": {
+      "u0": true,
+      "usj": false
+     }
+    }
+   },
+   "out": {
+    "version": "line-fit/2",
+    "fit": true,
+    "score": 2,
+    "why": "ok",
+    "pin": -1,
+    "touch": "not_measured"
+   }
+  },
+  {
    "name": "a backlight the probe found elsewhere",
    "in": {
     "fields": {

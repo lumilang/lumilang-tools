@@ -500,35 +500,8 @@
     "backlight": null,
     "i2c": [
      {
-      "sda": 22,
-      "scl": 21,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 18,
-      "scl": 17,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 21,
-      "scl": 22,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 17,
-      "scl": 18,
+      "sda": 4,
+      "scl": 5,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -545,8 +518,17 @@
       "tried": []
      },
      {
-      "sda": 33,
-      "scl": 32,
+      "sda": 17,
+      "scl": 18,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 18,
+      "scl": 17,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -563,8 +545,26 @@
       "tried": []
      },
      {
-      "sda": 4,
-      "scl": 5,
+      "sda": 21,
+      "scl": 22,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 22,
+      "scl": 21,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 33,
+      "scl": 32,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -1167,35 +1167,8 @@
     "backlight": null,
     "i2c": [
      {
-      "sda": 22,
-      "scl": 21,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 18,
-      "scl": 17,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 21,
-      "scl": 22,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 17,
-      "scl": 18,
+      "sda": 4,
+      "scl": 5,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -1212,8 +1185,17 @@
       "tried": []
      },
      {
-      "sda": 33,
-      "scl": 32,
+      "sda": 17,
+      "scl": 18,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 18,
+      "scl": 17,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -1230,8 +1212,26 @@
       "tried": []
      },
      {
-      "sda": 4,
-      "scl": 5,
+      "sda": 21,
+      "scl": 22,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 22,
+      "scl": 21,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 33,
+      "scl": 32,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -2232,21 +2232,21 @@
     "backlight": null,
     "i2c": [
      {
+      "sda": 7,
+      "scl": 8,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
       "sda": 8,
       "scl": 9,
       "outcome": "ok",
       "a": [
        "20"
       ],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 38,
-      "scl": 39,
-      "outcome": "ok",
-      "a": [],
       "id": {},
       "source": "record",
       "tried": []
@@ -2261,26 +2261,8 @@
       "tried": []
      },
      {
-      "sda": 7,
-      "scl": 8,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 18,
-      "scl": 17,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 47,
-      "scl": 48,
+      "sda": 15,
+      "scl": 16,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -2297,8 +2279,26 @@
       "tried": []
      },
      {
-      "sda": 15,
-      "scl": 16,
+      "sda": 18,
+      "scl": 17,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 38,
+      "scl": 39,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 47,
+      "scl": 48,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -3352,6 +3352,15 @@
     "backlight": null,
     "i2c": [
      {
+      "sda": 7,
+      "scl": 8,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
       "sda": 8,
       "scl": 9,
       "outcome": "ok",
@@ -3365,15 +3374,6 @@
       "tried": []
      },
      {
-      "sda": 38,
-      "scl": 39,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
       "sda": 11,
       "scl": 12,
       "outcome": "ok",
@@ -3383,26 +3383,8 @@
       "tried": []
      },
      {
-      "sda": 7,
-      "scl": 8,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 18,
-      "scl": 17,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
-      "sda": 47,
-      "scl": 48,
+      "sda": 15,
+      "scl": 16,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -3419,8 +3401,26 @@
       "tried": []
      },
      {
-      "sda": 15,
-      "scl": 16,
+      "sda": 18,
+      "scl": 17,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 38,
+      "scl": 39,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 47,
+      "scl": 48,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -5397,15 +5397,6 @@
     "backlight": null,
     "i2c": [
      {
-      "sda": 38,
-      "scl": 39,
-      "outcome": "ok",
-      "a": [],
-      "id": {},
-      "source": "record",
-      "tried": []
-     },
-     {
       "sda": 11,
       "scl": 12,
       "outcome": "ok",
@@ -5415,8 +5406,8 @@
       "tried": []
      },
      {
-      "sda": 47,
-      "scl": 48,
+      "sda": 13,
+      "scl": 14,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -5424,8 +5415,17 @@
       "tried": []
      },
      {
-      "sda": 13,
-      "scl": 14,
+      "sda": 38,
+      "scl": 39,
+      "outcome": "ok",
+      "a": [],
+      "id": {},
+      "source": "record",
+      "tried": []
+     },
+     {
+      "sda": 47,
+      "scl": 48,
       "outcome": "ok",
       "a": [],
       "id": {},
@@ -10277,26 +10277,8 @@
     "backlight": null,
     "i2c": [
      {
-      "sda": 19,
-      "scl": 20,
-      "outcome": "stuck_low",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
       "sda": 8,
       "scl": 9,
-      "outcome": "stuck_low",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 17,
-      "scl": 18,
       "outcome": "stuck_low",
       "a": [],
       "id": {},
@@ -10315,6 +10297,24 @@
      {
       "sda": 11,
       "scl": 10,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 17,
+      "scl": 18,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 20,
       "outcome": "stuck_low",
       "a": [],
       "id": {},

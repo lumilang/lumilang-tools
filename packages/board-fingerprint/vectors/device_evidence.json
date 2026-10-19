@@ -886,6 +886,10 @@
      "sda": 19,
      "scl": 20
     },
+    "touch_answer": {
+     "sda": 19,
+     "scl": 20
+    },
     "evidence": [
      {
       "version": "device/1",
@@ -1850,26 +1854,8 @@
    "out": {
     "scans": [
      {
-      "sda": 19,
-      "scl": 20,
-      "outcome": "stuck_low",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
       "sda": 8,
       "scl": 9,
-      "outcome": "stuck_low",
-      "a": [],
-      "id": {},
-      "source": "i2cscan",
-      "tried": []
-     },
-     {
-      "sda": 17,
-      "scl": 18,
       "outcome": "stuck_low",
       "a": [],
       "id": {},
@@ -1895,6 +1881,24 @@
       "tried": []
      },
      {
+      "sda": 17,
+      "scl": 18,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 20,
+      "outcome": "stuck_low",
+      "a": [],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
       "sda": 41,
       "scl": 42,
       "outcome": "stuck_low",
@@ -1907,6 +1911,7 @@
      }
     ],
     "touch_bus": null,
+    "touch_answer": null,
     "evidence": [
      {
       "version": "device/1",
@@ -2461,6 +2466,10 @@
      }
     ],
     "touch_bus": {
+     "sda": 19,
+     "scl": 20
+    },
+    "touch_answer": {
      "sda": 19,
      "scl": 20
     },
@@ -3035,6 +3044,7 @@
      "sda": 19,
      "scl": 20
     },
+    "touch_answer": null,
     "evidence": [
      {
       "version": "device/1",
@@ -3257,6 +3267,10 @@
      "sda": 33,
      "scl": 32
     },
+    "touch_answer": {
+     "sda": 33,
+     "scl": 32
+    },
     "evidence": [
      {
       "version": "device/1",
@@ -3398,6 +3412,7 @@
      }
     ],
     "touch_bus": null,
+    "touch_answer": null,
     "evidence": [
      {
       "version": "device/1",
@@ -3528,6 +3543,7 @@
      }
     ],
     "touch_bus": null,
+    "touch_answer": null,
     "evidence": [
      {
       "version": "device/1",
@@ -3672,6 +3688,7 @@
      }
     ],
     "touch_bus": null,
+    "touch_answer": null,
     "evidence": [
      {
       "version": "device/1",
@@ -4163,6 +4180,7 @@
      "sda": 12,
      "scl": 11
     },
+    "touch_answer": null,
     "evidence": [
      {
       "version": "device/1",
@@ -4734,6 +4752,10 @@
      "sda": 19,
      "scl": 45
     },
+    "touch_answer": {
+     "sda": 19,
+     "scl": 45
+    },
     "evidence": [
      {
       "version": "device/1",
@@ -4924,6 +4946,7 @@
      }
     ],
     "touch_bus": null,
+    "touch_answer": null,
     "evidence": [
      {
       "version": "device/1",
@@ -4934,6 +4957,1410 @@
       "unknown": 1,
       "why": [
        "unknown:clamped 18/17"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a bare 0x38 on 11/12 then a GT911 read on 19/45: the GT911 pair is the touch bus",
+   "in": {
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 11,
+      "scl": 12,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {},
+      "acked_only": [
+       "0x38"
+      ]
+     },
+     {
+      "t": "i2cscan",
+      "sda": 19,
+      "scl": 45,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {
+       "0x5d": "911"
+      },
+      "acked_only": []
+     }
+    ],
+    "record": null,
+    "boards": [
+     {
+      "id": "m5dial",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "rst": -1,
+       "sda": 11,
+       "scl": 12,
+       "int": 14
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 11,
+        "scl": 12,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "out": {
+    "scans": [
+     {
+      "sda": 11,
+      "scl": 12,
+      "outcome": "ok",
+      "a": [
+       "38"
+      ],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 45,
+      "outcome": "ok",
+      "a": [
+       "5d"
+      ],
+      "id": {
+       "5d": "911"
+      },
+      "source": "i2cscan",
+      "tried": []
+     }
+    ],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 45
+    },
+    "touch_answer": {
+     "sda": 19,
+     "scl": 45
+    },
+    "evidence": [
+     {
+      "version": "device/1",
+      "board": "m5dial",
+      "score": 3,
+      "agree": 5,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "pair 11/12",
+       "touch 11/12 38",
+       "elsewhere 19/45 5d"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same two scans the other way round: the same scans, the same touch bus",
+   "in": {
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 19,
+      "scl": 45,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {
+       "0x5d": "911"
+      },
+      "acked_only": []
+     },
+     {
+      "t": "i2cscan",
+      "sda": 11,
+      "scl": 12,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {},
+      "acked_only": [
+       "0x38"
+      ]
+     }
+    ],
+    "record": null,
+    "boards": [
+     {
+      "id": "m5dial",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "rst": -1,
+       "sda": 11,
+       "scl": 12,
+       "int": 14
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 11,
+        "scl": 12,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "out": {
+    "scans": [
+     {
+      "sda": 11,
+      "scl": 12,
+      "outcome": "ok",
+      "a": [
+       "38"
+      ],
+      "id": {},
+      "source": "i2cscan",
+      "tried": []
+     },
+     {
+      "sda": 19,
+      "scl": 45,
+      "outcome": "ok",
+      "a": [
+       "5d"
+      ],
+      "id": {
+       "5d": "911"
+      },
+      "source": "i2cscan",
+      "tried": []
+     }
+    ],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 45
+    },
+    "touch_answer": {
+     "sda": 19,
+     "scl": 45
+    },
+    "evidence": [
+     {
+      "version": "device/1",
+      "board": "m5dial",
+      "score": 3,
+      "agree": 5,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "pair 11/12",
+       "touch 11/12 38",
+       "elsewhere 19/45 5d"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a failed re-scan after an answered one: the answered scan stays",
+   "in": {
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {
+       "0x14": "911"
+      },
+      "acked_only": []
+     },
+     {
+      "t": "i2cscan",
+      "sda": 19,
+      "scl": 20,
+      "outcome": "failed",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {},
+      "acked_only": []
+     }
+    ],
+    "record": null,
+    "boards": [
+     {
+      "id": "esp32_4827s043c",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "rst": 38,
+       "sda": 19,
+       "scl": 20,
+       "int": 18,
+       "addr": "0x5d"
+      },
+      "i2c": [
+       {
+        "name": "touch",
+        "sda": 19,
+        "scl": 20,
+        "devices": [
+         {
+          "chip": "GT911",
+          "addr": "0x5d",
+          "role": "touch"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "esp32_8048s070",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "sda": 19,
+       "scl": 20,
+       "confidence": "stated by a vendor (board file); rst/int not stated there, esp32_8048s070c gives 38/18"
+      },
+      "i2c": [
+       {
+        "name": "touch_bus",
+        "sda": 19,
+        "scl": 20,
+        "devices": [
+         {
+          "chip": "GT911",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "esp32_4848s040ciy1",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "rst": -1,
+       "sda": 19,
+       "scl": 45,
+       "int": -1,
+       "addr": "0x5d"
+      },
+      "i2c": [
+       {
+        "name": "touch",
+        "sda": 19,
+        "scl": 45,
+        "devices": [
+         {
+          "chip": "GT911",
+          "addr": "0x5d",
+          "role": "touch"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+      "mcu": "ESP32-S3"
+     },
+     {
+      "id": "m5dial",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "rst": -1,
+       "sda": 11,
+       "scl": 12,
+       "int": 14
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 11,
+        "scl": 12,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "lilygo_t_display_s3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "CST816",
+       "rst": 21,
+       "sda": 18,
+       "scl": 17,
+       "int": 16,
+       "addr": "0x15"
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 18,
+        "scl": 17,
+        "devices": [
+         {
+          "chip": "CST816",
+          "addr": "0x15",
+          "role": "touch"
+         }
+        ],
+        "powered_by": [
+         {
+          "basis": "inferred",
+          "enable": "PWD"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "power_enable": [
+       {
+        "name": "PWD",
+        "pin": 15,
+        "level": "high",
+        "powers": "board"
+       }
+      ]
+     },
+     {
+      "id": "esp32_s3touchlcd4p3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "rst": -1,
+       "sda": 8,
+       "scl": 9,
+       "int": -1,
+       "addr": "0x5d"
+      },
+      "i2c": [
+       {
+        "name": "touch_bus",
+        "sda": 8,
+        "scl": 9,
+        "devices": [
+         {
+          "chip": "GT911",
+          "addr": "0x5d",
+          "role": "touch"
+         },
+         {
+          "chip": "CH422G",
+          "role": "expander"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "CH422G",
+        "chip": "CH422G",
+        "bus": "touch_bus",
+        "roles": {
+         "backlight": {
+          "pin": 2,
+          "active": "high"
+         },
+         "lcd_rst": {
+          "pin": 3
+         },
+         "touch_rst": {
+          "pin": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "m5stack_cores3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "sda": 12,
+       "scl": 11,
+       "int": 21,
+       "addr": "0x38"
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 12,
+        "scl": 11,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "addr": "0x38",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "AW9523",
+        "chip": "AW9523",
+        "addr": "0x58"
+       }
+      ],
+      "pmic": {
+       "addr": "0x34"
+      }
+     },
+     {
+      "id": "m5stack_core_s3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "rst": -1,
+       "sda": 12,
+       "scl": 11,
+       "int": -1
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 12,
+        "scl": 11,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "role": "touch"
+         },
+         {
+          "chip": "AW9523",
+          "role": "expander"
+         }
+        ],
+        "powered_by": [
+         {
+          "basis": "inferred",
+          "enable": "LCD_EN"
+         },
+         {
+          "basis": "inferred",
+          "enable": "TOUCH_EN"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "AW9523",
+        "chip": "AW9523",
+        "bus": "main",
+        "roles": {
+         "amp_enable": {
+          "pin": 2
+         },
+         "cam_en": {
+          "pin": 8
+         },
+         "lcd_en": {
+          "pin": 9
+         },
+         "mic_en": {
+          "pin": 2
+         },
+         "sd_en": {
+          "pin": 4
+         },
+         "touch_en": {
+          "pin": 0
+         },
+         "usb_en": {
+          "pin": 5
+         }
+        }
+       }
+      ],
+      "audio": {
+       "amp": {
+        "enable": -1
+       },
+       "codec": "ES7210",
+       "i2s": {
+        "bclk": 34,
+        "din": 14,
+        "dout": 13,
+        "mclk": 0,
+        "ws": 33
+       }
+      },
+      "sensors": [
+       {
+        "name": "BMI270",
+        "kind": "imu"
+       }
+      ],
+      "power_enable": [
+       {
+        "name": "CAM_EN",
+        "pin": 8,
+        "powers": "camera",
+        "expander": "AW9523"
+       },
+       {
+        "name": "LCD_EN",
+        "pin": 9,
+        "powers": "display",
+        "expander": "AW9523"
+       },
+       {
+        "name": "SD_EN",
+        "pin": 4,
+        "powers": "sd",
+        "expander": "AW9523"
+       },
+       {
+        "name": "TOUCH_EN",
+        "pin": 0,
+        "powers": "touch",
+        "expander": "AW9523"
+       }
+      ]
+     },
+     {
+      "id": "waveshare_esp32_s3_touch_lcd_35",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT63x6",
+       "sda": 8,
+       "scl": 7,
+       "confidence": "stated by a vendor (board file, platform ft63x6); the source gives the family name, FT6336 is our reading"
+      },
+      "i2c": [
+       {
+        "name": "touch_bus",
+        "sda": 8,
+        "scl": 7,
+        "devices": [
+         {
+          "chip": "FT63x6",
+          "role": "touch"
+         },
+         {
+          "chip": "PCA9554",
+          "addr": "0x20",
+          "role": "expander"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "PCA9554",
+        "chip": "PCA9554",
+        "bus": "touch_bus",
+        "addr": "0x20",
+        "roles": {
+         "lcd_cs": {
+          "pin": 2
+         },
+         "lcd_rst": {
+          "pin": 1
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "out": {
+    "scans": [
+     {
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
+      "a": [
+       "14"
+      ],
+      "id": {
+       "14": "911"
+      },
+      "source": "i2cscan",
+      "tried": []
+     }
+    ],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 20
+    },
+    "touch_answer": {
+     "sda": 19,
+     "scl": 20
+    },
+    "evidence": [
+     {
+      "version": "device/1",
+      "board": "esp32_4827s043c",
+      "score": 6,
+      "agree": 6,
+      "contradict": 0,
+      "unknown": 0,
+      "why": [
+       "pair 19/20",
+       "touch 19/20 14",
+       "identity 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "esp32_8048s070",
+      "score": 6,
+      "agree": 6,
+      "contradict": 0,
+      "unknown": 0,
+      "why": [
+       "pair 19/20",
+       "touch 19/20 14",
+       "identity 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "esp32_4848s040ciy1",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+      "score": 0,
+      "agree": 0,
+      "contradict": 0,
+      "unknown": 0,
+      "why": []
+     },
+     {
+      "version": "device/1",
+      "board": "m5dial",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "lilygo_t_display_s3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "esp32_s3touchlcd4p3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "m5stack_cores3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "m5stack_core_s3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "waveshare_esp32_s3_touch_lcd_35",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a failed scan then the answered one: the same",
+   "in": {
+    "lines": [
+     {
+      "t": "i2cscan",
+      "sda": 19,
+      "scl": 20,
+      "outcome": "failed",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {},
+      "acked_only": []
+     },
+     {
+      "t": "i2cscan",
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
+      "sda_mv": 3100,
+      "scl_mv": 3100,
+      "recovered": false,
+      "confirmed": {
+       "0x14": "911"
+      },
+      "acked_only": []
+     }
+    ],
+    "record": null,
+    "boards": [
+     {
+      "id": "esp32_4827s043c",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "rst": 38,
+       "sda": 19,
+       "scl": 20,
+       "int": 18,
+       "addr": "0x5d"
+      },
+      "i2c": [
+       {
+        "name": "touch",
+        "sda": 19,
+        "scl": 20,
+        "devices": [
+         {
+          "chip": "GT911",
+          "addr": "0x5d",
+          "role": "touch"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "esp32_8048s070",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "sda": 19,
+       "scl": 20,
+       "confidence": "stated by a vendor (board file); rst/int not stated there, esp32_8048s070c gives 38/18"
+      },
+      "i2c": [
+       {
+        "name": "touch_bus",
+        "sda": 19,
+        "scl": 20,
+        "devices": [
+         {
+          "chip": "GT911",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "esp32_4848s040ciy1",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "rst": -1,
+       "sda": 19,
+       "scl": 45,
+       "int": -1,
+       "addr": "0x5d"
+      },
+      "i2c": [
+       {
+        "name": "touch",
+        "sda": 19,
+        "scl": 45,
+        "devices": [
+         {
+          "chip": "GT911",
+          "addr": "0x5d",
+          "role": "touch"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+      "mcu": "ESP32-S3"
+     },
+     {
+      "id": "m5dial",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "rst": -1,
+       "sda": 11,
+       "scl": 12,
+       "int": 14
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 11,
+        "scl": 12,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "lilygo_t_display_s3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "CST816",
+       "rst": 21,
+       "sda": 18,
+       "scl": 17,
+       "int": 16,
+       "addr": "0x15"
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 18,
+        "scl": 17,
+        "devices": [
+         {
+          "chip": "CST816",
+          "addr": "0x15",
+          "role": "touch"
+         }
+        ],
+        "powered_by": [
+         {
+          "basis": "inferred",
+          "enable": "PWD"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "power_enable": [
+       {
+        "name": "PWD",
+        "pin": 15,
+        "level": "high",
+        "powers": "board"
+       }
+      ]
+     },
+     {
+      "id": "esp32_s3touchlcd4p3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "GT911",
+       "rst": -1,
+       "sda": 8,
+       "scl": 9,
+       "int": -1,
+       "addr": "0x5d"
+      },
+      "i2c": [
+       {
+        "name": "touch_bus",
+        "sda": 8,
+        "scl": 9,
+        "devices": [
+         {
+          "chip": "GT911",
+          "addr": "0x5d",
+          "role": "touch"
+         },
+         {
+          "chip": "CH422G",
+          "role": "expander"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "CH422G",
+        "chip": "CH422G",
+        "bus": "touch_bus",
+        "roles": {
+         "backlight": {
+          "pin": 2,
+          "active": "high"
+         },
+         "lcd_rst": {
+          "pin": 3
+         },
+         "touch_rst": {
+          "pin": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "m5stack_cores3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "sda": 12,
+       "scl": 11,
+       "int": 21,
+       "addr": "0x38"
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 12,
+        "scl": 11,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "addr": "0x38",
+          "role": "touch"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "AW9523",
+        "chip": "AW9523",
+        "addr": "0x58"
+       }
+      ],
+      "pmic": {
+       "addr": "0x34"
+      }
+     },
+     {
+      "id": "m5stack_core_s3",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT5x06",
+       "rst": -1,
+       "sda": 12,
+       "scl": 11,
+       "int": -1
+      },
+      "i2c": [
+       {
+        "name": "main",
+        "sda": 12,
+        "scl": 11,
+        "devices": [
+         {
+          "chip": "FT5x06",
+          "role": "touch"
+         },
+         {
+          "chip": "AW9523",
+          "role": "expander"
+         }
+        ],
+        "powered_by": [
+         {
+          "basis": "inferred",
+          "enable": "LCD_EN"
+         },
+         {
+          "basis": "inferred",
+          "enable": "TOUCH_EN"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "AW9523",
+        "chip": "AW9523",
+        "bus": "main",
+        "roles": {
+         "amp_enable": {
+          "pin": 2
+         },
+         "cam_en": {
+          "pin": 8
+         },
+         "lcd_en": {
+          "pin": 9
+         },
+         "mic_en": {
+          "pin": 2
+         },
+         "sd_en": {
+          "pin": 4
+         },
+         "touch_en": {
+          "pin": 0
+         },
+         "usb_en": {
+          "pin": 5
+         }
+        }
+       }
+      ],
+      "audio": {
+       "amp": {
+        "enable": -1
+       },
+       "codec": "ES7210",
+       "i2s": {
+        "bclk": 34,
+        "din": 14,
+        "dout": 13,
+        "mclk": 0,
+        "ws": 33
+       }
+      },
+      "sensors": [
+       {
+        "name": "BMI270",
+        "kind": "imu"
+       }
+      ],
+      "power_enable": [
+       {
+        "name": "CAM_EN",
+        "pin": 8,
+        "powers": "camera",
+        "expander": "AW9523"
+       },
+       {
+        "name": "LCD_EN",
+        "pin": 9,
+        "powers": "display",
+        "expander": "AW9523"
+       },
+       {
+        "name": "SD_EN",
+        "pin": 4,
+        "powers": "sd",
+        "expander": "AW9523"
+       },
+       {
+        "name": "TOUCH_EN",
+        "pin": 0,
+        "powers": "touch",
+        "expander": "AW9523"
+       }
+      ]
+     },
+     {
+      "id": "waveshare_esp32_s3_touch_lcd_35",
+      "mcu": "ESP32-S3",
+      "touch": {
+       "bus": "i2c",
+       "controller": "FT63x6",
+       "sda": 8,
+       "scl": 7,
+       "confidence": "stated by a vendor (board file, platform ft63x6); the source gives the family name, FT6336 is our reading"
+      },
+      "i2c": [
+       {
+        "name": "touch_bus",
+        "sda": 8,
+        "scl": 7,
+        "devices": [
+         {
+          "chip": "FT63x6",
+          "role": "touch"
+         },
+         {
+          "chip": "PCA9554",
+          "addr": "0x20",
+          "role": "expander"
+         }
+        ],
+        "also_named": [
+         "touch"
+        ]
+       }
+      ],
+      "expanders": [
+       {
+        "name": "PCA9554",
+        "chip": "PCA9554",
+        "bus": "touch_bus",
+        "addr": "0x20",
+        "roles": {
+         "lcd_cs": {
+          "pin": 2
+         },
+         "lcd_rst": {
+          "pin": 1
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "out": {
+    "scans": [
+     {
+      "sda": 19,
+      "scl": 20,
+      "outcome": "ok",
+      "a": [
+       "14"
+      ],
+      "id": {
+       "14": "911"
+      },
+      "source": "i2cscan",
+      "tried": []
+     }
+    ],
+    "touch_bus": {
+     "sda": 19,
+     "scl": 20
+    },
+    "touch_answer": {
+     "sda": 19,
+     "scl": 20
+    },
+    "evidence": [
+     {
+      "version": "device/1",
+      "board": "esp32_4827s043c",
+      "score": 6,
+      "agree": 6,
+      "contradict": 0,
+      "unknown": 0,
+      "why": [
+       "pair 19/20",
+       "touch 19/20 14",
+       "identity 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "esp32_8048s070",
+      "score": 6,
+      "agree": 6,
+      "contradict": 0,
+      "unknown": 0,
+      "why": [
+       "pair 19/20",
+       "touch 19/20 14",
+       "identity 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "esp32_4848s040ciy1",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "tft_espi_setup302_waveshare_esp32s3_gc9a01",
+      "score": 0,
+      "agree": 0,
+      "contradict": 0,
+      "unknown": 0,
+      "why": []
+     },
+     {
+      "version": "device/1",
+      "board": "m5dial",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "lilygo_t_display_s3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "esp32_s3touchlcd4p3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "m5stack_cores3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "m5stack_core_s3",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
+      ]
+     },
+     {
+      "version": "device/1",
+      "board": "waveshare_esp32_s3_touch_lcd_35",
+      "score": -2,
+      "agree": 0,
+      "contradict": 2,
+      "unknown": 0,
+      "why": [
+       "elsewhere 19/20 14"
       ]
      }
     ]

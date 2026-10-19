@@ -81,7 +81,7 @@ const groups = {
   device_evidence: (c) => {
     if (!("lines" in c.in)) return { table: bd.addressTable({ boards: c.in.boards }) };
     const scans = bd.i2cScans(c.in.lines, c.in.record);
-    return { scans, touch_bus: bd.touchBus(scans), evidence: c.in.boards.map((board) => bd.deviceEvidence(scans, board)) };
+    return { scans, touch_bus: bd.touchBus(scans), touch_answer: bd.touchAnswerBus(scans), evidence: c.in.boards.map((board) => bd.deviceEvidence(scans, board)) };
   },
   rank: (c) => br.rankPinMaps(c.in, corpus),
   rank_small: (c) => br.rankPinMaps(c.in.inventory, c.in.corpus, { exclude: c.in.exclude }),

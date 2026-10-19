@@ -183,7 +183,7 @@ test("a board file declaring that touch pair ranks first; another flash rules it
 test("a record carrying an existing board file's own pins, touch part and memory ranks that board first, five aspects agreeing and its button held high", () => {
   const record = loadedPins({ ...ownerRecord({ flash: { mb: 8 }, psram: { mb: null, mode: "none", src: "none" } }), i2c: [{ sda: 11, scl: 12, a: ["38"] }] }, [4, 5, 6, 7, 8, 9, 11, 12, 14]);
   const [first] = br.rankPinMaps(br.inventoryFromRecord(record), corpus).candidates;
-  assert.deepEqual([first.id, first.source, first.agree, first.weak], ["m5dial", "board file", 5, false]);
+  assert.deepEqual([first.id, first.source, first.agree, first.weak], ["m5dial", "pin inventory", 5, false]);
   assert.deepEqual(first.aspects, { chip: "agree", flash: "agree", psram: "agree", touch_pins: "unknown", i2c: "agree", pins: "agree", strap: "unknown", aux: "agree" });
 });
 

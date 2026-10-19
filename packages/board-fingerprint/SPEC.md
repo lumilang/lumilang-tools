@@ -151,7 +151,7 @@ Simulated owner answers from the truth board's declared facts; blind arm (no lib
 ## 12. MISMATCH and UNSPECIFIED
 
 - MISMATCH: `model/priors.json` says T_MARGIN 2.0 bits is "10x"; 200 cb is 4x (`index.js` thresholds). README says `design/1`; code is `design/2` (`rank.js:326`).
-- MISMATCH: vector tags use MR-36 for the A/F band and MR-34/35 on the 7-inch rank cases; the registry design defines MR-36 as a wording defect and A/F as MR-44 (`make_vectors.py:837-840`). `rankPinMaps` still takes `inv.touch_bus` from unclassified `touchBus()` (`rank.js:216,309`), so a lone 0x38 can still pick the "matched" board file.
+- MISMATCH: vector tags use MR-36 for the A/F band and MR-34/35 on the 7-inch rank cases; the registry design defines MR-36 as a wording defect and A/F as MR-44 (`make_vectors.py:837-840`).
 - MISMATCH: DEC-135 keeps scans forever; `Setups.sweep()` deletes sessions 90 days after write (`service.ts:473`).
 - UNSPECIFIED: `MARGIN_X`/`MARGIN_ADD` use; trace rows for AI choices and ledger; shadow vs DEC-143 (design report plans shadow); who owns `rules.txt` K-line checks; which boards carry `module.fixed` (none does yet, so MR-2 excludes nothing).
 

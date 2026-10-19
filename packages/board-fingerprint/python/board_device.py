@@ -111,6 +111,12 @@ def _identities(value):
     return dict(sorted(pairs))
 
 
+def _scan_weight(scan):
+    """Which of two scans of one pair is kept (device.js scanWeight)."""
+    text = "|".join([scan["outcome"], ",".join(scan["a"]), ";".join(f"{address},{name}" for address, name in sorted(scan["id"].items())), ",".join(scan["tried"]), ",".join(scan.get("seen", []))])
+    return (1 if scan["outcome"] == "ok" else 0, len(scan["a"]), len(scan["tried"]), text)
+
+
 def i2c_scans(lines, record=None):
     scans, tried = {}, {}
 
@@ -127,10 +133,13 @@ def i2c_scans(lines, record=None):
             acked = [address_of(x) for x in (line["acked_only"] if isinstance(line.get("acked_only"), list) else []) if address_of(x)]
             outcome = line.get("outcome")
             seen = sorted({address_of(x) for x in line["seen"] if address_of(x)}) if outcome == "implausible" and isinstance(line.get("seen"), list) else []
-            scans[_pair_key(line["sda"], line["scl"])] = {
+            scan = {
                 "sda": line["sda"], "scl": line["scl"], "outcome": "unknown" if outcome is None else _js_string(outcome),
                 "a": sorted(set(list(identity) + acked)), "id": identity, "source": "i2cscan",
                 "tried": tried.get(_pair_key(line["sda"], line["scl"]), []), **({"seen": seen} if seen else {})}
+            known = scans.get(_pair_key(line["sda"], line["scl"]))
+            if not known or known["source"] != "i2cscan" or _scan_weight(scan) > _scan_weight(known):
+                scans[_pair_key(line["sda"], line["scl"])] = scan
         elif kind == "i2c" and _is_pin(line.get("sda")) and _is_pin(line.get("scl")) and address_of(line.get("addr")) \
                 and line.get("confirmed") is not False:
             key = _pair_key(line["sda"], line["scl"])
@@ -154,7 +163,7 @@ def i2c_scans(lines, record=None):
         found = [address_of(x) for x in (entry["a"] if isinstance(entry.get("a"), list) else []) if address_of(x)]
         scans[_pair_key(entry["sda"], entry["scl"])] = {"sda": entry["sda"], "scl": entry["scl"], "outcome": "ok", "a": sorted(set(found)),
                                                         "id": _identities(entry.get("id")), "source": "record", "tried": []}
-    return list(scans.values())
+    return sorted(scans.values(), key=lambda scan: (scan["sda"], scan["scl"]))
 
 
 def _js_string(value):
@@ -167,16 +176,18 @@ def _confirmed_expander(scan, address):
     return bool(EXPANDER_IDENTITY.match(scan["id"].get(address, "")))
 
 
-def _first_scan_where(scans, accepts):
-    for source in ("i2cscan", "i2c", "record"):
-        for scan in scans or []:
-            if scan["source"] == source and scan["outcome"] == "ok" and accepts(scan):
-                return {"sda": scan["sda"], "scl": scan["scl"]}
-    return None
+def _chosen_scan_where(scans, accepts):
+    """Chosen from all scans, never by arrival (device.js chosenScanWhere)."""
+    def certain(scan):
+        return any(classify_answer(address, (scan.get("id") or {}).get(address)) == "touch" for address in scan["a"])
+    sources = ("i2cscan", "i2c", "record")
+    found = sorted((scan for scan in scans or [] if scan["outcome"] == "ok" and accepts(scan)),
+                   key=lambda scan: (not certain(scan), sources.index(scan["source"]), scan["sda"], scan["scl"]))
+    return {"sda": found[0]["sda"], "scl": found[0]["scl"]} if found else None
 
 
 def touch_bus(scans):
-    return _first_scan_where(scans, lambda scan: any(
+    return _chosen_scan_where(scans, lambda scan: any(
         address in TOUCH_ADDRESSES and not _confirmed_expander(scan, address) for address in scan["a"]))
 
 
@@ -196,7 +207,7 @@ def classify_answer(address, identity=None):
 
 def touch_answer_bus(scans):
     """touch_bus() judged by classify_answer(): an address touch and other parts share counts only when an identity names the touch part."""
-    return _first_scan_where(scans, lambda scan: any(
+    return _chosen_scan_where(scans, lambda scan: any(
         classify_answer(address, (scan.get("id") or {}).get(address)) == "touch" for address in scan["a"]))
 
 

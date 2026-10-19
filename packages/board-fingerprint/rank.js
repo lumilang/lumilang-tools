@@ -273,7 +273,7 @@ function pinMatches(inv, corpus) {
   return { matches: out, ruledOut, kept };
 }
 
-/** The pair a touch part answered on: by the scans' classes (0x38 alone is no answer), else the inventory's own where no scan of it was kept. */
+/** The pair a touch part answered on, by the scans' classes (0x38 alone is no answer), else the inventory's own where no scan of it was kept; `inv.touch_bus` is the wider reading. */
 function touchAnswer(inventory) {
   const scans = inventory.i2c ?? [], bus = inventory.touch_bus;
   return touchAnswerBus(scans) ?? (bus && !scans.some((scan) => scan.sda === bus.sda && scan.scl === bus.scl) ? bus : null);
@@ -444,7 +444,7 @@ function touchBus(list, sda, scl, get) {
 export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {}) {
   const keep = (list) => list.filter((entry) => !excluded(entry, exclude));
   if (exclude.length) corpus = { ...corpus, boards: keep(corpus.boards), candidates: keep(corpus.candidates), refs: keep(corpus.refs) };
-  const tb = inv.touch_bus ?? { sda: -1, scl: -1 };
+  const tb = touchAnswer(inv) ?? { sda: -1, scl: -1 };
   const file = touchBus(corpus.boards, tb.sda, tb.scl, (b) => b.touch);
   const ref = touchBus(corpus.refs, tb.sda, tb.scl, (r) => [r.sda, r.scl]).one;
   const matched = file.one, statesPins = (b) => b.sig[0] !== -1;
@@ -477,7 +477,12 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   let matchedCi = -1;
   if (matched) {
     matchedCi = C.findIndex((c) => c.id === matched.id);
-    score = score.map((s, i) => (s >= 0 && !agrees(C[i], matched) ? -1 : s));
+    C.forEach((c, i) => {
+      if (score[i] < 0 || agrees(c, matched)) return;
+      ruledOut.push({ id: c.id, by: "i2c", why: `a touch part answered on ${tb.sda}/${tb.scl}, the pair of ${matched.id}; this map differs in bus or size`,
+        board_pair: null, record_pair: [tb.sda, tb.scl], aspects: agreements[i].aspects, source: "board file" });
+      score[i] = -1;
+    });
   }
   let filtered = null, offLamp = [];
   const before = score;
@@ -840,7 +845,7 @@ const listOf = (v, length) => {
  * none_on_line, not_measured).
  */
 export function lineFit(fields, inv) {
-  const sda = integer(fields.tsda ?? "-1"), scl = integer(fields.tscl ?? "-1"), measured = inv.touch_bus;
+  const sda = integer(fields.tsda ?? "-1"), scl = integer(fields.tscl ?? "-1"), measured = touchAnswer(inv);
   const touch = !measured ? "not_measured" : sda < 0 ? "none_on_line" : sda === measured.sda && scl === measured.scl ? "agrees" : "differs";
   const no = (why, pin = -1) => ({ version: LINE_FIT_VERSION, fit: false, score: -1, why, pin, touch });
   const bus = fields.bus ?? "spi";
