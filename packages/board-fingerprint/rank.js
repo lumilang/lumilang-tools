@@ -102,8 +102,9 @@ const STATES = { F: "free", H: "held_high", L: "held_low", A: "analog", X: "acti
 function chipKind(chip) {
   return { ESP32: "esp32", "ESP32-S2": "s2s3", "ESP32-S3": "s3", "ESP32-P4": "p4" }[chip] ?? "spi-only";
 }
-/** Whether the detection probe can draw a test image on a bus of a chip: false on every P4 bus, and on a bus the probe's image has no code for. */
-export function probeDraws(bus, chip) {
+/** Whether the detection probe can draw a test image on a bus of a chip: the buses its hello reported (drawsReported) when it reported any, else the table below, which holds for a probe that predates the report (HW-153). */
+export function probeDraws(bus, chip, reported = null) {
+  if (reported) return reported.includes(bus);
   const k = chipKind(chip);
   if (k === "p4") return false;
   if (bus === "spi") return true;
@@ -112,8 +113,15 @@ export function probeDraws(bus, chip) {
   return false;
 }
 /** A bus the probe cannot draw on but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4. */
-export function offerable(bus, chip) {
-  return probeDraws(bus, chip) || chipKind(chip) === "p4";
+export function offerable(bus, chip, reported = null) {
+  return probeDraws(bus, chip, reported) || chipKind(chip) === "p4";
+}
+/** `{ draws }` when a hello reported them, else nothing: the inventory of a probe that predates the report is unchanged. */
+const reportedDraws = (lines, chip) => { const draws = drawsReported(lines, chip); return draws ? { draws } : {}; };
+/** The buses the latest probe hello of the lines reports drawing on, those the chip has a peripheral for, else null (a probe that predates the report). @req HW-153 */
+export function drawsReported(lines, chip) {
+  const hello = [...(lines ?? [])].reverse().find((line) => line?.t === "hello" && Array.isArray(line.draws));
+  return hello ? hello.draws.filter((bus) => bus === "spi" || BUS_CHIPS[bus]?.includes(chip)) : null;
 }
 /** The chips the panel and probe images are built for (build.yml, plugin/targets.json), and the buses each chip's LCD peripherals carry (soc_caps.h). */
 const BUILT_CHIPS = Object.freeze(["ESP32", "ESP32-S3", "ESP32-C3", "ESP32-P4"]);
@@ -224,7 +232,7 @@ const countsAgainst = (inv, pin, state) => state === null || state === "unusable
 export function scoreMap(c, inv, gateBus, driving = false) {
   const no = (why, pin = -1) => ({ score: -1, why, pin });
   if (!mapDrivable(c)) return no("degenerate");
-  if (gateBus && !probeDraws(c.bus, inv.chip)) return no("bus");
+  if (gateBus && !probeDraws(c.bus, inv.chip, inv.draws)) return no("bus");
   const taken = new Set(inv.taken ?? []);
   let s = 0, credited = 0;
   for (const [pins, data] of [[c.sig.slice(0, 8), false], [c.data.slice(0, c.data_width), true]]) {
@@ -452,13 +460,13 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   const matched = file.one, statesPins = (b) => b.sig[0] !== -1;
   const base = { version: RANK_VERSION, matched: matched?.id ?? null, matched_count: file.count, refused: null,
     pin_matches: [], ruled_out: [], candidates: [], out_of_reach: null, backlight_filter: null };
-  if (params.bus_gate && matched && statesPins(matched) && !offerable(matched.bus, inv.chip))
+  if (params.bus_gate && matched && statesPins(matched) && !offerable(matched.bus, inv.chip, inv.draws))
     return { ...base, refused: { id: matched.id, bus: matched.bus, why: "the board file this touch bus names is on a bus this chip cannot drive" },
       ...(explain ? { explain: explainRefusal(corpus, matched) } : {}) };
 
   const pm = pinMatches(inv, corpus);
   const C = corpus.candidates;
-  const fits = C.map((c) => scoreMap(c, inv, params.bus_gate && !offerable(c.bus, inv.chip)));
+  const fits = C.map((c) => scoreMap(c, inv, params.bus_gate && !offerable(c.bus, inv.chip, inv.draws)));
   const ruledOut = [...pm.ruledOut.map((r) => ({ ...r, source: "pin inventory" })),
     ...C.flatMap((c, i) => (fits[i].why === "taken" ? [{ id: c.id, by: "taken", pin: fits[i].pin, source: "answer" }] : []))];
   let score = fits.map((f) => f.score);
@@ -533,7 +541,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
       order.push(best); src.push(pinFirst.has(best) ? "pin inventory" : "corpus");
     }
     return { order, src, rows: order.map((index, position) => ({ rank: position + 1, id: C[index].id, controller: C[index].controller, bus: C[index].bus, score: score[index], source: src[position],
-      also_known_as: C[index].aliases, ...(probeDraws(C[index].bus, inv.chip) ? {} : { probe_draws: false }), ...(firmwareDrives(C[index].bus, inv.chip, C[index].controller) ? {} : { drivable: false }), agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], ...(agreements[index].i2c_seen ? { i2c_seen: agreements[index].i2c_seen } : {}), weak: agreements[index].weak, aspects: agreements[index].aspects })) };
+      also_known_as: C[index].aliases, ...(probeDraws(C[index].bus, inv.chip, inv.draws) ? {} : { probe_draws: false }), ...(firmwareDrives(C[index].bus, inv.chip, C[index].controller) ? {} : { drivable: false }), agree: agreements[index].agree, i2c_weight: agreements[index].i2c_weight, touch_confirmed: confirmed[index], ...(agreements[index].i2c_seen ? { i2c_seen: agreements[index].i2c_seen } : {}), weak: agreements[index].weak, aspects: agreements[index].aspects })) };
   };
   let listing = shortlist();
   if (!listing.rows.length && filtered) { score = before; filtered = "backed_out"; offLamp = []; listing = shortlist(); }
@@ -547,7 +555,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   if (!candidates.length) {
     let best = -1;
     for (const c of C) {
-      if (probeDraws(c.bus, inv.chip) || (matched && !agrees(c, matched))) continue;
+      if (probeDraws(c.bus, inv.chip, inv.draws) || (matched && !agrees(c, matched))) continue;
       const s = scoreMap(c, inv, false).score;
       if (s > best) { best = s; outOfReach = { id: c.id, bus: c.bus, score: s }; }
     }
@@ -701,7 +709,7 @@ export function inventoryFromRecord(record, answers = {}, lines = []) {
   const decay = parseDecayPins(decayText, record?.v) ?? {};
   const stated = (mb) => (Number.isFinite(mb) ? mb : null);
   const inv = { chip: record?.chip ?? null, flash_mb: stated(record?.flash?.mb), psram_mb: record?.psram?.mode === "none" && !Number.isFinite(record.psram.mb) ? 0 : stated(record?.psram?.mb), pins: {}, panel_class: answers.tech === "epaper" ? "epaper" : null, taken: [], touch_bus: touchBusOf(i2c),
-    backlight: lampFound(lines), i2c, ...(record?.con ? { con: record.con } : {}), adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
+    backlight: lampFound(lines), ...reportedDraws(lines, record?.chip), i2c, ...(record?.con ? { con: record.con } : {}), adc: record?.adc ?? null, decay: sweep ? { ...settings, cpu_mhz: record.cpu_mhz ?? null, temp_dc: record.temp_dc ?? null } : null, race: record?.race ?? null };
   const millivolts = (full, hundreds = null) => (Number.isInteger(full) ? full : Number.isInteger(hundreds) ? hundreds * 100 : -1);
   // Each entry on its own, v2 (`:up,dn` in hundreds) or v3 (`:up,dn,both~spread` in mV): one it cannot read is left out.
   for (const part of String(record?.pins ?? "").split(" ").filter(Boolean)) {
@@ -851,7 +859,7 @@ export function lineFit(fields, inv) {
   const touch = !measured ? "not_measured" : sda < 0 ? "none_on_line" : sda === measured.sda && scl === measured.scl ? "agrees" : "differs";
   const no = (why, pin = -1) => ({ version: LINE_FIT_VERSION, fit: false, score: -1, why, pin, touch });
   const bus = fields.bus ?? "spi";
-  if (["spi", "i80", "rgb"].includes(bus) && !probeDraws(bus, inv.chip)) return no("bus");
+  if (["spi", "i80", "rgb"].includes(bus) && !probeDraws(bus, inv.chip, inv.draws)) return no("bus");
   const sig = listOf(fields.sig, 8), data = listOf(fields.data, 16).slice(0, Math.max(0, integer(fields.dw ?? "0")));
   const taken = new Set(inv.taken ?? []);
   let score = 0;
