@@ -468,3 +468,7 @@ test("firmwareDrives follows the panel image's controllers, buses and chips, not
   for (const [bus, chip, controller] of no) assert.equal(br.firmwareDrives(bus, chip, controller), false, `${bus} ${chip} ${controller}`);
   assert.ok(br.firmwareDrives("dsi", "ESP32-P4", "ST7123") && !br.probeDraws("dsi", "ESP32-P4"), "a P4 DSI board: the panel image drives it, the probe does not draw on it");
 });
+
+test("blSlot is the schema's slot of the backlight in `sig`, one table for the ranker and the service (HW-154)", () => {
+  assert.deepEqual(["spi", "rgb", "qspi", "dsi", "i80", "unknown"].map(br.blSlot), [6, 4, 7, 1, 5, 5]);
+});

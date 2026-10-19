@@ -147,7 +147,7 @@ export function firmwareDrives(bus, chip, controller) {
   return PANEL_DRIVES[bus].some((prefix) => names[0].startsWith(prefix));
 }
 /** The slot of `sig` that holds the backlight, by bus: the schema's, as the panel and the probe use it (an unknown bus reads the i80 layout). @req HW-154 */
-const blSlot = (bus) => SCHEMA.backlight_slot[bus] ?? SCHEMA.backlight_slot.i80;
+export const blSlot = (bus) => SCHEMA.backlight_slot[bus] ?? SCHEMA.backlight_slot.i80;
 const measuredLoaded = (s) => !!s && s !== "free" && s !== "reserved";
 const wired = (s) => s !== "free" && s !== "reserved" && s !== "unusable";
 
