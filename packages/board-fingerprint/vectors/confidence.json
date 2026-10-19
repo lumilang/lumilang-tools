@@ -1272,7 +1272,7 @@
    "out": {
     "version": "confidence/1",
     "session": {
-     "level": "medium",
+     "level": "low",
      "basis": [
       "i2c"
      ],
@@ -1282,7 +1282,34 @@
     },
     "candidates": [
      {
-      "level": "medium",
+      "level": "low",
+      "basis": [
+       "i2c"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "i2c"
+      ],
+      "tie": true,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
+      "basis": [
+       "i2c"
+      ],
+      "tie": false,
+      "pct": null,
+      "tier": null
+     },
+     {
+      "level": "low",
       "basis": [
        "i2c"
       ],
@@ -1295,34 +1322,15 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
       "tie": true,
       "pct": null,
       "tier": null
      },
      {
       "level": "low",
-      "basis": [],
-      "tie": false,
-      "pct": null,
-      "tier": null
-     },
-     {
-      "level": "low",
-      "basis": [],
+      "basis": [
+       "pins"
+      ],
       "tie": false,
       "pct": null,
       "tier": null
@@ -1908,7 +1916,7 @@
       "basis": [
        "pins"
       ],
-      "tie": false,
+      "tie": true,
       "pct": null,
       "tier": null
      },
@@ -1917,7 +1925,7 @@
       "basis": [
        "pins"
       ],
-      "tie": true,
+      "tie": false,
       "pct": null,
       "tier": null
      },

@@ -143,7 +143,8 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
   `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and
   the `tech` answer. `i2c` is the scans of the console `lines` and the record (`./device`) and `touch_bus` the pair a
-  touch part answered on (an expander, RTC or PMU alone is no touch bus).
+  touch-class address answered on (an expander, RTC or PMU alone is no touch bus). The ranker, `lineFit` and the agreement judge by the pair
+  `touchAnswer()` names instead: a touch part by `classifyAnswer()`, so a bare 0x38 names no board file and removes no map.
 - A map is impossible on a reserved (a console UART pin without a line over UART0 is unmeasured, not reserved) or unmeasured pin, a pin an answer took, a bus the chip
   cannot drive (a P4's board is still offered when its chip and I2C answers agree, with `probe_draws: false`, MR-55; a row also carries `drivable: false` when no firmware here drives its controller on its bus, SRV-95, information only) or too few pins; otherwise it scores 2 per loaded signal pin and 1 per loaded data pin (a data pin held low neither rules out nor scores). E-paper cuts
   the parallel buses, a touch bus naming one board file puts it first and cuts maps that disagree with it, the board
@@ -195,8 +196,8 @@ probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c
 
 `device/1`, held to `vectors/device_evidence.json` (corpus boards and recorded runs in `vectors/inputs/device.json`). Ranking only.
 
-- `i2cScans(lines, record?)`: one scan per pair from the last `i2cscan`, else stage-2 `i2c` hits, else the record's `i2c`; addresses
-  as a record writes them (`5d`), `tried` the rail tests run on the pair before its scan, `seen` the unconfirmed addresses of an `implausible` (dense) bus. `touchBus(scans)`: the pair a touch part answered on.
+- `i2cScans(lines, record?)`: one scan per pair, by sda then scl, from the `i2cscan` with the most evidence (ok before any other outcome, more addresses, more rail tests tried; never the last or the first to arrive), else stage-2 `i2c` hits, else the record's `i2c`; addresses
+  as a record writes them (`5d`), `tried` the rail tests run on the pair before its scan, `seen` the unconfirmed addresses of an `implausible` (dense) bus. `touchBus(scans)` / `touchAnswerBus(scans)`: the pair a touch part answered on, chosen from all scans: one with an address only a touch part uses (or an identity naming one) before one with only a shared address (0x38), then `i2cscan` before stage 2 before the record, then the lower sda and scl.
   A `seen` list is weak evidence in the ranker only: three declared parts on its pair agree at weight 1 (`i2c_seen`), and it never rules a board out.
 - `deviceEvidence(scans, board)` against a reference-corpus board (display-fleet `board-corpus.json`): agree when a pair it uses
   answers, its touch part or another part it names (expander, PMU, RTC, codec, IMU) answers where it puts it, an identity read agrees;

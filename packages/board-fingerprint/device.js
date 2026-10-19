@@ -99,11 +99,19 @@ const identities = (value) => Object.fromEntries((isObject(value) ? Object.entri
   .map(([address, name]) => [addressOf(address), String(name)]).sort());
 const pairKey = (sda, scl) => `${sda}/${scl}`;
 
+/** Which of two scans of one pair is kept: ok, more addresses, more rail tests tried, then its text, so arrival never decides. */
+const scanWeight = (scan) => [scan.outcome === "ok" ? 1 : 0, scan.a.length, scan.tried.length, [scan.outcome, scan.a, Object.entries(scan.id).sort().join(";"), scan.tried, scan.seen ?? []].join("|")];
+const outweighs = (scan, known) => {
+  const mine = scanWeight(scan), theirs = scanWeight(known), deciding = mine.findIndex((part, place) => part !== theirs[place]);
+  return deciding >= 0 && mine[deciding] > theirs[deciding];
+};
+
 /**
- * The probe's I2C records as scans, one per pair in the order first seen -> [{sda, scl, outcome, a, id, source, tried}]:
- * the last `i2cscan` of a pair wins (addresses confirmed and acked, `id` the confirmed names), else its stage-2 `i2c` hits
+ * The probe's I2C records as scans, one per pair, by sda then scl -> [{sda, scl, outcome, a, id, source, tried}]:
+ * of the `i2cscan` lines of a pair the one with the most evidence wins whatever the order they arrive in (an ok scan, then the
+ * more addresses, then the more rail tests tried before it; addresses confirmed and acked, `id` the confirmed names), else its stage-2 `i2c` hits
  * (asked twice), else the record's `i2c` entry. `a` is ascending two-digit hex as a record writes it; `tried` the rail
- * tests (reset, power, expander) that ran on the pair before its last scan; `seen` (only on an `implausible` scan that listed any) the unconfirmed addresses
+ * tests (reset, power, expander) that ran on the pair before that scan; `seen` (only on an `implausible` scan that listed any) the unconfirmed addresses
  * of a dense bus, never in `a` (SRV-90).
  * @param {any[] | null | undefined} lines
  * @param {any} [record]
@@ -121,8 +129,10 @@ export function i2cScans(lines, record = null) {
       const id = identities(line.confirmed);
       const acked = (Array.isArray(line.acked_only) ? line.acked_only : []).map(addressOf).filter(Boolean);
       const seen = line.outcome === "implausible" && Array.isArray(line.seen) ? [...new Set(line.seen.map(addressOf).filter(Boolean))].sort() : [];
-      scans.set(pairKey(line.sda, line.scl), { sda: line.sda, scl: line.scl, outcome: String(line.outcome ?? "unknown"),
-        a: [...new Set([...Object.keys(id), ...acked])].sort(), id, source: "i2cscan", tried: tried.get(pairKey(line.sda, line.scl)) ?? [], ...(seen.length ? { seen } : {}) });
+      const scan = { sda: line.sda, scl: line.scl, outcome: String(line.outcome ?? "unknown"),
+        a: [...new Set([...Object.keys(id), ...acked])].sort(), id, source: "i2cscan", tried: tried.get(pairKey(line.sda, line.scl)) ?? [], ...(seen.length ? { seen } : {}) };
+      const known = scans.get(pairKey(line.sda, line.scl));
+      if (!known || known.source !== "i2cscan" || outweighs(scan, known)) scans.set(pairKey(line.sda, line.scl), scan);
     } else if (line.t === "i2c" && isPin(line.sda) && isPin(line.scl) && addressOf(line.addr) && line.confirmed !== false) {
       const key = pairKey(line.sda, line.scl), known = scans.get(key);
       if (known && known.source !== "i2c") continue;
@@ -141,29 +151,29 @@ export function i2cScans(lines, record = null) {
     const id = identities(entry.id);
     scans.set(pairKey(entry.sda, entry.scl), { sda: entry.sda, scl: entry.scl, outcome: "ok", a: [...new Set(a)].sort(), id, source: "record", tried: [] });
   }
-  return [...scans.values()];
+  return [...scans.values()].sort((one, other) => one.sda - other.sda || one.scl - other.scl);
 }
 
 /** An address the scan names as an expander by a register read. */
 const confirmedExpander = (scan, address) => EXPANDER_IDENTITY.test(scan.id[address] ?? "");
 
-/** The first pair, `i2cscan` before stage 2 before the record, whose answered addresses satisfy `accepts`. */
-function firstScanWhere(scans, accepts) {
-  for (const source of ["i2cscan", "i2c", "record"])
-    for (const scan of scans ?? [])
-      if (scan.source === source && scan.outcome === "ok" && accepts(scan)) return { sda: scan.sda, scl: scan.scl };
-  return null;
+/** Chosen from all scans, never by arrival: an address only a touch part uses before a shared one (0x38), then i2cscan, stage 2, record, then the lower sda and scl. */
+function chosenScanWhere(scans, accepts) {
+  const certain = (scan) => scan.a.some((address) => classifyAnswer(address, scan.id?.[address]) === "touch");
+  const sources = ["i2cscan", "i2c", "record"];
+  const [first] = (scans ?? []).filter((scan) => scan.outcome === "ok" && accepts(scan))
+    .sort((one, other) => +certain(other) - +certain(one) || sources.indexOf(one.source) - sources.indexOf(other.source) || one.sda - other.sda || one.scl - other.scl);
+  return first ? { sda: first.sda, scl: first.scl } : null;
 }
 
 /**
- * The pair a touch part answered on -> {sda, scl} or null: the first scan, `i2cscan` before stage 2 before the record, where
- * an address a touch part uses answered and no register read named it an expander. A bus with only an expander, an RTC or a
- * PMU on it is not a touch bus.
+ * The pair a touch part answered on -> {sda, scl} or null: an address a touch part uses answered and no register read named it an
+ * expander. A bus with only an expander, an RTC or a PMU on it is not a touch bus.
  * @param {any[] | null | undefined} scans
  * @returns {{sda: number, scl: number} | null}
  */
 export function touchBus(scans) {
-  return firstScanWhere(scans, (scan) => scan.a.some((address) => TOUCH_ADDRESSES.includes(address) && !confirmedExpander(scan, address)));
+  return chosenScanWhere(scans, (scan) => scan.a.some((address) => TOUCH_ADDRESSES.includes(address) && !confirmedExpander(scan, address)));
 }
 
 /** An identity text the table names for a part: equal to a read, or a read followed by a space ("PCA9554 defaults"). */
@@ -191,7 +201,7 @@ export function classifyAnswer(address, identity = null) {
  * @returns {{sda: number, scl: number} | null}
  */
 export function touchAnswerBus(scans) {
-  return firstScanWhere(scans, (scan) => scan.a.some((address) => classifyAnswer(address, scan.id?.[address]) === "touch"));
+  return chosenScanWhere(scans, (scan) => scan.a.some((address) => classifyAnswer(address, scan.id?.[address]) === "touch"));
 }
 
 /** A corpus board's I2C pairs: its buses and its touch pair. */

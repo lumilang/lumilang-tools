@@ -922,6 +922,10 @@ def device_inputs():
         ("an expander, a PMU and FT on 12/11: CoreS3's parts agree", [cores3], None, s3),
         ("the record's i2c section: 0x14 and 0x5D both on 19/45", [], record, s3),
         ("a clamped pair is unknown, never against", [scan(18, 17, "clamped", sda_mv=640, scl_mv=700)], None, [board["lilygo_t_display_s3"]]),
+        ("a bare 0x38 on 11/12 then a GT911 read on 19/45: the GT911 pair is the touch bus", [scan(11, 12, acked=["0x38"]), scan(19, 45, confirmed={"0x5d": "911"})], None, [board["m5dial"]]),
+        ("the same two scans the other way round: the same scans, the same touch bus", [scan(19, 45, confirmed={"0x5d": "911"}), scan(11, 12, acked=["0x38"])], None, [board["m5dial"]]),
+        ("a failed re-scan after an answered one: the answered scan stays", [gt911, scan(19, 20, "failed")], None, s3),
+        ("a failed scan then the answered one: the same", [scan(19, 20, "failed"), gt911], None, s3),
     ]
     return [(name, lines, rec, boards) for name, lines, rec, boards in cases]
 
@@ -931,7 +935,7 @@ def device_case(given):
     if "lines" not in given:
         return {"table": bd.address_table({"boards": given["boards"]})}
     scans = bd.i2c_scans(given["lines"], given["record"])
-    return {"scans": scans, "touch_bus": bd.touch_bus(scans), "evidence": [bd.device_evidence(scans, board) for board in given["boards"]]}
+    return {"scans": scans, "touch_bus": bd.touch_bus(scans), "touch_answer": bd.touch_answer_bus(scans), "evidence": [bd.device_evidence(scans, board) for board in given["boards"]]}
 
 
 def stated_touch_inputs():
@@ -1531,6 +1535,8 @@ def build():
     fits += [("a touch bus the probe measured elsewhere", fields_of(spi, tsda="11", tscl="12"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
              ("the measured touch bus", fields_of(spi, tsda="19", tscl="20"), dict(inv, touch_bus={"sda": 19, "scl": 20})),
              ("a touch part answered and the line names no touch pair: a penalty, not a refusal", fields_of(spi), dict(inv, touch_bus={"sda": 19, "scl": 20})),
+             ("a bare 0x38 answered elsewhere is no touch answer: the line's touch pair stands", fields_of(spi, tsda="19", tscl="20"),
+              dict(inv, touch_bus={"sda": 11, "scl": 12}, i2c=[{"sda": 11, "scl": 12, "outcome": "ok", "a": ["38"], "id": {}, "source": "i2cscan", "tried": []}])),
              ("a backlight the probe found elsewhere", fields_of(spi), dict(inv, backlight=47)),
              ("a pin an answer took", fields_of(spi), dict(inv, taken=[spi["sig"][0]])),
              ("rgb on a C3 is out of reach", {"id": "x", "bus": "rgb", "sig": "1,2,3,4", "dw": "16"}, dict(inv, chip="ESP32-C3")),

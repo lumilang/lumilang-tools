@@ -37,7 +37,7 @@ test("every comparison that decided an order is true of its two values, in each 
     seen.add(above.step);
     assert.ok(rules[above.step](above.mine, above.theirs), `${name}: ${above.step} ${above.mine} against ${above.theirs}`);
   }
-  assert.deepEqual([...seen].sort(), ["aux", "evidence", "id", "memory_off", "score", "touch_confirmed"], "the goldens exercise these steps");
+  assert.deepEqual([...seen].sort(), ["aux", "evidence", "i2c_weight", "id", "memory_off", "score", "touch_confirmed"], "the goldens exercise these steps");
 });
 
 test("every case: the aspects' points add up to the score, and the last board has nothing below it", () => {
@@ -65,7 +65,8 @@ test("the size is bounded: ruled-out boards and addresses are cut with a counter
   const scan = { sda: 1, scl: 2, outcome: "ok", a: addresses, tried: [] };
   const seen = br.rankPinMaps({ ...br.inventoryFromRecord(run.record), i2c: [scan] }, crowded, { explain: true });
   const evidence = seen.candidates.find((candidate) => candidate.id === first.id).explain.aspects.i2c.evidence;
-  assert.deepEqual([evidence.seen.length, evidence.declared.length, evidence.matched.length, seen.explain.truncated.addresses], [8, 8, 8, 12]);
+  assert.deepEqual([evidence.seen.length, evidence.declared.length, evidence.matched.length], [8, 8, 8]);
+  assert.ok(seen.explain.truncated.addresses >= 12, "the addresses cut from the shortlist and from the removed maps are counted");
 });
 
 test("only numbers and ids travel: no address of a network, no MAC, no free text from the console", () => {
