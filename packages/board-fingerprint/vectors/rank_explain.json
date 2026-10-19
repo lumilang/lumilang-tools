@@ -49648,6 +49648,517 @@
      }
     }
    }
+  },
+  {
+   "name": "a P4 whose probe reports drawing on dsi: the Tab5 is offered first with no probe_draws mark (HW-153)",
+   "in": {
+    "inventory": {
+     "chip": "ESP32-P4",
+     "flash_mb": 16,
+     "psram_mb": 32,
+     "pins": {
+      "7": {
+       "state": "free"
+      },
+      "8": {
+       "state": "free"
+      },
+      "22": {
+       "state": "free"
+      },
+      "23": {
+       "state": "free"
+      },
+      "31": {
+       "state": "free"
+      },
+      "32": {
+       "state": "free"
+      },
+      "33": {
+       "state": "free"
+      }
+     },
+     "taken": [],
+     "touch_bus": {
+      "sda": 31,
+      "scl": 32
+     },
+     "i2c": [
+      {
+       "sda": 31,
+       "scl": 32,
+       "outcome": "ok",
+       "a": [
+        "43",
+        "44",
+        "10",
+        "40",
+        "68",
+        "32",
+        "55"
+       ],
+       "id": {},
+       "source": "i2cscan",
+       "tried": []
+      }
+     ],
+     "draws": [
+      "dsi"
+     ]
+    },
+    "corpus": {
+     "boards": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "candidates": [
+      {
+       "id": "m5stack-tab5",
+       "aliases": "m5stack_tab5, m5stack_tab5_v2",
+       "controller": "ST7123",
+       "bus": "dsi",
+       "w": 720,
+       "h": 1280,
+       "sig": [
+        -1,
+        22,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        31,
+        32,
+        23,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "43",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "44",
+         "part": "PI4IOE5V6408"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "10",
+         "part": "ES8388"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "40",
+         "part": "ES7210"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "68",
+         "part": "BMI270"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "32",
+         "part": "RX8130"
+        },
+        {
+         "sda": 31,
+         "scl": 32,
+         "addr": "55",
+         "part": "ST7123"
+        }
+       ]
+      },
+      {
+       "id": "waveshare-p4-7b",
+       "aliases": "",
+       "controller": "EK79007",
+       "bus": "dsi",
+       "w": 1024,
+       "h": 600,
+       "sig": [
+        33,
+        32,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+       ],
+       "data_width": 0,
+       "touch": [
+        7,
+        8,
+        -1,
+        -1
+       ],
+       "chip": "ESP32-P4",
+       "flash_mb": 16,
+       "psram_mb": 32,
+       "i2c": [
+        {
+         "sda": 7,
+         "scl": 8,
+         "addr": "5d",
+         "part": "GT911"
+        }
+       ]
+      }
+     ],
+     "refs": []
+    }
+   },
+   "out": {
+    "ids": [
+     "m5stack-tab5"
+    ],
+    "candidates": [
+     {
+      "rank": 1,
+      "summary": "m5stack-tab5: score 0, agrees on chip, flash, psram, i2c; last on the shortlist",
+      "score": 0,
+      "agree": 4,
+      "aspects": {
+       "chip": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board": "ESP32-P4",
+         "record": "ESP32-P4"
+        }
+       },
+       "flash": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 16,
+         "record_mb": 16,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "psram": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_mb": 32,
+         "record_mb": 32,
+         "tolerance_mb": 1,
+         "fixed_module": false
+        }
+       },
+       "touch_pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "pins": [
+          31,
+          32,
+          23,
+          -1
+         ],
+         "unmeasured": null
+        }
+       },
+       "i2c": {
+        "verdict": "agree",
+        "points": 0,
+        "evidence": {
+         "board_pair": [
+          31,
+          32
+         ],
+         "record_pair": [
+          31,
+          32
+         ],
+         "seen": [
+          "43",
+          "44",
+          "10",
+          "40",
+          "68",
+          "32",
+          "55"
+         ],
+         "declared": [
+          "43",
+          "44",
+          "10",
+          "40",
+          "68",
+          "32",
+          "55"
+         ],
+         "matched": [
+          "43",
+          "44",
+          "10",
+          "40",
+          "68",
+          "32",
+          "55"
+         ],
+         "weight": 2
+        }
+       },
+       "pins": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "signal_loaded": [],
+         "data_loaded": [],
+         "common_loaded": [],
+         "claimed": 1,
+         "failed": null
+        }
+       },
+       "strap": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "board": null,
+         "record": null
+        }
+       },
+       "aux": {
+        "verdict": "unknown",
+        "points": 0,
+        "evidence": {
+         "stated": [],
+         "agreeing": []
+        }
+       }
+      },
+      "above": null,
+      "unmeasured": []
+     }
+    ],
+    "explain": {
+     "version": "rank-explain/1",
+     "matcher": "probe-rank/2",
+     "corpus": {
+      "format": null,
+      "v": null,
+      "source": null,
+      "hash": "81049cf6064e33fe",
+      "boards": 2,
+      "candidates": 2,
+      "refs": 0
+     },
+     "summary": "1 offered, 0 ruled out",
+     "ruled_out_total": 0,
+     "ruled_out": [],
+     "truncated": {
+      "ruled_out": 0,
+      "addresses": 0
+     },
+     "tid": {
+      "t": "tid",
+      "tech": "aux",
+      "fired": false,
+      "decided": 0,
+      "found": null,
+      "verdict": "no_answer",
+      "ms": 0
+     }
+    }
+   }
   }
  ]
 }

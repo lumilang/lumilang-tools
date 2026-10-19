@@ -765,7 +765,8 @@ def p4_inputs():
             ("a dense 31/32 bus the probe called implausible lists the Tab5's parts and a camera: the Tab5 is offered first on the weak list, marked not drivable",
              dense(["10", "32", "36", "40", "41", "43", "44", "55", "68"]), corpus),
             ("a dense P4 bus listing only two of the Tab5's parts offers no board", dense(["10", "36", "43", "7f"]), corpus),
-            ("a dense P4 bus that listed no address, as the probe reported it before, offers no board", dense([]), corpus)]
+            ("a dense P4 bus that listed no address, as the probe reported it before, offers no board", dense([]), corpus),
+            ("a P4 whose probe reports drawing on dsi: the Tab5 is offered first with no probe_draws mark (HW-153)", dict(scanned(["43", "44", "10", "40", "68", "32", "55"]), draws=["dsi"]), corpus)]
 
 
 def auxiliary_inputs():

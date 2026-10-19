@@ -404,6 +404,19 @@ test("probeDraws, which the draw path rests on, is false for every bus on a P4 a
   }
 });
 
+test("the buses a probe reports decide whether it draws; with no report the table does, and a bus the chip has no peripheral for is never believed (HW-153)", () => {
+  const hello = (draws) => ({ t: "hello", fwk: "probe", build: "0123456789abcdef", ...(draws ? { draws } : {}) });
+  assert.deepEqual(br.drawsReported([hello(["spi", "dsi"])], "ESP32-P4"), ["spi", "dsi"]);
+  assert.deepEqual(br.drawsReported([hello(["spi", "dsi", "i80", "rgb"])], "ESP32-C3"), ["spi"], "a C3 has no i80, RGB or DSI peripheral");
+  assert.deepEqual(br.drawsReported([hello(["spi"]), { t: "lamp" }, hello(["spi", "i80"])], "ESP32"), ["spi", "i80"], "the latest hello wins");
+  assert.equal(br.drawsReported([hello(null), { t: "fp" }], "ESP32-P4"), null, "a hello without the key is a probe that predates it");
+  assert.equal(br.drawsReported(undefined, "ESP32-P4"), null);
+  assert.ok(br.probeDraws("dsi", "ESP32-P4", ["dsi"]) && !br.probeDraws("dsi", "ESP32-P4") && !br.probeDraws("dsi", "ESP32-P4", []) && !br.probeDraws("spi", "ESP32-S3", ["rgb"]), "the report overrides the table both ways");
+  const inventory = br.inventoryFromRecord({ chip: "ESP32-P4" }, {}, [hello(["dsi"])]);
+  assert.deepEqual(inventory.draws, ["dsi"]);
+  assert.ok(!("draws" in br.inventoryFromRecord({ chip: "ESP32-P4" }, {}, [hello(null)])));
+});
+
 test("a P4 board is offered first on three or more of its parts, carries probe_draws false and, being driven by the panel image, no drivable key; nothing else carries probe_draws", () => {
   const [seven, three, none, gt911, soc] = p4Cases();
   for (const testCase of [seven, three]) assert.deepEqual([testCase.out.candidates[0].id, testCase.out.candidates[0].probe_draws, testCase.out.candidates[0].drivable, testCase.out.refused], ["m5stack-tab5", false, undefined, null], testCase.name);

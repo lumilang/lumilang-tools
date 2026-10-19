@@ -34,8 +34,10 @@ def _chip_kind(chip):
     return {"ESP32": "esp32", "ESP32-S2": "s2s3", "ESP32-S3": "s3", "ESP32-P4": "p4"}.get(chip, "spi-only")
 
 
-def probe_draws(bus, chip):
-    """Whether the detection probe can draw a test image on a bus of a chip: false on every P4 bus, and on a bus the probe's image has no code for."""
+def probe_draws(bus, chip, reported=None):
+    """Whether the detection probe can draw a test image on a bus of a chip: the buses its hello reported (draws_reported) when it reported any, else this table, which holds for a probe that predates the report (HW-153)."""
+    if reported is not None:
+        return bus in reported
     k = _chip_kind(chip)
     if k == "p4":
         return False
@@ -48,9 +50,17 @@ def probe_draws(bus, chip):
     return False
 
 
-def offerable(bus, chip):
+def offerable(bus, chip, reported=None):
     """A bus the probe cannot draw on but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4."""
-    return probe_draws(bus, chip) or _chip_kind(chip) == "p4"
+    return probe_draws(bus, chip, reported) or _chip_kind(chip) == "p4"
+
+
+def draws_reported(lines, chip):
+    """The buses the latest probe hello of the lines reports drawing on, those the chip has a peripheral for, else None (a probe that predates the report). @req HW-153"""
+    for line in reversed(lines or []):
+        if isinstance(line, dict) and line.get("t") == "hello" and isinstance(line.get("draws"), list):
+            return [bus for bus in line["draws"] if bus == "spi" or chip in BUS_CHIPS.get(bus, ())]
+    return None
 
 
 # The chips the panel and probe images are built for (build.yml, plugin/targets.json), and the buses each chip's LCD peripherals carry (soc_caps.h).
@@ -214,7 +224,7 @@ def _score(c, inv, gate_bus, driving=False):
         return {"score": -1, "why": why, "pin": pin}
     if not _map_drivable(c):
         return no("degenerate")
-    if gate_bus and not probe_draws(c["bus"], inv["chip"]):
+    if gate_bus and not probe_draws(c["bus"], inv["chip"], inv.get("draws")):
         return no("bus")
     taken = set(inv.get("taken") or [])
     s = credited = 0
@@ -503,13 +513,13 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     ref, _ = _touch_bus(corpus["refs"], tb["sda"], tb["scl"], lambda r: [r["sda"], r["scl"]])
     base = {"version": RANK_VERSION, "matched": matched["id"] if matched else None, "matched_count": count, "refused": None,
             "pin_matches": [], "ruled_out": [], "candidates": [], "out_of_reach": None, "backlight_filter": None}
-    if matched and matched["sig"][0] != -1 and not offerable(matched["bus"], inv["chip"]):
+    if matched and matched["sig"][0] != -1 and not offerable(matched["bus"], inv["chip"], inv.get("draws")):
         refusal = dict(base, refused={"id": matched["id"], "bus": matched["bus"],
                                       "why": "the board file this touch bus names is on a bus this chip cannot drive"})
         return dict(refusal, explain=_explain_refusal(corpus, matched)) if explain else refusal
     matches, pm_ruled_out, kept = _pin_matches(inv, corpus)
     C = corpus["candidates"]
-    fits = [_score(c, inv, not offerable(c["bus"], inv["chip"])) for c in C]
+    fits = [_score(c, inv, not offerable(c["bus"], inv["chip"], inv.get("draws"))) for c in C]
     ruled_out = [dict(r, source="pin inventory") for r in pm_ruled_out] + [
         {"id": c["id"], "by": "taken", "pin": f["pin"], "source": "answer"} for c, f in zip(C, fits) if f["why"] == "taken"]
     score = [f["score"] for f in fits]
@@ -520,7 +530,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     confirmed = [_touch_confirmed(c, files.get(c["id"]) or c, inv, corpus["refs"]) for c in C]
     for i, c in enumerate(C):
         # A P4's pins cannot be probed: its boards are offered on a chip and an I2C answer that both agree, never on pins.
-        if score[i] >= 0 and not probe_draws(c["bus"], inv["chip"]) and not (agreements[i]["aspects"]["chip"] == "agree" and agreements[i]["aspects"]["i2c"] == "agree"):
+        if score[i] >= 0 and _chip_kind(inv["chip"]) == "p4" and not (agreements[i]["aspects"]["chip"] == "agree" and agreements[i]["aspects"]["i2c"] == "agree"):
             score[i] = -1
     for i, c in enumerate(C):
         if score[i] >= 0 and agreements[i]["contradictions"]:
@@ -591,7 +601,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
             order.append(best)
             src.append("pin inventory" if best in pin_first else "corpus")
         return order, [{"rank": k + 1, "id": C[i]["id"], "controller": C[i]["controller"], "bus": C[i]["bus"], "score": score[i],
-                        "source": src[k], "also_known_as": C[i]["aliases"], **({} if probe_draws(C[i]["bus"], inv["chip"]) else {"probe_draws": False}), **({} if firmware_drives(C[i]["bus"], inv["chip"], C[i]["controller"]) else {"drivable": False}), "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
+                        "source": src[k], "also_known_as": C[i]["aliases"], **({} if probe_draws(C[i]["bus"], inv["chip"], inv.get("draws")) else {"probe_draws": False}), **({} if firmware_drives(C[i]["bus"], inv["chip"], C[i]["controller"]) else {"drivable": False}), "agree": agreements[i]["agree"], "i2c_weight": agreements[i]["i2c_weight"], "touch_confirmed": confirmed[i],
                         **({"i2c_seen": agreements[i]["i2c_seen"]} if agreements[i]["i2c_seen"] else {}), "weak": agreements[i]["weak"], "aspects": agreements[i]["aspects"]} for k, i in enumerate(order)]
 
     order, candidates = shortlist()
@@ -606,7 +616,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     if not candidates:
         best = -1
         for c in C:
-            if probe_draws(c["bus"], inv["chip"]) or (matched and not _agrees(c, matched)):
+            if probe_draws(c["bus"], inv["chip"], inv.get("draws")) or (matched and not _agrees(c, matched)):
                 continue
             s = _score(c, inv, False)["score"]
             if s > best:
@@ -812,7 +822,7 @@ def inventory_from_record(record, answers=None, lines=None):
     flash_mb = (record.get("flash") or {}).get("mb") if isinstance(record.get("flash"), dict) else None
     inv = {"chip": record.get("chip"), "flash_mb": flash_mb if _is_size(flash_mb) else None,
            "psram_mb": psram_mb if _is_size(psram_mb) else None, "pins": {}, "panel_class": "epaper" if answers.get("tech") == "epaper" else None,
-           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": lamp_found(lines), "i2c": i2c, **({"con": record["con"]} if record.get("con") else {}), "adc": record.get("adc"),
+           "taken": [], "touch_bus": touch_bus_of(i2c), "backlight": lamp_found(lines), **({"draws": draws} if (draws := draws_reported(lines, record.get("chip"))) is not None else {}), "i2c": i2c, **({"con": record["con"]} if record.get("con") else {}), "adc": record.get("adc"),
            "decay": {**settings, "cpu_mhz": record.get("cpu_mhz"), "temp_dc": record.get("temp_dc")} if sweep else None,
            "race": record.get("race")}
 
@@ -983,7 +993,7 @@ def line_fit(fields, inv):
         return {"version": LINE_FIT_VERSION, "fit": False, "score": -1, "why": why, "pin": pin, "touch": touch}
 
     bus = fields.get("bus", "spi")
-    if bus in ("spi", "i80", "rgb") and not probe_draws(bus, inv.get("chip")):
+    if bus in ("spi", "i80", "rgb") and not probe_draws(bus, inv.get("chip"), inv.get("draws")):
         return no("bus")
     sig = _list_of(fields.get("sig"), 8)
     data = _list_of(fields.get("data"), 16)[:max(0, _integer(fields.get("dw", "0")))]
