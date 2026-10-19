@@ -1458,6 +1458,488 @@
    }
   },
   {
+   "name": "a DSI map stages its link, timing and the backlight at slot 1",
+   "in": {
+    "chip": "ESP32-S3",
+    "con": {
+     "usj": true
+    },
+    "pins": {
+     "0": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "1": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "2": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "3": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "4": {
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
+     },
+     "5": {
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
+     },
+     "6": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
+     },
+     "7": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "8": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "9": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "10": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "11": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "12": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "13": {
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
+     },
+     "14": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "15": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "16": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "17": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "18": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "19": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "20": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "21": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "26": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "27": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "28": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "29": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "30": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "31": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "32": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "33": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "34": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "35": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "36": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "37": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "38": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "39": {
+      "state": "analog",
+      "mv": 1650,
+      "mv_up": 1650
+     },
+     "40": {
+      "state": "held_high",
+      "mv": 3139,
+      "mv_up": 3139
+     },
+     "41": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "42": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "43": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "44": {
+      "state": "reserved",
+      "mv": -1,
+      "mv_up": -1
+     },
+     "45": {
+      "state": "held_low",
+      "mv": 0,
+      "mv_up": 0
+     },
+     "46": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "47": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     },
+     "48": {
+      "state": "free",
+      "mv": 0,
+      "mv_up": 3139
+     }
+    },
+    "display": [
+     8,
+     9,
+     7,
+     6,
+     5,
+     39,
+     40,
+     41,
+     42,
+     45,
+     46,
+     47,
+     48
+    ],
+    "map": {
+     "id": "m5stack-tab5",
+     "line": "ctrl=ST7123 bus=dsi w=720 h=1280 sig=-1,22 rgb=60000000,40,140,40,4,20,20,0 dsi=2,730,3,1800"
+    }
+   },
+   "out": {
+    "version": "rail/4",
+    "pins": [
+     2,
+     38,
+     21,
+     15,
+     10,
+     12,
+     14,
+     16,
+     0,
+     3,
+     17,
+     18,
+     1,
+     11
+    ],
+    "groups": [
+     [
+      2,
+      38,
+      21,
+      15,
+      10,
+      12,
+      14,
+      16
+     ],
+     [
+      0,
+      3,
+      17,
+      18,
+      1,
+      11
+     ]
+    ],
+    "prior": {
+     "2": 11,
+     "38": 10,
+     "21": 6,
+     "15": 4,
+     "10": 3,
+     "12": 3,
+     "14": 3,
+     "16": 3,
+     "0": 2,
+     "3": 2,
+     "17": 1,
+     "18": 1
+    },
+    "excluded": [
+     {
+      "gpio": 4,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 5,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 6,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 7,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 8,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 9,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 13,
+      "why": "held by something stronger than a pull, a divider or a rail"
+     },
+     {
+      "gpio": 19,
+      "why": "reserved"
+     },
+     {
+      "gpio": 20,
+      "why": "reserved"
+     },
+     {
+      "gpio": 26,
+      "why": "reserved"
+     },
+     {
+      "gpio": 27,
+      "why": "reserved"
+     },
+     {
+      "gpio": 28,
+      "why": "reserved"
+     },
+     {
+      "gpio": 29,
+      "why": "reserved"
+     },
+     {
+      "gpio": 30,
+      "why": "reserved"
+     },
+     {
+      "gpio": 31,
+      "why": "reserved"
+     },
+     {
+      "gpio": 32,
+      "why": "reserved"
+     },
+     {
+      "gpio": 33,
+      "why": "reserved"
+     },
+     {
+      "gpio": 34,
+      "why": "reserved"
+     },
+     {
+      "gpio": 35,
+      "why": "reserved"
+     },
+     {
+      "gpio": 36,
+      "why": "reserved"
+     },
+     {
+      "gpio": 37,
+      "why": "reserved"
+     },
+     {
+      "gpio": 39,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 40,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 41,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 42,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 43,
+      "why": "reserved"
+     },
+     {
+      "gpio": 44,
+      "why": "reserved"
+     },
+     {
+      "gpio": 45,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 46,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 47,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 48,
+      "why": "the display bus of the board the shortlist names"
+     },
+     {
+      "gpio": 22,
+      "why": "a pin of the map drawn white"
+     }
+    ],
+    "why": "every safe pin, the ones corpus maps name as a backlight first",
+    "search": {
+     "kind": "map_trial",
+     "found": null,
+     "why": "m5stack-tab5 drawn white with its own pins: does it light the screen?",
+     "test": {
+      "commands": [
+       "lamp map clear",
+       "lamp map id=m5stack-tab5 ctrl=ST7123 bus=dsi w=720 h=1280 sig=-1,22",
+       "lamp map rgb=60000000,40,140,40,4,20,20,0 dsi=2,730,3,1800",
+       "lamp white=1 hold=20000 blink=1000"
+      ],
+      "command": "lamp white=1 hold=20000 blink=1000",
+      "pins": [],
+      "level": 1,
+      "white": true,
+      "hold_ms": 20000,
+      "blink": true,
+      "blink_ms": 1000,
+      "question": {
+       "id": "lamp.lit",
+       "text": "Watch the screen, not an LED, shaded or at an angle. It blinks about once a second. Is it lit or blinking? A faint grey glow counts.",
+       "options": [
+        {
+         "value": "lit",
+         "label": "Lit or blinking: white, or a faint grey glow"
+        },
+        {
+         "value": "dark",
+         "label": "Dark"
+        },
+        {
+         "value": "steady",
+         "label": "Lit and steady: not blinking"
+        },
+        {
+         "value": "again",
+         "label": "Show me again"
+        }
+       ]
+      },
+      "why": "m5stack-tab5 drawn white with its own pins: does it light the screen?"
+     }
+    }
+   }
+  },
+  {
    "name": "a map behind an IO expander stages the expander's keys, and its I2C pair is no lamp candidate",
    "in": {
     "chip": "ESP32-S3",

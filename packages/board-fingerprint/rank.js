@@ -4,6 +4,7 @@
 // shortlist a real probe run printed. @req SRV-36 @req SRV-63 @req SRV-38 @req SRV-81 @req SRV-78 @req SRV-79 @req SRV-89
 
 import { classifyAnswer, i2cScans, identityFamily, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
+import SCHEMA from "./setup_fields.json" with { type: "json" };
 import { decayClass, driveOrder, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
@@ -137,7 +138,8 @@ export function firmwareDrives(bus, chip, controller) {
   if (families.size > 1 || (REFUSED[bus] ?? []).some((prefix) => names[0].startsWith(prefix))) return false;
   return PANEL_DRIVES[bus].some((prefix) => names[0].startsWith(prefix));
 }
-const blSlot = (bus) => (bus === "spi" ? 6 : bus === "rgb" ? 4 : 5);
+/** The slot of `sig` that holds the backlight, by bus: the schema's, as the panel and the probe use it (an unknown bus reads the i80 layout). @req HW-154 */
+const blSlot = (bus) => SCHEMA.backlight_slot[bus] ?? SCHEMA.backlight_slot.i80;
 const measuredLoaded = (s) => !!s && s !== "free" && s !== "reserved";
 const wired = (s) => s !== "free" && s !== "reserved" && s !== "unusable";
 

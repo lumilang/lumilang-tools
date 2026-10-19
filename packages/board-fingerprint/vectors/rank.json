@@ -1079,7 +1079,7 @@
       "id": "waveshare-p4-7b",
       "loaded": 1,
       "of": 2,
-      "backlight": -1,
+      "backlight": 32,
       "bl_tier": "never",
       "agreed": false
      }
@@ -11619,8 +11619,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -13093,8 +13093,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -14581,8 +14581,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -16730,8 +16730,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -18199,8 +18199,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -19685,8 +19685,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -23226,7 +23226,7 @@
       "id": "waveshare-p4-7b",
       "loaded": 1,
       "of": 2,
-      "backlight": -1,
+      "backlight": 32,
       "bl_tier": "never",
       "agreed": false
      }
@@ -28072,8 +28072,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -29563,8 +29563,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -31052,8 +31052,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -33234,8 +33234,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -34731,8 +34731,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -37168,8 +37168,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -40142,8 +40142,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -41470,8 +41470,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],
@@ -43733,8 +43733,8 @@
       "id": "waveshare-p4-7b",
       "loaded": 0,
       "of": 2,
-      "backlight": -1,
-      "bl_tier": "never",
+      "backlight": 32,
+      "bl_tier": "free",
       "agreed": false
      }
     ],

@@ -5,6 +5,7 @@
   "line_max": 511,
   "body_max": 440,
   "buses": ["spi", "rgb", "qspi", "dsi", "i80"],
+  "backlight_slot": {"spi": 6, "rgb": 4, "qspi": 7, "dsi": 1, "i80": 5},
   "derive": {"dmm": {"from": ["wmm", "hmm"], "tolerance_mm": 2, "limit_mm": 10000}},
   "groups": {"size": {"any": [["dmm"], ["wmm", "hmm"]], "lack": "the panel assumes 150 dpi, so touch targets in millimetres come out the wrong size"}},
   "expect_with": [{"when": ["tsda", "tscl", "tcs"], "keys": ["tctrl"], "lack": "the panel cannot tell which touch controller to start"}, {"when": ["exp"], "keys": ["expa", "expio"], "lack": "the expander has no address or no pin roles"}],

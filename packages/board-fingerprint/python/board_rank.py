@@ -8,6 +8,7 @@ import re
 
 from board_device import classify_answer, i2c_scans, identity_family, parts_named, touch_answer_bus, touch_bus as touch_bus_of
 from board_fingerprint import decay_class, drive_order, fold_decay, parse_decay_pins, parse_pins
+from board_setup import SCHEMA
 
 RANK_VERSION = "probe-rank/2"
 EXPLAIN_VERSION = "rank-explain/1"
@@ -84,7 +85,7 @@ def firmware_drives(bus, chip, controller):
 
 
 def _bl_slot(bus):
-    return 6 if bus == "spi" else 4 if bus == "rgb" else 5
+    return SCHEMA["backlight_slot"].get(bus, SCHEMA["backlight_slot"]["i80"])
 
 
 def _measured_loaded(s):
