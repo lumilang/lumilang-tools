@@ -304,7 +304,7 @@ export function statedTouchStep(ctx) {
 
 /** The setup-line keys the probe's `lamp map` stages (probe HW-86); it would only name the others as ignored. */
 const LAMP_KEYS = Object.freeze(["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr",
-  "bgr", "swap_bytes", "gap"]);
+  "bgr", "swap_bytes", "gap", "exp", "expa", "expbus", "expio", "explow", "expup", "exhold"]);
 /** The probe's console reads at most this many bytes a line. */
 export const CONSOLE_LINE_MAX = 95;
 export const LAMP_HOLD_MS = 20000;
@@ -338,12 +338,12 @@ export function lampMapLines(map) {
   return [...lines, at];
 }
 
-/** Every GPIO a map's line drives or holds: sig, data, ispi and pwr. */
+/** Every GPIO a map's line drives or holds: sig, data, ispi, pwr and the expander's I2C pair (expio's pins are the expander's, not the chip's). */
 export function mapPins(line) {
   const out = new Set();
   for (const word of String(line ?? "").split(/\s+/)) {
     const [key, value] = word.split("=");
-    if (!["sig", "data", "ispi", "pwr"].includes(key) || value === undefined) continue;
+    if (!["sig", "data", "ispi", "pwr", "expbus"].includes(key) || value === undefined) continue;
     for (const item of value.split(",")) {
       const head = item.split(":")[0];
       if (/^\d+$/.test(head)) out.add(Number(head));

@@ -262,7 +262,7 @@ def rail_step(ctx):
 
 
 LAMP_KEYS = ["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr",
-             "bgr", "swap_bytes", "gap"]
+             "bgr", "swap_bytes", "gap", "exp", "expa", "expbus", "expio", "explow", "expup", "exhold"]
 CONSOLE_LINE_MAX = 95
 LAMP_HOLD_MS = 20000
 LAMP_BLINK_MS = 1000
@@ -399,7 +399,7 @@ def map_pins(line):
     out = set()
     for word in str(line or "").split():
         key, equals, value = word.partition("=")
-        if key not in ("sig", "data", "ispi", "pwr") or not equals:
+        if key not in ("sig", "data", "ispi", "pwr", "expbus") or not equals:
             continue
         for item in value.split(","):
             head = item.split(":")[0]
