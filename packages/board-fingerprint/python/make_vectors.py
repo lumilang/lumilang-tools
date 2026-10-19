@@ -1011,6 +1011,7 @@ def lamp_search_inputs(c):
     rest = first[len(half):]
     behind = {"id": "m5stack-tab5", "line": line.replace("id=lilygo_t_display_s3", "id=m5stack-tab5") + " exp=PI4IOE5V6408 expa=67 expbus=1,2 expio=-1,4,-1,5,-1,-1,-1 explow=10 expup=2 exhold=0x44:0:1"}
     return [
+        ("a DSI map stages its link, timing and the backlight at slot 1", c(map={"id": "m5stack-tab5", "line": "ctrl=ST7123 bus=dsi w=720 h=1280 sig=-1,22 rgb=60000000,40,140,40,4,20,20,0 dsi=2,730,3,1800"})),
         ("a map behind an IO expander stages the expander's keys, and its I2C pair is no lamp candidate", c(map=behind)),
         ("a map and no record: the map alone, drawn white", c(map=m)),
         ("the map alone lights it: is it lit with nothing driven?", c(map=m, lines=[rec([], "lit")])),

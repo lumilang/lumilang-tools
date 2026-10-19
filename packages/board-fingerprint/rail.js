@@ -304,7 +304,7 @@ export function statedTouchStep(ctx) {
 
 /** The setup-line keys the probe's `lamp map` stages (probe HW-86); it would only name the others as ignored. */
 const LAMP_KEYS = Object.freeze(["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr",
-  "bgr", "swap_bytes", "gap", "exp", "expa", "expbus", "expio", "explow", "expup", "exhold"]);
+  "bgr", "swap_bytes", "gap", "exp", "expa", "expbus", "expio", "explow", "expup", "exhold", "dsi"]);
 /** The probe's console reads at most this many bytes a line. */
 export const CONSOLE_LINE_MAX = 95;
 export const LAMP_HOLD_MS = 20000;

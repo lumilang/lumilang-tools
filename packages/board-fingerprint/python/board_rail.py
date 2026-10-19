@@ -262,7 +262,7 @@ def rail_step(ctx):
 
 
 LAMP_KEYS = ["ctrl", "bus", "w", "h", "dw", "sig", "data", "ispi", "rgb", "invert", "bl_low", "swap_xy", "mirror_x", "mirror_y", "pwr",
-             "bgr", "swap_bytes", "gap", "exp", "expa", "expbus", "expio", "explow", "expup", "exhold"]
+             "bgr", "swap_bytes", "gap", "exp", "expa", "expbus", "expio", "explow", "expup", "exhold", "dsi"]
 CONSOLE_LINE_MAX = 95
 LAMP_HOLD_MS = 20000
 LAMP_BLINK_MS = 1000
