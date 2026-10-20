@@ -11,14 +11,16 @@ const unverified = corpus.candidates.filter((candidate) => candidate.unverified 
 test("MR-54: every unverified candidate is a complete map with a known chip and wiring no other candidate has", () => {
   assert.ok(unverified.some((candidate) => candidate.id === "elecrow_crowpanel_128_rotary"));
   const wiring = corpus.candidates.map((candidate) => JSON.stringify([candidate.bus, candidate.sig.map((pin) => Math.max(pin, -1)), candidate.data.slice(0, candidate.data_width).map((pin) => Math.max(pin, -1))]));
-  assert.equal(new Set(wiring).size, wiring.length);
+  // Two curated board files may share one wiring (lilygo_t_embed and its tft_espi twin); an unverified map never repeats another's.
+  const repeated = corpus.candidates.filter((candidate, at) => candidate.unverified === true && wiring.filter((each) => each === wiring[at]).length > 1);
+  assert.deepEqual(repeated.map((candidate) => candidate.id), []);
   for (const candidate of unverified) {
     if (candidate.bus === "dsi") {
       assert.ok(candidate.chip && candidate.sig[1] >= 0, `${candidate.id} is a DSI map with its backlight (offered on chip and I2C, MR-55)`);
       continue;
     }
     assert.ok(candidate.chip && candidate.controller !== "unknown", candidate.id);
-    assert.ok(br.scoreMap(candidate, { chip: candidate.chip, pins: Object.fromEntries(Array.from({ length: 49 }, (_, pin) => [String(pin), { state: "free" }])), taken: [] }, true).score >= 0, `${candidate.id} is drivable`);
+    assert.ok(br.scoreMap(candidate, { chip: candidate.chip, pins: Object.fromEntries(Array.from({ length: 49 }, (_, pin) => [String(pin), { state: "free" }])), taken: [] }, !br.offerable(candidate.bus, candidate.chip)).score >= 0, `${candidate.id} is drivable`);
   }
 });
 
