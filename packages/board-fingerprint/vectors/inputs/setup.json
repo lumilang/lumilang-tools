@@ -187,6 +187,12 @@
    }
   },
   {
+   "name": "blhz= refuses a frequency above 40000",
+   "in": {
+    "line": "id=t blhz=50000"
+   }
+  },
+  {
    "name": "out= takes a relay and an RGB LED, each with a boot word (HW-172)",
    "in": {
     "line": "id=t ctrl=ST7789 bus=i80 w=170 h=320 sig=8,9,7,6,5,38 out=relay:40:1:restore,rgb:4:16:17:0"
