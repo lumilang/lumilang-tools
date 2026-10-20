@@ -8,6 +8,7 @@ if [ "${1:-}" = --help ] || [ "${1:-}" = -h ]; then
   exit 0
 fi
 here=$(cd "$(dirname "$0")" && pwd)
+[ -f "$here/packages/board-fingerprint/corpus.json" ] || { echo "run npm run generate first: board-fingerprint ships generated files"; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 (cd "$here" && npm pack --workspaces --pack-destination "$work" --silent >/dev/null)

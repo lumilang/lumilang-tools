@@ -34,6 +34,8 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/pull-request" lumilang-tools
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet -r .github/ci-requirements.txt
+          . "$RUNNER_TEMP/venv/bin/activate"
+          bash lumilang-tools/scripts/generate-board-data.sh .   # the package's generated files, from display-fleet main's boards (HW-146)
       # The same three commands as display-fleet's build.yml steps of these names (HW-34, WEB-34).
       - name: Probe records against the golden records
         run: make -C "$RUNNER_TEMP/display-fleet/probe/test/host" golden

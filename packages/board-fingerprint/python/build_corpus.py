@@ -1,12 +1,10 @@
 """Write corpus.json: the probe's pin maps, board files and touch-bus references, built from display-fleet's board data bundle (boards/board-data.json).
 
     python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --source <commit>   write corpus.json
-    python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --check            exit 1 unless corpus.json is what the bundle builds
-    python3 python/build_corpus.py --check                                                            exit 1 unless corpus.json is probe-corpus v1 as this writes it
 
-A board file the previous corpus had is a `boards` row; the maps are corpus.json's own ids (never dropped) plus every board file on a spi, i80, rgb or MIPI-DSI display and every reference board of a known
+A board file corpus-maps.json lists is a `boards` row; the maps are its ids (a listed id the bundle lacks stops the build) plus every board file on a spi, i80, rgb or MIPI-DSI display and every reference board of a known
 ESP32 chip with a complete display map whose wiring no map has yet (unverified, MR-54). A DSI map is complete once its backlight pin is stated: the data lanes are not GPIOs, and the ranker offers it on chip and I2C (MR-55). Each map's facts are the bundle's; an unknown fact is left out, never written as none.
-A board file marked `probe: answer_key` is a map only. `--source` is the display-fleet commit the bundle was read at (the CI check reads the bundle there).
+A board file marked `probe: answer_key` is a map only. `--source` is the display-fleet commit the bundle was read at. corpus.json is generated and not committed (display-fleet CI-42): scripts/generate-board-data.sh.
 @req HW-146
 """
 
@@ -22,6 +20,7 @@ from bundle_boards import Bundle  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "corpus.json")
+MAPS = os.path.join(ROOT, "corpus-maps.json")
 # Signals per bus in the order the ranker reads them (rank.js scoreMap); the bundle's `mipi_dsi` is the corpus's `dsi`, and a qspi display is a bus the probe does not know.
 SIGNALS = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "backlight", "busy"], "i80": ["wr", "rd", "dc", "cs", "rst", "backlight"],
            "rgb": ["de", "vsync", "hsync", "pclk", "backlight"], "qspi": ["sck", "d0", "d1", "d2", "d3", "cs", "rst", "backlight"], "mipi_dsi": ["rst", "backlight"]}
@@ -187,21 +186,11 @@ def dumps(corpus):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--bundle", help="display-fleet boards/board-data.json")
-    ap.add_argument("--source", help="the display-fleet commit the bundle was read at, recorded in corpus.json (default: the recorded one)")
-    ap.add_argument("--check", action="store_true", help="exit 1 unless corpus.json is what the bundle builds (with --bundle) or probe-corpus v1 as this writes it")
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--bundle", required=True, help="display-fleet boards/board-data.json")
+    ap.add_argument("--source", default="unknown", help="the display-fleet commit the bundle was read at, recorded in corpus.json")
     args = ap.parse_args()
-    previous = json.load(open(OUT))
-    if args.bundle:
-        text = dumps(build(Bundle(args.bundle), args.source or previous["source"], previous))
-    else:
-        text = dumps(previous)
-        args.check = True
-    if args.check:
-        ok = previous.get("format") == "probe-corpus" and previous.get("v") == 1 and previous["candidates"] and text == open(OUT).read()
-        print("corpus.json ok" if ok else "corpus.json is not what build_corpus.py writes", file=sys.stderr)
-        return 0 if ok else 1
+    text = dumps(build(Bundle(args.bundle), args.source, json.load(open(MAPS))))
     open(OUT, "w").write(text)
     return 0
 

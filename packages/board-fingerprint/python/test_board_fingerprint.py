@@ -126,10 +126,9 @@ class Vectors(unittest.TestCase):
                                      [dict(c["in"], name=c["name"])])[0]["out"]
                 self.assertEqual(norm(got), c["out"], c["name"])
 
-    def test_generated_files_are_current(self):
-        for script in ("make_vectors.py", "build_library.py", "estimate_model.py", "build_corpus.py"):
-            r = subprocess.run([sys.executable, os.path.join(HERE, script), "--check"], capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stderr)
+    def test_embedded_model_is_current(self):
+        r = subprocess.run([sys.executable, os.path.join(HERE, "estimate_model.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 class Rules(unittest.TestCase):
