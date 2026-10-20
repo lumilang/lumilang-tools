@@ -3,6 +3,7 @@ held low rules no map out. Standard library only; held to vectors/rank.json. @re
 """
 
 import json
+import os
 import math
 import re
 
@@ -63,35 +64,15 @@ def draws_reported(lines, chip):
     return None
 
 
-# The chips the panel and probe images are built for (build.yml, plugin/targets.json), and the buses each chip's LCD peripherals carry (soc_caps.h).
-BUILT_CHIPS = ("ESP32", "ESP32-S3", "ESP32-C3", "ESP32-P4")
+# The buses each chip's LCD peripherals carry (soc_caps.h).
 BUS_CHIPS = {"i80": ("ESP32", "ESP32-S3", "ESP32-P4"), "rgb": ("ESP32-S3", "ESP32-P4"), "dsi": ("ESP32-P4",)}
-# What panel_display.c drives from a setup line, by bus and controller prefix (tools/mksite.py PANEL_DRIVES; display-fleet's test ties the two).
-PANEL_DRIVES = {
-    "i80": ("ILI9341", "ILI9342", "ILI9488", "ST7789", "ST7796"),
-    "spi": ("ILI9341", "ILI9342", "SSD1683", "UC8179", "GC9A01", "ST7789", "ST7796", "ST7735"),
-    "qspi": ("AXS15231B", "SH8601", "CO5300"),
-    "rgb": ("ST7701", "ST7262", "EK9716"),
-    "dsi": ("EK79007", "JD9365", "JD9165", "ILI9881C", "ST7703", "ST7123", "ST7121", "ST7701"),
-}
-# The driver combinations the panel image refuses (experimental_boards.py DRIVER_WHY).
-REFUSED = {"spi": ("ILI9488", "SSD1683X2")}
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "firmware-drives.json")) as _drives:
+    FIRMWARE_DRIVES = json.load(_drives)["drives"]
 
 
 def firmware_drives(bus, chip, controller):
-    """Whether some firmware in this repository drives a display of this controller on this bus of this chip, whatever the probe can draw (SRV-95). A name listing several controllers is told apart only by reading the panel, which no firmware does yet."""
-    if chip not in BUILT_CHIPS or bus not in PANEL_DRIVES or (bus in BUS_CHIPS and chip not in BUS_CHIPS[bus]):
-        return False
-    names = [name.strip() for name in re.split(r"[/+,]| OR ", str(controller or "").upper())]
-    known = [prefix for prefixes in PANEL_DRIVES.values() for prefix in prefixes]
-    families = set()
-    for name in names:
-        prefix = next((candidate for candidate in known if name.startswith(candidate)), None)
-        if prefix:
-            families.add("ILI9341" if prefix == "ILI9342" else prefix)
-    if len(families) > 1 or any(names[0].startswith(prefix) for prefix in REFUSED.get(bus, ())):
-        return False
-    return any(names[0].startswith(prefix) for prefix in PANEL_DRIVES[bus])
+    """Whether some firmware in this repository drives a display of this controller on this bus of this chip, whatever the probe can draw (SRV-95): firmware-drives.json, generated from display-fleet's hardware-support manifest for every (bus, controller) of the corpus; any other pair is not driven."""
+    return chip in FIRMWARE_DRIVES.get(f"{bus}|{controller or ''}", ())
 
 
 def _bl_slot(bus):

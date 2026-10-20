@@ -5,6 +5,7 @@
 
 import { classifyAnswer, i2cScans, identityFamily, partsNamed, touchAnswerBus, touchBus as touchBusOf } from "./device.js";
 import SCHEMA from "./setup_fields.json" with { type: "json" };
+import FIRMWARE_DRIVES from "./firmware-drives.json" with { type: "json" };
 import { decayClass, driveOrder, foldDecay, parseDecayPins, parsePins } from "./index.js";
 
 export const RANK_VERSION = "probe-rank/2";
@@ -123,28 +124,11 @@ export function drawsReported(lines, chip) {
   const hello = [...(lines ?? [])].reverse().find((line) => line?.t === "hello" && Array.isArray(line.draws));
   return hello ? hello.draws.filter((bus) => bus === "spi" || BUS_CHIPS[bus]?.includes(chip)) : null;
 }
-/** The chips the panel and probe images are built for (build.yml, plugin/targets.json), and the buses each chip's LCD peripherals carry (soc_caps.h). */
-const BUILT_CHIPS = Object.freeze(["ESP32", "ESP32-S3", "ESP32-C3", "ESP32-P4"]);
+/** The buses each chip's LCD peripherals carry (soc_caps.h). */
 const BUS_CHIPS = Object.freeze({ i80: ["ESP32", "ESP32-S3", "ESP32-P4"], rgb: ["ESP32-S3", "ESP32-P4"], dsi: ["ESP32-P4"] });
-/** What panel_display.c drives from a setup line, by bus and controller prefix (tools/mksite.py PANEL_DRIVES; display-fleet's test ties the two). */
-export const PANEL_DRIVES = Object.freeze({
-  i80: ["ILI9341", "ILI9342", "ILI9488", "ST7789", "ST7796"],
-  spi: ["ILI9341", "ILI9342", "SSD1683", "UC8179", "GC9A01", "ST7789", "ST7796", "ST7735"],
-  qspi: ["AXS15231B", "SH8601", "CO5300"],
-  rgb: ["ST7701", "ST7262", "EK9716"],
-  dsi: ["EK79007", "JD9365", "JD9165", "ILI9881C", "ST7703", "ST7123", "ST7121", "ST7701"],
-});
-/** Spellings of one controller family, and the driver combinations the panel image refuses (experimental_boards.py DRIVER_WHY). */
-const FAMILY = (prefix) => (prefix === "ILI9342" ? "ILI9341" : prefix);
-const REFUSED = Object.freeze({ spi: ["ILI9488", "SSD1683X2"] });
-/** Whether some firmware in this repository drives a display of this controller on this bus of this chip, whatever the probe can draw (SRV-95): a built chip, its peripheral, the controller's own driver. A name listing several controllers is told apart only by reading the panel, which no firmware does yet. */
+/** Whether some firmware in this repository drives a display of this controller on this bus of this chip, whatever the probe can draw (SRV-95): the panel image's own answer, generated into firmware-drives.json from display-fleet's hardware-support manifest for every (bus, controller) of the corpus; any other pair is not driven. */
 export function firmwareDrives(bus, chip, controller) {
-  if (!BUILT_CHIPS.includes(chip) || !(bus in PANEL_DRIVES) || (BUS_CHIPS[bus] && !BUS_CHIPS[bus].includes(chip))) return false;
-  const names = String(controller ?? "").toUpperCase().split(/[/+,]| OR /).map((name) => name.trim());
-  const known = Object.values(PANEL_DRIVES).flat();
-  const families = new Set(names.map((name) => known.find((prefix) => name.startsWith(prefix))).filter(Boolean).map(FAMILY));
-  if (families.size > 1 || (REFUSED[bus] ?? []).some((prefix) => names[0].startsWith(prefix))) return false;
-  return PANEL_DRIVES[bus].some((prefix) => names[0].startsWith(prefix));
+  return FIRMWARE_DRIVES.drives[`${bus}|${controller ?? ""}`]?.includes(chip) ?? false;
 }
 /** The slot of `sig` that holds the backlight, by bus: the schema's, as the panel and the probe use it (an unknown bus reads the i80 layout). @req HW-154 */
 export const blSlot = (bus) => SCHEMA.backlight_slot[bus] ?? SCHEMA.backlight_slot.i80;
