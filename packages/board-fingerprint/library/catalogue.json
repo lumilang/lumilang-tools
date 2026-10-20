@@ -6,11 +6,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -48,11 +48,11 @@
   "name": "Adafruit Feather ESP32-S2 Reverse TFT",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": null,
    "diag_in": 1.14,
    "touch": null,
-   "res": null
+   "res": "240x135"
   }
  },
  {
@@ -76,11 +76,11 @@
   "name": "Adafruit Feather ESP32-S3 Reverse TFT",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": null,
    "diag_in": 1.14,
    "touch": null,
-   "res": null
+   "res": "240x135"
   }
  },
  {
@@ -121,11 +121,11 @@
   "name": "Adafruit MagTag 2.9\"",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": null,
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "296x128"
   }
  },
  {
@@ -149,11 +149,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "320x240"
   }
  },
  {
@@ -163,11 +163,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": "colour",
    "diag_in": 0.85,
-   "touch": null,
-   "res": null
+   "touch": false,
+   "res": "128x128"
   }
  },
  {
@@ -177,11 +177,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.0,
-   "touch": null,
-   "res": null
+   "touch": false,
+   "res": "320x240"
   }
  },
  {
@@ -205,11 +205,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -261,11 +261,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -769,7 +769,7 @@
    "shape": "square",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "152x152"
   }
  },
@@ -783,7 +783,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "250x122"
   }
  },
@@ -797,7 +797,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "296x128"
   }
  },
@@ -811,7 +811,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "416x240"
   }
  },
@@ -825,7 +825,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "400x300"
   },
   "aliases": [
@@ -842,7 +842,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "792x272"
   },
   "aliases": [
@@ -1063,7 +1063,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": true,
    "res": "320x240"
   }
  },
@@ -1091,7 +1091,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": true,
    "res": "320x240"
   }
  },
@@ -1119,7 +1119,7 @@
    "shape": "rect",
    "tech": null,
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   }
  },
@@ -1133,7 +1133,7 @@
    "shape": "rect",
    "tech": null,
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "1600x1200"
   }
  },
@@ -1194,7 +1194,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   }
  },
@@ -1267,7 +1267,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.9,
-   "touch": null,
+   "touch": false,
    "res": "320x170"
   },
   "aliases": [
@@ -1285,7 +1285,7 @@
    "tech": "colour",
    "diag_in": 1.28,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -1315,7 +1315,7 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 1.28,
-   "touch": null,
+   "touch": false,
    "res": "240x240"
   },
   "aliases": [
@@ -1397,7 +1397,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   },
   "aliases": [
@@ -1510,7 +1510,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 3.2,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   },
   "aliases": [
@@ -1541,11 +1541,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -1589,11 +1589,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 4.3,
    "touch": null,
-   "res": null
+   "res": "480x272"
   }
  },
  {
@@ -1603,11 +1603,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 4.3,
    "touch": null,
-   "res": null
+   "res": "480x272"
   }
  },
  {
@@ -1764,7 +1764,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 4.3,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   },
   "aliases": [
@@ -1815,7 +1815,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 5.0,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   },
   "aliases": [
@@ -1880,7 +1880,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 7.0,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   },
   "aliases": [
@@ -1932,7 +1932,7 @@
    "shape": "rect",
    "tech": "mono",
    "diag_in": 0.96,
-   "touch": null,
+   "touch": false,
    "res": "128x64"
   }
  },
@@ -1946,7 +1946,7 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 1.28,
-   "touch": null,
+   "touch": false,
    "res": "240x240"
   }
  },
@@ -1985,11 +1985,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -1999,11 +1999,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -2013,11 +2013,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -2027,11 +2027,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -2044,7 +2044,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.54,
-   "touch": null,
+   "touch": false,
    "res": "240x240"
   }
  },
@@ -2114,7 +2114,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 3.2,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   }
  },
@@ -2153,11 +2153,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "320x240"
   }
  },
  {
@@ -2170,7 +2170,7 @@
    "shape": null,
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
+   "touch": false,
    "res": null
   }
  },
@@ -2198,7 +2198,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.3,
-   "touch": null,
+   "touch": false,
    "res": "240x240"
   }
  },
@@ -2268,7 +2268,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.3,
-   "touch": null,
+   "touch": false,
    "res": "240x240"
   },
   "aliases": [
@@ -2694,7 +2694,7 @@
    "shape": null,
    "tech": null,
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": null
   }
  },
@@ -2736,7 +2736,7 @@
    "shape": null,
    "tech": null,
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": null
   }
  },
@@ -2921,7 +2921,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
-   "touch": true,
+   "touch": null,
    "res": "480x320"
   }
  },
@@ -3095,11 +3095,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.8,
    "touch": true,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -3241,7 +3241,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.9,
-   "touch": null,
+   "touch": false,
    "res": "320x170"
   }
  },
@@ -3252,11 +3252,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": "colour",
    "diag_in": 0.85,
-   "touch": null,
-   "res": null
+   "touch": false,
+   "res": "128x128"
   }
  },
  {
@@ -3269,7 +3269,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 2.1,
-   "touch": null,
+   "touch": true,
    "res": "480x480"
   }
  },
@@ -3297,8 +3297,8 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 1.54,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "240x240"
   }
  },
  {
@@ -3418,7 +3418,7 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 0.85,
-   "touch": null,
+   "touch": false,
    "res": "128x128"
   }
  },
@@ -3481,7 +3481,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 0.85,
-   "touch": null,
+   "touch": false,
    "res": "128x128"
   }
  },
@@ -3495,7 +3495,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.0,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   },
   "aliases": [
@@ -3602,7 +3602,7 @@
    "shape": null,
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": null
   },
   "aliases": [
@@ -3647,7 +3647,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 0.96,
-   "touch": null,
+   "touch": false,
    "res": "160x80"
   },
   "aliases": [
@@ -3664,7 +3664,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.14,
-   "touch": null,
+   "touch": false,
    "res": "240x135"
   }
  },
@@ -3678,7 +3678,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.14,
-   "touch": null,
+   "touch": false,
    "res": "240x135"
   }
  },
@@ -3692,7 +3692,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 4.0,
-   "touch": null,
+   "touch": true,
    "res": "480x480"
   }
  },
@@ -3706,7 +3706,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 4.3,
-   "touch": null,
+   "touch": true,
    "res": "800x480"
   }
  },
@@ -3787,11 +3787,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -3832,11 +3832,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -3905,7 +3905,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "1600x1200"
   }
  },
@@ -3919,7 +3919,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "1872x1404"
   }
  },
@@ -3933,7 +3933,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -3947,7 +3947,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -3961,7 +3961,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "250x128"
   }
  },
@@ -4131,11 +4131,11 @@
   "name": "RPi touch ILI9486",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4159,11 +4159,11 @@
   "name": "ESP32 UNO-format 8-bit parallel ILI9481",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4173,11 +4173,11 @@
   "name": "ESP32 8-bit parallel ILI9341",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -4187,11 +4187,11 @@
   "name": "ESP32 8-bit parallel ILI9488 (ESP32_PARALLEL)",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4218,11 +4218,11 @@
   "name": "ESP32 8-bit parallel RM68140",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4236,7 +4236,7 @@
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -4274,11 +4274,11 @@
   "name": "ESP32 TouchDown V1.0/V1.1",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4288,11 +4288,11 @@
   "name": "ESP32 TouchDown S3 V1.1",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4361,7 +4361,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.33,
-   "touch": null,
+   "touch": true,
    "res": "480x222"
   }
  },
@@ -4386,11 +4386,11 @@
   "name": "ESP32 SPI ILI9488",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4400,11 +4400,11 @@
   "name": "TTGO T4 v1.1 (Bitcoin Tracker)",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.2,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -4414,11 +4414,11 @@
   "name": "TTGO T4 v1.3",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -4445,7 +4445,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   }
  },
@@ -4456,11 +4456,11 @@
   "name": "RPi ST7796 MHS-4.0",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 4.0,
    "touch": true,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4473,7 +4473,7 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 1.28,
-   "touch": null,
+   "touch": true,
    "res": "240x240"
   }
  },
@@ -4484,11 +4484,11 @@
   "name": "RPi touch ST7796",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 4.0,
    "touch": true,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4498,11 +4498,11 @@
   "name": "ESP32 SPI ILI9341 240x320",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -4544,7 +4544,7 @@
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -4582,11 +4582,11 @@
   "name": "LilyPi",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4596,11 +4596,11 @@
   "name": "LilyPi",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4610,11 +4610,11 @@
   "name": "ESP32-S2 dev board (typical default pins)",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -4624,11 +4624,11 @@
   "name": "ESP32-S3 dev board (typical default pins)",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -4638,11 +4638,11 @@
   "name": "ESP32-C3 dev board (generic default pins)",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -4652,11 +4652,11 @@
   "name": "ESP32-S3 8-bit parallel ILI9488",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -4823,7 +4823,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   }
  },
@@ -4837,7 +4837,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.14,
-   "touch": null,
+   "touch": false,
    "res": "240x135"
   },
   "aliases": [
@@ -4962,7 +4962,7 @@
    "shape": "rect",
    "tech": null,
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "1600x1200"
   }
  },
@@ -4990,7 +4990,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -5018,7 +5018,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 2.73,
-   "touch": null,
+   "touch": false,
    "res": "320x320"
   }
  },
@@ -5065,6 +5065,20 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_c6_geek",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-GEEK",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": false,
+   "res": "240x135"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_c6_lcd_0_85",
   "chip": "ESP32-C6",
   "vendor": "Waveshare",
@@ -5074,7 +5088,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 0.85,
-   "touch": null,
+   "touch": false,
    "res": "128x128"
   }
  },
@@ -5088,7 +5102,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.47,
-   "touch": null,
+   "touch": false,
    "res": "320x172"
   }
  },
@@ -5102,7 +5116,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.9,
-   "touch": null,
+   "touch": false,
    "res": "320x170"
   }
  },
@@ -5116,7 +5130,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 2.73,
-   "touch": null,
+   "touch": false,
    "res": "320x320"
   }
  },
@@ -5130,7 +5144,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.32,
-   "touch": null,
+   "touch": true,
    "res": "466x466"
   }
  },
@@ -5144,7 +5158,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.43,
-   "touch": null,
+   "touch": true,
    "res": "466x466"
   }
  },
@@ -5200,7 +5214,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 2.16,
-   "touch": null,
+   "touch": true,
    "res": "480x480"
   }
  },
@@ -5309,6 +5323,20 @@
   ]
  },
  {
+  "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_3_4c",
+  "chip": "ESP32-P4",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 3.4,
+   "touch": true,
+   "res": "800x800"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_3_5",
   "chip": "ESP32-P4",
   "vendor": "Waveshare",
@@ -5351,6 +5379,20 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_4c",
+  "chip": "ESP32-P4",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4C",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 4.0,
+   "touch": true,
+   "res": "720x720"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_5",
   "chip": "ESP32-P4",
   "vendor": "Waveshare",
@@ -5365,6 +5407,34 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_s3_epaper_1_54g",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-ePaper-1.54G",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "epaper",
+   "diag_in": null,
+   "touch": null,
+   "res": "200x200"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_epaper_3_97",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-ePaper-3.97",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "epaper",
+   "diag_in": null,
+   "touch": false,
+   "res": "800x480"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_s3_geek",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
@@ -5374,7 +5444,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "240x135"
   }
  },
@@ -5402,7 +5472,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.3,
-   "touch": null,
+   "touch": false,
    "res": "240x240"
   }
  },
@@ -5444,7 +5514,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.47,
-   "touch": null,
+   "touch": false,
    "res": "320x172"
   }
  },
@@ -5458,7 +5528,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.47,
-   "touch": null,
+   "touch": false,
    "res": "320x172"
   }
  },
@@ -5483,11 +5553,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.8,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -5500,7 +5570,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 4.2,
-   "touch": null,
+   "touch": false,
    "res": "400x300"
   }
  },
@@ -5514,7 +5584,7 @@
    "shape": null,
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": true,
    "res": null
   }
  },
@@ -5556,7 +5626,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.32,
-   "touch": null,
+   "touch": true,
    "res": "466x466"
   }
  },
@@ -5570,7 +5640,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.43,
-   "touch": null,
+   "touch": true,
    "res": "466x466"
   }
  },
@@ -5612,7 +5682,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 1.75,
-   "touch": null,
+   "touch": true,
    "res": "466x466"
   }
  },
@@ -5651,11 +5721,11 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-2.41",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
-   "res": null
+   "res": "600x450"
   }
  },
  {
@@ -5668,7 +5738,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": 2.16,
-   "touch": null,
+   "touch": true,
    "res": "480x480"
   }
  },
@@ -5797,7 +5867,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 3.49,
-   "touch": null,
+   "touch": true,
    "res": "640x172"
   }
  },
@@ -5822,11 +5892,11 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-4.3B",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 4.3,
    "touch": true,
-   "res": null
+   "res": "800x480"
   }
  },
  {
@@ -5836,11 +5906,11 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-4.3C",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 4.3,
    "touch": true,
-   "res": null
+   "res": "800x480"
   }
  },
  {
@@ -5867,11 +5937,11 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-5",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 5.0,
    "touch": true,
-   "res": null
+   "res": "800x480"
   }
  },
  {
@@ -5954,11 +6024,11 @@
   "name": "Waveshare ESP32S3 Touch LCD 128",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": null,
    "diag_in": 1.28,
    "touch": true,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -6032,11 +6102,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -6119,7 +6189,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -6133,7 +6203,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -6147,8 +6217,8 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 1.28,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "240x240"
   }
  },
  {
@@ -6161,8 +6231,8 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 1.28,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "240x240"
   }
  },
  {
@@ -6200,11 +6270,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
