@@ -39,6 +39,13 @@ const toInt = (v) => (v.includes("x") ? parseInt(v, 16) : parseInt(v, 10));
 /** panel_setup.c's pwr= (board_io_power_parse): 1-4 GPIO:level pairs, GPIO 0-48 without a leading zero, each GPIO once. */
 const POWER = /^(?:[0-9]|[1-3][0-9]|4[0-8]):[01](?:,(?:[0-9]|[1-3][0-9]|4[0-8]):[01]){0,3}$/;
 const powerOk = (v) => POWER.test(v) && new Set(v.split(",").map((pair) => pair.split(":")[0])).size === v.split(",").length;
+/** panel_setup.c's out= (board_io_out_parse): 1-4 `relay:G:L` or `rgb:R:G:B:L` (one rgb at most) with an optional boot word, GPIO 0-48 without a leading zero, each GPIO once;
+ * the boot word alone is read tolerantly (an unknown one means off), so any word of 1-8 letters, digits or underscores passes. */
+const PIN = "(?:[0-9]|[1-3][0-9]|4[0-8])";
+const OUTPUT = new RegExp(`^(?:relay:${PIN}|rgb:${PIN}:${PIN}:${PIN}):[01](?::[A-Za-z0-9_]{1,8})?$`);
+const outputPins = (/** @type {string} */ value) => value.split(",").flatMap((item) => item.split(":").slice(1, item.startsWith("rgb") ? 4 : 2));
+const outputsOk = (v) => v.split(",").length <= 4 && v.split(",").every((item) => OUTPUT.test(item)) && v.split(",").filter((item) => item.startsWith("rgb")).length <= 1
+  && new Set(outputPins(v)).size === outputPins(v).length;
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
 const HOLD = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]";
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
@@ -58,6 +65,7 @@ function valueOk(row, value) {
     case "bool": return value === "0" || value === "1";
     case "int": case "byte": case "aspect": return INT.test(value) && (!row.range || (toInt(value) >= row.range[0] && toInt(value) <= row.range[1]));
     case "power": return powerOk(value);
+    case "outputs": return outputsOk(value);
     case "fit": return fitOk(value);
     case "holds": return holdsOk(value);
     case "list": case "rgb": {
@@ -93,7 +101,7 @@ export function parseLine(line, pins = null) {
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
-      const gpios = fields[key].split(",").map((v) => toInt(v.split(":")[0])).filter((g) => g >= 0);
+      const gpios = (key === "out" ? outputPins(fields[key]) : fields[key].split(",").map((v) => v.split(":")[0])).map(toInt).filter((g) => g >= 0);
       if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
       else if (key !== "sdio" && gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
     }
@@ -115,11 +123,13 @@ const ONE_ROLE = Object.freeze({ tsda: "touch_sda", tscl: "touch_scl", trst: "to
 const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], expbus: ["exp_sda", "exp_scl"],
   sdio: ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"] });
 const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
+/** The roles of the four `out` entries: a relay has one pin, an RGB LED three. */
+const OUTPUT_ROLES = range("output", 4).flatMap((name) => [name, `${name}_red`, `${name}_green`, `${name}_blue`]);
 /** Roles the panel only reads; every other role is driven by the chip. */
 const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6)]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
-  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4)])]);
+  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES])]);
 
 /**
  * What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, `-1` left out; `data` counts to `dw`.
@@ -142,6 +152,10 @@ export function lineRoles(fields) {
   for (const [key, roles] of Object.entries(LIST_ROLES)) list(key).forEach((v, i) => add(key, roles[i], v));
   list("keys").forEach((v, i) => add("keys", `key${i}`, v));
   list("pwr").forEach((v, i) => add("pwr", `power${i}`, v.split(":")[0]));
+  list("out").forEach((item, i) => {
+    const [kind, ...rest] = item.split(":");
+    (kind === "rgb" ? ["red", "green", "blue"] : [""]).forEach((colour, at) => add("out", colour ? `output${i}_${colour}` : `output${i}`, rest[at]));
+  });
   return out;
 }
 

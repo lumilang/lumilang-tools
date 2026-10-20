@@ -79,7 +79,7 @@ test("evidence from glass with non-square pixels states dpi_x and dpi_y and fits
 });
 
 const schema = JSON.parse(readFileSync(new URL("../setup_fields.json", import.meta.url), "utf8"));
-const KINDS = ["str", "int", "bool", "list", "bus", "shape", "rgb", "epd", "rot", "path", "byte", "power", "holds", "fit", "aspect", "pixel_by", "copy"];
+const KINDS = ["str", "int", "bool", "list", "bus", "shape", "rgb", "epd", "rot", "path", "byte", "power", "outputs", "holds", "fit", "aspect", "pixel_by", "copy"];
 
 test("every schema row is whole: a kind, a default of its length, its NVS keys, a capability and a need per bus (HW-149)", () => {
   assert.equal(new Set(schema.fields.map((row) => row.key)).size, schema.fields.length, "a key once");
@@ -107,9 +107,9 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
     assert.ok(Object.hasOwn(bs.SETUP_FIELDS, key), key);
 });
 
-test("the schema holds the keys twins once refused: dsicopy, batt, sdio and rotby=ppa", () => {
-  for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7"]) assert.equal(bs.parseLine(line).ok, true, line);
-  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio"]);
+test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa and out", () => {
+  for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore"]) assert.equal(bs.parseLine(line).ok, true, line);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out"]);
 });
 
 test("a composed line parses, is its own normal form, and its seal counts its bytes (HW-147)", () => {

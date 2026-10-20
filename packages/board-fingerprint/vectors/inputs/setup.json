@@ -175,6 +175,90 @@
    }
   },
   {
+   "name": "out= takes a relay and an RGB LED, each with a boot word (HW-172)",
+   "in": {
+    "line": "id=t ctrl=ST7789 bus=i80 w=170 h=320 sig=8,9,7,6,5,38 out=relay:40:1:restore,rgb:4:16:17:0"
+   }
+  },
+  {
+   "name": "out= reads a missing boot word as off",
+   "in": {
+    "line": "id=t out=rgb:4:16:17:0"
+   }
+  },
+  {
+   "name": "out= reads an unknown boot word as off, it is the one tolerant part",
+   "in": {
+    "line": "id=t out=relay:40:1:later"
+   }
+  },
+  {
+   "name": "out= refuses a GPIO twice, across entries",
+   "in": {
+    "line": "id=t out=relay:4:1,rgb:4:16:17:0"
+   }
+  },
+  {
+   "name": "out= refuses a fifth entry",
+   "in": {
+    "line": "id=t out=relay:1:1,relay:2:1,relay:3:1,relay:4:1,relay:5:1"
+   }
+  },
+  {
+   "name": "out= refuses a second RGB LED, three PWM channels only",
+   "in": {
+    "line": "id=t out=rgb:4:16:17:0,rgb:5:6:7:1"
+   }
+  },
+  {
+   "name": "out= refuses an unknown kind",
+   "in": {
+    "line": "id=t out=lamp:4:1"
+   }
+  },
+  {
+   "name": "out= refuses a relay with two pins",
+   "in": {
+    "line": "id=t out=relay:4:5:1"
+   }
+  },
+  {
+   "name": "out= refuses an RGB LED with two pins",
+   "in": {
+    "line": "id=t out=rgb:4:16:1"
+   }
+  },
+  {
+   "name": "out= refuses a level of 2",
+   "in": {
+    "line": "id=t out=relay:4:2"
+   }
+  },
+  {
+   "name": "out= refuses a leading zero",
+   "in": {
+    "line": "id=t out=relay:04:1"
+   }
+  },
+  {
+   "name": "out= refuses past GPIO 48",
+   "in": {
+    "line": "id=t out=relay:49:1"
+   }
+  },
+  {
+   "name": "out= refuses a boot word with a symbol",
+   "in": {
+    "line": "id=t out=relay:4:1:re-store"
+   }
+  },
+  {
+   "name": "out= refuses a trailing comma",
+   "in": {
+    "line": "id=t out=relay:4:1,"
+   }
+  },
+  {
    "name": "a P4 DSI line with its link, coprocessor pins and the expander's seven roles, pull-ups and holds parses",
    "in": {
     "line": "id=p4 ctrl=JD9365 bus=dsi w=800 h=1280 sig=27,23 rgb=60000000,20,20,40,4,8,20,0 dsi=2,750,3,2500 exp=PI4IOE5V6408 expa=67 expbus=31,32 expio=-1,4,-1,5,-1,-1,-1 explow=10 expup=2 exhold=0x44:0:1 pwr=29:0 sdio=18,19,14,15,16,17,54"
