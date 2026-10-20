@@ -214,7 +214,7 @@
  },
  {
   "id": "corpus:arduino_t_or_arduino_twatch_base_or_arduino_twatch_2020_v1_or_arduino_twatch_2020_v2",
-  "chip": null,
+  "chip": "ESP32",
   "vendor": "LilyGO",
   "name": null,
   "sku": null,
@@ -222,7 +222,7 @@
    "shape": "square",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": true,
    "res": "240x240"
   }
  },
@@ -545,7 +545,7 @@
   "sku": null,
   "attrs": {
    "shape": "square",
-   "tech": null,
+   "tech": "colour",
    "diag_in": null,
    "touch": true,
    "res": "360x360"
@@ -951,7 +951,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": true,
    "res": "800x480"
   }
  },
@@ -1021,7 +1021,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
-   "touch": null,
+   "touch": true,
    "res": "480x320"
   }
  },
@@ -1049,7 +1049,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 5.0,
-   "touch": null,
+   "touch": true,
    "res": "800x480"
   }
  },
@@ -3070,7 +3070,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.41,
-   "touch": null,
+   "touch": true,
    "res": "600x450"
   }
  },
@@ -3081,16 +3081,16 @@
   "name": "LilyGo T-Deck",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.8,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "320x240"
   }
  },
  {
   "id": "corpus:lilygo_t_deck_plus",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "LilyGO",
   "name": null,
   "sku": null,
@@ -3098,13 +3098,13 @@
    "shape": null,
    "tech": "colour",
    "diag_in": 2.8,
-   "touch": null,
+   "touch": true,
    "res": null
   }
  },
  {
   "id": "corpus:lilygo_t_display",
-  "chip": null,
+  "chip": "ESP32",
   "vendor": "LilyGO",
   "name": null,
   "sku": null,
@@ -3126,7 +3126,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 4.1,
-   "touch": null,
+   "touch": true,
    "res": "1232x568"
   }
  },
@@ -3140,7 +3140,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 4.05,
-   "touch": null,
+   "touch": true,
    "res": "1168x540"
   }
  },
@@ -3168,11 +3168,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 1.91,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "536x240"
   }
  },
  {
@@ -3185,7 +3185,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.64,
-   "touch": null,
+   "touch": true,
    "res": "456x280"
   }
  },
@@ -3196,11 +3196,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 1.91,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "536x240"
   }
  },
  {
@@ -3227,7 +3227,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.33,
-   "touch": null,
+   "touch": true,
    "res": "480x222"
   }
  },
@@ -3247,7 +3247,7 @@
  },
  {
   "id": "corpus:lilygo_t_qt_pro",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "LilyGO",
   "name": null,
   "sku": null,
@@ -3261,7 +3261,7 @@
  },
  {
   "id": "corpus:lilygo_t_rgb",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "LilyGO",
   "name": null,
   "sku": null,
@@ -3289,7 +3289,7 @@
  },
  {
   "id": "corpus:lilygo_t_watch_2021",
-  "chip": null,
+  "chip": "ESP32",
   "vendor": "LilyGO",
   "name": null,
   "sku": null,
@@ -3325,11 +3325,11 @@
   "name": "LilyGo T-Watch-S3",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "square",
+   "tech": "colour",
    "diag_in": null,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "240x240"
   }
  },
  {
@@ -3339,11 +3339,11 @@
   "name": "LilyGo T-Watch-Ultra",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "502x410"
   }
  },
  {
@@ -4305,7 +4305,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.8,
-   "touch": null,
+   "touch": true,
    "res": "320x240"
   }
  },
@@ -4779,7 +4779,7 @@
   "sku": null,
   "attrs": {
    "shape": null,
-   "tech": null,
+   "tech": "mono",
    "diag_in": null,
    "touch": null,
    "res": null
@@ -5004,8 +5004,64 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.47,
-   "touch": null,
+   "touch": false,
    "res": "320x172"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c5_lcd_2_73",
+  "chip": "ESP32-C5",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C5-LCD-2.73",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 2.73,
+   "touch": null,
+   "res": "320x320"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c5_touch_lcd_1_69",
+  "chip": "ESP32-C5",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C5-Touch-LCD-1.69",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.69,
+   "touch": true,
+   "res": "280x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c5_touch_lcd_2_8",
+  "chip": "ESP32-C5",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C5-Touch-LCD-2.8",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 2.8,
+   "touch": true,
+   "res": "320x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c5_touch_lcd_3_5",
+  "chip": "ESP32-C5",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C5-Touch-LCD-3.5",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 3.5,
+   "touch": true,
+   "res": "480x320"
   }
  },
  {
@@ -5037,6 +5093,146 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_c6_lcd_2_73",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-LCD-2.73",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 2.73,
+   "touch": null,
+   "res": "320x320"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_amoled_1_32",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-AMOLED-1.32",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.32,
+   "touch": null,
+   "res": "466x466"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_amoled_1_43",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-AMOLED-1.43",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.43,
+   "touch": null,
+   "res": "466x466"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_amoled_1_64",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-AMOLED-1.64",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.64,
+   "touch": true,
+   "res": "456x280"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_amoled_2_06",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-AMOLED-2.06",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 2.06,
+   "touch": true,
+   "res": "502x410"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_lcd_1_28",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-LCD-1.28",
+  "sku": null,
+  "attrs": {
+   "shape": "round",
+   "tech": "colour",
+   "diag_in": 1.28,
+   "touch": true,
+   "res": "240x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_lcd_1_54",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-LCD-1.54",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.54,
+   "touch": true,
+   "res": "240x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_lcd_1_69",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-LCD-1.69",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.69,
+   "touch": true,
+   "res": "280x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_lcd_1_83",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-LCD-1.83",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.83,
+   "touch": true,
+   "res": "284x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_lcd_2_8",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-LCD-2.8",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 2.8,
+   "touch": true,
+   "res": "320x240"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_p4_86_panel",
   "chip": "ESP32-P4",
   "vendor": "Waveshare",
@@ -5063,7 +5259,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.0,
-   "touch": null,
+   "touch": true,
    "res": "1280x800"
   },
   "aliases": [
@@ -5077,11 +5273,11 @@
   "name": "Waveshare ESP32-S3-LCD-1.69",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 1.69,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "280x240"
   }
  },
  {
@@ -5122,7 +5318,7 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 1.46,
-   "touch": null,
+   "touch": true,
    "res": "412x412"
   }
  },
@@ -5155,24 +5351,6 @@
   }
  },
  {
-  "id": "corpus:waveshare_esp32_s3_lcd_driver_board_1024",
-  "chip": "ESP32-S3",
-  "vendor": null,
-  "name": null,
-  "sku": null,
-  "attrs": {
-   "shape": "rect",
-   "tech": "colour",
-   "diag_in": null,
-   "touch": null,
-   "res": "1024x768"
-  },
-  "aliases": [
-   "WAVESHARE_ESP32_S3_LCD_DRIVER_BOARD_1024",
-   "WAVESHARE_ESP32_S3_LCD_DRIVER_BOARD_480"
-  ]
- },
- {
   "id": "corpus:waveshare_esp32_s3_touch_amoled_143",
   "chip": "ESP32-S3",
   "vendor": null,
@@ -5193,11 +5371,11 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
-   "res": null
+   "res": "448x368"
   }
  },
  {
@@ -5210,8 +5388,36 @@
    "shape": null,
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": true,
    "res": null
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_amoled_1_32",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-AMOLED-1.32",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.32,
+   "touch": null,
+   "res": "466x466"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_amoled_1_43c",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-AMOLED-1.43C",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.43,
+   "touch": null,
+   "res": "466x466"
   }
  },
  {
@@ -5224,8 +5430,36 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.64,
-   "touch": null,
+   "touch": true,
    "res": "456x280"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_amoled_1_75",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.75,
+   "touch": true,
+   "res": "466x466"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_amoled_1_75c",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.75,
+   "touch": null,
+   "res": "466x466"
   }
  },
  {
@@ -5238,7 +5472,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.8,
-   "touch": null,
+   "touch": true,
    "res": "448x368"
   }
  },
@@ -5249,11 +5483,11 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "502x410"
   }
  },
  {
@@ -5266,8 +5500,22 @@
    "shape": null,
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": true,
    "res": null
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_amoled_2_16",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-AMOLED-2.16",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 2.16,
+   "touch": null,
+   "res": "480x480"
   }
  },
  {
@@ -5280,8 +5528,64 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.41,
-   "touch": null,
+   "touch": true,
    "res": "600x450"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_1_54",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-1.54",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.54,
+   "touch": true,
+   "res": "240x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_1_83",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-1.83",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.83,
+   "touch": true,
+   "res": "284x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_1_85b",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-1.85B",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.85,
+   "touch": true,
+   "res": "360x360"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_1_85c",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-1.85C",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.85,
+   "touch": true,
+   "res": "360x360"
   }
  },
  {
@@ -5339,7 +5643,7 @@
    "shape": null,
    "tech": "colour",
    "diag_in": 4.3,
-   "touch": null,
+   "touch": true,
    "res": null
   }
  },
@@ -5353,7 +5657,7 @@
    "shape": null,
    "tech": "colour",
    "diag_in": 4.3,
-   "touch": null,
+   "touch": true,
    "res": null
   }
  },
@@ -5384,7 +5688,7 @@
    "shape": null,
    "tech": "colour",
    "diag_in": 5.0,
-   "touch": null,
+   "touch": true,
    "res": null
   }
  },
@@ -5398,7 +5702,7 @@
    "shape": null,
    "tech": "colour",
    "diag_in": 5.0,
-   "touch": null,
+   "touch": true,
    "res": null
   }
  },
@@ -5440,11 +5744,25 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.8,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "320x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_touch_lcd_3_5",
+  "chip": "ESP32",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-Touch-LCD-3.5",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 3.5,
+   "touch": true,
+   "res": "480x320"
   }
  },
  {
@@ -5457,7 +5775,7 @@
    "shape": null,
    "tech": null,
    "diag_in": 1.28,
-   "touch": null,
+   "touch": true,
    "res": null
   }
  },
@@ -5605,7 +5923,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 5.0,
-   "touch": null,
+   "touch": true,
    "res": "800x480"
   }
  },

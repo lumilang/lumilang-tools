@@ -144,7 +144,7 @@ def candidates(bundle, previous):
     for old in previous["candidates"]:
         record = bundle.find(old["id"])
         if not record or record["id"] in taken:
-            raise SystemExit(f"build_corpus: map {old['id']} is in no bundle record, or in the one of another map")
+            raise SystemExit(f"build_corpus: map {old['id']} is in no bundle record, or in the one of another map (drop or rename it in corpus-maps.json)")
         taken.add(record["id"])
         kind = "own" if record["layers"]["curated"] else "refresh" if old.get("unverified") else "reference"
         row = candidate_row(bundle, record, kind, old["id"])
