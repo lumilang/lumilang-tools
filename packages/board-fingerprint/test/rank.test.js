@@ -318,7 +318,9 @@ test("the backlight a lamp trial found alone is the inventory's, and the maps th
 
 test("a map whose file states no flash is not ranked below one that does", () => {
   const only = new Set(["esp32_2432s024", "esp32_2432s028rv3"]);
-  const ranked = br.rankPinMaps({ ...br.inventoryFromRecord(wizee.record, {}, wizee.lines), backlight: null }, { ...corpus, candidates: corpus.candidates.filter((c) => only.has(c.id)) });
+  // esp32_2432s024 now states 4 MB itself (display-fleet cited it); the fixture drops it to keep the case this test is about.
+  const unstated = (c) => { const { flash_mb: _, ...rest } = c; return c.id === "esp32_2432s024" ? rest : c; };
+  const ranked = br.rankPinMaps({ ...br.inventoryFromRecord(wizee.record, {}, wizee.lines), backlight: null }, { ...corpus, candidates: corpus.candidates.filter((c) => only.has(c.id)).map(unstated) });
   assert.deepEqual(idsOf(ranked.candidates), ["esp32_2432s024", "esp32_2432s028rv3"]);
   assert.deepEqual(ranked.candidates.map((c) => c.aspects.flash), ["unknown", "agree"]);
 });
@@ -460,10 +462,10 @@ test("a P4 board is not offered unless its chip and its I2C answers both agree, 
 // SRV-95: whether a firmware here drives a board's display is its own question, answered by display-fleet's hardware-support manifest (firmware-drives.json, generated).
 test("firmwareDrives follows the panel image's controllers, buses and chips, not the probe's reach", () => {
   const yes = [["dsi", "ESP32-P4", "ST7123"], ["dsi", "ESP32-P4", "EK79007"], ["qspi", "ESP32-S3", "CO5300"], ["spi", "ESP32", "ST7789V"], ["i80", "ESP32-S3", "ILI9488"],
-    ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"]];
+    ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["spi", "ESP32", "GC9107"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"]];
   const no = [["dsi", "ESP32-S3", "ST7123"], ["dsi", "ESP32-P4", "LT8912B"], ["qspi", "ESP32-S3", "RM690B0"], ["spi", "ESP32", "ILI9488"], ["spi", "ESP32", "SSD1683x2"], ["rgb", "ESP32", "ST7701"],
     ["rgb", "ESP32-C3", "ST7701"], ["i80", "ESP32-C3", "ILI9341"], ["spi", "ESP32-S2", "ST7789"], ["spi", "ESP32-C6", "ST7789"], ["spi", undefined, "ST7789"], ["spi", "ESP32", ""], ["spi", "ESP32", undefined],
-    ["spi", "ESP32", "ST7735S+ILI9341"], ["spi", "ESP32", "ST7789 / ILI9341 runtime auto-detected"], ["i2c", "ESP32", "SSD1306"], ["spi", "ESP32", "GC9107"], ["spi", "ESP32", "IT8951"]];
+    ["spi", "ESP32", "ST7735S+ILI9341"], ["spi", "ESP32", "ST7789 / ILI9341 runtime auto-detected"], ["i2c", "ESP32", "SSD1306"], ["spi", "ESP32", "IT8951"]];
   for (const [bus, chip, controller] of yes) assert.equal(br.firmwareDrives(bus, chip, controller), true, `${bus} ${chip} ${controller}`);
   for (const [bus, chip, controller] of no) assert.equal(br.firmwareDrives(bus, chip, controller), false, `${bus} ${chip} ${controller}`);
   assert.ok(br.firmwareDrives("dsi", "ESP32-P4", "ST7123") && !br.probeDraws("dsi", "ESP32-P4"), "a P4 DSI board: the panel image drives it, the probe does not draw on it");
