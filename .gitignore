@@ -2,3 +2,7 @@ node_modules/
 types/
 *.tgz
 __pycache__/
+packages/board-fingerprint/corpus.json
+packages/board-fingerprint/library.json
+packages/board-fingerprint/vectors/*.json
+!packages/board-fingerprint/vectors/external_pull.json

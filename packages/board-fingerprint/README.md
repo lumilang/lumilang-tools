@@ -73,12 +73,12 @@ r = bf.match(bf.parse_record(line)["record"], lib, answers={"shape": "round"})
   -1.0; >= 3.0 from >= 3 sessions on >= 2 days with a QR scan, or one QR scan plus a maintainer's approval).
 - `buildSetupPayload` is an allowlist. Wi-Fi, NVS, MAC, IP, host names and the like are never copied. An imported
   board configuration keeps its shape but loses secret-like keys (`secretKey`). Labels pass `normaliseLabel`.
-- `library.json` is built by `python3 python/build_library.py` from `library/samples/*.json` (one sample per file,
+- `library.json` is generated (git-ignored) by `python3 python/build_library.py` from `library/samples/*.json` (one sample per file,
   `prov.origin` either `bench` or `confirmed`, `unit` an opaque label, never a MAC) and `library/catalogue.json`.
   `--bundle <display-fleet>/boards/board-data.json` rebuilds the catalogue from the board data bundle, one row per record (needs PyYAML). `--promoted <export>` adds the fleet API's
-  promoted clusters after re-checking the rule (at most 20 per board per build). `--check` fails when the committed file is
-  stale, and with `--bundle` when the catalogue is not what the bundle builds (CI runs both against the display-fleet commit `corpus.json` records).
-- `vectors/*.json` are written by `python3 python/make_vectors.py` from `vectors/inputs/` (hand-written cases and
+  promoted clusters after re-checking the rule (at most 20 per board per build). `--check` fails when `library.json` is
+  stale, and with `--bundle` when the committed catalogue is not what the bundle builds (`scripts/generate-board-data.sh --pinned` runs both against the display-fleet commit `upstream.json` pins). The catalogue stays committed because the model embedded in `index.js` is estimated from it.
+- `vectors/*.json` are generated (git-ignored), written by `python3 python/make_vectors.py` from `vectors/inputs/` (hand-written cases and
   synthetic scans from display-fleet's `probe/test/fingerprint_sim.py`) and the bench library. `npm test` runs both
   implementations against them.
 - `fixtures/golden/*.console` are the golden records (HW-34): display-fleet's `make -C probe/test/host golden-write` writes one per
@@ -138,7 +138,7 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 Decided 2026-10-13: the probe measures and the API ranks. `rankPinMaps(inventory, corpus)` is display-fleet's
 probe/main/logic.c `pl_score_candidate()` with discover.c's shortlist and pins.c's board-file matching, over
 `corpus.json` (the probe's harvested maps, 7 board files and the touch-bus references, built from display-fleet's board data bundle by
-`python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --source <commit>`: each map takes its `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none), `i2c` (every part the bundle puts on an address, the touch part on its pair), `touch` pins and `aux` pins from the bundle, and a fact the bundle holds as unknown is left out, never written as none; a MIPI-DSI board file or reference board is a map too, with the backlight as its signal pin; `library/corpus-changes.txt` lists what each bundle build changed).
+`python3 python/build_corpus.py --bundle <display-fleet>/boards/board-data.json --source <commit>` (generated, git-ignored; the board files and the order of the maps are the committed `corpus-maps.json`): each map takes its `chip`, `flash_mb`, `psram_mb` (PSRAM 0 for none), `i2c` (every part the bundle puts on an address, the touch part on its pair), `touch` pins and `aux` pins from the bundle, and a fact the bundle holds as unknown is left out, never written as none; a MIPI-DSI board file or reference board is a map too, with the backlight as its signal pin; `library/corpus-changes.txt` lists what each bundle build changed).
 
 - The inventory is `{chip, pins: {gpio: {state, mv, mv_up}}, panel_class, taken, touch_bus, backlight, i2c}`:
   `inventoryFromRecord(record, answers?, lines?)` reads it from a record's pins (a v2 record's millivolts in hundreds) and

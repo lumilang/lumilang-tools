@@ -2,7 +2,7 @@
   "name": "lumilang-tools",
   "private": true,
   "license": "UNLICENSED",
-  "description": "The LumiLang tools as npm packages (packages/*), one workspace; npm ci here, then npm run pack:check and bash test_pack.sh.",
+  "description": "The LumiLang tools as npm packages (packages/*), one workspace; npm ci here, npm run generate (the board data), then npm test, npm run pack:check and bash test_pack.sh.",
   "workspaces": [
     "packages/lumilangcheck",
     "packages/lumilang-xml",
@@ -15,6 +15,7 @@
     "packages/board-fingerprint"
   ],
   "scripts": {
+    "generate": "bash scripts/generate-board-data.sh \"${DISPLAY_FLEET:---pinned}\"",
     "pack:check": "npm pack --dry-run --workspaces",
     "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import -w packages/board-fingerprint"
   },
