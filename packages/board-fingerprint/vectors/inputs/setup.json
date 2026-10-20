@@ -383,6 +383,114 @@
    "in": {
     "line": "id=a sig=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 keys=123456789,123456789,123456789,123456789,123456789,123456789 expio=123456789,123456789,123456789,123456789,123456789,123456789,123456789 sdio=123456789,123456789,123456789,123456789,123456789,123456789,123456789 rgb=123456789,123456789,123456789,123456789,123456789,123456789,123456789,123456789 dsi=123456789,123456789,123456789,123456789 data=111111111,111111111,111111111,111111111,111111111,111111111,11111111"
    }
+  },
+  {
+   "name": "wake= takes the three keys of a TRMNL, wake sources for display off and deep sleep (HW-173)",
+   "in": {
+    "line": "id=t wake=prev.g.2.l.u.od.c,next.g.3.l.u.od.c,act.g.5.l.u.od.c"
+   }
+  },
+  {
+   "name": "wake= takes a source with no pin, a network wake in light sleep",
+   "in": {
+    "line": "id=t wake=link.n.-.e.n.l.s"
+   }
+  },
+  {
+   "name": "wake= takes eight sources",
+   "in": {
+    "line": "id=t wake=a.g.0.l.u.d.c,b.g.1.l.u.d.c,c.g.2.l.u.d.c,d.g.3.l.u.d.c,e.g.4.l.u.d.c,f.g.5.l.u.d.c,g.g.6.l.u.d.c,h.g.7.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses a ninth source",
+   "in": {
+    "line": "id=t wake=a.g.0.l.u.d.c,b.g.1.l.u.d.c,c.g.2.l.u.d.c,d.g.3.l.u.d.c,e.g.4.l.u.d.c,f.g.5.l.u.d.c,g.g.6.l.u.d.c,h.g.7.l.u.d.c,i.g.8.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses an id twice",
+   "in": {
+    "line": "id=t wake=act.g.5.l.u.d.c,act.g.6.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses a pin twice, but not two sources without one",
+   "in": {
+    "line": "id=t wake=a.g.5.l.u.d.c,b.t.5.l.n.o.c"
+   }
+  },
+  {
+   "name": "wake= takes two sources without a pin",
+   "in": {
+    "line": "id=t wake=a.n.-.e.n.l.s,b.s.-.e.n.l.h"
+   }
+  },
+  {
+   "name": "wake= refuses a pin past 63",
+   "in": {
+    "line": "id=t wake=act.g.64.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses a pin with a leading zero",
+   "in": {
+    "line": "id=t wake=act.g.05.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses modes out of order",
+   "in": {
+    "line": "id=t wake=act.g.5.l.u.do.c"
+   }
+  },
+  {
+   "name": "wake= refuses an empty mode set",
+   "in": {
+    "line": "id=t wake=act.g.5.l.u..c"
+   }
+  },
+  {
+   "name": "wake= refuses an unknown class, level, pull and action",
+   "in": {
+    "line": "id=t wake=act.z.5.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses an unknown level",
+   "in": {
+    "line": "id=t wake=act.g.5.q.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses an id of nine characters",
+   "in": {
+    "line": "id=t wake=abcdefghi.g.5.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses an id in capitals",
+   "in": {
+    "line": "id=t wake=Act.g.5.l.u.d.c"
+   }
+  },
+  {
+   "name": "wake= refuses more than 96 bytes",
+   "in": {
+    "line": "id=t wake=aaaaaaaa.g.10.l.u.aoldhp.c,bbbbbbbb.g.11.l.u.aoldhp.c,cccccccc.g.12.l.u.aoldhp.c,dddddddd.g.13.l.u.aoldhp.c"
+   }
+  },
+  {
+   "name": "wake= refuses an empty value",
+   "in": {
+    "line": "id=t wake="
+   }
+  },
+  {
+   "name": "wake= may name the pins keys= names: both only read them",
+   "in": {
+    "line": "id=t ctrl=UC8179 bus=spi w=800 h=480 sig=7,9,-1,44,10,38,-1,4 keys=2,3,5 wake=prev.g.2.l.u.od.c,next.g.3.l.u.od.c,act.g.5.l.u.od.c"
+   }
   }
  ],
  "observations": [
