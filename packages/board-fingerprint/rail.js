@@ -8,7 +8,7 @@
 
 import { backlightTier, isLit, lampAnswered, lampLevel, lampPins, litGroup } from "./rank.js";
 import { addressOf, classifyAnswer } from "./device.js";
-import { lineRoles } from "./setup.js";
+import { lineRoles, shownDegrees, turnedFlags } from "./setup.js";
 
 export const RAIL_VERSION = "rail/4";
 /** 0.7 x 3.3 V: the I2C high level a pair must reach for a test to have powered it. */
@@ -324,7 +324,12 @@ const NO_LAMP = Object.freeze(["oled", "amoled", "epaper"]);
 /** The console lines that stage `map` {id, line} on the probe, `lamp map clear` first; null when its id or a word cannot be sent. */
 export function lampMapLines(map) {
   if (!MAP_ID.test(map?.id ?? "")) return null;
-  const words = [`id=${map.id}`, ...String(map.line ?? "").split(/\s+/).filter((word) => LAMP_KEYS.includes(word.split("=")[0]))];
+  const all = String(map.line ?? "").split(/\s+/), field = (key) => all.find((word) => word.startsWith(`${key}=`))?.slice(key.length + 1);
+  const degrees = shownDegrees({ rot: field("rot"), rotm: field("rotm") });
+  // The probe has no rotation: one triple draws the turned picture the panel shows (HW-70).
+  const shown = degrees % 360 ? turnedFlags(["swap_xy", "mirror_x", "mirror_y"].map((key) => (field(key) === "1" ? 1 : 0)), degrees) : null;
+  const words = [`id=${map.id}`, ...all.filter((word) => LAMP_KEYS.includes(word.split("=")[0]) && !(shown && /^(?:swap_xy|mirror_x|mirror_y)=/.test(word))),
+    ...(shown ? ["swap_xy", "mirror_x", "mirror_y"].map((key, index) => `${key}=${shown[index]}`) : [])];
   const lines = ["lamp map clear"];
   let at = "lamp map";
   for (const word of words) {

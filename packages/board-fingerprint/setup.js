@@ -339,6 +339,12 @@ const after = (a, b) => [a[0] ^ b[0], a[1] ^ (a[0] ? b[2] : b[1]), a[2] ^ (a[0] 
 /** The three flags that draw the picture upright, from the flags it was drawn with and the shape the person saw. */
 export const shapeFlags = (flags, shape) => after(flags, SHAPES[shape][0] ? [1, SHAPES[shape][2], SHAPES[shape][1]] : SHAPES[shape]);
 const SHAPE_KEYS = ["swap_xy", "mirror_x", "mirror_y"];
+/** The triple that draws what the shown rotation turns and then `flags` draw: each quarter turn (x, y) -> (max - y, x) is [swap, mirror_x] first (HW-70). */
+export function turnedFlags(flags, degrees) {
+  return after(flags, [[0, 0, 0], [1, 1, 0], [0, 1, 1], [1, 0, 1]][(((Math.trunc(degrees / 90) % 4) + 4) % 4)]);   // after(a, b): b draws first, then a
+}
+/** The rotation the panel shows: `rot`, else the mounting `rotm` (HW-70). */
+export const shownDegrees = (fields) => Number(fields.rot ?? fields.rotm ?? 0);
 const TOUCH_BLOCKED = "touch turns with the picture's swap_xy/mirror_x/mirror_y; the setup line has no touch-only field";
 export const BLOCKED = Object.freeze({
   "touch.mirrored_x": TOUCH_BLOCKED, "touch.mirrored_y": TOUCH_BLOCKED, "touch.swapped": TOUCH_BLOCKED, "touch.offset": TOUCH_BLOCKED,
@@ -360,7 +366,9 @@ export function nextLine(line, observations) {
   for (const o of c.observations) {
     if (OBS_KINDS[o.kind][1] === M || NOT_SYMPTOMS.has(o.kind)) continue;
     if (o.kind === "image.shape") {
-      shapeFlags(SHAPE_KEYS.map((k) => (p.fields[k] === "1" ? 1 : 0)), o.value).forEach((v, i) => { wired[SHAPE_KEYS[i]] = String(v); });
+      // The probe drew the turned picture through one triple; the shape seen there is undone on that triple, and the wiring is what turns back to it.
+      const degrees = shownDegrees(p.fields), drawn = turnedFlags(SHAPE_KEYS.map((k) => (p.fields[k] === "1" ? 1 : 0)), degrees);
+      turnedFlags(shapeFlags(drawn, o.value), -degrees).forEach((v, i) => { wired[SHAPE_KEYS[i]] = String(v); });
       rules.push(`shape-${o.value.replaceAll("_", "-")}`);
       continue;
     }

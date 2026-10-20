@@ -8,7 +8,7 @@ import re
 
 from board_rank import backlight_tier, is_lit, lamp_answered, lamp_level, lamp_pins, lit_group
 from board_device import address_of, classify_answer
-from board_setup import line_roles
+from board_setup import line_roles, shown_degrees, turned_flags
 
 RAIL_VERSION = "rail/4"
 V_IH_MV = 2310
@@ -382,7 +382,15 @@ def lamp_map_lines(map_):
     """rail.js lampMapLines()."""
     if not MAP_ID.match((map_ or {}).get("id") or ""):
         return None
-    words = ["id=" + map_["id"]] + [w for w in str(map_.get("line") or "").split() if w.split("=")[0] in LAMP_KEYS]
+    allwords = str(map_.get("line") or "").split()
+
+    def field(key):
+        return next((w[len(key) + 1:] for w in allwords if w.startswith(key + "=")), None)
+    degrees = shown_degrees({"rot": field("rot"), "rotm": field("rotm")})
+    keys = ["swap_xy", "mirror_x", "mirror_y"]
+    shown = turned_flags([1 if field(k) == "1" else 0 for k in keys], degrees) if degrees % 360 else None
+    words = (["id=" + map_["id"]] + [w for w in allwords if w.split("=")[0] in LAMP_KEYS and not (shown and w.split("=")[0] in keys)]
+             + ([f"{k}={v}" for k, v in zip(keys, shown)] if shown else []))
     lines, at = ["lamp map clear"], "lamp map"
     for word in words:
         if len("lamp map " + word) > CONSOLE_LINE_MAX:
