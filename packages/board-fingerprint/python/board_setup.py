@@ -277,14 +277,14 @@ def seal_line(line):
 
 # ---------------------------------------------------------------------------------------------- observations
 
-FLAG, DEG, COUNT, BOOLV, TEXT, OFFSET = "flag", "deg", "count", "bool", "text", "offset"
+FLAG, DEG, COUNT, BOOLV, TEXT, OFFSET, SHAPE = "flag", "deg", "count", "bool", "text", "offset", "shape"
 U, M, UD = ["user"], ["measured"], ["user", "derived"]
 OBS_KINDS = {
     "screen.blank": [FLAG, U], "screen.white": [FLAG, U], "screen.black": [FLAG, U],
     "backlight.on": [FLAG, U], "backlight.off": [FLAG, U],
     "colour.inverted": [FLAG, U], "colour.swapped": [FLAG, U],
     "image.mirrored_x": [FLAG, U], "image.mirrored_y": [FLAG, U], "image.rotated": [DEG, U],
-    "image.shifted": [FLAG, U], "image.garbled": [FLAG, U], "image.partial": [FLAG, U],
+    "image.shifted": [FLAG, U], "image.garbled": [FLAG, U], "image.partial": [FLAG, U], "image.shape": [SHAPE, U],
     "touch.none": [FLAG, UD], "touch.offset": [OFFSET, UD], "touch.mirrored_x": [FLAG, UD],
     "touch.mirrored_y": [FLAG, UD], "touch.swapped": [FLAG, UD], "ok": [FLAG, U], "text": [TEXT, U],
     "panel.frames": [COUNT, M], "panel.init_errors": [COUNT, M], "panel.flush_errors": [COUNT, M],
@@ -305,6 +305,8 @@ def _is_true(x):
 
 
 def _obs_value_ok(kind_type, v, origin):
+    if kind_type == SHAPE:
+        return isinstance(v, str) and v in SHAPES
     if kind_type == FLAG:
         return _is_true(v)
     if kind_type == DEG:
@@ -377,6 +379,25 @@ RULES = [
     {"id": "blank", "kind": "screen.blank", "flip": ["bl_low"]},
     {"id": "swap-bytes", "kind": "image.garbled", "bus": ["spi", "qspi", "i80"], "flip": ["swap_bytes"]},
 ]
+# The shapes a letter F takes on the glass (the probe's `draw letter` answers) as [swap_xy, mirror_x, mirror_y]: the RGB
+# driver swaps the axes first and mirrors the result, so a point lands at mirror(swap(point)).
+SHAPES = {
+    "mirror_x": [0, 1, 0], "upside_down": [0, 1, 1], "mirror_y": [0, 0, 1], "turn_cw": [1, 1, 0],
+    "turn_ccw": [1, 0, 1], "transpose": [1, 0, 0], "transpose_anti": [1, 1, 1],
+}
+SHAPE_KEYS = ["swap_xy", "mirror_x", "mirror_y"]
+
+
+def _after(a, b):
+    return [a[0] ^ b[0], a[1] ^ (b[2] if a[0] else b[1]), a[2] ^ (b[1] if a[0] else b[2])]
+
+
+def shape_flags(flags, shape):
+    """The three flags that draw the picture upright, from the flags it was drawn with and the shape the person saw."""
+    turn = SHAPES[shape]
+    return _after(flags, [1, turn[2], turn[1]] if turn[0] else turn)
+
+
 TOUCH_BLOCKED = "touch turns with the picture's swap_xy/mirror_x/mirror_y; the setup line has no touch-only field"
 BLOCKED = {k: TOUCH_BLOCKED for k in ("touch.mirrored_x", "touch.mirrored_y", "touch.swapped", "touch.offset")}
 NOT_SYMPTOMS = {"ok", "text"}
@@ -389,8 +410,14 @@ def next_line(line, observations):
         return {"ok": False, "errors": errors, "line": None, "rules": [], "flip": [], "blocked": [], "unruled": []}
     bus = p["fields"].get("bus")
     rules, flip, blocked, unruled = [], set(), [], []
+    wired = {}
     for o in c["observations"]:
         if OBS_KINDS[o["kind"]][1] == M or o["kind"] in NOT_SYMPTOMS:
+            continue
+        if o["kind"] == "image.shape":
+            now = [1 if p["fields"].get(k) == "1" else 0 for k in SHAPE_KEYS]
+            wired = {k: str(v) for k, v in zip(SHAPE_KEYS, shape_flags(now, o["value"]))}
+            rules.append("shape-" + o["value"].replace("_", "-"))
             continue
         hit = [r for r in RULES if r["kind"] == o["kind"] and r.get("value", o["value"]) == o["value"]
                and (not r.get("bus") or bus in r["bus"])]
@@ -403,8 +430,9 @@ def next_line(line, observations):
                 blocked.append({"kind": o["kind"], "why": BLOCKED[o["kind"]]})
         elif not hit and o["kind"] not in unruled:
             unruled.append(o["kind"])
+    flip.update(k for k in SHAPE_KEYS if k in wired and wired[k] != ("1" if p["fields"].get(k) == "1" else "0"))
     fields = [k for k in KEYS if k in flip]
-    edits = {k: "0" if p["fields"].get(k) == "1" else "1" for k in fields}
+    edits = {k: wired[k] if k in wired else "0" if p["fields"].get(k) == "1" else "1" for k in fields}
     return {"ok": True, "errors": [], "line": apply_edits(line, edits) if fields else None, "rules": rules,
             "flip": fields, "blocked": blocked, "unruled": unruled}
 
