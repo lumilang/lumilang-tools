@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      # corpus.json and library/catalogue.json are what display-fleet's board data bundle builds, at the commit corpus.json records (HW-146).
+      # corpus.json and library/catalogue.json are what display-fleet's board data bundle builds (tools/boardview.py), at the commit corpus.json records (HW-146).
       - name: Generated files are what the board data bundle builds
         run: |
           source=$(python3 -c 'import json; print(json.load(open("packages/board-fingerprint/corpus.json"))["source"])')
@@ -28,11 +28,12 @@ jobs:
           git init -q "$RUNNER_TEMP/display-fleet"
           cd "$RUNNER_TEMP/display-fleet"
           git remote add origin https://github.com/OWNER/display-fleet.git
-          git sparse-checkout set boards
+          git sparse-checkout set boards tools
           git -c credential.helper="$auth" fetch -q --depth 1 origin "$source"
           git checkout -q FETCH_HEAD
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet 'PyYAML>=6,<7'
+          "$RUNNER_TEMP/venv/bin/python" tools/boardview.py   # display-fleet builds the bundle on demand and no longer commits it (CI-42); at an older commit this writes the same bytes
           cd "$GITHUB_WORKSPACE/packages/board-fingerprint"
           "$RUNNER_TEMP/venv/bin/python" python/build_corpus.py --bundle "$RUNNER_TEMP/display-fleet/boards/board-data.json" --check
           "$RUNNER_TEMP/venv/bin/python" python/build_library.py --bundle "$RUNNER_TEMP/display-fleet/boards/board-data.json" --check
