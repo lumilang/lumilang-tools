@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
-# Write the generated files of packages/board-fingerprint (display-fleet CI-42): corpus.json, library.json and vectors/*.json.
+# Write the generated files of packages/board-fingerprint (display-fleet CI-42): corpus.json, library.json, firmware-drives.json and vectors/*.json.
 #   scripts/generate-board-data.sh DISPLAY_FLEET_DIR   a display-fleet checkout or archive holding boards/ and tools/ (its boards are the corpus)
+#   scripts/generate-board-data.sh --fetch DIR         only fetch the pinned display-fleet into DIR (scripts/bump-upstream.sh)
 #   scripts/generate-board-data.sh --pinned            fetch the display-fleet commit upstream.json pins (the runner's GH_PAT reads the private repository), then as above
-# Needs python3 and PyYAML. library/catalogue.json stays committed: the matcher model embedded in index.js is estimated from it, so a new catalogue is a reviewed change. @req HW-146
+# Needs python3, PyYAML and cc (the hardware-support manifest compiles board_io's classifier). library/catalogue.json stays committed: the matcher model embedded in index.js is estimated from it, so a new catalogue is a reviewed change. @req HW-146
 set -euo pipefail
-case "${1:-}" in -h|--help|"") sed -n 2,5p "$0"; exit 0;; esac
+case "${1:-}" in -h|--help|"") sed -n 2,7p "$0"; exit 0;; esac
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PKG=$ROOT/packages/board-fingerprint
 TMP=$(mktemp -d) && trap 'rm -rf "$TMP"' EXIT
-if [ "$1" = --pinned ]; then
-  SHA=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["display_fleet"])' "$ROOT/upstream.json")
+fetch_pinned() {   # the display-fleet commit upstream.json pins, as much of it as the generators read, into $1
+  local sha; sha=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["display_fleet"])' "$ROOT/upstream.json")
   auth=()
   if [ -n "${GH_PAT:-}" ]; then auth=(-c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_PAT"; }; f'); fi
   git init -q "$TMP/df.git" && git -C "$TMP/df.git" remote add origin https://github.com/OWNER/display-fleet.git
-  GIT_LFS_SKIP_SMUDGE=1 git -C "$TMP/df.git" "${auth[@]}" fetch -q --depth 1 origin "$SHA"
-  mkdir "$TMP/df" && git -C "$TMP/df.git" archive "$SHA" boards tools | tar -x -C "$TMP/df"
+  GIT_LFS_SKIP_SMUDGE=1 git -C "$TMP/df.git" "${auth[@]}" fetch -q --depth 1 origin "$sha"
+  mkdir -p "$1" && git -C "$TMP/df.git" archive "$sha" boards tools components plugin/targets.json panel/main panel/sdkconfig.defaults panel/sdkconfig.defaults.esp32p4 probe .github/workflows-src/020-probe | tar -x -C "$1"
+  ln -s "$ROOT" "$1/lumilang-tools"   # the generators read the submodule path
+  SHA=$sha
+}
+if [ "$1" = --fetch ]; then fetch_pinned "${2:?--fetch DIR}"; exit 0; fi
+if [ "$1" = --pinned ]; then
+  fetch_pinned "$TMP/df"
   DF=$TMP/df
 else
   DF=$(cd "$1" && pwd)
@@ -26,4 +33,13 @@ python3 "$PKG/python/build_library.py"
 # At the pin the committed catalogue is what the bundle builds; a newer display-fleet differs by design (scripts/bump-upstream.sh moves both).
 if [ "$1" = --pinned ]; then python3 "$PKG/python/build_library.py" --bundle "$DF/boards/board-data.json" --check; fi
 python3 "$PKG/python/build_corpus.py" --bundle "$DF/boards/board-data.json" --source "$SHA"
+# Which chips drive each (bus, controller) of the corpus and of the cases in vectors/inputs/drives_pairs.json, asked of display-fleet's hardware-support manifest (SRV-95).
+python3 - "$PKG" "$TMP/pairs.json" <<'PY'
+import json, sys
+package, out = sys.argv[1:]
+pairs = {(each["bus"], each["controller"]) for each in json.load(open(package + "/corpus.json"))["candidates"]}
+pairs |= {tuple(each) for each in json.load(open(package + "/vectors/inputs/drives_pairs.json"))}
+json.dump(sorted(pairs), open(out, "w"))
+PY
+python3 "$DF/tools/hwsupport.py" drives "$TMP/pairs.json" "$PKG/firmware-drives.json"
 python3 "$PKG/python/make_vectors.py"

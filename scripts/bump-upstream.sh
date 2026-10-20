@@ -20,9 +20,7 @@ pins = json.load(open(path))
 pins["display_fleet"] = sha
 open(path, "w").write(json.dumps(pins, indent=1) + "\n")
 PY
-git init -q "$TMP/df.git" && git -C "$TMP/df.git" remote add origin "$URL"
-GIT_LFS_SKIP_SMUDGE=1 git -C "$TMP/df.git" "${auth[@]}" fetch -q --depth 1 origin "$NEW"
-mkdir "$TMP/df" && git -C "$TMP/df.git" archive "$NEW" boards tools | tar -x -C "$TMP/df"
+bash "$ROOT/scripts/generate-board-data.sh" --fetch "$TMP/df"
 python3 "$TMP/df/tools/boardview.py" >/dev/null
 python3 "$PKG/python/build_library.py" --bundle "$TMP/df/boards/board-data.json" >/dev/null
 python3 "$PKG/python/estimate_model.py" >/dev/null   # the vectors are generated from the model, so it comes first

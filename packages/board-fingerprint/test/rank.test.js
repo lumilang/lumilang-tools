@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as br from "../rank.js";
+import FIRMWARE_DRIVES from "../firmware-drives.json" with { type: "json" };
 import { classifyAnswer } from "../device.js";
 import { ledger } from "../choose.js";
 
@@ -456,7 +457,7 @@ test("a P4 board is not offered unless its chip and its I2C answers both agree, 
   assert.deepEqual(br.rankLayouts(inventory, fixture).layouts, []);
 });
 
-// SRV-95: whether a firmware here drives a board's display is its own question, answered from the panel image's tables and the chip.
+// SRV-95: whether a firmware here drives a board's display is its own question, answered by display-fleet's hardware-support manifest (firmware-drives.json, generated).
 test("firmwareDrives follows the panel image's controllers, buses and chips, not the probe's reach", () => {
   const yes = [["dsi", "ESP32-P4", "ST7123"], ["dsi", "ESP32-P4", "EK79007"], ["qspi", "ESP32-S3", "CO5300"], ["spi", "ESP32", "ST7789V"], ["i80", "ESP32-S3", "ILI9488"],
     ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"]];
@@ -466,6 +467,10 @@ test("firmwareDrives follows the panel image's controllers, buses and chips, not
   for (const [bus, chip, controller] of yes) assert.equal(br.firmwareDrives(bus, chip, controller), true, `${bus} ${chip} ${controller}`);
   for (const [bus, chip, controller] of no) assert.equal(br.firmwareDrives(bus, chip, controller), false, `${bus} ${chip} ${controller}`);
   assert.ok(br.firmwareDrives("dsi", "ESP32-P4", "ST7123") && !br.probeDraws("dsi", "ESP32-P4"), "a P4 DSI board: the panel image drives it, the probe does not draw on it");
+});
+
+test("every (bus, controller) of the corpus has an answer, and the corpus's own chips are asked about", () => {
+  for (const each of corpus.candidates) assert.ok(`${each.bus}|${each.controller}` in FIRMWARE_DRIVES.drives, `${each.bus}|${each.controller}`);
 });
 
 test("blSlot is the schema's slot of the backlight in `sig`, one table for the ranker and the service (HW-154)", () => {

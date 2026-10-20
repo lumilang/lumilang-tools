@@ -5065,6 +5065,20 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_c6_lcd_0_85",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-LCD-0.85",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 0.85,
+   "touch": null,
+   "res": "128x128"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_c6_lcd_1_47",
   "chip": "ESP32-C6",
   "vendor": "Waveshare",
@@ -5149,6 +5163,20 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_c6_touch_amoled_1_8",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-AMOLED-1.8",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.8,
+   "touch": null,
+   "res": "448x368"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_c6_touch_amoled_2_06",
   "chip": "ESP32-C6",
   "vendor": "Waveshare",
@@ -5160,6 +5188,20 @@
    "diag_in": 2.06,
    "touch": true,
    "res": "502x410"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_amoled_2_16",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-AMOLED-2.16",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 2.16,
+   "touch": null,
+   "res": "480x480"
   }
  },
  {
@@ -5267,6 +5309,76 @@
   ]
  },
  {
+  "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_3_5",
+  "chip": "ESP32-P4",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 3.5,
+   "touch": true,
+   "res": "480x320"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_4_3",
+  "chip": "ESP32-P4",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 4.3,
+   "touch": true,
+   "res": "800x480"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_4b",
+  "chip": "ESP32-P4",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4B",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 4.0,
+   "touch": true,
+   "res": "720x720"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_5",
+  "chip": "ESP32-P4",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-5",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 5.0,
+   "touch": true,
+   "res": "1280x720"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_geek",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-GEEK",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": null,
+   "res": "240x135"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_s3_lcd_169",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
@@ -5337,6 +5449,34 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_s3_lcd_1_47b",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-LCD-1.47B",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.47,
+   "touch": null,
+   "res": "320x172"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_lcd_1_9",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-LCD-1.9",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.9,
+   "touch": true,
+   "res": "320x170"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_s3_lcd_2_8",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
@@ -5348,6 +5488,20 @@
    "diag_in": 2.8,
    "touch": null,
    "res": null
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_rlcd_4_2",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-RLCD-4.2",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 4.2,
+   "touch": null,
+   "res": "400x300"
   }
  },
  {
@@ -5561,6 +5715,20 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_1_85",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-1.85",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 1.85,
+   "touch": true,
+   "res": "360x360"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_s3_touch_lcd_1_85b",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
@@ -5586,6 +5754,20 @@
    "diag_in": 1.85,
    "touch": true,
    "res": "360x360"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_2",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-2",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 2.0,
+   "touch": true,
+   "res": "320x240"
   }
  },
  {
