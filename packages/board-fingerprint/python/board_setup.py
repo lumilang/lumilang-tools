@@ -28,6 +28,16 @@ KEYS = list(SETUP_FIELDS)
 PIN_FIELDS = [row["key"] for row in SCHEMA["fields"] if row.get("pins")]
 # panel_setup.c's pwr= (board_io_power_parse): 1-4 GPIO:level pairs, GPIO 0-48 without a leading zero, each GPIO once.
 POWER = re.compile(r"(?:[0-9]|[1-3][0-9]|4[0-8]):[01](?:,(?:[0-9]|[1-3][0-9]|4[0-8]):[01]){0,3}")
+# panel_setup.c's out= (board_io_out_parse): 1-4 `relay:G:L` or `rgb:R:G:B:L` (one rgb at most) with an optional boot word, GPIO 0-48 without a leading zero, each GPIO once;
+# the boot word alone is read tolerantly (an unknown one means off), so any word of 1-8 letters, digits or underscores passes.
+PIN = r"(?:[0-9]|[1-3][0-9]|4[0-8])"
+OUTPUT = re.compile(rf"(?:relay:{PIN}|rgb:{PIN}:{PIN}:{PIN}):[01](?::[A-Za-z0-9_]{{1,8}})?")
+
+
+def _output_pins(v):
+    return [pin for item in v.split(",") for pin in item.split(":")[1:4 if item.startswith("rgb") else 2]]
+
+
 # panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once.
 HOLD = r"0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]"
 HOLDS = re.compile(rf"{HOLD}(?:,{HOLD}){{0,3}}")
@@ -63,6 +73,10 @@ def _value_ok(row, v):
     if kind == "power":
         gpios = [pair.split(":")[0] for pair in v.split(",")]
         return POWER.fullmatch(v) is not None and len(set(gpios)) == len(gpios)
+    if kind == "outputs":
+        pins = _output_pins(v)
+        items = v.split(",")
+        return len(items) <= 4 and all(OUTPUT.fullmatch(item) for item in items) and sum(item.startswith("rgb") for item in items) <= 1 and len(set(pins)) == len(pins)
     if kind == "fit":
         return _fit_ok(v)
     if kind == "holds":
@@ -99,7 +113,8 @@ def parse_line(line, pins=None):
         for key in PIN_FIELDS:
             if key not in fields:
                 continue
-            gpios = [g for g in (_to_int(x.split(":")[0]) for x in fields[key].split(",")) if g >= 0]
+            texts = _output_pins(fields[key]) if key == "out" else [x.split(":")[0] for x in fields[key].split(",")]
+            gpios = [g for g in (_to_int(x) for x in texts) if g >= 0]
             if any(str(g) not in pins for g in gpios):
                 errors.append(f"line.{key}:pin_absent")
             elif key != "sdio" and any(pins[str(g)]["c"] == "R" for g in gpios):
@@ -114,8 +129,9 @@ ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq
 LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
               "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"]}
 READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6))}
+OUTPUT_ROLES = [role for i in range(4) for role in (f"output{i}", f"output{i}_red", f"output{i}_green", f"output{i}_blue")]
 PIN_ROLES = list(dict.fromkeys([r for rs in SIG_ROLES.values() for r in rs] + [f"sig{i}" for i in range(8)] + [f"d{i}" for i in range(16)]
-                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)]))
+                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES))
 
 
 def line_roles(fields):
@@ -145,6 +161,10 @@ def line_roles(fields):
         add("keys", f"key{i}", v)
     for i, v in enumerate(items("pwr")):
         add("pwr", f"power{i}", v.split(":")[0])
+    for i, item in enumerate(items("out")):
+        kind, *rest = item.split(":")
+        for at, colour in enumerate(("red", "green", "blue") if kind == "rgb" else ("",)):
+            add("out", f"output{i}_{colour}" if colour else f"output{i}", rest[at])
     return out
 
 
