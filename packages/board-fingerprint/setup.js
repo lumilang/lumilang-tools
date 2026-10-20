@@ -46,6 +46,15 @@ const OUTPUT = new RegExp(`^(?:relay:${PIN}|rgb:${PIN}:${PIN}:${PIN}):[01](?::[A
 const outputPins = (/** @type {string} */ value) => value.split(",").flatMap((item) => item.split(":").slice(1, item.startsWith("rgb") ? 4 : 2));
 const outputsOk = (v) => v.split(",").length <= 4 && v.split(",").every((item) => OUTPUT.test(item)) && v.split(",").filter((item) => item.startsWith("rgb")).length <= 1
   && new Set(outputPins(v)).size === outputPins(v).length;
+/** panel_setup.c's wake= (wake_line_parse): 1-8 `id.class.pin.level.pull.modes.action` tokens, a pin 0-63 or `-`, each id and each pin once, at most 96 bytes.
+ * id 1-8 of a-z 0-9 _; class g gpio, t touch, s serial, n network, x expander, m pmic, r rtc alarm, i motion, p presence, v voice, u ulp, c touch pad;
+ * level l low, h high, e edge; pull n none, u up, d down, x external; modes a active, o display off, l light, d deep, h hibernate, p power off alarm, in that order;
+ * action c consume press, d display on, s service link, h hold awake, p power off, k check in, i ignore. */
+const WAKE_TOKEN = /^[a-z0-9_]{1,8}\.[gtsnxmripvuc]\.(?:[0-9]|[1-5][0-9]|6[0-3]|-)\.[lhe]\.[nudx]\.(?=[aoldhp])a?o?l?d?h?p?\.[cdshpki]$/;
+const wakeParts = (/** @type {string} */ value, /** @type {number} */ at) => value.split(",").map((token) => token.split(".")[at]);
+const wakePins = (/** @type {string} */ value) => wakeParts(value, 2).filter((pin) => pin !== "-");
+const wakeOk = (v) => v.length <= 96 && v.split(",").length <= 8 && v.split(",").every((token) => WAKE_TOKEN.test(token))
+  && new Set(wakeParts(v, 0)).size === v.split(",").length && new Set(wakePins(v)).size === wakePins(v).length;
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
 const HOLD = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]";
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
@@ -66,6 +75,7 @@ function valueOk(row, value) {
     case "int": case "byte": case "aspect": return INT.test(value) && (!row.range || (toInt(value) >= row.range[0] && toInt(value) <= row.range[1]));
     case "power": return powerOk(value);
     case "outputs": return outputsOk(value);
+    case "wake": return wakeOk(value);
     case "fit": return fitOk(value);
     case "holds": return holdsOk(value);
     case "list": case "rgb": {
@@ -101,7 +111,7 @@ export function parseLine(line, pins = null) {
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
-      const gpios = (key === "out" ? outputPins(fields[key]) : fields[key].split(",").map((v) => v.split(":")[0])).map(toInt).filter((g) => g >= 0);
+      const gpios = (key === "out" ? outputPins(fields[key]) : key === "wake" ? wakePins(fields[key]) : fields[key].split(",").map((v) => v.split(":")[0])).map(toInt).filter((g) => g >= 0);
       if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
       else if (key !== "sdio" && gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
     }
@@ -125,11 +135,13 @@ const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], ex
 const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
 /** The roles of the four `out` entries: a relay has one pin, an RGB LED three. */
 const OUTPUT_ROLES = range("output", 4).flatMap((name) => [name, `${name}_red`, `${name}_green`, `${name}_blue`]);
+/** wake= pads are read, never driven. */
+const WAKE_ROLES = range("wake", 8);
 /** Roles the panel only reads; every other role is driven by the chip. */
-const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6)]);
+const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6), ...WAKE_ROLES]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
-  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES])]);
+  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES])]);
 
 /**
  * What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, `-1` left out; `data` counts to `dw`.
@@ -152,6 +164,7 @@ export function lineRoles(fields) {
   for (const [key, roles] of Object.entries(LIST_ROLES)) list(key).forEach((v, i) => add(key, roles[i], v));
   list("keys").forEach((v, i) => add("keys", `key${i}`, v));
   list("pwr").forEach((v, i) => add("pwr", `power${i}`, v.split(":")[0]));
+  if (Object.hasOwn(fields, "wake")) wakeParts(fields.wake, 2).forEach((pin, i) => { if (pin !== "-") add("wake", `wake${i}`, pin); });
   list("out").forEach((item, i) => {
     const [kind, ...rest] = item.split(":");
     (kind === "rgb" ? ["red", "green", "blue"] : [""]).forEach((colour, at) => add("out", colour ? `output${i}_${colour}` : `output${i}`, rest[at]));
