@@ -60,7 +60,7 @@ test("every symptom a person can report has a rule, is blocked with a reason, or
   const known = new Set(["screen.white", "screen.black", "backlight.on", "image.shifted", "image.partial", "touch.none"]);
   for (const [kind, [, origins]] of Object.entries(bs.OBS_KINDS)) {
     if (!origins.includes("user") || kind === "ok" || kind === "text") continue;
-    const covered = bs.RULES.some((r) => r.kind === kind) || kind in bs.BLOCKED || known.has(kind);
+    const covered = bs.RULES.some((r) => r.kind === kind) || kind in bs.BLOCKED || known.has(kind) || (kind === "image.shape" && Object.keys(bs.SHAPES).length === 7);
     assert.ok(covered, kind);
   }
 });

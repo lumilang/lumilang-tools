@@ -252,7 +252,7 @@ export function sealLine(line) {
 
 // ---------------------------------------------------------------------------------------------- observations
 
-const FLAG = "flag", DEG = "deg", COUNT = "count", BOOLV = "bool", TEXT = "text", OFFSET = "offset";
+const FLAG = "flag", DEG = "deg", COUNT = "count", BOOLV = "bool", TEXT = "text", OFFSET = "offset", SHAPE = "shape";
 const U = ["user"], M = ["measured"], UD = ["user", "derived"];
 /** obs/1: kind -> [value type, origins]. A kind is only ever added; its meaning never changes within obs/1. */
 export const OBS_KINDS = Object.freeze({
@@ -260,7 +260,7 @@ export const OBS_KINDS = Object.freeze({
   "backlight.on": [FLAG, U], "backlight.off": [FLAG, U],
   "colour.inverted": [FLAG, U], "colour.swapped": [FLAG, U],
   "image.mirrored_x": [FLAG, U], "image.mirrored_y": [FLAG, U], "image.rotated": [DEG, U],
-  "image.shifted": [FLAG, U], "image.garbled": [FLAG, U], "image.partial": [FLAG, U],
+  "image.shifted": [FLAG, U], "image.garbled": [FLAG, U], "image.partial": [FLAG, U], "image.shape": [SHAPE, U],
   "touch.none": [FLAG, UD], "touch.offset": [OFFSET, UD], "touch.mirrored_x": [FLAG, UD], "touch.mirrored_y": [FLAG, UD],
   "touch.swapped": [FLAG, UD], "ok": [FLAG, U], "text": [TEXT, U],
   "panel.frames": [COUNT, M], "panel.init_errors": [COUNT, M], "panel.flush_errors": [COUNT, M],
@@ -273,6 +273,7 @@ const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const codePoints = (s) => [...s].length;
 
 function obsValueOk(type, v, origin) {
+  if (type === SHAPE) return typeof v === "string" && Object.hasOwn(SHAPES, v);
   if (type === FLAG) return v === true;
   if (type === DEG) return v === 90 || v === 180 || v === 270;
   if (type === COUNT) return isInt(v) && v >= 0 && v <= 2147483647;
@@ -327,6 +328,17 @@ export const RULES = Object.freeze([
   { id: "blank", kind: "screen.blank", flip: ["bl_low"] },
   { id: "swap-bytes", kind: "image.garbled", bus: ["spi", "qspi", "i80"], flip: ["swap_bytes"] },
 ]);
+/**
+ * The shapes a letter F takes on the glass (the probe's `draw letter` answers), as [swap_xy, mirror_x, mirror_y]: the
+ * RGB driver swaps the axes first and mirrors the result, so a point lands at mirror(swap(point)).
+ */
+export const SHAPES = Object.freeze({
+  mirror_x: [0, 1, 0], upside_down: [0, 1, 1], mirror_y: [0, 0, 1], turn_cw: [1, 1, 0], turn_ccw: [1, 0, 1], transpose: [1, 0, 0], transpose_anti: [1, 1, 1],
+});
+const after = (a, b) => [a[0] ^ b[0], a[1] ^ (a[0] ? b[2] : b[1]), a[2] ^ (a[0] ? b[1] : b[2])];
+/** The three flags that draw the picture upright, from the flags it was drawn with and the shape the person saw. */
+export const shapeFlags = (flags, shape) => after(flags, SHAPES[shape][0] ? [1, SHAPES[shape][2], SHAPES[shape][1]] : SHAPES[shape]);
+const SHAPE_KEYS = ["swap_xy", "mirror_x", "mirror_y"];
 const TOUCH_BLOCKED = "touch turns with the picture's swap_xy/mirror_x/mirror_y; the setup line has no touch-only field";
 export const BLOCKED = Object.freeze({
   "touch.mirrored_x": TOUCH_BLOCKED, "touch.mirrored_y": TOUCH_BLOCKED, "touch.swapped": TOUCH_BLOCKED, "touch.offset": TOUCH_BLOCKED,
@@ -344,15 +356,22 @@ export function nextLine(line, observations) {
   if (errors.length) return { ok: false, errors, line: null, rules: [], flip: [], blocked: [], unruled: [] };
   const bus = p.fields.bus ?? null;
   const rules = [], flip = new Set(), blocked = [], unruled = [];
+  const wired = {};
   for (const o of c.observations) {
     if (OBS_KINDS[o.kind][1] === M || NOT_SYMPTOMS.has(o.kind)) continue;
+    if (o.kind === "image.shape") {
+      shapeFlags(SHAPE_KEYS.map((k) => (p.fields[k] === "1" ? 1 : 0)), o.value).forEach((v, i) => { wired[SHAPE_KEYS[i]] = String(v); });
+      rules.push(`shape-${o.value.replaceAll("_", "-")}`);
+      continue;
+    }
     const hit = RULES.filter((r) => r.kind === o.kind && (r.value === undefined || r.value === o.value) && (!r.bus || r.bus.includes(bus)));
     for (const r of hit) if (!rules.includes(r.id)) { rules.push(r.id); r.flip.forEach((f) => flip.add(f)); }
     if (!hit.length && Object.hasOwn(BLOCKED, o.kind)) { if (!blocked.some((b) => b.kind === o.kind)) blocked.push({ kind: o.kind, why: BLOCKED[o.kind] }); }
     else if (!hit.length && !unruled.includes(o.kind)) unruled.push(o.kind);
   }
+  for (const k of SHAPE_KEYS) if (k in wired && wired[k] !== (p.fields[k] === "1" ? "1" : "0")) flip.add(k);
   const fields = KEYS.filter((k) => flip.has(k));
-  const edits = Object.fromEntries(fields.map((k) => [k, p.fields[k] === "1" ? "0" : "1"]));
+  const edits = Object.fromEntries(fields.map((k) => [k, k in wired ? wired[k] : p.fields[k] === "1" ? "0" : "1"]));
   return { ok: true, errors: [], line: fields.length ? applyEdits(line, edits) : null, rules, flip: fields, blocked, unruled };
 }
 

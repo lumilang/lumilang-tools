@@ -963,6 +963,97 @@
      }
     ]
    }
+  },
+  {
+   "name": "a letter seen mirrored left to right undoes the mirror_x the line had (Smart 86 Box, 2026-10-20)",
+   "in": {
+    "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=0 mirror_x=1 mirror_y=0 bgr=0 invert=0",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "mirror_x",
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a letter seen upside down on an upright line sets both mirrors",
+   "in": {
+    "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 invert=0",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "upside_down",
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a letter turned a quarter to the right is undone by a quarter turn back",
+   "in": {
+    "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 invert=0",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "turn_cw",
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a letter turned a quarter to the left is undone by a quarter turn back",
+   "in": {
+    "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 invert=0",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "turn_ccw",
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a transposed letter on a swapped line is composed, not toggled",
+   "in": {
+    "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=1 mirror_x=1 mirror_y=0 bgr=0 invert=0",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "transpose",
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an anti-transposed letter on a mirrored line is composed",
+   "in": {
+    "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=0 mirror_x=1 mirror_y=1 bgr=0 invert=0",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "transpose_anti",
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a letter shape that is no shape is refused",
+   "in": {
+    "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 invert=0",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "sideways",
+      "origin": "user"
+     }
+    ]
+   }
   }
  ],
  "touch_real": [
