@@ -991,6 +991,19 @@
    }
   },
   {
+   "name": "a letter seen on a line with a shown rotation is undone on the triple the probe drew and turned back (HW-70)",
+   "in": {
+    "line": "id=a ctrl=ST7701 bus=rgb w=480 h=480 swap_xy=0 mirror_x=1 mirror_y=0 rotm=90",
+    "observations": [
+     {
+      "kind": "image.shape",
+      "value": "mirror_x",
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
    "name": "a letter turned a quarter to the right is undone by a quarter turn back",
    "in": {
     "line": "id=waveshare-esp32-s3-smart-86-box ctrl=ST7701 bus=rgb w=480 h=480 sig=17,3,46,9,4,-1,-1 swap_xy=0 mirror_x=0 mirror_y=0 bgr=0 invert=0",

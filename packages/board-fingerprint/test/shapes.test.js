@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as bs from "../setup.js";
+import * as rail from "../rail.js";
 
 // ESP-IDF's rgb_lcd_rotation_sw.h on a square, independent of setup.js: where a point lands for [swap, mirror x, mirror y], the swap first.
 const SIZE = 3;
@@ -31,4 +32,29 @@ test("the owner's three corner answers moved the Smart 86 Box to mirror_x=1; the
 
 test("a shape that is none of the seven is refused", () => {
   assert.equal(bs.checkObservations([{ kind: "image.shape", value: "sideways", origin: "user" }]).ok, false);
+});
+
+// The shown rotation as a point map, independent of setup.js: each quarter turn (x, y) -> (SIZE-1-y, x), then the wiring draws it.
+const turnedPoint = (degrees, point) => { let at = point; for (let n = degrees / 90; n > 0; n--) at = [SIZE - 1 - at[1], at[0]]; return at; };
+const flagsDrawing = (map) => ALL.find((w) => PROBE.every((point) => same(drawn(w, point), map(point))));
+const words = (w) => `swap_xy=${w[0]} mirror_x=${w[1]} mirror_y=${w[2]}`;
+
+test("a line with a shown rotation: the probe stages one triple for the turned picture, and the shape seen there gives a wiring the panel draws upright", () => {
+  for (const degrees of [0, 90, 180, 270]) for (const glass of ALL) for (const wired of ALL) {
+    const staged = flagsDrawing((point) => drawn(wired, turnedPoint(degrees, point)));
+    assert.deepEqual(bs.turnedFlags(wired, degrees), staged);
+    const seen = (point) => drawn(glass, drawn(staged, point));
+    const name = Object.keys(bs.SHAPES).find((k) => PROBE.every((point) => same(drawn(bs.SHAPES[k], point), seen(point))));
+    if (!name) continue;
+    const line = `id=a ctrl=ST7701 bus=rgb w=480 h=480 ${words(wired)} rotm=${degrees}`;
+    const next = bs.nextLine(line, [{ kind: "image.shape", value: name, origin: "user" }]).line ?? line;
+    const fixed = ALL.find((w) => next.includes(words(w)));
+    assert.ok(PROBE.every((point) => same(drawn(glass, drawn(fixed, turnedPoint(degrees, point))), point)), `${line} seen ${name} gives ${next}`);
+  }
+});
+
+test("a shown rot wins over the mounting rotm, and the staged lamp map carries the one triple", () => {
+  const map = { id: "a", line: "ctrl=ST7701 bus=rgb w=480 h=480 swap_xy=0 mirror_x=1 mirror_y=0 rotm=180 rot=90" };
+  assert.ok(rail.lampMapLines(map).join(" ").endsWith("swap_xy=1 mirror_x=0 mirror_y=0"));
+  assert.equal(rail.lampMapLines({ id: "a", line: "ctrl=ST7701 swap_xy=1 mirror_x=0 mirror_y=1" }).join(" ").includes("rot"), false);
 });

@@ -398,6 +398,17 @@ def shape_flags(flags, shape):
     return _after(flags, [1, turn[2], turn[1]] if turn[0] else turn)
 
 
+def turned_flags(flags, degrees):
+    """setup.js turnedFlags(): the triple that draws what the shown rotation turns and then `flags` draw."""
+    return _after(flags, [[0, 0, 0], [1, 1, 0], [0, 1, 1], [1, 0, 1]][int(degrees / 90) % 4])   # _after(a, b): b draws first, then a
+
+
+def shown_degrees(fields):
+    """setup.js shownDegrees(): `rot`, else the mounting `rotm`."""
+    value = fields.get("rot") or fields.get("rotm") or "0"
+    return int(value) if str(value).isdigit() else 0
+
+
 TOUCH_BLOCKED = "touch turns with the picture's swap_xy/mirror_x/mirror_y; the setup line has no touch-only field"
 BLOCKED = {k: TOUCH_BLOCKED for k in ("touch.mirrored_x", "touch.mirrored_y", "touch.swapped", "touch.offset")}
 NOT_SYMPTOMS = {"ok", "text"}
@@ -415,8 +426,9 @@ def next_line(line, observations):
         if OBS_KINDS[o["kind"]][1] == M or o["kind"] in NOT_SYMPTOMS:
             continue
         if o["kind"] == "image.shape":
-            now = [1 if p["fields"].get(k) == "1" else 0 for k in SHAPE_KEYS]
-            wired = {k: str(v) for k, v in zip(SHAPE_KEYS, shape_flags(now, o["value"]))}
+            degrees = shown_degrees(p["fields"])
+            drawn = turned_flags([1 if p["fields"].get(k) == "1" else 0 for k in SHAPE_KEYS], degrees)
+            wired = {k: str(v) for k, v in zip(SHAPE_KEYS, turned_flags(shape_flags(drawn, o["value"]), -degrees))}
             rules.append("shape-" + o["value"].replace("_", "-"))
             continue
         hit = [r for r in RULES if r["kind"] == o["kind"] and r.get("value", o["value"]) == o["value"]
