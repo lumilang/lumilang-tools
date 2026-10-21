@@ -2777,6 +2777,33 @@ export function checkWhileShape(doc, problems) {
   return said;
 }
 
+// --- reaction (FMT-16) --------------------------------------------------------
+
+/** Every `on` key the schema names, by what starts it; `$`/`expr` or a key missing here makes a watcher. @req FMT-16 */
+export const TRIGGERS = {
+  tap: "input", hold: "input", repeat: "input", change: "input", submit: "input", dismiss: "input", swipe: "input",
+  drag: "input", drag_end: "input", drag_cancel: "input", threshold: "input",
+};
+
+/** Only an input runs an action: one on a watcher could start itself again. Returns the paths it spoke for. @req FMT-16 */
+export function checkReaction(doc, problems) {
+  const said = new Set();
+  for (const [path, node] of walkDoc(doc)) {
+    for (const [trigger, entry] of Object.entries(isObj(node.on) ? node.on : {})) {
+      if (!isObj(entry)) continue;
+      const watched = entry.$ ?? entry.expr ?? (TRIGGERS[trigger] === "input" ? undefined : trigger);
+      const actions = actionNames(entry).map((name) => `\`${name}\``).join(" and ");
+      if (watched === undefined || !actions) continue;
+      const at = `${path}/on/${trigger}`;
+      said.add(at);
+      problems.push(err("reaction", { path: at, where: at }, `on.${trigger} watches \`${watched}\` and has ${actions}: a state change would run an action`,
+        "the document is refused: an action a change starts could start itself again, and LumiLang never loops on its own state",
+        "Put the action on a tap, or compute it in the document's `script`", { ref: "FMT-16" }));
+    }
+  }
+  return said;
+}
+
 /* Units the schema checks; here: `from` where a pass reads it. */
 function checkFrom(obj, at, problems, repeating) {
   for (const [prop, t] of lookProps(obj)) {
@@ -2960,10 +2987,6 @@ function checkOnMotion(node, at, problems) {
     if (!isObj(act)) continue;
     const loc = here(at, { property: ["on", trig] });
     checkFrom(act, loc, problems, true);
-    const watches = "$" in act || "expr" in act;
-    if (watches && ACTION_KEYS.some((k) => k in act)) {
-      problems.push(err("while", loc, `on.${trig} watches a key and also has an action`, "the action would fire on the server's own writes", "Keep the motion and move the action to on.tap"));
-    }
     if (!looksOf(act).length && TIMING_KEYS.some((k) => k in act)) {
       problems.push(warn("while", loc, `on.${trig} has timing and no look`, "nothing moves", "Add a look, or remove the timing"));
     }
@@ -3424,6 +3447,7 @@ export function check(notes, opts = {}) {
   if (isObj(written)) {
     checkRetiredMotion(written, problems);
     for (const p of checkWhileShape(written, problems)) shaped.add(p);
+    for (const p of checkReaction(written, problems)) shaped.add(p);
   }
   /* Token names are the theme contract's (#1440): another firmware's swaps the schema's enums. */
   const contract = opts.themeContract ?? themeContract, schema = schemaFor(lumilangSchema, contract);

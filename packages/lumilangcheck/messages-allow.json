@@ -1,1 +1,9 @@
-{"long": []}
+{
+  "long": [
+    {
+      "rule": "reaction",
+      "starts": "on.",
+      "reason": "FMT-16's wording: the reader needs both the loop it would start and that LumiLang refuses all loops on state"
+    }
+  ]
+}
