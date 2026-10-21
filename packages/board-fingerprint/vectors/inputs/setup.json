@@ -175,7 +175,7 @@
    }
   },
   {
-   "name": "blhz= takes the backlight's PWM frequency in hertz (HW-176)",
+   "name": "blhz= takes the backlight's PWM frequency in hertz (HW-180)",
    "in": {
     "line": "id=t ctrl=ST7789 bus=i80 w=170 h=320 sig=8,9,7,6,5,38 bl_low=1 blhz=5000"
    }
