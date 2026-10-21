@@ -23,6 +23,7 @@ PY
 bash "$ROOT/scripts/generate-board-data.sh" --fetch "$TMP/df"
 python3 "$TMP/df/tools/boardview.py" >/dev/null
 python3 "$PKG/python/build_library.py" --bundle "$TMP/df/boards/board-data.json" >/dev/null
+python3 "$PKG/python/estimate_model.py" --corpus "$TMP/df/boards/reference"
 python3 "$PKG/python/estimate_model.py" >/dev/null   # the vectors are generated from the model, so it comes first
 bash "$ROOT/scripts/generate-board-data.sh" "$TMP/df" >/dev/null
 python3 - "$TMP/corpus-before.json" "$PKG/corpus.json" <<'PY'
