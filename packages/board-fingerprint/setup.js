@@ -55,16 +55,21 @@ const wakeParts = (/** @type {string} */ value, /** @type {number} */ at) => val
 const wakePins = (/** @type {string} */ value) => wakeParts(value, 2).filter((pin) => pin !== "-");
 const wakeOk = (v) => v.length <= 96 && v.split(",").length <= 8 && v.split(",").every((token) => WAKE_TOKEN.test(token))
   && new Set(wakeParts(v, 0)).size === v.split(",").length && new Set(wakePins(v)).size === wakePins(v).length;
-/** panel_setup.c's part= (board_io_part_parse): 1-4 `chip:bus:address:interrupt:values`, each chip once;
- * bus touch (the line's tsda/tscl), address 0x08-0x77, interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8. */
-const PART = new RegExp(`^ina226:touch:0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:${PIN}|-):[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]$`);
+/** An I2C address 0x08-0x77, as part= and exhold= write it. */
+const ADDRESS = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7])";
+/** panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each bus address once;
+ * bus touch (the line's tsda/tscl), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks take none. */
+const PART_HEAD = `touch:${ADDRESS}:(?:${PIN}|-)`;
+const PART = new RegExp(`^(?:ina226:${PART_HEAD}:[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563):${PART_HEAD})$`);
+const PART_PURPOSE = { ina226: "power monitor", rx8130: "clock", pcf85063: "clock", pcf8563: "clock" };
 const partPins = (/** @type {string} */ value) => value.split(",").map((item) => item.split(":")[3]).filter((pin) => pin !== "-");
 const partsOk = (v) => {
   const items = v.split(",");
-  return items.length <= 4 && items.every((item) => PART.test(item)) && new Set(items.map((item) => item.split(":")[0])).size === items.length;
+  return items.every((item) => PART.test(item)) && new Set(items.map((item) => PART_PURPOSE[item.split(":")[0]])).size === items.length
+    && new Set(items.map((item) => item.toLowerCase().split(":").slice(1, 3).join(":"))).size === items.length;
 };
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
-const HOLD = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]";
+const HOLD = `${ADDRESS}:(?:[0-9]|1[0-5]):[01]`;
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
 /** panel_setup.c's tcal= (xpt2046_fit.h xpt_cal_ok): x0,x1,y0,y1,swap, each axis spanning 400 counts, swap 0 or 1. */
 const fitOk = (v) => {

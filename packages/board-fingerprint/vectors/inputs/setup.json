@@ -577,6 +577,54 @@
    }
   },
   {
+   "name": "part= takes the Tab5's INA226 and its RX8130 clock at 0x32, which takes no values (HW-172, DEV-43)",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-"
+   }
+  },
+  {
+   "name": "part= takes a PCF85063 clock at 0x51 with an interrupt pin",
+   "in": {
+    "line": "id=t part=pcf85063:touch:0x51:8"
+   }
+  },
+  {
+   "name": "part= takes a PCF8563 clock",
+   "in": {
+    "line": "id=t part=pcf8563:touch:0x51:-"
+   }
+  },
+  {
+   "name": "part= refuses a clock with a value",
+   "in": {
+    "line": "id=t part=rx8130:touch:0x32:-:1"
+   }
+  },
+  {
+   "name": "part= refuses a clock with no interrupt field",
+   "in": {
+    "line": "id=t part=pcf85063:touch:0x51"
+   }
+  },
+  {
+   "name": "part= refuses two clocks",
+   "in": {
+    "line": "id=t part=rx8130:touch:0x32:-,pcf85063:touch:0x51:-"
+   }
+  },
+  {
+   "name": "part= refuses two parts at one bus address, whatever the case of the X",
+   "in": {
+    "line": "id=t part=ina226:touch:0x51:-:5000:1:2,pcf8563:touch:0X51:-"
+   }
+  },
+  {
+   "name": "part= refuses a clock at the INA226's address",
+   "in": {
+    "line": "id=t part=rx8130:touch:0x41:-,ina226:touch:0x41:-:5000:1:2"
+   }
+  },
+  {
    "name": "part= refuses an empty value",
    "in": {
     "line": "id=t part="

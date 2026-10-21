@@ -112,12 +112,16 @@ test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=p
   assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part"]);
 });
 
-test("part= takes an INA226 with its shunt, orientation and cells and refuses the value whole on any fault (HW-172, PWR-8)", () => {
-  for (const value of ["ina226:touch:0x41:-:5000:1:2", "ina226:touch:0x40:7:100000:0:1"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
+test("part= takes an INA226 with its shunt, orientation and cells and a clock with no values, one of each, and refuses the value whole on any fault (HW-172, PWR-8, DEV-43)", () => {
+  for (const value of ["ina226:touch:0x41:-:5000:1:2", "ina226:touch:0x40:7:100000:0:1", "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-", "pcf85063:touch:0x51:-",
+    "pcf8563:touch:0x51:8", "pcf85063:touch:0x51:48,ina226:touch:0x41:48:9999999:-1:8"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
   for (const value of ["", "ina226:touch:0x41:-", "ina226:touch:0x41:-:0:1:2", "ina226:touch:0x41:-:5000:2:2", "ina226:touch:0x41:-:5000:1:9",
     "ina219:touch:0x41:-:5000:1:2", "ina226:spi:0x41:-:5000:1:2", "ina226:touch:0x78:-:5000:1:2", "ina226:touch:0x41:49:5000:1:2",
-    "ina226:touch:0x40:-:5000:1:2,ina226:touch:0x41:-:5000:1:2"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
-  assert.deepEqual(bs.lineRoles(bs.parseLine("id=a part=ina226:touch:0x41:7:5000:1:2").fields), [{ field: "part", role: "part0", gpio: 7, out: false }]);
+    "ina226:touch:0x40:-:5000:1:2,ina226:touch:0x41:-:5000:1:2", "rx8130:touch:0x32:-:1", "rx8130:touch:0x32", "rx8130x:touch:0x32:-", "rx8130:touch:0x78:-",
+    "rx8130:touch:0x32:-,pcf85063:touch:0x51:-", "rx8130:touch:0x32:-,rx8130:touch:0x33:-", "rx8130:touch:0x41:-,ina226:touch:0x41:-:5000:1:2",
+    "ina226:touch:0x51:-:5000:1:2,pcf8563:touch:0X51:-"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
+  assert.deepEqual(bs.lineRoles(bs.parseLine("id=a part=ina226:touch:0x41:7:5000:1:2,pcf85063:touch:0x51:9").fields),
+    [{ field: "part", role: "part0", gpio: 7, out: false }, { field: "part", role: "part1", gpio: 9, out: false }]);
 });
 
 test("a composed line parses, is its own normal form, and its seal counts its bytes (HW-147)", () => {
