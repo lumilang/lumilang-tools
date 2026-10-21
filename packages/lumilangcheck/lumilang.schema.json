@@ -5219,7 +5219,7 @@
           "propertyNames": {
             "$ref": "#/$defs/name"
           },
-          "description": "Writes each key to local state at the swipe, as `on.tap`'s `set` does: a literal or an `expr` over state read then, after the keys before it were written (SPEC.md section 7)."
+          "description": "Writes each key to local state at the swipe, as `on.tap`'s `set` does: a literal or an `expr` over state, every one read before any key is written (SPEC.md section 7, FMT-16)."
         }
       }
     },
@@ -6974,7 +6974,7 @@
               "propertyNames": {
                 "$ref": "#/$defs/name"
               },
-              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
+              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state, every one read before any key of the action is written, so key order means nothing (SPEC.md section 7, FMT-16)."
             },
             "background_color": {
               "$ref": "#/$defs/look_background_color"
@@ -7140,7 +7140,7 @@
               "propertyNames": {
                 "$ref": "#/$defs/name"
               },
-              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
+              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state, every one read before any key of the action is written, so key order means nothing (SPEC.md section 7, FMT-16)."
             }
           },
           "description": "One of `emit`, `nav` or `set`, or `set` and `emit` together: the emit then reports each number the set wrote, `from` its key (SPEC.md section 7).",
@@ -7217,7 +7217,7 @@
               "propertyNames": {
                 "$ref": "#/$defs/name"
               },
-              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state read at the tap, after the keys before it were written (SPEC.md section 7)."
+              "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state, every one read before any key of the action is written, so key order means nothing (SPEC.md section 7, FMT-16)."
             },
             "background_color": {
               "$ref": "#/$defs/look_background_color"
