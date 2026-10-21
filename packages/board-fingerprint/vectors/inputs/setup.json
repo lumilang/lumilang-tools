@@ -509,6 +509,78 @@
    "in": {
     "line": "id=t ctrl=UC8179 bus=spi w=800 h=480 sig=7,9,-1,44,10,38,-1,4 keys=2,3,5 wake=prev.g.2.l.u.od.c,next.g.3.l.u.od.c,act.g.5.l.u.od.c"
    }
+  },
+  {
+   "name": "part= takes the Tab5's INA226: touch bus, 0x41, no interrupt, a 5000 micro-ohm shunt read charging positive, two cells (HW-172, PWR-8)",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-:5000:1:2"
+   }
+  },
+  {
+   "name": "part= takes an INA226 of unknown orientation with an interrupt pin",
+   "in": {
+    "line": "id=t part=ina226:touch:0x40:7:100000:0:1"
+   }
+  },
+  {
+   "name": "part= refuses an INA226 with no shunt",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-"
+   }
+  },
+  {
+   "name": "part= refuses a shunt of zero",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-:0:1:2"
+   }
+  },
+  {
+   "name": "part= refuses an orientation of 2",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-:5000:2:2"
+   }
+  },
+  {
+   "name": "part= refuses nine cells",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-:5000:1:9"
+   }
+  },
+  {
+   "name": "part= refuses an unknown chip",
+   "in": {
+    "line": "id=t part=ina219:touch:0x41:-:5000:1:2"
+   }
+  },
+  {
+   "name": "part= refuses an unknown bus",
+   "in": {
+    "line": "id=t part=ina226:spi:0x41:-:5000:1:2"
+   }
+  },
+  {
+   "name": "part= refuses an address outside 0x08-0x77",
+   "in": {
+    "line": "id=t part=ina226:touch:0x78:-:5000:1:2"
+   }
+  },
+  {
+   "name": "part= refuses a chip twice",
+   "in": {
+    "line": "id=t part=ina226:touch:0x40:-:5000:1:2,ina226:touch:0x41:-:5000:1:2"
+   }
+  },
+  {
+   "name": "part= refuses an interrupt pin above 48",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:49:5000:1:2"
+   }
+  },
+  {
+   "name": "part= refuses an empty value",
+   "in": {
+    "line": "id=t part="
+   }
   }
  ],
  "observations": [

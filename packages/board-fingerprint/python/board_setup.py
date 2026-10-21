@@ -47,6 +47,15 @@ def _wake_pins(v):
     return [pin for pin in (token.split(".")[2] for token in v.split(",")) if pin != "-"]
 
 
+# panel_setup.c's part= (board_io_part_parse): 1-4 `chip:bus:address:interrupt:values`, each chip once;
+# bus touch (the line's tsda/tscl), address 0x08-0x77, interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8.
+PART = re.compile(rf"ina226:touch:0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:{PIN}|-):[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]")
+
+
+def _part_pins(v):
+    return [pin for pin in (item.split(":")[3] for item in v.split(",")) if pin != "-"]
+
+
 # panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once.
 HOLD = r"0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]"
 HOLDS = re.compile(rf"{HOLD}(?:,{HOLD}){{0,3}}")
@@ -88,6 +97,11 @@ def _value_ok(row, v):
             return False
         pins = _wake_pins(v)
         return len({t.split(".")[0] for t in tokens}) == len(tokens) and len(set(pins)) == len(pins)
+    if kind == "parts":
+        items = v.split(",")
+        if len(items) > 4 or not all(PART.fullmatch(item) for item in items):
+            return False
+        return len({item.split(":")[0] for item in items}) == len(items)
     if kind == "outputs":
         pins = _output_pins(v)
         items = v.split(",")
@@ -128,7 +142,7 @@ def parse_line(line, pins=None):
         for key in PIN_FIELDS:
             if key not in fields:
                 continue
-            texts = _output_pins(fields[key]) if key == "out" else _wake_pins(fields[key]) if key == "wake" else [x.split(":")[0] for x in fields[key].split(",")]
+            texts = _output_pins(fields[key]) if key == "out" else _part_pins(fields[key]) if key == "part" else _wake_pins(fields[key]) if key == "wake" else [x.split(":")[0] for x in fields[key].split(",")]
             gpios = [g for g in (_to_int(x) for x in texts) if g >= 0]
             if any(str(g) not in pins for g in gpios):
                 errors.append(f"line.{key}:pin_absent")
@@ -143,11 +157,12 @@ SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i
 ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso"}
 LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
               "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"]}
-READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8))}
+READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4))}
 OUTPUT_ROLES = [role for i in range(4) for role in (f"output{i}", f"output{i}_red", f"output{i}_green", f"output{i}_blue")]
 WAKE_ROLES = [f"wake{i}" for i in range(8)]
+PART_ROLES = [f"part{i}" for i in range(4)]
 PIN_ROLES = list(dict.fromkeys([r for rs in SIG_ROLES.values() for r in rs] + [f"sig{i}" for i in range(8)] + [f"d{i}" for i in range(16)]
-                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES))
+                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES + PART_ROLES))
 
 
 def line_roles(fields):
@@ -180,6 +195,9 @@ def line_roles(fields):
     for i, token in enumerate(items("wake")):
         if token.split(".")[2] != "-":
             add("wake", f"wake{i}", token.split(".")[2])
+    for i, item in enumerate(items("part")):
+        if item.split(":")[3] != "-":
+            add("part", f"part{i}", item.split(":")[3])
     for i, item in enumerate(items("out")):
         kind, *rest = item.split(":")
         for at, colour in enumerate(("red", "green", "blue") if kind == "rgb" else ("",)):
