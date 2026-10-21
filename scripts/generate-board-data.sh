@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Write the generated files of packages/board-fingerprint (display-fleet CI-42): corpus.json, library.json, firmware-drives.json and vectors/*.json.
+# Write the generated files of packages/board-fingerprint (display-fleet CI-42): corpus.json, library.json, firmware-drives.json, model/corpus-pins.json and vectors/*.json.
 #   scripts/generate-board-data.sh DISPLAY_FLEET_DIR   a display-fleet checkout or archive holding boards/ and tools/ (its boards are the corpus)
 #   scripts/generate-board-data.sh --fetch DIR         only fetch the pinned display-fleet into DIR (scripts/bump-upstream.sh)
 #   scripts/generate-board-data.sh --pinned            fetch the display-fleet commit upstream.json pins (the runner's GH_PAT reads the private repository), then as above
@@ -33,6 +33,7 @@ python3 "$PKG/python/build_library.py"
 # At the pin the committed catalogue is what the bundle builds; a newer display-fleet differs by design (scripts/bump-upstream.sh moves both).
 if [ "$1" = --pinned ]; then python3 "$PKG/python/build_library.py" --bundle "$DF/boards/board-data.json" --check; fi
 python3 "$PKG/python/build_corpus.py" --bundle "$DF/boards/board-data.json" --source "$SHA"
+python3 "$PKG/python/estimate_model.py" --corpus "$DF/boards/reference"   # the committed model is checked against it (estimate_model.py --check)
 # Which chips drive each (bus, controller) of the corpus and of the cases in vectors/inputs/drives_pairs.json, asked of display-fleet's hardware-support manifest (SRV-95).
 python3 - "$PKG" "$TMP/pairs.json" <<'PY'
 import json, sys

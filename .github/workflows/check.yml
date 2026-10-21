@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      # corpus.json, library.json and the vectors are generated at the display-fleet commit upstream.json pins (HW-146); the runner's GH_PAT reads the private repository.
+      # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the display-fleet commit upstream.json pins (HW-146); the runner's GH_PAT reads the private repository.
       - name: Generate the board data
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
