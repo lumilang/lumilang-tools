@@ -7042,7 +7042,42 @@
               "description": "up: the new number is greater than the old; down: smaller. Without it, any change."
             }
           },
-          "description": "The control's change action, or with `$`/`expr` a watched state key: a one-shot motion when its value changes, with `direction` up or down (UI-66)."
+          "description": "The control's change action, or with `$`/`expr` a watched state key: a one-shot motion when its value changes, with `direction` up or down (UI-66). A watched change runs no `emit`, `nav` or `set`: only an input runs an action (FMT-16).",
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "$"
+                ]
+              },
+              {
+                "required": [
+                  "expr"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "emit"
+                  ]
+                },
+                {
+                  "required": [
+                    "nav"
+                  ]
+                },
+                {
+                  "required": [
+                    "set"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ]
     },
