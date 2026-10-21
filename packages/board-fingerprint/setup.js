@@ -55,6 +55,14 @@ const wakeParts = (/** @type {string} */ value, /** @type {number} */ at) => val
 const wakePins = (/** @type {string} */ value) => wakeParts(value, 2).filter((pin) => pin !== "-");
 const wakeOk = (v) => v.length <= 96 && v.split(",").length <= 8 && v.split(",").every((token) => WAKE_TOKEN.test(token))
   && new Set(wakeParts(v, 0)).size === v.split(",").length && new Set(wakePins(v)).size === wakePins(v).length;
+/** panel_setup.c's part= (board_io_part_parse): 1-4 `chip:bus:address:interrupt:values`, each chip once;
+ * bus touch (the line's tsda/tscl), address 0x08-0x77, interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8. */
+const PART = new RegExp(`^ina226:touch:0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:${PIN}|-):[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]$`);
+const partPins = (/** @type {string} */ value) => value.split(",").map((item) => item.split(":")[3]).filter((pin) => pin !== "-");
+const partsOk = (v) => {
+  const items = v.split(",");
+  return items.length <= 4 && items.every((item) => PART.test(item)) && new Set(items.map((item) => item.split(":")[0])).size === items.length;
+};
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
 const HOLD = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7]):(?:[0-9]|1[0-5]):[01]";
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
@@ -76,6 +84,7 @@ function valueOk(row, value) {
     case "power": return powerOk(value);
     case "outputs": return outputsOk(value);
     case "wake": return wakeOk(value);
+    case "parts": return partsOk(value);
     case "fit": return fitOk(value);
     case "holds": return holdsOk(value);
     case "list": case "rgb": {
@@ -111,7 +120,7 @@ export function parseLine(line, pins = null) {
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
-      const gpios = (key === "out" ? outputPins(fields[key]) : key === "wake" ? wakePins(fields[key]) : fields[key].split(",").map((v) => v.split(":")[0])).map(toInt).filter((g) => g >= 0);
+      const gpios = (key === "out" ? outputPins(fields[key]) : key === "part" ? partPins(fields[key]) : key === "wake" ? wakePins(fields[key]) : fields[key].split(",").map((v) => v.split(":")[0])).map(toInt).filter((g) => g >= 0);
       if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
       else if (key !== "sdio" && gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
     }
@@ -137,11 +146,13 @@ const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({
 const OUTPUT_ROLES = range("output", 4).flatMap((name) => [name, `${name}_red`, `${name}_green`, `${name}_blue`]);
 /** wake= pads are read, never driven. */
 const WAKE_ROLES = range("wake", 8);
+/** part= interrupt pins are read, never driven. */
+const PART_ROLES = range("part", 4);
 /** Roles the panel only reads; every other role is driven by the chip. */
-const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6), ...WAKE_ROLES]);
+const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
-  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES])]);
+  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES, ...PART_ROLES])]);
 
 /**
  * What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, `-1` left out; `data` counts to `dw`.
@@ -165,6 +176,7 @@ export function lineRoles(fields) {
   list("keys").forEach((v, i) => add("keys", `key${i}`, v));
   list("pwr").forEach((v, i) => add("pwr", `power${i}`, v.split(":")[0]));
   if (Object.hasOwn(fields, "wake")) wakeParts(fields.wake, 2).forEach((pin, i) => { if (pin !== "-") add("wake", `wake${i}`, pin); });
+  list("part").forEach((item, i) => { if (item.split(":")[3] !== "-") add("part", `part${i}`, item.split(":")[3]); });
   list("out").forEach((item, i) => {
     const [kind, ...rest] = item.split(":");
     (kind === "rgb" ? ["red", "green", "blue"] : [""]).forEach((colour, at) => add("out", colour ? `output${i}_${colour}` : `output${i}`, rest[at]));
