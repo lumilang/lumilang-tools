@@ -1,9 +1,10 @@
 {
   "_doc": "The globals a panel's firmware provides: the published contract between firmware and documents (display-fleet SPEC.md 'Global state', UI-89, HA-40). Its shape is contract.schema.json. Bump `version` and add a `changelog` entry for any change; a key is never repurposed or removed within lumilang 1.",
-  "version": 2,
+  "version": 3,
   "changelog": [
     { "version": 1, "date": "2026-10-02", "change": "first contract: g.time.* (hour, minute, second, weekday, day, month, year, valid)" },
-    { "version": 2, "date": "2026-10-06", "change": "g.uptime, the panel's uptime in ms, read in an expression without declaring it; `tick` is its deprecated alias" }
+    { "version": 2, "date": "2026-10-06", "change": "g.uptime, the panel's uptime in ms, read in an expression without declaring it; `tick` is its deprecated alias" },
+    { "version": 3, "date": "2026-10-22", "change": "g.batt.* (present, level, state, alert, est), the panel's battery, experimental and fed by no panel yet; every key states its hysteresis" }
   ],
   "contracts": {
     "time": {
@@ -18,17 +19,27 @@
     "uptime": {
       "owner": "panel/main/lumilang_expr.inc (reads lv_tick_get() as it evaluates)",
       "source": "the panel's own millisecond tick since boot; no state store, no feed"
+    },
+    "battery": {
+      "owner": "no panel feeds it yet (display-fleet UI-125); until one does, a document shows its declared defaults",
+      "source": "the board's own measurement of its cell (voltage divider, power monitor or gauge); Home Assistant never publishes it",
+      "no_battery": "a board that measures no cell feeds g.batt.present 0 and nothing else"
     }
   },
   "keys": {
-    "g.time.year":    { "contract": "time", "type": "integer", "unit": "year", "min": 2020, "max": 2099, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local year" },
-    "g.time.month":   { "contract": "time", "type": "integer", "unit": "month", "min": 1, "max": 12, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "1 is January" },
-    "g.time.day":     { "contract": "time", "type": "integer", "unit": "day of month", "min": 1, "max": 31, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local day of the month" },
-    "g.time.weekday": { "contract": "time", "type": "integer", "unit": "day of week", "min": 0, "max": 6, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "0 Sunday .. 6 Saturday, as struct tm tm_wday and JavaScript getDay()" },
-    "g.time.hour":    { "contract": "time", "type": "integer", "unit": "hour", "min": 0, "max": 23, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local, 24-hour; steps at a DST transition" },
-    "g.time.minute":  { "contract": "time", "type": "integer", "unit": "minute", "min": 0, "max": 59, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "fed at each minute boundary" },
-    "g.time.second":  { "contract": "time", "type": "integer", "unit": "second", "min": 0, "max": 59, "cadence": "second", "wanted_when": "declared; a 1 s timer only then", "since": 1, "stability": "experimental", "invalid": "cleared", "notes": "costs a 1 s timer and a patch pass a second, only while a document on the glass declares it" },
-    "g.time.valid":   { "contract": "time", "type": "integer", "unit": "flag", "min": 0, "max": 1, "cadence": "minute", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": 0, "notes": "1 once the clock is synced; 0 before, so a document hides its clock rather than show a wrong one" },
-    "g.uptime":       { "contract": "uptime", "type": "integer", "unit": "ms", "min": 0, "max": 4294967295, "cadence": "frame", "wanted_when": "never declared; read in an expression, which then updates every frame", "declare": "never", "since": 2, "stability": "stable", "invalid": "never", "notes": "uptime since boot, a uint32 that wraps to 0 after 2^32 ms (about 49.7 days): reduce it with % before periodic maths; `tick` is its deprecated alias"}
+    "g.time.year":    { "contract": "time", "type": "integer", "unit": "year", "min": 2020, "max": 2099, "cadence": "minute", "hysteresis": "none", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local year" },
+    "g.time.month":   { "contract": "time", "type": "integer", "unit": "month", "min": 1, "max": 12, "cadence": "minute", "hysteresis": "none", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "1 is January" },
+    "g.time.day":     { "contract": "time", "type": "integer", "unit": "day of month", "min": 1, "max": 31, "cadence": "minute", "hysteresis": "none", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local day of the month" },
+    "g.time.weekday": { "contract": "time", "type": "integer", "unit": "day of week", "min": 0, "max": 6, "cadence": "minute", "hysteresis": "none", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "0 Sunday .. 6 Saturday, as struct tm tm_wday and JavaScript getDay()" },
+    "g.time.hour":    { "contract": "time", "type": "integer", "unit": "hour", "min": 0, "max": 23, "cadence": "minute", "hysteresis": "none", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "local, 24-hour; steps at a DST transition" },
+    "g.time.minute":  { "contract": "time", "type": "integer", "unit": "minute", "min": 0, "max": 59, "cadence": "minute", "hysteresis": "none", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": "cleared", "notes": "fed at each minute boundary" },
+    "g.time.second":  { "contract": "time", "type": "integer", "unit": "second", "min": 0, "max": 59, "cadence": "second", "hysteresis": "none", "wanted_when": "declared; a 1 s timer only then", "since": 1, "stability": "experimental", "invalid": "cleared", "notes": "costs a 1 s timer and a patch pass a second, only while a document on the glass declares it" },
+    "g.time.valid":   { "contract": "time", "type": "integer", "unit": "flag", "min": 0, "max": 1, "cadence": "minute", "hysteresis": "none", "wanted_when": "declared", "since": 1, "stability": "stable", "invalid": 0, "notes": "1 once the clock is synced; 0 before, so a document hides its clock rather than show a wrong one" },
+    "g.uptime":       { "contract": "uptime", "type": "integer", "unit": "ms", "min": 0, "max": 4294967295, "cadence": "frame", "hysteresis": "none", "wanted_when": "never declared; read in an expression, which then updates every frame", "declare": "never", "since": 2, "stability": "stable", "invalid": "never", "notes": "uptime since boot, a uint32 that wraps to 0 after 2^32 ms (about 49.7 days): reduce it with % before periodic maths; `tick` is its deprecated alias" },
+    "g.batt.present": { "contract": "battery", "type": "integer", "unit": "flag", "min": 0, "max": 1, "cadence": "on change", "hysteresis": "0 after two failed reads in a row", "wanted_when": "declared", "since": 3, "stability": "experimental", "invalid": 0, "notes": "1 while the board measures a cell; 0 on a board with no sense line, so a document hides its indicator" },
+    "g.batt.level":   { "contract": "battery", "type": "integer", "unit": "%", "min": 0, "max": 100, "cadence": "on change, at most once a minute on an LCD; once per wake, before the first frame, on e-paper", "hysteresis": "a step moves once the reading passes its boundary by 2 points, 3 on e-paper", "wanted_when": "declared", "since": 3, "stability": "experimental", "invalid": "cleared", "notes": "in steps of 1 while g.batt.est is 0, of 5 otherwise, of 10 on e-paper" },
+    "g.batt.state":   { "contract": "battery", "type": "integer", "unit": "enum", "min": 0, "max": 4, "cadence": "on change", "hysteresis": "fed once the readings agree for 10 s", "wanted_when": "declared", "since": 3, "stability": "experimental", "invalid": 0, "notes": "0 unknown, 1 on battery, 2 charging, 3 full on external power, 4 external power with charge unknown; a board that cannot read charging feeds only 0 or 1" },
+    "g.batt.alert":   { "contract": "battery", "type": "integer", "unit": "enum", "min": 0, "max": 2, "cadence": "on change", "hysteresis": "leaving low or critical takes 3 points above its threshold", "wanted_when": "declared", "since": 3, "stability": "experimental", "invalid": 0, "notes": "0 none, 1 low (at or below the panel's saver threshold, 20 % preset), 2 critical (8 %); the warning is the document's to show" },
+    "g.batt.est":     { "contract": "battery", "type": "integer", "unit": "enum", "min": 0, "max": 2, "cadence": "on change", "hysteresis": "none", "wanted_when": "declared", "since": 3, "stability": "experimental", "invalid": 1, "notes": "how g.batt.level is known: 0 measured (gauge or calibrated counter), 1 estimated from the voltage, 2 learning (counter not calibrated yet; the level is the voltage estimate)" }
   }
 }

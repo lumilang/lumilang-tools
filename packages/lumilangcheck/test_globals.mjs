@@ -22,6 +22,11 @@ for (const [k, s] of Object.entries(globalsData.keys)) {
   assert.ok(["stable", "experimental"].includes(s.stability) && s.wanted_when.startsWith(s.declare === "never" ? "never declared" : "declared"), k);
 }
 assert.ok(globalsData.changelog.some((c) => c.version === globalsData.version), "every version has a changelog entry");
+const battery = Object.keys(globalsData.keys).filter((k) => k.startsWith("g.batt."));
+assert.deepEqual(battery, ["g.batt.present", "g.batt.level", "g.batt.state", "g.batt.alert", "g.batt.est"], "the five battery keys (UI-125)");
+for (const key of battery) assert.ok(globalsData.keys[key].wanted_when === "declared" && globalsData.keys[key].hysteresis, key);
+const { hysteresis: _, ...noHysteresis } = globalsData.keys["g.batt.level"];
+assert.ok(new Draft07(shape).validate({ ...globalsData, keys: { "g.batt.level": noHysteresis } }).length > 0, "a key without its hysteresis is refused");
 
 const ok = doc({ "g.time.hour": 12 }, label({ $: "g.time.hour" }));
 assert.deepEqual(errors(ok), []);
@@ -34,6 +39,27 @@ assert.ok(check(doc({ "g.time.hours": 1 }, label({ $: "g.time.hours" }))).some((
 assert.ok(errors(doc({ "g.time.hour": 25 }, label({ $: "g.time.hour" })))[0].includes("outside 0 to 23"));
 assert.ok(errors(doc({ "g.time.hour": 1.5 }, label({ $: "g.time.hour" })))[0].includes("not a whole number"));
 assert.ok(all(doc({ "g.time.minute": 0 }, label("x"))).some((m) => m.startsWith("info") && m.includes("nothing reads it")));
+/* Every bad default is refused, battery keys included (UI-125). */
+const batteryDefaults = { "g.batt.present": 0, "g.batt.level": 0, "g.batt.state": 0, "g.batt.alert": 0, "g.batt.est": 1 };
+const meter = (globals) => doc(globals, { type: "box", id: "b", hidden: { expr: battery.join(" + ") + " < 0" } });
+assert.deepEqual(errors(meter(batteryDefaults)), []);
+for (const [key, bad, says] of [["g.batt.level", 101, "outside 0 to 100"], ["g.batt.level", -1, "outside 0 to 100"],
+  ["g.batt.state", 5, "outside 0 to 4"], ["g.batt.alert", 1.5, "not a whole number"], ["g.batt.est", "1", "not a whole number"],
+  ["g.batt.present", true, "not a whole number"]]) {
+  assert.deepEqual(errors(meter({ ...batteryDefaults, [key]: bad })).map((message) => message.includes(says)), [true], `${key}: ${JSON.stringify(bad)}`);
+}
+/* A number or string key's default is held to its type too; planted, as no shipped key has one. */
+globalsData.keys["g.test.ratio"] = { type: "number", min: 0, max: 1 };
+globalsData.keys["g.test.name"] = { type: "string" };
+try {
+  const typed = (globals) => errors(doc(globals, { type: "label", id: "l", text: { $: "g.test.name" }, hidden: { expr: "g.test.ratio > 0" } }));
+  assert.deepEqual(typed({ "g.test.ratio": 0.5, "g.test.name": "kitchen" }), []);
+  assert.ok(typed({ "g.test.ratio": "0.5", "g.test.name": "kitchen" }).some((m) => m.includes("not a number")));
+  assert.ok(typed({ "g.test.ratio": 0.5, "g.test.name": 3 }).some((m) => m.includes("not a string")));
+} finally {
+  delete globalsData.keys["g.test.ratio"];
+  delete globalsData.keys["g.test.name"];
+}
 
 const setter = { type: "box", id: "b", on: { tap: { set: { "g.time.hour": 3 } } } };
 assert.ok(errors(doc({ "g.time.hour": 12 }, setter)).some((m) => m.includes("a global the panel supplies")));
