@@ -409,15 +409,23 @@ function deepestPath(value) {
 /** The widget depth cost_walk() counts: a node is a level, an instance a level and its definition's root
  * another; a repeat's and an `each`'s first child are walked, a `shapes` group's children are not. */
 export function widgetDepth(doc) {
-  const comps = isObj(doc?.components) ? doc.components : {};
+  const rootLevels = new Map();
   const level = (node, seen) => {
     if (!isObj(node) || seen > 2 * LUMINODE_MAX_DEPTH) return 0;
-    if (typeof node.type === "string" && isObj(comps[node.type]) && !NODE_TYPES.has(node.type)) return 1 + level(comps[node.type].root, seen + 1);
+    const def = componentOf(doc, node, NODE_TYPES);
+    if (isObj(def)) {
+      // Each definition is walked once; 0 while its own walk runs, so a cycle ends there (checkComponents refuses it).
+      if (!rootLevels.has(node.type)) {
+        rootLevels.set(node.type, 0);
+        rootLevels.set(node.type, level(def.root, seen + 1));
+      }
+      return 1 + rootLevels.get(node.type);
+    }
     if (node.type === "shapes") return 1;
     const kids = Array.isArray(node.children) ? (isObj(node.each) ? node.children.slice(0, 1) : node.children) : [];
-    return 1 + kids.reduce((m, k) => Math.max(m, level(k, seen + 1)), 0);
+    return 1 + kids.reduce((deepest, kid) => Math.max(deepest, level(kid, seen + 1)), 0);
   };
-  return Math.max(0, ...[...roots(doc)].map(([, r]) => level(r, 0)));
+  return Math.max(0, ...[...roots(doc)].map(([, root]) => level(root, 0)));
 }
 
 function checkWidgetDepth(doc, problems) {
@@ -3150,17 +3158,25 @@ function componentUses(doc, root) {
   return out;
 }
 
-/* A cycle through `name`, or how many components deep its use goes. */
-function componentDepth(doc, name, trail = []) {
-  if (trail.includes(name)) return { cycle: [...trail, name] };
-  const root = doc.components[name]?.root;
-  let depth = 1;
-  for (const used of isObj(root) ? componentUses(doc, root) : []) {
-    const r = componentDepth(doc, used, [...trail, name]);
-    if (r.cycle) return r;
-    depth = Math.max(depth, 1 + r.depth);
-  }
-  return { depth };
+/* How many components deep each component's use goes, each definition walked once; `cycle` is the first loop found. @req UI-58 */
+function componentNesting(doc) {
+  const depth = new Map(), trail = [], onTrail = new Set();
+  let cycle = null;
+  const visit = (name) => {
+    if (cycle || depth.has(name)) return depth.get(name) ?? 0;
+    if (onTrail.has(name)) { cycle = [...trail.slice(trail.indexOf(name)), name]; return 0; }
+    trail.push(name);
+    onTrail.add(name);
+    const root = doc.components[name]?.root;
+    let deepest = 0;
+    for (const used of isObj(root) ? componentUses(doc, root) : []) deepest = Math.max(deepest, visit(used));
+    trail.pop();
+    onTrail.delete(name);
+    depth.set(name, 1 + deepest);
+    return 1 + deepest;
+  };
+  for (const name of Object.keys(doc.components)) visit(name);
+  return { depth, cycle };
 }
 
 function checkParams(name, def, problems) {
@@ -3184,16 +3200,15 @@ function checkOwnClasses(doc, name, def, problems) {
   }
 }
 
-function checkDefRoot(doc, name, def, problems) {
+function checkDefRoot(doc, name, def, nesting, problems) {
   const at = here(`components/${name}/root`);
   if ("id" in def.root) problems.push(err("component", { ...at, property: ["id"] }, "a component's root has an `id`", "the root takes each instance's id", "Remove the `id` from the root"));
   if (componentOf(doc, def.root, NODE_TYPES)) problems.push(err("component", at, "this component's root is another component", "a root must be a core node such as a box or a row", "Wrap the inner component in a box"));
-  const r = componentDepth(doc, name);
-  if (r.cycle) problems.push(err("component", here(`components/${name}`), `'${name}' uses itself: ${r.cycle.join(" > ")}`, "it would never stop expanding", "Break the loop"));
-  else if (r.depth > MAX_DEPTH) problems.push(err("component", here(`components/${name}`), `'${name}' nests ${r.depth} components deep, past ${MAX_DEPTH}`, "the document is refused", "Flatten the nesting"));
+  const depth = nesting.depth.get(name);
+  if (!nesting.cycle && depth > MAX_DEPTH) problems.push(err("component", here(`components/${name}`), `'${name}' nests ${depth} components deep, past ${MAX_DEPTH}`, "the document is refused", "Flatten the nesting"));
 }
 
-function checkDefinition(doc, name, def, problems) {
+function checkDefinition(doc, name, def, nesting, problems) {
   const at = here(`components/${name}`);
   if (!COMPONENT_NAME.test(name)) problems.push(err("component", at, `'${name}' is not a valid component name`, "the document is refused", "Use lower-case words joined by _, up to 24 characters"));
   if (NODE_TYPES.has(name)) problems.push(err("component", at, `the component '${name}' has a core node type's name`, "the panel could not tell the two apart", "Rename the component"));
@@ -3202,7 +3217,7 @@ function checkDefinition(doc, name, def, problems) {
   checkParams(name, def, problems);
   checkOwnClasses(doc, name, def, problems);
   if (!isObj(def.root) || typeof def.root.type !== "string") problems.push(err("component", at, "this component has no `root` node", "there is nothing to draw", "Add a `root` node"));
-  else checkDefRoot(doc, name, def, problems);
+  else checkDefRoot(doc, name, def, nesting, problems);
 }
 
 function checkInstance(doc, path, n, scope, problems) {
@@ -3296,7 +3311,12 @@ export function checkComponents(doc, problems) {
     if ("components" in doc) problems.push(err("component", here("components"), "`components` is not an object", "the document is refused", "Write it as {name: {params, root}, ...}"));
     return;
   }
-  for (const [name, def] of Object.entries(doc.components)) checkDefinition(doc, name, def, problems);
+  const nesting = componentNesting(doc);
+  if (nesting.cycle) {
+    const [first] = nesting.cycle;
+    problems.push(err("component", here(`components/${first}`), `'${first}' uses itself: ${nesting.cycle.join(" > ")}`, "it would never stop expanding", "Break the loop"));
+  }
+  for (const [name, def] of Object.entries(doc.components)) checkDefinition(doc, name, def, nesting, problems);
   for (const [path, tree] of roots(doc)) checkTree(doc, tree, path, null, problems);
   for (const [path, tree, name] of componentTrees(doc)) checkTree(doc, tree, path, name, problems);
   checkStyleScope(doc, problems);
@@ -3437,10 +3457,11 @@ export function duplicateKeys(text) {
     const at = () => (!top ? "" : top.names ? pointer(top.path, key) : pointer(top.path, top.index));
     if (ch === "{" || ch === "[") open.push({ path: at(), names: ch === "{" ? new Set() : null, index: 0, expectKey: ch === "{" });
     else if (ch === "}" || ch === "]") open.pop();
-    else if (ch === ",") { if (top.names) top.expectKey = true; else top.index++; }
+    else if (ch === "," && top) { if (top.names) top.expectKey = true; else top.index++; }
     else if (ch === '"') {
       const start = i++;
-      while (text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+      while (i < text.length && text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+      if (i >= text.length) break;   // unterminated: JSON.parse names the fault
       if (top?.names && top.expectKey) {
         key = JSON.parse(text.slice(start, i + 1));
         if (top.names.has(key)) found.push({ path: pointer(top.path, key), name: key });
