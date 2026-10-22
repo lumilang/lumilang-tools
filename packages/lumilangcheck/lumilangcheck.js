@@ -753,7 +753,7 @@ function eachWindow(node, classes = {}) {
 
 /* Bytes of LVGL pool per widget kind, and the fixed charges, on a 32-bit board: lumilang_budget.inc's node_bytes()
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
-export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 448, button: 480,
+export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 384, button: 480,
   bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
 export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
