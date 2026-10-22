@@ -3365,6 +3365,25 @@ function relocateOwn(f, written, owned) {
   return out;
 }
 
+/* The `expr` a finding's token counts in: its property's string, or that property's `expr`. */
+function exprText(doc, f) {
+  let v = doc;
+  for (const s of f.path.split("/")) v = /^\d+$/.test(s) && !Array.isArray(v) ? v?.children?.[Number(s)] : v?.[s];
+  for (const s of f.property ?? []) v = v?.[s];
+  return typeof v === "string" ? v : typeof v?.expr === "string" ? v.expr : null;
+}
+
+/* A token counts in the expression as expanded (scoped names, params filled in); placed on the one
+ * written, it moves to the same fault there, or is dropped rather than mark other characters. */
+function retoken(g, f, written, expanded) {
+  if (!g.token || !f.path) return g;
+  const src = exprText(written, g);
+  if (src === exprText(expanded, f)) return g;
+  const e = f.data?.code && src !== null ? scanExpr(src).error : null;
+  const { token, ...rest } = g;
+  return e?.code === f.data.code ? { ...rest, token: tokenOf(e) } : rest;
+}
+
 function checkWithComponents(written, opts) {
   const problems = [];
   checkComponents(written, problems);
@@ -3376,7 +3395,7 @@ function checkWithComponents(written, opts) {
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
   for (const f of check(ex.doc, { ...opts, expanded: true })) {
-    const g = relocateOwn(relocate(f, ex.origin), written, owned);
+    const g = retoken(relocateOwn(relocate(f, ex.origin), written, owned), f, written, ex.doc);
     const key = JSON.stringify([g.rule, g.path, g.property, g.style, g.message]);
     if (!seen.has(key)) problems.push(g);
     seen.add(key);

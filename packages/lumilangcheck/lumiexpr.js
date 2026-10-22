@@ -134,6 +134,14 @@ class ExprParser {
     throw new ExprError(what, fix, at, Math.min(end, Math.max(this.n, at)), code, extra);
   }
 
+  /* `||` or `&&` where an operator goes: LumiLang has neither, so say what does their work. */
+  noLogic() {
+    const two = this.s.slice(this.i, this.i + 2);
+    if (two === "||" || two === "&&") {
+      this.fail(`'${two}' is not an operator`, "A comparison is 1 or 0, so add two for or, as in (a == 1) + (b == 1) > 0, and multiply them for and", "logic", this.i, this.i + 2);
+    }
+  }
+
   skipWs() { while (this.i < this.n && " \t\r\n".includes(this.s[this.i])) this.i++; }
   peek() { this.skipWs(); return this.i < this.n ? this.s[this.i] : ""; }
   node() { this.count++; }
@@ -169,7 +177,7 @@ class ExprParser {
         break;
       }
     }
-    if (this.peek() !== ")") this.fail(`the '(' after '${name}' is never closed`, "Add the missing ')'", "paren", open, open + 1);
+    if (this.peek() !== ")") { this.noLogic(); this.fail(`the '(' after '${name}' is never closed`, "Add the missing ')'", "paren", open, open + 1); }
     this.i++;
     if (nargs !== EXPR_FUNCS[name]) {
       this.fail(`'${name}' takes ${EXPR_FUNCS[name]} ${EXPR_FUNCS[name] === 1 ? "argument" : "arguments"}, not ${nargs}`, `Give '${name}' ${EXPR_FUNCS[name]}`, "arity", start, this.i, { name });
@@ -202,7 +210,7 @@ class ExprParser {
     if (c === "(") {
       const open = this.i++;
       this.ternary();
-      if (this.peek() !== ")") this.fail("this '(' is never closed", "Add the missing ')'", "paren", open, open + 1);
+      if (this.peek() !== ")") { this.noLogic(); this.fail("this '(' is never closed", "Add the missing ')'", "paren", open, open + 1); }
       this.i++;
       return;
     }
@@ -262,7 +270,7 @@ class ExprParser {
     while (this.peek() === "?") {
       this.i++;
       this.ternary();
-      if (this.peek() !== ":") this.fail("this '?' has no ':'", "Add ': <value>' for the other case", "ternary");
+      if (this.peek() !== ":") { this.noLogic(); this.fail("this '?' has no ':'", "Add ': <value>' for the other case", "ternary"); }
       this.i++;
       this.eq();
       this.node();
@@ -273,7 +281,7 @@ class ExprParser {
   parse() {
     if (this.peek() === "") this.fail("the expression is empty", "Write an expression, or remove the `expr`", "empty", 0, this.n);
     this.ternary();
-    if (this.peek() !== "") this.fail("there is text after a complete expression", "Remove it, or join it with an operator", "trailing");
+    if (this.peek() !== "") { this.noLogic(); this.fail("there is text after a complete expression", "Remove it, or join it with an operator", "trailing"); }
     return this.count;
   }
 }
