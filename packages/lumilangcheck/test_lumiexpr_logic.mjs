@@ -23,6 +23,9 @@ for (const [src, at, code] of [["sel == k || lvl == 0", 9, "logic"], ["sel == k 
 const named = check(inComponent("nope(k)")).find((f) => f.data?.code === "function");
 if (!named?.token || "nope(k)".slice(named.token.at, named.token.end) !== "nope") bad.push(`a bad call in a component: ${JSON.stringify(named)}`);
 
+const frozen = check(inComponent("k + i")).find((f) => f.path === "components/card/root/0" && /never changes/.test(f.message));
+if (!frozen || frozen.token) bad.push(`a fault with no code in a component: ${JSON.stringify(frozen)}`);
+
 for (const b of bad) console.log(`FAIL ${b}`);
 console.log(`lumiexpr logic: ${bad.length ? "FAIL" : "ok"}`);
 process.exit(bad.length ? 1 : 0);

@@ -3381,7 +3381,7 @@ function retoken(g, f, written, expanded) {
   if (src === exprText(expanded, f)) return g;
   const e = f.data?.code && src !== null ? scanExpr(src).error : null;
   const { token, ...rest } = g;
-  return e?.code === f.data.code ? { ...rest, token: tokenOf(e) } : rest;
+  return e && e.code === f.data.code ? { ...rest, token: tokenOf(e) } : rest;
 }
 
 function checkWithComponents(written, opts) {
