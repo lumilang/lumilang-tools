@@ -743,11 +743,16 @@ function eachWindow(node, classes = {}) {
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
-/* Bytes of LVGL pool per widget kind, and the fixed charges: panel/main/lumilang_budget.inc's
- * node_bytes() and lumilang.h's LUMILANG_*_BYTES, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
-export const NODE_BYTES = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
+/* Bytes of LVGL pool per widget kind, and the fixed charges, on a 32-bit board: lumilang_budget.inc's node_bytes()
+ * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
+export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 448, button: 480,
+  bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
+export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64 };
+/* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
+export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
   bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
-export const BUDGET_BYTES = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64 };
+export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64 };
+let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
 const hasCols = (o) => states(o, "columns", (v) => typeof v === "number");
@@ -808,12 +813,12 @@ function cost(node, classes) {
   }
   // The panel charges the text as sent, escapes included: counted here as JSON writes it, any non-ASCII as \\uXXXX.
   const textBytes = (t) => typeof t === "string" ? JSON.stringify(t).replace(/[^\x00-\x7f]/g, "\\uXXXX").length - 1
-    : t === undefined ? 0 : BUDGET_BYTES.binding_text;
-  let nodes = 1, bytes = NODE_BYTES[node.type] ?? BUDGET_BYTES.node_max;
+    : t === undefined ? 0 : table.budget.binding_text;
+  let nodes = 1, bytes = table.node[node.type] ?? table.budget.node_max;
   if (node.type === "label") bytes += textBytes(node.text);
   bytes += hitBytes(node.hit);
-  if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += NODE_BYTES.label + textBytes(node.text); }
-  const cell = nodeOrClassStates(node, classes, hasCols) ? BUDGET_BYTES.grid_cell : 0;
+  if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += table.node.label + textBytes(node.text); }
+  const cell = nodeOrClassStates(node, classes, hasCols) ? table.budget.grid_cell : 0;
   if ("each" in node && kids.length) {
     const w = eachWindow(node, classes), one = sum(kids.slice(0, 1), cell);
     return { nodes: nodes + w * one.nodes, bytes: bytes + w * one.bytes };
@@ -833,8 +838,17 @@ export function countNodes(node) {
 }
 
 export function checkBudget(doc, man, problems) {
+  table = man.pointer_bytes === 8 ? { node: NODE_BYTES_64, budget: BUDGET_BYTES_64 } : { node: NODE_BYTES, budget: BUDGET_BYTES };
+  try {
+    budgetOf(doc, man, problems);
+  } finally {
+    table = { node: NODE_BYTES, budget: BUDGET_BYTES };
+  }
+}
+
+function budgetOf(doc, man, problems) {
   const classes = doc.classes || {};
-  let nodes = 0, bytes = BUDGET_BYTES.screen;
+  let nodes = 0, bytes = table.budget.screen;
   for (const [, r] of roots(doc)) {
     const c = cost(r, classes);
     nodes += c.nodes;
@@ -842,16 +856,16 @@ export function checkBudget(doc, man, problems) {
   }
   const layers = (doc.layers || []).length;
   nodes += 3 * layers;
-  bytes += 3 * layers * NODE_BYTES.box;
+  bytes += 3 * layers * table.node.box;
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
     problems.push(err("budget", here("root"), `the document has ${nodes} widgets, past this panel's ${limit}`,
       "the document is refused", `Cut ${nodes - limit} widgets, or use a repeat or a list`, { ref: "CAP-1" }));
   }
   const pool = man.pool_bytes;
-  if (pool && bytes + BUDGET_BYTES.reserve > pool) {
-    problems.push(err("budget", here("root"), `the widgets need ${bytes} B of memory; this panel has ${Math.max(0, pool - BUDGET_BYTES.reserve)} B for them`,
-      "the document is refused", `Cut about ${kbText(bytes + BUDGET_BYTES.reserve - pool)} of widgets`, { ref: "CAP-1", data: { bytes, pool } }));
+  if (pool && bytes + table.budget.reserve > pool) {
+    problems.push(err("budget", here("root"), `the widgets need ${bytes} B of memory; this panel has ${Math.max(0, pool - table.budget.reserve)} B for them`,
+      "the document is refused", `Cut about ${kbText(bytes + table.budget.reserve - pool)} of widgets`, { ref: "CAP-1", data: { bytes, pool } }));
   }
 }
 
