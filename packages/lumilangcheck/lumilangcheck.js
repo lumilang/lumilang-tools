@@ -1148,8 +1148,9 @@ export function checkGlobals(doc, man, problems) {
       continue;
     }
     const num = typeof dflt === "number";
-    if (spec.type === "integer" && !(num && Number.isInteger(dflt))) {
-      problems.push(err("global", at, `the default of '${k}' is ${JSON.stringify(dflt)}, not a whole number`, "the document is refused", "Give a whole-number default"));
+    const [fits, wanted] = { integer: [num && Number.isInteger(dflt), "a whole number"], number: [num, "a number"], string: [typeof dflt === "string", "a string"] }[spec.type];
+    if (!fits) {
+      problems.push(err("global", at, `the default of '${k}' is ${JSON.stringify(dflt)}, not ${wanted}`, "the document is refused", `Give ${wanted} as the default`));
     } else if (num && (dflt < spec.min || dflt > spec.max)) {
       problems.push(err("global", at, `the default of '${k}' is ${dflt}, outside ${spec.min} to ${spec.max}`, "the document is refused", `Give a default from ${spec.min} to ${spec.max}`));
     }
