@@ -26,7 +26,9 @@ export { xmlDiagnose } from "./xml.js";
 
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
 const LUMILANG = /\.lumilang\.(json|xml)$/;
-const sameRange = (a, b) => a.range && JSON.stringify(a.range) === JSON.stringify(b.range);
+/* A server diagnostic yields to lumilangcheck's only for the same problem on the same token: another rule there
+ * (stable-text on a `$` key) leaves the server's warning and its fix standing. */
+const sameProblem = (a, b) => a.range && a.code === b.code && JSON.stringify(a.range) === JSON.stringify(b.range);
 
 export function diagnose(doc, c = {}) {
   const { tree, data, diagnostics: found } = checkDiagnostics(doc, { libs: c.libs });
@@ -37,7 +39,7 @@ export function diagnose(doc, c = {}) {
   } catch (e) {
     own = [{ severity: DiagnosticSeverity.Error, source: "lumilang-lsp", message: `the reference check stopped (${e.message}): names here were not checked. Report this document to the lumilang-tools maintainers.` }];
   }
-  return [...found, ...own.filter((d) => !found.some((f) => sameRange(f, d)))];
+  return [...found, ...own.filter((d) => !found.some((f) => sameProblem(f, d)))];
 }
 
 /* What the cursor is on, answered off a tolerant parse: a document being typed is rarely valid JSON. */
