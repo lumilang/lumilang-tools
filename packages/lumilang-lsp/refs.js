@@ -6,8 +6,9 @@ import { docExprs, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
 import { before, closest, inner, nodeStyleRefs, nodes, ownObjects, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
-const warn = (range, message, fixes = []) => ({
-  range, message, severity: DiagnosticSeverity.Warning, source: "lumilang-lsp",
+// `code` names the problem as lumilangcheck's `rule` does; "binding" is lumilangcheck's rule for a name the state lacks.
+const warn = (code, range, message, fixes = []) => ({
+  range, message, severity: DiagnosticSeverity.Warning, source: "lumilang-lsp", code,
   data: fixes.length ? { fixes } : undefined,
 });
 
@@ -23,14 +24,14 @@ function unusedStyles(c, used) {
   return styleTables(c).flatMap(([at, comp, table]) => (table?.children || [])
     .filter((p) => !used.has(comp ? `${comp}.${p.children[0].value}` : p.children[0].value)).map((p) => {
       const name = p.children[0].value;
-      return warn(span(c.doc, p.children[0]), `style '${name}' is never used: it is sent for nothing. Remove it.`,
+      return warn("style-unused", span(c.doc, p.children[0]), `style '${name}' is never used: it is sent for nothing. Remove it.`,
         [{ title: `Remove style '${name}'`, edits: removeStyle(c.doc, c.tree, [...at, "classes"], name) }]);
     }));
 }
 
 function unknownStyle(c, str, comp, own) {
   const name = str.value, at = inner(c.doc, str), best = closest(name, [...own, ...c.styles]);
-  return warn(at, `there is no style '${name}': it styles nothing. ${best ? `Did you mean '${best}'?` : `Define '${name}' in \`classes\`.`}`, [
+  return warn("style-unknown", at, `there is no style '${name}': it styles nothing. ${best ? `Did you mean '${best}'?` : `Define '${name}' in \`classes\`.`}`, [
     ...(best ? replace(at, best) : []),
     { title: `Create style '${name}'`, edits: setAt(c.doc, [...(comp ? ["components", comp] : []), "classes", name], {}, before("root")) },
   ]);
@@ -47,7 +48,7 @@ const known = (c, name, bindings) => !c.state || bindings.has(name) || Object.ha
 function unknownName(c, str, ref, bindings) {
   const at = strRange(c.doc, str, ref.at, ref.end);
   const best = closest(ref.name, [...Object.keys(c.state || {}), ...bindings.keys()]);
-  return warn(at, `nothing named '${ref.name}' is in the state or a repeat: it reads nothing. ${best ? `Did you mean '${best}'?` : "Declare it in the state."}`, best ? replace(at, best) : []);
+  return warn("binding", at, `nothing named '${ref.name}' is in the state or a repeat: it reads nothing. ${best ? `Did you mean '${best}'?` : "Declare it in the state."}`, best ? replace(at, best) : []);
 }
 
 /* `$` keys: a repeat's `binding` and an `each` read the state only. */
