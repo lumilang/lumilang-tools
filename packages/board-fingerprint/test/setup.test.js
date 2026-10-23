@@ -79,7 +79,7 @@ test("evidence from glass with non-square pixels states dpi_x and dpi_y and fits
 });
 
 const schema = JSON.parse(readFileSync(new URL("../setup_fields.json", import.meta.url), "utf8"));
-const KINDS = ["str", "int", "bool", "list", "bus", "shape", "rgb", "epd", "rot", "path", "byte", "power", "outputs", "wake", "parts", "holds", "fit", "aspect", "pixel_by", "copy"];
+const KINDS = ["str", "int", "bool", "list", "bus", "shape", "rgb", "epd", "rot", "path", "byte", "power", "outputs", "wake", "parts", "holds", "fit", "aspect", "pixel_by", "copy", "sense"];
 
 test("every schema row is whole: a kind, a default of its length, its NVS keys, a capability and a need per bus (HW-149)", () => {
   assert.equal(new Set(schema.fields.map((row) => row.key)).size, schema.fields.length, "a key once");
@@ -109,7 +109,14 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
 
 test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa, out, wake and part", () => {
   for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore", "id=a wake=act.g.5.l.u.od.c", "id=a part=ina226:touch:0x41:-:5000:1:2"]) assert.equal(bs.parseLine(line).ok, true, line);
-  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part"]);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense"]);
+});
+
+test("bsense= takes charging, external power and a fitted cell as a GPIO read at a level, the power monitor's current sign or -, and only a pin is a role (HW-183)", () => {
+  for (const value of ["current_sign", "current_sign,current_sign", "0:0", "-,-,48:1", "12:1,current_sign,-"]) assert.equal(bs.parseLine(`id=a bsense=${value}`).ok, true, value);
+  for (const value of ["", "-", "-,-,-", "49:1", "12:2", "12", "current", "CURRENT_SIGN", "012:1", "12:1,", ",12:1", "-,-,-,12:1", "12:1;13:0"])
+    assert.deepEqual(bs.parseLine(`id=a bsense=${value}`).errors, ["line.bsense:value"], value);
+  assert.deepEqual(bs.lineRoles(bs.parseLine("id=a bsense=current_sign,current_sign,12:0").fields), [{ field: "bsense", role: "present", gpio: 12, out: false }]);
 });
 
 test("part= takes an INA226 with its shunt, orientation and cells and a clock with no values, one of each, and refuses the value whole on any fault (HW-172, PWR-8, DEV-43)", () => {

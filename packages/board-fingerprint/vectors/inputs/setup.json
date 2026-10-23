@@ -104,6 +104,20 @@
    }
   },
   {
+   "name": "pins: bsense= checks only its G:L items, against a C3 record (HW-183)",
+   "in": {
+    "line": "id=a bsense=current_sign,-,5:0",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
+   "name": "pins: a bsense= item on a reserved flash pin, against a C3 record",
+   "in": {
+    "line": "id=a bsense=-,13:1",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
    "name": "pins: free GPIOs pass and -1 is none",
    "in": {
     "line": "id=c3_board ctrl=ST7789 bus=spi w=240 h=240 sig=4,6,-1,2,7,8,3",
@@ -628,6 +642,54 @@
    "name": "part= refuses an empty value",
    "in": {
     "line": "id=t part="
+   }
+  },
+  {
+   "name": "bsense= takes charging and external power from the power monitor's current sign, as the Tab5 states them (HW-183)",
+   "in": {
+    "line": "id=t bsense=current_sign,current_sign"
+   }
+  },
+  {
+   "name": "bsense= takes a fitted cell alone, on a GPIO read low",
+   "in": {
+    "line": "id=t bsense=-,-,12:0"
+   }
+  },
+  {
+   "name": "bsense= refuses a GPIO past 48",
+   "in": {
+    "line": "id=t bsense=49:1"
+   }
+  },
+  {
+   "name": "bsense= refuses a level other than 0 or 1",
+   "in": {
+    "line": "id=t bsense=-,12:2"
+   }
+  },
+  {
+   "name": "bsense= refuses a rule it does not know",
+   "in": {
+    "line": "id=t bsense=current"
+   }
+  },
+  {
+   "name": "bsense= refuses an empty value",
+   "in": {
+    "line": "id=t bsense="
+   }
+  },
+  {
+   "name": "bsense= refuses nothing read",
+   "in": {
+    "line": "id=t bsense=-,-"
+   }
+  },
+  {
+   "name": "bsense= refuses a fourth item",
+   "in": {
+    "line": "id=t bsense=-,-,-,12:0"
    }
   }
  ],
