@@ -48,11 +48,25 @@ const line = doc({ type: "box", width: 100, height: 100, children: [{ type: "lin
   points: [{ x: 0, y: 0 }, { x: { expr: "pct" }, y: 50 }] }] });
 ok(has(line, "binding", "warning", { state: { pct: 40 } }), "state 'pct' that a point expression reads as its own value: it warns");
 
-// 5. A label picking one of two strings is not a number whose width follows its value.
-const pick = (text) => doc({ type: "row", width: "fill", children: [{ type: "label", text },
+// 5. A picked string is not a number, but its width still follows its value and moves what comes after it,
+// same as a bound number's (display-fleet#3217); `stable-text` names the longer branch.
+const pick = (text, extra = {}) => doc({ type: "row", width: "fill", children: [{ type: "label", text, ...extra },
   { type: "button", id: "t", text: "Go", on: { tap: { set: { u: { expr: "1 - u" } } } }, while: [{ state: "pressed", opacity: 50 }] }] });
-ok(!has(pick({ $: "u", eq: 1, then: "Unlocked", else: "Slide to unlock" }), "stable-text", "warning", { state: { u: 0 } }), "a picked string is not a jumping number: no warning");
+ok(has(pick({ $: "u", eq: 1, then: "Unlocked", else: "Slide to unlock" }), "stable-text", "warning", { state: { u: 0 } }),
+  "a picked string before a sibling, with no width or reserve: it warns, naming the longer branch");
+ok(!has(pick({ $: "u", eq: 1, then: "Unlocked", else: "Slide to unlock" }, { reserve: "Slide to unlock" }), "stable-text", "warning", { state: { u: 0 } }),
+  "the same pick with a `reserve`: no warning");
+ok(!has(doc({ type: "row", width: "fill", children: [
+  { type: "label", text: { $: "u", eq: 1, then: "Unlocked", else: "Slide to unlock" } }] }), "stable-text", "warning", { state: { u: 0 } }),
+  "a picked string with no sibling after it: no warning");
 ok(has(pick({ $: "u" }), "stable-text", "warning", { state: { u: 0 } }), "a bound number that a tap sets still warns");
+
+// 6. A bound string (no min/max, no drag, no numeric `set`) carries the same risk as a picked one (display-fleet#3217).
+const strbind = (extra = {}) => doc({ type: "row", width: "fill", children: [{ type: "label", text: { $: "verdict_txt" }, ...extra },
+  { type: "label", text: "Mbit/s" }] });
+ok(has(strbind(), "stable-text", "warning", { state: { verdict_txt: "Slow" } }), "a bound string before a sibling, with no width or reserve: it warns");
+ok(!has(strbind({ width: "11mm" }), "stable-text", "warning", { state: { verdict_txt: "Slow" } }), "the same string with a fixed width: no warning");
+ok(!has(strbind({ reserve: "Slow" }), "stable-text", "warning", { state: { verdict_txt: "Slow" } }), "the same string with a `reserve`: no warning");
 
 console.log(`lumilangcheck accuracy: ${fail.length} failure(s)`);
 process.exit(fail.length ? 1 : 0);
