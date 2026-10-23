@@ -42,4 +42,17 @@ refused(doc([...full, cell({ at: [50, 50] })]), /^this group draws 1025 shapes, 
 const wide = (n) => [outer(Array.from({ length: n }, () => inner([cell()], { count: 1 })), { count: 16 })];
 assert.deepEqual(errors(doc(wide(15))), []);
 refused(doc(wide(16)), /^this group's repeats make 256 copies, past the panel's 255: the panel draws none of it$/);
+// Inside a component, `as` and `<as>_total` stay the repeat's own, not the instance's state keys (#3187).
+const burst = (expr, params = {}) => ({ lumilang: 1, id: "as_scope",
+  components: { burst: { params, root: { type: "box", children: [{ type: "shapes", width: "100%", height: "100%", children: [
+    { type: "repeat", count: 2, as: "k", children: [{ type: "repeat", count: 2, children: [
+      { type: "polygon", points: [[50, 50], [49, 3], [51, 3]], rotate: { expr } }] }] }] }] } } },
+  root: { type: "box", width: "fill", height: "fill", children: [{ type: "burst", id: "b", width: "100%", height: "100%" }] } });
+assert.deepEqual(errors(burst("(k * 2 + i) * 90"), {}), [], "the issue's repro, with a state");
+assert.deepEqual(errors(burst("(k * 2 + i) * 90")), [], "the issue's repro, without one");
+assert.deepEqual(errors(burst("k * 90 / k_total"), {}), [], "`<as>_total` in a component");
+assert.deepEqual(errors(burst("k * 90", { k: 3 }), {}), [], "`as` hides a param of its name, as the panel's outer_name() does");
+assert.deepEqual(errors(burst("(k + v) * 90"), {}), ["'rotate' reads 'b.v', which the state does not declare: the document is refused"], "a state key beside it is still the instance's");
+assert.deepEqual(errors(burst("(k + v) * 90"), { "b.v": 1 }), []);
+
 console.log("test_nested_repeat: ok");
