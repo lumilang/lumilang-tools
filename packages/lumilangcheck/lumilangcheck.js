@@ -1409,12 +1409,16 @@ export function checkStableText(doc, problems) {
       if (k.type !== "label" || !isObj(t)) continue;
       const at = here(`${path}/${i}`, { property: ["text"] });
       const held = "reserve" in k || definite(k.width) || (kids.length === 1 && definite(pn[pn.type === "row" ? "width" : "height"]));
+      /* `laidOut` flattens a `repeat` into `count` copies of its one child, at positions past the raw
+       * array it names: `here()` can no longer point at one copy, so the new checks below (not the
+       * existing number one, left as it was) skip a position `raw.children` does not hold as is. */
+      const anchorable = raw.children[i] === kid;
 
       /* A pick (`then`/`else`) shows one of two written strings, chosen by a condition - not a number - and,
        * unlike a number's `min`/`max`, nothing reserves its width for it. Only what comes after it in this
        * row or column actually shifts, so a pick (or a string, below) with no sibling after it is fine as is. */
       if ("then" in t || "else" in t) {
-        if (i === kids.length - 1 || held) continue;
+        if (!anchorable || i === kids.length - 1 || held) continue;
         const words = [t.then, t.else].filter((v) => typeof v === "string");
         const longest = words.length ? words.reduce((a, b) => (b.length > a.length ? b : a)) : null;
         problems.push(warn("stable-text", at, `this text picks between ${words.map((w) => `'${w}'`).join(" and ")}`,
@@ -1429,7 +1433,7 @@ export function checkStableText(doc, problems) {
       const numberish = drag || numeric.has(t.$) || ["min", "max", "step"].some((p) => p in t);
       if (!numberish) {
         /* Nothing here says this binding is a number; its text can be as wide as anything written to it. */
-        if (i !== kids.length - 1 && !held) {
+        if (anchorable && i !== kids.length - 1 && !held) {
           problems.push(warn("stable-text", at, `this text shows '${t.$}', whose width is not held`,
             `the ${pn.type} shifts what is beside it as the text changes`, "Give the label a `width`, or a `reserve`", { ref: "UI-7" }));
         }
