@@ -1406,18 +1406,40 @@ export function checkStableText(doc, problems) {
     for (const [i, kid] of kids.entries()) {
       const k = { ...patched(doc, kid, null), ...(isObj(kid.style) ? kid.style : {}) };
       const t = kid.text;
-      /* A pick (`then`/`else`) shows one of two written strings, not a number. */
-      if (k.type !== "label" || !isObj(t) || typeof t.$ !== "string" || "then" in t || "else" in t) continue;
-      const drag = dragged.has(t.$);
-      if (!drag && !numeric.has(t.$) && !["min", "max", "step"].some((p) => p in t)) continue;
+      if (k.type !== "label" || !isObj(t)) continue;
       const at = here(`${path}/${i}`, { property: ["text"] });
+      const held = "reserve" in k || definite(k.width) || (kids.length === 1 && definite(pn[pn.type === "row" ? "width" : "height"]));
+
+      /* A pick (`then`/`else`) shows one of two written strings, chosen by a condition - not a number - and,
+       * unlike a number's `min`/`max`, nothing reserves its width for it. Only what comes after it in this
+       * row or column actually shifts, so a pick (or a string, below) with no sibling after it is fine as is. */
+      if ("then" in t || "else" in t) {
+        if (i === kids.length - 1 || held) continue;
+        const words = [t.then, t.else].filter((v) => typeof v === "string");
+        const longest = words.length ? words.reduce((a, b) => (b.length > a.length ? b : a)) : null;
+        problems.push(warn("stable-text", at, `this text picks between ${words.map((w) => `'${w}'`).join(" and ")}`,
+          `the ${pn.type} shifts what is beside it when it picks the longer one`,
+          longest ? `Give the label a \`width\`, or a \`reserve\` sized for "${longest}"` : "Give the label a `width`, or a `reserve`",
+          { ref: "UI-7" }));
+        continue;
+      }
+      if (typeof t.$ !== "string") continue;
+
+      const drag = dragged.has(t.$);
+      const numberish = drag || numeric.has(t.$) || ["min", "max", "step"].some((p) => p in t);
+      if (!numberish) {
+        /* Nothing here says this binding is a number; its text can be as wide as anything written to it. */
+        if (i !== kids.length - 1 && !held) {
+          problems.push(warn("stable-text", at, `this text shows '${t.$}', whose width is not held`,
+            `the ${pn.type} shifts what is beside it as the text changes`, "Give the label a `width`, or a `reserve`", { ref: "UI-7" }));
+        }
+        continue;
+      }
       if (drag && !("step" in t)) {
         problems.push(warn("stable-text", at, `this text shows '${t.$}', which a drag writes, with no \`step\``,
           "its decimals come and go, so it jumps in width as the finger moves", "Give the binding the drag part's `step`", { ref: "UI-7" }));
       }
-      const held = "reserve" in k || ("min" in t && "max" in t) || definite(k.width)
-        || (kids.length === 1 && definite(pn[pn.type === "row" ? "width" : "height"]));
-      if (!held) {
+      if (!(held || ("min" in t && "max" in t))) {
         problems.push(warn("stable-text", at, `this number's width changes with its value`,
           `the ${pn.type} shifts what is beside it on every change`, "Give the binding `min` and `max`, or the label a `width`", { ref: "UI-7" }));
       }
