@@ -68,5 +68,13 @@ ok(has(strbind(), "stable-text", "warning", { state: { verdict_txt: "Slow" } }),
 ok(!has(strbind({ width: "11mm" }), "stable-text", "warning", { state: { verdict_txt: "Slow" } }), "the same string with a fixed width: no warning");
 ok(!has(strbind({ reserve: "Slow" }), "stable-text", "warning", { state: { verdict_txt: "Slow" } }), "the same string with a `reserve`: no warning");
 
+// 7. `laidOut` flattens a `repeat` into `count` copies of its one child, at positions past the raw array
+// it came from; `here()` cannot point at one copy, so a string or a pick inside one goes unchecked here,
+// same as a repeat-expanded number already did (display-fleet#3217).
+const repeatRow = doc({ type: "row", width: "fill", children: [{ type: "label", text: "fixed" },
+  { type: "repeat", count: 2, binding: { line: { $: "near_txt" } }, children: [{ type: "label", text: { $: "line" } }] },
+  { type: "label", text: "after" }] });
+ok(!has(repeatRow, "stable-text", "warning"), "a string binding inside a repeat's one child: not reachable by path, so no warning");
+
 console.log(`lumilangcheck accuracy: ${fail.length} failure(s)`);
 process.exit(fail.length ? 1 : 0);
