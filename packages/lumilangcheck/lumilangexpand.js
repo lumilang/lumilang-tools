@@ -58,8 +58,13 @@ class Expander {
   name(sc, s, verb) {
     if (s.startsWith("/")) return s.slice(1);
     if (!verb && has(this.doc.globals, s)) return s;   // a declared global is the host's, never scoped (UI-89)
-    const local = !verb && (s.startsWith(".") || has(sc.bind, s) || has(sc.group, s));
+    const local = !verb && (s.startsWith(".") || has(sc.bind, s) || has(sc.group, s) || this.isIndex(sc, s));
     return local ? s : sc.prefix + s;
+  }
+
+  // A repeat's `as` and `<as>_total` in scope: the panel's outer_name(), which hides any other name (UI-59).
+  isIndex(sc, s) {
+    return typeof sc.as === "string" && (s === sc.as || s === `${sc.as}_total`);
   }
 
   // A class name in a component's body: its own `<component>.<name>` when it declares one, else the document's.
@@ -101,7 +106,7 @@ class Expander {
   exprName(sc, n) {
     const builtin = n === "i" || n === "total";
     if (builtin && sc.counted) return String(n === "i" ? sc.sub : sc.total);
-    if (builtin || n === "g.uptime" || n === "tick") return n;
+    if (builtin || n === "g.uptime" || n === "tick" || this.isIndex(sc, n)) return n;
     if (!sc.inst || !has(sc.params, n)) return this.name(sc, n, false);
     const at = this.paramAt(sc, n);
     return at ? this.paramExpr(at[1], at[0]) : "0";
@@ -156,8 +161,9 @@ class Expander {
   }
 
   members(sc, v, key, at) {
-    // A repeat's `i`, `total` and binding names are its own; a shapes group's binding names too.
-    const inner = v.type === "repeat" ? { ...sc, counted: false, bind: v.binding } : v.type === "shapes" ? { ...sc, group: v.binding } : sc;
+    // A repeat's `i`, `total`, binding and `as` names are its own (an inner repeat keeps the outer's `as`); a shapes group's binding names too.
+    const inner = v.type === "repeat" ? { ...sc, counted: false, bind: v.binding, as: typeof v.as === "string" ? v.as : sc.as }
+      : v.type === "shapes" ? { ...sc, group: v.binding } : sc;
     const out = {};
     for (const [k, m] of Object.entries(v)) {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
