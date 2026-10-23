@@ -1739,6 +1739,39 @@ export function checkRepeat(doc, problems) {
   }
 }
 
+/* In `points`, `i` and `total` are the point's own (UI-43): a written-out point gets one fixed number, the same in every copy.
+ * Only a shapes group's outer repeat hands its `as` to its shapes' points. */
+function pointIndexReads(shape, path, repeat, problems) {
+  const sizes = shape.points.map(linePtItemCount);
+  const pointsBefore = (entry) => sizes.slice(0, entry).reduce((sum, size) => sum + size, 0);
+  for (const site of nodeExprs(shape)) {
+    const entry = site.property[1];
+    if (site.property[0] !== "points" || (site.kind === "point_repeat" && sizes[entry] !== 1)) continue;
+    for (const [name, token] of readNames(site.src, (read) => read === "i" || read === "total")) {
+      const index = name === "i", value = pointsBefore(index ? entry : sizes.length);
+      const as = repeat.outer && typeof repeat.node.as === "string" ? (index ? repeat.node.as : `${repeat.node.as}_total`) : null;
+      const fix = as ? `Read the repeat's ${index ? "index" : "count"} as '${as}' here instead`
+        : repeat.outer ? "Name the repeat's index with `as`, and read that name here"
+          : `Step the copies with \`at\` or \`rotate\`, where '${name}' is the repeat's`;
+      problems.push(warn("point-index", here(path, { where: path + site.suffix, property: site.property, token }),
+        `this point reads '${name}', ${index ? "its own index" : "the number of points"}, not the repeat's`,
+        `every copy gets ${value} here`, fix, { ref: "UI-43" }));
+    }
+  }
+}
+
+// @req UI-43
+export function checkPointIndex(doc, problems) {
+  const visit = (node, path, repeat, inGroup) => {
+    if (!isObj(node)) return;
+    if (repeat && SHAPES.includes(node.type) && Array.isArray(node.points)) pointIndexReads(node, path, repeat, problems);
+    const inner = node.type === "repeat" ? { node, outer: inGroup && !repeat } : node.type === "shapes" ? null : repeat;
+    (Array.isArray(node.children) ? node.children : [])
+      .forEach((child, position) => visit(child, `${path}/${position}`, inner, inGroup || node.type === "shapes"));
+  };
+  for (const [path, root] of roots(doc)) visit(root, path, null, false);
+}
+
 // --- unrolled runs that could be a repeat (UI-51) ---------------------------------
 
 /* Keys whose numbers may step from one sibling to the next. Never `points`: there `i` is the point's own index (UI-43, #952). */
@@ -3576,6 +3609,7 @@ export function check(notes, opts = {}) {
   checkLayers(doc, problems);
   checkInput(doc, problems);
   checkRepeat(doc, problems);
+  checkPointIndex(doc, problems);
   checkSwipe(doc, problems);
   checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
