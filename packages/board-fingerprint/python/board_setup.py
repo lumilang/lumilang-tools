@@ -60,6 +60,24 @@ def _part_pins(v):
     return [pin for pin in (item.split(":")[3] for item in v.split(",")) if pin != "-"]
 
 
+# panel_setup.c's bsense= (board_io_sense_parse): charging, external power and a fitted cell in that order, 1-3 items, each `G:L` (GPIO 0-48 read at
+# level 0 or 1), `current_sign` (the power monitor's current) or `-` (not read), not all `-`.
+SENSE = re.compile(rf"(?:{PIN}:[01]|current_sign|-)(?:,(?:{PIN}:[01]|current_sign|-)){{0,2}}")
+SENSE_ROLES = ["charging", "external", "present"]
+
+
+def _sense_pins(v):
+    return [item.split(":")[0] for item in v.split(",") if ":" in item]
+
+
+def _first_pins(v):
+    return [item.split(":")[0] for item in v.split(",")]
+
+
+# A pin field's GPIO texts, by key; every other pin field names its pin first in each item.
+PIN_TEXTS = {"out": _output_pins, "part": _part_pins, "wake": _wake_pins, "bsense": _sense_pins}
+
+
 # panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once.
 HOLD = rf"{ADDRESS}:(?:[0-9]|1[0-5]):[01]"
 HOLDS = re.compile(rf"{HOLD}(?:,{HOLD}){{0,3}}")
@@ -115,6 +133,8 @@ def _value_ok(row, v):
     if kind == "holds":
         holds = [":".join(hold.split(":")[:2]) for hold in v.lower().split(",")]
         return HOLDS.fullmatch(v) is not None and len(set(holds)) == len(holds)
+    if kind == "sense":
+        return SENSE.fullmatch(v) is not None and any(item != "-" for item in v.split(","))
     if kind in ("list", "rgb"):
         parts = v.split(",")
         return (len(parts) == row["count"] if kind == "rgb" else len(parts) <= row["count"]) and all(INT.fullmatch(p) for p in parts)
@@ -146,7 +166,7 @@ def parse_line(line, pins=None):
         for key in PIN_FIELDS:
             if key not in fields:
                 continue
-            texts = _output_pins(fields[key]) if key == "out" else _part_pins(fields[key]) if key == "part" else _wake_pins(fields[key]) if key == "wake" else [x.split(":")[0] for x in fields[key].split(",")]
+            texts = PIN_TEXTS.get(key, _first_pins)(fields[key])
             gpios = [g for g in (_to_int(x) for x in texts) if g >= 0]
             if any(str(g) not in pins for g in gpios):
                 errors.append(f"line.{key}:pin_absent")
@@ -161,12 +181,12 @@ SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i
 ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso"}
 LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
               "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"]}
-READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4))}
+READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4)), *SENSE_ROLES}
 OUTPUT_ROLES = [role for i in range(4) for role in (f"output{i}", f"output{i}_red", f"output{i}_green", f"output{i}_blue")]
 WAKE_ROLES = [f"wake{i}" for i in range(8)]
 PART_ROLES = [f"part{i}" for i in range(4)]
 PIN_ROLES = list(dict.fromkeys([r for rs in SIG_ROLES.values() for r in rs] + [f"sig{i}" for i in range(8)] + [f"d{i}" for i in range(16)]
-                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES + PART_ROLES))
+                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES + PART_ROLES + SENSE_ROLES))
 
 
 def line_roles(fields):
@@ -202,6 +222,9 @@ def line_roles(fields):
     for i, item in enumerate(items("part")):
         if item.split(":")[3] != "-":
             add("part", f"part{i}", item.split(":")[3])
+    for i, item in enumerate(items("bsense")):
+        if ":" in item:
+            add("bsense", SENSE_ROLES[i], item.split(":")[0])
     for i, item in enumerate(items("out")):
         kind, *rest = item.split(":")
         for at, colour in enumerate(("red", "green", "blue") if kind == "rgb" else ("",)):

@@ -838,7 +838,8 @@ def line_inputs():
              ("ESP32: the flash-voltage strap is driven like any pin", "id=e bus=spi sig=14,13,12,15,2,-1,21", "ESP32", None),
              ("an unknown bus names its slots", "id=q bus=qspi sig=0x9,10,-1,3 expbus=8,46", "ESP32-S3", None),
              ("a chip without a table", "id=c bus=spi sig=0,1,2,3,4,5,6", "ESP32-H2", None),
-             ("pwr= drives its pins: one on a strap is no risk (HW-83)", "id=p bus=i80 sig=8,9,7,6,5,38 pwr=15:1,0:1", "ESP32-S3", None)]
+             ("pwr= drives its pins: one on a strap is no risk (HW-83)", "id=p bus=i80 sig=8,9,7,6,5,38 pwr=15:1,0:1", "ESP32-S3", None),
+             ("bsense= reads its pins in their fact's slot, current_sign names none (HW-183)", "id=b bus=spi sig=12,11,-1,10,9,8,7 bsense=current_sign,14:1,0:0", "ESP32-S3", None)]
     return [(n, bs.parse_line(line)["fields"], chip, con) for n, line, chip, con in cases]
 
 

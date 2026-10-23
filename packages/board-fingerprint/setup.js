@@ -68,6 +68,15 @@ const partsOk = (v) => {
   return items.every((item) => PART.test(item)) && new Set(items.map((item) => PART_PURPOSE[item.split(":")[0]])).size === items.length
     && new Set(items.map((item) => item.toLowerCase().split(":").slice(1, 3).join(":"))).size === items.length;
 };
+/** panel_setup.c's bsense= (board_io_sense_parse): charging, external power and a fitted cell in that order, 1-3 items, each `G:L` (GPIO 0-48 read at
+ * level 0 or 1), `current_sign` (the power monitor's current) or `-` (not read), not all `-`. */
+const SENSE = new RegExp(`^(?:${PIN}:[01]|current_sign|-)(?:,(?:${PIN}:[01]|current_sign|-)){0,2}$`);
+const SENSE_ROLES = Object.freeze(["charging", "external", "present"]);
+const senseOk = (/** @type {string} */ v) => SENSE.test(v) && v.split(",").some((item) => item !== "-");
+const sensePins = (/** @type {string} */ value) => value.split(",").filter((item) => item.includes(":")).map((item) => item.split(":")[0]);
+const firstPins = (/** @type {string} */ value) => value.split(",").map((item) => item.split(":")[0]);
+/** A pin field's GPIO texts, by key; every other pin field names its pin first in each item. */
+const PIN_TEXTS = new Map([["out", outputPins], ["part", partPins], ["wake", wakePins], ["bsense", sensePins]]);
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
 const HOLD = `${ADDRESS}:(?:[0-9]|1[0-5]):[01]`;
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
@@ -92,6 +101,7 @@ function valueOk(row, value) {
     case "parts": return partsOk(value);
     case "fit": return fitOk(value);
     case "holds": return holdsOk(value);
+    case "sense": return senseOk(value);
     case "list": case "rgb": {
       const parts = value.split(",");
       return (row.kind === "rgb" ? parts.length === row.count : parts.length <= row.count) && parts.every((part) => INT.test(part));
@@ -125,7 +135,7 @@ export function parseLine(line, pins = null) {
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
-      const gpios = (key === "out" ? outputPins(fields[key]) : key === "part" ? partPins(fields[key]) : key === "wake" ? wakePins(fields[key]) : fields[key].split(",").map((v) => v.split(":")[0])).map(toInt).filter((g) => g >= 0);
+      const gpios = (PIN_TEXTS.get(key) ?? firstPins)(fields[key]).map(toInt).filter((g) => g >= 0);
       if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
       else if (key !== "sdio" && gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
     }
@@ -154,10 +164,10 @@ const WAKE_ROLES = range("wake", 8);
 /** part= interrupt pins are read, never driven. */
 const PART_ROLES = range("part", 4);
 /** Roles the panel only reads; every other role is driven by the chip. */
-const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES]);
+const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
-  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES, ...PART_ROLES])]);
+  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES])]);
 
 /**
  * What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, `-1` left out; `data` counts to `dw`.
@@ -182,6 +192,7 @@ export function lineRoles(fields) {
   list("pwr").forEach((v, i) => add("pwr", `power${i}`, v.split(":")[0]));
   if (Object.hasOwn(fields, "wake")) wakeParts(fields.wake, 2).forEach((pin, i) => { if (pin !== "-") add("wake", `wake${i}`, pin); });
   list("part").forEach((item, i) => { if (item.split(":")[3] !== "-") add("part", `part${i}`, item.split(":")[3]); });
+  list("bsense").forEach((item, i) => { if (item.includes(":")) add("bsense", SENSE_ROLES[i], item.split(":")[0]); });
   list("out").forEach((item, i) => {
     const [kind, ...rest] = item.split(":");
     (kind === "rgb" ? ["red", "green", "blue"] : [""]).forEach((colour, at) => add("out", colour ? `output${i}_${colour}` : `output${i}`, rest[at]));
