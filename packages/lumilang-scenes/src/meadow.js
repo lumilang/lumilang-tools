@@ -74,8 +74,11 @@ export function meadow({ palette = MEADOW, seed = 1, dots = 18 } = {}) {
     const top = Array.from({ length: n }, (_, i) => [r2((i * 100) / (n - 1)), r2(y0 + (i % 2 ? amp * (0.6 + 0.4 * r()) : 0) - h)]);
     return [[0, 100], ...top, [100, 100]];
   };
-  const blades = rep(14, line([[50, 100], [{ expr: "50 + (wrap(i * 7, 5) - 2) * 6" }, 0]], { stroke_color: palette.blade, ...ladder({ stroke_width: 0.5 }, 0.6) },
-    { at: { x: { expr: "wrap(i * 37 + 5, 100)" }, y: { expr: "84 + wrap(i * 13, 14)" } }, width: "3%", height: "7%" }), "Grass blades along the front band, spread by their index.");
+  // Inside `points`, `i` is the point's own index: the lean reads the blade's by its `as` name.
+  const blades = note({ type: "repeat", count: 14, as: "b", children: [line([[50, 100], [{ expr: "50 + (wrap(b * 7, 5) - 2) * 6" }, 0]],
+    { stroke_color: palette.blade, ...ladder({ stroke_width: 0.5 }, 0.6) },
+    { at: { x: { expr: "wrap(i * 37 + 5, 100)" }, y: { expr: "84 + wrap(i * 13, 14)" } }, width: "3%", height: "7%" })] },
+  "Grass blades along the front band, spread and leaning by their index.");
   const scatter = palette.dots.map((c, k) => rep(Math.ceil(dots / palette.dots.length), disc({ x: { expr: `wrap(i * ${29 + k * 12} + ${r2(r() * 90)}, 96) + 2` }, y: { expr: `wrap(i * ${17 + k * 5} + ${r2(r() * 40)}, ${60 - k * 8}) + ${36 + k * 4}` } },
     ladder({ width: 0.9, height: 0.9 }, 0.7), c), `Small ${["white", "blue", "yellow"][k] || "light"} flowers scattered over the grass.`));
   return note({
