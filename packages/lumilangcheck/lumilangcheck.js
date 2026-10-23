@@ -2102,6 +2102,22 @@ function checkLineShapes(doc, problems) {
   }
 }
 
+/* `poc_trend` reads its own `min`/`max`, beside `value`, not the value binding's - unlike `needle` and
+ * `arc`, which read a bound range off the binding itself (resolve_bound_range(), lumilang_build.inc). A
+ * document that puts them on the binding gets the trend's 0..100 default and a flat trace. */
+function checkTrendValueRange(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    if (n.type !== "line" || !isObj(n.poc_trend) || !isObj(n.poc_trend.value)) continue;
+    const found = ["min", "max"].filter((k) => k in n.poc_trend.value);
+    if (!found.length) continue;
+    const named = found.length === 2 ? "`min` and `max`" : `\`${found[0]}\``;
+    problems.push(warn("trend-range", here(path, { property: ["poc_trend", "value"] }),
+      `this trend's value binding has ${named}`,
+      "`poc_trend` reads its own `min`/`max`, so the trace stays flat at its default range",
+      `Move ${named} onto \`poc_trend\` itself, beside \`value\``));
+  }
+}
+
 function checkLineStyleRefs(doc, problems) {
   const lineClasses = new Set();
   for (const [, n] of walkDoc(doc)) {
@@ -2218,6 +2234,7 @@ function checkCoordNumbers(doc, problems) {
 export function checkLine(doc, problems) {
   checkShapeSize(doc, problems);
   checkLineShapes(doc, problems);
+  checkTrendValueRange(doc, problems);
   checkLineStyleRefs(doc, problems);
   checkLinePoints(doc, problems);
   checkCoordNumbers(doc, problems);
