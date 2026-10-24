@@ -755,11 +755,11 @@ function eachWindow(node, classes = {}) {
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 384, button: 480,
   bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
-export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64 };
+export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, at: 176 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
 export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
   bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
-export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64 };
+export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, at: 224 };
 let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
@@ -825,6 +825,8 @@ function cost(node, classes) {
   let nodes = 1, bytes = table.node[node.type] ?? table.budget.node_max;
   if (node.type === "label") bytes += textBytes(node.text);
   bytes += hitBytes(node.hit);
+  // `at` in any size class, its own or a `when` patch's: its carrier's event record and spec attr (LUMILANG_AT_BYTES)
+  if (node.at !== undefined || Object.values(node.when ?? {}).some((patch) => patch?.at !== undefined)) bytes += table.budget.at;
   if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += table.node.label + textBytes(node.text); }
   const cell = nodeOrClassStates(node, classes, hasCols) ? table.budget.grid_cell : 0;
   if ("each" in node && kids.length) {
