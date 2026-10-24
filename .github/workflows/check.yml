@@ -35,6 +35,7 @@ jobs:
       - run: node packages/lumilangcheck/test_reaction.mjs
       - run: node packages/lumilangcheck/test_input.mjs
       - run: node packages/lumilangcheck/test_repeat.mjs
+      - run: node packages/lumilangcheck/test_shapes_label.mjs
       - run: node packages/lumilangcheck/test_percent_of_hug.mjs
       - run: node packages/lumilangcheck/test_duplicate_keys.mjs
       - run: node packages/lumilangcheck/test_layer_ground.mjs
