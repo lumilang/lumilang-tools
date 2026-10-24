@@ -39,7 +39,8 @@ function pround(x) {
 /* -------------------------------------------------------- fixed point --- */
 // theme.py's integer derivation, step for step, so the two agree by construction (display-fleet #3301): lightness,
 // chroma, OKLab and linear light Q28, a hue degrees in Q20. BigInt, since a Q28 product needs 64 bits and BigInt's
-// >> floors as Python's does; its / truncates, so it only ever divides values >= 0. The contrast stays a Number.
+// >> floors as Python's does; its / truncates, so it only ever divides values >= 0. APCA is Q30 (below); WCAG's
+// ratio stays a Number.
 
 const Q = 28n, ONE = 1n << Q, HALF = 1n << (Q - 1n), HQ = 20n, DEG = 1n << HQ, TURN = 360n << HQ;
 const q = (x) => BigInt(pround(x * 2 ** 28));
@@ -181,20 +182,69 @@ function wcagRgb(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/* APCA 0.0.98G-4g, Lc; negative is light text on a dark ground. */
-function apcaRgb(txt, bg) {
-  const Y = (rgb) => {
-    const [r, g, b] = rgb.map((v) => (v / 255) ** 2.4);
-    const y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
-    return y < 0.022 ? y + (0.022 - y) ** 1.414 : y;
-  };
-  const yt = Y(txt), yb = Y(bg);
-  if (yb > yt) {
-    const s = (yb ** 0.56 - yt ** 0.57) * 1.14;
-    return s < 0.1 ? 0 : (s - 0.027) * 100;
+/* APCA 0.0.98G-4g in Q30 integers, theme.py's apca_fixed() step for step: a power is 2^(p log2 x), log2 from 32
+ * reciprocals and the series of ln(1 + t), 2^x from 2^(j/32) and the series of e^u. */
+const CONTRAST_BITS = 30n, CONTRAST_ONE = 1n << CONTRAST_BITS, CONTRAST_HALF = 1n << (CONTRAST_BITS - 1n), STEP_BITS = 5n;
+const contrastFixed = (x) => BigInt(pround(x * 2 ** 30));
+const contrastMultiply = (left, right) => (left * right + CONTRAST_HALF) >> CONTRAST_BITS;
+const [APCA_CHANNEL, LOG_RECIPROCAL, LOG_STEP, POWER_STEP] = ["apca", "logReciprocal", "logStep", "powerStep"].map((name) => TABLES[name].map(BigInt));
+const LOGARITHM_SERIES = [1, 2, 3, 4, 5, 6].map((denominator) => contrastFixed(1 / denominator));
+const EXPONENTIAL_SERIES = [1, 1, 2, 6, 24].map((factorial) => contrastFixed(1 / factorial));
+const NATURAL_TO_BINARY_LOG = contrastFixed(1.4426950408889634), BINARY_TO_NATURAL_LOG = contrastFixed(0.6931471805599453);
+const APCA_RGB = [0.2126729, 0.7151522, 0.0721750].map(contrastFixed);
+const [BLACK, CLAMP, SCALE, CLIP, OFFSET] = [0.022, 1.414, 1.14, 0.1, 0.027].map(contrastFixed);
+const [NORMAL_GROUND, NORMAL_TEXT, REVERSE_GROUND, REVERSE_TEXT] = [0.56, 0.57, 0.65, 0.62].map(contrastFixed);
+
+function log2Fixed(value) {   // 0 < value < 2^31
+  const bits = BigInt(value.toString(2).length), mantissa = value << (31n - bits);
+  const step = Number((mantissa >> (CONTRAST_BITS - STEP_BITS)) & 31n);
+  const rest = ((mantissa * LOG_RECIPROCAL[step] + CONTRAST_HALF) >> CONTRAST_BITS) - CONTRAST_ONE;
+  let series = LOGARITHM_SERIES[5];
+  for (const coefficient of LOGARITHM_SERIES.slice(0, 5).reverse()) series = coefficient - contrastMultiply(rest, series);
+  return ((bits - 31n) << CONTRAST_BITS) + LOG_STEP[step] + contrastMultiply(contrastMultiply(rest, series), NATURAL_TO_BINARY_LOG);
+}
+
+function powerOfTwoFixed(power) {   // power < 1
+  const whole = power >> CONTRAST_BITS, fraction = power - (whole << CONTRAST_BITS);
+  const rest = contrastMultiply(fraction & ((1n << (CONTRAST_BITS - STEP_BITS)) - 1n), BINARY_TO_NATURAL_LOG);
+  let series = EXPONENTIAL_SERIES[4];
+  for (const coefficient of EXPONENTIAL_SERIES.slice(0, 4).reverse()) series = coefficient + contrastMultiply(rest, series);
+  const value = contrastMultiply(POWER_STEP[Number(fraction >> (CONTRAST_BITS - STEP_BITS))], series);
+  return whole >= 0n ? value : whole < -62n ? 0n : (value + (1n << (-whole - 1n))) >> -whole;
+}
+
+function powerFixed(value, exponent) {
+  const log = log2Fixed(value);
+  return powerOfTwoFixed(exponent * (log >> CONTRAST_BITS) + contrastMultiply(exponent, log & (CONTRAST_ONE - 1n)));
+}
+
+const LUMINANCE = new Map();
+
+/* APCA's screen luminance Y, Q30, with its soft clamp near black. */
+function apcaLuminance(rgb) {
+  const key = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
+  let y = LUMINANCE.get(key);
+  if (y === undefined) {
+    const [red, green, blue] = rgb.map((channel) => APCA_CHANNEL[channel]);
+    y = (APCA_RGB[0] * red + APCA_RGB[1] * green + APCA_RGB[2] * blue + CONTRAST_HALF) >> CONTRAST_BITS;
+    if (y < BLACK) y += powerFixed(BLACK - y, CLAMP);
+    LUMINANCE.set(key, y);
   }
-  const s = (yb ** 0.65 - yt ** 0.62) * 1.14;
-  return s > -0.1 ? 0 : (s + 0.027) * 100;
+  return y;
+}
+
+/* Lc; negative is light text on a dark ground. Exactly the Q30 value, as theme.py's apca() returns it. */
+function apcaRgb(txt, bg) {
+  const text = apcaLuminance(txt), ground = apcaLuminance(bg);
+  let lc;
+  if (ground > text) {
+    const contrast = contrastMultiply(powerFixed(ground, NORMAL_GROUND) - powerFixed(text, NORMAL_TEXT), SCALE);
+    lc = contrast < CLIP ? 0n : (contrast - OFFSET) * 100n;
+  } else {
+    const contrast = contrastMultiply(powerFixed(ground, REVERSE_GROUND) - powerFixed(text, REVERSE_TEXT), SCALE);
+    lc = contrast > -CLIP ? 0n : (contrast + OFFSET) * 100n;
+  }
+  return Number(lc) / 2 ** 30;
 }
 
 /**
