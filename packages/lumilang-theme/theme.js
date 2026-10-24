@@ -9,7 +9,7 @@
  * Pure: no DOM, no node module, no dependency. The colour display class only; a grey, mono or palette
  * panel ignores a theme message's colours. @req UI-46 */
 
-import { CONTRACT, THEME } from "./data.js";
+import { CONTRACT, TABLES, THEME } from "./data.js";
 
 /** The token names, in the panel's order. */
 export const TOKENS = Object.freeze([...THEME.tokens]);
@@ -28,60 +28,129 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 const isHex = (v) => typeof v === "string" && HEX.test(v);
 const LAT = THEME.lattice;
 const SURFACES = ["bg", "surface_1", "surface_2", "surface_3"];
-const RAD = Math.PI / 180, DEG = 180 / Math.PI;   // CPython's math.radians and math.degrees
 
 /* ------------------------------------------------------------- python --- */
-// theme.py's arithmetic where JavaScript's differs: float modulo takes the divisor's sign, round() halves to even.
-
-function pmod(a, m) {
-  const r = a % m;
-  return r !== 0 && (r < 0) !== (m < 0) ? r + m : r;
-}
+// theme.py's arithmetic where JavaScript's differs: round() halves to even.
 
 function pround(x) {
   return Math.abs(x - Math.trunc(x)) === 0.5 ? 2 * Math.round(x / 2) : Math.round(x);
 }
 
-/* ------------------------------------------------------------- colour --- */
+/* -------------------------------------------------------- fixed point --- */
+// theme.py's integer derivation, step for step, so the two agree by construction (display-fleet #3301): lightness,
+// chroma, OKLab and linear light Q28, a hue degrees in Q20. BigInt, since a Q28 product needs 64 bits and BigInt's
+// >> floors as Python's does; its / truncates, so it only ever divides values >= 0. The contrast stays a Number.
 
-const srgbToLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const linToSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+const Q = 28n, ONE = 1n << Q, HALF = 1n << (Q - 1n), HQ = 20n, DEG = 1n << HQ, TURN = 360n << HQ;
+const q = (x) => BigInt(pround(x * 2 ** 28));
+const qh = (degrees) => BigInt(pround(degrees * 2 ** 20));
+const mul = (a, b) => (a * b + HALF) >> Q;
+const dot = (k0, x0, k1, x1, k2 = 0n, x2 = 0n) => (k0 * x0 + k1 * x1 + k2 * x2 + HALF) >> Q;
+const hmod = (h) => ((h % TURN) + TURN) % TURN;
+const [LIN_Q, ENC_Q, SIN, ATAN] = ["lin", "enc", "sin", "atan"].map((k) => TABLES[k].map(BigInt));
+const DEG2RAD = BigInt(TABLES.deg2rad);
+const matrix = (rows) => rows.map((r) => r.map(q));
+const OKLAB_LMS = matrix([[0.3963377774, 0.2158037573], [-0.1055613458, -0.0638541728], [-0.0894841775, -1.2914855480]]);
+const LMS_LIN = matrix([[4.0767416621, -3.3077115913, 0.2309699292], [-1.2684380046, 2.6097574011, -0.3413193965],
+  [-0.0041960863, -0.7034186147, 1.7076147010]]);
+const LIN_LMS = matrix([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566],
+  [0.0883024619, 0.2817188376, 0.6299787005]]);
+const LMS_OKLAB = matrix([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099],
+  [0.0259040371, 0.7827717662, -0.8086757660]]);
+const GAMUT_LO = q(-0.0005), GAMUT_HI = q(1.0005), SHRINK = q(0.92);
 
-function oklabToLin(L, a, b) {
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
-  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+/* cos and sin of a Q20 hue: sin at its whole degree from the table, turned through the fraction by its series. */
+function cosSin(h) {
+  h = hmod(h);
+  const deg = Number(h >> HQ), frac = h & (DEG - 1n), quad = Math.floor(deg / 90), r = deg % 90;
+  const d = (frac * DEG2RAD + (DEG >> 1n)) >> HQ, d2 = mul(d, d);
+  const cd = ONE - (d2 >> 1n), sd = d - mul(d2, d) / 6n;
+  const s0 = SIN[r], c0 = SIN[90 - r], s = dot(s0, cd, c0, sd), c = dot(c0, cd, -s0, sd);
+  return [[c, s], [-s, c], [-c, -s], [s, -c]][quad];
 }
 
-function linToOklab(r, g, b) {
-  const l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3);
-  const m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3);
-  const s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3);
-  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+/* The cube root of x >= 0: x scaled by 8^k to at least 2^-3, Newton from 2 down until it stops falling. */
+function cbrt(x) {
+  if (x <= 0n) return 0n;
+  const k = BigInt(Math.max(0, Math.floor((28 - x.toString(2).length) / 3)));
+  const v = x << (3n * k);
+  let y = 2n << Q;
+  for (;;) {
+    const n = (2n * y + (((v << Q) / y) << Q) / y) / 3n;
+    if (n >= y) return (y + ((1n << k) >> 1n)) >> k;
+    y = n;
+  }
 }
 
-/* Gamut map by shrinking chroma, never lightness: lightness is what every floor is stated in. */
-function oklchToRgb(L, C, h) {
-  const cos = Math.cos(h * RAD), sin = Math.sin(h * RAD);
+function isqrt(n) {
+  let x = BigInt(Math.floor(Math.sqrt(Number(n))));
+  while (x * x > n) x--;
+  while ((x + 1n) * (x + 1n) <= n) x++;
+  return x;
+}
+
+/* atan2(b, a) as a Q20 hue in [0, 360): CORDIC, vectoring, in the right half-plane. */
+function hueOf(a, b) {
+  if (a === 0n && b === 0n) return 0n;
+  let x = a << 30n, y = b << 30n, z = 0n;
+  if (x < 0n) [x, y, z] = [-x, -y, 180n << HQ];
+  for (let i = 0n; i < ATAN.length; i++) {
+    const xs = x >> i, ys = y >> i, t = ATAN[Number(i)];
+    if (y < 0n) [x, y, z] = [x - ys, y + xs, z - t];
+    else [x, y, z] = [x + ys, y - xs, z + t];
+  }
+  return hmod(z);
+}
+
+function oklabToLin(L, C, [cos, sin]) {
+  const a = mul(C, cos), b = mul(C, sin);
+  const [l, m, s] = OKLAB_LMS.map(([ka, kb]) => {
+    const v = L + dot(ka, a, kb, b);
+    return mul(mul(v, v), v);
+  });
+  return LMS_LIN.map(([k0, k1, k2]) => dot(k0, l, k1, m, k2, s));
+}
+
+/* Gamut map by shrinking chroma, never lightness: lightness is what every floor is stated in. Q28 in. */
+function oklchToRgb(L, C, cs) {
   let lin;
   for (let i = 0; i < 40; i++) {
-    lin = oklabToLin(L, C * cos, C * sin);
-    if (lin.every((v) => v >= -0.0005 && v <= 1.0005)) break;
-    C *= 0.92;
+    lin = oklabToLin(L, C, cs);
+    if (lin.every((v) => v >= GAMUT_LO && v <= GAMUT_HI)) break;
+    C = mul(C, SHRINK);
   }
-  return lin.map((v) => pround(Math.min(1, Math.max(0, linToSrgb(v))) * 255));
+  return lin.map((v) => {   // the count of thresholds at or below v
+    let lo = 0, hi = ENC_Q.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (v >= ENC_Q[mid]) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  });
 }
 
+const LAB = new Map();
+
+/* OKLab of an 8-bit colour, Q28. */
+function oklab(rgb) {
+  const key = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
+  let k = LAB.get(key);
+  if (!k) {
+    const [r, g, b] = rgb.map((v) => LIN_Q[v]);
+    const [l, m, s] = LIN_LMS.map(([k0, k1, k2]) => cbrt(dot(k0, r, k1, g, k2, b)));
+    LAB.set(key, (k = LMS_OKLAB.map(([k0, k1, k2]) => dot(k0, l, k1, m, k2, s))));
+  }
+  return k;
+}
+
+/* (L, C, h): L and C Q28, h a Q20 hue. */
 function rgbToOklch(rgb) {
-  const [L, a, b] = linToOklab(...rgb.map((v) => srgbToLin(v / 255)));
-  return [L, Math.hypot(a, b), pmod(Math.atan2(b, a) * DEG, 360)];
+  const [L, a, b] = oklab(rgb);
+  return [L, isqrt(a * a + b * b), hueOf(a, b)];
 }
 
+const srgbToLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const hexs = (rgb) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
 const unhex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
@@ -178,11 +247,11 @@ function bindings(name, placed, fl, ladder, tint) {
 }
 
 /* Near-black and near-white at the theme's own tint, which `on_accent` is chosen between. */
-const poles = (tint) => [[0.16, tint], [0.985, tint * 0.5]];
+const poles = (tint) => [[q(0.16), tint], [q(0.985), mul(tint, q(0.5))]];
 
 /* Whether pole `i`'s extreme reaches the floor on this accent at all. */
 function poleReaches(accent, i, [tint, nh], snap, flc, fw) {
-  const c = snap(oklchToRgb(i === 0 ? 0.0 : 1.0, poles(tint)[i][1], nh));
+  const c = snap(oklchToRgb(i === 0 ? 0n : ONE, poles(tint)[i][1], cosSin(nh)));
   return Math.abs(apcaRgb(c, accent)) >= flc && wcagRgb(c, accent) >= fw;
 }
 
@@ -198,21 +267,24 @@ function unmet(c, binds, snap) {
     } else if (b.kind === "legible") {
       miss = !(poleReaches(c, 0, b.tint, snap, b.flc, b.fw) || poleReaches(c, 1, b.tint, snap, b.flc, b.fw));
     } else {
-      miss = same(c, b.other) || b.sense * (rgbToOklch(c)[0] - rgbToOklch(b.other)[0]) < b.flc;
+      miss = same(c, b.other) || b.sense * (oklab(c)[0] - oklab(b.other)[0]) < q(b.flc);
     }
     if (miss) return b;
   }
   return null;
 }
 
+const STEP_Q36 = BigInt(pround(LAT.step_L * 2 ** 36));   // finer than Q28: k steps land within a unit of k * step_L
+
 function walk(L0, C, h, snap, binds) {
   const failed = new Set(), clamped = new Set();   // unmet() depends on the colour alone; past 0 or 1 a side repeats
+  const cs = cosSin(h);
   for (let k = 0; k <= LAT.max_steps; k++) {
-    for (const sgn of k === 0 ? [0] : [1, -1]) {
+    for (const sgn of k === 0 ? [0n] : [1n, -1n]) {
       if (clamped.has(sgn)) continue;
-      const raw = L0 + sgn * k * LAT.step_L, L = Math.min(1, Math.max(0, raw));
+      const raw = L0 + sgn * ((BigInt(k) * STEP_Q36 + (1n << 7n)) >> 8n), L = raw > ONE ? ONE : raw < 0n ? 0n : raw;
       if (raw !== L) clamped.add(sgn);
-      const c = snap(oklchToRgb(L, C, h)), key = (c[0] << 16) | (c[1] << 8) | c[2];
+      const c = snap(oklchToRgb(L, C, cs)), key = (c[0] << 16) | (c[1] << 8) | c[2];
       if (failed.has(key)) continue;
       if (!unmet(c, binds, snap)) return [c, k];
       failed.add(key);
@@ -224,7 +296,7 @@ function walk(L0, C, h, snap, binds) {
 /* No representable colour holds a floor: theme.py's Unsatisfiable, worded as the panel words it. */
 class Unsatisfiable extends Error {
   constructor(token, L0, C, h, snap, binds) {
-    const got = hexs(snap(oklchToRgb(L0, C, h)));
+    const got = hexs(snap(oklchToRgb(L0, C, cosSin(h))));
     const b = unmet(unhex(got), binds, snap);
     super(`colour: token \`${token}\` cannot be placed - no representable colour satisfies ${b.label} at floor ${b.flc} (closest miss ${got})`);
     Object.assign(this, { token, constraint: b.label, floor: b.flc, display: "colour", got });
@@ -237,34 +309,36 @@ class Unsatisfiable extends Error {
 function plan(direction, seed, mode) {
   const d = THEME.directions[direction];
   const [, Cs, hs] = rgbToOklch(unhex(seed));
-  const grey = Cs < THEME.grey_seed_chroma;
-  const hue = grey ? d.default_hue : hs;
-  const [lo, hi] = d.accent_c;
-  const accC = grey ? THEME.grey_seed_accent_c : Math.min(Math.max(Cs, lo), hi);
+  const grey = Cs < q(THEME.grey_seed_chroma);
+  const hue = grey ? qh(d.default_hue) : hs;
+  const [lo, hi] = d.accent_c.map(q);
+  const accC = grey ? q(THEME.grey_seed_accent_c) : Cs < lo ? lo : Cs > hi ? hi : Cs;
+  const ramp = (L) => Object.fromEntries(Object.entries(L).map(([k, v]) => [k, q(v)]));
   let r, tint, nh, mutedK, semC, acc, fg;
   if (mode === "night") {
     const n = THEME.night;
-    [r, nh, tint, mutedK, semC] = [n.L, n.hue, n.tint, 2.2, n.semantic_chroma];
-    const m = n.hue_pull_max;
-    const ah = pmod(nh + Math.max(-m, Math.min(m, pmod(hue - nh + 540, 360) - 180)) * n.hue_pull_factor, 360);
-    acc = [["accent", r.accent, 0.09, ah], ["accent_container", r.acc_c, 0.05, ah], ["on_accent_container", r.on_acc_c, 0.06, ah]];
-    fg = ["fg", r.fg, 0.045, 75.0];
+    [r, nh, tint, mutedK, semC] = [ramp(n.L), qh(n.hue), q(n.tint), q(2.2), q(n.semantic_chroma)];
+    const m = qh(n.hue_pull_max), pull = hmod(hue - nh + (540n << HQ)) - (180n << HQ);
+    const ah = hmod(nh + mul(pull > m ? m : pull < -m ? -m : pull, q(n.hue_pull_factor)));
+    acc = [["accent", r.accent, q(0.09), ah], ["accent_container", r.acc_c, q(0.05), ah],
+      ["on_accent_container", r.on_acc_c, q(0.06), ah]];
+    fg = ["fg", r.fg, q(0.045), qh(75.0)];
   } else {
-    [r, tint, nh, mutedK, semC] = [d[mode], d.tint, hue, 2.0, 1.0];
-    acc = [["accent", r.accent, accC, hue], ["accent_container", r.acc_c, accC * 0.5, hue],
-      ["on_accent_container", r.on_acc_c, accC * 0.6, hue]];
-    fg = ["fg", r.fg, tint * 0.6, hue];
+    [r, tint, nh, mutedK, semC] = [ramp(d[mode]), q(d.tint), hue, q(2.0), ONE];
+    acc = [["accent", r.accent, accC, hue], ["accent_container", r.acc_c, mul(accC, q(0.5)), hue],
+      ["on_accent_container", r.on_acc_c, mul(accC, q(0.6)), hue]];
+    fg = ["fg", r.fg, mul(tint, q(0.6)), hue];
   }
   const ladder = {};
   for (const [prev, cur, pk, ck] of [["bg", "surface_1", "bg", "s1"], ["surface_1", "surface_2", "s1", "s2"],
     ["surface_2", "surface_3", "s2", "s3"]]) {
-    ladder[cur] = [prev, THEME.ladder.colour_dL, r[ck] >= r[pk] ? 1.0 : -1.0];
+    ladder[cur] = [prev, THEME.ladder.colour_dL, r[ck] >= r[pk] ? 1n : -1n];
   }
   const specs = [["bg", r.bg, tint, nh], ["surface_1", r.s1, tint, nh], ["surface_2", r.s2, tint, nh],
-    ["surface_3", r.s3, tint, nh], fg, ["muted", r.muted, tint * mutedK, nh], ["outline", r.outline, tint * 1.6, nh],
-    acc[0], ["on_accent"], acc[1], acc[2]];
+    ["surface_3", r.s3, tint, nh], fg, ["muted", r.muted, mul(tint, mutedK), nh],
+    ["outline", r.outline, mul(tint, q(1.6)), nh], acc[0], ["on_accent"], acc[1], acc[2]];
   for (const [k, sm] of Object.entries(THEME.semantic)) {
-    if (!k.startsWith("_")) specs.push([k, sm.L[mode], sm.c * semC, sm.h]);
+    if (!k.startsWith("_")) specs.push([k, q(sm.L[mode]), mul(q(sm.c), semC), qh(sm.h)]);
   }
   return { specs, ladder, tint, nh };
 }
@@ -272,7 +346,7 @@ function plan(direction, seed, mode) {
 /* A server's colour as an ideal (L, C, h) and the lattice it walks on: a grey keeps to the neutral axis. @req UI-61 */
 function givenPoint(g) {
   const [L, C, h] = rgbToOklch(g);
-  return g[0] === g[1] && g[1] === g[2] ? [[L, 0.0, 0.0], snap565Axis] : [[L, C, h], snap565];
+  return g[0] === g[1] && g[1] === g[2] ? [[L, 0n, 0n], snap565Axis] : [[L, C, h], snap565];
 }
 
 /* A given token walks from the server's colour and answers to no ladder floor. */
@@ -288,7 +362,7 @@ function givenSpec(spec, given, ladder) {
 /* on_accent is decided: the pole reading better on the snapped accent, else the other, walked outward. */
 function placeOnAccent(t, fl, ladder, tint, nh) {
   const p = poles(tint);
-  const c0 = snap565(oklchToRgb(p[0][0], p[0][1], nh)), c1 = snap565(oklchToRgb(p[1][0], p[1][1], nh));
+  const c0 = snap565(oklchToRgb(p[0][0], p[0][1], cosSin(nh))), c1 = snap565(oklchToRgb(p[1][0], p[1][1], cosSin(nh)));
   const [flc, fw] = pairFloor(fl, "on_accent", "accent");
   const reach = [0, 1].map((i) => poleReaches(t.accent, i, [tint, nh], snap565, flc, fw));
   let first = Math.abs(apcaRgb(c1, t.accent)) > Math.abs(apcaRgb(c0, t.accent)) ? 1 : 0;
@@ -446,7 +520,7 @@ export function checkOverrides({ seed, direction = DEFAULT.direction, mode = DEF
       continue;
     }
     const [[L, C, h], snap] = givenPoint(unhex(v));
-    const shown = snap(oklchToRgb(L, C, h));
+    const shown = snap(oklchToRgb(L, C, cosSin(h)));
     const first = Object.fromEntries(ORDER.slice(0, ORDER.indexOf(k)).map((t) => [t, unhex(tokens[t])]));
     const floors = bindings(k, first, fl, {}, [tint, nh]).map((b) => {
       const ok = !unmet(shown, [b], snap);
@@ -466,7 +540,7 @@ export function checkOverrides({ seed, direction = DEFAULT.direction, mode = DEF
  */
 export function randomSeed(rng = Math.random) {
   const h = rng() * 360, C = 0.10 + rng() * 0.12, L = 0.55 + rng() * 0.2;
-  return hexs(oklchToRgb(L, C, h));
+  return hexs(oklchToRgb(q(L), q(C), cosSin(qh(h))));
 }
 
 /**

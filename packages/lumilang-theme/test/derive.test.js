@@ -20,6 +20,11 @@ test("every fixture case derives exactly as theme.py does", () => {
   assert.ok(cases.length >= 500 && cases.some((c) => c.expect.error) && cases.some((c) => Object.keys(c.expect.walked).length));
 });
 
+test("the seeds the double-precision panel derived apart from theme.py (#3302) derive as theme.py does", () => {
+  assert.equal(derive({ seed: "#4cbd3b", direction: "signal", mode: "dark" }).tokens.accent_container, "#94cb8c");
+  assert.equal(derive({ seed: "#638b6a", direction: "hearth", mode: "dark" }).tokens.on_accent_container, "#ceebce");
+});
+
 test("checkOverrides warns of exactly the colours the panel walks", () => {
   let n = 0;
   for (const { seed, direction, mode, overrides, expect } of cases) {
