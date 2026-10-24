@@ -207,6 +207,24 @@
    }
   },
   {
+   "name": "thz= takes the touch I2C bus clock in hertz (HW-64)",
+   "in": {
+    "line": "id=t ctrl=ST7701 bus=rgb w=480 h=480 dw=16 sig=18,17,16,21,38 tsda=19 tscl=45 tctrl=GT911 thz=400000"
+   }
+  },
+  {
+   "name": "thz= refuses a word",
+   "in": {
+    "line": "id=t thz=fast"
+   }
+  },
+  {
+   "name": "thz= refuses a clock above 1000000",
+   "in": {
+    "line": "id=t thz=2000000"
+   }
+  },
+  {
    "name": "out= takes a relay and an RGB LED, each with a boot word (HW-172)",
    "in": {
     "line": "id=t ctrl=ST7789 bus=i80 w=170 h=320 sig=8,9,7,6,5,38 out=relay:40:1:restore,rgb:4:16:17:0"
@@ -2272,6 +2290,62 @@
      "pxa": 1000,
      "pxby": "stretch",
      "rotby": "ppa"
+    }
+   }
+  },
+  {
+   "name": "an image without setup_thz gets a line without thz",
+   "in": {
+    "caps": [],
+    "fields": {
+     "id": "t",
+     "ctrl": "ST7789",
+     "bus": "spi",
+     "w": 240,
+     "h": 240,
+     "sig": [
+      1,
+      2,
+      -1,
+      3,
+      4,
+      5,
+      -1
+     ],
+     "dmm": 58,
+     "tsda": 8,
+     "tscl": 9,
+     "tctrl": "GT911",
+     "thz": 400000
+    }
+   }
+  },
+  {
+   "name": "an image with setup_thz keeps thz",
+   "in": {
+    "caps": [
+     "setup_thz"
+    ],
+    "fields": {
+     "id": "t",
+     "ctrl": "ST7789",
+     "bus": "spi",
+     "w": 240,
+     "h": 240,
+     "sig": [
+      1,
+      2,
+      -1,
+      3,
+      4,
+      5,
+      -1
+     ],
+     "dmm": 58,
+     "tsda": 8,
+     "tscl": 9,
+     "tctrl": "GT911",
+     "thz": 400000
     }
    }
   },
