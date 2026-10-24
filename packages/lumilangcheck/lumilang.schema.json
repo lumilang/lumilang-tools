@@ -5552,7 +5552,7 @@
       ]
     },
     "shape": {
-      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline` or `box` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
+      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, a `label`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline` or `box` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
       "type": "object",
       "required": [
         "type"
@@ -5563,6 +5563,7 @@
             "box",
             "polygon",
             "line",
+            "label",
             "repeat",
             "cuboid",
             "prism",
@@ -5665,6 +5666,21 @@
           },
           "then": {
             "$ref": "#/$defs/shape_line"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "label"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_label"
           }
         },
         {
@@ -6034,6 +6050,44 @@
         },
         "rotate": {
           "$ref": "#/$defs/rotate"
+        }
+      }
+    },
+    "shape_label": {
+      "description": "A text a `shapes` group draws itself, no widget: its box is its text's size, centred on `at`; its font, `color` and `opacity` come from `class`/`style`. One line; no pick, size, alignment or overflow of its own.",
+      "type": "object",
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "label"
+        },
+        "text": {
+          "description": "A string, or a `$` binding read in place when the state changes.",
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "$ref": "#/$defs/binding"
+            }
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
         }
       }
     },
