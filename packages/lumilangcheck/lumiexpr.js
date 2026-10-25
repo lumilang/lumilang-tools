@@ -4,7 +4,7 @@
  * bug here. The caps are lumilang_expr.h's, restated; test_lumiexpr.mjs holds both
  * to the C. Also the one table of which names an expression may read where
  * (EXPR_CONTEXTS), shared by lumilangcheck.js and tools/lumilang-lsp.
- * @req WEB-8 @req WEB-12 */
+ * @req WEB-8 @req WEB-12 @req UI-133 */
 export const EXPR_MAX_NODES = 64;
 export const EXPR_MAX_NAMES = 8;
 export const EXPR_NAME_LEN = 16;
@@ -128,17 +128,21 @@ class ExprParser {
     let j = at;
     while (j < this.n && isAlnum(this.s[j])) j++;
     if (j > at) return j;
-    return j + (/^(&&|\|\||\*\*|<<|>>|=>|!=|==)/.test(this.s.slice(at, at + 2)) ? 2 : 1);
+    return j + (/^(&&|\|\||\?\?|\*\*|<<|>>|=>|!=|==)/.test(this.s.slice(at, at + 2)) ? 2 : 1);
   }
   fail(what, fix, code, at = this.i, end = this.tokenEnd(at), extra = {}) {
     throw new ExprError(what, fix, at, Math.min(end, Math.max(this.n, at)), code, extra);
   }
 
-  /* `||` or `&&` where an operator goes: LumiLang has neither, so say what does their work. */
+  /* A logic operator from another language where an operator goes: say what LumiLang writes. */
   noLogic() {
-    const two = this.s.slice(this.i, this.i + 2);
-    if (two === "||" || two === "&&") {
-      this.fail(`'${two}' is not an operator`, "A comparison is 1 or 0, so add two for or, as in (a == 1) + (b == 1) > 0, and multiply them for and", "logic", this.i, this.i + 2);
+    const c = this.s[this.i], two = this.s.slice(this.i, this.i + 2);
+    if (two === "??") {
+      this.fail("'??' is not an operator", "Write a || b: it is b when a is 0 or absent, and an absent key reads 0", "logic", this.i, this.i + 2);
+    } else if (c === "&" || c === "|") {
+      this.fail(`'${c}' is not an operator`, "Write && for and, || for or", "logic", this.i, this.i + 1);
+    } else if (c === "!" && this.s[this.i + 1] !== "=") {
+      this.fail("'!' is not an operator", "Write x == 0 for not x", "logic", this.i, this.i + 1);
     }
   }
 
@@ -216,6 +220,7 @@ class ExprParser {
     }
     if (isDigit(c)) return this.number();
     if (isAlpha(c)) return this.ident();
+    this.noLogic();
     if (c) this.fail(`${JSON.stringify(c)} cannot stand here`, "Remove it, or put a value before it", "char", this.i, this.i + 1);
     this.fail("the expression ends too early", "Finish the expression after the last operator", "end", this.n, this.n);
   }
@@ -261,18 +266,29 @@ class ExprParser {
     }
   }
 
+  /* `&&` then `||`, each left-associative and giving the operand that decides; lumilang_expr.inc's LUMIEXPR_INFIX holds the same order. */
+  and() {
+    this.eq();
+    while (this.peek() === "&" && this.s[this.i + 1] === "&") { this.i += 2; this.eq(); this.node(); }
+  }
+
+  or() {
+    this.and();
+    while (this.peek() === "|" && this.s[this.i + 1] === "|") { this.i += 2; this.and(); this.node(); }
+  }
+
   // The one nesting level, as lumiexpr_parse_ternary() counts it: a ternary's last branch is a loop, not a level.
   ternary() {
     if (++this.depth > EXPR_MAX_DEPTH) {
       this.fail(`this expression nests more than ${EXPR_MAX_DEPTH} levels deep`, "Flatten its brackets or its ? : choices", "depth");
     }
-    this.eq();
-    while (this.peek() === "?") {
+    this.or();
+    while (this.peek() === "?" && this.s[this.i + 1] !== "?") {
       this.i++;
       this.ternary();
       if (this.peek() !== ":") { this.noLogic(); this.fail("this '?' has no ':'", "Add ': <value>' for the other case", "ternary"); }
       this.i++;
-      this.eq();
+      this.or();
       this.node();
     }
     this.depth--;
@@ -390,7 +406,7 @@ export function lexExpr(src) {
       let j = i;
       while (j < n && " \t\r\n".includes(src[j])) j++;
       type = src[j] === "(" ? "call" : "name";
-    } else if (/^(<=|>=|==|!=)/.test(src.slice(i, i + 2))) {
+    } else if (/^(<=|>=|==|!=|&&|\|\|)/.test(src.slice(i, i + 2))) {
       i += 2;
       type = "operator";
     } else {
