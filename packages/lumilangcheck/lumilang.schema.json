@@ -384,7 +384,7 @@
       ]
     },
     "text": {
-      "description": "A string; a `$` binding (a reading - it changes in place, at once); or a pick, `{\"$\": \"on\", \"then\": \"On\", \"else\": \"Off\"}` or with `expr` in place of `$`, as an image's `tint` is written. A label's pick fades through when the condition flips: out, the other word, back in, on the one label, over the state role (UI-66).",
+      "description": "A string; a `$` binding (a reading - it changes in place, at once); a list of parts joined into one line (`text_list`); or a pick, `{\"$\": \"on\", \"then\": \"On\", \"else\": \"Off\"}` or with `expr` in place of `$`, as an image's `tint` is written. A label's pick fades through when the condition flips: out, the other word, back in, on the one label, over the state role (UI-66).",
       "oneOf": [
         {
           "type": "string",
@@ -395,6 +395,9 @@
         },
         {
           "$ref": "#/$defs/pick"
+        },
+        {
+          "$ref": "#/$defs/text_list"
         }
       ]
     },
@@ -6066,7 +6069,7 @@
           "const": "label"
         },
         "text": {
-          "description": "A string, or a `$` binding read in place when the state changes.",
+          "description": "A string, a `$` binding read in place when the state changes, or a list of parts joined into one line.",
           "oneOf": [
             {
               "type": "string",
@@ -6074,6 +6077,9 @@
             },
             {
               "$ref": "#/$defs/binding"
+            },
+            {
+              "$ref": "#/$defs/text_list"
             }
           ]
         },
@@ -6308,6 +6314,68 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "text_list": {
+      "description": "A text joined from parts (UI-132): `[\"home \", {\"$\": \"home\"}, \" of \", {\"$\": \"people\"}]` reads \"2 of 4\", and `[{\"expr\": \"floor(t / 60)\", \"digits\": 2}, \":\", {\"expr\": \"wrap(t, 60)\", \"digits\": 2}]` reads \"07:05\". At most 8 parts, the literal parts at most 96 bytes together, the whole line at most 128 bytes; a part with no value prints nothing. lumilangcheck holds the byte limits.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/text_part"
+      }
+    },
+    "text_part": {
+      "description": "One part of a `text_list`: a string as it is, a state key read as a `$` text is, or a number an `expr` computes. `step` is the decimals the number shows (UI-7); `digits` zero-fills its whole-number part to that many. A string value takes neither.",
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 128
+        },
+        {
+          "type": "object",
+          "required": [
+            "$"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/scoped_name"
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "expr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        }
+      ]
     },
     "look_duration": {
       "anyOf": [
