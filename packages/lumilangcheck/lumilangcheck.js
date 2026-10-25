@@ -269,6 +269,10 @@ function* atBindings(at) {
 
 function* propBindings(k, v) {
   if (!v || typeof v !== "object") return;
+  if (Array.isArray(v)) {
+    if (k === "text") for (const [i, part] of v.entries()) for (const b of propBindings(k, part)) yield { ...b, property: [k, i] };
+    return;
+  }
   if (k === "at") { yield* atBindings(v); return; }
   if ("$" in v) { yield { prop: k, key: v.$, property: [k] }; return; }
   if (typeof v.expr === "string") {
@@ -375,17 +379,91 @@ export const FEATURES = {
 
 // --- schema ------------------------------------------------------------
 
+const TEXT_PART_KEYS = ["$", "expr", "step", "digits"];
+const RESERVE_FIX = "Give the label a `reserve` text as wide as its longest line", PICK_FIX = "Pick between two words with a pick as the whole text";
+const TEXT_PART_FIX = { min: RESERVE_FIX, max: RESERVE_FIX, ease: "Remove `ease`: a text snaps to its value", then: PICK_FIX, else: PICK_FIX };
+
+/** What is wrong with a `text` list, in the author's terms, or null when it is a list the schema accepts. @req UI-132 */
+export function textListFault(list) {
+  const fault = (code, what, why, fix) => ({ code, what, why, fix });
+  if (!list.length) return fault("text-list-empty", "this text list is empty", "it shows nothing and the document is refused", "Add a string, a `$` or an `expr`, or write a plain string");
+  if (list.length > 8) return fault("text-list-long", `this text list has ${list.length} parts`, "a list joins at most 8 and the document is refused", "Write the words as one string, or split the line over two labels");
+  for (const [i, part] of list.entries()) {
+    const at = `part ${i + 1} of this text list`;
+    if (typeof part === "string") continue;
+    if (Array.isArray(part)) return fault("text-part-nested", `${at} is a list`, "parts do not nest and the document is refused", "Write all the parts in one flat list");
+    if (!isObj(part)) return fault("text-part-type", `${at} is ${part === null ? "null" : `a ${typeof part}`}`, "a part is a string, a `$` or an `expr` and the document is refused", "Write the value as a string, or read a key with `$`");
+    if ("$" in part && "expr" in part) return fault("text-part-both", `${at} has both \`$\` and \`expr\``, "a part reads a key or computes a number, not both, and the document is refused", "Keep one of them");
+    if (!("$" in part || "expr" in part)) {
+      const pick = ["then", "else"].find((k) => k in part);
+      return fault(pick ? "text-part-pick" : "text-part-empty", `${at} has ${pick ? `\`${pick}\`` : "neither `$` nor `expr`"}`,
+        pick ? "a pick is a whole text, not a part, and the document is refused" : "it reads nothing and the document is refused",
+        pick ? TEXT_PART_FIX[pick] : "Write a string, `{\"$\": key}` or `{\"expr\": ...}`");
+    }
+    const stray = Object.keys(part).find((k) => !TEXT_PART_KEYS.includes(k));
+    if (stray !== undefined) return fault("text-part-key", `${at} has \`${stray}\``, "a part takes `$` or `expr`, `step` and `digits`, and the document is refused", TEXT_PART_FIX[stray] ?? `Remove \`${stray}\``);
+    if ("digits" in part && !(Number.isInteger(part.digits) && part.digits >= 1 && part.digits <= 10)) {
+      return fault("text-part-digits", `${at} has \`digits\` ${JSON.stringify(part.digits)}`, "digits are a whole number of 1 to 10 and the document is refused", "Write a whole number from 1 to 10");
+    }
+    if ("step" in part && !(typeof part.step === "number" && part.step > 0)) {
+      return fault("text-part-step", `${at} has \`step\` ${JSON.stringify(part.step)}`, "a step is a number above 0 and the document is refused", "Write the step as 1, 0.1 or 0.01");
+    }
+  }
+  return null;
+}
+
+const utf8Bytes = (text) => new TextEncoder().encode(text).length;
+const TEXT_LIST_LITERAL_MAX = 96;
+
+/** A text list's literal parts fit with room for the values; a list with no value is a string. @req UI-132 */
+export function checkTextList(doc, problems) {
+  for (const [path, node] of walkDoc(doc)) {
+    const sites = [[node.text, ["text"]], ...Object.entries(isObj(node.when) ? node.when : {}).map(([cls, patch]) => [patch?.text, ["when", cls, "text"]])];
+    for (const [list, property] of sites) {
+      if (!Array.isArray(list)) continue;
+      const fault = textListFault(list);   /* what the schema's own keywords let through */
+      if (fault) {
+        problems.push(err("text", here(path, { property }), fault.what, fault.why, fault.fix, { data: { code: fault.code }, ref: "UI-132" }));
+        continue;
+      }
+      const bytes = list.reduce((sum, part) => sum + (typeof part === "string" ? utf8Bytes(part) : 0), 0);
+      if (bytes > TEXT_LIST_LITERAL_MAX) {
+        problems.push(err("text", here(path, { property }), `the literal parts of this text list hold ${bytes} bytes`,
+          "the line holds 128 bytes with its values and the document is refused", `Shorten the words to ${TEXT_LIST_LITERAL_MAX} bytes or split the line over two labels`, { data: { code: "text-list-bytes" }, ref: "UI-132" }));
+      } else if (list.every((part) => typeof part === "string")) {
+        problems.push(warn("text", here(path, { property }), "this text list reads no value", "it is one string written in pieces", "Write it as one string, or read a key with `$`", { data: { code: "text-list-literal" } }));
+      }
+    }
+  }
+}
+
 /** check() refuses on any finding here before running anything downstream. */
 export function checkSchema(doc, problems) {
+  const listsSaid = new Set();
   for (const { pointer, what, why, fix, data } of schemaErrors(doc)) {
     const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
     const ptr = (p.startsWith("/") ? p.slice(1) : p) || "root";
     const where = ptr.replace(/\/(children|each)\/(?=\d)/g, "/").replace(/\/each$/, "/each");   /* printed as a node path */
+    const valueAtPointer = (pointer) => pointer.split("/").slice(1).reduce((o, k) => (isObj(o) || Array.isArray(o) ? o[k.replace(/~1/g, "/").replace(/~0/g, "~")] : undefined), doc);
     // The schema says `$` is missing where an `expr` was written: say what was written (#1142).
-    const v = p.split("/").slice(1).reduce((o, k) => (isObj(o) || Array.isArray(o) ? o[k.replace(/~1/g, "/").replace(/~0/g, "~")] : undefined), doc);
+    const v = valueAtPointer(p);
+    /* A text list's parts are judged as the list, once: the schema's own word is the nearest branch it failed. */
+    const list = /^(.*\/text)(?:\/\d+(?:\/.*)?)?$/.exec(p);
+    const listValue = list ? valueAtPointer(list[1]) : undefined;
+    if (list && Array.isArray(listValue)) {
+      if (listsSaid.has(list[1])) continue;
+      const fault = textListFault(listValue);
+      if (fault) {
+        listsSaid.add(list[1]);
+        const listPtr = list[1].slice(1);
+        problems.push(err("schema", { path: listPtr, where: listPtr.replace(/\/(children|each)\/(?=\d)/g, "/") }, fault.what, fault.why, fault.fix, { data: { code: fault.code }, ref: "UI-132" }));
+        continue;
+      }
+    }
     if (data?.code === "required" && data.name === "$" && isObj(v) && "expr" in v) {
+      const text = /\/text$/.test(p);
       problems.push(err("schema", { path: ptr, where }, "a bare `expr` is not computed here", "the document is refused",
-        "Read the key with `$`, or give the `expr` a `then` and an `else`", { data: { code: "bare-expr" }, ref: "#1142" }));
+        text ? "Join parts in a list, `[\"n \", {\"expr\": \"n\"}]`, or give the `expr` a `then` and an `else`" : "Read the key with `$`, or give the `expr` a `then` and an `else`", { data: { code: "bare-expr" }, ref: "#1142" }));
     } else problems.push(err("schema", { path: ptr, where }, what, why, fix, data ? { data } : {}));
   }
 }
@@ -755,11 +833,11 @@ function eachWindow(node, classes = {}) {
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 384, button: 480,
   bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
-export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, at: 64, at_attribute: 128, at_box: 80 };
+export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 64, at_attribute: 128, at_box: 80 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
 export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
   bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
-export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, at: 112, at_attribute: 224, at_box: 96 };
+export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 112, at_attribute: 224, at_box: 96 };
 let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
@@ -825,7 +903,11 @@ function cost(node, classes) {
   const c = nodeRepeatCount(node);
   if (c !== null) return copies(c, kids, 0);
   // The panel charges the text as sent, escapes included: counted here as JSON writes it, any non-ASCII as \\uXXXX.
-  const textBytes = (t) => typeof t === "string" ? JSON.stringify(t).replace(/[^\x00-\x7f]/g, "\\uXXXX").length - 1
+  const escaped = (t) => JSON.stringify(t).replace(/[^\x00-\x7f]/g, "\\uXXXX").length - 2;
+  /* A text list: its literals, 64 for a key, 20 for an expression, at most a list's whole line (text_bytes()). */
+  const listBytes = (list) => Math.min(table.budget.list_text_max, 1 + list.reduce((sum, part) => sum + (typeof part === "string" ? escaped(part)
+    : isObj(part) && "expr" in part ? table.budget.expr_text : isObj(part) ? table.budget.binding_text : 0), 0));
+  const textBytes = (t) => typeof t === "string" ? escaped(t) + 1 : Array.isArray(t) ? listBytes(t)
     : t === undefined ? 0 : table.budget.binding_text;
   let nodes = 1, bytes = table.node[node.type] ?? table.budget.node_max;
   if (node.type === "label") bytes += textBytes(node.text);
@@ -1430,13 +1512,20 @@ export function checkStableText(doc, problems) {
     for (const [i, kid] of kids.entries()) {
       const k = { ...patched(doc, kid, null), ...(isObj(kid.style) ? kid.style : {}) };
       const t = kid.text;
-      if (k.type !== "label" || !isObj(t)) continue;
+      if (k.type !== "label" || !(isObj(t) || Array.isArray(t))) continue;
       const at = here(`${path}/${i}`, { property: ["text"] });
       const held = "reserve" in k || definite(k.width) || (kids.length === 1 && definite(pn[pn.type === "row" ? "width" : "height"]));
       /* `laidOut` flattens a `repeat` into `count` copies of its one child, at positions past the raw
        * array it names: `here()` can no longer point at one copy, so the new checks below (not the
        * existing number one, left as it was) skip a position `raw.children` does not hold as is. */
       const anchorable = raw.children[i] === kid;
+      if (Array.isArray(t)) {   /* @req UI-132 */
+        if (anchorable && i !== kids.length - 1 && !held && t.some(isObj)) {
+          problems.push(warn("stable-text", at, "this text joins values whose width changes", `the ${pn.type} shifts what is beside it as they change`,
+            "Give the label a `width`, or a `reserve`", { ref: "UI-7" }));
+        }
+        continue;
+      }
 
       /* A pick (`then`/`else`) shows one of two written strings, chosen by a condition - not a number - and,
        * unlike a number's `min`/`max`, nothing reserves its width for it. Only what comes after it in this
@@ -2146,7 +2235,7 @@ export function checkExprs(doc, problems) {
     }
     const prop = site.property[0];
     if (site.kind === "bound") {
-      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop, site.property, undefined, site.names);
+      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop, site.property, prop === "text" ? site.path + site.suffix : undefined, site.names);
     } else if (site.kind === "at") {
       checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.suffix.slice(1), site.property,
         site.path + site.suffix, site.names);
@@ -2514,6 +2603,7 @@ const NESTED_VALUES = ["needle", "motion", "poc_trend"];
 
 /* Whether a value reads state: a `$` key, or an `expr` naming more than i and total. */
 function readsState(v) {
+  if (Array.isArray(v)) return v.some(readsState);   /* a text list reads state when a part does */
   if (!isObj(v)) return false;
   if (typeof v.$ === "string") return !v.$.startsWith(".");
   return typeof v.expr === "string" && [...exprNames(v.expr)].some((n) => n !== "i" && n !== "total");
@@ -3623,6 +3713,7 @@ export function check(notes, opts = {}) {
   checkArc(doc, problems);
   checkLine(doc, problems);
   checkExprs(doc, problems);
+  checkTextList(doc, problems);
   checkEase(doc, problems);
   checkHeldRepeat(doc, problems);
   checkRepeatRuns(written, problems);

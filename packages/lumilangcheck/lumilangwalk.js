@@ -124,6 +124,7 @@ const BOUND = ["width", "height", "rotate", "hidden", "disabled", "checked", "te
 /* A bound property, a conditional class's `expr` and a group's named value: no trigger of their own. */
 function* boundExprs(node) {
   const sites = [...BOUND.map((k) => [[k], "", node[k]]),
+    ...(Array.isArray(node.text) ? node.text.map((part, i) => [["text", i], `.text[${i}]`, part]) : []),   /* a text list's parts, UI-132 */
     ...classConditions(node.class).map(([cond, segs]) => [["class", ...segs], ".class", cond]),
     ...Object.entries(node.type === "shapes" && isObj(node.binding) ? node.binding : {})
       .map(([name, entry]) => [["binding", name], `.binding.${name}`, entry])];

@@ -30,7 +30,7 @@
     "start", "pressed", "release", "rest", "threshold", "past", "cache",
     "camera", "pitch", "light", "levels", "ramps", "shadow", "position", "size", "on_face", "open", "cast",
     "lead", "side", "hit_items",
-    "placeholder", "max_length", "min_length", "submit", "decimals", "options", "label", "pattern"
+    "placeholder", "max_length", "min_length", "submit", "decimals", "options", "label", "pattern", "digits"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
