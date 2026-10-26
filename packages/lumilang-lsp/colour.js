@@ -76,6 +76,7 @@ export function contrast(c, node, scope) {
   const classes = c.data?.classes;
   const [own, colour] = [styled(classes, node, "background_color"), styled(classes, node, "color")];
   if (val(node, "type")?.value === "button" && !(own && colour)) return null;
+  if (scope.parents.some((p) => val(p, "camera"))) return null;   // a camera group's own 3D shading, not a background chain
   const behind = own || scope.parents.map((p) => styled(classes, p, "background_color")).filter(Boolean).pop();
   if (!behind && scope.body) return null;   // what lies behind a body is its instance's parent
   const bg = behind || "bg";
