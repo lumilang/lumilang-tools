@@ -66,7 +66,7 @@ assert.ok(errors(doc([tag({ position: [0, 0] })])).length, "a point of two coord
 assert.ok(errors(doc([{ type: "box", position: [0, 0, 0], children: [tag({})] }])).length, "a box holds boxes, not labels");
 assert.ok(errors(doc(Array.from({ length: 4097 }, () => tag({ text: "x" })))).some((m) => m.includes("4097 items, past the panel's 4096")), "labels count as items");
 
-// UI-135: a label lies flat in a solid's face, sheared to its shape, instead of standing upright.
+// UI-136: a label lies flat in a solid's face, sheared to its shape, instead of standing upright.
 assert.deepEqual(errors(doc([{ ...house[0], children: [tag({ on_face: 1, lie: true })] }])), [], "a label lying on a cuboid's face");
 assert.ok(errors(doc([tag({ lie: true })])).some((m) => m.includes("no face to lie on")), "`lie` with no `on_face`");
 assert.ok(errors(doc([{ ...house[0], children: [tag({ on_face: 1, lie: true, position: [0, 0, 0] })] }])).some((m) => m.includes("not `position`")), "`lie` with `position`");

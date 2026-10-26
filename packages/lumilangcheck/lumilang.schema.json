@@ -6325,7 +6325,7 @@
       }
     },
     "shape_label": {
-      "description": "A text a `shapes` group draws itself, no widget: its box is its text's size, centred on `at`, or in a `camera` group upright on its projected `position` (UI-130), or lying flat in a solid's face with `lie` (UI-135); its font, `color` and `opacity` come from `class`/`style`. One line; no pick, size, alignment or overflow of its own.",
+      "description": "A text a `shapes` group draws itself, no widget: its box is its text's size, centred on `at`, or in a `camera` group upright on its projected `position` (UI-130), or lying flat in a solid's face with `lie` (UI-136); its font, `color` and `opacity` come from `class`/`style`. One line; no pick, size, alignment or overflow of its own.",
       "type": "object",
       "required": [
         "type",
@@ -6380,7 +6380,7 @@
           "maximum": 17
         },
         "lie": {
-          "description": "Needs `on_face`, refuses `position`: instead of standing upright on that face's centre, the text lies flat in the face's own plane, sheared to its shape - the whole face becomes the sign, laid out as tall as it, shrunk to its width, centred up and down, aligned across (UI-135). Drawn only on a face with exactly 4 corners (a cuboid's, a prism's, an extrusion's side); any other face is refused (lumilangcheck) or left undrawn (F121).",
+          "description": "Needs `on_face`, refuses `position`: instead of standing upright on that face's centre, the text lies flat in the face's own plane, sheared to its shape - the whole face becomes the sign, laid out as tall as it, shrunk to its width, centred up and down, aligned across (UI-136). Drawn only on a face with exactly 4 corners (a cuboid's, a prism's, an extrusion's side); any other face is refused (lumilangcheck) or left undrawn (F121).",
           "type": "boolean"
         },
         "class": {
