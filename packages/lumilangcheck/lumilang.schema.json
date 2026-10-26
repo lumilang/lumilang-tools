@@ -5743,7 +5743,7 @@
       ]
     },
     "shape": {
-      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, a `label`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline` or `box` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
+      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, a `label`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline`, `box` or `label` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
       "type": "object",
       "required": [
         "type"
@@ -5969,17 +5969,73 @@
           "type": "array",
           "maxItems": 64,
           "items": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/shape_face"
-              },
-              {
-                "$ref": "#/$defs/shape_polyline"
-              }
-            ]
+            "$ref": "#/$defs/shape_decal"
           }
         }
       }
+    },
+    "shape_decal": {
+      "description": "A solid's child: a `face`, `polyline` or `label` drawn with it, on its face `on_face` (UI-104, UI-130).",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "face",
+            "polyline",
+            "label"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "face"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_face"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "polyline"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_polyline"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "label"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_label"
+          }
+        }
+      ]
     },
     "shape_face": {
       "type": "object",
@@ -6245,7 +6301,7 @@
       }
     },
     "shape_label": {
-      "description": "A text a `shapes` group draws itself, no widget: its box is its text's size, centred on `at`; its font, `color` and `opacity` come from `class`/`style`. One line; no pick, size, alignment or overflow of its own.",
+      "description": "A text a `shapes` group draws itself, no widget: its box is its text's size, centred on `at`, or in a `camera` group upright on its projected `position` (UI-130); its font, `color` and `opacity` come from `class`/`style`. One line; no pick, size, alignment or overflow of its own.",
       "type": "object",
       "required": [
         "type",
@@ -6273,6 +6329,31 @@
         },
         "at": {
           "$ref": "#/$defs/at"
+        },
+        "position": {
+          "description": "In a `camera` group: the text is centred on this world point (x, y, z), each a number or a binding, projected and drawn upright. A solid's label with `on_face` defaults to that face's centre, any other to the origin.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/binding"
+              },
+              {
+                "$ref": "#/$defs/expr_binding"
+              }
+            ]
+          }
+        },
+        "on_face": {
+          "description": "A solid's label: drawn after its solid, and only while that face of it shows.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 17
         },
         "class": {
           "$ref": "#/$defs/style_ref"
