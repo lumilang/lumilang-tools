@@ -540,6 +540,18 @@
           "minimum": 2,
           "maximum": 128
         },
+        "fill_glow": {
+          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient_shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fill_blur": {
+          "description": "Softens `fill_pattern`'s own edge: this percentage (default 0, off) of a mark's own period is a linear fade straddling each edge instead of a hard step, for `lines`, `grid`, `rings` and `spokes` (their edges all run through the same function); `streaks` has no edge to soften and `dots` and `dither` keep theirs (not yet reached). The cheap stand-in for a real per-pixel blur, which a procedural kernel with no neighbour-pixel access cannot afford (research/arc-glow-options.md). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
         "color": {
           "$ref": "#/$defs/colour"
         },
@@ -940,6 +952,18 @@
           "type": "integer",
           "minimum": 2,
           "maximum": 128
+        },
+        "fill_glow": {
+          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient_shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fill_blur": {
+          "description": "Softens `fill_pattern`'s own edge: this percentage (default 0, off) of a mark's own period is a linear fade straddling each edge instead of a hard step, for `lines`, `grid`, `rings` and `spokes` (their edges all run through the same function); `streaks` has no edge to soften and `dots` and `dither` keep theirs (not yet reached). The cheap stand-in for a real per-pixel blur, which a procedural kernel with no neighbour-pixel access cannot afford (research/arc-glow-options.md). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
         },
         "color": {
           "$ref": "#/$defs/colour"

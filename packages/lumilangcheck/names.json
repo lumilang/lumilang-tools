@@ -33,7 +33,8 @@
     "placeholder", "max_length", "min_length", "submit", "decimals", "options", "label", "pattern", "digits",
     "gradient_shape", "gradient_via", "gradient_via_at", "fill_dither", "fill_grain", "fill_seed",
     "fill_pattern", "fill_level", "fill_pitch", "fill_angle",
-    "fill_jitter", "fill_alpha", "fill_count"
+    "fill_jitter", "fill_alpha", "fill_count",
+    "fill_glow", "fill_blur"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
