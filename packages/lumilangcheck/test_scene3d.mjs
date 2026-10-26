@@ -65,4 +65,12 @@ assert.ok(errors(doc([tag({ on_face: 0 })])).some((m) => m.includes("no solid wh
 assert.ok(errors(doc([tag({ position: [0, 0] })])).length, "a point of two coordinates");
 assert.ok(errors(doc([{ type: "box", position: [0, 0, 0], children: [tag({})] }])).length, "a box holds boxes, not labels");
 assert.ok(errors(doc(Array.from({ length: 4097 }, () => tag({ text: "x" })))).some((m) => m.includes("4097 items, past the panel's 4096")), "labels count as items");
+
+// UI-135: a label lies flat in a solid's face, sheared to its shape, instead of standing upright.
+assert.deepEqual(errors(doc([{ ...house[0], children: [tag({ on_face: 1, lie: true })] }])), [], "a label lying on a cuboid's face");
+assert.ok(errors(doc([tag({ lie: true })])).some((m) => m.includes("no face to lie on")), "`lie` with no `on_face`");
+assert.ok(errors(doc([{ ...house[0], children: [tag({ on_face: 1, lie: true, position: [0, 0, 0] })] }])).some((m) => m.includes("not `position`")), "`lie` with `position`");
+const capExtrusion = { type: "extrusion", class: "wall", position: [6, 0, 0], size: [2], points: [[0, 0], [1, 0], [0, 1]] };
+assert.ok(errors(doc([{ ...capExtrusion, children: [tag({ on_face: 3, lie: true })] }])).some((m) => m.includes("has 3 corners, not 4")), "`lie` on a triangular extrusion end cap");
+assert.deepEqual(errors(doc([{ ...capExtrusion, children: [tag({ on_face: 0, lie: true })] }])), [], "`lie` on an extrusion's rectangular side");
 console.log("test_scene3d: ok");

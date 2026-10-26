@@ -2103,9 +2103,20 @@ function sceneCount(k, sum) {
   for (const c of k.children || []) sceneCount(c, sum);
 }
 
+/** A solid's face corners at `index`: a cuboid's and a prism's are always 4; an extrusion's side faces are 4, its two
+ * end caps as many as its profile (UI-135, lumilang_scene3d.inc's s3_faces()). */
+function sceneFaceCorners(k, index) {
+  if (k.type === "extrusion") {
+    const p = Math.min((k.points || []).length, 16);
+    return index < p ? 4 : p;
+  }
+  return 4;
+}
+
 /** A `camera` group holds only 3D items, boxes and labels, within the panel's limits; a 3D item sits in one; a label is
- * placed by `at` outside one and by `position` in one; a `hit_items` target names a 3D item and takes a press.
- * @req UI-104 @req UI-130 */
+ * placed by `at` outside one, by `position` in one, or lies flat in a solid's face with `lie`; a `hit_items` target
+ * names a 3D item and takes a press.
+ * @req UI-104 @req UI-135 */
 export function checkScene3d(doc, problems) {
   const styles = doc.classes || {}, items = new Set();
   const inner = (kids, path, fn) => (kids || []).forEach((k, i) => { fn(k, `${path}/${i}`); inner(k.children, `${path}/${i}`, fn); });
@@ -2130,6 +2141,8 @@ export function checkScene3d(doc, problems) {
       (SCENE_SOLIDS.has(k.type) ? k.children || [] : []).forEach((d, j) => {
         if (d.type === "label" && d.on_face >= faces) {
           problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["on_face"] }), `face ${d.on_face} is past this ${k.type}'s ${faces} faces`, "the panel ignores `on_face`", `Name a face below ${faces}`, { ref: "UI-130" }));
+        } else if (d.type === "label" && d.lie && Number.isInteger(d.on_face) && sceneFaceCorners(k, d.on_face) !== 4) {
+          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["lie"] }), `face ${d.on_face} of this ${k.type} has ${sceneFaceCorners(k, d.on_face)} corners, not 4`, "the panel leaves the text undrawn", "Lie the text on a cuboid, a prism, or an extrusion's side, or remove `lie`", { ref: "UI-135" }));
         }
       });
       sceneCount(k, sum);
@@ -2142,6 +2155,12 @@ export function checkScene3d(doc, problems) {
       }
       if (k.type === "label" && "at" in k) {
         problems.push(err("scene3d", here(at, { property: ["at"] }), "a label in a 3D scene is placed by `position`, not `at`", "the panel ignores `at`", "Give it a `position`, or `on_face` on a solid", { ref: "UI-130" }));
+      }
+      if (k.type === "label" && k.lie && !("on_face" in k)) {
+        problems.push(err("scene3d", here(at, { property: ["lie"] }), "this label has no face to lie on", "the panel draws it upright at the origin instead", "Give it `on_face` on a solid, or remove `lie`", { ref: "UI-135" }));
+      }
+      if (k.type === "label" && k.lie && "position" in k) {
+        problems.push(err("scene3d", here(at, { property: ["position"] }), "a label that lies on a face takes its quad from that face, not `position`", "the panel ignores `position`", "Remove `position`, or remove `lie`", { ref: "UI-135" }));
       }
       if (k.type === "polyline" && "side" in k && !("lead" in k)) {
         problems.push(err("scene3d", here(at, { property: ["side"] }), "this polyline publishes a side and has no `lead`", "the key is never written", "Add a `lead`, or remove `side`", { ref: "UI-104" }));
