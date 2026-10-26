@@ -1849,9 +1849,9 @@ function checkGroupRepeat(node, path, depth, group, problems) {
 export function checkRepeat(doc, problems) {
   function walkR(node, path, depth, inEach, group) {
     const isRepeat = node.type === "repeat";
-    // schemacheck.js checks types, not ranges: $defs/node_repeat's count, restated.
-    if (isRepeat && !(nodeRepeatCount(node) !== null && node.count <= 16)) {
-      problems.push(err("schema", here(path), "this repeat's count is not a whole number from 0 to 16", "the document is refused", "Write the count as a number from 0 to 16"));
+    // Restated for a caller using checkRepeat alone, without schemacheck's own minimum/maximum.
+    if (isRepeat && !(nodeRepeatCount(node) !== null && node.count <= 127)) {
+      problems.push(err("schema", here(path), "this repeat's count is not a whole number from 0 to 127", "the document is refused", "Write the count as a number from 0 to 127"));
     }
     if (isRepeat && (inEach || (depth && !group))) {
       problems.push(err("schema", here(path), inEach ? "this repeat is inside an `each` list's template" : "this repeat is inside another repeat, outside a shapes group",
