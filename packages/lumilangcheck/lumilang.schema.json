@@ -446,6 +446,100 @@
             "to_bottom"
           ]
         },
+        "gradient_shape": {
+          "description": "The shape of the ramp `gradient_to` ends: `linear` (the default, along `gradient_direction`), `radial` (out from the box's centre, reaching `gradient_to` at the nearer side) or `conic` (one turn clockwise from twelve o'clock). LumiLang's own kernel paints `radial` and `conic`, dithered unless `fill_dither` is false. SPEC.md section 5.",
+          "enum": [
+            "linear",
+            "radial",
+            "conic"
+          ]
+        },
+        "gradient_via": {
+          "description": "A middle stop of the ramp, at `gradient_via_at`: the ramp then has three stops. Needs `gradient_to`. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "gradient_via_at": {
+          "description": "Where `gradient_via` sits along the ramp, a percentage (default 50). SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "fill_dither": {
+          "description": "Whether a ramp that LumiLang's kernel paints is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Needs a ramp. SPEC.md section 5.",
+          "type": "boolean"
+        },
+        "fill_grain": {
+          "description": "Grain: luminance noise of this percentage over the fill, a hash of the pixel's place in the box and `fill_seed`, so a render repeats. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "fill_seed": {
+          "description": "Seeds `fill_grain` (default 0): two grained fills differ by it alone. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "fill_pattern": {
+          "description": "Marks drawn in `fill_color` over the fill by LumiLang's own kernel, one node and no repeat: `lines` (parallel, at `fill_angle`), `grid` (lines and the set 90 degrees on), `streaks` (brushed metal: each row, or column at 90, takes an intensity from a hash of its place and `fill_seed`), `rings` (concentric about the centre), `spokes` (`fill_count` rays from the centre), `dots` (a grid of dots) or `dither` (an ordered 4x4 halftone). On a 1-bit panel they are the ink. SPEC.md section 5.",
+          "enum": [
+            "lines",
+            "grid",
+            "streaks",
+            "rings",
+            "spokes",
+            "dots",
+            "dither"
+          ]
+        },
+        "fill_level": {
+          "description": "How much of the fill the marks cover, a percentage (default 25): a line's width, a dot's area, a halftone's density, a streak's depth. Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "fill_pitch": {
+          "description": "The marks' spacing, pixels or millimetres, 2 to 64 pixels once resolved (default 6 px): between lines, rings or dots. A `dither` halftone is always a 4 pixel cell, `spokes` are spaced by `fill_count`. Needs `fill_pattern`. SPEC.md section 5.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 64
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "fill_angle": {
+          "description": "The direction of `lines`, `grid` and `streaks` in degrees: 0 horizontal, 45 rising (the default), 90 vertical, 135 falling. Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "enum": [
+            0,
+            45,
+            90,
+            135
+          ]
+        },
+        "fill_jitter": {
+          "description": "How far a line, ring or streak strays from its even place, a percentage of `fill_pitch` taken from a hash of its index and `fill_seed` (default 0). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fill_alpha": {
+          "description": "How opaque the marks paint over the fill, a percentage (default 100). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "fill_count": {
+          "description": "How many rays `spokes` draws about the centre (default 16). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 128
+        },
         "color": {
           "$ref": "#/$defs/colour"
         },
@@ -752,6 +846,100 @@
             "to_right",
             "to_bottom"
           ]
+        },
+        "gradient_shape": {
+          "description": "The shape of the ramp `gradient_to` ends: `linear` (the default, along `gradient_direction`), `radial` (out from the box's centre, reaching `gradient_to` at the nearer side) or `conic` (one turn clockwise from twelve o'clock). LumiLang's own kernel paints `radial` and `conic`, dithered unless `fill_dither` is false. SPEC.md section 5.",
+          "enum": [
+            "linear",
+            "radial",
+            "conic"
+          ]
+        },
+        "gradient_via": {
+          "description": "A middle stop of the ramp, at `gradient_via_at`: the ramp then has three stops. Needs `gradient_to`. SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "gradient_via_at": {
+          "description": "Where `gradient_via` sits along the ramp, a percentage (default 50). SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "fill_dither": {
+          "description": "Whether a ramp that LumiLang's kernel paints is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Needs a ramp. SPEC.md section 5.",
+          "type": "boolean"
+        },
+        "fill_grain": {
+          "description": "Grain: luminance noise of this percentage over the fill, a hash of the pixel's place in the box and `fill_seed`, so a render repeats. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "fill_seed": {
+          "description": "Seeds `fill_grain` (default 0): two grained fills differ by it alone. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "fill_pattern": {
+          "description": "Marks drawn in `fill_color` over the fill by LumiLang's own kernel, one node and no repeat: `lines` (parallel, at `fill_angle`), `grid` (lines and the set 90 degrees on), `streaks` (brushed metal: each row, or column at 90, takes an intensity from a hash of its place and `fill_seed`), `rings` (concentric about the centre), `spokes` (`fill_count` rays from the centre), `dots` (a grid of dots) or `dither` (an ordered 4x4 halftone). On a 1-bit panel they are the ink. SPEC.md section 5.",
+          "enum": [
+            "lines",
+            "grid",
+            "streaks",
+            "rings",
+            "spokes",
+            "dots",
+            "dither"
+          ]
+        },
+        "fill_level": {
+          "description": "How much of the fill the marks cover, a percentage (default 25): a line's width, a dot's area, a halftone's density, a streak's depth. Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "fill_pitch": {
+          "description": "The marks' spacing, pixels or millimetres, 2 to 64 pixels once resolved (default 6 px): between lines, rings or dots. A `dither` halftone is always a 4 pixel cell, `spokes` are spaced by `fill_count`. Needs `fill_pattern`. SPEC.md section 5.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 64
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "fill_angle": {
+          "description": "The direction of `lines`, `grid` and `streaks` in degrees: 0 horizontal, 45 rising (the default), 90 vertical, 135 falling. Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "enum": [
+            0,
+            45,
+            90,
+            135
+          ]
+        },
+        "fill_jitter": {
+          "description": "How far a line, ring or streak strays from its even place, a percentage of `fill_pitch` taken from a hash of its index and `fill_seed` (default 0). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fill_alpha": {
+          "description": "How opaque the marks paint over the fill, a percentage (default 100). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "fill_count": {
+          "description": "How many rays `spokes` draws about the centre (default 16). Needs `fill_pattern`. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 128
         },
         "color": {
           "$ref": "#/$defs/colour"

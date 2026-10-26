@@ -681,9 +681,26 @@ function capabilityNode(doc, man, path, n, features, problems) {
   }
 }
 
+/* A fill the panel's image was built without: `fill_ramp` for the keys, `fill_pattern` for the conic ramp and every pattern. @req UI-134 */
+function capabilityFill(doc, features, problems) {
+  if (!features) return;
+  for (const [name, body] of Object.entries(doc.classes || {})) {
+    for (const [, view] of paintViews(body)) {
+      const wants = !FILL_KEYS.some((k) => k in view) ? null : view.gradient_shape === "conic" || "fill_pattern" in view ? "fill_pattern" : "fill_ramp";
+      if (wants && !features.has(wants) && !(wants === "fill_ramp" && features.has("fill_pattern"))) {
+        const what = wants === "fill_pattern" ? "uses the conic ramp or a `fill_pattern`" : "paints a fill from its place";
+        problems.push(styleFinding(err, "capability", name, `${what}, which this panel's image lacks (${wants})`, "the document is refused",
+          wants === "fill_pattern" ? "Use a linear or radial ramp, or target a panel with patterns" : "Use a plain `gradient_to`, or target a panel with fills"));
+        break;
+      }
+    }
+  }
+}
+
 export function checkCapability(doc, man, problems) {
   capabilityStyles(doc, man, problems);
   const features = man.features == null ? null : new Set(man.features);
+  capabilityFill(doc, features, problems);
   if (doc.layers && doc.layers.length && features && !features.has("layers")) {
     problems.push(err("capability", here("layers"), "this panel has no layers", "the sheets and pop-ups would never show", "Put the layers' content on the main screen"));
   }
@@ -833,15 +850,16 @@ function eachWindow(node, classes = {}) {
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 384, button: 480,
   bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
-export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 64, at_attribute: 128, at_box: 80 };
+export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 64, at_attribute: 128, at_box: 80, fill: 40 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
 export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
   bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
-export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 112, at_attribute: 224, at_box: 96 };
+export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 112, at_attribute: 224, at_box: 96, fill: 64 };
 let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
 const hasCols = (o) => states(o, "columns", (v) => typeof v === "number");
+const hasFill = (o) => !!o && (FILL_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && FILL_KEYS.some((k) => k in p)));
 
 /* Every class a `class` names, every branch of a conditional one: a ceiling must not depend on the state. */
 function namedClasses(ref, out = []) {
@@ -913,6 +931,7 @@ function cost(node, classes) {
   if (node.type === "label") bytes += textBytes(node.text);
   bytes += hitBytes(node.hit);
   bytes += atBytes(node);
+  if (nodeOrClassStates(node, classes, hasFill)) bytes += table.budget.fill;
   if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += table.node.label + textBytes(node.text); }
   const cell = nodeOrClassStates(node, classes, hasCols) ? table.budget.grid_cell : 0;
   const outerBox = atBoxCharged;   // this node is the box its children's `at` pay a record to
@@ -2300,8 +2319,9 @@ function checkLineStyleRefs(doc, problems) {
     }
   }
   for (const [name, body] of Object.entries(doc.classes || {})) {
-    if (LINE_KEYS.some((k) => k in body) && !lineClasses.has(name)) {
-      problems.push(styleFinding(info, "line", name, `sets ${LINE_KEYS.filter((k) => k in body).join(", ")}, and no line or polygon uses it`,
+    const keys = LINE_KEYS.filter((k) => k in body && !(k === "fill_color" && "fill_pattern" in body));   /* a pattern's ink is a box's */
+    if (keys.length && !lineClasses.has(name)) {
+      problems.push(styleFinding(info, "line", name, `sets ${keys.join(", ")}, and no line or polygon uses it`,
         "those properties do nothing", "Delete them, or use the class on a line"));
     }
   }
@@ -2423,6 +2443,50 @@ export function checkGrad(doc, problems) {
     if ("gradient_to" in body && !("background_color" in body) && !fillClasses.has(name)) {
       problems.push(styleFinding(warn, "gradient", name, "sets `gradient_to` and no `background_color`", "the gradient has no near colour to start from", "Add `background_color`"));
     }
+  }
+}
+
+// --- procedural fill (UI-134) ---------------------------------------------------
+
+const PATTERN_PARAMS = ["fill_level", "fill_pitch", "fill_angle", "fill_jitter", "fill_alpha", "fill_count"];
+const FILL_KEYS = ["gradient_shape", "gradient_via", "gradient_via_at", "fill_dither", "fill_grain", "fill_seed", "fill_pattern", ...PATTERN_PARAMS];
+
+/* A class's keys read together: its own, then each size class's patch over them. */
+function paintViews(body) {
+  const views = [["", body]];
+  for (const [cond, patch] of Object.entries(body.when || {})) {
+    if (patch && typeof patch === "object") views.push([` when ${cond}`, { ...body, ...patch }]);
+  }
+  return views;
+}
+
+function checkFillKeys(name, where, v, problems) {
+  const say = (what, why, fix) => problems.push(styleFinding(warn, "fill", name, `${what}${where}`, why, fix));
+  const ramp = "gradient_to" in v;
+  const shaped = v.gradient_shape === "radial" || v.gradient_shape === "conic";
+  if (("gradient_via" in v || shaped || "fill_dither" in v) && !ramp) {
+    const key = "gradient_via" in v ? "gradient_via" : shaped ? "gradient_shape" : "fill_dither";
+    say(`sets \`${key}\` and no \`gradient_to\``, "a ramp with one end draws flat", "Add `gradient_to`");
+  }
+  if ("gradient_via_at" in v && !("gradient_via" in v)) {
+    say("sets `gradient_via_at` and no `gradient_via`", "the stop it places does not exist", "Add `gradient_via`");
+  }
+  if ("fill_seed" in v && !v.fill_grain && !("fill_pattern" in v)) say("sets `fill_seed` and no `fill_grain`", "nothing is grained, so the seed is unused", "Add `fill_grain`");
+  const absent = PATTERN_PARAMS.filter((k) => k in v);
+  if (absent.length && !("fill_pattern" in v)) {
+    say(`sets \`${absent[0]}\` and no \`fill_pattern\``, "there are no marks to size", "Add `fill_pattern`");
+  } else if ("fill_angle" in v && !["lines", "grid", "streaks"].includes(v.fill_pattern)) {
+    say(`sets \`fill_angle\` on \`${v.fill_pattern}\``, "only lines, grid and streaks have a direction", "Remove `fill_angle`");
+  }
+  if (FILL_KEYS.some((k) => k in v) && !("background_color" in v) && !ramp) {   /* a ramp with no near colour is checkGrad's */
+    say("paints a fill and sets no `background_color`", "the fill has no near colour to start from", "Add `background_color`");
+  }
+}
+
+export function checkPaint(doc, problems) {
+  for (const [name, body] of Object.entries(doc.classes || {})) {
+    if (!FILL_KEYS.some((k) => k in body) && !Object.values(body.when || {}).some((p) => p && FILL_KEYS.some((k) => k in p))) continue;
+    for (const [where, view] of paintViews(body)) checkFillKeys(name, where, view, problems);
   }
 }
 
@@ -3720,6 +3784,7 @@ export function check(notes, opts = {}) {
   checkShapes(doc, problems);
   checkAt(doc, problems);
   checkGrad(doc, problems);
+  checkPaint(doc, problems);
   checkRoute(doc, problems);
   checkLayers(doc, problems);
   checkInput(doc, problems);
