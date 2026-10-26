@@ -73,4 +73,5 @@ assert.ok(errors(doc([{ ...house[0], children: [tag({ on_face: 1, lie: true, pos
 const capExtrusion = { type: "extrusion", class: "wall", position: [6, 0, 0], size: [2], points: [[0, 0], [1, 0], [0, 1]] };
 assert.ok(errors(doc([{ ...capExtrusion, children: [tag({ on_face: 3, lie: true })] }])).some((m) => m.includes("has 3 corners, not 4")), "`lie` on a triangular extrusion end cap");
 assert.deepEqual(errors(doc([{ ...capExtrusion, children: [tag({ on_face: 0, lie: true })] }])), [], "`lie` on an extrusion's rectangular side");
+assert.ok(errors(doc([{ ...house[0], children: [tag({ on_face: 4, lie: true })] }])).some((m) => m.includes("is level, with no")), "`lie` on a cuboid's level top");
 console.log("test_scene3d: ok");

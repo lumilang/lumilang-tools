@@ -2113,6 +2113,12 @@ function sceneFaceCorners(k, index) {
   return 4;
 }
 
+/** Whether a solid's face at `index` is level (every corner one world z): a cuboid's top, index 4, the only one
+ * among the solids UI-135 reads today - `lie` has no "up" of its own there (lumilang_scene3d.inc's s3_face_level()). */
+function sceneFaceLevel(k, index) {
+  return k.type === "cuboid" && index === 4;
+}
+
 /** A `camera` group holds only 3D items, boxes and labels, within the panel's limits; a 3D item sits in one; a label is
  * placed by `at` outside one, by `position` in one, or lies flat in a solid's face with `lie`; a `hit_items` target
  * names a 3D item and takes a press.
@@ -2143,6 +2149,8 @@ export function checkScene3d(doc, problems) {
           problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["on_face"] }), `face ${d.on_face} is past this ${k.type}'s ${faces} faces`, "the panel ignores `on_face`", `Name a face below ${faces}`, { ref: "UI-130" }));
         } else if (d.type === "label" && d.lie && Number.isInteger(d.on_face) && sceneFaceCorners(k, d.on_face) !== 4) {
           problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["lie"] }), `face ${d.on_face} of this ${k.type} has ${sceneFaceCorners(k, d.on_face)} corners, not 4`, "the panel leaves the text undrawn", "Lie the text on a cuboid, a prism, or an extrusion's side, or remove `lie`", { ref: "UI-135" }));
+        } else if (d.type === "label" && d.lie && sceneFaceLevel(k, d.on_face)) {
+          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["lie"] }), `face ${d.on_face} of this ${k.type} is level, with no "up" of its own`, "the panel leaves the text undrawn", "Lie the text on a side face, not the top", { ref: "UI-135" }));
         }
       });
       sceneCount(k, sum);
