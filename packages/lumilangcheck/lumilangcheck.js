@@ -2096,15 +2096,16 @@ const SCENE_ITEMS_MAX = 4096, SCENE_VERTICES_MAX = 1024 * 2 * 16, SCENE_FACES_MA
 function sceneCount(k, sum) {
   const p = Array.isArray(k.points) ? Math.min(k.points.length, 16) : 0;
   const [v, f] = k.cast && SCENE_SOLIDS.has(k.type) ? [k.type === "cuboid" ? 8 : k.type === "prism" ? 6 : 2 * p, 1]
-    : { cuboid: [8, 5], prism: [6, 2], extrusion: [2 * p, p + 2], face: [p, 1], box: [1, 0] }[k.type] ?? [p, 0];
+    : { cuboid: [8, 5], prism: [6, 2], extrusion: [2 * p, p + 2], face: [p, 1], box: [1, 0], label: [1, 0] }[k.type] ?? [p, 0];
   sum.items++;
   sum.vertices += v + (k.type === "polyline" && Array.isArray(k.lead) ? 2 : 0);
   sum.faces += f;
   for (const c of k.children || []) sceneCount(c, sum);
 }
 
-/** A `camera` group holds only 3D items and boxes, within the panel's limits; a 3D item sits in one; a `hit_items`
- * target names a 3D item and takes a press. @req UI-104 */
+/** A `camera` group holds only 3D items, boxes and labels, within the panel's limits; a 3D item sits in one; a label is
+ * placed by `at` outside one and by `position` in one; a `hit_items` target names a 3D item and takes a press.
+ * @req UI-104 @req UI-130 */
 export function checkScene3d(doc, problems) {
   const styles = doc.classes || {}, items = new Set();
   const inner = (kids, path, fn) => (kids || []).forEach((k, i) => { fn(k, `${path}/${i}`); inner(k.children, `${path}/${i}`, fn); });
@@ -2113,12 +2114,24 @@ export function checkScene3d(doc, problems) {
     if (SCENE_TYPES.has(n.type) && !scenes.some((s) => path.startsWith(s))) {
       problems.push(err("scene3d", here(path), `a ${n.type} is drawn only in a shapes group with a \`camera\``, "the document is refused", "Move it into a 3D scene's group", { ref: "UI-104" }));
     }
+    if (n.type === "label" && ("position" in n || "on_face" in n) && !scenes.some((s) => path.startsWith(s))) {
+      problems.push(err("scene3d", here(path, { property: ["position" in n ? "position" : "on_face"] }), "a label is placed by `position` or `on_face` only in a shapes group with a `camera`", "the panel centres it on `at`", "Place it with `at`, or move it into a 3D scene", { ref: "UI-130" }));
+    }
     if (n.type !== "shapes" || !isObj(n.camera)) continue;
     const sum = { items: 0, vertices: 0, faces: 0 }, ramps = new Set();
     (n.children || []).forEach((k, i) => {
-      if (!SCENE_TYPES.has(k.type) && k.type !== "box") {
-        problems.push(err("scene3d", here(`${path}/${i}`), `a 3D scene draws cuboid, prism, extrusion, face, polyline and box, not ${k.type}`, "the panel leaves it out", "Draw it as one of those, or in a group of its own", { ref: "UI-104" }));
+      if (!SCENE_TYPES.has(k.type) && k.type !== "box" && k.type !== "label") {
+        problems.push(err("scene3d", here(`${path}/${i}`), `a 3D scene draws cuboid, prism, extrusion, face, polyline, box and label, not ${k.type}`, "the panel leaves it out", "Draw it as one of those, or in a group of its own", { ref: "UI-104" }));
       }
+      if (k.type === "label" && "on_face" in k) {
+        problems.push(err("scene3d", here(`${path}/${i}`, { property: ["on_face"] }), "a top-level label has no solid whose face it shows with", "the panel ignores `on_face`", "Make it a solid's child, or remove `on_face`", { ref: "UI-130" }));
+      }
+      const faces = k.cast ? 0 : { cuboid: 5, prism: 2, extrusion: Math.min((k.points || []).length, 16) + 2 }[k.type] ?? 0;
+      (SCENE_SOLIDS.has(k.type) ? k.children || [] : []).forEach((d, j) => {
+        if (d.type === "label" && d.on_face >= faces) {
+          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["on_face"] }), `face ${d.on_face} is past this ${k.type}'s ${faces} faces`, "the panel ignores `on_face`", `Name a face below ${faces}`, { ref: "UI-130" }));
+        }
+      });
       sceneCount(k, sum);
     });
     inner(n.children, path, (k, at) => {
@@ -2126,6 +2139,9 @@ export function checkScene3d(doc, problems) {
       if (k.type !== "polyline" && k.type !== "box") for (const r of styleRefs(k)) if (isRamp(styles, r)) ramps.add(r);
       if (k.type === "polyline" && !("lead" in k) && (k.points || []).length < 2) {
         problems.push(err("scene3d", here(at, { property: ["points"] }), "this polyline has one point and no `lead`", "nothing is drawn", "Give it a second point, or a `lead`", { ref: "UI-104" }));
+      }
+      if (k.type === "label" && "at" in k) {
+        problems.push(err("scene3d", here(at, { property: ["at"] }), "a label in a 3D scene is placed by `position`, not `at`", "the panel ignores `at`", "Give it a `position`, or `on_face` on a solid", { ref: "UI-130" }));
       }
       if (k.type === "polyline" && "side" in k && !("lead" in k)) {
         problems.push(err("scene3d", here(at, { property: ["side"] }), "this polyline publishes a side and has no `lead`", "the key is never written", "Add a `lead`, or remove `side`", { ref: "UI-104" }));

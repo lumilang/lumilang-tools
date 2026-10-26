@@ -53,4 +53,16 @@ const off = doc(house); off.root.children[0].camera.at = [50, -2e6];
 assert.ok(errors(off).some((m) => m.includes("below the least value, -1000")), "an `at` past -1000");
 const edge = doc(house); edge.root.children[0].camera.scale = [1000, 1000]; edge.root.children[0].camera.at = [-1000, 1000];
 assert.deepEqual(errors(edge), [], "1000 and -1000 are the edges, allowed");
+const tag = (extra) => ({ type: "label", text: { $: "kw_txt" }, ...extra });
+assert.deepEqual(errors(doc([{ ...house[0], children: [tag({ on_face: 1 }), tag({ on_face: 4, position: [0, 0, 4.2] })] },
+  tag({ position: [0, 0, { $: "lift" }] }), tag({})])), [], "labels on a solid's face, at a bound world point and at the origin (UI-130)");
+assert.ok(errors(doc([tag({ at: [50, 50] })])).some((m) => m.includes("placed by `position`, not `at`")), "a scene label's `at`");
+assert.ok(errors({ lumilang: 1, id: "s", root: { type: "shapes", width: "fill", height: "fill", children: [tag({ position: [0, 0, 0] })] } })
+  .some((m) => m.includes("only in a shapes group with a `camera`")), "a 2D label's `position`");
+assert.ok(errors(doc([{ ...house[0], children: [tag({ on_face: 18 })] }])).length, "a face index past any solid's");
+assert.ok(errors(doc([{ ...house[0], children: [tag({ on_face: 5 })] }])).some((m) => m.includes("face 5 is past this cuboid's 5 faces")), "a face index past a cuboid's");
+assert.ok(errors(doc([tag({ on_face: 0 })])).some((m) => m.includes("no solid whose face")), "a top-level label's `on_face`");
+assert.ok(errors(doc([tag({ position: [0, 0] })])).length, "a point of two coordinates");
+assert.ok(errors(doc([{ type: "box", position: [0, 0, 0], children: [tag({})] }])).length, "a box holds boxes, not labels");
+assert.ok(errors(doc(Array.from({ length: 4097 }, () => tag({ text: "x" })))).some((m) => m.includes("4097 items, past the panel's 4096")), "labels count as items");
 console.log("test_scene3d: ok");
