@@ -42,10 +42,10 @@ refused(doc([...full, cell({ at: [50, 50] })]), /^this group draws 1025 shapes, 
 const wide = (n) => [outer(Array.from({ length: n }, () => inner([cell()], { count: 1 })), { count: 16 })];
 assert.deepEqual(errors(doc(wide(15))), []);
 refused(doc(wide(16)), /^this group's repeats make 256 copies, past the panel's 255: the panel draws none of it$/);
-// The schema's own ceiling on one repeat's own count, restated: 0 to 127 inclusive, same as a flat repeat.
+// The schema's own ceiling on one repeat's own count, restated: 0 to 255 inclusive, same as a flat repeat.
 const single = (count) => doc([{ type: "repeat", count, children: [cell()] }]);
-assert.deepEqual(errors(single(127)), []);
-refused(single(128), /^128 is above the greatest value, 127: /);
+assert.deepEqual(errors(single(255)), []);
+refused(single(256), /^256 is above the greatest value, 255: /);
 
 // Inside a component, `as` and `<as>_total` stay the repeat's own, not the instance's state keys (#3187).
 const burst = (expr, params = {}) => ({ lumilang: 1, id: "as_scope",

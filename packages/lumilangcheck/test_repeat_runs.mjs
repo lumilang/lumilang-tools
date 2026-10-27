@@ -41,11 +41,10 @@ assert.match(ticks[0].fix, /at\.1: "4 \+ i \* 6"$/);
 const ticksAsRepeat = box([{ type: "repeat", count: 16, children: [tick({ expr: "4 + i * 6" })] }]);
 assert.deepEqual(check(ticksAsRepeat).filter((f) => f.severity !== "info"), []);
 
-// The schema's own ceiling, restated: 0 to 127 inclusive (display-fleet UI-51). Not 255: a repeat of
-// component instances keeps its count in lumilang_scope_t.total, an int8_t.
+// The schema's own ceiling, restated: 0 to 255 inclusive (display-fleet UI-51).
 const repeatOf = (count) => box([{ type: "repeat", count, children: [tick({ expr: "4 + i * 6" })] }]);
-assert.deepEqual(check(repeatOf(127)).filter((f) => f.severity === "error"), [], "127 is in range");
-assert.ok(check(repeatOf(128)).some((f) => f.severity === "error" && /^128 is above the greatest value, 127: /.test(f.message)), "128 is refused");
+assert.deepEqual(check(repeatOf(255)).filter((f) => f.severity === "error"), [], "255 is in range");
+assert.ok(check(repeatOf(256)).some((f) => f.severity === "error" && /^256 is above the greatest value, 255: /.test(f.message)), "256 is refused");
 
 // Key order does not matter, and a falling step is written as a subtraction.
 const falling = notes(grid(40, (i) => (i % 2 ? { width: 4, at: [99 - i * 2.5, 4], type: "box", class: "dot" } : dot(99 - i * 2.5, { width: 4 }))));

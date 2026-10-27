@@ -202,7 +202,7 @@ class Expander {
   }
 
   unroll(sc, rep, out, at, j) {
-    const count = Number.isInteger(rep.count) ? Math.max(0, Math.min(127, rep.count)) : 0;
+    const count = Number.isInteger(rep.count) ? Math.max(0, Math.min(255, rep.count)) : 0;
     const kids = Array.isArray(rep.children) ? rep.children : [];
     for (let i = 0; i < count; i++) {
       const copy = { ...sc, sub: i, total: count, counted: true };
