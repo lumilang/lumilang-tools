@@ -29,6 +29,10 @@
       "types": "./types/lumilangwalk.d.ts",
       "default": "./lumilangwalk.js"
     },
+    "./lumilangfix": {
+      "types": "./types/lumilangfix.d.ts",
+      "default": "./lumilangfix.js"
+    },
     "./fixops": {
       "types": "./types/fixops.d.ts",
       "default": "./fixops.js"

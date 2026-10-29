@@ -13,6 +13,7 @@
     "schemacheck.js",
     "lumilangwords.js",
     "fixops.js",
+    "lumilangfix.js",
     "data.js",
     "lumilanglib.js",
     "libload.js",

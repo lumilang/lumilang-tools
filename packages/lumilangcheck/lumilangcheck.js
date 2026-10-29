@@ -8,7 +8,7 @@ import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeE
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
-import { keepApplicable } from "./fixops.js";
+import { keepApplicable, pointerOfPath, pointerOf } from "./fixops.js";
 import { editDistance } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
@@ -1228,7 +1228,17 @@ function checkSetReads(doc, declared, problems) {
   }
 }
 
-function checkNodeBindings(path, n, inside, repeatNames, declared, state, problems) {
+/** The list item fields of the `each` over `listKey`: the members its items carry in the state. */
+const itemFieldCache = new WeakMap();
+function itemFields(state, listKey) {
+  const list = state?.[listKey];
+  if (!Array.isArray(list)) return new Set();
+  if (!itemFieldCache.has(list)) itemFieldCache.set(list, new Set(list.flatMap((item) => (isObj(item) ? Object.keys(item) : []))));
+  return itemFieldCache.get(list);
+}
+
+function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, problems) {
+  const inside = eachKey !== undefined;
   checkExprNumbers(path, n, repeatNames, problems);
   for (const { prop, key, property, token } of bindingsOf(n)) {
     const at = here(path, token ? { property, token } : { property });
@@ -1237,7 +1247,12 @@ function checkNodeBindings(path, n, inside, repeatNames, declared, state, proble
       continue;
     }
     if (repeatNames.has(key)) continue;
-    if (state != null && !declared.has(key)) problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", undeclaredFix(key, declared)));
+    if (state != null && !declared.has(key)) {
+      if (inside && itemFields(state, eachKey).has(key)) {
+        problems.push(err("binding", at, `'${prop}' reads '${key}', which is a field of each list item`, "without the dot it names a state key, and there is none", `Write '.${key}'`,
+          { data: { code: "each-field", name: key }, fixLater: { op: "replace", property: [...property, "$"], value: `.${key}`, safe: true } }));
+      } else problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", undeclaredFix(key, declared)));
+    }
   }
 }
 
@@ -1255,15 +1270,16 @@ export function checkBindings(doc, state, problems) {
       }
     });
   }
-  const scoped = new Set();
   for (const [rootPath, root] of roots(doc)) {
+    const eaches = [];   // the `each` nodes around the node walked, innermost last: [path, the list it reads]
     for (const [path, n, repeatNames] of walkNames(root, rootPath, new Map(), declared, state, problems)) {
-      const inside = [...scoped].some((s) => path.startsWith(s + "/"));
+      while (eaches.length && !path.startsWith(`${eaches.at(-1)[0]}/`)) eaches.pop();
+      const enclosing = eaches.at(-1);
       if ("each" in n) {
-        scoped.add(path);
+        eaches.push([path, n.each.$]);
         checkEach(path, n, declared, state, problems);
       }
-      checkNodeBindings(path, n, inside, repeatNames, declared, state, problems);
+      checkNodeBindings(path, n, enclosing?.[1], repeatNames, declared, state, problems);
     }
   }
   (doc.layers || []).forEach((layer, i) => {
@@ -1369,17 +1385,32 @@ export function checkShared(doc, problems) {
 
 // --- ids ----------------------------------------------------------------
 
+/** `base` if no node uses it, else `base_2`, `base_3` and so on. */
+function freshId(base, taken) {
+  let id = base, count = 2;
+  while (taken.has(id)) id = `${base}_${count++}`;
+  taken.add(id);
+  return id;
+}
+
 export function checkIds(doc, problems) {
   const seen = new Map();
   (doc.layers || []).forEach((layer, i) => seen.set(layer.id, `layers/${i}`));
+  let taken = null;   // every id the document uses, built when the first one is wanted
+  const fresh = (base) => freshId(base, taken ??= new Set([...(doc.layers || []).map((layer) => layer.id), ...[...walkDoc(doc)].map(([, n]) => n.id)].filter((id) => typeof id === "string")));
   for (const [path, n] of walkDoc(doc)) {
     if (!("id" in n)) {
-      if (n.on) problems.push(err("schema", here(path), "this node has `on` actions and no `id`", "the panel cannot say which node sent an event", "Give it an `id`"));
+      if (n.on) {
+        const id = fresh(typeof n.type === "string" ? n.type : "node");
+        problems.push(err("schema", here(path), "this node has `on` actions and no `id`", "the panel cannot say which node sent an event", `Give it an \`id\`, such as "${id}"`,
+          { fixLater: { op: "add", property: ["id"], value: id } }));
+      }
       continue;
     }
     if (seen.has(n.id)) {
-      problems.push(err("schema", here(path, { property: ["id"] }), `the id '${n.id}' is also used at ${seen.get(n.id)}`, "events and routes cannot tell the two apart", "Give each node its own id",
-        { related: { path: seen.get(n.id), property: ["id"] }, data: { code: "duplicate-id", id: n.id } }));
+      const id = fresh(String(n.id));
+      problems.push(err("schema", here(path, { property: ["id"] }), `the id '${n.id}' is also used at ${seen.get(n.id)}`, "events and routes cannot tell the two apart", `Give each node its own id, such as "${id}"`,
+        { related: { path: seen.get(n.id), property: ["id"] }, data: { code: "duplicate-id", id: n.id }, fixLater: { op: "replace", property: ["id"], value: id } }));
     }
     seen.set(n.id, path);
   }
@@ -2649,7 +2680,7 @@ function checkCoordNumbers(doc, problems) {
         if (typeof c === "number" && !Number.isFinite(c)) {
           problems.push(err("schema", loc, `${c} is not a finite number`, "the document is refused", "Write a plain number"));
         } else if (typeof c === "number" && name !== "angle" && decimals(c) > 2) {
-          problems.push(err("schema", loc, `${c} has more than two decimals`, "the panel draws whole pixels, so the rest is lost", `Round it to ${Number(c.toFixed(2))}`));
+          problems.push(err("schema", loc, `${c} has more than two decimals`, "the panel draws whole pixels, so the rest is lost", `Round it to ${Number(c.toFixed(2))}`, { fixLater: { op: "replace", property: [...head, seg], value: Number(c.toFixed(2)), safe: true } }));
         } else if (c && typeof c === "object" && typeof c.expr === "string" && Object.keys(c).length === 1) {
           const m = PLAIN_NUMBER.exec(c.expr), v = m && Number(m[1]);
           const top = name === "radius" ? 50 : name === "angle" ? Infinity : 100;
@@ -3957,9 +3988,10 @@ function relocate(f, origin) {
   const path = [o.path, ...segs.slice(n)].join("/");
   const tail = String(f.where ?? "").startsWith(f.path) ? f.where.slice(f.path.length) : "";
   const out = { ...f, path, where: path + tail + (o.instance ? ` (in ${o.instance})` : "") };
-  if (out.fix_ops && (path !== nodePathSegs(f.path).join("/") || o.instance)) {   // a fix is for the document as written, where this node is not
+  if ((out.fix_ops || out.fixLater) && (path !== nodePathSegs(f.path).join("/") || o.instance)) {   // a fix is for the document as written, where this node is not
     delete out.fix_ops;
     delete out.fix_safe;
+    delete out.fixLater;
   }
   if (f.related?.path) out.related = relocate(f.related, origin);
   return out;
@@ -3974,7 +4006,7 @@ function relocateOwn(f, written, owned) {
   let out = f;
   if (hit) {
     const path = `components/${hit[0]}/classes/${hit[1]}${q ? f.path.slice(`classes/${q}`.length) : ""}`;
-    const { style, ...rest } = f;
+    const { style, fix_ops: movedOps, fix_safe: movedSafe, fixLater: movedLater, ...rest } = f;   // a fix is for the style under its old name
     out = { ...rest, path, where: path + (q && String(f.where).startsWith(f.path) ? f.where.slice(f.path.length) : "") };
   }
   for (const [c, cls] of owned) {
@@ -4027,7 +4059,7 @@ function relocateLib(f, origin) {
   const m = /^components\/([^/]+)/.exec(f.path ?? "");
   const o = m ? origin.components.get(m[1]) : f.style ? origin.classes.get(f.style) : null;
   if (!o) return f;
-  const { style, property, token, fix_ops: movedOps, fix_safe: movedSafe, ...rest } = f;
+  const { style, property, token, fix_ops: movedOps, fix_safe: movedSafe, fixLater: movedLater, ...rest } = f;
   const tail = m && typeof f.where === "string" ? f.where.slice(m[0].length) : "";
   return { ...rest, path: o.at, where: `${o.name}${tail} (${o.lib})` };
 }
@@ -4092,6 +4124,21 @@ export function checkText(text, opts = {}) {
  * `icons` (a provider's icon list, `[{name, w, h}]`, so the names an `icons.provider` serves are checked). */
 export function check(notes, opts = {}) {
   const written = dropNotes(notes);
+  return withFixOps(written, checkRaw(written, opts.state ? { ...opts, state: dropNotes(opts.state) } : opts));
+}
+
+/** Each finding that names its fix (`fixLater`) as a ready doc_patch operation on `doc`, `fix_ops`, with `fix_safe` where the change cannot alter what was meant; an operation that does not apply to `doc` is dropped. */
+function withFixOps(doc, findings) {
+  const kept = findings.map((finding) => {
+    if (!finding.fixLater) return finding;
+    const { fixLater, ...rest } = finding;
+    const { op, property, value, safe = false } = fixLater;
+    const place = op === "add" ? pointerOfPath(doc, finding.path, property.slice(0, -1)) : pointerOfPath(doc, finding.path, property);
+    if (place === null) return rest;
+    const path = op === "add" ? `${place}${pointerOf([property.at(-1)])}` : place;
+    return { ...rest, fix_ops: [{ op, path, value }], fix_safe: safe };
+  });
+  return isObj(doc) ? keepApplicable(doc, kept) : kept;
   const found = checkRaw(written, opts.state ? { ...opts, state: dropNotes(opts.state) } : opts);
   return isObj(written) ? keepApplicable(written, found) : found;
 }
