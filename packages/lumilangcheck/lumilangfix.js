@@ -1,0 +1,37 @@
+/* `lumilangcheck --fix`: the findings' safe fixes, applied to a document until none is left. A safe fix is one
+ * that cannot alter what the author meant (a kebab-case key written in snake_case, "20px" as 20); every
+ * other fix is offered as `fix_ops` and left to a person or a tool. Deterministic: the same document gives
+ * the same result, and a fixed document gives itself back. A fix whose place an earlier one moved fails to apply and is found again on the next pass. */
+import { check } from "./lumilangcheck.js";
+import { applyOperations } from "./fixops.js";
+
+const MAX_PASSES = 20;
+
+/** `{ doc, changes, rest }`: `doc` with every safe fix applied; `changes` each `{ rule, where, message, fix_ops }`; `rest` the findings left. */
+export function fixDocument(doc, opts = {}) {
+  let current = doc;
+  const changes = [];
+  const seen = new Set();
+  for (let pass = 0; pass < MAX_PASSES; pass++) {
+    const findings = check(current, opts);
+    let applied = 0;
+    for (const finding of findings.filter((f) => f.fix_safe === true && f.fix_ops?.length)) {
+      const next = applyOperations(current, finding.fix_ops);
+      if (next === null) continue;
+      current = next;
+      applied++;
+      changes.push({ rule: finding.rule, where: finding.where, message: finding.message, fix_ops: finding.fix_ops });
+    }
+    const state = JSON.stringify(current);
+    if (!applied || seen.has(state)) return { doc: current, changes, rest: findings };
+    seen.add(state);
+  }
+  return { doc: current, changes, rest: check(current, opts) };
+}
+
+/** `text` re-serialised with its indent, its line ending and its final newline; other layout (a short object written on one line) is not kept. */
+export function writeLike(text, doc) {
+  const indent = /\n([ \t]+)"/.exec(text);
+  const body = JSON.stringify(doc, null, indent ? indent[1] : undefined).replace(/\n/g, text.includes("\r\n") ? "\r\n" : "\n");
+  return /\r?\n$/.test(text) ? `${body}${text.endsWith("\r\n") ? "\r\n" : "\n"}` : body;
+}

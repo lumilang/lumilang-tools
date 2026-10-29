@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* The lumilangcheck command: check() on one document, printed; exit 0 accepted, 1 refused, 2 usage. */
-import { readFileSync } from "node:fs";
-import { checkText, label, line } from "./lumilangcheck.js";
+import { readFileSync, writeFileSync } from "node:fs";
+import { checkText, duplicateKeys, groupUnknownNames, label, line } from "./lumilangcheck.js";
+import { fixDocument, writeLike } from "./lumilangfix.js";
 import { iconIndex } from "./icons.js";
 import { loadLibs } from "./libload.js";
 import { contractProblems } from "./themecontract.js";
 
-const USAGE = `usage: lumilangcheck <document> [--manifest <path>] [--state <path>] [--lib <path>]... [--icons <path>] [--theme-contract <path>] [--still]
+const USAGE = `usage: lumilangcheck <document> [--manifest <path>] [--state <path>] [--lib <path>]... [--icons <path>] [--theme-contract <path>] [--still] [--fix [--dry-run]]
 
 Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepted, 1 refused, 2 usage.
   --manifest  the target device's capability manifest (capability and budget checks)
@@ -14,7 +15,8 @@ Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepte
   --lib       a library directory, a built .lib.json, or a directory of them, for \`use\` (repeatable)
   --icons     the document's provider's icons, a JSON list of {name, w, h}, so the names it serves are checked
   --theme-contract  the target firmware's theme contract (default: the panel's theme-contract.json), whose token names a document may use
-  --still     hold the document to the \`still\` goal without editing it`;
+  --still     hold the document to the \`still\` goal without editing it
+  --fix       apply every safe fix to the document in place and say what changed (--dry-run: say it, change nothing); then check it`;
 
 function report(problems) {
   const fatal = problems.filter((f) => f.severity === "error");
@@ -31,8 +33,22 @@ function report(problems) {
   return 0;
 }
 
+/** Applies the safe fixes to the document file (or only says what it would), printing each change. */
+function fixFile(args, opts, source) {
+  const { stateText, ...rest } = opts;
+  let doc, state = null;
+  try { doc = JSON.parse(source); if (stateText) state = JSON.parse(stateText); } catch { return; }   // checkText names the parse fault
+  if (duplicateKeys(source).length) return;   // a member said twice is refused first: the parsed copy no longer shows it
+  const { doc: fixed, changes } = fixDocument(doc, state ? { ...rest, state } : rest);
+  for (const change of changes) console.log(`[ FIX  ] ${change.rule.padEnd(11)} ${change.where ?? ""}: ${change.message}. ${change.fix_ops.map(describe).join("; ")}`);
+  console.log(`${args.dryRun ? "would change" : "changed"} ${changes.length} place(s)`);
+  if (changes.length && !args.dryRun) writeFileSync(args.document, writeLike(source, fixed));
+}
+
+const describe = (operation) => (operation.op === "move" ? `moved ${operation.from} to ${operation.path}` : `${operation.op} ${operation.path}${"value" in operation ? ` = ${JSON.stringify(operation.value)}` : ""}`);
+
 function main(argv) {
-  const args = { manifest: null, state: null, still: false, document: null, libs: [], icons: null, themeContract: null };
+  const args = { manifest: null, state: null, still: false, document: null, libs: [], icons: null, themeContract: null, fix: false, dryRun: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--manifest") args.manifest = argv[++i];
@@ -41,6 +57,8 @@ function main(argv) {
     else if (a === "--icons") args.icons = argv[++i];
     else if (a === "--theme-contract") args.themeContract = argv[++i];
     else if (a === "--still") args.still = true;
+    else if (a === "--fix") args.fix = true;
+    else if (a === "--dry-run") args.dryRun = true;
     else if (a === "-h" || a === "--help") { console.log(USAGE); return 0; }
     else if (!args.document) args.document = a;
     else { console.error(`lumilangcheck: unrecognized argument '${a}'`); return 2; }
@@ -55,7 +73,9 @@ function main(argv) {
   const text = (p) => (p ? readFileSync(p, "utf8") : undefined);
   const opts = { manifest: json(args.manifest), stateText: text(args.state), still: args.still, libs: loadLibs(args.libs), icons,
     ...(themeContract ? { themeContract } : {}) };
-  return report(checkText(text(args.document), opts));
+  if (args.dryRun && !args.fix) { console.error("lumilangcheck: --dry-run goes with --fix"); return 2; }
+  if (args.fix) fixFile(args, opts, text(args.document));
+  return report(groupUnknownNames(checkText(text(args.document), opts)));
 }
 
 process.exitCode = main(process.argv.slice(2));
