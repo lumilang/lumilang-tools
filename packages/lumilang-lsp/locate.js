@@ -49,8 +49,12 @@ const FIXABLE = {
   "unknown-property": (c, f, at) => {
     const key = at.prop.children[0];
     const parent = f.path.split("/").slice(0, -1).join("/");
-    const best = closest(f.data.name, propertiesAt(c.data, `#/${parent}`).map((p) => p.name));
-    return { range: span(c.doc, key), message: said(`\`${f.data.name}\` is not a property of this node: ${REFUSED}`, best ? `Did you mean "${best}"?` : f.fix), fixes: rename(c, key, best) };
+    /* A fix the checker words itself (a table word, a move, a near word) stands; only the bare refusal is guessed at here. */
+    const checkerSpoke = f.fix !== "Remove it, or correct its spelling";
+    const [move] = f.fix_ops ?? [];
+    const renamed = f.fix_ops?.length === 1 && move.op === "move" && move.from.slice(0, move.from.lastIndexOf("/")) === move.path.slice(0, move.path.lastIndexOf("/")) ? move.path.slice(move.path.lastIndexOf("/") + 1) : null;
+    const best = renamed ?? (checkerSpoke ? null : closest(f.data.name, propertiesAt(c.data, `#/${parent}`).map((p) => p.name)));
+    return { range: span(c.doc, key), message: said(`\`${f.data.name}\` is not a property of this node: ${REFUSED}`, checkerSpoke ? f.fix : best ? `Did you mean "${best}"?` : f.fix), fixes: rename(c, key, best) };
   },
   enum: (c, f, at) => {
     const options = f.data.options.map(String);

@@ -8,4 +8,5 @@ packages/board-fingerprint/firmware-drives.json
 packages/board-fingerprint/model/corpus-pins.json
 packages/board-fingerprint/vectors/*.json
 !packages/board-fingerprint/vectors/external_pull.json
+packages/.slip-*/
 .slip-*

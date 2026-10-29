@@ -16,6 +16,7 @@
 // on which of `Draft07`/`default.Draft07` exists. A namespace import
 // captures whichever shape is real either way; the fallback below picks it.
 import * as jsonSchemaLibrary from "json-schema-library";
+import { explainError } from "./lumilangwords.js";
 
 const Draft07 = jsonSchemaLibrary.Draft07 || jsonSchemaLibrary.default.Draft07;
 
@@ -34,6 +35,9 @@ let draft = null;
 let steps = new Map();
 /* valueError()'s `$ref` targets, by the schema object naming them. */
 let refs = new WeakMap();
+/* explainError()'s view of the schema: which node types take a key, and the keys a style takes. */
+let kindsByKey = new Map();
+let styleKeys = new Set();
 const PATTERNS = new Map();
 const pattern = (src) => PATTERNS.get(src) ?? PATTERNS.set(src, new RegExp(src, "u")).get(src);
 
@@ -44,6 +48,11 @@ export function init(schema) {
   const defs = schema.$defs ?? {};
   steps = new Map(Object.keys(defs).filter((k) => typeOnly(defs[k], defs)).map((k) => [`#/$defs/${k}`, new Map()]));
   refs = new WeakMap();
+  styleKeys = new Set(Object.keys(defs.style?.properties ?? {}));
+  kindsByKey = new Map();
+  for (const [name, def] of Object.entries(defs).filter(([name]) => name.startsWith("node_"))) {
+    for (const key of Object.keys(def.properties ?? {})) kindsByKey.set(key, [...(kindsByKey.get(key) ?? []), name.slice("node_".length)]);
+  }
 }
 
 const COMBINATORS = ["if", "allOf", "anyOf", "oneOf", "not", "dependencies", "dependentSchemas", "$ref"];
@@ -243,7 +252,7 @@ const WALKED = new Set(["root", "layers", "children", "each"]);
 const REFUSED = "the document is refused";
 
 /** One error: `what` is wrong, `fix` mends it, `data` what an editor's quick fix needs; `message` is what and why. */
-const schemaError = (pointer, [, what, fix, data]) => ({ pointer, what, why: REFUSED, fix, message: `${what}: ${REFUSED}`, ...(data ? { data } : {}) });
+const schemaError = (pointer, [, what, fix, data, meta]) => ({ pointer, what, why: REFUSED, fix, message: `${what}: ${REFUSED}`, ...(data ? { data } : {}), ...(meta ?? data ? { meta: meta ?? data } : {}) });
 
 /* A short list of a schema's allowed values for a fix: the first six, then an ellipsis. */
 const options = (vals) => vals.slice(0, 6).map((v) => JSON.stringify(v)).join(", ") + (vals.length > 6 ? ", ..." : "");
@@ -260,23 +269,13 @@ function nodeErrors(pointer, node, s) {
   const props = s.properties || {};
   for (const [key, val] of Object.entries(node)) {
     const found = props[key] ? valueError(val, props[key], !WALKED.has(key))
-      : s.additionalProperties === false ? ["", `\`${key}\` is not a property of a ${node.type ?? "node"}`, unknownFix(key), { code: "unknown-property", name: key }] : null;
+      : s.additionalProperties === false ? ["", `\`${key}\` is not a property of ${pointer === "#" ? "the document" : a(node.type ?? "node")}`, UNKNOWN_FIX, { code: "unknown-property", name: key }] : null;
     if (found) out.push(schemaError(`${pointer}/${key}${found[0]}`, found));
   }
   return out;
 }
 
-/* A CSS or LVGL name for what LumiLang draws under another: the fix names the key, and the forms it does not draw. @req UI-137 */
-const SHADOW_HINT = "Use `shadow_blur`, `shadow_x`, `shadow_y`, `shadow_spread`, `shadow_color` and `shadow_opacity`; a glow is a shadow with no offset";
-const UNKNOWN_FIX = {
-  box_shadow: SHADOW_HINT, drop_shadow: SHADOW_HINT, glow: SHADOW_HINT, shadow_width: SHADOW_HINT, shadow_offset_x: SHADOW_HINT, shadow_offset_y: SHADOW_HINT,
-  text_shadow: "Text casts no shadow; put the shadow on the box behind it",
-  blur: "A node cannot blur what is behind it; `fill_blur` softens its own fill, `shadow_blur` its shadow",
-  backdrop_filter: "A node cannot blur what is behind it; `fill_blur` softens its own fill, `shadow_blur` its shadow",
-  backdrop_blur: "A node cannot blur what is behind it; `fill_blur` softens its own fill, `shadow_blur` its shadow",
-  filter: "A node cannot filter what it paints; `fill_blur` softens its own fill, `shadow_blur` its shadow",
-};
-const unknownFix = (key) => UNKNOWN_FIX[key] ?? "Remove it, or correct its spelling";
+const UNKNOWN_FIX = "Remove it, or correct its spelling";
 
 const a = (t) => (/^[aeiou]/.test(t) ? `an ${t}` : `a ${t}`);
 
@@ -299,16 +298,16 @@ function valueError(val, p, deep = true) {
 
 /** const, enum, type and pattern: what a value is, without looking inside it. */
 function ownError(val, p) {
-  if ("const" in p && !same(val, p.const)) return ["", `${JSON.stringify(val)} is not the value this takes`, `Write ${JSON.stringify(p.const)}`];
+  if ("const" in p && !same(val, p.const)) return ["", `${JSON.stringify(val)} is not the value this takes`, `Write ${JSON.stringify(p.const)}`, undefined, { code: "const", value: p.const }];
   if (p.enum && !p.enum.some((e) => same(e, val))) {
     return ["", `${JSON.stringify(val)} is not a value this takes`, `Use one of ${options(p.enum)}`, { code: "enum", value: val, options: p.enum }];
   }
   if (p.type && !typeOk(val, p.type)) {
     const want = [].concat(p.type).map(a).join(" or ");
-    return ["", `this is ${a(typeOf(val))} where ${want} goes`, `Write ${want}`];
+    return ["", `this is ${a(typeOf(val))} where ${want} goes`, `Write ${want}`, undefined, { code: "type", want: [].concat(p.type) }];
   }
   if (p.pattern && typeof val === "string" && !pattern(p.pattern).test(val)) {
-    return ["", `${JSON.stringify(val)} is not in the form this takes`, `Write it to match ${p.pattern}`];
+    return ["", `${JSON.stringify(val)} is not in the form this takes`, `Write it to match ${p.pattern}`, undefined, { code: "pattern", pattern: p.pattern }];
   }
   return null;
 }
@@ -329,18 +328,18 @@ function altError(val, alts, anyOf) {
   if (ok === 1 || (anyOf && ok > 1)) return null;
   if (ok > 1) return ["", `this reads as ${ok} different forms at once`, "Drop the keys that belong to the other forms"];
   const typed = errs.find((e, i) => e[0] || !valueError(val, alts[i], false));
-  return typed || ["", "this matches none of the forms this property takes", "Rewrite it in a form the schema lists here"];
+  return typed || ["", "this matches none of the forms this property takes", "Rewrite it in a form the schema lists here", undefined, { code: "form" }];
 }
 
 function scalarError(val, p) {
   if (typeof val === "number") {
-    if (p.minimum !== undefined && val < p.minimum) return ["", `${val} is below the least value, ${p.minimum}`, `Use ${p.minimum} or more`];
-    if (p.maximum !== undefined && val > p.maximum) return ["", `${val} is above the greatest value, ${p.maximum}`, `Use ${p.maximum} or less`];
+    if (p.minimum !== undefined && val < p.minimum) return ["", `${val} is below the least value, ${p.minimum}`, `Use ${p.minimum} or more`, undefined, { code: "range", limit: p.minimum, side: "min" }];
+    if (p.maximum !== undefined && val > p.maximum) return ["", `${val} is above the greatest value, ${p.maximum}`, `Use ${p.maximum} or less`, undefined, { code: "range", limit: p.maximum, side: "max" }];
   }
   if (typeof val === "string") {
     const n = [...val].length;
     if (p.minLength !== undefined && n < p.minLength) return ["", `${JSON.stringify(val)} is shorter than ${p.minLength} characters`, `Write at least ${p.minLength} characters`];
-    if (p.maxLength !== undefined && n > p.maxLength) return ["", `${JSON.stringify(val)} is longer than ${p.maxLength} characters`, `Shorten it to ${p.maxLength} characters`];
+    if (p.maxLength !== undefined && n > p.maxLength) return ["", `${JSON.stringify(val)} is longer than ${p.maxLength} characters`, `Shorten it to ${p.maxLength} characters`, undefined, { code: "maxLength", limit: p.maxLength }];
   }
   return null;
 }
@@ -372,10 +371,10 @@ function objectError(val, p) {
 
 function propertyError(key, v, p) {
   const name = p.propertyNames && valueError(key, p.propertyNames);
-  if (name) return ["", `the key \`${key}\`: ${name[1]}`, name[2]];
+  if (name) return ["", `the key \`${key}\`: ${name[1]}`, name[2], undefined, { code: "key-name", name: key }];
   const sub = p.properties && p.properties[key];
   if (sub) return valueError(v, sub);
-  if (p.additionalProperties === false) return ["", `\`${key}\` is not a property here`, unknownFix(key), { code: "unknown-property", name: key }];
+  if (p.additionalProperties === false) return ["", `\`${key}\` is not a property here`, UNKNOWN_FIX, { code: "unknown-property", name: key }];
   return p.additionalProperties ? valueError(v, p.additionalProperties) : null;
 }
 
@@ -424,7 +423,9 @@ export function libraryErrors(lib, libSchema) {
 export function schemaErrors(data) {
   const out = [];
   try {
-    for (const { pointer, node, schema: s } of walkNodes(data)) out.push(...nodeErrors(pointer, node, s));
+    const validAt = new Map();   // a node refused for several keys is asked once
+    const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesAt(data, pointer).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey };
+    for (const { pointer, node, schema: s } of walkNodes(data)) out.push(...nodeErrors(pointer, node, s).map((error) => explainError(error, context)));
   } catch (e) {
     out.push(schemaError("#", ["", `the schema check stopped: ${String((e && e.message) || e)}`, "Report this document to the lumilang-tools maintainers"]));
   }

@@ -4,10 +4,11 @@ import libSchema from "./library.schema.json";
 import motionData from "./motion.json";
 import touchData from "./touch.json";
 import routeData from "./route.json";
+import writtenWords from "./written-words.json";
 import kindKeys from "./kind-keys.json";
 import globalsData from "./globals.json";
 import themeContract from "./theme-contract.json";
 import contractShape from "./contract.schema.json";
 import themeContractShape from "./theme-contract.schema.json";
 
-export { contractShape, lumilangSchema, globalsData, kindKeys, libSchema, motionData, routeData, themeContract, themeContractShape, touchData };
+export { contractShape, lumilangSchema, globalsData, kindKeys, libSchema, motionData, routeData, themeContract, themeContractShape, touchData, writtenWords };
