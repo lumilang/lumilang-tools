@@ -26,6 +26,10 @@ export const LUMILANG_MAX_DEPTH = 14;
 export const MAX_ROUTES = routeData.max_routes;
 // panel/main/lumilang_shapes.inc's LUMILANG_SHAPES_MAX, restated; test_lumilang.py holds the two equal.
 export const SHAPES_MAX = 1024;
+/** lumilang_local.inc's LUMILANG_LOCAL_MAX: the keys one action's `set` writes; the panel drops the rest. */
+export const SET_KEYS_MAX = 16;
+/** lumilang_internal.h's LUMILANG_REPEAT_MAX_COUNT: a `repeat` builds at most this many copies. */
+export const REPEAT_COUNT_MAX = 255;
 
 // --- findings ---------------------------------------------------------------
 
@@ -810,8 +814,14 @@ function motionWalk(doc, man, problems) {
   const moving = [];
   const display = (man && man.display) || "colour";
   const drawn = (man && man.motion_kinds) || ambientKinds(display);
+  const motionKinds = [...new Set(["none", "reveal", ...Object.keys(motionData.ambient).filter((name) => name !== "_"), ...(man?.motion_kinds ?? [])])];
   for (const [path, n] of walk(doc.root)) {
     const kind = (n.motion && typeof n.motion === "object") ? (n.motion.kind || "none") : "none";
+    const near = kind === "none" ? null : motionKinds.find((known) => known !== kind && editDistance(kind, known) <= 2);
+    if (near && !motionKinds.includes(kind)) {
+      problems.push(warn("motion-kind", here(path, { property: ["motion", "kind"] }), `'${kind}' is not a motion kind this panel draws`, "it plays nothing, and may be a misspelling", `Did you mean '${near}'?`));
+      continue;
+    }
     const ambient = kind !== "none" && kind !== "reveal";
     if (ambient && (!animates(display) || !drawn.includes(kind))) {
       problems.push(info("motion", here(path), `motion '${kind}' does not play on a ${display} panel`, "the node is drawn still", "Nothing to do; it plays on panels that animate"));
@@ -1167,6 +1177,25 @@ function checkExprNumbers(path, n, repeatNames, problems) {
   }
 }
 
+/** The declared key a misspelt `name` is one or two letters from, as the fix, else the plain one. */
+function undeclaredFix(name, declared) {
+  const reach = name.length <= 3 ? 1 : 2;
+  const near = [...declared].map((key) => [editDistance(name, key), key]).filter(([distance]) => distance > 0 && distance <= reach).sort((a, b) => a[0] - b[0])[0];
+  return near ? `Did you mean '${near[1]}'?` : `Declare '${name}' in the state, or correct the name`;
+}
+
+/** A `set` expression reads the state from before the action: every name it reads is declared. */
+function checkSetReads(doc, declared, problems) {
+  const sites = [...docExprs(doc)].filter((site) => site.kind === "set").concat([...swipeSetExprs(doc)]);
+  for (const site of sites) {
+    for (const [name, token] of exprNameTokens(site.src)) {
+      if (name.startsWith(".") || isRuleName(name) || declared.has(name) || site.scope?.bindings.has(name)) continue;   // a repeat or shapes name is the scope's, not state
+      const at = here(site.path, { where: site.path + site.suffix, property: site.property, token });
+      problems.push(err("binding", at, `this \`set\` reads '${name}', which the state does not declare`, "the document is refused", undeclaredFix(name, declared)));
+    }
+  }
+}
+
 function checkNodeBindings(path, n, inside, repeatNames, declared, state, problems) {
   checkExprNumbers(path, n, repeatNames, problems);
   for (const { prop, key, property, token } of bindingsOf(n)) {
@@ -1176,7 +1205,7 @@ function checkNodeBindings(path, n, inside, repeatNames, declared, state, proble
       continue;
     }
     if (repeatNames.has(key)) continue;
-    if (state != null && !declared.has(key)) problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", `Declare '${key}' in the state, or correct the name`));
+    if (state != null && !declared.has(key)) problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", undeclaredFix(key, declared)));
   }
 }
 
@@ -1214,6 +1243,7 @@ export function checkBindings(doc, state, problems) {
       }
     }
   });
+  if (state != null) checkSetReads(doc, declared, problems);
   if (state != null) {
     const bound = boundKeys(doc);
     for (const unused of [...declared].filter((k) => !bound.has(k)).sort()) {
@@ -1865,8 +1895,8 @@ export function checkRepeat(doc, problems) {
   function walkR(node, path, depth, inEach, group) {
     const isRepeat = node.type === "repeat";
     // Restated for a caller using checkRepeat alone, without schemacheck's own minimum/maximum.
-    if (isRepeat && !(nodeRepeatCount(node) !== null && node.count <= 255)) {
-      problems.push(err("schema", here(path), "this repeat's count is not a whole number from 0 to 255", "the document is refused", "Write the count as a number from 0 to 255"));
+    if (isRepeat && !(nodeRepeatCount(node) !== null && node.count <= REPEAT_COUNT_MAX)) {
+      problems.push(err("schema", here(path), `this repeat's count is not a whole number from 0 to ${REPEAT_COUNT_MAX}`, "the document is refused", `Write the count as a number from 0 to ${REPEAT_COUNT_MAX}`));
     }
     if (isRepeat && (inEach || (depth && !group))) {
       problems.push(err("schema", here(path), inEach ? "this repeat is inside an `each` list's template" : "this repeat is inside another repeat, outside a shapes group",
@@ -2786,6 +2816,7 @@ const DRAG_EVENTS = ["drag", "drag_end", "drag_cancel"];
 const DRAG_PARTS = ["x", "y", "angle", "radius"];
 // panel/main/lumilang_expr.h's LUMIEXPR_NAME_LEN - 1: the longest key local state keeps.
 const DRAG_KEY_MAX = 15;
+const DRAG_FLAG_NAME = new RegExp(lumilangSchema.$defs.name.pattern);
 
 /* One drag's parts: a range that runs forwards, a step inside it, one key each. */
 function checkDragParts(path, drag, problems) {
@@ -2805,6 +2836,10 @@ function checkDragParts(path, drag, problems) {
     keys.add(p.set);
   }
   for (const flag of ["pressed", "past"].filter((f) => typeof drag[f] === "string")) {
+    if (!DRAG_FLAG_NAME.test(drag[flag])) {
+      problems.push(err("drag", here(path, { property: ["drag", flag] }), `drag.${flag} '${drag[flag]}' is not a state key name`, "the panel cannot hold the flag locally", `Use lower-case words joined by _, up to ${DRAG_KEY_MAX} characters`));
+      continue;
+    }
     if (keys.has(drag[flag])) problems.push(err("drag", here(path, { property: ["drag", flag] }), `drag.${flag} '${drag[flag]}' is also a part's key`, "the flag and the value would overwrite each other", `Give drag.${flag} its own key`));
   }
   if (drag.pressed !== undefined && drag.pressed === drag.past) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past and drag.pressed write the same key", "the two flags would overwrite each other", "Give each flag its own key"));
@@ -3017,6 +3052,38 @@ export function checkHit(doc, problems) {
       problems.push(err("hit", at, "this node has both a `hit` shape and a touch zone", "the shape is its whole touch area, so the zone means nothing", "Remove the zone, and draw the shape larger instead", { ref: "UI-88" }));
     }
     for (const [what, fix] of hitFaults(n.hit)) problems.push(err("hit", at, what, "the document is refused", fix, { ref: "UI-88" }));
+  }
+}
+
+/** Every action of the document with its place: `[place, trigger, action]`, a node's `on` triggers and the swipes. */
+function* actionsOf(doc) {
+  for (const [path, node] of walkDoc(doc)) {
+    for (const [trigger, action] of Object.entries(isObj(node.on) ? node.on : {})) yield [here(path, { property: ["on", trigger] }), trigger, action];
+  }
+  for (const [direction, action] of Object.entries(isObj(doc.on?.swipe) ? doc.on.swipe : {})) yield [here("on", { property: ["swipe", direction] }), `swipe.${direction}`, action];
+}
+
+/** One action writes at most SET_KEYS_MAX keys; the panel logs and drops the rest. */
+export function checkSetLimits(doc, problems) {
+  for (const [at, trigger, action] of actionsOf(doc)) {
+    const keys = isObj(action?.set) ? Object.keys(action.set) : [];
+    if (keys.length > SET_KEYS_MAX) {
+      problems.push(err("set-limit", { ...at, property: [...at.property, "set"] }, `this ${trigger} \`set\` writes ${keys.length} keys`,
+        `the panel keeps ${SET_KEYS_MAX} and drops the rest`, `Keep ${SET_KEYS_MAX} keys or fewer in one action`));
+    }
+  }
+}
+
+/** A document that emits `home`, `exit` or `quit` (in any dotted part but a `nav.` one) draws the way out the system already draws; a system document may. */
+export function checkSystemVerbs(doc, man, problems) {
+  if (man?.kind != null && man.kind !== "app") return;
+  for (const [at, trigger, action] of actionsOf(doc)) {
+    if (trigger.startsWith("swipe.")) continue;   // a swipe's own rule says it
+    const verb = typeof action === "string" ? action : typeof action?.emit === "string" ? action.emit : null;
+    const parts = verb?.split(".") ?? [];
+    if (parts[0] !== "nav" && parts.some((part) => SYSTEM_VERBS.has(part))) {
+      problems.push(err("system-verb", at, `this ${trigger} emits \`${verb}\``, "the way out is the system's, and an app never draws one", "Remove the control, or use `nav` between your own documents"));
+    }
   }
 }
 
@@ -4037,6 +4104,8 @@ export function check(notes, opts = {}) {
   checkSwipe(doc, problems);
   checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
+  checkSetLimits(doc, problems);
+  checkSystemVerbs(doc, opts.manifest ?? null, problems);
   checkHit(doc, problems);
   checkTouch(doc, opts.manifest ?? null, problems);
   checkScene3d(doc, problems);
