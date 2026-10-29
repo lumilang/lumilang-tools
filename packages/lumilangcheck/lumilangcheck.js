@@ -1912,6 +1912,17 @@ function checkGroupRepeat(node, path, depth, group, problems) {
   problems.push(info("repeat", here(path), NEST_NOTE[0], NEST_NOTE[1], NEST_NOTE[2], { ref: "UI-59" }));
 }
 
+/** A repeat with several elements builds them together for every instance, one instance after another. */
+export function checkRepeatElements(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    const count = n.type === "repeat" && Array.isArray(n.children) ? n.children.length : 0;
+    if (count > 1) {
+      problems.push(info("repeat-elements", here(path, { property: ["children"] }), `this repeat builds ${count} elements per instance`,
+        `instance 0's ${count} come first, then instance 1's ${count}, and so on`, "Keep one element in `children` if you want one node per instance"));
+    }
+  }
+}
+
 export function checkRepeat(doc, problems) {
   function walkR(node, path, depth, inEach, group) {
     const isRepeat = node.type === "repeat";
@@ -4130,6 +4141,7 @@ function checkRaw(written, opts = {}) {
   checkLayers(doc, problems);
   checkInput(doc, problems);
   checkRepeat(doc, problems);
+  checkRepeatElements(doc, problems);
   checkPointIndex(doc, problems);
   checkSwipe(doc, problems);
   checkPercentOfHug(doc, problems);
