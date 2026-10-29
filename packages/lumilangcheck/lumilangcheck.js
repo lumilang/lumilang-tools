@@ -8,6 +8,7 @@ import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeE
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
+import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
 import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeContract } from "#data";
@@ -2991,6 +2992,18 @@ export function checkFastPatch(doc, problems) {
   }
 }
 
+/** The touch floors a document's own numbers break (TOUCH.md 1 and 3), from touch.json; a bare number counts only where `man` gives a dpi. */
+export function checkTouch(doc, man, problems) {
+  const dpi = man?.panel?.dpi ?? man?.dpi ?? null;
+  const faults = touchFaults(doc, dpi);
+  for (const { rule, what, why, fix, ref, data, ...place } of faults.slice(0, TOUCH.max_findings)) {
+    const loc = place.style !== undefined ? { style: place.style } : here(place.path, { property: place.property });
+    problems.push(warn(rule, loc, what, why, fix, { data, ref }));
+  }
+  const more = faults.length - TOUCH.max_findings;
+  if (more > 0) problems.push(info("touch-more", { where: null }, `${more} more touch findings are not listed`, "they have the same cause", "Fix these, then check again"));
+}
+
 /* A hit shape needs a press to shape, no grab pad beside it, and pieces the panel will build. @req UI-88 */
 export function checkHit(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
@@ -4025,6 +4038,7 @@ export function check(notes, opts = {}) {
   checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
   checkHit(doc, problems);
+  checkTouch(doc, opts.manifest ?? null, problems);
   checkScene3d(doc, problems);
   checkFastPatch(doc, problems);
   checkPercent(doc, problems);

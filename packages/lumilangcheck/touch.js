@@ -1,0 +1,151 @@
+/* TOUCH.md rules 1 and 3 on what a document states without drawing it: a tap target whose own length is under
+ * the floor, and tap targets a stated gap puts too close. Percent, `fill`, hugging text and scrolling are laid out
+ * by the renderer and left to it (its checks use touch.json's numbers too). @req UI-2 */
+import { classConditions, walkDoc } from "./lumilangwalk.js";
+import { touchData } from "#data";
+
+export const TOUCH = touchData;
+
+const UNKNOWN = { value: undefined };
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const MILLIMETRES = /^([0-9]+(?:\.[0-9]+)?)mm$/;
+
+/** Millimetres as device pixels, rounded up with the floor's tolerance. */
+const pixelsOf = (millimetres, dpi) => Math.ceil((millimetres * dpi) / 25.4 - TOUCH.round_slack_px);
+/* Rounded down to a tenth, so a length under the floor never reads as the floor. */
+const millimetresOf = (pixels, dpi) => Math.floor(((pixels * 25.4) / dpi) * 10) / 10;
+
+/** A length in millimetres: `Nmm` always, a bare number (device pixels) where the dpi is known or the number is 0; else null. */
+function lengthMillimetres(value, dpi) {
+  if (value === 0) return 0;
+  if (typeof value === "string") return MILLIMETRES.test(value) ? Number(MILLIMETRES.exec(value)[1]) : null;
+  return Number.isFinite(value) && dpi ? millimetresOf(value, dpi) : null;
+}
+
+/** Whether a stated length is under `floor` millimetres: in whole pixels where the dpi is known, as the panel rounds. */
+function isUnder(value, floor, dpi) {
+  if (!dpi) return lengthMillimetres(value, null) < floor;
+  const pixels = typeof value === "string" ? pixelsOf(Number(MILLIMETRES.exec(value)[1]), dpi) : value;
+  return pixels < pixelsOf(floor, dpi);
+}
+
+/* The key's one stated value and where it was written: the node itself, else the one plain class naming it; null where
+ * it is stated nowhere. A size-class patch, a conditional class, or two classes with different values make it unknown (`undefined`). */
+function stated(node, key, classes) {
+  const patched = (body) => Object.values(isObj(body.when) ? body.when : {}).some((patch) => isObj(patch) && key in patch);
+  if (patched(node)) return UNKNOWN;
+  const own = key in node ? { value: node[key], from: null } : null;
+  if (node.class === undefined) return own;
+  const plain = [], conditional = [];
+  const flat = (ref, into) => (typeof ref === "string" ? into.push(ref) : Array.isArray(ref) && ref.forEach((item) => flat(item, into)));
+  flat(node.class, plain);
+  for (const [condition] of classConditions(node.class)) flat([condition.then, condition.else], conditional);
+  const bodies = [...plain, ...conditional].filter((name) => isObj(classes[name]));
+  if (bodies.some((name) => patched(classes[name]) || (conditional.includes(name) && key in classes[name]))) return UNKNOWN;
+  const setting = bodies.filter((name) => key in classes[name]);
+  if (own || !setting.length) return own;
+  const values = new Set(setting.map((name) => JSON.stringify(classes[name][key])));
+  return values.size > 1 ? UNKNOWN : { value: classes[setting[0]][key], from: setting[0] };
+}
+
+const PRESSES = ["tap", "hold", "repeat", "change"];
+const isTarget = (node) => isObj(node) && ((isObj(node.on) && PRESSES.some((press) => press in node.on)) || isObj(node.drag));
+/* A target the document has not excused (a `note`, TOUCH.md 17) and nothing may take away: a bound `hidden` or `disabled` might. */
+const counted = (node) => isTarget(node) && (node.hidden ?? false) === false && (node.disabled ?? false) === false && !("note" in node);
+/* A track the finger drags: the panel grows its grab area to the floor (TOUCH.md 1), so its drawn length is no finding. */
+const TRACKS = new Set(["slider", "arc"]);
+const name = (node, fallback) => (typeof node.id === "string" ? `'${node.id}'` : fallback);
+
+/* Where a finding sits: the node's own key, or the class that holds it. */
+function placed(path, key, found) {
+  if (!found.from) return { path, property: [key] };
+  return found.from.endsWith("/style") ? { path: found.from.slice(0, -"/style".length), property: ["style", key] } : { style: found.from };
+}
+
+function sizeFaults(path, node, classes, dpi, out) {
+  if (!counted(node) || isObj(node.drag) || TRACKS.has(node.type) || "hit" in node) return;
+  const floor = TOUCH.min_target_mm;
+  const under = [];
+  for (const key of ["width", "height"]) {
+    const found = stated(node, key, classes);
+    const minimum = stated(node, `min_${key}`, classes);
+    if (!found) continue;
+    const own = lengthMillimetres(found.value, dpi);
+    const lower = minimum ? lengthMillimetres(minimum.value, dpi) : 0;
+    if (own === null || lower === null || !isUnder(found.value, floor, dpi) || lower >= floor) continue;
+    under.push({ key, found, millimetres: Math.max(own, lower) });
+  }
+  if (!under.length) return;
+  const sides = under.map(({ key, millimetres }) => `${millimetres} mm ${key === "width" ? "wide" : "high"}`).join(" and ");
+  out.push({ rule: "touch-size", ...placed(path, under[0].key, under[0].found), data: { code: "touch-size", id: node.id ?? null, sides: under.map(({ key, millimetres }) => ({ side: key, millimetres })), required_millimetres: floor },
+    what: `${name(node, `this ${node.type}`)} is ${sides}`, why: `a finger misses a target under ${floor} mm`,
+    fix: `Write ${under.map(({ key }) => key).join(" and ")} as "${floor}mm" or more`, ref: "TOUCH.md 1" });
+}
+
+/* The gap between two siblings is the stated `gap` unless free space is spread (`space_between`) or wrapped (`columns`, `wrap`). */
+const KEEPS_GAP = new Set(["start", "center", "end"]);
+function gapFaults(path, node, classes, dpi, out) {
+  const kids = Array.isArray(node.children) ? node.children : [];
+  if ((node.type !== "row" && node.type !== "col") || kids.length < 2) return;
+  const found = stated(node, "gap", classes);
+  const spread = ["justify", "columns", "wrap"].map((key) => stated(node, key, classes));
+  if (!found || spread.some((entry) => entry && !KEEPS_GAP.has(entry.value))) return;
+  const millimetres = lengthMillimetres(found.value, dpi);
+  if (millimetres === null || !isUnder(found.value, TOUCH.min_gap_mm, dpi)) return;
+  const close = [];
+  for (let index = 1; index < kids.length; index++) {
+    if ([kids[index - 1], kids[index]].every((kid) => counted(kid) && !("at" in kid))) close.push([kids[index - 1], kids[index]]);
+  }
+  if (!close.length) return;
+  const apart = millimetres === 0 ? "touching" : `${millimetres} mm apart`;
+  const what = close.length === 1 ? `${name(close[0][0], "a target")} and ${name(close[0][1], "the next")} are ${apart}`
+    : `${close.length} pairs of targets in ${name(node, `this ${node.type}`)} are ${apart}`;
+  out.push({ rule: "touch-gap", ...placed(path, "gap", found), data: { code: "touch-gap", pairs: close.length, millimetres, required_millimetres: TOUCH.min_gap_mm },
+    what, why: `under ${TOUCH.min_gap_mm} mm a finger presses the wrong one`, fix: `Write gap as "${TOUCH.min_gap_mm}mm" or more`, ref: "TOUCH.md 3" });
+}
+
+const literalPixels = (node, key, classes) => {
+  const found = stated(node, key, classes);
+  return Number.isFinite(found?.value) ? found.value : null;
+};
+
+/* Hotspots placed with `at` in a box whose size is stated in pixels: each is a literal rectangle, `at` its centre in percent. */
+function hotspotFaults(path, node, classes, dpi, out) {
+  const padding = stated(node, "padding", classes);
+  if (node.type !== "box" || !dpi || !Array.isArray(node.children) || (padding && padding.value !== 0)) return;
+  const box = ["width", "height"].map((key) => literalPixels(node, key, classes));
+  if (box.includes(null)) return;
+  const spots = [];
+  for (const kid of node.children.filter((child) => counted(child) && !["hit", "rotate", "min_width", "min_height"].some((key) => key in child) && Array.isArray(child.at) && child.at.length === 2 && child.at.every(Number.isFinite))) {
+    const [width, height] = ["width", "height"].map((key) => literalPixels(kid, key, classes));
+    if (width !== null && height !== null) spots.push({ kid, left: (kid.at[0] / 100) * box[0] - width / 2, top: (kid.at[1] / 100) * box[1] - height / 2, width, height });
+  }
+  const need = pixelsOf(TOUCH.min_gap_mm, dpi);
+  const contains = (a, b) => a.left <= b.left && a.top <= b.top && a.left + a.width >= b.left + b.width && a.top + a.height >= b.top + b.height;
+  for (const [index, first] of spots.entries()) {
+    for (const second of spots.slice(index + 1)) {
+      if (contains(first, second) || contains(second, first)) continue;
+      const across = Math.max(0, first.left - (second.left + second.width), second.left - (first.left + first.width));
+      const down = Math.max(0, first.top - (second.top + second.height), second.top - (first.top + first.height));
+      const distance = across > 0 && down > 0 ? Math.hypot(across, down) : Math.max(across, down);
+      if (distance >= need) continue;
+      const millimetres = millimetresOf(distance, dpi);
+      out.push({ rule: "touch-gap", path, property: ["children"], data: { code: "touch-gap", pairs: 1, millimetres, required_millimetres: TOUCH.min_gap_mm },
+        what: `${name(first.kid, "a hotspot")} and ${name(second.kid, "a hotspot")} are ${millimetres === 0 ? "touching or overlapping" : `${millimetres} mm apart`}`,
+        why: `under ${TOUCH.min_gap_mm} mm a finger presses the wrong one`, fix: `Move their \`at\` ${TOUCH.min_gap_mm} mm apart`, ref: "TOUCH.md 3" });
+    }
+  }
+}
+
+/** The touch findings a document's own numbers prove, as plain records for lumilangcheck to word. `dpi` null: only `Nmm` lengths count. */
+export function touchFaults(doc, dpi) {
+  const classes = isObj(doc.classes) ? doc.classes : {};
+  const out = [];
+  for (const [path, node, scope] of walkDoc(doc)) {
+    if (scope.inShapes) continue;
+    sizeFaults(path, node, classes, dpi, out);
+    gapFaults(path, node, classes, dpi, out);
+    hotspotFaults(path, node, classes, dpi, out);
+  }
+  return out;
+}

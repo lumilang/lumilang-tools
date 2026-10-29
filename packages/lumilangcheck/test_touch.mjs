@@ -1,0 +1,148 @@
+/* TOUCH.md rules 1 and 3 from the document alone (touch.js): what is reported, what is excused, and that each gate can fail.
+ * `node test_touch.mjs` runs the cases; `node test_touch.mjs --mutants` plants each slip in MUTATIONS in a copy of the package and requires red. @req UI-2 */
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/* One edit each: the file, the text it holds once, and the slip that replaces it. */
+export const MUTATIONS = [
+  ["touch.js", "pixels < pixelsOf(floor, dpi)", "pixels <= pixelsOf(floor, dpi)", "a target exactly at the floor in pixels is refused"],
+  ["touch.js", "return lengthMillimetres(value, null) < floor;", "return lengthMillimetres(value, null) <= floor;", "a target exactly 7 mm is refused"],
+  ["touch.js", ' && !("note" in node);', ";", "a `note` no longer excuses a target"],
+  ["touch.js", "const TRACKS = new Set([\"slider\", \"arc\"]);", "const TRACKS = new Set([]);", "a slider's drawn length is held to the floor"],
+  ["touch.js", '(node.hidden ?? false) === false', "true", "a bound `hidden` target still counts"],
+  ["touch.js", '|| "hit" in node) return;', ") return;", "a node with its own hit shape is held to the floor"],
+  ["touch.js", "new Set([\"start\", \"center\", \"end\"])", "new Set([\"start\", \"center\", \"end\", \"space_between\"])", "free space spread by `space_between` is ignored"],
+  ["touch.js", "if (value === 0) return 0;", "", "a gap of 0 is not read without a dpi"],
+  ["touch.js", "if (patched(node)) return UNKNOWN;", "if (patched(node)) return null;", "a size-class patch that sets the key is not seen"],
+  ["touch.js", "if (contains(first, second) || contains(second, first)) continue;", "", "a control inside a control counts as too close"],
+  ["touch.js", "patched(classes[name]) ||", "", "a size-class patch in a class is not seen"],
+  ["touch.js", "values.size > 1 ? UNKNOWN :", "", "two classes that disagree are read as the first"],
+  ["touch.js", "(conditional.includes(name) && key in classes[name])", "false", "a conditional class that sets the key is read as plain"],
+  ["touch.js", "Math.floor(((pixels * 25.4) / dpi) * 10) / 10", "Math.round(((pixels * 25.4) / dpi) * 10) / 10", "a length under the floor reads as the floor"],
+  ["touch.js", "padding.value !== 0", "true", "a padding of 0 skips the hotspot check"],
+  ["touch.js", '["hit", "rotate", "min_width", "min_height"]', "[]", "a hotspot with its own shape is a plain rectangle"],
+  ["touch.json", '"min_target_mm": 7', '"min_target_mm": 6', "the floor is under 7 mm"],
+  ["touch.json", '"min_gap_mm": 2', '"min_gap_mm": 1', "the gap floor is under 2 mm"],
+  ["lumilangcheck.js", "  checkTouch(doc, opts.manifest ?? null, problems);\n", "", "check() never asks for touch findings"],
+];
+
+const button = (id, extra = {}) => ({ type: "button", id, text: "x", on: { tap: "t" }, ...extra });
+const column = (kids, extra = {}) => ({ lumilang: 1, id: "t", root: { type: "col", width: "fill", height: "fill", children: kids, ...extra } });
+const MANIFEST = { panel: { w: 320, h: 240, dpi: 167 } };
+
+async function suite(dir) {
+  const { check, line } = await import(pathToFileURL(join(dir, "lumilangcheck.js")).href);
+  const bad = [];
+  const touch = (doc, manifest = null) => check(doc, { manifest }).filter((f) => f.rule.startsWith("touch-"));
+  const expect = (what, found, rules, text = "") => {
+    const got = found.map((f) => f.rule).join();
+    if (got !== rules.join()) bad.push(`${what}: raised [${got}], wanted [${rules}]`);
+    else if (text && !found.map(line).join("\n").includes(text)) bad.push(`${what}: ${JSON.stringify(found.map(line))} lacks ${text}`);
+  };
+  const row = (gap, extra = {}, kids = [button("a", { width: "9mm" }), button("b", { width: "9mm" })]) => column([{ type: "row", ...(gap === undefined ? {} : { gap }), children: kids, ...extra }]);
+
+  // size
+  const small = touch(column([button("b", { height: "4mm" })]));
+  expect("a 4 mm button", small, ["touch-size"], `'b' is 4 mm high: a finger misses a target under 7 mm. Write height as "7mm" or more.`);
+  if (small[0]?.severity !== "warning" || small[0]?.ref !== "TOUCH.md 1" || small[0]?.property?.join() !== "height") bad.push(`size finding is not a warning on height with its ref: ${JSON.stringify(small[0])}`);
+  expect("7 mm exactly", touch(column([button("b", { height: "7mm" })])), []);
+  expect("6.9 mm", touch(column([button("b", { height: "6.9mm" })])), ["touch-size"], "6.9 mm");
+  expect("both sides under", touch(column([button("b", { width: "3mm", height: "4mm" })])), ["touch-size"], 'Write width and height as "7mm" or more');
+  expect("no size stated", touch(column([button("b")])), []);
+  expect("percent and fill are the renderer's", touch(column([button("b", { width: "20%", height: "fill" })])), []);
+  expect("a label is no target", touch(column([{ type: "label", text: "x", height: "3mm" }])), []);
+  expect("a raised minimum", touch(column([button("b", { height: "4mm", min_height: "8mm" })])), []);
+  expect("a bare number without a dpi", touch(column([button("b", { height: 20 })])), []);
+  expect("a bare number at 167 dpi: 46 px is 7 mm", touch(column([button("b", { height: 46 })]), MANIFEST), []);
+  expect("a bare number at 167 dpi: 45 px is under", touch(column([button("b", { height: 45 })]), MANIFEST), ["touch-size"], "6.8 mm");
+  expect("a size from a class", touch({ ...column([button("b", { class: "tiny" })]), classes: { tiny: { height: "4mm" } } }), ["touch-size"]);
+  const inline = touch(column([button("b", { style: { height: "4mm" } })]));
+  if (inline[0]?.path !== "root/0" || inline[0]?.property?.join() !== "style,height") bad.push(`an inline style is placed on node.style.height: ${JSON.stringify(inline[0])}`);
+  const classed = touch({ ...column([button("b", { class: "tiny" })]), classes: { tiny: { height: "4mm" } } });
+  if (classed[0]?.style !== "tiny") bad.push(`a class value is placed on the class: ${JSON.stringify(classed[0])}`);
+
+  // size: what excuses a target
+  expect("a note excuses", touch(column([button("b", { height: "4mm", note: "under the floor: the fifth row does not fit at 7 mm" })])), []);
+  expect("a hidden target", touch(column([button("b", { height: "4mm", hidden: true })])), []);
+  expect("a bound hidden target", touch(column([button("b", { height: "4mm", hidden: { $: "gone", eq: 1 } })])), []);
+  expect("a disabled target", touch(column([button("b", { height: "4mm", disabled: true })])), []);
+  expect("a slider's track", touch(column([{ type: "slider", id: "s", height: "2mm", value: { $: "v", min: 0, max: 9 }, on: { change: "s" } }])), []);
+  expect("a node with a hit shape", touch(column([button("b", { height: "4mm", hit: { shape: "circle" } })])), []);
+  expect("a size a patch sets", touch(column([button("b", { height: "4mm", when: { compact: { height: "9mm" } } })])), []);
+
+  // gap
+  expect("two buttons touching", touch(row(0)), ["touch-gap"], "'a' and 'b' are touching: under 2 mm a finger presses the wrong one. Write gap as \"2mm\" or more.");
+  expect("a 1 mm gap", touch(row("1mm")), ["touch-gap"], "1 mm apart");
+  expect("a 2 mm gap", touch(row("2mm")), []);
+  expect("no gap stated", touch(row(undefined)), []);
+  expect("a button beside a label", touch(row(0, {}, [button("a"), { type: "label", text: "x" }])), []);
+  expect("space_between spreads the free space", touch(row("1mm", { justify: "space_between" })), []);
+  expect("a grid wraps", touch(row("1mm", { columns: 2 })), []);
+  expect("a grid a patch makes", touch(row("1mm", { when: { compact: { columns: 2 } } })), []);
+  expect("a gap a class patch sets", touch({ ...row(undefined, { class: "tight" }), classes: { tight: { gap: "1mm", when: { compact: { gap: "3mm" } } } } }), []);
+  expect("a gap a patch sets", touch(row("1mm", { when: { compact: { gap: "3mm" } } })), []);
+  const rival = { ...column([button("b", { class: ["small", "large"] })]), classes: { small: { height: "4mm" }, large: { height: "9mm" } } };
+  expect("two classes that disagree", touch(rival), []);
+  expect("a conditional class that may set it", touch({ ...column([button("b", { class: ["plain", { $: "k", eq: 1, then: "tiny" }] })]), classes: { plain: {}, tiny: { height: "4mm" } } }), []);
+  expect("a length rounds down", touch(column([button("b", { height: 110 })]), { panel: { dpi: 400 } }), ["touch-size"], "6.9 mm");
+  expect("a hotspot with a hit shape", touch({ lumilang: 1, id: "t", root: { type: "box", width: 300, height: 200, children: [button("a", { at: [50, 50], width: 50, height: 50, hit: { shape: "circle" } }), button("b", { at: [52, 50], width: 50, height: 50 })] } }, MANIFEST), []);
+  expect("a gap in a class", touch({ ...row(undefined, { class: "tight" }), classes: { tight: { gap: "1mm" } } }), ["touch-gap"]);
+  expect("a hidden neighbour", touch(row(0, {}, [button("a"), button("b", { hidden: { $: "k", eq: 1 } })])), []);
+  expect("a note excuses a gap", touch(row(0, {}, [button("a", { note: "the keys touch by design: a keypad of 16" }), button("b")])), []);
+  expect("pairs are counted once", touch(row(0, {}, [button("a"), button("b"), button("c")])), ["touch-gap"], "2 pairs of targets");
+  expect("a gap of 13 px at 167 dpi is under 2 mm", touch(row(13), MANIFEST), ["touch-gap"]);
+  expect("a gap of 14 px at 167 dpi is 2 mm", touch(row(14), MANIFEST), []);
+
+  // hotspots placed with `at`
+  const spots = (second, extra = {}) => ({ lumilang: 1, id: "t", root: { type: "box", width: 300, height: 200, ...extra, children: [button("a", { at: [50, 50], width: 50, height: 50 }), button("b", { at: second, width: 50, height: 50 })] } });
+  expect("hotspots that overlap", touch(spots([52, 50]), MANIFEST), ["touch-gap"], "'a' and 'b' are");
+  expect("hotspots far apart", touch(spots([90, 50]), MANIFEST), []);
+  expect("a box with no dpi", touch(spots([52, 50])), []);
+  expect("a box with padding 0", touch(spots([52, 50], { padding: 0 }), MANIFEST), ["touch-gap"]);
+  expect("a box with padding", touch(spots([52, 50], { padding: "2mm" }), MANIFEST), []);
+  expect("one hotspot in the other", touch({ lumilang: 1, id: "t", root: { type: "box", width: 300, height: 200, children: [button("a", { at: [50, 50], width: 100, height: 100 }), button("b", { at: [50, 50], width: 80, height: 80 })] } }, MANIFEST), []);
+
+  // the list is capped, and the answer does not change between runs
+  const many = column(Array.from({ length: 12 }, (_, index) => button(`b${index}`, { height: "5mm" })));
+  const capped = check(many, {}).filter((f) => f.rule.startsWith("touch-"));
+  expect("twelve small buttons", capped, [...Array(10).fill("touch-size"), "touch-more"], "2 more touch findings are not listed");
+  if (JSON.stringify(check(many, {})) !== JSON.stringify(check(many, {}))) bad.push("check() answers differently on a second run");
+  return bad;
+}
+
+if (process.argv[2] === "--against") {
+  const bad = await suite(process.argv[3]);
+  for (const line of bad) console.log(`FAIL ${line}`);
+  process.exit(bad.length ? 1 : 0);
+}
+
+if (process.argv[2] === "--mutants") {
+  let survived = 0;
+  for (const [file, from, to, slip] of MUTATIONS) {
+    const root = mkdtempSync(join(tmpdir(), "touch-mutant-"));
+    try {
+      cpSync(HERE, join(root, "lumilangcheck"), { recursive: true, filter: (path) => !path.includes("node_modules") });
+      symlinkSync(join(HERE, "..", "..", "node_modules"), join(root, "node_modules"));
+      const target = join(root, "lumilangcheck", file);
+      const text = readFileSync(target, "utf8");
+      if (text.split(from).length !== 2) { console.log(`FAIL mutation '${slip}': its text is not in ${file} exactly once`); survived++; continue; }
+      writeFileSync(target, text.replace(from, () => to));
+      const run = spawnSync(process.execPath, [join(HERE, "test_touch.mjs"), "--against", join(root, "lumilangcheck")], { encoding: "utf8" });
+      if (run.status === 0 || !run.stdout.includes("FAIL ")) { console.log(`FAIL mutation '${slip}' left the test green or broke it`); survived++; } else console.log(`red  ${slip}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+  console.log(`test_touch mutants: ${MUTATIONS.length - survived} of ${MUTATIONS.length} caught`);
+  process.exit(survived ? 1 : 0);
+}
+
+const bad = await suite(HERE);
+for (const line of bad) console.log(`FAIL ${line}`);
+console.log(bad.length ? `test_touch: ${bad.length} failure(s)` : "test_touch: ok");
+process.exit(bad.length ? 1 : 0);
