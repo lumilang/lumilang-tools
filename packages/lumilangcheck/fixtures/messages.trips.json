@@ -928,6 +928,221 @@
      }
     }
    }
+  },
+  {
+   "name": "touch size",
+   "rule": "touch-size",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "width": "fill",
+     "height": "fill",
+     "type": "col",
+     "children": [
+      {
+       "type": "button",
+       "id": "b",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "4mm"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "touch gap",
+   "rule": "touch-gap",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "width": "fill",
+     "height": "fill",
+     "type": "row",
+     "gap": "1mm",
+     "children": [
+      {
+       "type": "button",
+       "id": "a",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "width": "9mm"
+      },
+      {
+       "type": "button",
+       "id": "b",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "width": "9mm"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "touch hotspots",
+   "rule": "touch-gap",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "box",
+     "width": 300,
+     "height": 200,
+     "children": [
+      {
+       "type": "button",
+       "id": "a",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "at": [
+        50,
+        50
+       ],
+       "width": 50,
+       "height": 50
+      },
+      {
+       "type": "button",
+       "id": "b",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "at": [
+        52,
+        50
+       ],
+       "width": 50,
+       "height": 50
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "touch more",
+   "rule": "touch-more",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "width": "fill",
+     "height": "fill",
+     "type": "col",
+     "children": [
+      {
+       "type": "button",
+       "id": "b0",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b1",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b2",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b3",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b4",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b5",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b6",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b7",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b8",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b9",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      },
+      {
+       "type": "button",
+       "id": "b10",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "height": "5mm"
+      }
+     ]
+    }
+   }
   }
  ]
 }
