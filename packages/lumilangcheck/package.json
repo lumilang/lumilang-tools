@@ -98,6 +98,7 @@
     "names.json",
     "motion.json",
     "route.json",
+    "kind-keys.json",
     "globals.json",
     "contract.schema.json",
     "theme-contract.json",

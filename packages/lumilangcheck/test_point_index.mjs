@@ -5,7 +5,7 @@ import { check } from "./lumilangcheck.js";
 
 const triangle = (step) => ({ type: "polygon", class: "dot",
   points: [[{ expr: `5 + ${step} * 25` }, 20], [{ expr: `20 + ${step} * 25` }, 20], [{ expr: `12 + ${step} * 25` }, 80]] });
-const group = (kids) => ({ lumilang: 1, id: "t", classes: { dot: { background_color: "#ffffff" } },
+const group = (kids) => ({ lumilang: 1, id: "t", classes: { dot: { fill_color: "#ffffff" } },
   root: { type: "box", id: "r", width: "fill", height: "fill", children: [{ type: "shapes", id: "g", width: "100%", height: "100%", children: kids }] } });
 const warned = (document) => check(document, { state: {} }).filter((finding) => finding.rule === "point-index");
 const errors = (document) => check(document, { state: {} }).filter((finding) => finding.severity === "error").map((finding) => finding.message);
