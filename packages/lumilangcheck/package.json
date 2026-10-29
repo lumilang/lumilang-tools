@@ -29,6 +29,10 @@
       "types": "./types/lumilangwalk.d.ts",
       "default": "./lumilangwalk.js"
     },
+    "./fixops": {
+      "types": "./types/fixops.d.ts",
+      "default": "./fixops.js"
+    },
     "./lumilangexpand": {
       "types": "./types/lumilangexpand.d.ts",
       "default": "./lumilangexpand.js"
@@ -77,6 +81,7 @@
     "./route.json": "./route.json",
     "./touch.json": "./touch.json",
     "./globals.json": "./globals.json",
+    "./written-words.json": "./written-words.json",
     "./contract.schema.json": "./contract.schema.json",
     "./theme-contract.json": "./theme-contract.json",
     "./theme-contract.schema.json": "./theme-contract.schema.json",
@@ -102,6 +107,7 @@
     "touch.json",
     "kind-keys.json",
     "globals.json",
+    "written-words.json",
     "contract.schema.json",
     "theme-contract.json",
     "theme-contract.schema.json",

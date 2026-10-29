@@ -3,7 +3,9 @@
  * its names, and schemaFor() swaps in another firmware's. */
 
 import * as jsonSchemaLibrary from "json-schema-library";
-import { contractShape, themeContractShape } from "#data";
+import { contractShape, themeContract, themeContractShape } from "#data";
+import { entryFor, nearest, optionsText } from "./lumilangwords.js";
+import { pointerOfPath } from "./fixops.js";
 
 const Draft07 = jsonSchemaLibrary.Draft07 || jsonSchemaLibrary.default.Draft07;
 
@@ -73,22 +75,6 @@ export function contractProblems(c) {
   return out;
 }
 
-/* The fewest single-character edits from `a` to `b`. */
-function editDistance(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    row = next;
-  }
-  return row[b.length];
-}
-
-const nearest = (v, pool) => {
-  const [d, n] = pool.map((p) => [editDistance(v, p), p]).sort((a, b) => a[0] - b[0])[0] || [];
-  return n && d <= Math.max(2, v.length >> 2) ? n : null;
-};
-
 const at = (doc, path) => path.split("/").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), doc);
 const PARTS = new Set(["to", "from", "then", "else"]);
 
@@ -96,7 +82,6 @@ const PARTS = new Set(["to", "from", "then", "else"]);
  * says about the name: another type's token, or none, with the nearest one. */
 export function explainTokens(schema, contract, doc, problems) {
   const slots = slotKeys(schema);
-  const id = `${contract.name} v${contract.version}`;
   const known = (v, type) => contract.tokens[contract.aliases?.[v] ?? v]?.type === type;
   for (const f of problems) {
     if (f.rule !== "schema" || typeof f.path !== "string") continue;
@@ -109,9 +94,15 @@ export function explainTokens(schema, contract, doc, problems) {
       .find((x) => typeof x === "string" && !x.startsWith("#") && !known(x, type));
     if (!type || !name) continue;
     const other = contract.tokens[contract.aliases?.[name] ?? name]?.type;
-    const near = nearest(name, names(contract, type));
-    const what = other ? `'${name}' is a ${other} name in the theme, not a ${type === "color" ? "colour" : type}` : `'${name}' is not a ${type === "color" ? "colour" : type} in the theme (${id})`;
+    const pool = names(contract, type);
+    const entry = entryFor(type === "color" ? "colour" : "font", name);
+    const written = entry?.replace !== undefined && pool.includes(entry.replace) ? entry.replace : null;
+    const named = contract === themeContract ? "" : ` (${contract.name} v${contract.version})`;   // another firmware's contract is named, the panel's is the default
+    const what = other ? `'${name}' is a ${other} name in the theme${named}, not a ${type === "color" ? "colour" : type}` : `'${name}' is not a ${type === "color" ? "colour" : "font"} in the theme${named}`;
     f.message = `${what}: ${f.message.slice(f.message.indexOf(": ") + 2)}`;
-    f.fix = near ? `Did you mean '${near}'?` : type === "color" ? "Use a theme colour name or a #rrggbb value" : "Use a font role the theme lists";
+    const near = written || entry?.use ? null : nearest(name, pool);
+    f.fix = written ? `Write '${written}'` : entry?.use ?? (near ? `Did you mean '${near}'?` : type === "color" ? `Use a #rrggbb value or one of ${optionsText(pool)}` : `Use one of ${optionsText(pool)}`);
+    const pointer = written && v === name ? pointerOfPath(doc, f.path) : null;
+    if (pointer) Object.assign(f, { fix_ops: [{ op: "replace", path: pointer, value: written }], fix_safe: entry.safe === true });
   }
 }

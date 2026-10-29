@@ -11,6 +11,8 @@
     "lumilangexpand.js",
     "lumilangnames.js",
     "schemacheck.js",
+    "lumilangwords.js",
+    "fixops.js",
     "data.js",
     "lumilanglib.js",
     "libload.js",

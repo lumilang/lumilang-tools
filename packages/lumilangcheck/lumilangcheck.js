@@ -8,6 +8,8 @@ import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeE
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
+import { keepApplicable } from "./fixops.js";
+import { editDistance } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
@@ -66,6 +68,36 @@ function styleLoc(name) {
 function styleFinding(make, rule, name, what, why, fix, extra) {
   const [loc, subject] = styleLoc(name);
   return make(rule, loc, `${subject} ${what}`, why, fix, extra);
+}
+
+/**
+ * Findings with the unknown properties of one node folded into one refusal that lists every name with what
+ * to write instead: a node written in CSS habits is told once, not once per key. A finding of that kind stays
+ * one finding per key from check() (an editor marks each key); this is for a reader of the whole list. The
+ * fix of the folded finding is the list, so it runs past the one-action length MESSAGES.md sets a single fix.
+ */
+export function groupUnknownNames(findings) {
+  const unknown = (f) => f.rule === "schema" && f.data?.code === "unknown-property" && typeof f.path === "string";
+  const nodeOf = (f) => (f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : "");
+  const byNode = new Map();
+  for (const f of findings.filter(unknown)) byNode.set(nodeOf(f), [...(byNode.get(nodeOf(f)) ?? []), f]);
+  const out = [];
+  const folded = new Set();
+  for (const f of findings) {
+    const group = unknown(f) ? byNode.get(nodeOf(f)) : null;
+    if (!group || group.length < 2) { out.push(f); continue; }
+    if (folded.has(nodeOf(f))) continue;
+    folded.add(nodeOf(f));
+    const names = group.map((g) => `\`${g.data.name}\``);
+    const thing = /is not a property of ([^:]+):/.exec(f.message)?.[1] ?? "here";
+    /* One operation set for the node: every key's, a container two keys share added once. */
+    const ops = group.every((g) => g.fix_ops?.length) ? group.flatMap((g) => g.fix_ops).filter((op, index, all) => all.findIndex((other) => JSON.stringify(other) === JSON.stringify(op)) === index) : [];
+    const { fix_ops: firstOps, fix_safe: firstSafe, ...whole } = f;
+    out.push({ ...whole, message: `${names.join(", ")} are not properties of ${thing}: the document is refused`, fix: group.map((g) => `${g.data.name}: ${g.fix}`).join("; "),
+      data: { code: "unknown-properties", names: group.map((g) => g.data.name), items: group.map((g) => ({ name: g.data.name, fix: g.fix, fix_ops: g.fix_ops ?? [] })) },
+      ...(ops.length ? { fix_ops: ops, fix_safe: group.every((g) => g.fix_safe) } : {}) });
+  }
+  return out;
 }
 
 /** The CLI's word for a finding: its rule when it refuses, else warn or info. */
@@ -445,10 +477,10 @@ export function checkTextList(doc, problems) {
 /** check() refuses on any finding here before running anything downstream. */
 export function checkSchema(doc, problems) {
   const listsSaid = new Set();
-  for (const { pointer, what, why, fix, data } of schemaErrors(doc)) {
+  for (const { pointer, what, why, fix, data, fix_ops: fixOps, fix_safe: fixSafe } of schemaErrors(doc)) {
     const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
     const ptr = (p.startsWith("/") ? p.slice(1) : p) || "root";
-    const where = ptr.replace(/\/(children|each)\/(?=\d)/g, "/").replace(/\/each$/, "/each");   /* printed as a node path */
+    const where = !p ? "the document" : ptr.replace(/\/(children|each)\/(?=\d)/g, "/").replace(/\/each$/, "/each");   /* printed as a node path */
     const valueAtPointer = (pointer) => pointer.split("/").slice(1).reduce((o, k) => (isObj(o) || Array.isArray(o) ? o[k.replace(/~1/g, "/").replace(/~0/g, "~")] : undefined), doc);
     // The schema says `$` is missing where an `expr` was written: say what was written (#1142).
     const v = valueAtPointer(p);
@@ -469,7 +501,7 @@ export function checkSchema(doc, problems) {
       const text = /\/text$/.test(p);
       problems.push(err("schema", { path: ptr, where }, "a bare `expr` is not computed here", "the document is refused",
         text ? "Join parts in a list, `[\"n \", {\"expr\": \"n\"}]`, or give the `expr` a `then` and an `else`" : "Read the key with `$`, or give the `expr` a `then` and an `else`", { data: { code: "bare-expr" }, ref: "#1142" }));
-    } else problems.push(err("schema", { path: ptr, where }, what, why, fix, data ? { data } : {}));
+    } else problems.push(err("schema", { path: ptr, where }, what, why, fix, { ...(data ? { data } : {}), ...(fixOps ? { fix_ops: fixOps, fix_safe: fixSafe } : {}) }));
   }
 }
 
@@ -1253,17 +1285,6 @@ export function checkBindings(doc, state, problems) {
 }
 
 // --- globals ------------------------------------------------------------
-
-/* The fewest single-character edits from `a` to `b`. */
-function editDistance(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    row = next;
-  }
-  return row[b.length];
-}
 
 const GLOBAL_KEYS = Object.keys(globalsData.keys);
 const didYouMean = (k) => {
@@ -3925,6 +3946,10 @@ function relocate(f, origin) {
   const path = [o.path, ...segs.slice(n)].join("/");
   const tail = String(f.where ?? "").startsWith(f.path) ? f.where.slice(f.path.length) : "";
   const out = { ...f, path, where: path + tail + (o.instance ? ` (in ${o.instance})` : "") };
+  if (out.fix_ops && (path !== nodePathSegs(f.path).join("/") || o.instance)) {   // a fix is for the document as written, where this node is not
+    delete out.fix_ops;
+    delete out.fix_safe;
+  }
   if (f.related?.path) out.related = relocate(f.related, origin);
   return out;
 }
@@ -3977,7 +4002,7 @@ function checkWithComponents(written, opts) {
   if (ex.tooBig) return [...problems, err("component", here("components"), "nested instance ids add up to over 96 characters", "the panel cannot name the keys inside", "Shorten the instances' ids")];
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
-  for (const f of check(ex.doc, { ...opts, expanded: true })) {
+  for (const f of checkRaw(ex.doc, { ...opts, expanded: true })) {
     const g = retoken(relocateOwn(relocate(f, ex.origin), written, owned), f, written, ex.doc);
     const key = JSON.stringify([g.rule, g.path, g.property, g.style, g.message]);
     if (!seen.has(key)) problems.push(g);
@@ -3991,7 +4016,7 @@ function relocateLib(f, origin) {
   const m = /^components\/([^/]+)/.exec(f.path ?? "");
   const o = m ? origin.components.get(m[1]) : f.style ? origin.classes.get(f.style) : null;
   if (!o) return f;
-  const { style, property, token, ...rest } = f;
+  const { style, property, token, fix_ops: movedOps, fix_safe: movedSafe, ...rest } = f;
   const tail = m && typeof f.where === "string" ? f.where.slice(m[0].length) : "";
   return { ...rest, path: o.at, where: `${o.name}${tail} (${o.lib})` };
 }
@@ -4002,7 +4027,7 @@ function checkWithLibraries(written, opts) {
   if (r.problems.length) return r.problems;
   /* A library's class read by one of its components here is shared by others the document does not use: its place is the library's call. */
   const own = (f) => !(f.data?.code === "style-only-in" && r.origin.classes.has(f.style));
-  return check(r.doc, opts).filter(own).map((f) => relocateLib(f, r.origin));
+  return checkRaw(r.doc, opts).filter(own).map((f) => relocateLib(f, r.origin));
 }
 
 // --- a member name once (display-fleet SEC-7) --------------------------------
@@ -4056,7 +4081,12 @@ export function checkText(text, opts = {}) {
  * `icons` (a provider's icon list, `[{name, w, h}]`, so the names an `icons.provider` serves are checked). */
 export function check(notes, opts = {}) {
   const written = dropNotes(notes);
-  if (opts.state) opts = { ...opts, state: dropNotes(opts.state) };
+  const found = checkRaw(written, opts.state ? { ...opts, state: dropNotes(opts.state) } : opts);
+  return isObj(written) ? keepApplicable(written, found) : found;
+}
+
+/* `written` has no notes and `opts.state` none: check() strips them once. */
+function checkRaw(written, opts = {}) {
   if (isObj(written) && "use" in written) return checkWithLibraries(written, opts);
   if (isObj(written) && "components" in written) return checkWithComponents(written, opts);
   const problems = [];
