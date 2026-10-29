@@ -7,6 +7,7 @@ export const lumilangSchema = read("./lumilang.schema.json");
 export const libSchema = read("./library.schema.json");
 export const motionData = read("./motion.json");
 export const routeData = read("./route.json");
+export const kindKeys = read("./kind-keys.json");
 export const globalsData = read("./globals.json");
 export const themeContract = read("./theme-contract.json");
 export const contractShape = read("./contract.schema.json");

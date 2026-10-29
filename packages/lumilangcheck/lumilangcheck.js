@@ -10,7 +10,7 @@ import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
-import { lumilangSchema, globalsData, motionData, routeData, themeContract } from "#data";
+import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeContract } from "#data";
 import { explainTokens, schemaFor } from "./themecontract.js";
 
 export { lumilangSchema, globalsData, motionData, themeContract };
@@ -2095,6 +2095,125 @@ export function checkShapes(doc, problems) {
   }
 }
 
+// --- what a kind reads (display-fleet FMT-24) ----------------------------------
+
+/* kind-keys.json's cells, `kind.place.key`; a `*` is fnmatch's, as the table's writer and lumilanggen read it. */
+const cellPattern = (cell) => new RegExp(`^${cell.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
+const INERT_CELLS = kindKeys.inert.flatMap((entry) => entry.cells.map(cellPattern));
+const STRUCTURAL_KEYS = new Set(kindKeys.structural);
+/* kind -> place -> the keys read there. */
+const READS = Object.fromEntries(Object.entries(kindKeys.reads).map(([kind, places]) =>
+  [kind, Object.fromEntries(Object.entries(places).map(([place, keys]) => [place, new Set(keys)]))]));
+
+/** Whether a `kind` uses `key` set in `place` (node, class or when): the panel reads it, or it is inert by design. */
+function kindUses(kind, place, key) {
+  const reads = READS[kind];
+  if (!reads || STRUCTURAL_KEYS.has(key) || reads[place]?.has(key)) return true;
+  return INERT_CELLS.some((pattern) => pattern.test(`${kind}.${place}.${key}`));
+}
+
+/** Whether a node of `kind` may state `key` itself; a size-class patch carries only that. */
+const ownKey = (kind, key) => !lumilangSchema.$defs[`node_${kind}`] || key in lumilangSchema.$defs[`node_${kind}`].properties;
+
+/** How a finding names a kind: a group's shapes by what they are in. */
+const kindWord = (kind) => (kind.startsWith("shapes/") ? `${kind.slice("shapes/".length)} in a shapes group` : kind);
+const withArticle = (word) => `${/^[aeiou]/.test(word) ? "an" : "a"} ${word}`;
+/** Words in a list: "a", "a or b", "a, b or c". */
+const either = (words) => (words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : words[0]);
+
+/** Where `key` is read instead, as the fix: this kind's other place, else the few kinds that read it there. */
+function kindKeyFix(kind, place, key) {
+  if (place !== "node" && kindUses(kind, "node", key)) return `Set \`${key}\` on the node itself`;
+  if (place !== "class" && kindUses(kind, "class", key)) return `Move \`${key}\` into a class the node names`;
+  const readers = Object.keys(READS).filter((other) => !other.includes("/") && READS[other][place]?.has(key));
+  return readers.length && readers.length <= 3 ? `Remove \`${key}\`, or set it on ${withArticle(either(readers))}` : `Remove \`${key}\``;
+}
+
+/** A node's kind as kind-keys.json names it, or null where a 3D scene draws it. */
+function tableKind(node, scope, cameras) {
+  if (scope.parents.some((parent) => cameras.has(parent))) return null;
+  return scope.inShapes && node.type !== "shapes" ? `shapes/${node.type}` : node.type;
+}
+
+/** A key the node's kind never reads, set on the node, in its size-class patch, or in a class only such kinds name. @req FMT-24 */
+export function checkKindKeys(doc, problems) {
+  const cameras = new Set(), users = new Map();
+  for (const [path, n, scope] of walkDoc(doc)) {
+    if (n.type === "shapes" && "camera" in n) cameras.add(path);   // a group is walked before its items
+    const kind = tableKind(n, scope, cameras);
+    if (!kind || !kindKeys.reads[kind]) continue;
+    for (const name of nodeStyleNames(n)) users.set(name, (users.get(name) || new Set()).add(kind));
+    const unused = (place, body) => Object.keys(isObj(body) ? body : {}).filter((key) => !kindUses(kind, place, key));
+    for (const key of unused("node", n)) {
+      problems.push(err("kind-key", here(path, { property: [key] }), `${withArticle(kindWord(kind))} never reads \`${key}\``,
+        "it changes nothing on the panel, so the document is refused", kindKeyFix(kind, "node", key)));
+    }
+    for (const [size, patch] of Object.entries(isObj(n.when) ? n.when : {})) {
+      for (const key of Object.keys(isObj(patch) ? patch : {}).filter((key) => !STRUCTURAL_KEYS.has(key) && !ownKey(kind, key))) {
+        problems.push(err("patch-key", here(path, { property: ["when", size, key] }), `${withArticle(kindWord(kind))} takes no \`${key}\` of its own`,
+          "its size-class patch may not set one either, so the document is refused", `Remove \`${key}\` from the patch`));
+      }
+      for (const key of unused("when", patch).filter((key) => ownKey(kind, key))) {
+        problems.push(err("kind-key", here(path, { property: ["when", size, key] }), `${withArticle(kindWord(kind))} never reads \`${key}\` from a size-class patch`,
+          "it changes nothing on the panel, so the document is refused", kindKeyFix(kind, "when", key)));
+      }
+    }
+  }
+  for (const [name, kinds] of users) {
+    const body = doc.classes?.[name];
+    if (!isObj(body)) continue;
+    const keys = new Set([body, ...Object.values(isObj(body.when) ? body.when : {})].flatMap((b) => Object.keys(isObj(b) ? b : {})));
+    const named = [...kinds].sort();
+    for (const key of keys) {
+      if (named.some((kind) => kindUses(kind, "class", key))) continue;
+      // a warning: a class is shared by design (a palette, a library's), so its author may not be this document's
+      problems.push(styleFinding(warn, "kind-key", name, `sets \`${key}\`, which no ${either(named.map(kindWord))} naming it reads`,
+        "it changes nothing on the panel", kindKeyFix(named[0], "class", key)));
+    }
+  }
+}
+
+/* What each motion kind the panel draws reads; a kind no panel draws yet keeps its own keys. */
+const MOTION_KEYS = { flow: ["kind", "value", "count"], reveal: ["kind"], none: ["kind"] };
+/* A bound value's range on the panel: whole numbers, its fraction cut. */
+const BOUND_SITES = { arc: [["value"]], bar: [["value"]], slider: [["value"]], line: [["needle", "value"], ["motion", "value"], ["poc_trend"]] };
+
+/** A value the panel reads and does nothing with, where the key alone is one its kind reads. @req FMT-24 */
+export function checkDeadValues(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    const transition = n.transition_property;
+    if (transition === "stroke_color" || transition === "stroke_width") {
+      problems.push(warn("stroke-transition", here(path, { property: ["transition_property"] }), `this node eases \`${transition}\``,
+        "a line repaints its stroke at once, so nothing eases", "Ease `opacity`, or remove the transition"));
+    }
+    if ("transition_duration" in n && !("transition_property" in n)) {
+      problems.push(warn("lone-duration", here(path, { property: ["transition_duration"] }), "this `transition_duration` names no `transition_property`",
+        "nothing eases, and the time is never used", "Name the property it eases, or remove it"));
+    }
+    for (const key of isObj(n.motion) ? Object.keys(n.motion).filter((key) => !(MOTION_KEYS[n.motion.kind] ?? [key]).includes(key)) : []) {
+      problems.push(err("motion-key", here(path, { property: ["motion", key] }), `a \`${n.motion.kind}\` motion never reads \`${key}\``,
+        "it changes nothing on the panel, so the document is refused", `Remove \`${key}\``));
+    }
+    if (isObj(n.motion) && n.motion.kind === "flow" && n.type !== "line" && n.type !== "polyline") {
+      problems.push(err("flow-off-line", here(path, { property: ["motion"] }), `this ${n.type} has a \`flow\` motion`,
+        "dots flow along a line alone, so the document is refused", "Move the motion onto the line it runs along"));
+    }
+    if ("scroll_snap" in n && !("scroll" in n) && ![...nodeStyleNames(n)].some((name) => isObj(doc.classes?.[name]) && "scroll" in doc.classes[name])) {
+      problems.push(warn("lone-snap", here(path, { property: ["scroll_snap"] }), "this `scroll_snap` is on a node that does not scroll",
+        "it settles nothing", "Give the node `scroll`, or remove `scroll_snap`"));
+    }
+    for (const site of BOUND_SITES[n.type] || []) {
+      const bound = site.reduce((value, part) => (isObj(value) ? value[part] : undefined), n);
+      for (const end of isObj(bound) ? ["min", "max"] : []) {
+        if (typeof bound[end] === "number" && !Number.isInteger(bound[end])) {
+          problems.push(err("whole-range", here(path, { property: [...site, end] }), `this bound \`${end}\` is ${bound[end]}`,
+            "the panel cuts a bound range to whole numbers, so the document is refused", "Bind the value scaled, as an `expr`, with whole `min` and `max`"));
+        }
+      }
+    }
+  }
+}
+
 // --- 3D scenes (UI-104) -------------------------------------------------------
 
 /* What a `camera` group draws; lumilang_scene3d.inc's limits (SCENE3D_*), past which it draws none of the scene. */
@@ -3891,6 +4010,8 @@ export function check(notes, opts = {}) {
   checkHeldRepeat(doc, problems);
   checkRepeatRuns(written, problems);
   checkShapes(doc, problems);
+  checkKindKeys(doc, problems);
+  checkDeadValues(doc, problems);
   checkAt(doc, problems);
   checkGrad(doc, problems);
   checkPaint(doc, problems);
