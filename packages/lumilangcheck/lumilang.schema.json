@@ -552,6 +552,48 @@
           "minimum": 0,
           "maximum": 100
         },
+        "shadow_x": {
+          "description": "A soft shadow or glow outside the node's box, drawn from its own shape (a box and its corner radius, a disc, a two-point line's capsule, a polygon's convex hull) under what the node paints: how far right it falls, in pixels, negative left (default 0). A glow is a shadow with no offset. Any `shadow_*` key states a shadow; with none stated nothing draws and nothing costs. A shadow is clipped to the node's parent like every child. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": -64,
+          "maximum": 64
+        },
+        "shadow_y": {
+          "description": "How far down the shadow falls, in pixels, negative up (default 0). SPEC.md section 5.",
+          "type": "integer",
+          "minimum": -64,
+          "maximum": 64
+        },
+        "shadow_blur": {
+          "description": "The width of the shadow's soft edge: it fades from full to nothing over twice this, centred on the shape's edge, as CSS's blur radius does (default 0, an edge a pixel wide). Pixels or millimetres. A blur past half the shape's smaller side draws a lighter, creased middle. SPEC.md section 5.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            }
+          ]
+        },
+        "shadow_spread": {
+          "description": "How far the shadow's shape grows past the node's, in pixels, negative to shrink it (default 0). SPEC.md section 5.",
+          "type": "integer",
+          "minimum": -32,
+          "maximum": 32
+        },
+        "shadow_color": {
+          "description": "The shadow's colour: a token follows the theme (default black). SPEC.md section 5.",
+          "$ref": "#/$defs/colour"
+        },
+        "shadow_opacity": {
+          "description": "How opaque the shadow is at its densest, a percentage (default 40 once any `shadow_*` key is stated; 0 draws none). Not bindable to state. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
         "color": {
           "$ref": "#/$defs/colour"
         },
@@ -964,6 +1006,24 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        },
+        "shadow_x": {
+          "$ref": "#/$defs/style/properties/shadow_x"
+        },
+        "shadow_y": {
+          "$ref": "#/$defs/style/properties/shadow_y"
+        },
+        "shadow_blur": {
+          "$ref": "#/$defs/style/properties/shadow_blur"
+        },
+        "shadow_spread": {
+          "$ref": "#/$defs/style/properties/shadow_spread"
+        },
+        "shadow_color": {
+          "$ref": "#/$defs/style/properties/shadow_color"
+        },
+        "shadow_opacity": {
+          "$ref": "#/$defs/style/properties/shadow_opacity"
         },
         "color": {
           "$ref": "#/$defs/colour"

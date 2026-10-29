@@ -260,11 +260,23 @@ function nodeErrors(pointer, node, s) {
   const props = s.properties || {};
   for (const [key, val] of Object.entries(node)) {
     const found = props[key] ? valueError(val, props[key], !WALKED.has(key))
-      : s.additionalProperties === false ? ["", `\`${key}\` is not a property of a ${node.type ?? "node"}`, "Remove it, or correct its spelling", { code: "unknown-property", name: key }] : null;
+      : s.additionalProperties === false ? ["", `\`${key}\` is not a property of a ${node.type ?? "node"}`, unknownFix(key), { code: "unknown-property", name: key }] : null;
     if (found) out.push(schemaError(`${pointer}/${key}${found[0]}`, found));
   }
   return out;
 }
+
+/* A CSS or LVGL name for what LumiLang draws under another: the fix names the key, and the forms it does not draw. @req UI-137 */
+const SHADOW_HINT = "Use `shadow_blur`, `shadow_x`, `shadow_y`, `shadow_spread`, `shadow_color` and `shadow_opacity`; a glow is a shadow with no offset";
+const UNKNOWN_FIX = {
+  box_shadow: SHADOW_HINT, drop_shadow: SHADOW_HINT, glow: SHADOW_HINT, shadow_width: SHADOW_HINT, shadow_offset_x: SHADOW_HINT, shadow_offset_y: SHADOW_HINT,
+  text_shadow: "Text casts no shadow; put the shadow on the box behind it",
+  blur: "A node cannot blur what is behind it; `fill_blur` softens its own fill, `shadow_blur` its shadow",
+  backdrop_filter: "A node cannot blur what is behind it; `fill_blur` softens its own fill, `shadow_blur` its shadow",
+  backdrop_blur: "A node cannot blur what is behind it; `fill_blur` softens its own fill, `shadow_blur` its shadow",
+  filter: "A node cannot filter what it paints; `fill_blur` softens its own fill, `shadow_blur` its shadow",
+};
+const unknownFix = (key) => UNKNOWN_FIX[key] ?? "Remove it, or correct its spelling";
 
 const a = (t) => (/^[aeiou]/.test(t) ? `an ${t}` : `a ${t}`);
 
@@ -363,7 +375,7 @@ function propertyError(key, v, p) {
   if (name) return ["", `the key \`${key}\`: ${name[1]}`, name[2]];
   const sub = p.properties && p.properties[key];
   if (sub) return valueError(v, sub);
-  if (p.additionalProperties === false) return ["", `\`${key}\` is not a property here`, "Remove it, or correct its spelling", { code: "unknown-property", name: key }];
+  if (p.additionalProperties === false) return ["", `\`${key}\` is not a property here`, unknownFix(key), { code: "unknown-property", name: key }];
   return p.additionalProperties ? valueError(v, p.additionalProperties) : null;
 }
 
