@@ -583,7 +583,7 @@ function capabilityStyles(doc, man, problems) {
   function styleValue(name, k, v) {
     if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `sets \`${k}\`, which this panel does not style`, "the document is refused", `Remove \`${k}\`, or target a panel that has it`));
     if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `uses the font '${v}', which this panel lacks`, "the document is refused", "Use a font role the panel lists, such as body or title"));
-    if (["background_color", "color", "border_color", "tint"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
+    if (["background_color", "color", "border_color", "tint", "shadow_color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
       problems.push(styleFinding(err, "capability", name, `uses the colour '${v}', which this panel's theme lacks`, "the document is refused", "Use a theme colour name or a #rrggbb value"));
     }
   }
@@ -697,10 +697,21 @@ function capabilityFill(doc, features, problems) {
   }
 }
 
+/* A shadow the panel's image was built without: the panel refuses the whole document, so lumilangcheck does too. @req UI-137 */
+function capabilityShadow(doc, features, problems) {
+  if (!features || features.has("shadow")) return;
+  const classes = doc.classes || {};
+  for (const [name, body] of Object.entries(classes)) {   /* check() has lifted every inline style into a class */
+    if (!hasShadow(body)) continue;
+    problems.push(styleFinding(err, "capability", name, "states a shadow, which this panel's image lacks (shadow)", "the document is refused", "Drop the `shadow_*` keys, or target a panel with shadows"));
+  }
+}
+
 export function checkCapability(doc, man, problems) {
   capabilityStyles(doc, man, problems);
   const features = man.features == null ? null : new Set(man.features);
   capabilityFill(doc, features, problems);
+  capabilityShadow(doc, features, problems);
   if (doc.layers && doc.layers.length && features && !features.has("layers")) {
     problems.push(err("capability", here("layers"), "this panel has no layers", "the sheets and pop-ups would never show", "Put the layers' content on the main screen"));
   }
@@ -850,15 +861,17 @@ function eachWindow(node, classes = {}) {
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 384, button: 480,
   bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
-export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 64, at_attribute: 128, at_box: 80, fill: 40 };
+export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 64, at_attribute: 128, at_box: 80, fill: 40, shadow: 56 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
 export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
   bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
-export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 112, at_attribute: 224, at_box: 96, fill: 64 };
+export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 112, at_attribute: 224, at_box: 96, fill: 64, shadow: 96 };
 let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
 const hasCols = (o) => states(o, "columns", (v) => typeof v === "number");
+const SHADOW_KEYS = ["shadow_x", "shadow_y", "shadow_blur", "shadow_spread", "shadow_color", "shadow_opacity"];
+const hasShadow = (o) => !!o && (SHADOW_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && SHADOW_KEYS.some((k) => k in p)));
 const hasFill = (o) => !!o && (FILL_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && FILL_KEYS.some((k) => k in p)));
 
 /* Every class a `class` names, every branch of a conditional one: a ceiling must not depend on the state. */
@@ -932,6 +945,7 @@ function cost(node, classes) {
   bytes += hitBytes(node.hit);
   bytes += atBytes(node);
   if (nodeOrClassStates(node, classes, hasFill)) bytes += table.budget.fill;
+  if (nodeOrClassStates(node, classes, hasShadow)) bytes += table.budget.shadow;
   if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += table.node.label + textBytes(node.text); }
   const cell = nodeOrClassStates(node, classes, hasCols) ? table.budget.grid_cell : 0;
   const outerBox = atBoxCharged;   // this node is the box its children's `at` pay a record to
@@ -2533,6 +2547,58 @@ export function checkPaint(doc, problems) {
   }
 }
 
+// --- shadow and glow (UI-137) -------------------------------------------------
+
+/* The shadow keys a node's own style and its classes state together, a later one over an earlier. */
+function shadowView(doc, n) {
+  const view = {};
+  const styles = doc.classes || {};
+  for (const body of [...[...nodeStyleNames(n)].map((name) => styles[name]), n.style]) {
+    if (body && typeof body === "object") for (const key of SHADOW_KEYS) if (key in body) view[key] = body[key];
+    if (body && Object.values(body.when || {}).some((patch) => patch && "shadow_opacity" in patch)) view.patched_opacity = true;
+  }
+  return view;
+}
+
+/* Whether a closed outline of literal points turns the same way at every corner. */
+function convexLiteral(points) {
+  if (!points.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) return true;
+  let sign = 0;
+  for (let at = 0; at < points.length; at++) {
+    const [ax, ay] = points[at], [bx, by] = points[(at + 1) % points.length], [cx, cy] = points[(at + 2) % points.length];
+    const turn = (bx - ax) * (cy - by) - (by - ay) * (cx - bx);
+    if (turn) { if (sign && Math.sign(turn) !== sign) return false; sign = Math.sign(turn); }
+  }
+  return true;
+}
+
+/** A shadow only where the engine draws one, and every form it leaves out named. @req UI-137 */
+export function checkShadow(doc, problems) {
+  const classes = doc.classes || {};
+  for (const [path, n] of walkDoc(doc)) {
+    if (!nodeOrClassStates(n, classes, hasShadow)) continue;
+    const at = here(path);
+    const view = shadowView(doc, n);
+    if (n.type === "line" || n.type === "polygon") {
+      const total = Array.isArray(n.points) ? n.points.reduce((sum, item) => sum + linePtItemCount(item), 0) : 0;
+      if (n.type === "line" && "ticks" in n) {
+        problems.push(err("shadow", at, "this line draws `ticks` and states a shadow", "the marks are many strokes and cast none, so the document is refused", "Draw each mark as its own line with a shadow, or drop the shadow"));
+      } else if (n.type === "line" && "points" in n && total > 2) {
+        problems.push(err("shadow", at, `this line of ${total} points states a shadow`, "only a line of two points has one (its capsule), so the document is refused", "Cast it from a polygon, or from two-point lines"));
+      } else if (n.type === "polygon" && Array.isArray(n.points) && !convexLiteral(n.points)) {
+        problems.push(info("shadow", at, "this polygon is not convex", "its shadow follows the convex hull of its points", "Split it into convex polygons to shadow each"));
+      }
+    }
+    if (view.shadow_opacity === 0 && !view.patched_opacity) {
+      problems.push(info("shadow", at, "this shadow has `shadow_opacity` 0", "it draws nothing, and its node is still charged the shadow's pool bytes", "Remove the shadow keys, or give it an opacity"));
+    }
+    if (["label", "arc", "image", "scale"].includes(n.type)) {
+      const what = n.type === "label" ? "the box the text sits in, not its glyphs" : `its box's rounded rectangle, not the ${n.type}'s own outline`;
+      problems.push(info("shadow", at, `this ${n.type} states a shadow`, `the shadow is ${what}`, "Put the shadow on a box of the shape you want round it"));
+    }
+  }
+}
+
 // --- ease (UI-49) ------------------------------------------------------------
 
 // panel/main/lumilang_prop.inc's LUMILANG_EASE_SLOTS; test_lumilang.py holds the two equal.
@@ -3828,6 +3894,7 @@ export function check(notes, opts = {}) {
   checkAt(doc, problems);
   checkGrad(doc, problems);
   checkPaint(doc, problems);
+  checkShadow(doc, problems);
   checkRoute(doc, problems);
   checkLayers(doc, problems);
   checkInput(doc, problems);

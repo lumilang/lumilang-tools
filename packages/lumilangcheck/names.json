@@ -34,7 +34,8 @@
     "gradient_shape", "gradient_via", "gradient_via_at", "fill_dither", "fill_grain", "fill_seed",
     "fill_pattern", "fill_level", "fill_pitch", "fill_angle",
     "fill_jitter", "fill_alpha", "fill_count",
-    "fill_glow", "fill_blur"
+    "fill_glow", "fill_blur",
+    "shadow_x", "shadow_y", "shadow_blur", "shadow_spread", "shadow_color", "shadow_opacity"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",
