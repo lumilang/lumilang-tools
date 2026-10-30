@@ -129,6 +129,29 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   }
 }
 
+// --- a drawing with no size draws nothing: refused, with the size to add (#3722, #3712) ------------
+{
+  const group = (extra = {}) => ({ type: "shapes", id: "art", ...extra, children: [{ type: "box", width: "20mm", height: "20mm", style: { background_color: "accent" } }] });
+  const placed = (node, parent = "box", extra = {}) => mutant((doc) => { doc.root = { type: parent, width: "fill", height: "fill", ...extra, children: [node] }; });
+  const fixOf = (doc, rule) => errorsOf(doc).find((finding) => finding.rule === rule)?.fix_ops;
+  refusedWith("a shapes group with no size in a box is refused", placed(group()), "shapes", ["no width and no height", 'width "fill" and height "fill"']);
+  expect("its fix adds both sizes", JSON.stringify(fixOf(placed(group()), "shapes")) === JSON.stringify([
+    { op: "add", path: "/root/children/0/width", value: "fill" }, { op: "add", path: "/root/children/0/height", value: "fill" }]), JSON.stringify(fixOf(placed(group()), "shapes")));
+  refusedWith("a shapes group with no size as the root is refused", mutant((doc) => { doc.root = group(); }), "shapes", ["no width and no height"]);
+  refusedWith("a shapes group with no height in a col is refused", placed(group(), "col"), "shapes", ["no height:", 'height "fill"']);
+  accepted("a shapes group that grows in a col", placed(group({ grow: 1 }), "col"));
+  accepted("a shapes group sized fill", placed(group({ width: "fill", height: "fill" })));
+  accepted("a shapes group sized by its class", mutant((doc) => { doc.classes.art = { width: "30mm", height: "30mm" }; doc.root = { type: "box", width: "fill", height: "fill", children: [group({ class: "art" })] }; }));
+  accepted("a shapes group sized in a size-class patch", placed(group({ when: { compact: { width: "fill", height: "fill" } } })));
+  const line = (type, extra = {}) => ({ type, id: "mark", points: [[0, 0], [100, 100], [0, 100]].slice(0, type === "line" ? 2 : 3), style: { stroke_color: "fg" }, ...extra });
+  refusedWith("a line with points and no size is refused", placed(line("line")), "line", ["no width or height", "speck"]);
+  expect("its fix adds both sizes", fixOf(placed(line("line")), "line")?.length === 2, JSON.stringify(fixOf(placed(line("line")), "line")));
+  refusedWith("a polygon with points and no size in a col is refused", placed(line("polygon"), "col"), "line", ["polygon has `points`"]);
+  accepted("a line with points and a width", placed(line("line", { width: "fill" })));
+  accepted("a line with points that grows in a row", placed(line("line", { grow: 1 }), "row"));
+  accepted("a line with points in a shapes group, sized by the group", placed(group({ width: "fill", height: "fill", children: [line("line")] })));
+}
+
 // --- planted slips: each gate is red when its condition is gone -----------------------------------
 const SLIPS = [
   ["set expressions are read", '.filter((site) => site.kind === "set")', ".filter(() => false)"],
@@ -140,6 +163,11 @@ const SLIPS = [
   ["system verbs are refused", "SYSTEM_VERBS.has(part)", "false"],
   ["motion kinds are held", "if (near && !motionKinds.includes(kind)) {", "if (false) {"],
   ["drag flags are named like state keys", "!DRAG_FLAG_NAME.test(drag[flag])", "false"],
+  ["a shapes group with no size is refused", "if (empty.length) {", "if (false) {"],
+  ["a points node with no size is refused", 'if (["width", "height"].every((axis) => unsized(doc, node, sized, parent, axis, true))) {', "if (false) {"],
+  ["a leaf is not stretched across a flow", 'leaf ? { type: "box" } : parent ?? { type: "box" }', 'parent ?? { type: "box" }'],
+  ["grow along the flow sizes an axis", "axis === main && Number(sized.grow) > 0", "false"],
+  ["a size stated in a class counts", "DEVICE_CLASSES.some((cls) => axis in patched(doc, node, cls)", "DEVICE_CLASSES.some((cls) => false && axis in patched(doc, node, cls)"],
 ];
 if (process.argv.includes("--mutants")) {
   const source = readFileSync(join(HERE, "lumilangcheck.js"), "utf8");

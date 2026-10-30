@@ -201,7 +201,7 @@ const SLIPS = [
   ["fixops.js", "if (operation.op === \"add\") return Array.isArray(holder) || last in holder ? null : { target };", "if (operation.op === \"add\") return { target };", "add overwrites"],
   ["fixops.js", "|| last in holder ? null : { target, from };", "? null : { target, from };", "move overwrites"],
   ["fixops.js", "if (applies) return finding;", "return finding;", "an operation that does not apply is sent"],
-  ["lumilangcheck.js", "fix_ops: [{ op, path, value }], fix_safe: safe }", "fix_safe: safe }", "a fix on a finding is never made ready"],
+  ["lumilangcheck.js", "{ ...rest, fix_ops: ops, fix_safe:", "{ ...rest, fix_safe:", "a fix on a finding is never made ready"],
   ["lumilangcheck.js", "    delete out.fixLater;\n", "", "a component's fix reaches an instance"],
   ["cli.js", "if (duplicateKeys(source).length) return;", "", "a repeated member is rewritten away"],
   ["lumilangcheck.js", "...(doc.layers || []).map((layer) => layer.id), ", "", "a suggested id collides with a layer"],
