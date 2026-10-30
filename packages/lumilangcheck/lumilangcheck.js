@@ -2450,14 +2450,50 @@ export function checkAt(doc, problems) {
     const [path, parent] = seen.get(box);
     const sized = patched(doc, box, null);   // a size its class states is its own (#1008)
     const hugging = hugs(sized, parent, "width") || hugs(sized, parent, "height");
-    if (box.type === "box" && flags.every(Boolean) && hugging) {
+    const empty = box.type === "shapes" && !("padding" in sized) ? ["width", "height"].filter((axis) => unsized(doc, box, sized, parent, axis)) : [];
+    if (empty.length) {
+      problems.push(err("shapes", here(path), `this shapes group has no ${empty.join(" and no ")}`,
+        "shapes take no space, so the group is 0 px and draws nothing", empty.length > 1 ? 'Give the group width "fill" and height "fill", or millimetres' : `Give the group ${empty[0]} "fill", or millimetres`,
+        { fixLater: empty.map((axis) => ({ op: "add", property: [axis], value: "fill" })) }));
+    } else if (box.type === "box" && flags.every(Boolean) && hugging) {
       problems.push(warn("at", here(path), "this box sizes to its children, and they all use `at`, which takes no space",
         "the box shrinks and stacks them at its centre", "Give the box a width and a height"));
-    } else if (box.type === "shapes" && hugging) {
+    } else if (box.type === "shapes" && hugging && "padding" in sized) {
       problems.push(warn("at", here(path), "this shapes group sizes to what it draws, and shapes have no size of their own",
         "it shrinks to nothing", "Give the group a width and a height"));
     }
   }
+}
+
+/* Whether `axis` is left to the node's content in every size class: not stated (here, in a class or a patch), no
+ * `grow` along its parent's flow, no grid cell, and not stretched across a flow, which only a container is (`leaf`
+ * is not); the root hugs, as in a box. */
+function unsized(doc, node, sized, parent, axis, leaf = false) {
+  if (DEVICE_CLASSES.some((cls) => axis in patched(doc, node, cls) && patched(doc, node, cls)[axis] !== "hug")) return false;
+  const main = parent?.type === "row" ? "width" : parent?.type === "col" ? "height" : null;
+  if (parent && "columns" in parent) return false;
+  if (axis === main && Number(sized.grow) > 0) return false;
+  return hugs(sized, leaf ? { type: "box" } : parent ?? { type: "box" }, axis);
+}
+
+/* A line or polygon outside a shapes group scales its `points` into its own box, which is 24 px square when no size is
+ * stated, so the drawing is a speck in the corner (#3712). @req UI-29 */
+function checkPointsSize(doc, problems) {
+  function visit(node, path, parent, inShapes) {
+    if (!isObj(node)) return;
+    if (SHAPES.includes(node.type) && "points" in node && !inShapes) {
+      const sized = patched(doc, node, null);
+      if (["width", "height"].every((axis) => unsized(doc, node, sized, parent, axis, true))) {
+        problems.push(err("line", here(path), `this ${node.type} has \`points\` and no width or height`,
+          "its points scale into its own box, then 24 px square: a speck in the corner",
+          'Give it width "fill" and height "fill", or a size in mm',
+          { fixLater: ["width", "height"].map((axis) => ({ op: "add", property: [axis], value: "fill" })) }));
+      }
+    }
+    const isRepeat = nodeRepeatCount(node) !== null;
+    (node.children || []).forEach((child, i) => visit(child, `${path}/${i}`, isRepeat ? parent : node, inShapes || node.type === "shapes"));
+  }
+  for (const [path, root] of roots(doc)) visit(root, path, null, false);
 }
 
 // --- expressions, each where it sits (UI-41/UI-43/UI-44/UI-50/UI-51) --------
@@ -4132,11 +4168,13 @@ function withFixOps(doc, findings) {
   const kept = findings.map((finding) => {
     if (!finding.fixLater) return finding;
     const { fixLater, ...rest } = finding;
-    const { op, property, value, safe = false } = fixLater;
-    const place = op === "add" ? pointerOfPath(doc, finding.path, property.slice(0, -1)) : pointerOfPath(doc, finding.path, property);
-    if (place === null) return rest;
-    const path = op === "add" ? `${place}${pointerOf([property.at(-1)])}` : place;
-    return { ...rest, fix_ops: [{ op, path, value }], fix_safe: safe };
+    const ops = [];
+    for (const { op, property, value } of [fixLater].flat()) {
+      const place = op === "add" ? pointerOfPath(doc, finding.path, property.slice(0, -1)) : pointerOfPath(doc, finding.path, property);
+      if (place === null) return rest;
+      ops.push({ op, path: op === "add" ? `${place}${pointerOf([property.at(-1)])}` : place, value });
+    }
+    return { ...rest, fix_ops: ops, fix_safe: [fixLater].flat().every((later) => later.safe === true) };
   });
   return isObj(doc) ? keepApplicable(doc, kept) : kept;
   const found = checkRaw(written, opts.state ? { ...opts, state: dropNotes(opts.state) } : opts);
@@ -4181,6 +4219,7 @@ function checkRaw(written, opts = {}) {
   checkKindKeys(doc, problems);
   checkDeadValues(doc, problems);
   checkAt(doc, problems);
+  checkPointsSize(doc, problems);
   checkGrad(doc, problems);
   checkPaint(doc, problems);
   checkShadow(doc, problems);
