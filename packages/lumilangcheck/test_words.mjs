@@ -64,7 +64,7 @@ const CASES = [
   ["a kebab key is its snake_case form", (d) => { d.classes.btn["text-align"] = "center"; }, { fix: "Write `text_align`", ops: [{ op: "move", from: "/classes/btn/text-align", path: "/classes/btn/text_align" }], safe: true }],
   ["a camel key is its snake_case form", (d) => { d.classes.btn.borderRadius = "1mm"; }, { fix: "Write `border_radius`", safe: true }],
   ["flex is width fill or grow", (d) => { kid(d, 1, 0).flex = 1; }, { fix: "Use width \"fill\"" }],
-  ["margin is a gap or a spacer", (d) => { kid(d, 0).margin = "2mm"; }, { fix: "Put `gap` on the parent" }],
+  ["margin_x is its two sides", (d) => { kid(d, 0).margin_x = "2mm"; }, { fix: "Write `margin_left` and `margin_right`" }],
   ["a paint key on a node moves into style", (d) => { kid(d, 0).background_color = "accent"; }, { fix: "Move it to `style.background_color`", ops: [{ op: "add", path: "/root/children/0/style", value: {} }, { op: "move", from: "/root/children/0/background_color", path: "/root/children/0/style/background_color" }], safe: true }],
   ["onClick moves into on.tap", (d) => { delete kid(d, 1, 1).on; kid(d, 1, 1).onClick = "a"; }, { fix: "Move it to `on.tap`", safe: true }],
   ["a click event is a tap", (d) => { kid(d, 1, 1).on = { click: "a" }; }, { fix: "Write `tap`", ops: [{ op: "move", from: "/root/children/1/children/1/on/click", path: "/root/children/1/children/1/on/tap" }], safe: true }],
@@ -181,12 +181,12 @@ assert.equal(snakeCase("text_align"), "text_align");
 {
   const { groupUnknownNames } = await import("./lumilangcheck.js");
   const doc = base();
-  Object.assign(kid(doc, 0), { flex: 1, margin: "2mm", z_index: 3 });
+  Object.assign(kid(doc, 0), { flex: 1, margin_x: "2mm", z_index: 3 });
   const grouped = groupUnknownNames(errorsOf(doc));
   assert.equal(grouped.length, 1, "one refusal for the node");
-  assert.match(grouped[0].message, /`flex`, `margin`, `z_index` are not properties of a label/);
-  for (const name of ["flex", "margin", "z_index"]) assert.ok(grouped[0].fix.includes(`${name}: `), `${name} has its equivalent`);
-  assert.deepEqual(grouped[0].data.names, ["flex", "margin", "z_index"]);
+  assert.match(grouped[0].message, /`flex`, `margin_x`, `z_index` are not properties of a label/);
+  for (const name of ["flex", "margin_x", "z_index"]) assert.ok(grouped[0].fix.includes(`${name}: `), `${name} has its equivalent`);
+  assert.deepEqual(grouped[0].data.names, ["flex", "margin_x", "z_index"]);
   assert.ok(!grouped[0].fix_ops, "no operation for names that only have words");
   const paint = base();
   Object.assign(kid(paint, 0), { background_color: "accent", color: "fg" });

@@ -78,11 +78,11 @@ const rooms = () => ({
 {
   /* A node inside an expanded component is not where the pointer says: no fix is offered there, one is offered on the document's own node. */
   const doc = { lumilang: 1, id: "t", components: { chip: { root: { type: "text", text: "x" } } },
-    root: { type: "col", width: "fill", height: "fill", children: [{ type: "chip", id: "c1" }, { type: "label", id: "own", text: "y", margin: "1mm" }] } };
+    root: { type: "col", width: "fill", height: "fill", children: [{ type: "chip", id: "c1" }, { type: "label", id: "own", text: "y", margin_x: "1mm" }] } };
   const found = refused(doc);
   assert.ok(found.length >= 2, JSON.stringify(found));
   assert.ok(found.some((f) => f.message.includes('"text" is not a node type')), "the fault is inside the component");
-  for (const f of found) assert.ok(!f.fix_ops || f.path === "root/1/margin", `${f.path}: ${JSON.stringify(f.fix_ops)}: it would retype the instance`);
+  for (const f of found) assert.ok(!f.fix_ops || f.path === "root/1/margin_x", `${f.path}: ${JSON.stringify(f.fix_ops)}: it would retype the instance`);
   const own = { lumilang: 1, id: "t", components: { chip: { root: { type: "label", text: "x" } } },
     root: { type: "col", width: "fill", height: "fill", children: [{ type: "chip", id: "c1" }, { type: "label", id: "own", text: "y", width: "20px" }] } };
   assert.deepEqual(refused(own)[0].fix_ops, [{ op: "replace", path: "/root/children/1/width", value: 20 }], "the document's own node keeps its fix");
@@ -113,7 +113,7 @@ const careless = () => ({
     { type: "text", text: "Hi", bg: "accent", textAlign: "center" },
     { type: "div", width: "20px", height: "9 mm", children: [{ type: "label", id: "x", text: "x" }] },
     { type: "button", id: "b", text: "b", on: { click: "b" }, width: "1cm", height: "auto" },
-    { type: "label", text: "y", margin: "2mm" },
+    { type: "label", text: "y", margin_x: "2mm" },
     { type: "box", width: "101%", height: 5 },
   ] },
 });
@@ -130,8 +130,8 @@ const careless = () => ({
   assert.deepEqual(first.doc.root.children[0].style, { background_color: "accent" });
   assert.equal(first.doc.root.children[0].text_align, "center");
   assert.equal(first.doc.root.children[2].on.tap, "b");
-  assert.equal(first.doc.root.children[3].margin, "2mm", "a margin has no safe fix: it is left, still refused");
-  assert.ok(first.rest.some((f) => f.severity === "error" && f.where === "root/3/margin"), "and still reported");
+  assert.equal(first.doc.root.children[3].margin_x, "2mm", "margin_x has no safe fix: it is left, still refused");
+  assert.ok(first.rest.some((f) => f.severity === "error" && f.where === "root/3/margin_x"), "and still reported");
   assert.equal(first.doc.root.children[4].width, "101%", "a fix that cuts a share is the author's to apply: offered, not made");
   assert.ok(first.rest.some((f) => f.where === "root/4/width" && f.fix_ops?.length && f.fix_safe === false), "with its ready operation");
   assert.ok(first.rest.every((f) => !f.fix_safe), "nothing safe is left");

@@ -736,6 +736,22 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "description": "Room outside the node that its row, col or grid keeps, added to the parent's `gap` and never part of where a press lands: `margin` every side, `margin_top`, `margin_right`, `margin_bottom` and `margin_left` one each, a side beating `margin`. A length: \"2mm\" or device pixels. SPEC.md section 3.",
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -1165,6 +1181,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -1619,6 +1650,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -1864,6 +1910,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -2117,6 +2178,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -2363,6 +2439,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -2505,6 +2596,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -2714,6 +2820,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -2887,6 +3008,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -3095,6 +3231,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -3252,6 +3403,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -3398,6 +3564,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -3546,6 +3727,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -3688,6 +3884,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -3879,6 +4090,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -4161,6 +4387,21 @@
         "max_height": {
           "$ref": "#/$defs/bound"
         },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -4332,6 +4573,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",
@@ -4579,6 +4835,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "scroll_snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
@@ -5592,6 +5863,21 @@
         },
         "max_height": {
           "$ref": "#/$defs/bound"
+        },
+        "margin": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_top": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_right": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_bottom": {
+          "$ref": "#/$defs/length"
+        },
+        "margin_left": {
+          "$ref": "#/$defs/length"
         },
         "grow": {
           "type": "integer",

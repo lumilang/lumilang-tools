@@ -195,8 +195,27 @@ function keyPatch(context) {
 
 // --- a wrong value ------------------------------------------------------------------------------
 
+/* CSS's margin shorthand: two to four lengths, top first, clockwise. */
+const SHORTHAND_SIDES = { 2: [0, 1, 0, 1], 3: [0, 1, 2, 1], 4: [0, 1, 2, 3] };
+const SIDE_NAMES = ["margin_top", "margin_right", "margin_bottom", "margin_left"];
+
+/** `"margin": "2mm 4mm"` as the four sides it stands for, each a length LumiLang reads, or null. */
+function marginShorthand(value, segments) {
+  const parts = value.trim().split(/\s+/);
+  const lengths = parts.map((part) => (/^[0-9]+(\.[0-9]+)?mm$/.test(part) ? part : /^[0-9]+(px)?$/.test(part) ? parseInt(part, 10) : null));
+  if (!SHORTHAND_SIDES[parts.length] || lengths.includes(null)) return null;
+  const sides = SHORTHAND_SIDES[parts.length].map((at) => lengths[at]);
+  const parent = segments.slice(0, -1);
+  const ops = [{ op: "remove", path: pointerOf(segments) }, ...SIDE_NAMES.map((name, at) => ({ op: "add", path: pointerOf([...parent, name]), value: sides[at] })).filter((op) => op.value !== 0)];
+  return { what: `${quoted(value)} is CSS's shorthand, not one length`, fix: `Write ${SIDE_NAMES.map((name, at) => `\`${name}: ${quoted(sides[at])}\``).join(", ")}`, ops, safe: true };
+}
+
 /** The patch for a value that matched none of the forms its slot takes. */
-function formPatch({ key, value }) {
+function formPatch({ key, value, segments }) {
+  if (typeof value === "string" && key === "margin" && /\s/.test(value.trim())) {
+    const sides = marginShorthand(value, segments);
+    if (sides) return sides;
+  }
   if (typeof value === "string") {
     const word = valueEntryFor(key, value);
     if (word && word.replace !== undefined) return { what: `${quoted(value)} is not ${typeof word.replace === "boolean" ? "true or false" : "a value this takes"}`, fix: `Write ${quoted(word.replace)}`, replace: word.replace, safe: word.safe === true };
@@ -340,7 +359,7 @@ export function explainError(error, context) {
       break;
     }
     case "enum": patch = enumPatch({ key, value: meta.value, options: meta.options, doc: context.doc }); break;
-    case "form": patch = formPatch({ key, value }); break;
+    case "form": patch = formPatch({ key, value, segments }); break;
     case "type": patch = typePatch({ key, value, want: meta.want }); break;
     case "range": patch = rangePatch({ key, value, limit: meta.limit, side: meta.side, segments }); break;
     case "required": patch = requiredPatch({ key, value, name: meta.name, segments }); break;
