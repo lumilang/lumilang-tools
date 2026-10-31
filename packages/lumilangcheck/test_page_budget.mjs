@@ -16,6 +16,18 @@ const base = 512 + 416, col = 416, sp = 384;
 const want = (got, exp, what) => { if (got !== exp) bad.push(`${what}: got ${got}, want ${exp}`); };
 // The 64-bit column is the host table test_lumilang_algo.c measures against; the default is a 32-bit board's.
 want(BUDGET_BYTES_64.screen + NODE_BYTES_64.col + NODE_BYTES_64.spacer, base + sp, "the 64-bit table is the host's");
+// A fractional size rides carriers: a node pays LUMILANG_FRACTION_BYTES, a box its record once; a whole percent nothing.
+{
+  const sized = (...kids) => charge({ ...doc(kids), classes: { share: { width: "12.5%" } } }, {});
+  const plain = { type: "box", width: "50%", height: "50%" }, flat = sized(plain), two = sized(plain, plain);
+  const { fraction, at_box: box } = BUDGET_BYTES;
+  want(sized({ ...plain, width: "50.5%" }) - flat, fraction + box, "a fractional width");
+  want(sized({ ...plain, width: "50.5%", height: "50.5%" }) - flat, fraction + box, "both axes, one charge");
+  want(sized({ ...plain, width: "100.00%" }) - flat, 0, "a whole percent spelled with decimals");
+  want(sized({ type: "box", height: "50%", class: "share" }) - flat, fraction + box, "a class's fraction");
+  want(sized({ ...plain, when: { compact: { width: "1.5%" } } }) - flat, fraction + box, "a size class's fraction");
+  want(sized({ ...plain, width: "50.5%" }, { ...plain, width: "1.5%" }) - two, 2 * fraction + box, "a box's record, once");
+}
 const three = doc([page(0, 1), page(1, 3), page(2, 2)]);
 want(charge(three, {}), BUDGET_BYTES.screen + 2 * NODE_BYTES.col + 3 * NODE_BYTES.spacer, "a board's manifest: the 32-bit table");
 want(charge(three, { pointer_bytes: 4 }), charge(three, {}), "pointer_bytes 4 is a board's");
