@@ -20,9 +20,11 @@ assert.deepEqual(refused(doc([box({ align: "center" })])),
   ["root/0: a box never reads `align`: it changes nothing on the panel, so the document is refused. Remove `align`, or set it on a col or row."],
   "a box's align is refused, naming the kinds that read it");
 assert.deepEqual(findings(doc([box({ align: "center" })]))[0].property, ["align"], "the finding names the key");
-assert.deepEqual(refused(doc([row({ children: [{ type: "label", text: "a" }, { type: "spacer", width: 8 }] })])),
-  ["root/0/1: a spacer never reads `width`: it changes nothing on the panel, so the document is refused. Remove `width`."],
-  "a spacer grows whatever width it is given");
+assert.deepEqual(refused(doc([row({ children: [{ type: "label", text: "a" }, { type: "spacer", width: 8 }] })])), [],
+  "a spacer's width in a row is a fixed gap");
+assert.deepEqual(refused(doc([row({ children: [{ type: "label", text: "a" }, { type: "spacer", grow: 2 }] })])),
+  ["root/0/1: a spacer never reads `grow`: it changes nothing on the panel, so the document is refused. Remove `grow`."],
+  "a spacer grows by one share whatever `grow` says");
 
 // In a size-class patch.
 assert.deepEqual(refused(doc([row({ when: { compact: { gap: 2 } } })])), [], "a row reads gap from a patch");
