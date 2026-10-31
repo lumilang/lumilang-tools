@@ -35,7 +35,8 @@
     "fill_pattern", "fill_level", "fill_pitch", "fill_angle",
     "fill_jitter", "fill_alpha", "fill_count",
     "fill_glow", "fill_blur",
-    "shadow_x", "shadow_y", "shadow_blur", "shadow_spread", "shadow_color", "shadow_opacity"
+    "shadow_x", "shadow_y", "shadow_blur", "shadow_spread", "shadow_color", "shadow_opacity",
+    "margin", "margin_top", "margin_right", "margin_bottom", "margin_left"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap_outside", "button", "none", "hug",

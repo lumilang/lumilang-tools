@@ -9,6 +9,7 @@ export const LAYOUT_KEYS = [
   "width", "height", "min_width", "min_height", "max_width", "max_height", "grow", "span",
   "gap", "align", "justify", "wrap", "columns",
   "max_lines", "text_align", "text_overflow", "reserve", "scroll", "scroll_snap",
+  "margin", "margin_top", "margin_right", "margin_bottom", "margin_left",
 ];
 
 /** Keys that say what a touch does. */

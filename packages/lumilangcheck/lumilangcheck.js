@@ -1608,6 +1608,52 @@ export function checkGrowAxis(doc, problems) {
   }
 }
 
+// --- margin (UI-7) -----------------------------------------------------------
+
+export const MARGIN_KEYS = ["margin", "margin_top", "margin_right", "margin_bottom", "margin_left"];
+/* A row's and a col's main-axis margins, [before, after] a node. */
+const MAIN_MARGINS = { row: ["margin_left", "margin_right"], col: ["margin_top", "margin_bottom"] };
+const MAIN_SIZE = { row: "width", col: "height" };
+
+/** Whether `node` (classes merged) takes a share of free space along `flow`: `grow`, `fill`, or a spacer. */
+function growsAlong(node, flow) {
+  if (node.type === "spacer") return true;
+  if (node.grow != null) return node.grow > 0;
+  return node[MAIN_SIZE[flow]] === "fill";
+}
+
+/** The margin keys a node states, on itself, in a class it names or in a size-class patch. */
+function marginsStated(doc, node) {
+  const own = patched(doc, node, null);
+  const patches = Object.values(isObj(node.when) ? node.when : {}).filter(isObj);
+  return MARGIN_KEYS.filter((key) => key in own || patches.some((patch) => key in patch));
+}
+
+/** A margin where nothing keeps room for it: outside a row, col or grid, or along a growing node's main axis. @req UI-7 */
+export function checkMargin(doc, problems) {
+  function visit(node, path, parent) {
+    if (!isObj(node)) return;
+    const isRepeat = nodeRepeatCount(node) !== null;
+    const stated = isRepeat ? [] : marginsStated(doc, node);
+    if (stated.length) {
+      const holder = parent ? patched(doc, parent, null) : null, flow = holder?.type;
+      const at = here(path, { property: [stated[0]] });
+      if (flow !== "row" && flow !== "col") {
+        problems.push(err("margin", at, `this ${node.type} has \`${stated[0]}\` and sits in ${parent ? withArticle(flow) : "no parent"}`,
+          "only a row, col or grid keeps room for a margin, so the panel ignores it", "Use the parent's `padding`, or put the node in a row or col", { ref: "UI-7" }));
+      } else if (!("columns" in holder) && growsAlong(patched(doc, node, null), flow)) {
+        const along = stated.filter((key) => key === "margin" || MAIN_MARGINS[flow].includes(key));
+        if (along.length) {
+          problems.push(err("margin", here(path, { property: [along[0]] }), `this ${node.type} grows along its ${flow} and has \`${along[0]}\``,
+            "its share of the free space leaves no room for it", `Put the margin on a neighbour, or use the ${flow}'s \`gap\``, { ref: "UI-7" }));
+        }
+      }
+    }
+    (node.children || []).forEach((child, index) => visit(child, `${path}/${index}`, isRepeat ? parent : node));
+  }
+  for (const [path, root] of roots(doc)) visit(root, path, null);
+}
+
 // A bound number that changes length moves what is laid out beside it (UI-7).
 const definite = (w) => w != null && w !== "hug";
 
@@ -4243,6 +4289,7 @@ function checkRaw(written, opts = {}) {
   checkScrollIds(doc, problems);
   checkCache(doc, problems);
   checkGrowAxis(doc, problems);
+  checkMargin(doc, problems);
   checkStableText(doc, problems);
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);

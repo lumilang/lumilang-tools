@@ -84,6 +84,23 @@ function sizeFaults(path, node, classes, dpi, out) {
 
 /* The gap between two siblings is the stated `gap` unless free space is spread (`space_between`) or wrapped (`columns`, `wrap`). */
 const KEEPS_GAP = new Set(["start", "center", "end"]);
+/* The margins that face the next sibling and the previous one, along a row or a col. */
+const FACING = { row: ["margin_right", "margin_left"], col: ["margin_bottom", "margin_top"] };
+
+/** A length in whole pixels where the dpi is known, else millimetres; 0 unstated, null where it cannot be known here. */
+function extent(value, dpi) {
+  if (value === undefined || value === 0) return 0;
+  if (typeof value === "string" && MILLIMETRES.test(value)) return dpi ? pixelsOf(Number(MILLIMETRES.exec(value)[1]), dpi) : Number(MILLIMETRES.exec(value)[1]);
+  return Number.isInteger(value) && dpi ? value : null;
+}
+
+/** What `side`'s margin adds beside a node, its own side beating `margin`, in extent()'s unit; null where unknown. */
+function marginBeside(node, side, classes, dpi) {
+  const found = stated(node, side, classes) ?? stated(node, "margin", classes);
+  if (!found) return 0;
+  return found === UNKNOWN ? null : extent(found.value, dpi);
+}
+
 function gapFaults(path, node, classes, dpi, out) {
   const kids = Array.isArray(node.children) ? node.children : [];
   if ((node.type !== "row" && node.type !== "col") || kids.length < 2) return;
@@ -92,15 +109,25 @@ function gapFaults(path, node, classes, dpi, out) {
   if (!found || spread.some((entry) => entry && !KEEPS_GAP.has(entry.value))) return;
   const millimetres = lengthMillimetres(found.value, dpi);
   if (millimetres === null || !isUnder(found.value, TOUCH.min_gap_mm, dpi)) return;
+  const [after, before] = FACING[node.type], floor = dpi ? pixelsOf(TOUCH.min_gap_mm, dpi) : TOUCH.min_gap_mm;
+  const gap = extent(found.value, dpi) ?? 0;
   const close = [];
+  let nearest = Infinity;
   for (let index = 1; index < kids.length; index++) {
-    if ([kids[index - 1], kids[index]].every((kid) => counted(kid) && !("at" in kid))) close.push([kids[index - 1], kids[index]]);
+    const pair = [kids[index - 1], kids[index]];
+    if (!pair.every((kid) => counted(kid) && !("at" in kid))) continue;
+    // A margin between the two widens the gap a finger sees; one this check cannot size is left to the renderer's check.
+    const room = [marginBeside(pair[0], after, classes, dpi), marginBeside(pair[1], before, classes, dpi)];
+    if (room.includes(null) || gap + room[0] + room[1] >= floor) continue;
+    close.push(pair);
+    nearest = Math.min(nearest, gap + room[0] + room[1]);
   }
   if (!close.length) return;
-  const apart = millimetres === 0 ? "touching" : `${millimetres} mm apart`;
+  const apartMillimetres = nearest === gap ? millimetres : dpi ? millimetresOf(nearest, dpi) : nearest;
+  const apart = apartMillimetres === 0 ? "touching" : `${apartMillimetres} mm apart`;
   const what = close.length === 1 ? `${name(close[0][0], "a target")} and ${name(close[0][1], "the next")} are ${apart}`
     : `${close.length} pairs of targets in ${name(node, `this ${node.type}`)} are ${apart}`;
-  out.push({ rule: "touch-gap", ...placed(path, "gap", found), data: { code: "touch-gap", pairs: close.length, millimetres, required_millimetres: TOUCH.min_gap_mm },
+  out.push({ rule: "touch-gap", ...placed(path, "gap", found), data: { code: "touch-gap", pairs: close.length, millimetres: apartMillimetres, required_millimetres: TOUCH.min_gap_mm },
     what, why: `under ${TOUCH.min_gap_mm} mm a finger presses the wrong one`, fix: `Write gap as "${TOUCH.min_gap_mm}mm" or more`, ref: "TOUCH.md 3" });
 }
 
