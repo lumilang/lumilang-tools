@@ -115,8 +115,11 @@ function unitPatch(text, key = "width") {
   }
   if (unit === "%" && !sizeKey) return { what: `${said} is not a length: a percent is a size, not a length`, fix: "Write millimetres such as \"2mm\", or a bare number for pixels" };
   if (unit === "%") {
-    const whole = Math.min(100, Math.max(1, Math.round(amount)));
-    return { what: `${said} is not a size: a percent is a whole number from 1 to 100`, fix: `Write "${whole}%", or "fill" so siblings share what is left`, replace: `${whole}%`, safe: false };
+    const what = `${said} is not a size: a percent is above 0, at most 100, two decimals at most`;
+    const rounded = roundTo(amount, 2);
+    if (!(rounded > 0)) return { what, fix: 'Remove the node, or write a share such as "10%"' };
+    const near = Math.min(100, rounded);
+    return { what, fix: `Write "${near}%", or "fill" so siblings share what is left`, replace: `${near}%`, safe: near === rounded };
   }
   if (unit === "vh" || unit === "vw") {
     const target = amount >= 100 ? "fill" : `${Math.round(amount)}%`;

@@ -114,7 +114,7 @@ const careless = () => ({
     { type: "div", width: "20px", height: "9 mm", children: [{ type: "label", id: "x", text: "x" }] },
     { type: "button", id: "b", text: "b", on: { click: "b" }, width: "1cm", height: "auto" },
     { type: "label", text: "y", margin: "2mm" },
-    { type: "box", width: "33.3%", height: 5 },
+    { type: "box", width: "101%", height: 5 },
   ] },
 });
 {
@@ -132,7 +132,7 @@ const careless = () => ({
   assert.equal(first.doc.root.children[2].on.tap, "b");
   assert.equal(first.doc.root.children[3].margin, "2mm", "a margin has no safe fix: it is left, still refused");
   assert.ok(first.rest.some((f) => f.severity === "error" && f.where === "root/3/margin"), "and still reported");
-  assert.equal(first.doc.root.children[4].width, "33.3%", "a fix that rounds is the author's to apply: offered, not made");
+  assert.equal(first.doc.root.children[4].width, "101%", "a fix that cuts a share is the author's to apply: offered, not made");
   assert.ok(first.rest.some((f) => f.where === "root/4/width" && f.fix_ops?.length && f.fix_safe === false), "with its ready operation");
   assert.ok(first.rest.every((f) => !f.fix_safe), "nothing safe is left");
   const before = JSON.stringify(careless());

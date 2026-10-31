@@ -129,6 +129,17 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   }
 }
 
+// --- a percent holds hundredths: "1.5%" is a size, shares add up exactly ---------------------------
+{
+  const shares = (...widths) => mutant((doc) => { doc.root.children.push({ type: "row", width: "fill", height: "5mm", children: widths.map((width) => ({ type: "box", width, height: "5mm" })) }); });
+  const spills = (doc) => findings(doc).filter((finding) => finding.rule === "percent");
+  for (const width of ["1.5%", "0.01%", "33.33%", "99.99%", "100.00%"]) accepted(`width ${width}`, shares(width));
+  const thirds = spills(shares("33.34%", "33.33%", "33.33%")), over = spills(shares("50.5%", "50%"));
+  expect("three thirds in hundredths do not spill", thirds.length === 0, JSON.stringify(thirds.map(line)));
+  expect("half a percent over the whole spills", over.some((finding) => line(finding).includes("100.5%")), JSON.stringify(over.map(line)));
+  for (const width of ["0%", "0.00%", "100.01%", "101%", "1.555%"]) expect(`width ${width} is refused`, errorsOf(shares(width)).length > 0);
+}
+
 // --- a drawing with no size draws nothing: refused, with the size to add (#3722, #3712) ------------
 {
   const group = (extra = {}) => ({ type: "shapes", id: "art", ...extra, children: [{ type: "box", width: "20mm", height: "20mm", style: { background_color: "accent" } }] });
@@ -163,6 +174,8 @@ const SLIPS = [
   ["system verbs are refused", "SYSTEM_VERBS.has(part)", "false"],
   ["motion kinds are held", "if (near && !motionKinds.includes(kind)) {", "if (false) {"],
   ["drag flags are named like state keys", "!DRAG_FLAG_NAME.test(drag[flag])", "false"],
+  ["a percent share keeps its decimals", "Math.round(parseFloat(v) * 100)", "parseInt(v, 10)"],
+  ["the whole is 100.00%", "total > 10000 || (total === 10000 && gap)", "total > 100 || (total === 100 && gap)"],
   ["a shapes group with no size is refused", "if (empty.length) {", "if (false) {"],
   ["a points node with no size is refused", 'if (["width", "height"].every((axis) => unsized(doc, node, sized, parent, axis, true))) {', "if (false) {"],
   ["a leaf is not stretched across a flow", 'leaf ? { type: "box" } : parent ?? { type: "box" }', 'parent ?? { type: "box" }'],
