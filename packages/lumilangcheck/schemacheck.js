@@ -309,6 +309,8 @@ function ownError(val, p) {
   if (p.pattern && typeof val === "string" && !pattern(p.pattern).test(val)) {
     return ["", `${JSON.stringify(val)} is not in the form this takes`, `Write it to match ${p.pattern}`, undefined, { code: "pattern", pattern: p.pattern }];
   }
+  /* A `not` on a pattern only: a structural `not` (an action on `on.change`) is lumilangcheck.js's own rule, said better. */
+  if (p.not?.pattern && typeof val === "string" && pattern(p.not.pattern).test(val)) return ["", `${JSON.stringify(val)} is not a value this takes`, "Write another value", undefined, { code: "not" }];
   return null;
 }
 

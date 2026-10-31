@@ -1540,7 +1540,8 @@ export function checkHeldRepeat(doc, problems) {
 
 // --- layout -----------------------------------------------------------------
 
-function pct(v) { return (typeof v === "string" && v.endsWith("%")) ? parseInt(v, 10) : null; }
+/* A percent in hundredths, so shares add up exactly; null when `v` is none. */
+function pct(v) { return (typeof v === "string" && v.endsWith("%")) ? Math.round(parseFloat(v) * 100) : null; }
 
 export function checkPercent(doc, problems) {
   for (const [path, raw] of walkDoc(doc)) {
@@ -1553,8 +1554,8 @@ export function checkPercent(doc, problems) {
     if (shares.some((s) => s === null)) continue;
     const total = shares.reduce((a, b) => a + b, 0);
     const gap = n.gap ?? 0;
-    if (total > 100 || (total === 100 && gap)) {
-      problems.push(warn("percent", here(path), `the children ask for ${total}% of the ${axis}${gap ? ` plus ${JSON.stringify(gap)} gaps` : ""}`,
+    if (total > 10000 || (total === 10000 && gap)) {
+      problems.push(warn("percent", here(path), `the children ask for ${total / 100}% of the ${axis}${gap ? ` plus ${JSON.stringify(gap)} gaps` : ""}`,
         "the last one spills past the edge", "Size them with `fill` and `grow` instead"));
     }
   }
@@ -3237,7 +3238,7 @@ function axisKind(p, axis, pflow) {
   }
   if (v === "fill") return main || pflow === "grid" ? "content" : "pct100";
   if (v === "hug") return "content";
-  if (typeof v === "string" && v.endsWith("%")) return v === "100%" ? "pct100" : "pct";
+  if (typeof v === "string" && v.endsWith("%")) return pct(v) === 10000 ? "pct100" : "pct";
   return "len";
 }
 function gateMap(doc, cls) {
@@ -3378,7 +3379,7 @@ export function checkPercentOfHug(doc, problems) {
       for (const axis of ["width", "height"]) {
         const v = child[axis];
         const along = (node.type === "row" && ("columns" in node || axis === "width")) || (node.type === "col" && axis === "height");   // a grid stretches nothing
-        const share = typeof v === "string" && /%$/.test(v) && (v !== "100%" || along);
+        const share = typeof v === "string" && /%$/.test(v) && (pct(v) !== 10000 || along);
         const across = wraps && axis === "height" && (v === "fill" || (v === undefined && CONTAINERS.has(child.type)));
         if (!(share || across) || !hugs(node, parent ?? { type: "box" }, axis)) continue;   // the root hugs, as in a box
         problems.push(warn("percent-of-hug", here(`${path}/${i}`, { property: [axis] }),
