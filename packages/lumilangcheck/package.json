@@ -41,6 +41,10 @@
       "types": "./types/lumilangexpand.d.ts",
       "default": "./lumilangexpand.js"
     },
+    "./paintonnode": {
+      "types": "./types/paintonnode.d.ts",
+      "default": "./paintonnode.js"
+    },
     "./lumilangnames": {
       "types": "./types/lumilangnames.d.ts",
       "default": "./lumilangnames.js"

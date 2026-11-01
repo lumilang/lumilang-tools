@@ -6,6 +6,7 @@
 import { lumilangSchema, libSchema } from "#data";
 import { isParamRef } from "./lumilangexpand.js";
 import { dropNotes, ownClasses } from "./lumilangwalk.js";
+import { liftPaint } from "./paintonnode.js";
 import { mergeWhile } from "./looks.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -408,7 +409,10 @@ export function resolve(notes, held = []) {
   const written = assembleDoc(out, items);
   styleSingles(written, items.filter((it) => it.kind === "class").map((it) => it.inlined));
   const attribution = r.uses.filter((u) => u.lib.store).map((u) => ({ ref: storeSpec(u.lib.store), license: u.lib.store.license, attribution: u.lib.store.attribution }));
-  return { doc: written, lock, problems: r.problems, origin, attribution };
+  /* A library written with paint on its nodes is read as the document is: the resolved document is the panel's format. */
+  const lift = liftPaint(written);
+  const painted = lift.problems.map(({ rule, path, what, why, fix }) => err(rule, path, what, why, fix));
+  return { doc: lift.doc, lock, problems: [...r.problems, ...painted], origin, attribution };
 }
 
 /** A library's own scope checked whole, every component and look, not only what a document reaches. */

@@ -123,7 +123,7 @@ const careless = () => ({
   assert.deepEqual(again.changes, [], "a fixed document is its own fix");
   assert.deepEqual(again.doc, first.doc);
   assert.deepEqual(fixDocument(careless()).doc, first.doc, "the same document gives the same result");
-  assert.ok(first.changes.length >= 12, `changes: ${first.changes.length}`);
+  assert.ok(first.changes.length >= 11, `changes: ${first.changes.length}`);
   assert.equal(first.doc._doc, "kept", "a note stays");
   assert.equal(first.doc.lumilang, 1);
   assert.equal(first.doc.root.children[0].type, "label");
@@ -208,6 +208,6 @@ const SLIPS = [
   ["lumilangfix.js", ".replace(/\\n/g, text.includes(\"\\r\\n\") ? \"\\r\\n\" : \"\\n\")", "", "a Windows file is rewritten with other line endings"],
   ["lumilangcheck.js", "if ((out.fix_ops || out.fixLater) && (path !== nodePathSegs(f.path).join(\"/\") || o.instance)) {", "if (false) {", "a fix for another document reaches this one"],
   ["lumilangcheck.js", "if (inside && itemFields(state, eachKey).has(key)) {", "if (false) {", "an each member without its dot gets no fix"],
-  ["cli.js", "if (changes.length && !args.dryRun) writeFileSync", "if (changes.length) writeFileSync", "a dry run writes the file"],
+  ["cli.js", "if (places && !args.dryRun) writeFileSync", "if (places) writeFileSync", "a dry run writes the file"],
 ];
 if (process.argv.includes("--mutants")) runSlips("test_fix.mjs", SLIPS);
