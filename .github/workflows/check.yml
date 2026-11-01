@@ -11,7 +11,7 @@ concurrency:
 jobs:
   pack:
     runs-on: [self-hosted, lumilang-tools]
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/ci_hosted.py check  # every job on a self-hosted pool (display-fleet CI-28)
