@@ -13,8 +13,8 @@ The same document in both forms:
   "lumilang": 1,
   "id": "blinds",
   "classes": {
-    "card": { "background_color": "surface_2", "border_radius": "1.5mm", "padding": "1mm" },
-    "lit": { "background_color": "accent" }
+    "card": { "background-color": "surface-2", "border-radius": "1.5mm", "padding": "1mm" },
+    "lit": { "background-color": "accent" }
   },
   "root": {
     "type": "col",
@@ -26,7 +26,7 @@ The same document in both forms:
         "binding": { "value": { "$": "levels", "ease": "follow" } },
         "children": [ { "type": "box", "height": { "expr": "value * 2" } } ] },
       { "type": "line", "points": [[0, 20], [50, 80], { "x": 100, "y": { "$": "lvl" } }] },
-      { "type": "button", "id": "up", "text": "Up", "style": { "border_radius": "2mm" },
+      { "type": "button", "id": "up", "text": "Up", "style": { "border-radius": "2mm" },
         "on": { "tap": "blind.up" } }
     ]
   }
@@ -36,8 +36,8 @@ The same document in both forms:
 ```xml
 <lumilang version="1" id="blinds">
   <classes>
-    <class name="card" background_color="surface_2" border_radius="1.5mm" padding="1mm"/>
-    <class name="lit" background_color="accent"/>
+    <class name="card" background-color="surface-2" border-radius="1.5mm" padding="1mm"/>
+    <class name="lit" background-color="accent"/>
   </classes>
   <col class="card {drive eq=1 then=lit}">
     <label id="title">Blinds</label>
@@ -49,7 +49,7 @@ The same document in both forms:
       <points>0,20 50,80</points>
       <point x="100" y="{lvl}"/>
     </line>
-    <button id="up" style="border_radius: 2mm" on.tap="blind.up">Up</button>
+    <button id="up" style="border-radius: 2mm" on.tap="blind.up">Up</button>
   </col>
 </lumilang>
 ```
@@ -88,9 +88,9 @@ The same document in both forms:
 
 - An attribute is a property: `width="fill"`.
 - `style` on a node element is its inline style (`lumilang/SPEC.md` §5), written
-  as declarations: `style="background-color: surface_3; border-radius: 2mm; when.wide.height: 9mm"`.
+  as declarations: `style="background-color: surface-3; border-radius: 2mm; when.wide.height: 9mm"`.
   Each `name: value` is one key of the `style` object, the name dotted as an
-  attribute's is, CSS kebab-case read as the snake_case key, and the value in the syntax below; a `;` inside quotes,
+  attribute's is, kebab-case as the key is written, and the value in the syntax below; a `;` inside quotes,
   braces or brackets does not end one. A `style` value that opens with `{`,
   `[` or `'`, or holds no `:`, is an ordinary attribute value instead.
 - A dotted name is a path into an object: `on.tap.emit="blind.up"` is
@@ -106,7 +106,7 @@ An attribute value is plain unless it starts with `{`, `[` or `'`:
 - `'…'` is a string, `''` a quote in it: `text="'42'"` is the string "42".
 - `{key}` binds a state key, `{"$": "key"}`. Further members follow as
   `name=value`: `{setpoint min=5 max=30}`, `{heating eq=0}`,
-  `{levels ease=follow}`, `{v ease={timing_function=linear duration=400}}`,
+  `{levels ease=follow}`, `{v ease={timing-function=linear duration=400}}`,
   `{mode eq=1 then=c_heat else={mode eq=3 then=c_cool}}`.
 - `{= expr}` is `{"expr": "expr"}`: the expression verbatim up to `;` or
   `}`, trimmed. Members follow a `;`: `{= rail - tilt; min=10 max=180}`.

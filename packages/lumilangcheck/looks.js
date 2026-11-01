@@ -9,7 +9,7 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** The keys that make up an entry's condition. */
 export const CONDITION_KEYS = ["state", "$", "expr", "eq", "ne", "gt", "lt", "ge", "le"];
 /** An entry's own timing, over its properties'. */
-export const TIMING_KEYS = ["duration", "timing_function", "repeat", "alternate"];
+export const TIMING_KEYS = ["duration", "timing-function", "repeat", "alternate"];
 /** What a look may move: motion.json while.props. */
 export const LOOK_PROPS = motionData.while.props;
 /** The keys an `on` action takes besides its motion. */
@@ -55,7 +55,7 @@ export function mergeEntries(a, b) {
   const out = Object.fromEntries(CONDITION_KEYS.filter((k) => k in a).map((k) => [k, a[k]]));
   for (const k of looksOf(a).filter((x) => !(x in b))) {
     const own = isObj(a[k]) ? { ...a[k] } : { to: a[k] };
-    for (const x of ["duration", "timing_function"]) {
+    for (const x of ["duration", "timing-function"]) {
       if (a[x] === b[x] || x in own) continue;
       if (!(x in a)) return null;
       own[x] = a[x];

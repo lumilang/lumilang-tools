@@ -127,8 +127,8 @@ const careless = () => ({
   assert.equal(first.doc._doc, "kept", "a note stays");
   assert.equal(first.doc.lumilang, 1);
   assert.equal(first.doc.root.children[0].type, "label");
-  assert.deepEqual(first.doc.root.children[0].style, { background_color: "accent" });
-  assert.equal(first.doc.root.children[0].text_align, "center");
+  assert.deepEqual(first.doc.root.children[0].style, { "background-color": "accent" });
+  assert.equal(first.doc.root.children[0]["text-align"], "center");
   assert.equal(first.doc.root.children[2].on.tap, "b");
   assert.equal(first.doc.root.children[3].margin_x, "2mm", "margin_x has no safe fix: it is left, still refused");
   assert.ok(first.rest.some((f) => f.severity === "error" && f.where === "root/3/margin_x"), "and still reported");
@@ -141,7 +141,7 @@ const careless = () => ({
 }
 {
   /* Two fixes on one key do not both apply in one pass; the second is found again on the next. */
-  const doc = { lumilang: 1, id: "t", root: { type: "label", text: "x", bg: "accent", background: "surface_1" } };
+  const doc = { lumilang: 1, id: "t", root: { type: "label", text: "x", bg: "accent", background: "surface-1" } };
   const { doc: fixed } = fixDocument(doc);
   assert.deepEqual(Object.keys(fixed.root).sort(), ["background", "style", "text", "type"].sort(), "the second move would overwrite the first: left");
 }
@@ -160,7 +160,7 @@ const cli = (...args) => spawnSync("node", [join(HERE, "cli.js"), ...args], { en
     assert.match(dry.stdout, /would change \d+ place\(s\)/);
     assert.equal(readFileSync(file, "utf8"), original, "a dry run changes nothing");
     const run = cli("--fix", file);
-    assert.match(run.stdout, /\[ FIX {2}\] schema +classes\/btn\/borderRadius: .*moved \/classes\/btn\/borderRadius to \/classes\/btn\/border_radius/);
+    assert.match(run.stdout, /\[ FIX {2}\] schema +classes\/btn\/borderRadius: .*moved \/classes\/btn\/borderRadius to \/classes\/btn\/border-radius/);
     assert.match(run.stdout, /changed \d+ place\(s\)/);
     assert.equal(run.status, 1, "a refusal that no safe fix mends still exits 1");
     const fixed = readFileSync(file, "utf8");

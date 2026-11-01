@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
 const dot = (x, extra = {}) => ({ type: "box", class: "dot", at: [x, 4], ...extra });
-const doc = (kids) => ({ lumilang: 1, id: "t", classes: { dot: { width: 4, height: 4, background_color: "#ffffff" } },
+const doc = (kids) => ({ lumilang: 1, id: "t", classes: { dot: { width: 4, height: 4, "background-color": "#ffffff" } },
   root: { type: "box", id: "r", width: "fill", height: "fill", children: [
     { type: "shapes", id: "g", width: "100%", height: "100%", children: kids }] } });
 const notes = (kids) => check(doc(kids)).filter((f) => f.rule === "repeat" && f.severity === "info");

@@ -16,7 +16,7 @@ assert.deepEqual(errors(doc([label({ text: { $: "word" }, class: "tag", at: { ra
 assert.deepEqual(errors(doc([{ type: "repeat", count: 9, as: "k", children: [label({ at: { radius: 35, angle: { expr: "k * 33.75 + 135" } } })] }])), [],
   "labels in a repeat");
 for (const [extra, why] of [[{ width: 40 }, "a size"], [{ text: { $: "v", gt: 2, then: "hi", else: "lo" } }, "a pick"],
-  [{ text_align: "center" }, "an alignment"], [{ on: { tap: { emit: "x" } } }, "an action"], [{ max_lines: 2 }, "a line count"]]) {
+  [{ "text-align": "center" }, "an alignment"], [{ on: { tap: { emit: "x" } } }, "an action"], [{ "max-lines": 2 }, "a line count"]]) {
   assert.ok(errors(doc([label(extra)])).length > 0, `a group label with ${why} is refused`);
 }
 assert.ok(errors(doc([{ type: "label" }])).length > 0, "a group label with no text is refused");

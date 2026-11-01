@@ -33,13 +33,13 @@ function bounce(t) {
 
 /** motion.json's curves as panel/main/lumilang_prop.inc maps them onto LVGL's paths. */
 export const CURVES = {
-  linear: (t) => t, ease_in: bezier(0.42, 0, 1, 1), ease_out: bezier(0, 0, 0.58, 1),
-  ease_in_out: bezier(0.42, 0, 0.58, 1), step_end: (t) => (t >= 1 ? 1 : 0),
+  linear: (t) => t, "ease-in": bezier(0.42, 0, 1, 1), "ease-out": bezier(0, 0, 0.58, 1),
+  "ease-in-out": bezier(0.42, 0, 0.58, 1), "step-end": (t) => (t >= 1 ? 1 : 0),
   overshoot: bezier(341 / 1024, 0, 683 / 1024, 1300 / 1024), bounce,
 };
 const WORDS = {
-  linear: "constant speed", ease_in: "starts slow, arrives at full speed", ease_out: "starts fast, settles gently",
-  ease_in_out: "slow at both ends", step_end: "holds, then jumps at the end", overshoot: "runs past the target and settles back",
+  linear: "constant speed", "ease-in": "starts slow, arrives at full speed", "ease-out": "starts fast, settles gently",
+  "ease-in-out": "slow at both ends", "step-end": "holds, then jumps at the end", overshoot: "runs past the target and settles back",
   bounce: "lands and bounces twice",
 };
 
@@ -169,10 +169,10 @@ function exprName(c, str, offset, points) {
   return scanExpr(str.value, points).refs.find((r) => r.at <= k && k < r.end)?.name;
 }
 
-const ANGLES = new Set(["angle", "from", "to", "min_angle", "max_angle"]);
+const ANGLES = new Set(["angle", "from", "to", "min-angle", "max-angle"]);
 
 const DRAG_AXIS = {
-  x: ["the finger's travel across the box", "to_right"], y: ["the finger's travel down the box", "to_bottom"],
+  x: ["the finger's travel across the box", "to-right"], y: ["the finger's travel down the box", "to-bottom"],
   angle: ["the finger's angle round the box's centre", "clockwise"], radius: ["the finger's distance from the centre", "outward"],
 };
 
@@ -180,11 +180,11 @@ const DRAG_AXIS = {
 function dragRange(part, p, drag) {
   const ring = drag.zone?.ring;
   if (p.travel && drag.mode === "relative") return `${p.travel} of finger travel${part === "angle" ? " along the circle" : ""}`;
-  if (part === "radius") return `radius ${ring?.inner ?? drag.min_radius ?? DEAD_ZONE} to ${ring?.outer ?? drag.max_radius ?? (ring ? "the box's edge" : 50)}`;
+  if (part === "radius") return `radius ${ring?.inner ?? drag["min-radius"] ?? DEAD_ZONE} to ${ring?.outer ?? drag["max-radius"] ?? (ring ? "the box's edge" : 50)}`;
   if (part !== "angle") return "the box";
-  const full = p.min_angle === undefined || p.min_angle === p.max_angle;
+  const full = p["min-angle"] === undefined || p["min-angle"] === p["max-angle"];
   if (full) return drag.mode === "relative" ? "270° of turn" : "a full turn";
-  return `${p.min_angle}° to ${p.max_angle}°, clockwise`;
+  return `${p["min-angle"]}° to ${p["max-angle"]}°, clockwise`;
 }
 
 // panel/main/lumilang_drag.inc's defaults, stated in SPEC.md section 6's table.
@@ -203,7 +203,7 @@ function dragZoneDoc(node) {
     const ring = drag.zone?.ring;
     const outer = mmOf(ring?.outer) ?? (side === null ? null : side / 2);
     const dflt = outer === null ? DEAD_ZONE : `${Math.max(3, outer / 4).toFixed(1)}mm (default: ${DEAD_ZONE})`;
-    const inner = ring?.inner ?? (drag.min_radius !== undefined ? `radius ${drag.min_radius} of 50` : dflt);
+    const inner = ring?.inner ?? (drag["min-radius"] !== undefined ? `radius ${drag["min-radius"]} of 50` : dflt);
     out.push("", `centre dead zone: ${inner}`);
   }
   return out.join("\n");
@@ -226,7 +226,7 @@ function dragDoc(part, p, drag) {
 }
 
 const VALUE_HOVERS = [
-  [(h) => h.key === "timing_function" && CURVES[h.value], (h) => curveDoc(h.value, h.parent?.duration ?? 300)],
+  [(h) => h.key === "timing-function" && CURVES[h.value], (h) => curveDoc(h.value, h.parent?.duration ?? 300)],
   [(h) => h.key === "ease" && h.value === "follow", () => roleDoc("follow")],
   [(h) => h.key === "kind" && h.value === "reveal", () => roleDoc("reveal")],
   [(h) => h.key === "$" && typeof h.value === "string" && !h.value.startsWith("."), (h) => valueDoc(h.c, h.value)],
@@ -262,7 +262,7 @@ function whileHover(h) {
 const KEY_HOVERS = [
   [(h) => h.key === "drag" && typeof h.parent?.drag === "object", (h) => dragZoneDoc(h.parent)],
   [(h) => h.path[h.path.length - 2] === "drag" && h.key in DRAG_AXIS, (h) => dragDoc(h.key, h.parent?.[h.key], h.parent)],
-  [(h) => h.key === "transition_property", (h) => roleDoc("state", h.parent?.transition_duration)],
+  [(h) => h.key === "transition-property", (h) => roleDoc("state", h.parent?.["transition-duration"])],
   [() => true, whileHover],
   [(h) => isStyleDecl(h.path), (h) => styleDoc(h.key, h.parent?.[h.key], themeOf(h.c.theme), h.path.length === 4 ? h.path[1] : null)],
   [(h) => h.key === "style" && typeof h.parent?.type === "string", (h) => styleDoc("inline", h.parent.style, themeOf(h.c.theme))],

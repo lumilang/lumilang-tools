@@ -23,7 +23,7 @@ export { tidy };
 
 /** @typedef {Record<string, any>} Node */
 
-export const STROKE = deepFreeze({ stroke_width: "0.35mm", when: { wide: { stroke_width: "0.5mm" } } });
+export const STROKE = deepFreeze({ "stroke-width": "0.35mm", when: { wide: { "stroke-width": "0.5mm" } } });
 
 /** A square's side per size class, as a class's layout keys. */
 function sq(mm, compact, wide) {
@@ -33,19 +33,19 @@ function sq(mm, compact, wide) {
 
 /** Marks: a class per ink, because a condition picks a class, never a colour. Read-only: a document copies what it keeps. */
 export const CLASSES = {
-  h_ink: { stroke_color: "fg", ...STROKE },
-  h_dim: { stroke_color: "outline", ...STROKE },
+  h_ink: { "stroke-color": "fg", ...STROKE },
+  h_dim: { "stroke-color": "outline", ...STROKE },
   h_num: { font: "title", color: "fg", when: { wide: { font: "numeral" } } },
   h_unit: { font: "caption", color: "muted", when: { wide: { font: "body" } } },
-  h_tile: { background_color: "bg", ...sq(9, 6, 16) },
-  h_sky: { background_color: "bg", ...sq(6, 5, 10) },
-  h_key: { background_color: "bg", ...sq(9, 7, 16) }, // a pictogram a finger taps: never under 7 mm
-  h_key_r: { background_color: "bg", width: "7mm", height: "7mm", padding: "0.8mm" },
+  h_tile: { "background-color": "bg", ...sq(9, 6, 16) },
+  h_sky: { "background-color": "bg", ...sq(6, 5, 10) },
+  h_key: { "background-color": "bg", ...sq(9, 7, 16) }, // a pictogram a finger taps: never under 7 mm
+  h_key_r: { "background-color": "bg", width: "7mm", height: "7mm", padding: "0.8mm" },
   // The frame round a pictogram: a reading at a percent of it is millimetres away on every panel.
   h_frame: sq(19, 14, 35),
-  h_dot: { border_radius: "2mm", ...sq(1.1, 1.1, 1.8) },
+  h_dot: { "border-radius": "2mm", ...sq(1.1, 1.1, 1.8) },
   h_chev: sq(1.8, 1.8, 2.8),
-  h_pv: { stroke_width: "1.2mm", when: { wide: { stroke_width: "2mm" } } },
+  h_pv: { "stroke-width": "1.2mm", when: { wide: { "stroke-width": "2mm" } } },
 };
 // The wide frame holds readings beside the pictogram; its left half is empty.
 CLASSES.h_frame_w = {
@@ -54,14 +54,14 @@ CLASSES.h_frame_w = {
 };
 CLASSES.h_clear = { width: "5.5mm", when: { compact: { width: "4mm" }, wide: { width: "10mm" } } };
 for (const ink of ["warn", "ok", "cool", "heat", "accent", "fg", "muted", "danger", "water"]) {
-  CLASSES[`h_s_${ink}`] = { stroke_color: ink };
-  CLASSES[`h_f_${ink}`] = { background_color: ink };
+  CLASSES[`h_s_${ink}`] = { "stroke-color": ink };
+  CLASSES[`h_f_${ink}`] = { "background-color": ink };
 }
 // heatpump_house's: its pictograms and its pipe, on the conventions above.
 Object.assign(CLASSES, {
-  h_faint: { background_opacity: 45 },
-  h_pipe: { stroke_width: "0.5mm" },
-  h_track: { stroke_color: "surface_3", stroke_width: "0.5mm" },
+  h_faint: { "background-opacity": 45 },
+  h_pipe: { "stroke-width": "0.5mm" },
+  h_track: { "stroke-color": "surface-3", "stroke-width": "0.5mm" },
 });
 deepFreeze(CLASSES);
 
@@ -91,7 +91,7 @@ export function rect(at, w, h, cls = null, style = {}) {
 }
 
 /** An outlined, unfilled box. @returns {Node} */
-export const outlineBox = (at, w, h, radius = "0.8mm") => rect(at, w, h, null, { border_color: "fg", border_width: "0.35mm", border_radius: radius });
+export const outlineBox = (at, w, h, radius = "0.8mm") => rect(at, w, h, null, { "border-color": "fg", "border-width": "0.35mm", "border-radius": radius });
 
 // ---------------------------------------------------------------- house ---
 // Stage positions, percent of the stage box: a gable on the left two thirds, the right third outside the wall.
@@ -118,7 +118,7 @@ export function house(pv = null) {
     const lit = ["h_pv", { expr: `${pv} > 0`, then: "h_s_warn", else: "h_s_muted" }];
     parts.push(ln([[8, pyRound(roofY(8)) - 3], [31, pyRound(roofY(31)) - 3]], lit));
     // Seams in the ground's colour cut the bar into modules.
-    for (const x of [15, 23]) parts.push(ln([[x, pyRound(roofY(x)) - 6], [x + 2, pyRound(roofY(x))]], null, { style: { stroke_color: "bg", stroke_width: "0.3mm" } }));
+    for (const x of [15, 23]) parts.push(ln([[x, pyRound(roofY(x)) - 6], [x + 2, pyRound(roofY(x))]], null, { style: { "stroke-color": "bg", "stroke-width": "0.3mm" } }));
   }
   return note({ type: "shapes", at: [50, 50], width: "100%", height: "100%", children: parts }, `The house in section: ground line, roof and walls${pv ? ", and a PV bar on the roof lit while there is PV power" : ""}.`, "scenery");
 }
@@ -157,14 +157,14 @@ export function sun() {
   // Four strokes through the middle are eight rays once the ground's disc covers their crossing.
   const rays = ln([{ radius: 46, angle: 0 }, { radius: 46, angle: 180 }], ["h_ink", "h_s_warn"], { rotate: { expr: "i * 45" } });
   return titled("the sun", [rep(4, rays, "Four strokes through the centre: eight rays."),
-    rect([50, 50], "66%", "66%", null, { background_color: "bg", border_radius: "10mm" }),
-    rect([50, 50], "44%", "44%", null, { background_color: "warn", border_radius: "10mm" })]);
+    rect([50, 50], "66%", "66%", null, { "background-color": "bg", "border-radius": "10mm" }),
+    rect([50, 50], "44%", "44%", null, { "background-color": "warn", "border-radius": "10mm" })]);
 }
 
 export function moon() {
   // A crescent is a disc with the ground's own disc laid over it.
-  return titled("the moon", [rect([46, 50], "56%", "56%", null, { background_color: "muted", border_radius: "10mm" }),
-    rect([60, 40], "50%", "50%", null, { background_color: "bg", border_radius: "10mm" })]);
+  return titled("the moon", [rect([46, 50], "56%", "56%", null, { "background-color": "muted", "border-radius": "10mm" }),
+    rect([60, 40], "50%", "50%", null, { "background-color": "bg", "border-radius": "10mm" })]);
 }
 
 export function inverter() {
@@ -180,9 +180,9 @@ export function inverter() {
  */
 export function battery(soc, low = 20) {
   const ink = { expr: `${soc} > ${low}`, then: "h_f_ok", else: "h_f_warn" };
-  const fill = { type: "box", class: ink, width: "40%", style: { border_radius: "0.3mm" },
+  const fill = { type: "box", class: ink, width: "40%", style: { "border-radius": "0.3mm" },
     height: { expr: `clamp(${soc}, 0, 100) * 0.68%` }, at: { x: 50, y: { expr: `90 - clamp(${soc}, 0, 100) * 0.34` } } };
-  return titled("the battery", [rect([50, 10], "26%", "8%", null, { background_color: "fg", border_radius: "0.3mm" }),
+  return titled("the battery", [rect([50, 10], "26%", "8%", null, { "background-color": "fg", "border-radius": "0.3mm" }),
     outlineBox([50, 56], "60%", "80%", "1mm"), fill]);
 }
 
@@ -298,7 +298,7 @@ export function word(text, cls = "h_unit", at = null, extra = {}) {
  * @returns {Node}
  */
 export function reading(value, unit, lo, hi, { step = 0.1, at = null, ...extra } = {}) {
-  const number = word({ $: value, min: lo, max: hi, step }, "h_num", null, { text_align: "end" });
+  const number = word({ $: value, min: lo, max: hi, step }, "h_num", null, { "text-align": "end" });
   return note({ type: "row", width: "hug", height: "hug", gap: "0.6mm", align: "end", children: [number, word(unit)], ...(at ? { at } : {}), ...extra },
     `The reading of ${value} in ${unit}, ${lo} to ${hi}.`, "reading");
 }
@@ -324,7 +324,7 @@ export function radiator(heating) {
  */
 export function cylinder(temp, lo, hi, charging) {
   const level = `clamp((${temp} - ${lo}) / ${hi - lo}, 0.08, 1)`;
-  const layer = { type: "box", class: ["h_f_heat", { ...charging, else: "h_faint" }], style: { border_radius: "0.8mm" }, width: "60%",
+  const layer = { type: "box", class: ["h_f_heat", { ...charging, else: "h_faint" }], style: { "border-radius": "0.8mm" }, width: "60%",
     height: { expr: `${level} * 78%` }, at: { x: 50, y: { expr: `88 - ${level} * 39` } } };
   return titled("the hot-water cylinder", [layer, outlineBox([50, 48], "90%", "92%", "1.6mm"), ...[28, 72].map((x) => ln([[x, 94], [x, 100]]))]);
 }
@@ -339,7 +339,7 @@ export function heatPump(running, thawed, fanMs = 150) {
   // a twelfth of a turn at a time: the group repaints when the blades move, not every frame
   const blade = ln([[50, 50], [50, 10]], undefined, { rotate: { expr: `i * 120 + (${running}) * floor(g.uptime / ${fanMs}) * 30` }, ...fan });
   const ice = ln([[50, 0], [50, 100]], ["h_ink", "h_s_cool"], { rotate: { expr: "i * 60" }, hidden: thawed, ...fan });
-  const ring = rect(fan.at, fan.width, fan.height, null, { border_color: "fg", border_width: STROKE.stroke_width, border_radius: "10mm" });
+  const ring = rect(fan.at, fan.width, fan.height, null, { "border-color": "fg", "border-width": STROKE["stroke-width"], "border-radius": "10mm" });
   return titled("the outdoor unit", [outlineBox([50, 46], "98%", "88%"), ring,
     rep(3, blade, "Three fan blades, turning in steps while the unit runs."), rep(3, ice, "Three frost strokes, shown until the unit has thawed."),
     ...[26, 39, 53, 66].map((y) => ln([[72, y], [90, y]])), ...[14, 86].map((x) => ln([[x, 90], [x, 100]]))]);
@@ -369,7 +369,7 @@ export function pipe(points, ink, rate, still, dots = 3, steps = 5) {
     return /^-?\d+(\.\d{1,2})?$/.test(arms) ? Number(arms) : { expr: arms };   /* a straight run's fixed axis is a number */
   };
   // its own millimetre, not h_dot's: a pipe's dot stays one size while the link's grows on the wide panel
-  const dot = rect({ x: place(0), y: place(1) }, "1mm", "1mm", null, { background_color: "fg", border_radius: "2mm" });
+  const dot = rect({ x: place(0), y: place(1) }, "1mm", "1mm", null, { "background-color": "fg", "border-radius": "2mm" });
   return note({ type: "shapes", width: "100%", height: "100%", hidden: still, binding: { hop: { expr: `floor(g.uptime * (${rate}) / 1000) % ${steps} / ${steps}` } },
     children: [ln(points, ["h_pipe", ink]), rep(dots, dot, `${dots} water dots hopping along the pipe.`)] },
   `Water moving along a pipe of ${points.length} points: ${dots} dots hopping at ${rate} a second, gone while the pipe stands still.`, "link");

@@ -1,7 +1,7 @@
-/* Paint written on the node (the paint keys of a `style`, snake case), read as the node's own `style` before any
- * check or the panel sees the document: `liftPaint` moves them into the node's `style` (and a size-class patch's
- * into `style.when`), so the wire format and the panel are unchanged. A node's own key beats its classes, and the
- * `style` is the last class, so the move changes no pixel. `styleToNode` is the reverse, for `lumilangcheck --fix`.
+/* Paint written on the node (the paint keys of a `style`), read as the node's own `style` before any check or the
+ * panel sees the document: `liftPaint` moves them into the node's `style` (and a size-class patch's into
+ * `style.when`), and the panel reads `style` alone. A node's own key beats its classes, and the `style` is the last
+ * class, so the move changes no pixel. Snake_case input is read as its kebab-case word, with a note. `styleToNode` is the reverse, for `lumilangcheck --fix`.
  * A key that is a node property of some kind (width, gap, padding, from, to, tint ...) stays where it is: it is
  * already the node's own, and a kind that lacks it is refused as before. @req FMT-25 */
 import { lumilangSchema } from "#data";
@@ -31,7 +31,7 @@ const ownKey = (kind, key) => kind.props.has(key);
 /** Whether `key` on a node of `kind` is paint to lift. */
 const liftable = (kind, key) => PAINT_KEYS.has(key) || (kind.type === "arc" && ARC_PAINT.has(key) && !ownKey(kind, key));
 
-/** Every key the language defines that has an underscore on the wire, from the schema's properties and the word list: authors write it in kebab-case (`background-color`), and the checker reads it as the wire key. */
+/** Every multi-word key the language defines, from the schema's properties: `background-color`, and its snake_case misspelling is read as it. */
 const langKeys = () => {
   const found = new Set();
   (function collect(o) {
@@ -41,12 +41,10 @@ const langKeys = () => {
       Object.values(o).forEach(collect);
     }
   })(lumilangSchema);
-  return [...found].filter((k) => k.includes("_") && !k.startsWith("_") && !k.endsWith("_"));
+  return [...found].filter((k) => k.includes("-"));
 };
-const WIRE = new Map(langKeys().map((k) => [k.replaceAll("_", "-"), k]));
-const wireKeys = new Set(WIRE.values());
-const kebabOf = (k) => (wireKeys.has(k) ? k.replaceAll("_", "-") : k);
-/** The enum values with an underscore that the schema gives each key, followed through `$ref`, `oneOf`, `anyOf` and `items`: `{values: Map<key, Set<wire value>>, free: Set<key>}`. A key that also takes free text (a plain string, no enum, no pattern) is `free`: its values are never rewritten. */
+const KEBAB = new Map(langKeys().map((k) => [k.replaceAll("-", "_"), k]));
+/** The multi-word enum values the schema gives each key, followed through `$ref`, `oneOf`, `anyOf` and `items`: `{values: Map<key, Set<wire value>>, free: Set<key>}`. A key that also takes free text (a plain string, no enum, no pattern) is `free`: its values are never rewritten. */
 function enumTable() {
   const values = new Map(), free = new Set();
   const collect = (node, seen = new Set()) => {
@@ -68,7 +66,7 @@ function enumTable() {
     else if (isObj(o)) {
       if (isObj(o.properties)) for (const [k, sub] of Object.entries(o.properties)) {
         const { enums, free: isFree } = collect(sub);
-        const under = [...enums].filter((v) => v.includes("_") && !v.startsWith("_") && !v.endsWith("_"));
+        const under = [...enums].filter((v) => v.includes("-"));
         for (const name of [k, `${owner}>${k}`]) if (under.length) { const set = values.get(name) ?? new Set(); under.forEach((v) => set.add(v)); values.set(name, set); }
         if (isFree) free.add(k);
         visit(sub, k);
@@ -81,23 +79,29 @@ function enumTable() {
 }
 const ENUMS = enumTable();
 const lookup = (key, ctx) => {
-  const k = typeof key === "string" ? key.replaceAll("-", "_") : key;
-  return ENUMS.values.get(`${typeof ctx === "string" ? ctx.replaceAll("-", "_") : ctx}>${k}`) ?? ENUMS.values.get(k);
+  const k = typeof key === "string" ? key.replaceAll("_", "-") : key;
+  return ENUMS.values.get(`${typeof ctx === "string" ? ctx.replaceAll("_", "-") : ctx}>${k}`) ?? ENUMS.values.get(k);
 };
-/** A kebab-case enum value on `key` read as its wire value, and the reverse; null where `key` takes no such value. */
-const readValue = (key, v, ctx) => { const set = lookup(key, ctx); return typeof v === "string" && set && v.includes("-") && set.has(v.replaceAll("-", "_")) ? v.replaceAll("-", "_") : null; };
-const writeValue = (key, v, ctx) => { const set = lookup(key, ctx); return typeof v === "string" && set && set.has(v) ? v.replaceAll("_", "-") : null; };
-/** The enum values with an underscore, by key, and the keys left alone because they also take free text: for the key table. */
+/** A snake_case enum value on `key` read as its kebab-case word; null where `key` takes no such value. */
+const readValue = (key, v, ctx) => { const set = lookup(key, ctx); return typeof v === "string" && set && v.includes("_") && set.has(v.replaceAll("_", "-")) ? v.replaceAll("_", "-") : null; };
+/** The multi-word enum values, by key, and the keys left alone because they also take free text: for the key table. */
 export const enumValues = () => ({ values: Object.fromEntries([...ENUMS.values].map(([k, v]) => [k, [...v].sort()]).sort()), free: [...ENUMS.free].sort() });
 
 /** Keys whose members are names the author chooses (classes, components, state keys, parameters ...): never renamed. */
 const AUTHOR_MAPS = new Set(["classes", "components", "globals", "binding", "set", "ramps", "pushed", "params", "state", "store"]);
 const BUILTIN = new Set(Object.keys(lumilangSchema.$defs).filter((d) => /^(node|shape)_/.test(d)).map((d) => d.replace(/^(node|shape)_/, "")));
+/** The multi-word keys that place a component instance: language keys among its parameters. */
+const PLACEMENT = new Set(["min_width", "min_height", "max_width", "max_height"]);
+/** Whether `value` is an author's map, or a component instance. */
+const authorMap = (parentKey) => AUTHOR_MAPS.has(parentKey);
+const instanceOf = (value) => typeof value.type === "string" && !BUILTIN.has(value.type) && !Object.hasOwn(value, "root");
+/** What `change` makes of member `k` of `value`: nothing in an author's map; in an instance, only its placement. */
+const memberChange = (change, k, value, parentKey) => (authorMap(parentKey) || (instanceOf(value) && !PLACEMENT.has(k)) ? null : change.key(k));
 
-const snake = (k) => k.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[-\s]+/g, "_").toLowerCase();
+const kebab = (k) => k.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/[_\s]+/g, "-").toLowerCase();
 
-/** The paint key `key` on a node of `kind` is, spelt right or wrong: the key itself, its snake-case word, or null when it is no paint. */
-const paintWord = (kind, key) => (liftable(kind, key) ? key : !ownKey(kind, key) && !key.startsWith("_") && snake(key) !== key && liftable(kind, snake(key)) ? snake(key) : null);
+/** The paint key `key` on a node of `kind` is, spelt right or wrong: the key itself, its kebab-case word, or null when it is no paint. */
+const paintWord = (kind, key) => (liftable(kind, key) ? key : !ownKey(kind, key) && !key.startsWith("_") && kebab(key) !== key && liftable(kind, kebab(key)) ? kebab(key) : null);
 
 /** `doc` with every key `change` renames, wherever the language has keys: not the members of an author's map, nor the keys of a component's instance. `clash` lists `[from, to]` where both are written. */
 function mapKeys(value, change, clash, parentKey = null, ptr = "", sink = null, ctx = null) {
@@ -108,26 +112,25 @@ function mapKeys(value, change, clash, parentKey = null, ptr = "", sink = null, 
   }
   if (Array.isArray(value)) return value.map((v, i) => mapKeys(v, change, clash, parentKey, `${ptr}/${i}`, sink, ctx));
   if (!isObj(value)) return value;
-  const named = AUTHOR_MAPS.has(parentKey) || (typeof value.type === "string" && !BUILTIN.has(value.type) && !Object.hasOwn(value, "root"));
+  const named = authorMap(parentKey) || instanceOf(value);
   const out = {};
   for (const [k, v] of Object.entries(value)) {
-    const to = named ? null : change.key(k);
+    const to = memberChange(change, k, value, parentKey);
     if (to !== null && Object.hasOwn(value, to)) { clash.push([k, to]); out[k] = mapKeys(v, change, clash, to ?? k, `${ptr}/${k}`, sink, parentKey); continue; }
     if (to !== null) sink?.push({ from: k, to, ptr: `${ptr}/${to}` });
     out[to ?? k] = mapKeys(v, change, clash, named ? null : to ?? k, `${ptr}/${to ?? k}`, sink, parentKey);
   }
   return out;
 }
-/** The two directions of the one pass: `key` and `value` return the new spelling, or null to leave it. */
-const READ = { key: (k) => WIRE.get(k) ?? null, value: readValue };
-const WRITE = { key: (k) => (wireKeys.has(k) ? kebabOf(k) : null), value: writeValue };
+/** The one pass: `key` and `value` return the kebab-case spelling, or null to leave it. */
+const SPELL = { key: (k) => KEBAB.get(k) ?? null, value: readValue };
 /** Whether `doc` writes a key `change` would rename. */
 function anyKey(value, change, parentKey = null, ctx = null) {
   if (typeof value === "string") return change.value(parentKey, value, ctx) !== null;
   if (Array.isArray(value)) return value.some((v) => anyKey(v, change, parentKey, ctx));
   if (!isObj(value)) return false;
-  const named = AUTHOR_MAPS.has(parentKey) || (typeof value.type === "string" && !BUILTIN.has(value.type) && !Object.hasOwn(value, "root"));
-  return Object.entries(value).some(([k, v]) => (!named && change.key(k) !== null) || anyKey(v, change, named ? null : k, parentKey));
+  const named = authorMap(parentKey) || instanceOf(value);
+  return Object.entries(value).some(([k, v]) => memberChange(change, k, value, parentKey) !== null || anyKey(v, change, named ? null : k, parentKey));
 }
 
 /** Each node that may carry paint, `[path, node, kind]`: not a component instance, a repeat or a decal. */
@@ -159,7 +162,7 @@ function liftNode(path, node, kind, lifted, problems) {
     const word = paintWord(kind, k);
     if (word === null) return "keep";
     const refuse = (rule, what, why, fix, to) => { problems.push({ rule, path, property: [...where, k], what, why, fix, ...(to ? { to } : {}) }); changed = true; return "drop"; };
-    if (word !== k) return refuse("paint-spelling", `\`${k}\` is not spelt as a LumiLang key`, "paint keys are kebab-case and the document is refused", `Write \`${kebabOf(word)}\``, kebabOf(word));
+    if (word !== k) return refuse("paint-spelling", `\`${k}\` is not spelt as a LumiLang key`, "paint keys are kebab-case and the document is refused", `Write \`${word}\``, word);
     if (Object.hasOwn(into, k) || inStylePatches.has(k) || (size === null && inStyle.has(k))) {
       return refuse("paint-twice", `\`${k}\` is written on the node and in its \`style\``, "the node's own value would beat the style's, so one of them is dead", `Keep \`${k}\` in one place, on the node`);
     }
@@ -193,16 +196,16 @@ function liftNode(path, node, kind, lifted, problems) {
 /** `doc` with every paint key a node (or its size-class patch) writes moved into its `style`: `{doc, lifted, problems}`.
  * `lifted`: `{path, key, size, fresh}` per key, `fresh` when the node had no `style` of its own; `problems`: `{rule,
  * path, property, what, why, fix}`, a key spelt wrongly or said both on the node and in its style. A document with
- * no such key comes back as itself. `renames`: each kebab-case style key read as its wire key, `{path, pointer, where, from, to}`. */
+ * no such key comes back as itself. `renames`: each snake_case word read as its kebab-case one, `{from, to, ptr, value}`. */
 export function liftPaint(doc) {
   const lifted = [], problems = [], renames = [];
   const has = (n, kind) => !badStyle(n) && (Object.keys(n).some((k) => paintWord(kind, k) !== null)
     || (isObj(n.when) && Object.values(n.when).some((p) => isObj(p) && Object.keys(p).some((k) => paintWord(kind, k) !== null))));
-  const spelt = anyKey(doc, READ);
+  const spelt = anyKey(doc, SPELL);
   if (!spelt && ![...paintNodes(doc)].some(([, n, kind]) => has(n, kind))) return { doc, lifted, problems, renames };
   const clash = [];
-  const out = spelt ? mapKeys(doc, READ, clash, null, "", renames) : structuredClone(doc);
-  for (const [from, to] of clash) problems.push({ rule: "key-twice", path: "root", property: [from], what: `\`${from}\` and \`${to}\` are both written`, why: "they are one key, and one of them is dead", fix: `Keep \`${from}\` and remove \`${to}\`` });
+  const out = spelt ? mapKeys(doc, SPELL, clash, null, "", renames) : structuredClone(doc);
+  for (const [from, to] of clash) problems.push({ rule: "key-twice", path: "root", property: [from], what: `\`${from}\` and \`${to}\` are both written`, why: "they are one key, and one of them is dead", fix: `Keep \`${to}\` and remove \`${from}\`` });
   for (const [path, node, kind] of paintNodes(out)) {
     if (has(node, kind)) liftNode(path, node, kind, lifted, problems);
   }
@@ -238,7 +241,7 @@ export function unlift(f, lifted) {
   }
   out.path = unliftPath(f.path, lifted);
   out.where = unliftPath(f.where, lifted);
-  const kindKey = f.rule === "kind-key" && f.severity === "warning" ? /^this style sets `(\w+)`, which no (.+?) naming it reads/.exec(f.message) : null;
+  const kindKey = f.rule === "kind-key" && f.severity === "warning" ? /^this style sets `([\w-]+)`, which no (.+?) naming it reads/.exec(f.message) : null;
   const read = kindKey && lifted.find((l) => l.size === null && l.key === kindKey[1] && (f.path === l.path || f.path === l.pointer));
   if (read) {   // a key the author wrote on the node: refused where it lives, as a node's own key is
     out.severity = "error";
@@ -258,7 +261,7 @@ export function unlift(f, lifted) {
   return out;
 }
 
-/** A finding on the document as read (kebab-case keys as their wire keys), said with the key the author wrote. */
+/** A finding on the document as read (snake_case words as kebab-case), said with the key the author wrote. */
 export function unrename(f, renames) {
   if (!renames.length) return f;
   const out = { ...f };
@@ -277,15 +280,15 @@ export function unrename(f, renames) {
 /** The language keys and enum values `doc` writes in snake case (a key in a `style` has its own note): how many places, how many in all, and the first node that writes one (the root when only a class does). */
 export function snakeCount(doc) {
   let nodes = 0, first = null;
-  const own = (o) => (isObj(o) ? countKeys({ ...o, style: undefined, when: undefined }, WRITE) : 0);
+  const own = (o) => (isObj(o) ? countKeys({ ...o, style: undefined, when: undefined }, SPELL) : 0);
   for (const [path, node] of paintNodes(doc)) {
     const n = own(node) + (isObj(node.when) ? Object.values(node.when).reduce((a, p) => a + own(p), 0) : 0);
     if (!n) continue;
     nodes++;
     first ??= path;
   }
-  const total = countKeys(doc, WRITE) - (isObj(doc) ? 0 : 0);
-  const inStyle = [...paintNodes(doc)].reduce((a, [, n]) => a + (isObj(n.style) ? countKeys(n.style, WRITE) : 0), 0);
+  const total = countKeys(doc, SPELL);
+  const inStyle = [...paintNodes(doc)].reduce((a, [, n]) => a + (isObj(n.style) ? countKeys(n.style, SPELL) : 0), 0);
   const keys = total - inStyle;
   return { nodes: nodes || (keys > 0 ? 1 : 0), keys, first: first ?? (keys > 0 ? "root" : null) };
 }
@@ -370,18 +373,17 @@ function migrateNode(path, node, kind, layout, report) {
 }
 
 /** `doc` with each node's `style` written on the node: `{doc, moved, dropped, kept}`. Paint moves as it is; an own-property key
- * (width, gap, text_align ...) moves too when the node says it nowhere, and is dropped as dead when the node says it itself
+ * (width, gap, text-align ...) moves too when the node says it nowhere, and is dropped as dead when the node says it itself
  * (the node's beats its style); every style key it leaves on the node is written in kebab-case. What cannot move without changing a pixel stays in a `style`, listed in `kept`
  * (`{path, key, size}`). `layout: false` moves paint only. */
 export function styleToNode(doc, { layout = true } = {}) {
   const clash = [];
-  const read = anyKey(doc, READ) ? mapKeys(doc, READ, clash) : doc;   // one spelling to work in
+  const read = anyKey(doc, SPELL) ? mapKeys(doc, SPELL, clash) : doc;   // one spelling to work in
   const out = structuredClone(read), report = { moved: 0, dropped: 0, spelled: 0, kept: [] };
   if (clash.length) { report.kept.push(...clash.map(([from]) => ({ path: "root", key: from, size: null }))); return { doc: structuredClone(doc), ...report }; }
   for (const [path, node, kind] of paintNodes(out)) if (isObj(node.style)) migrateNode(path, node, kind, layout, report);
-  const final = mapKeys(out, WRITE, []);
-  report.spelled = countKeys(doc, WRITE);
-  return { doc: final, ...report };
+  report.spelled = countKeys(doc, SPELL);
+  return { doc: out, ...report };
 }
 
 /** How many keys `change` would rename in `value` (author maps and component instances left alone). */
@@ -389,6 +391,6 @@ function countKeys(value, change, parentKey = null, ctx = null) {
   if (typeof value === "string") return change.value(parentKey, value, ctx) !== null ? 1 : 0;
   if (Array.isArray(value)) return value.reduce((a, v) => a + countKeys(v, change, parentKey, ctx), 0);
   if (!isObj(value)) return 0;
-  const named = AUTHOR_MAPS.has(parentKey) || (typeof value.type === "string" && !BUILTIN.has(value.type) && !Object.hasOwn(value, "root"));
-  return Object.entries(value).reduce((a, [k, v]) => a + (!named && change.key(k) !== null ? 1 : 0) + countKeys(v, change, named ? null : k, parentKey), 0);
+  const named = authorMap(parentKey) || instanceOf(value);
+  return Object.entries(value).reduce((a, [k, v]) => a + (memberChange(change, k, value, parentKey) !== null ? 1 : 0) + countKeys(v, change, named ? null : k, parentKey), 0);
 }

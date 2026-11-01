@@ -16,7 +16,7 @@ const DAY = deepFreeze({ expr: "sun_elevation > 0" });
 /** The battery is the one control: a tap asks the server to charge it from the grid, or to stop. */
 const CHARGE = deepFreeze({
   checked: { $: "grid_charge" }, on: { tap: "battery.grid_charge" },
-  style: { border_radius: "1mm", border_width: 0, while: [{ state: "checked", background_color: "accent_container" }, { state: "pressed", background_color: "surface_3" }] },
+  style: { "border-radius": "1mm", "border-width": 0, while: [{ state: "checked", "background-color": "accent-container" }, { state: "pressed", "background-color": "surface-3" }] },
 });
 
 /** @typedef {{battery_low: number, kw_max: number, beat_ms: number, link_ms: number}} Params */
@@ -66,7 +66,7 @@ function roundStage(p) {
     arm("grid_arm", right, hub, "grid_power", "cool"), arm("load_arm", hub, low, "load_power", "accent")];
   return h.stage([
     ...arms,
-    h.rect([...hub], "1.2mm", "1.2mm", null, { background_color: "fg", border_radius: "1mm" }),
+    h.rect([...hub], "1.2mm", "1.2mm", null, { "background-color": "fg", "border-radius": "1mm" }),
     h.beside([50, 14], ...sky([0, 0]), h.reading("pv_power", "kW", 0, p.kw_max)),
     h.beside([50, 87], h.tile(h.plug(), [50, 50], { cls: "h_sky" }), h.reading("load_power", "kW", 0, p.kw_max)),
     h.tile(h.battery("battery_soc", p.battery_low), [19, 47], { id: "battery_r", cls: "h_key_r", ...CHARGE, _comment: "The battery as the round panel's one control: a tap asks the server to charge it from the grid.", _role: "target" }),

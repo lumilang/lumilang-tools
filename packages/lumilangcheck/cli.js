@@ -18,7 +18,7 @@ Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepte
   --theme-contract  the target firmware's theme contract (default: the panel's theme-contract.json), whose token names a document may use
   --still     hold the document to the \`still\` goal without editing it
   --fix       apply every safe fix to the document in place, and write each \`style\` onto its nodes, saying what changed (--dry-run: say it, change nothing); then check it
-  --emit      print the document as the panel reads it: paint written on a node moved into its \`style\`, nothing printed for a key that cannot be moved`;
+  --emit      print the document as the panel reads it: paint written on a node moved into its \`style\`, nothing else changed; nothing printed for a key that cannot be moved or a snake_case word (run --fix)`;
 
 function report(problems) {
   const fatal = problems.filter((f) => f.severity === "error");
@@ -58,7 +58,8 @@ function emit(file) {
   let lift;
   try { lift = liftPaint(JSON.parse(readFileSync(file, "utf8"))); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
   for (const f of lift.problems) console.error(`${f.path}: ${f.what}: ${f.why}. ${f.fix}.`);
-  if (lift.problems.length) return 1;
+  if (lift.renames.length) console.error(`${lift.renames.length} word(s) in snake_case, such as \`${lift.renames[0].from}\`: run lumilangcheck --fix`);
+  if (lift.problems.length || lift.renames.length) return 1;
   process.stdout.write(`${JSON.stringify(lift.doc, null, 2)}\n`);
   return 0;
 }

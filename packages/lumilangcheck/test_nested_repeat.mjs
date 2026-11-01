@@ -6,7 +6,7 @@ const cell = (extra = {}) => ({ type: "box", class: "dot", width: "6%", height: 
   at: { x: { expr: "(i + 0.5) * 100 / total" }, y: { expr: "(row + 0.5) * 100 / row_total" } }, ...extra });
 const inner = (kids = [cell()], extra = {}) => ({ type: "repeat", count: 4, children: kids, ...extra });
 const outer = (kids = [inner()], extra = {}) => ({ type: "repeat", count: 4, as: "row", children: kids, ...extra });
-const doc = (kids, group = {}) => ({ lumilang: 1, id: "t", classes: { dot: { background_color: "#ffffff" } },
+const doc = (kids, group = {}) => ({ lumilang: 1, id: "t", classes: { dot: { "background-color": "#ffffff" } },
   root: { type: "box", id: "r", width: "fill", height: "fill", children: [
     { type: "shapes", id: "g", width: "100%", height: "100%", children: kids, ...group }] } });
 const errors = (d, state) => check(d, state ? { state } : {}).filter((f) => f.severity === "error").map((f) => f.message);

@@ -33,7 +33,7 @@ const RADIATOR = [[6.6, 4.2], [10, 6.4], [17, 11]];
 const TANK = [[5, 7.4], [7.5, 11], [12, 18]];
 const OUTDOOR = [[10, 7.5], [13, 9.75], [22, 16.5]];
 // A line's weight where the base one reads wrong: heavier on the 7" panel, a finer pipe on a disc.
-const WEIGHTS = deepFreeze({ wide: { [h.STROKE.stroke_width]: "0.6mm", "0.5mm": "0.9mm" }, round: { "0.5mm": "0.3mm" } });
+const WEIGHTS = deepFreeze({ wide: { [h.STROKE["stroke-width"]]: "0.6mm", "0.5mm": "0.9mm" }, round: { "0.5mm": "0.3mm" } });
 
 /** @typedef {{target_min: number, target_max: number, target_step: number, fan_ms: number}} Params */
 
@@ -48,7 +48,7 @@ function picture(parts, sizes, place = {}) {
 /** A bound temperature and its sign in one voice; `lo`..`hi` reserve the widest reading. */
 function degrees(key, cls, lo, hi, step = 0.1, place = {}) {
   const number = { $: key, min: lo, max: hi, step };
-  return note({ type: "row", gap: 0, width: "hug", height: "hug", ...place, children: [h.word(number, cls, null, { text_align: "end" }), h.word("°", cls)] },
+  return note({ type: "row", gap: 0, width: "hug", height: "hug", ...place, children: [h.word(number, cls, null, { "text-align": "end" }), h.word("°", cls)] },
     `The reading of ${key} in degrees, ${lo} to ${hi}.`, "reading");
 }
 
@@ -71,8 +71,8 @@ const warms = (key) => h.radiator({ $: `${key}_heating`, eq: 1 });
 /** A drag that moves a room's target by the finger's travel, reported once on release. */
 function setpoint(key, target) {
   // relative: a room is touched anywhere, so the target never jumps to the finger
-  const turn = { set: `${key}_target`, min: target.min, max: target.max, step: target.step, direction: "to_top", travel: "25mm" };
-  return { drag: { mode: "relative", y: turn }, on: { drag_end: `${key}.set_temperature` } };
+  const turn = { set: `${key}_target`, min: target.min, max: target.max, step: target.step, direction: "to-top", travel: "25mm" };
+  return { drag: { mode: "relative", y: turn }, on: { "drag-end": `${key}.set_temperature` } };
 }
 
 function room(key, name, x, target) {
@@ -100,8 +100,8 @@ function outdoors(fanMs) {
 
 function modeKey() {
   const step = { mode: { expr: `(mode + 1) % ${MODES.length}` } };
-  const look = { background_color: "surface_2", color: "fg", border_radius: "3.5mm", width: "14mm", height: "7mm", justify: "center", align: "center", gap: "0.8mm",
-    when: { wide: { width: "26mm", height: "11mm", border_radius: "5.5mm" } }, while: [{ background_color: "surface_3", state: "pressed" }] };
+  const look = { "background-color": "surface-2", color: "fg", "border-radius": "3.5mm", width: "14mm", height: "7mm", justify: "center", align: "center", gap: "0.8mm",
+    when: { wide: { width: "26mm", height: "11mm", "border-radius": "5.5mm" } }, while: [{ "background-color": "surface-3", state: "pressed" }] };
   return note({ type: "row", id: "mode", at: [UNIT, 14], style: look, on: { tap: { set: step, emit: "mode.set" } },
     // `muted` on a raised surface grades under a caption's floor: the word takes `fg` and the smaller face
     children: [h.word("Mode", "key"), ...words("mode", MODES, "state")] }, "The mode key: a tap steps off, heat, auto.", "target");
@@ -169,7 +169,7 @@ const R_RADIATOR = 27, R_CYLINDER = 62; // where the two pictograms' centres fal
 
 /** A pictogram on the page's ground, so a pipe listed before it ends under it. */
 function plate(parts, at, width, height) {
-  return note({ ...h.rect(at, `${width}mm`, `${height}mm`, null, { background_color: "bg" }), type: "shapes", children: parts },
+  return note({ ...h.rect(at, `${width}mm`, `${height}mm`, null, { "background-color": "bg" }), type: "shapes", children: parts },
     `A plate holding ${h.titleOf(parts)}.`, "scenery");
 }
 
@@ -201,7 +201,7 @@ function bolder(node) {
   if (Array.isArray(node)) {
     for (const part of node) bolder(part);
   } else if (node !== null && typeof node === "object") {
-    for (const key of ["stroke_width", "border_width"]) {
+    for (const key of ["stroke-width", "border-width"]) {
       for (const [size, weights] of Object.entries(WEIGHTS)) {
         if (Object.prototype.hasOwnProperty.call(weights, node[key])) {
           node.when = node.when ?? {};
@@ -228,8 +228,8 @@ export function buildDoc(p) {
     // a role is a pixel size and a disc is the densest glass: its two faces are a step larger
     r_temp: { color: "fg", font: "title" }, r_note: { color: "muted", font: "body" },
     pair: { gap: "0.6mm", width: "hug", height: "hug" },
-    // border_width 0: a box with no fill is a hairline on a 1-bit panel
-    bay: { align: "center", gap: "0.2mm", border_width: 0, border_radius: "1.5mm", while: [{ state: "pressed", background_color: "surface_2" }, { state: "dragging", background_color: "surface_2" }] },
+    // border-width 0: a box with no fill is a hairline on a 1-bit panel
+    bay: { align: "center", gap: "0.2mm", "border-width": 0, "border-radius": "1.5mm", while: [{ state: "pressed", "background-color": "surface-2" }, { state: "dragging", "background-color": "surface-2" }] },
   };
   const root = note({ type: "box", height: "fill", width: "fill", children: [stage(target, p.fan_ms), face(target, p.fan_ms)],
     style: { padding: "0.6mm", when: { wide: { padding: "3mm" }, round: { padding: 0 } } } }, "The root: the rectangular stage and the round face.", "layout");

@@ -47,9 +47,9 @@ export function ellipse(cx, cy, rx, ry, n = 16, from = -90) {
 }
 
 const without = (o, k) => Object.fromEntries(Object.entries(o).filter(([n]) => n !== k));
-const poly = (points, fill, extra = {}) => ({ type: "polygon", width: "100%", height: "100%", points, style: { fill_color: fill }, ...extra });
+const poly = (points, fill, extra = {}) => ({ type: "polygon", width: "100%", height: "100%", points, style: { "fill-color": fill }, ...extra });
 /** A disc: `size` is {width, height[, when]}, percent or the ladder's millimetres, kept in the style so equal discs share a class. */
-const disc = (at, size, color, extra = {}) => ({ type: "box", at, style: { ...size, background_color: color, border_radius: "50mm", border_width: 0, ...(extra.style || {}) }, ...without(extra, "style") });
+const disc = (at, size, color, extra = {}) => ({ type: "box", at, style: { ...size, "background-color": color, "border-radius": "50mm", "border-width": 0, ...(extra.style || {}) }, ...without(extra, "style") });
 const pct = (w, h = w) => ({ width: `${Math.round(w)}%`, height: `${Math.round(h)}%` }); // a size percent is whole
 const line = (points, style, extra = {}) => ({ type: "line", width: "100%", height: "100%", points, style, ...extra });
 const rep = (count, child, comment) => note({ type: "repeat", count, children: [child] }, comment);
@@ -76,7 +76,7 @@ export function meadow({ palette = MEADOW, seed = 1, dots = 18 } = {}) {
   };
   // Inside `points`, `i` is the point's own index: the lean reads the blade's by its `as` name.
   const blades = note({ type: "repeat", count: 14, as: "b", children: [line([[50, 100], [{ expr: "50 + (wrap(b * 7, 5) - 2) * 6" }, 0]],
-    { stroke_color: palette.blade, ...ladder({ stroke_width: 0.5 }, 0.6) },
+    { "stroke-color": palette.blade, ...ladder({ "stroke-width": 0.5 }, 0.6) },
     { at: { x: { expr: "wrap(i * 37 + 5, 100)" }, y: { expr: "84 + wrap(i * 13, 14)" } }, width: "3%", height: "7%" })] },
   "Grass blades along the front band, spread and leaning by their index.");
   const scatter = palette.dots.map((c, k) => rep(Math.ceil(dots / palette.dots.length), disc({ x: { expr: `wrap(i * ${29 + k * 12} + ${r2(r() * 90)}, 96) + 2` }, y: { expr: `wrap(i * ${17 + k * 5} + ${r2(r() * 40)}, ${60 - k * 8}) + ${36 + k * 4}` } },
@@ -134,7 +134,7 @@ export function flowerCluster({ at, side, blossoms, leaf = "#5f9e3a", heart = "#
   const kids = [...leaves];
   blossoms.forEach(([x, y, size, petal], k) => {
     const sw = swayMs && k === 0 ? "sw" : null;
-    if (sw) kids.push(line([[x, 100], [{ expr: `${x} + sw` }, y]], { stroke_color: leaf, ...ladder({ stroke_width: 0.5 }) }));
+    if (sw) kids.push(line([[x, 100], [{ expr: `${x} + sw` }, y]], { "stroke-color": leaf, ...ladder({ "stroke-width": 0.5 }) }));
     kids.push(...blossom(x, y, size, side, petal, heart, sw));
   });
   const node = { type: "shapes", at, ...ladder({ width: side, height: side }, null, round), children: kids };
@@ -194,7 +194,7 @@ export function seatedCat({ look, size, age = "kitten", round = null, tail = "ri
   const shape = (pts, c, extra) => poly(U(pts), c, extra);
   const blob = (x, y, rx, ry, c, n = 16) => shape(ellipse(0, 0, rx, ry, n).map(([ex, ey]) => [x + ex, y + ey]), c);
   const dot = (x, y, dw, dh, c, extra) => disc(P([x, y]), ladder({ width: dw * mmPer, height: dh * mmPer }, round), c, extra);
-  const ink = (c, units) => ({ stroke_color: c, ...ladder({ stroke_width: units * mmPer }, round) });
+  const ink = (c, units) => ({ "stroke-color": c, ...ladder({ "stroke-width": units * mmPer }, round) });
   const seg = (pts, st, extra) => line(U(pts), st, extra);
   const m = (x) => W - x; // mirror
   const side = tail === "left" ? m : (x) => x;
@@ -215,7 +215,7 @@ export function seatedCat({ look, size, age = "kitten", round = null, tail = "ri
   kids.push(line([...tailPts, [P([side(cx + 18), 0])[0], tip]], ink(pattern === "solid" ? L.fur : L.shade, 13)));
   if (L.light) kids.push(blob(cx, (legTop + 90) / 2 + 12, 20, (legTop - 90) / 2 + 6, L.light, 12));
   for (const x of [cx - 13, cx + 13]) {
-    kids.push(disc(P([x, (legTop + H) / 2 - 6]), ladder({ width: 19 * mmPer, height: (H - legTop) * mmPer }, round), L.fur, { style: { border_radius: "50mm" } }));
+    kids.push(disc(P([x, (legTop + H) / 2 - 6]), ladder({ width: 19 * mmPer, height: (H - legTop) * mmPer }, round), L.fur, { style: { "border-radius": "50mm" } }));
   }
   for (const x of [cx - 14, cx + 14]) kids.push(dot(x, H - 8, 22, 13, L.light || L.fur));
   kids.push(seg([[cx, legTop + 4], [cx, H - 3]], ink(pattern === "solid" ? L.shade : L.line, 2)));
@@ -241,7 +241,7 @@ export function seatedCat({ look, size, age = "kitten", round = null, tail = "ri
     if (pattern === "tabby") kids.push(seg([[cx - 45, fy + 6], [cx - 37, fy + 7]], st), seg([[cx + 45, fy + 6], [cx + 37, fy + 7]], st));
   }
   const e = A.eye, ey = A.eyeY, ex = 23;
-  if (L.blush) for (const x of [cx - 36, cx + 36]) kids.push(dot(x, ey + e / 2 + 6, 15, 8, "#f59aae", { style: { background_opacity: 60 } }));
+  if (L.blush) for (const x of [cx - 36, cx + 36]) kids.push(dot(x, ey + e / 2 + 6, 15, 8, "#f59aae", { style: { "background-opacity": 60 } }));
   for (const x of [cx - ex, cx + ex]) {
     kids.push(dot(x, ey, e + 3, e + 3, L.line), dot(x, ey, e, e, L.eye), dot(x, ey + 1, e * 0.62, e * 0.7, "#141010"),
       dot(x - e * 0.2, ey - e * 0.2, e * 0.32, e * 0.32, "#ffffff"), dot(x + e * 0.18, ey + e * 0.18, e * 0.14, e * 0.14, "#ffffff"));
@@ -303,8 +303,8 @@ export function outlinedDigits({ w, h, round = 0.5, fill = "#f07070", outline = 
       hidden: { expr: `(i == 0 ? d0 : (i == 1 ? d1 : (i == 2 ? d2 : d3))) != ${v}` },
     }],
   }, `The glyph ${v} at each of the four positions, shown where the time names it.`)));
-  const outer = { stroke_color: outline, ...ladder({ stroke_width: so }, round) };
-  const inner = { stroke_color: fill, ...ladder({ stroke_width: sw }, round) };
+  const outer = { "stroke-color": outline, ...ladder({ "stroke-width": so }, round) };
+  const inner = { "stroke-color": fill, ...ladder({ "stroke-width": sw }, round) };
   const dot = (y, size, color) => disc([50, y], ladder({ width: size, height: size }, round), color);
   const colon = [dot(32, so, outline), dot(72, so, outline), dot(32, sw, fill), dot(72, sw, fill)];
   return note({
@@ -344,7 +344,7 @@ export function nightSky({ night, sky = "#1a2552", moon = "#fff3c4", star = "#ff
   const flies = Array.from({ length: 5 }, (_, i) => {
     const at = [((i * 41 + 9) % 90) + 5, ((i * 29 + 7) % 22) + 27]; // above the cats, below the time
     const lit = flyMs ? { hidden: { expr: `wrap(ff + ${i * 2}, 5) > 2` } } : {};
-    return [disc(at, ladder({ width: 2.2, height: 2.2 }, 0.6), fly, { ...lit, style: { background_opacity: 35 } }), disc(at, ladder({ width: 0.8, height: 0.8 }, 0.6), fly, lit)];
+    return [disc(at, ladder({ width: 2.2, height: 2.2 }, 0.6), fly, { ...lit, style: { "background-opacity": 35 } }), disc(at, ladder({ width: 0.8, height: 0.8 }, 0.6), fly, lit)];
   }).flat();
   const node = { type: "shapes", width: "100%", height: "100%", hidden: { expr: `${hours(...night)} == 0` }, children: [band, ...stars, ...moonParts, ...flies] };
   if (flyMs) node.binding = { ff: { expr: `floor(g.uptime / ${flyMs})` } };

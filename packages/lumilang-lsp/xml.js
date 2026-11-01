@@ -37,7 +37,7 @@ function backRange(doc, { conv, json }, r) {
 }
 
 const unquote = (t) => (t.startsWith('"') ? JSON.parse(t) : t);
-const TOKEN = new RegExp('^("[^"\\\\]*"|[\\w.]+)$');
+const TOKEN = new RegExp('^("[^"\\\\]*"|[\\w.-]+)$');
 // Only a fix that swaps one token carries over: a JSON-structure edit (add or remove a member) would corrupt the XML.
 const tokenFix = (json, f) => f.edits.every((e) => TOKEN.test(json.getText(e.range)) && TOKEN.test(e.newText));
 
@@ -173,7 +173,7 @@ function schemaSpot(tag, dotted) {
 
 const ptr = (base, segs) => [base, ...segs].join("/");
 
-/* Inside `style="background_color: surface_3; bo|"`: a declaration's dotted name, or the value after its `:`. @req UI-52 */
+/* Inside `style="background-color: surface-3; bo|"`: a declaration's dotted name, or the value after its `:`. @req UI-52 */
 function styleComplete(text, off, t, edit) {
   const start = Math.max(t.from, text.lastIndexOf(";", off - 1) + 1);
   const part = text.slice(start, off), colon = part.indexOf(":");

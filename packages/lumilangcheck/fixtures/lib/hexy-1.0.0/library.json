@@ -7,13 +7,13 @@
   ],
   "classes": {
     "card": {
-      "background_color": "surface_1"
+      "background-color": "surface-1"
     }
   },
   "looks": {
     "loud": {
       "card": {
-        "background_color": "#ff0000"
+        "background-color": "#ff0000"
       }
     }
   },

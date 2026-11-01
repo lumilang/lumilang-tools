@@ -37,24 +37,24 @@ assert.deepEqual(check(doc([{ type: "label", text: "a", when: { compact: { paddi
   "a patch carries only what the node may state itself");
 
 // In a class: a warning, and only when no node naming it reads the key (a class is shared by design).
-assert.deepEqual(refused(doc([arc({ class: "dial" })], { dial: { arc_width: 6, align: "center" } })),
+assert.deepEqual(refused(doc([arc({ class: "dial" })], { dial: { "arc-width": 6, align: "center" } })),
   ["style 'dial' sets `align`, which no arc naming it reads: it changes nothing on the panel. Remove `align`, or set it on a col or row."],
   "a class only an arc names, with a row's key");
-assert.equal(findings(doc([arc({ class: "dial" })], { dial: { arc_width: 6, align: "center" } }))[0].severity, "warning",
+assert.equal(findings(doc([arc({ class: "dial" })], { dial: { "arc-width": 6, align: "center" } }))[0].severity, "warning",
   "a class's unread key warns: its author may be a library's");
-assert.deepEqual(refused(doc([arc({ class: "dial" }), row({ class: "dial" })], { dial: { arc_width: 6, align: "center" } })), [],
+assert.deepEqual(refused(doc([arc({ class: "dial" }), row({ class: "dial" })], { dial: { "arc-width": 6, align: "center" } })), [],
   "the same class named by a row as well");
-assert.deepEqual(refused(doc([group([polygon({ class: "paint" })])], { paint: { background_color: "accent", fill_color: "accent" } })),
-  ["style 'paint' sets `background_color`, which no polygon in a shapes group naming it reads: it changes nothing on the panel. Remove `background_color`."],
-  "a group's polygon fills with fill_color alone");
-assert.deepEqual(refused(doc([group([polygon({ style: { fill_color: "accent" } })])])), [], "its inline fill");
-assert.deepEqual(refused(doc([group([polygon({ style: { background_color: "accent" } })])])),
-  ["root/0/0.style: this style sets `background_color`, which no polygon in a shapes group naming it reads: it changes nothing on the panel. Remove `background_color`."],
+assert.deepEqual(refused(doc([group([polygon({ class: "paint" })])], { paint: { "background-color": "accent", "fill-color": "accent" } })),
+  ["style 'paint' sets `background-color`, which no polygon in a shapes group naming it reads: it changes nothing on the panel. Remove `background-color`."],
+  "a group's polygon fills with fill-color alone");
+assert.deepEqual(refused(doc([group([polygon({ style: { "fill-color": "accent" } })])])), [], "its inline fill");
+assert.deepEqual(refused(doc([group([polygon({ style: { "background-color": "accent" } })])])),
+  ["root/0/0.style: this style sets `background-color`, which no polygon in a shapes group naming it reads: it changes nothing on the panel. Remove `background-color`."],
   "its inline background, placed on the node's style");
 assert.deepEqual(refused(doc([box()], { unused: { align: "center" } })), [], "a class nothing names is another rule's");
 
 // Inert by design: read, but a settled frame shows none of it.
-assert.deepEqual(refused(doc([box({ transition_property: "opacity", transition_duration: 300, cache: true })])), [],
+assert.deepEqual(refused(doc([box({ "transition-property": "opacity", "transition-duration": 300, cache: true })])), [],
   "a transition and a cache pass");
 assert.deepEqual(refused(doc([{ type: "input", width: 150, kind: "number", value: "4", min: 0, max: 9, on: { submit: { emit: "n" } } }])),
   [], "a field's keyboard limits pass");
@@ -62,13 +62,13 @@ assert.deepEqual(refused(doc([{ type: "input", width: 150, kind: "number", value
 // A value its kind reads and does nothing with.
 const rules = (document) => check(document, { state: { v: 0.5 } }).map((finding) => `${finding.severity} ${finding.rule}`);
 const stroke = { type: "line", width: 60, height: 20, points: [[0, 50], [100, 50]] };
-assert.ok(rules(doc([{ ...stroke, transition_property: "stroke_color" }])).includes("warning stroke-transition"), "a stroke never eases");
-assert.ok(!rules(doc([{ ...stroke, transition_property: "opacity" }])).includes("warning stroke-transition"), "its opacity does");
-assert.ok(rules(doc([box({ transition_duration: 300 })])).includes("warning lone-duration"), "a duration with nothing to ease");
+assert.ok(rules(doc([{ ...stroke, "transition-property": "stroke-color" }])).includes("warning stroke-transition"), "a stroke never eases");
+assert.ok(!rules(doc([{ ...stroke, "transition-property": "opacity" }])).includes("warning stroke-transition"), "its opacity does");
+assert.ok(rules(doc([box({ "transition-duration": 300 })])).includes("warning lone-duration"), "a duration with nothing to ease");
 assert.ok(rules(doc([box({ motion: { kind: "flow" } })])).includes("error flow-off-line"), "dots flow along a line alone");
 assert.ok(!rules(doc([{ ...stroke, motion: { kind: "flow" } }])).includes("error flow-off-line"), "a line's flow");
-assert.ok(rules(doc([row({ scroll_snap: "child" })])).includes("warning lone-snap"), "a snap with nothing scrolling");
-assert.ok(!rules(doc([row({ class: "scroller", scroll_snap: "child" })], { scroller: { scroll: "y" } })).includes("warning lone-snap"),
+assert.ok(rules(doc([row({ "scroll-snap": "child" })])).includes("warning lone-snap"), "a snap with nothing scrolling");
+assert.ok(!rules(doc([row({ class: "scroller", "scroll-snap": "child" })], { scroller: { scroll: "y" } })).includes("warning lone-snap"),
   "a snap whose class scrolls");
 assert.ok(rules(doc([arc({ value: { $: "v", min: 0, max: 1.5 } })])).includes("error whole-range"), "a fractional bound range");
 assert.ok(!rules(doc([arc({ value: { $: "v", min: 0, max: 10 } })])).includes("error whole-range"), "a whole one");

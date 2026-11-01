@@ -17,7 +17,7 @@ const own = doc({ type: "col", children: [{ type: "pill", id: "p" }] }, {
 ok(has(own, "component", "warning"), "a document's own class one component alone reads still warns");
 
 // 2. Since display-fleet #1639 a `hidden` or picked class flips in place mid-drag, where a node around it has a size of its own.
-const TRACK = { type: "box", id: "trk", width: 200, height: 40, drag: { x: { set: "v", min: 0, max: 100, step: 1 }, start: "press", pressed: "dn" }, on: { drag_end: "v.set" } };
+const TRACK = { type: "box", id: "trk", width: 200, height: 40, drag: { x: { set: "v", min: 0, max: 100, step: 1 }, start: "press", pressed: "dn" }, on: { "drag-end": "v.set" } };
 const flag = { type: "box", id: "over", width: 20, height: 20, hidden: { $: "dn", eq: 0 } };
 ok(!has(doc({ type: "box", width: 280, height: 200, children: [TRACK, { ...flag, at: [50, 90] }] }), "drag", "warning"),
   "a hidden beside the drag in a sized box flips in place: no warning");

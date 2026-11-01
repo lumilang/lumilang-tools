@@ -93,7 +93,7 @@ export function complete(doc, position, c = {}) {
   if (named) {
     return [...new Set(named)].map((v) => ({ label: JSON.stringify(v), kind: CompletionItemKind.Reference, textEdit: edit(JSON.stringify(v)) }));
   }
-  if (key === "timing_function") {
+  if (key === "timing-function") {
     return Object.keys(CURVES).map((v) => ({
       label: JSON.stringify(v), kind: CompletionItemKind.EnumMember, textEdit: edit(JSON.stringify(v)),
       documentation: { kind: MarkupKind.Markdown, value: curveDoc(v, 300) },

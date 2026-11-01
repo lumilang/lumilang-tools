@@ -94,13 +94,13 @@
             "default": "center"
           },
           "dismiss": {
-            "description": "tap_outside: a tap on the scrim emits `on.dismiss`. button: only a control inside the sheet dismisses it, and the checker insists there is one. none: nothing on the glass dismisses it - the app does, from its own state - but the system back gesture still reaches the runtime.",
+            "description": "tap-outside: a tap on the scrim emits `on.dismiss`. button: only a control inside the sheet dismisses it, and the checker insists there is one. none: nothing on the glass dismisses it - the app does, from its own state - but the system back gesture still reaches the runtime.",
             "enum": [
-              "tap_outside",
+              "tap-outside",
               "button",
               "none"
             ],
-            "default": "tap_outside"
+            "default": "tap-outside"
           },
           "hidden": {
             "$ref": "#/$defs/flag"
@@ -200,16 +200,16 @@
         {
           "enum": [
             "bg",
-            "surface_1",
-            "surface_2",
-            "surface_3",
+            "surface-1",
+            "surface-2",
+            "surface-3",
             "outline",
             "muted",
             "fg",
             "accent",
-            "on_accent",
-            "accent_container",
-            "on_accent_container",
+            "on-accent",
+            "accent-container",
+            "on-accent-container",
             "ok",
             "warn",
             "danger",
@@ -232,7 +232,7 @@
         "numeral",
         "display",
         "icon",
-        "icon_fill"
+        "icon-fill"
       ]
     },
     "binding": {
@@ -353,7 +353,7 @@
       }
     },
     "ease": {
-      "description": "A binding's own easing (UI-49, SPEC.md section 9): `\"follow\"` sweeps for one observed update interval (motion.json's follow role), an object sweeps with its own `timing_function` (default ease_out) for its own `duration` in ms (default 300). The value snaps without it, and on a display class that does not animate.",
+      "description": "A binding's own easing (UI-49, SPEC.md section 9): `\"follow\"` sweeps for one observed update interval (motion.json's follow role), an object sweeps with its own `timing-function` (default ease-out) for its own `duration` in ms (default 300). The value snaps without it, and on a display class that does not animate.",
       "oneOf": [
         {
           "enum": [
@@ -364,13 +364,13 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "timing_function": {
+            "timing-function": {
               "enum": [
                 "linear",
-                "ease_in",
-                "ease_out",
-                "ease_in_out",
-                "step_end",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "step-end",
                 "overshoot",
                 "bounce"
               ]
@@ -430,59 +430,59 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "background_color": {
+        "background-color": {
           "$ref": "#/$defs/colour"
         },
-        "background_opacity": {
-          "$ref": "#/$defs/background_opacity"
+        "background-opacity": {
+          "$ref": "#/$defs/background-opacity"
         },
-        "gradient_to": {
-          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `background_color` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `gradient_direction`; alone it runs across the fill. SPEC.md section 5.",
+        "gradient-to": {
+          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `background-color` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `gradient-direction`; alone it runs across the fill. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "gradient_direction": {
-          "description": "Which way a two-stop fill gradient runs: `height` across the fill (the default) or `v` down it. Read only beside `gradient_to`, and ignored without it, which the report names. SPEC.md section 5.",
+        "gradient-direction": {
+          "description": "Which way a two-stop fill gradient runs: `height` across the fill (the default) or `v` down it. Read only beside `gradient-to`, and ignored without it, which the report names. SPEC.md section 5.",
           "enum": [
-            "to_right",
-            "to_bottom"
+            "to-right",
+            "to-bottom"
           ]
         },
-        "gradient_shape": {
-          "description": "The shape of the ramp `gradient_to` ends: `linear` (the default, along `gradient_direction`), `radial` (out from the box's centre, reaching `gradient_to` at the nearer side) or `conic` (one turn clockwise from twelve o'clock). LumiLang's own kernel paints `radial` and `conic`, dithered unless `fill_dither` is false. SPEC.md section 5.",
+        "gradient-shape": {
+          "description": "The shape of the ramp `gradient-to` ends: `linear` (the default, along `gradient-direction`), `radial` (out from the box's centre, reaching `gradient-to` at the nearer side) or `conic` (one turn clockwise from twelve o'clock). LumiLang's own kernel paints `radial` and `conic`, dithered unless `fill-dither` is false. SPEC.md section 5.",
           "enum": [
             "linear",
             "radial",
             "conic"
           ]
         },
-        "gradient_via": {
-          "description": "A middle stop of the ramp, at `gradient_via_at`: the ramp then has three stops. Needs `gradient_to`. SPEC.md section 5.",
+        "gradient-via": {
+          "description": "A middle stop of the ramp, at `gradient-via-at`: the ramp then has three stops. Needs `gradient-to`. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "gradient_via_at": {
-          "description": "Where `gradient_via` sits along the ramp, a percentage (default 50). SPEC.md section 5.",
+        "gradient-via-at": {
+          "description": "Where `gradient-via` sits along the ramp, a percentage (default 50). SPEC.md section 5.",
           "type": "integer",
           "minimum": 1,
           "maximum": 99
         },
-        "fill_dither": {
+        "fill-dither": {
           "description": "Whether a ramp that LumiLang's kernel paints is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Needs a ramp. SPEC.md section 5.",
           "type": "boolean"
         },
-        "fill_grain": {
-          "description": "Grain: luminance noise of this percentage over the fill, a hash of the pixel's place in the box and `fill_seed`, so a render repeats. SPEC.md section 5.",
+        "fill-grain": {
+          "description": "Grain: luminance noise of this percentage over the fill, a hash of the pixel's place in the box and `fill-seed`, so a render repeats. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 20
         },
-        "fill_seed": {
-          "description": "Seeds `fill_grain` (default 0): two grained fills differ by it alone. SPEC.md section 5.",
+        "fill-seed": {
+          "description": "Seeds `fill-grain` (default 0): two grained fills differ by it alone. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 255
         },
-        "fill_pattern": {
-          "description": "Marks drawn in `fill_color` over the fill by LumiLang's own kernel, one node and no repeat: `lines` (parallel, at `fill_angle`), `grid` (lines and the set 90 degrees on), `streaks` (brushed metal: each row, or column at 90, takes an intensity from a hash of its place and `fill_seed`), `rings` (concentric about the centre), `spokes` (`fill_count` rays from the centre), `dots` (a grid of dots) or `dither` (an ordered 4x4 halftone). On a 1-bit panel they are the ink. SPEC.md section 5.",
+        "fill-pattern": {
+          "description": "Marks drawn in `fill-color` over the fill by LumiLang's own kernel, one node and no repeat: `lines` (parallel, at `fill-angle`), `grid` (lines and the set 90 degrees on), `streaks` (brushed metal: each row, or column at 90, takes an intensity from a hash of its place and `fill-seed`), `rings` (concentric about the centre), `spokes` (`fill-count` rays from the centre), `dots` (a grid of dots) or `dither` (an ordered 4x4 halftone). On a 1-bit panel they are the ink. SPEC.md section 5.",
           "enum": [
             "lines",
             "grid",
@@ -493,14 +493,14 @@
             "dither"
           ]
         },
-        "fill_level": {
-          "description": "How much of the fill the marks cover, a percentage (default 25): a line's width, a dot's area, a halftone's density, a streak's depth. Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-level": {
+          "description": "How much of the fill the marks cover, a percentage (default 25): a line's width, a dot's area, a halftone's density, a streak's depth. Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 1,
           "maximum": 99
         },
-        "fill_pitch": {
-          "description": "The marks' spacing, pixels or millimetres, 2 to 64 pixels once resolved (default 6 px): between lines, rings or dots. A `dither` halftone is always a 4 pixel cell, `spokes` are spaced by `fill_count`. Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-pitch": {
+          "description": "The marks' spacing, pixels or millimetres, 2 to 64 pixels once resolved (default 6 px): between lines, rings or dots. A `dither` halftone is always a 4 pixel cell, `spokes` are spaced by `fill-count`. Needs `fill-pattern`. SPEC.md section 5.",
           "oneOf": [
             {
               "type": "integer",
@@ -513,8 +513,8 @@
             }
           ]
         },
-        "fill_angle": {
-          "description": "The direction of `lines`, `grid` and `streaks` in degrees: 0 horizontal, 45 rising (the default), 90 vertical, 135 falling. Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-angle": {
+          "description": "The direction of `lines`, `grid` and `streaks` in degrees: 0 horizontal, 45 rising (the default), 90 vertical, 135 falling. Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "enum": [
             0,
@@ -523,49 +523,49 @@
             135
           ]
         },
-        "fill_jitter": {
-          "description": "How far a line, ring or streak strays from its even place, a percentage of `fill_pitch` taken from a hash of its index and `fill_seed` (default 0). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-jitter": {
+          "description": "How far a line, ring or streak strays from its even place, a percentage of `fill-pitch` taken from a hash of its index and `fill-seed` (default 0). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "fill_alpha": {
-          "description": "How opaque the marks paint over the fill, a percentage (default 100). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-alpha": {
+          "description": "How opaque the marks paint over the fill, a percentage (default 100). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 1,
           "maximum": 100
         },
-        "fill_count": {
-          "description": "How many rays `spokes` draws about the centre (default 16). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-count": {
+          "description": "How many rays `spokes` draws about the centre (default 16). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 2,
           "maximum": 128
         },
-        "fill_glow": {
-          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient_shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
+        "fill-glow": {
+          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient-shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "fill_blur": {
-          "description": "Softens `fill_pattern`'s own edge: this percentage (default 0, off) of a mark's own period is a linear fade straddling each edge instead of a hard step, for `lines`, `grid`, `rings` and `spokes` (their edges all run through the same function); `streaks` has no edge to soften and `dots` and `dither` keep theirs (not yet reached). The cheap stand-in for a real per-pixel blur, which a procedural kernel with no neighbour-pixel access cannot afford (research/arc-glow-options.md). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-blur": {
+          "description": "Softens `fill-pattern`'s own edge: this percentage (default 0, off) of a mark's own period is a linear fade straddling each edge instead of a hard step, for `lines`, `grid`, `rings` and `spokes` (their edges all run through the same function); `streaks` has no edge to soften and `dots` and `dither` keep theirs (not yet reached). The cheap stand-in for a real per-pixel blur, which a procedural kernel with no neighbour-pixel access cannot afford (research/arc-glow-options.md). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "shadow_x": {
-          "description": "A soft shadow or glow outside the node's box, drawn from its own shape (a box and its corner radius, a disc, a two-point line's capsule, a polygon's convex hull) under what the node paints: how far right it falls, in pixels, negative left (default 0). A glow is a shadow with no offset. Any `shadow_*` key states a shadow; with none stated nothing draws and nothing costs. A shadow is clipped to the node's parent like every child. SPEC.md section 5.",
+        "shadow-x": {
+          "description": "A soft shadow or glow outside the node's box, drawn from its own shape (a box and its corner radius, a disc, a two-point line's capsule, a polygon's convex hull) under what the node paints: how far right it falls, in pixels, negative left (default 0). A glow is a shadow with no offset. Any `shadow-*` key states a shadow; with none stated nothing draws and nothing costs. A shadow is clipped to the node's parent like every child. SPEC.md section 5.",
           "type": "integer",
           "minimum": -64,
           "maximum": 64
         },
-        "shadow_y": {
+        "shadow-y": {
           "description": "How far down the shadow falls, in pixels, negative up (default 0). SPEC.md section 5.",
           "type": "integer",
           "minimum": -64,
           "maximum": 64
         },
-        "shadow_blur": {
+        "shadow-blur": {
           "description": "The width of the shadow's soft edge: it fades from full to nothing over twice this, centred on the shape's edge, as CSS's blur radius does (default 0, an edge a pixel wide). Pixels or millimetres. A blur past half the shape's smaller side draws a lighter, creased middle. SPEC.md section 5.",
           "oneOf": [
             {
@@ -579,18 +579,18 @@
             }
           ]
         },
-        "shadow_spread": {
+        "shadow-spread": {
           "description": "How far the shadow's shape grows past the node's, in pixels, negative to shrink it (default 0). SPEC.md section 5.",
           "type": "integer",
           "minimum": -32,
           "maximum": 32
         },
-        "shadow_color": {
+        "shadow-color": {
           "description": "The shadow's colour: a token follows the theme (default black). SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "shadow_opacity": {
-          "description": "How opaque the shadow is at its densest, a percentage (default 40 once any `shadow_*` key is stated; 0 draws none). Not bindable to state. SPEC.md section 5.",
+        "shadow-opacity": {
+          "description": "How opaque the shadow is at its densest, a percentage (default 40 once any `shadow-*` key is stated; 0 draws none). Not bindable to state. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
@@ -602,10 +602,10 @@
           "description": "The colour an A8 image (a mask) is drawn in, as `color` is a label's: a token follows the theme. Read on an `image` only.",
           "$ref": "#/$defs/colour"
         },
-        "border_color": {
+        "border-color": {
           "$ref": "#/$defs/colour"
         },
-        "border_width": {
+        "border-width": {
           "description": "Border width, pixels or millimetres.",
           "oneOf": [
             {
@@ -619,7 +619,7 @@
             }
           ]
         },
-        "border_radius": {
+        "border-radius": {
           "description": "Corner radius, pixels or millimetres.",
           "oneOf": [
             {
@@ -650,15 +650,15 @@
           "maximum": 100,
           "description": "Opacity, a percentage: 0 is invisible, 100 opaque."
         },
-        "arc_color": {
+        "arc-color": {
           "description": "An arc's LIT stroke - the part its `value` has swept. Read on an `arc` and ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "track_color": {
-          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `background_color`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
+        "track-color": {
+          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `background-color`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "arc_width": {
+        "arc-width": {
           "description": "The stroke weight of both an arc's track and its indicator, pixels or millimetres.",
           "oneOf": [
             {
@@ -684,11 +684,11 @@
           "minimum": 0,
           "maximum": 360
         },
-        "arc_knob": {
+        "arc-knob": {
           "description": "Whether an arc draws the knob at the leading end of its indicator. Default true, which is what every arc does today; false is how a document draws a ring rather than a dial.",
           "type": "boolean"
         },
-        "arc_mode": {
+        "arc-mode": {
           "description": "How an arc's `value` fills its sweep: `normal` from `from` clockwise (the default), `reverse` from `to` back, `symmetrical` outward from the midpoint.",
           "enum": [
             "normal",
@@ -696,15 +696,15 @@
             "symmetrical"
           ]
         },
-        "stroke_color": {
-          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `stroke_color` or `stroke_width`. Ignored on every other node, which the report names. SPEC.md section 5.",
+        "stroke-color": {
+          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `stroke-color` or `stroke-width`. Ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "fill_color": {
+        "fill-color": {
           "description": "A polygon's fill colour (UI-50; default `outline`). A line is an open stroke and never fills - `lumilangcheck` warns when this resolves on one.",
           "$ref": "#/$defs/colour"
         },
-        "stroke_width": {
+        "stroke-width": {
           "description": "The stroke weight of a line or of a polygon's outline, pixels or millimetres.",
           "oneOf": [
             {
@@ -724,32 +724,32 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
-          "description": "Room outside the node that its row, col or grid keeps, added to the parent's `gap` and never part of where a press lands: `margin` every side, `margin_top`, `margin_right`, `margin_bottom` and `margin_left` one each, a side beating `margin`. A length: \"2mm\" or device pixels. SPEC.md section 3.",
+          "description": "Room outside the node that its row, col or grid keeps, added to the parent's `gap` and never part of where a press lands: `margin` every side, `margin-top`, `margin-right`, `margin-bottom` and `margin-left` one each, a side beating `margin`. A length: \"2mm\" or device pixels. SPEC.md section 3.",
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -777,7 +777,7 @@
             "start",
             "center",
             "end",
-            "space_between"
+            "space-between"
           ]
         },
         "wrap": {
@@ -788,13 +788,13 @@
           "minimum": 1,
           "maximum": 12
         },
-        "max_lines": {
+        "max-lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
           "maximum": 16
         },
-        "text_align": {
+        "text-align": {
           "enum": [
             "start",
             "center",
@@ -807,8 +807,8 @@
           "minLength": 1,
           "maxLength": 32
         },
-        "text_overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
+        "text-overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max-lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
@@ -824,7 +824,7 @@
             "none"
           ]
         },
-        "scroll_snap": {
+        "scroll-snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -855,11 +855,11 @@
             }
           }
         },
-        "scale_color": {
-          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface_3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
+        "scale-color": {
+          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface-3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
           "$ref": "#/$defs/colour"
         },
-        "scale_width": {
+        "scale-width": {
           "description": "Stroke weight of the ring and every tick, pixels or millimetres.",
           "oneOf": [
             {
@@ -873,7 +873,7 @@
             }
           ]
         },
-        "scale_tick_length": {
+        "scale-tick-length": {
           "description": "Major tick length, pixels or millimetres; minor ticks draw at three fifths of this length (fixed ratio, not a second property - the closed parameter set stays closed).",
           "oneOf": [
             {
@@ -887,7 +887,7 @@
             }
           ]
         },
-        "route_gap": {
+        "route-gap": {
           "$ref": "#/$defs/length",
           "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (route.json)."
         },
@@ -901,59 +901,59 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "background_color": {
+        "background-color": {
           "$ref": "#/$defs/colour"
         },
-        "background_opacity": {
-          "$ref": "#/$defs/background_opacity"
+        "background-opacity": {
+          "$ref": "#/$defs/background-opacity"
         },
-        "gradient_to": {
-          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `background_color` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `gradient_direction`; alone it runs across the fill. SPEC.md section 5.",
+        "gradient-to": {
+          "description": "The far stop of a two-stop fill gradient. The near stop is the fill's own colour: `background-color` on a box, and the device's `accent` on a `bar` or `slider`, whose fill is the part the value sweeps. Written with `gradient-direction`; alone it runs across the fill. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "gradient_direction": {
-          "description": "Which way a two-stop fill gradient runs: `height` across the fill (the default) or `v` down it. Read only beside `gradient_to`, and ignored without it, which the report names. SPEC.md section 5.",
+        "gradient-direction": {
+          "description": "Which way a two-stop fill gradient runs: `height` across the fill (the default) or `v` down it. Read only beside `gradient-to`, and ignored without it, which the report names. SPEC.md section 5.",
           "enum": [
-            "to_right",
-            "to_bottom"
+            "to-right",
+            "to-bottom"
           ]
         },
-        "gradient_shape": {
-          "description": "The shape of the ramp `gradient_to` ends: `linear` (the default, along `gradient_direction`), `radial` (out from the box's centre, reaching `gradient_to` at the nearer side) or `conic` (one turn clockwise from twelve o'clock). LumiLang's own kernel paints `radial` and `conic`, dithered unless `fill_dither` is false. SPEC.md section 5.",
+        "gradient-shape": {
+          "description": "The shape of the ramp `gradient-to` ends: `linear` (the default, along `gradient-direction`), `radial` (out from the box's centre, reaching `gradient-to` at the nearer side) or `conic` (one turn clockwise from twelve o'clock). LumiLang's own kernel paints `radial` and `conic`, dithered unless `fill-dither` is false. SPEC.md section 5.",
           "enum": [
             "linear",
             "radial",
             "conic"
           ]
         },
-        "gradient_via": {
-          "description": "A middle stop of the ramp, at `gradient_via_at`: the ramp then has three stops. Needs `gradient_to`. SPEC.md section 5.",
+        "gradient-via": {
+          "description": "A middle stop of the ramp, at `gradient-via-at`: the ramp then has three stops. Needs `gradient-to`. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "gradient_via_at": {
-          "description": "Where `gradient_via` sits along the ramp, a percentage (default 50). SPEC.md section 5.",
+        "gradient-via-at": {
+          "description": "Where `gradient-via` sits along the ramp, a percentage (default 50). SPEC.md section 5.",
           "type": "integer",
           "minimum": 1,
           "maximum": 99
         },
-        "fill_dither": {
+        "fill-dither": {
           "description": "Whether a ramp that LumiLang's kernel paints is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Needs a ramp. SPEC.md section 5.",
           "type": "boolean"
         },
-        "fill_grain": {
-          "description": "Grain: luminance noise of this percentage over the fill, a hash of the pixel's place in the box and `fill_seed`, so a render repeats. SPEC.md section 5.",
+        "fill-grain": {
+          "description": "Grain: luminance noise of this percentage over the fill, a hash of the pixel's place in the box and `fill-seed`, so a render repeats. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 20
         },
-        "fill_seed": {
-          "description": "Seeds `fill_grain` (default 0): two grained fills differ by it alone. SPEC.md section 5.",
+        "fill-seed": {
+          "description": "Seeds `fill-grain` (default 0): two grained fills differ by it alone. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 255
         },
-        "fill_pattern": {
-          "description": "Marks drawn in `fill_color` over the fill by LumiLang's own kernel, one node and no repeat: `lines` (parallel, at `fill_angle`), `grid` (lines and the set 90 degrees on), `streaks` (brushed metal: each row, or column at 90, takes an intensity from a hash of its place and `fill_seed`), `rings` (concentric about the centre), `spokes` (`fill_count` rays from the centre), `dots` (a grid of dots) or `dither` (an ordered 4x4 halftone). On a 1-bit panel they are the ink. SPEC.md section 5.",
+        "fill-pattern": {
+          "description": "Marks drawn in `fill-color` over the fill by LumiLang's own kernel, one node and no repeat: `lines` (parallel, at `fill-angle`), `grid` (lines and the set 90 degrees on), `streaks` (brushed metal: each row, or column at 90, takes an intensity from a hash of its place and `fill-seed`), `rings` (concentric about the centre), `spokes` (`fill-count` rays from the centre), `dots` (a grid of dots) or `dither` (an ordered 4x4 halftone). On a 1-bit panel they are the ink. SPEC.md section 5.",
           "enum": [
             "lines",
             "grid",
@@ -964,14 +964,14 @@
             "dither"
           ]
         },
-        "fill_level": {
-          "description": "How much of the fill the marks cover, a percentage (default 25): a line's width, a dot's area, a halftone's density, a streak's depth. Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-level": {
+          "description": "How much of the fill the marks cover, a percentage (default 25): a line's width, a dot's area, a halftone's density, a streak's depth. Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 1,
           "maximum": 99
         },
-        "fill_pitch": {
-          "description": "The marks' spacing, pixels or millimetres, 2 to 64 pixels once resolved (default 6 px): between lines, rings or dots. A `dither` halftone is always a 4 pixel cell, `spokes` are spaced by `fill_count`. Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-pitch": {
+          "description": "The marks' spacing, pixels or millimetres, 2 to 64 pixels once resolved (default 6 px): between lines, rings or dots. A `dither` halftone is always a 4 pixel cell, `spokes` are spaced by `fill-count`. Needs `fill-pattern`. SPEC.md section 5.",
           "oneOf": [
             {
               "type": "integer",
@@ -984,8 +984,8 @@
             }
           ]
         },
-        "fill_angle": {
-          "description": "The direction of `lines`, `grid` and `streaks` in degrees: 0 horizontal, 45 rising (the default), 90 vertical, 135 falling. Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-angle": {
+          "description": "The direction of `lines`, `grid` and `streaks` in degrees: 0 horizontal, 45 rising (the default), 90 vertical, 135 falling. Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "enum": [
             0,
@@ -994,53 +994,53 @@
             135
           ]
         },
-        "fill_jitter": {
-          "description": "How far a line, ring or streak strays from its even place, a percentage of `fill_pitch` taken from a hash of its index and `fill_seed` (default 0). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-jitter": {
+          "description": "How far a line, ring or streak strays from its even place, a percentage of `fill-pitch` taken from a hash of its index and `fill-seed` (default 0). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "fill_alpha": {
-          "description": "How opaque the marks paint over the fill, a percentage (default 100). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-alpha": {
+          "description": "How opaque the marks paint over the fill, a percentage (default 100). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 1,
           "maximum": 100
         },
-        "fill_count": {
-          "description": "How many rays `spokes` draws about the centre (default 16). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-count": {
+          "description": "How many rays `spokes` draws about the centre (default 16). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 2,
           "maximum": 128
         },
-        "fill_glow": {
-          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient_shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
+        "fill-glow": {
+          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient-shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "fill_blur": {
-          "description": "Softens `fill_pattern`'s own edge: this percentage (default 0, off) of a mark's own period is a linear fade straddling each edge instead of a hard step, for `lines`, `grid`, `rings` and `spokes` (their edges all run through the same function); `streaks` has no edge to soften and `dots` and `dither` keep theirs (not yet reached). The cheap stand-in for a real per-pixel blur, which a procedural kernel with no neighbour-pixel access cannot afford (research/arc-glow-options.md). Needs `fill_pattern`. SPEC.md section 5.",
+        "fill-blur": {
+          "description": "Softens `fill-pattern`'s own edge: this percentage (default 0, off) of a mark's own period is a linear fade straddling each edge instead of a hard step, for `lines`, `grid`, `rings` and `spokes` (their edges all run through the same function); `streaks` has no edge to soften and `dots` and `dither` keep theirs (not yet reached). The cheap stand-in for a real per-pixel blur, which a procedural kernel with no neighbour-pixel access cannot afford (research/arc-glow-options.md). Needs `fill-pattern`. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "shadow_x": {
-          "$ref": "#/$defs/style/properties/shadow_x"
+        "shadow-x": {
+          "$ref": "#/$defs/style/properties/shadow-x"
         },
-        "shadow_y": {
-          "$ref": "#/$defs/style/properties/shadow_y"
+        "shadow-y": {
+          "$ref": "#/$defs/style/properties/shadow-y"
         },
-        "shadow_blur": {
-          "$ref": "#/$defs/style/properties/shadow_blur"
+        "shadow-blur": {
+          "$ref": "#/$defs/style/properties/shadow-blur"
         },
-        "shadow_spread": {
-          "$ref": "#/$defs/style/properties/shadow_spread"
+        "shadow-spread": {
+          "$ref": "#/$defs/style/properties/shadow-spread"
         },
-        "shadow_color": {
-          "$ref": "#/$defs/style/properties/shadow_color"
+        "shadow-color": {
+          "$ref": "#/$defs/style/properties/shadow-color"
         },
-        "shadow_opacity": {
-          "$ref": "#/$defs/style/properties/shadow_opacity"
+        "shadow-opacity": {
+          "$ref": "#/$defs/style/properties/shadow-opacity"
         },
         "color": {
           "$ref": "#/$defs/colour"
@@ -1048,10 +1048,10 @@
         "tint": {
           "$ref": "#/$defs/style/properties/tint"
         },
-        "border_color": {
+        "border-color": {
           "$ref": "#/$defs/colour"
         },
-        "border_width": {
+        "border-width": {
           "description": "Border width, pixels or millimetres.",
           "oneOf": [
             {
@@ -1065,7 +1065,7 @@
             }
           ]
         },
-        "border_radius": {
+        "border-radius": {
           "description": "Corner radius, pixels or millimetres.",
           "oneOf": [
             {
@@ -1096,15 +1096,15 @@
           "maximum": 100,
           "description": "Opacity, a percentage: 0 is invisible, 100 opaque."
         },
-        "arc_color": {
+        "arc-color": {
           "description": "An arc's LIT stroke - the part its `value` has swept. Read on an `arc` and ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "track_color": {
-          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `background_color`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
+        "track-color": {
+          "description": "An arc's UNLIT stroke, the remainder of the sweep. Distinct from `background-color`, which fills the widget's box behind the ring rather than painting the ring itself. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "arc_width": {
+        "arc-width": {
           "description": "The stroke weight of both an arc's track and its indicator, pixels or millimetres.",
           "oneOf": [
             {
@@ -1130,11 +1130,11 @@
           "minimum": 0,
           "maximum": 360
         },
-        "arc_knob": {
+        "arc-knob": {
           "description": "Whether an arc draws the knob at the leading end of its indicator. Default true, which is what every arc does today; false is how a document draws a ring rather than a dial.",
           "type": "boolean"
         },
-        "arc_mode": {
+        "arc-mode": {
           "description": "How an arc's `value` fills its sweep: `normal` from `from` clockwise (the default), `reverse` from `to` back, `symmetrical` outward from the midpoint.",
           "enum": [
             "normal",
@@ -1142,15 +1142,15 @@
             "symmetrical"
           ]
         },
-        "stroke_color": {
-          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `stroke_color` or `stroke_width`. Ignored on every other node, which the report names. SPEC.md section 5.",
+        "stroke-color": {
+          "description": "The stroke colour of a line, or of a polygon's outline - a polygon strokes only when its class states `stroke-color` or `stroke-width`. Ignored on every other node, which the report names. SPEC.md section 5.",
           "$ref": "#/$defs/colour"
         },
-        "fill_color": {
+        "fill-color": {
           "description": "A polygon's fill colour (UI-50; default `outline`). A line is an open stroke and never fills - `lumilangcheck` warns when this resolves on one.",
           "$ref": "#/$defs/colour"
         },
-        "stroke_width": {
+        "stroke-width": {
           "description": "The stroke weight of a line or of a polygon's outline, pixels or millimetres.",
           "oneOf": [
             {
@@ -1170,31 +1170,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -1222,7 +1222,7 @@
             "start",
             "center",
             "end",
-            "space_between"
+            "space-between"
           ]
         },
         "wrap": {
@@ -1233,13 +1233,13 @@
           "minimum": 1,
           "maximum": 12
         },
-        "max_lines": {
+        "max-lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
           "maximum": 16
         },
-        "text_align": {
+        "text-align": {
           "enum": [
             "start",
             "center",
@@ -1252,8 +1252,8 @@
           "minLength": 1,
           "maxLength": 32
         },
-        "text_overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
+        "text-overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max-lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
@@ -1269,17 +1269,17 @@
             "none"
           ]
         },
-        "scroll_snap": {
+        "scroll-snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
           ]
         },
-        "scale_color": {
-          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface_3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
+        "scale-color": {
+          "description": "The ring/track and every tick's colour - LV_PART_MAIN, LV_PART_INDICATOR and LV_PART_ITEMS painted uniformly. Read on a `scale` and ignored on every other node. Default `surface-3` for the ring, `fg` for major ticks, `muted` for minor ticks (build()'s own hard-wired defaults).",
           "$ref": "#/$defs/colour"
         },
-        "scale_width": {
+        "scale-width": {
           "description": "Stroke weight of the ring and every tick, pixels or millimetres.",
           "oneOf": [
             {
@@ -1293,7 +1293,7 @@
             }
           ]
         },
-        "scale_tick_length": {
+        "scale-tick-length": {
           "description": "Major tick length, pixels or millimetres; minor ticks draw at three fifths of this length (fixed ratio, not a second property - the closed parameter set stays closed).",
           "oneOf": [
             {
@@ -1307,7 +1307,7 @@
             }
           ]
         },
-        "route_gap": {
+        "route-gap": {
           "$ref": "#/$defs/length",
           "description": "SPEC 5. The clearance between connectors painted side by side - between ports on one side and between lanes in one channel - measured edge to edge, so a wider stroke or a flow's dots keep the same daylight. Read on the container that hosts the routes and inherited by everything inside it; set it once on the root. Default 1 mm (route.json)."
         }
@@ -1317,11 +1317,11 @@
       "description": "A nameless class of this node's own: the keys a class takes, applied after every class `class` names, so it beats them and the node's own properties beat it. SPEC.md section 5.",
       "$ref": "#/$defs/style"
     },
-    "background_opacity": {
+    "background-opacity": {
       "type": "integer",
       "minimum": 0,
       "maximum": 100,
-      "description": "How opaque `background_color` paints, a percentage: 100 (the default) covers, 0 leaves the box unpainted. Only the fill fades - text, border and children do not - and unlike `opacity` it needs no offscreen layer, so it is the cheap way to dim a pressed or disabled look. SPEC.md section 5."
+      "description": "How opaque `background-color` paints, a percentage: 100 (the default) covers, 0 leaves the box unpainted. Only the fill fades - text, border and children do not - and unlike `opacity` it needs no offscreen layer, so it is the cheap way to dim a pressed or disabled look. SPEC.md section 5."
     },
     "node": {
       "description": "A node is exactly one kind, named by `type`, each with its own closed property set - see the node_* defs below. box/row/col share layout properties; only row takes `columns` (build() honours it only when flow is FLOW_ROW, and lumilangcheck.js refuses it elsewhere too).",
@@ -1638,31 +1638,31 @@
         "height": {
           "$ref": "#/$defs/bound_size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -1701,11 +1701,11 @@
               "$ref": "#/$defs/action",
               "description": "While dragging, at most every 250 ms and only when the snapped value changed; never on a display class that does not animate."
             },
-            "drag_end": {
+            "drag-end": {
               "$ref": "#/$defs/action",
               "description": "On release: the snapped absolute value of each part, `from` its `set` key."
             },
-            "drag_cancel": {
+            "drag-cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
             },
@@ -1740,7 +1740,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -1752,11 +1752,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -1782,7 +1782,7 @@
             "start",
             "center",
             "end",
-            "space_between"
+            "space-between"
           ]
         },
         "wrap": {
@@ -1798,7 +1798,7 @@
             "none"
           ]
         },
-        "scroll_snap": {
+        "scroll-snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -1853,7 +1853,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -1899,31 +1899,31 @@
         "height": {
           "$ref": "#/$defs/bound_size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -1962,11 +1962,11 @@
               "$ref": "#/$defs/action",
               "description": "While dragging, at most every 250 ms and only when the snapped value changed; never on a display class that does not animate."
             },
-            "drag_end": {
+            "drag-end": {
               "$ref": "#/$defs/action",
               "description": "On release: the snapped absolute value of each part, `from` its `set` key."
             },
-            "drag_cancel": {
+            "drag-cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
             },
@@ -2001,7 +2001,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -2013,11 +2013,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2043,7 +2043,7 @@
             "start",
             "center",
             "end",
-            "space_between"
+            "space-between"
           ]
         },
         "wrap": {
@@ -2059,7 +2059,7 @@
             "none"
           ]
         },
-        "scroll_snap": {
+        "scroll-snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -2120,7 +2120,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -2166,31 +2166,31 @@
         "height": {
           "$ref": "#/$defs/bound_size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -2229,11 +2229,11 @@
               "$ref": "#/$defs/action",
               "description": "While dragging, at most every 250 ms and only when the snapped value changed; never on a display class that does not animate."
             },
-            "drag_end": {
+            "drag-end": {
               "$ref": "#/$defs/action",
               "description": "On release: the snapped absolute value of each part, `from` its `set` key."
             },
-            "drag_cancel": {
+            "drag-cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
             },
@@ -2268,7 +2268,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -2280,11 +2280,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2310,7 +2310,7 @@
             "start",
             "center",
             "end",
-            "space_between"
+            "space-between"
           ]
         },
         "wrap": {
@@ -2326,7 +2326,7 @@
             "none"
           ]
         },
-        "scroll_snap": {
+        "scroll-snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -2381,7 +2381,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -2427,31 +2427,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -2506,7 +2506,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -2518,11 +2518,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2536,7 +2536,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -2585,31 +2585,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -2651,11 +2651,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2699,13 +2699,13 @@
           "maxLength": 48,
           "description": "Shown, muted, while the field is empty."
         },
-        "max_length": {
+        "max-length": {
           "type": "integer",
           "minimum": 1,
           "maximum": 64,
           "description": "Characters the field holds, default 32: a key past it is refused and the keyboard's count says so."
         },
-        "min_length": {
+        "min-length": {
           "type": "integer",
           "minimum": 0,
           "maximum": 64,
@@ -2808,31 +2808,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -2891,7 +2891,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -2903,11 +2903,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -2918,21 +2918,21 @@
         "text": {
           "$ref": "#/$defs/text"
         },
-        "text_overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
+        "text-overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max-lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
             "wrap"
           ]
         },
-        "max_lines": {
+        "max-lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
           "maximum": 16
         },
-        "text_align": {
+        "text-align": {
           "enum": [
             "start",
             "center",
@@ -2951,7 +2951,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -2997,31 +2997,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -3080,7 +3080,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -3092,11 +3092,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -3129,7 +3129,7 @@
             "none"
           ]
         },
-        "scroll_snap": {
+        "scroll-snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
@@ -3173,7 +3173,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -3219,31 +3219,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -3302,7 +3302,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -3314,11 +3314,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -3345,7 +3345,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -3391,31 +3391,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -3474,7 +3474,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -3486,11 +3486,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -3507,7 +3507,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -3553,31 +3553,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -3636,7 +3636,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -3648,11 +3648,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -3669,7 +3669,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -3715,31 +3715,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -3794,7 +3794,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -3806,11 +3806,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -3827,7 +3827,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -3873,31 +3873,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -3956,7 +3956,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -3968,11 +3968,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -3980,18 +3980,18 @@
         "while": {
           "$ref": "#/$defs/while"
         },
-        "scale_mode": {
-          "description": "Which of LVGL's six scale layouts this widget draws: the two round/polar ones (a dial) and four linear ones (a graduated bar, ticks on the named edge). Default round_inner.",
+        "scale-mode": {
+          "description": "Which of LVGL's six scale layouts this widget draws: the two round/polar ones (a dial) and four linear ones (a graduated bar, ticks on the named edge). Default round-inner.",
           "enum": [
-            "round_inner",
-            "round_outer",
-            "horizontal_top",
-            "horizontal_bottom",
-            "vertical_left",
-            "vertical_right"
+            "round-inner",
+            "round-outer",
+            "horizontal-top",
+            "horizontal-bottom",
+            "vertical-left",
+            "vertical-right"
           ]
         },
-        "scale_labels": {
+        "scale-labels": {
           "description": "Draw LVGL's own auto-numbered label at every major tick, `lv_scale_set_label_show()`. LVGL's own default is `true`; a round dial usually wants `false` (a clock face names hours with markers, not digits around the rim) and a linear gauge usually wants the default left alone (a 0/50/100 axis is the point of one).",
           "type": "boolean"
         },
@@ -4003,14 +4003,14 @@
           "description": "The high end of the scale's range. Default 100.",
           "type": "integer"
         },
-        "scale_ticks": {
+        "scale-ticks": {
           "description": "Total tick count, `lv_scale_set_total_tick_count()`. Ticks cost no extra widgets - the whole ring is one object regardless of this number, computed in the widget's own draw event (lumilang-dial-primitive-investigation.md). Default 6.",
           "type": "integer",
           "minimum": 2,
           "maximum": 121
         },
-        "scale_major_every": {
-          "description": "Every Nth tick is drawn major instead of minor, `lv_scale_set_major_tick_every()`. Default 1 (every tick major). `scale_ticks: 61, scale_major_every: 5` is hour-and-5-minute marks on a clock face in one call - N ticks span N-1 intervals, so a scale whose value range is 60 wide needs 61 ticks for a tick to land exactly on every needle position, the same off-by-one lv_example_scale_6.c's own total_tick_count already gets right.",
+        "scale-major-every": {
+          "description": "Every Nth tick is drawn major instead of minor, `lv_scale_set_major_tick_every()`. Default 1 (every tick major). `scale-ticks: 61, scale-major-every: 5` is hour-and-5-minute marks on a clock face in one call - N ticks span N-1 intervals, so a scale whose value range is 60 wide needs 61 ticks for a tick to land exactly on every needle position, the same off-by-one lv_example_scale_6.c's own total_tick_count already gets right.",
           "type": "integer",
           "minimum": 1,
           "maximum": 121
@@ -4025,7 +4025,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 360,
-          "description": "Where a round scale's first tick sits, degrees clockwise from three o'clock. Read on round_inner/round_outer only. Default 270 (twelve o'clock)."
+          "description": "Where a round scale's first tick sits, degrees clockwise from three o'clock. Read on round-inner/round-outer only. Default 270 (twelve o'clock)."
         },
         "zone": {
           "$ref": "#/$defs/zone"
@@ -4033,7 +4033,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -4079,31 +4079,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -4162,7 +4162,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -4174,11 +4174,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -4268,7 +4268,7 @@
         },
         "route": {
           "type": "object",
-          "description": "SPEC 5. A line whose points come from the layout, not the document: it connects two elements by id and the renderer routes it live, on every display size, re-routing only when an anchor moved. `shape`: `curve` (default; a cubic leaving each side perpendicular to it), `orthogonal` (at most two bends; parallel routes in one channel get lanes `route_gap` apart), `straight`. Several routes meeting one side are spread along it. The connector is a child of the two elements' nearest common ancestor, listed BEFORE them (it paints under them), and fills that container outside its flow. `points` beside `route` wins.",
+          "description": "SPEC 5. A line whose points come from the layout, not the document: it connects two elements by id and the renderer routes it live, on every display size, re-routing only when an anchor moved. `shape`: `curve` (default; a cubic leaving each side perpendicular to it), `orthogonal` (at most two bends; parallel routes in one channel get lanes `route-gap` apart), `straight`. Several routes meeting one side are spread along it. The connector is a child of the two elements' nearest common ancestor, listed BEFORE them (it paints under them), and fills that container outside its flow. `points` beside `route` wins.",
           "required": [
             "from",
             "to"
@@ -4294,7 +4294,7 @@
             }
           }
         },
-        "poc_trend": {
+        "poc-trend": {
           "type": "object",
           "description": "POC (UI-38). SPEC 5. A line's points are the recent history of ONE bound number: the document names the newest reading and the renderer keeps the rest. `count` samples are held; a state change appends one and drops the oldest, so the trace steps rather than eases (SPEC 9's `history` role). Oldest at the left edge, newest at the right, `min`..`max` mapped onto the box's full height. No geometry is stated and none is cached: the points are recomputed from the live box on every paint, so the same trend fills a `grow` container on any panel.",
           "required": [
@@ -4328,7 +4328,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -4375,31 +4375,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -4438,11 +4438,11 @@
               "$ref": "#/$defs/action",
               "description": "While dragging, at most every 250 ms and only when the snapped value changed; never on a display class that does not animate."
             },
-            "drag_end": {
+            "drag-end": {
               "$ref": "#/$defs/action",
               "description": "On release: the snapped absolute value of each part, `from` its `set` key."
             },
-            "drag_cancel": {
+            "drag-cancel": {
               "$ref": "#/$defs/action",
               "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
             },
@@ -4474,7 +4474,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -4486,11 +4486,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -4510,7 +4510,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -4562,31 +4562,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -4645,7 +4645,7 @@
           "minLength": 1,
           "maxLength": 240
         },
-        "touch_action": {
+        "touch-action": {
           "description": "Claim this node's rectangle back from the system gesture strips, for a control whose whole interaction is a drag. Honoured on the left, right and bottom strips; never the top, which carries settings (a `drag` node claims its rectangle without saying so). See lumilang/TOUCH.md rule 21.",
           "enum": [
             "none"
@@ -4657,11 +4657,11 @@
           "minimum": 1,
           "maximum": 12
         },
-        "transition_property": {
-          "$ref": "#/$defs/transition_property"
+        "transition-property": {
+          "$ref": "#/$defs/transition-property"
         },
-        "transition_duration": {
-          "$ref": "#/$defs/transition_duration"
+        "transition-duration": {
+          "$ref": "#/$defs/transition-duration"
         },
         "motion": {
           "$ref": "#/$defs/motion"
@@ -4692,7 +4692,7 @@
           "$ref": "#/$defs/tint_value"
         },
         "radius": {
-          "description": "Rounds the corners and clips the picture to them, as `border_radius` rounds a box.",
+          "description": "Rounds the corners and clips the picture to them, as `border-radius` rounds a box.",
           "$ref": "#/$defs/length"
         },
         "zone": {
@@ -4701,7 +4701,7 @@
         "hit": {
           "$ref": "#/$defs/hit"
         },
-        "hit_items": {
+        "hit-items": {
           "description": "The ids of 3D scene items (UI-104) whose drawn faces are this node's press area, in place of its box: one id or a list. Needs a press; no `hit` or `zone` beside it.",
           "oneOf": [
             {
@@ -4796,7 +4796,7 @@
             "start",
             "center",
             "end",
-            "space_between"
+            "space-between"
           ]
         },
         "wrap": {
@@ -4824,54 +4824,54 @@
         "hidden": {
           "$ref": "#/$defs/flag"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
-        "scroll_snap": {
+        "scroll-snap": {
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
           ]
         },
-        "text_overflow": {
-          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max_lines` is more than 1).",
+        "text-overflow": {
+          "description": "What a label does with text that does not fit its box: clip it, end it with an ellipsis (the default, single line), or wrap it (the default when `max-lines` is more than 1).",
           "enum": [
             "clip",
             "ellipsis",
             "wrap"
           ]
         },
-        "max_lines": {
+        "max-lines": {
           "description": "The most lines a label may take; its height is capped at that many lines of its font and the overflow rule applies at the last.",
           "type": "integer",
           "minimum": 1,
           "maximum": 16
         },
-        "text_align": {
+        "text-align": {
           "enum": [
             "start",
             "center",
@@ -5012,21 +5012,21 @@
         }
       ]
     },
-    "transition_property": {
+    "transition-property": {
       "description": "SPEC 9, the finite class of motion: this paint property eases to its new value and is then settled. Any property LVGL repaints without a layout pass (motion.json transition_props). A settled tree is what every check grades; the host harness takes the picture at a tick (`render --tick MS`), so a transition can be looked at part-way.",
       "enum": [
-        "background_color",
-        "background_opacity",
+        "background-color",
+        "background-opacity",
         "color",
         "opacity",
-        "border_color",
-        "border_radius",
-        "stroke_color",
-        "stroke_width"
+        "border-color",
+        "border-radius",
+        "stroke-color",
+        "stroke-width"
       ]
     },
-    "transition_duration": {
-      "description": "Shortens the state role's duration for this node's `transition_property`, in milliseconds, capped.",
+    "transition-duration": {
+      "description": "Shortens the state role's duration for this node's `transition-property`, in milliseconds, capped.",
       "type": "integer",
       "minimum": 1,
       "maximum": 1000
@@ -5319,10 +5319,10 @@
         },
         "direction": {
           "enum": [
-            "to_right",
-            "to_left"
+            "to-right",
+            "to-left"
           ],
-          "description": "Where the value grows; default `to_right`, the Coordinates' own direction."
+          "description": "Where the value grows; default `to-right`, the Coordinates' own direction."
         },
         "cyclic": {
           "type": "boolean",
@@ -5375,10 +5375,10 @@
         },
         "direction": {
           "enum": [
-            "to_bottom",
-            "to_top"
+            "to-bottom",
+            "to-top"
           ],
-          "description": "Where the value grows; default `to_bottom`, the Coordinates' own direction."
+          "description": "Where the value grows; default `to-bottom`, the Coordinates' own direction."
         },
         "cyclic": {
           "type": "boolean",
@@ -5432,7 +5432,7 @@
         "direction": {
           "enum": [
             "clockwise",
-            "counter_clockwise"
+            "counter-clockwise"
           ],
           "description": "Where the value grows; default `clockwise`, the Coordinates' own direction."
         },
@@ -5452,22 +5452,22 @@
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
         },
-        "min_angle": {
+        "min-angle": {
           "type": "number",
-          "description": "Where the gesture range starts, in Coordinates degrees (0 at three o'clock, clockwise); it runs clockwise to max_angle. Both omitted, or equal: a full turn."
+          "description": "Where the gesture range starts, in Coordinates degrees (0 at three o'clock, clockwise); it runs clockwise to max-angle. Both omitted, or equal: a full turn."
         },
-        "max_angle": {
+        "max-angle": {
           "type": "number",
           "description": "Where the gesture range ends."
         },
         "travel": {
           "$ref": "#/$defs/length",
-          "description": "`mode: relative` only: the arc the fingertip moves along round the centre to take the value from min to max, wherever on the knob it circles and whatever the node's size; it replaces the gesture range min_angle/max_angle state. Default: that gesture range, in degrees."
+          "description": "`mode: relative` only: the arc the fingertip moves along round the centre to take the value from min to max, wherever on the knob it circles and whatever the node's size; it replaces the gesture range min-angle/max-angle state. Default: that gesture range, in degrees."
         }
       }
     },
     "drag_radius": {
-      "description": "The radius part of a polar drag: the finger's distance from the centre across the ring min_radius..max_radius (UI-57).",
+      "description": "The radius part of a polar drag: the finger's distance from the centre across the ring min-radius..max_radius (UI-57).",
       "type": "object",
       "required": [
         "set",
@@ -5523,7 +5523,7 @@
       }
     },
     "drag": {
-      "description": "The node follows a finger: each part maps the finger's position in this node to a value and writes it to local state as it moves, with no round trip; `on.drag_end` reports the snapped value on release (UI-57, SPEC.md section 6); `start`, `pressed` and `release` make it follow a press from touch-down to release (UI-91). `x`/`y`, or `angle`/`radius`, never both kinds.",
+      "description": "The node follows a finger: each part maps the finger's position in this node to a value and writes it to local state as it moves, with no round trip; `on.drag-end` reports the snapped value on release (UI-57, SPEC.md section 6); `start`, `pressed` and `release` make it follow a press from touch-down to release (UI-91). `x`/`y`, or `angle`/`radius`, never both kinds.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -5532,15 +5532,15 @@
             "absolute",
             "relative"
           ],
-          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min, an angle part's 270 degrees unless min_angle/max_angle say otherwise, or any part's `travel`."
+          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min, an angle part's 270 degrees unless min-angle/max-angle say otherwise, or any part's `travel`."
         },
-        "min_radius": {
+        "min-radius": {
           "type": "number",
           "minimum": 0,
           "maximum": 50,
           "description": "Polar only, the Coordinates-unit spelling of `zone.ring.inner`: inside this radius (0-50 of the box) the angle is not read. Default: max(3mm, 25% of the outer radius)."
         },
-        "max_radius": {
+        "max-radius": {
           "type": "number",
           "minimum": 0,
           "maximum": 50,
@@ -5589,7 +5589,7 @@
             "spring",
             "fling"
           ],
-          "description": "What a part's key holds after the finger lifts: `keep` (default) the value where it lifted, snapped, reported by `on.drag_end`; `restore` the value it had before the press; `clear` no local value, so the server's or the declared default shows. `restore` and `clear` are panel-local: no `on.drag*` beside them (UI-91). `spring` sweeps each part back to its `rest` over its `ease` and reports nothing; `fling` carries the value on with the finger's speed, decelerating, to a snapped value `on.drag_end` reports where it settles; a new touch stops it there."
+          "description": "What a part's key holds after the finger lifts: `keep` (default) the value where it lifted, snapped, reported by `on.drag-end`; `restore` the value it had before the press; `clear` no local value, so the server's or the declared default shows. `restore` and `clear` are panel-local: no `on.drag*` beside them (UI-91). `spring` sweeps each part back to its `rest` over its `ease` and reports nothing; `fling` carries the value on with the finger's speed, decelerating, to a snapped value `on.drag-end` reports where it settles; a new touch stops it there."
         },
         "zone": {
           "description": "Where the finger is read, in lengths rather than the box's own units (UI-57).",
@@ -5784,7 +5784,7 @@
       "pattern": "^[a-z][a-z0-9_]{0,23}$"
     },
     "component": {
-      "description": "Used as a node whose `type` is the component's name and whose `id` scopes it; `width`, `height`, `min_*`, `max_*`, `grow`, `span`, `at`, `hidden` and `when` place its root, every other key is a parameter. lumilangcheck expands instances before this schema checks the document.",
+      "description": "Used as a node whose `type` is the component's name and whose `id` scopes it; `width`, `height`, `min-*`, `max-*`, `grow`, `span`, `at`, `hidden` and `when` place its root, every other key is a parameter. lumilangcheck expands instances before this schema checks the document.",
       "type": "object",
       "required": [
         "root"
@@ -5860,31 +5860,31 @@
         "height": {
           "$ref": "#/$defs/size"
         },
-        "min_width": {
+        "min-width": {
           "$ref": "#/$defs/bound"
         },
-        "min_height": {
+        "min-height": {
           "$ref": "#/$defs/bound"
         },
-        "max_width": {
+        "max-width": {
           "$ref": "#/$defs/bound"
         },
-        "max_height": {
+        "max-height": {
           "$ref": "#/$defs/bound"
         },
         "margin": {
           "$ref": "#/$defs/length"
         },
-        "margin_top": {
+        "margin-top": {
           "$ref": "#/$defs/length"
         },
-        "margin_right": {
+        "margin-right": {
           "$ref": "#/$defs/length"
         },
-        "margin_bottom": {
+        "margin-bottom": {
           "$ref": "#/$defs/length"
         },
-        "margin_left": {
+        "margin-left": {
           "$ref": "#/$defs/length"
         },
         "grow": {
@@ -6287,7 +6287,7 @@
           ]
         },
         "id": {
-          "description": "A name a `hit_items` target lists: a press lands on this item where it shows.",
+          "description": "A name a `hit-items` target lists: a press lands on this item where it shows.",
           "$ref": "#/$defs/name"
         },
         "class": {
@@ -6355,7 +6355,7 @@
       }
     },
     "shape_decal": {
-      "description": "A solid's child: a `face`, `polyline` or `label` drawn with it, on its face `on_face` (UI-104, UI-130).",
+      "description": "A solid's child: a `face`, `polyline` or `label` drawn with it, on its face `on-face` (UI-104, UI-130).",
       "type": "object",
       "required": [
         "type"
@@ -6428,7 +6428,7 @@
           "const": "face"
         },
         "id": {
-          "description": "A name a `hit_items` target lists: a press lands on this item where it shows.",
+          "description": "A name a `hit-items` target lists: a press lands on this item where it shows.",
           "$ref": "#/$defs/name"
         },
         "class": {
@@ -6463,7 +6463,7 @@
             }
           }
         },
-        "on_face": {
+        "on-face": {
           "description": "Drawn right after its solid's face of this index, and only while that face is.",
           "type": "integer",
           "minimum": 0,
@@ -6542,7 +6542,7 @@
           "description": "`{kind: flow}`: dots run along the projected points, as on a `line` (SPEC 9).",
           "$ref": "#/$defs/motion"
         },
-        "on_face": {
+        "on-face": {
           "description": "Drawn right after its solid's face of this index, and only while that face is.",
           "type": "integer",
           "minimum": 0,
@@ -6558,7 +6558,7 @@
           "const": "box"
         },
         "id": {
-          "description": "A name a `hit_items` target lists: a press lands on this item where it shows.",
+          "description": "A name a `hit-items` target lists: a press lands on this item where it shows.",
           "$ref": "#/$defs/name"
         },
         "position": {
@@ -6711,7 +6711,7 @@
           "$ref": "#/$defs/at"
         },
         "position": {
-          "description": "In a `camera` group: the text is centred on this world point (x, y, z), each a number or a binding, projected and drawn upright. A solid's label with `on_face` defaults to that face's centre, any other to the origin.",
+          "description": "In a `camera` group: the text is centred on this world point (x, y, z), each a number or a binding, projected and drawn upright. A solid's label with `on-face` defaults to that face's centre, any other to the origin.",
           "type": "array",
           "minItems": 3,
           "maxItems": 3,
@@ -6729,14 +6729,14 @@
             ]
           }
         },
-        "on_face": {
+        "on-face": {
           "description": "A solid's label: drawn after its solid, and only while that face of it shows.",
           "type": "integer",
           "minimum": 0,
           "maximum": 17
         },
         "lie": {
-          "description": "Needs `on_face`, refuses `position`: instead of standing upright on that face's centre, the text lies flat in the face's own plane, sheared to its shape - the whole face becomes the sign, laid out as tall as it, shrunk to its width, centred up and down, aligned across (UI-136). Drawn only on a face with exactly 4 corners (a cuboid's, a prism's, an extrusion's side); any other face is refused (lumilangcheck) or left undrawn (F121).",
+          "description": "Needs `on-face`, refuses `position`: instead of standing upright on that face's centre, the text lies flat in the face's own plane, sheared to its shape - the whole face becomes the sign, laid out as tall as it, shrunk to its width, centred up and down, aligned across (UI-136). Drawn only on a face with exactly 4 corners (a cuboid's, a prism's, an extrusion's side); any other face is refused (lumilangcheck) or left undrawn (F121).",
           "type": "boolean"
         },
         "class": {
@@ -7056,18 +7056,18 @@
       "maximum": 1000,
       "description": "ms: once on, the entry stays on at least this long, or until its way in has played if that is longer, however soon its condition drops - a 30 ms tap plays the whole press. A condition back on inside it simply keeps it on. Nothing on a class that does not animate."
     },
-    "timing_function": {
+    "timing-function": {
       "enum": [
         "linear",
-        "ease_in",
-        "ease_out",
-        "ease_in_out",
-        "step_end",
+        "ease-in",
+        "ease-out",
+        "ease-in-out",
+        "step-end",
         "overshoot",
         "bounce"
       ]
     },
-    "look_background_color": {
+    "look_background-color": {
       "anyOf": [
         {
           "$ref": "#/$defs/colour"
@@ -7088,15 +7088,15 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ]
     },
-    "look_background_opacity": {
+    "look_background-opacity": {
       "anyOf": [
         {
           "type": "integer",
@@ -7123,11 +7123,11 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ],
       "description": "A percentage: the fill alone."
@@ -7153,11 +7153,11 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ]
     },
@@ -7182,15 +7182,15 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ]
     },
-    "look_border_color": {
+    "look_border-color": {
       "anyOf": [
         {
           "$ref": "#/$defs/colour"
@@ -7211,15 +7211,15 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ]
     },
-    "look_border_radius": {
+    "look_border-radius": {
       "anyOf": [
         {
           "$ref": "#/$defs/length"
@@ -7240,11 +7240,11 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ]
     },
@@ -7275,16 +7275,16 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ],
-      "description": "A percentage; the whole node through a layer every frame it changes - `background_opacity` fades the fill alone for nothing."
+      "description": "A percentage; the whole node through a layer every frame it changes - `background-opacity` fades the fill alone for nothing."
     },
-    "look_arc_color": {
+    "look_arc-color": {
       "anyOf": [
         {
           "$ref": "#/$defs/colour"
@@ -7305,15 +7305,15 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ]
     },
-    "look_track_color": {
+    "look_track-color": {
       "anyOf": [
         {
           "$ref": "#/$defs/colour"
@@ -7334,11 +7334,11 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ]
     },
@@ -7369,11 +7369,11 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ],
       "description": "Degrees, clockwise about the node's centre; negative turns the other way. A polygon or line adds it to its own `rotate`, through its points; an image turns by its own rotation; any other node through a layer every frame it turns."
@@ -7405,11 +7405,11 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             }
           },
-          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing_function` override the entry's for this property alone."
+          "description": "This property's own timing: `to` is its look; `from` where a repeating entry's pass starts (default: the look beneath); `duration`/`timing-function` override the entry's for this property alone."
         }
       ],
       "description": "A percentage of the node's own size, both axes, about its centre; drawn through a layer while it differs from 100."
@@ -7436,11 +7436,11 @@
               ],
               "description": "An interaction state, LVGL's own, of the node or its control - the nearest tappable node, itself or an ancestor. `dragging` holds for every node inside a drag; `edited` on a text field while its keyboard is open, and on a slider or arc in key edit mode."
             },
-            "background_color": {
-              "$ref": "#/$defs/look_background_color"
+            "background-color": {
+              "$ref": "#/$defs/look_background-color"
             },
-            "background_opacity": {
-              "$ref": "#/$defs/look_background_opacity"
+            "background-opacity": {
+              "$ref": "#/$defs/look_background-opacity"
             },
             "color": {
               "$ref": "#/$defs/look_color"
@@ -7448,20 +7448,20 @@
             "tint": {
               "$ref": "#/$defs/look_tint"
             },
-            "border_color": {
-              "$ref": "#/$defs/look_border_color"
+            "border-color": {
+              "$ref": "#/$defs/look_border-color"
             },
-            "border_radius": {
-              "$ref": "#/$defs/look_border_radius"
+            "border-radius": {
+              "$ref": "#/$defs/look_border-radius"
             },
             "opacity": {
               "$ref": "#/$defs/look_opacity"
             },
-            "arc_color": {
-              "$ref": "#/$defs/look_arc_color"
+            "arc-color": {
+              "$ref": "#/$defs/look_arc-color"
             },
-            "track_color": {
-              "$ref": "#/$defs/look_track_color"
+            "track-color": {
+              "$ref": "#/$defs/look_track-color"
             },
             "rotate": {
               "$ref": "#/$defs/look_rotate"
@@ -7475,8 +7475,8 @@
             "min": {
               "$ref": "#/$defs/while_min"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             },
             "repeat": {
               "description": "Passes a repeating entry plays: 1-100, then it holds where the last pass ended; -1 plays for as long as the condition holds. Without it the look is simply held, entered and left over the entry's timing.",
@@ -7526,11 +7526,11 @@
             "le": {
               "type": "number"
             },
-            "background_color": {
-              "$ref": "#/$defs/look_background_color"
+            "background-color": {
+              "$ref": "#/$defs/look_background-color"
             },
-            "background_opacity": {
-              "$ref": "#/$defs/look_background_opacity"
+            "background-opacity": {
+              "$ref": "#/$defs/look_background-opacity"
             },
             "color": {
               "$ref": "#/$defs/look_color"
@@ -7538,20 +7538,20 @@
             "tint": {
               "$ref": "#/$defs/look_tint"
             },
-            "border_color": {
-              "$ref": "#/$defs/look_border_color"
+            "border-color": {
+              "$ref": "#/$defs/look_border-color"
             },
-            "border_radius": {
-              "$ref": "#/$defs/look_border_radius"
+            "border-radius": {
+              "$ref": "#/$defs/look_border-radius"
             },
             "opacity": {
               "$ref": "#/$defs/look_opacity"
             },
-            "arc_color": {
-              "$ref": "#/$defs/look_arc_color"
+            "arc-color": {
+              "$ref": "#/$defs/look_arc-color"
             },
-            "track_color": {
-              "$ref": "#/$defs/look_track_color"
+            "track-color": {
+              "$ref": "#/$defs/look_track-color"
             },
             "rotate": {
               "$ref": "#/$defs/look_rotate"
@@ -7565,8 +7565,8 @@
             "min": {
               "$ref": "#/$defs/while_min"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             },
             "repeat": {
               "description": "Passes a repeating entry plays: 1-100, then it holds where the last pass ended; -1 plays for as long as the condition holds. Without it the look is simply held, entered and left over the entry's timing.",
@@ -7618,11 +7618,11 @@
             "le": {
               "type": "number"
             },
-            "background_color": {
-              "$ref": "#/$defs/look_background_color"
+            "background-color": {
+              "$ref": "#/$defs/look_background-color"
             },
-            "background_opacity": {
-              "$ref": "#/$defs/look_background_opacity"
+            "background-opacity": {
+              "$ref": "#/$defs/look_background-opacity"
             },
             "color": {
               "$ref": "#/$defs/look_color"
@@ -7630,20 +7630,20 @@
             "tint": {
               "$ref": "#/$defs/look_tint"
             },
-            "border_color": {
-              "$ref": "#/$defs/look_border_color"
+            "border-color": {
+              "$ref": "#/$defs/look_border-color"
             },
-            "border_radius": {
-              "$ref": "#/$defs/look_border_radius"
+            "border-radius": {
+              "$ref": "#/$defs/look_border-radius"
             },
             "opacity": {
               "$ref": "#/$defs/look_opacity"
             },
-            "arc_color": {
-              "$ref": "#/$defs/look_arc_color"
+            "arc-color": {
+              "$ref": "#/$defs/look_arc-color"
             },
-            "track_color": {
-              "$ref": "#/$defs/look_track_color"
+            "track-color": {
+              "$ref": "#/$defs/look_track-color"
             },
             "rotate": {
               "$ref": "#/$defs/look_rotate"
@@ -7657,8 +7657,8 @@
             "min": {
               "$ref": "#/$defs/while_min"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             },
             "repeat": {
               "description": "Passes a repeating entry plays: 1-100, then it holds where the last pass ended; -1 plays for as long as the condition holds. Without it the look is simply held, entered and left over the entry's timing.",
@@ -7751,11 +7751,11 @@
               },
               "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state, every one read before any key of the action is written, so key order means nothing (SPEC.md section 7, FMT-16)."
             },
-            "background_color": {
-              "$ref": "#/$defs/look_background_color"
+            "background-color": {
+              "$ref": "#/$defs/look_background-color"
             },
-            "background_opacity": {
-              "$ref": "#/$defs/look_background_opacity"
+            "background-opacity": {
+              "$ref": "#/$defs/look_background-opacity"
             },
             "color": {
               "$ref": "#/$defs/look_color"
@@ -7763,20 +7763,20 @@
             "tint": {
               "$ref": "#/$defs/look_tint"
             },
-            "border_color": {
-              "$ref": "#/$defs/look_border_color"
+            "border-color": {
+              "$ref": "#/$defs/look_border-color"
             },
-            "border_radius": {
-              "$ref": "#/$defs/look_border_radius"
+            "border-radius": {
+              "$ref": "#/$defs/look_border-radius"
             },
             "opacity": {
               "$ref": "#/$defs/look_opacity"
             },
-            "arc_color": {
-              "$ref": "#/$defs/look_arc_color"
+            "arc-color": {
+              "$ref": "#/$defs/look_arc-color"
             },
-            "track_color": {
-              "$ref": "#/$defs/look_track_color"
+            "track-color": {
+              "$ref": "#/$defs/look_track-color"
             },
             "rotate": {
               "$ref": "#/$defs/look_rotate"
@@ -7787,8 +7787,8 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             },
             "alternate": {
               "type": "boolean",
@@ -7934,7 +7934,7 @@
       ]
     },
     "motion_action": {
-      "description": "A `tap` or `hold` action: one of `emit`, `nav` or `set`, or `set` and `emit` together (SPEC.md section 7), and beside it a one-shot motion - look properties with `duration`/`timing_function`/`repeat`/`alternate` - the trigger plays from the node's current look and back (UI-66). A string is the shorthand for `{\"emit\": string}`.",
+      "description": "A `tap` or `hold` action: one of `emit`, `nav` or `set`, or `set` and `emit` together (SPEC.md section 7), and beside it a one-shot motion - look properties with `duration`/`timing-function`/`repeat`/`alternate` - the trigger plays from the node's current look and back (UI-66). A string is the shorthand for `{\"emit\": string}`.",
       "oneOf": [
         {
           "type": "string",
@@ -7994,11 +7994,11 @@
               },
               "description": "Writes each key to local state, with no round trip: bound nodes redraw at once, and the value holds until the server sends a changed one. A value is a literal or an `expr` over state, every one read before any key of the action is written, so key order means nothing (SPEC.md section 7, FMT-16)."
             },
-            "background_color": {
-              "$ref": "#/$defs/look_background_color"
+            "background-color": {
+              "$ref": "#/$defs/look_background-color"
             },
-            "background_opacity": {
-              "$ref": "#/$defs/look_background_opacity"
+            "background-opacity": {
+              "$ref": "#/$defs/look_background-opacity"
             },
             "color": {
               "$ref": "#/$defs/look_color"
@@ -8006,20 +8006,20 @@
             "tint": {
               "$ref": "#/$defs/look_tint"
             },
-            "border_color": {
-              "$ref": "#/$defs/look_border_color"
+            "border-color": {
+              "$ref": "#/$defs/look_border-color"
             },
-            "border_radius": {
-              "$ref": "#/$defs/look_border_radius"
+            "border-radius": {
+              "$ref": "#/$defs/look_border-radius"
             },
             "opacity": {
               "$ref": "#/$defs/look_opacity"
             },
-            "arc_color": {
-              "$ref": "#/$defs/look_arc_color"
+            "arc-color": {
+              "$ref": "#/$defs/look_arc-color"
             },
-            "track_color": {
-              "$ref": "#/$defs/look_track_color"
+            "track-color": {
+              "$ref": "#/$defs/look_track-color"
             },
             "rotate": {
               "$ref": "#/$defs/look_rotate"
@@ -8030,8 +8030,8 @@
             "duration": {
               "$ref": "#/$defs/look_duration"
             },
-            "timing_function": {
-              "$ref": "#/$defs/timing_function"
+            "timing-function": {
+              "$ref": "#/$defs/timing-function"
             },
             "alternate": {
               "type": "boolean",

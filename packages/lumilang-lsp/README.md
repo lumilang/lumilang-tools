@@ -9,7 +9,7 @@
 7. Colour values come from `tokens.js`, display-fleet's `lumilang/theme.py json` table; `node tools/lumilang-lsp/test_lsp.mjs --write-tokens` there regenerates it after a theme change.
 8. LumiLang XML (`@lumilang/xml`'s `SPEC.md`): a document with languageId `xml` or a `.lumi.xml` name gets the same diagnostics, fixes, hover, colours and symbols at XML ranges, and element and attribute completion; give Neovim `[".*%.lumilang%.xml"] = "xml.lumilang"` and VS Code `**/*.lumi.xml` the same command.
 9. Inside an expression (a JSON `expr` string, XML's `{= ...}`) completion offers the state keys, repeat bindings and rule names (`i`, `g.uptime`, `progress`...) bound where it sits and the functions, with signature help and hover.
-10. Inside a node's `style` (JSON, or XML's `style="bg: surface_3; radius: 2mm"`) keys and values complete and hover as a class's do; two quick fixes inline a class used by one node into its `style` and extract a `style` into a new class.
+10. Inside a node's `style` (JSON, or XML's `style="bg: surface-3; radius: 2mm"`) keys and values complete and hover as a class's do; two quick fixes inline a class used by one node into its `style` and extract a `style` into a new class.
 11. `textDocument/semanticTokens/full` gives every word a class, the same for a construct in JSON and in XML; display-fleet's docs editor draws them itself (`docs/src/lib/semantic.js`, since @codemirror/lsp-client 6.3 has no semantic tokens) and colours its lexical layer from the same `docs/src/style.css` variables. The legend:
 
     | token (modifiers)                  | what                                                            | colour           |

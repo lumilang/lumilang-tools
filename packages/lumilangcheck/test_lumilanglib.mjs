@@ -34,11 +34,11 @@ for (const name of ["qualified", "import", "two"]) {
 const two = resolve(read("lib_two.lumi.json"), libs);
 ok(two.lock["o/d"]?.startsWith("1.1.0 ") && two.lock.d === `1.0.0 ${byName("demo", "1.0.0").sha256}`, "the lock pins each alias path, a library's own `use` included");
 ok("d_tile" in two.doc.components && "o_tile" in two.doc.components, "two libraries export one name, and each inlines under its alias");
-ok(two.doc.components.o_tile.root.style?.background_color === "surface_3" && !("o_card" in two.doc.classes),
+ok(two.doc.components.o_tile.root.style?.["background-color"] === "surface-3" && !("o_card" in two.doc.classes),
   "a library class one node names as its only class is inlined as that node's style (UI-52)");
 const imp = resolve(read("lib_import.lumi.json"), libs).doc;
 ok(imp.classes.inner.color === "fg" && imp.components.glyph.root.class === "d_inner", "a document's class never restyles a library's internal one of that name");
-ok(imp.classes.card.border_radius === "3mm" && imp.classes.card.while.length === 1 && imp.classes.card.while[0].state === "pressed" && imp.classes.card.while[0].color === "muted" && imp.classes.card.while[0].background_color === "surface_2",
+ok(imp.classes.card["border-radius"] === "3mm" && imp.classes.card.while.length === 1 && imp.classes.card.while[0].state === "pressed" && imp.classes.card.while[0].color === "muted" && imp.classes.card.while[0]["background-color"] === "surface-2",
   "a look, then a document's patch, merge over a class, a `while` entry on the same condition merged");
 
 {
@@ -48,7 +48,7 @@ ok(imp.classes.card.border_radius === "3mm" && imp.classes.card.while.length ===
   const m = mergeWhile([spin], [{ state: "pressed", color: "fg" }]);
   ok(m.length === 2 && m[0].rotate === 360 && !("color" in m[0]) && m[1].color === "fg",
     "a held colour refining a looping turn follows it, so the colour does not loop");
-  const held = mergeWhile([{ $: "on", color: "fg", duration: 100 }], [{ $: "on", border_color: "warn", duration: 300 }]);
+  const held = mergeWhile([{ $: "on", color: "fg", duration: 100 }], [{ $: "on", "border-color": "warn", duration: 300 }]);
   ok(held.length === 1 && held[0].color.duration === 100 && held[0].duration === 300, "two held looks fold, each property its own timing");
 }
 refused(doc({ x: "nope@1" }, inst("x.tile")), "lib-missing", /library 'nope' is not available/, "a library not held");
@@ -67,14 +67,14 @@ refused(doc({ d: { lib: "demo@1", import: ["glyph"] } }, inst("label")), "lib-sc
 refused(doc({ d: { lib: "demo@1", classes: { inner: {} } } }, inst("label")), "lib-scope", /offers no class 'inner' to change/, "a patch on an internal class");
 refused(doc({ d: { lib: "demo@1", look: "loud" } }, inst("label")), "lib-scope", /no look 'loud'/, "a look the library lacks");
 refused(doc({ l: "leaky@1" }, inst("l.tile")), "lib-scope", /which it cannot see/, "a library naming outside its scope");
-refused(doc({ d: { lib: "demo@1", classes: { card: { background_color: "#ff0000" } } } }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a patch");
+refused(doc({ d: { lib: "demo@1", classes: { card: { "background-color": "#ff0000" } } } }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a patch");
 refused(doc({ h: "hexy@1" }, inst("label")), "lib-colour", /#ff0000/, "a hex colour in a look");
 
 {
   // @req UI-69 - a component's own `classes` are its own, whatever a library or an import calls the same name.
   const demo = byName("demo", "1.0.0");
   const scoped = { ...structuredClone(demo), lib: "scoped", export: ["pip", "card"], looks: {},
-    components: { pip: { classes: { card: { background_color: "accent" }, dot: { border_radius: "1mm" } }, root: { type: "box", class: ["card", "dot"] } } } };
+    components: { pip: { classes: { card: { "background-color": "accent" }, dot: { "border-radius": "1mm" } }, root: { type: "box", class: ["card", "dot"] } } } };
   const held = [...libs, scoped];
   const viaLib = resolve(doc({ s: "scoped@1" }, { type: "col", children: [{ type: "s.pip", id: "a" }] }), held);
   ok(!viaLib.problems.length, `a library component's own class is not outside its scope (${viaLib.problems.map((f) => f.message).join("; ")})`);
@@ -130,7 +130,7 @@ const libFindings = (name) => checkLibrary(libs.find((l) => l.lib === name), lib
 ok(libFindings("hexy").includes("lib-colour") && libFindings("leaky").includes("lib-scope"), "libcheck refuses a hex look and a name outside the library's scope");
 {
   const hexy = libs.find((l) => l.lib === "hexy");
-  const inWhile = { ...hexy, looks: { loud: { card: { while: [{ state: "pressed", background_color: "#ff0000" }] } } } };
+  const inWhile = { ...hexy, looks: { loud: { card: { while: [{ state: "pressed", "background-color": "#ff0000" }] } } } };
   ok(checkLibrary(inWhile, libs).some((f) => f.rule === "lib-colour"), "libcheck refuses a hex colour inside a look's `while` entry (UI-66)");
 }
 

@@ -8,8 +8,8 @@ import { pointerOf, segmentsOf } from "./fixops.js";
 const has = (object, key) => Object.hasOwn(object, key);
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
-/** `fontSize` and `font-size` as `font_size`: how every key of the format is written. */
-export const snakeCase = (word) => word.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[-\s]+/g, "_").toLowerCase();
+/** `fontSize` and `font_size` as `font-size`: how every key of the format is written. */
+export const kebabCase = (word) => word.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/[_\s]+/g, "-").toLowerCase();
 
 /** The fewest single-character edits from `a` to `b`, a swap of two neighbours counting one. */
 export function editDistance(a, b) {
@@ -43,18 +43,20 @@ export function nearest(word, pool) {
 /** A table cell as an entry: a bare string or value is a safe replacement. */
 const asEntry = (raw) => (isObject(raw) ? raw : { replace: raw, safe: true });
 
-/** The table's entry for `word` in `section`, as written or in snake_case, or null. */
+/** The table's entry for `word` in `section`, as written or in kebab-case, or null. */
 export function entryFor(section, word) {
   const rows = writtenWords[section];
   if (!rows || typeof word !== "string") return null;
-  for (const spelled of [word, snakeCase(word)]) if (has(rows, spelled)) return asEntry(rows[spelled]);
+  for (const spelled of [word, kebabCase(word)]) if (has(rows, spelled)) return asEntry(rows[spelled]);
   return null;
 }
 
 /** The entry for the value `word` under the property `key`, or null. */
 function valueEntryFor(key, word) {
   const rows = writtenWords.value[key];
-  return rows && typeof word === "string" && has(rows, word) ? asEntry(rows[word]) : null;
+  if (!rows || typeof word !== "string") return null;
+  for (const spelled of [word, kebabCase(word)]) if (has(rows, spelled)) return asEntry(rows[spelled]);
+  return null;
 }
 
 /** Every entry of the table, as [where, word, entry], for the test that holds each target to the format. */
@@ -173,22 +175,22 @@ function patchFromEntry(entry, { key, valid, styleKeys, kinds, parent, inNode })
   return fallback;
 }
 
-/** The patch for the unknown `key`, from the table, its snake_case form, the schema, then spelling; or null. */
+/** The patch for the unknown `key`, from the table, its kebab-case form, the schema, then spelling; or null. */
 function keyPatch(context) {
   const { key, section, valid, styleKeys, kinds, parent } = context;
   const inNode = section === "key" && typeof parent.type === "string";
-  const snake = snakeCase(key);
+  const spelled = kebabCase(key);
   const entry = entryFor(section, key);
   const tabled = entry ? patchFromEntry(entry, { ...context, inNode }) : null;
   if (tabled) return tabled;
-  if (snake !== key && valid.has(snake)) return has(parent, snake) ? alreadySet(snake) : { fix: `Write ${code(snake)}`, safe: true, rename: snake };
-  const owners = inNode ? (kinds.get(snake) ?? []) : [];
-  if (owners.length && owners.length <= 4) return { fix: `Set ${code(snake)} on ${either(owners.map(withArticle))}`, safe: false };
+  if (spelled !== key && valid.has(spelled)) return has(parent, spelled) ? alreadySet(spelled) : { fix: `Write ${code(spelled)}`, safe: true, rename: spelled };
+  const owners = inNode ? (kinds.get(spelled) ?? []) : [];
+  if (owners.length && owners.length <= 4) return { fix: `Set ${code(spelled)} on ${either(owners.map(withArticle))}`, safe: false };
   const style = parent.style;
-  if (inNode && !owners.length && styleKeys.has(snake) && !valid.has(snake) && (style === undefined || (isObject(style) && !has(style, snake)))) {
-    return { fix: movedTo(["style", snake]), safe: true, moveTo: ["style", snake] };
+  if (inNode && !owners.length && styleKeys.has(spelled) && !valid.has(spelled) && (style === undefined || (isObject(style) && !has(style, spelled)))) {
+    return { fix: movedTo(["style", spelled]), safe: true, moveTo: ["style", spelled] };
   }
-  const near = nearest(snake, [...valid]);
+  const near = nearest(spelled, [...valid]);
   if (near && has(parent, near)) return alreadySet(near);
   return near ? { fix: `Did you mean ${quoted(near)}?`, safe: false, rename: near } : null;
 }
@@ -197,7 +199,7 @@ function keyPatch(context) {
 
 /* CSS's margin shorthand: two to four lengths, top first, clockwise. */
 const SHORTHAND_SIDES = { 2: [0, 1, 0, 1], 3: [0, 1, 2, 1], 4: [0, 1, 2, 3] };
-const SIDE_NAMES = ["margin_top", "margin_right", "margin_bottom", "margin_left"];
+const SIDE_NAMES = ["margin-top", "margin-right", "margin-bottom", "margin-left"];
 
 /** `"margin": "2mm 4mm"` as the four sides it stands for, each a length LumiLang reads, or null. */
 function marginShorthand(value, segments) {
@@ -286,7 +288,7 @@ function enumPatch({ key, value, options, doc }) {
     if (target !== undefined && (typeof target !== "string" || options.includes(target))) return { ...base, fix: `Write ${quoted(target)}`, replace: target, safe: entry.safe === true };
     if (entry.use) return { ...base, fix: entry.use };
   }
-  const near = typeof value === "string" ? nearest(snakeCase(value), options.filter((option) => typeof option === "string")) : null;
+  const near = typeof value === "string" ? nearest(kebabCase(value), options.filter((option) => typeof option === "string")) : null;
   if (near) return { ...base, fix: `Did you mean ${quoted(near)}?`, replace: near };
   if (key === "type" && typeof value === "string" && /^[a-z][a-z0-9_]*$/.test(value) && !(isObject(doc?.components) && has(doc.components, value))) {
     return { what: `${code(value)} is not a node type, and no component of that name is defined`, fix: `Define it under \`components\`, or use ${optionsText(options)}` };

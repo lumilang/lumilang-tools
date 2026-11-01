@@ -22,7 +22,7 @@
     "tokens": {
       "type": "object",
       "description": "Each token a document may name, by name: what the firmware's renderer resolves (lumilang_token(), 31 bytes).",
-      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 31 },
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 31 },
       "additionalProperties": {
         "type": "object",
         "required": ["contract", "type", "kind", "since", "stability"],

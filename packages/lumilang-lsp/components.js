@@ -44,7 +44,7 @@ export function componentDoc(name, def, seen = null) {
   const rows = Object.entries(paramsOf(def)).map(([p, d]) => `- \`${p}\`: ${shown(d)}`);
   const title = seen ? `**${seen.qualified}** · component of ${seen.lib.lib}@${seen.lib.version}` : `**${name}** · component`;
   return [title, rows.length ? rows.join("\n") : "no parameters",
-    "`id` scopes every state key, verb and id inside; `width`, `height`, `min_*`, `max_*`, `grow`, `span`, `at`, `hidden` and `when` place it."].join("\n\n");
+    "`id` scopes every state key, verb and id inside; `width`, `height`, `min-*`, `max-*`, `grow`, `span`, `at`, `hidden` and `when` place it."].join("\n\n");
 }
 
 /** Completion items for a key of an instance node: its undeclared-yet parameters, `id` and the placement keys. */
