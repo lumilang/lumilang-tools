@@ -27,7 +27,7 @@ export { CONTRACT as contract };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const isHex = (v) => typeof v === "string" && HEX.test(v);
 const LAT = THEME.lattice;
-const SURFACES = ["bg", "surface_1", "surface_2", "surface_3"];
+const SURFACES = ["bg", "surface-1", "surface-2", "surface-3"];
 
 /* ------------------------------------------------------------- python --- */
 // theme.py's arithmetic where JavaScript's differs: round() halves to even.
@@ -290,13 +290,13 @@ function bindings(name, placed, fl, ladder, tint) {
     }
   }
   if (name === "accent" && tint) {
-    const [flc, fw] = pairFloor(fl, "on_accent", "accent");
-    out.push({ kind: "legible", label: "on_accent/accent", tint, flc, fw });
+    const [flc, fw] = pairFloor(fl, "on-accent", "accent");
+    out.push({ kind: "legible", label: "on-accent/accent", tint, flc, fw });
   }
   return out;
 }
 
-/* Near-black and near-white at the theme's own tint, which `on_accent` is chosen between. */
+/* Near-black and near-white at the theme's own tint, which `on-accent` is chosen between. */
 const poles = (tint) => [[q(0.16), tint], [q(0.985), mul(tint, q(0.5))]];
 
 /* Whether pole `i`'s extreme reaches the floor on this accent at all. */
@@ -370,23 +370,23 @@ function plan(direction, seed, mode) {
     [r, nh, tint, mutedK, semC] = [ramp(n.L), qh(n.hue), q(n.tint), q(2.2), q(n.semantic_chroma)];
     const m = qh(n.hue_pull_max), pull = hmod(hue - nh + (540n << HQ)) - (180n << HQ);
     const ah = hmod(nh + mul(pull > m ? m : pull < -m ? -m : pull, q(n.hue_pull_factor)));
-    acc = [["accent", r.accent, q(0.09), ah], ["accent_container", r.acc_c, q(0.05), ah],
-      ["on_accent_container", r.on_acc_c, q(0.06), ah]];
+    acc = [["accent", r.accent, q(0.09), ah], ["accent-container", r.acc_c, q(0.05), ah],
+      ["on-accent-container", r.on_acc_c, q(0.06), ah]];
     fg = ["fg", r.fg, q(0.045), qh(75.0)];
   } else {
     [r, tint, nh, mutedK, semC] = [ramp(d[mode]), q(d.tint), hue, q(2.0), ONE];
-    acc = [["accent", r.accent, accC, hue], ["accent_container", r.acc_c, mul(accC, q(0.5)), hue],
-      ["on_accent_container", r.on_acc_c, mul(accC, q(0.6)), hue]];
+    acc = [["accent", r.accent, accC, hue], ["accent-container", r.acc_c, mul(accC, q(0.5)), hue],
+      ["on-accent-container", r.on_acc_c, mul(accC, q(0.6)), hue]];
     fg = ["fg", r.fg, mul(tint, q(0.6)), hue];
   }
   const ladder = {};
-  for (const [prev, cur, pk, ck] of [["bg", "surface_1", "bg", "s1"], ["surface_1", "surface_2", "s1", "s2"],
-    ["surface_2", "surface_3", "s2", "s3"]]) {
+  for (const [prev, cur, pk, ck] of [["bg", "surface-1", "bg", "s1"], ["surface-1", "surface-2", "s1", "s2"],
+    ["surface-2", "surface-3", "s2", "s3"]]) {
     ladder[cur] = [prev, THEME.ladder.colour_dL, r[ck] >= r[pk] ? 1n : -1n];
   }
-  const specs = [["bg", r.bg, tint, nh], ["surface_1", r.s1, tint, nh], ["surface_2", r.s2, tint, nh],
-    ["surface_3", r.s3, tint, nh], fg, ["muted", r.muted, mul(tint, mutedK), nh],
-    ["outline", r.outline, mul(tint, q(1.6)), nh], acc[0], ["on_accent"], acc[1], acc[2]];
+  const specs = [["bg", r.bg, tint, nh], ["surface-1", r.s1, tint, nh], ["surface-2", r.s2, tint, nh],
+    ["surface-3", r.s3, tint, nh], fg, ["muted", r.muted, mul(tint, mutedK), nh],
+    ["outline", r.outline, mul(tint, q(1.6)), nh], acc[0], ["on-accent"], acc[1], acc[2]];
   for (const [k, sm] of Object.entries(THEME.semantic)) {
     if (!k.startsWith("_")) specs.push([k, q(sm.L[mode]), mul(q(sm.c), semC), qh(sm.h)]);
   }
@@ -409,17 +409,17 @@ function givenSpec(spec, given, ladder) {
   return [[name, ...point], snap, lad];
 }
 
-/* on_accent is decided: the pole reading better on the snapped accent, else the other, walked outward. */
+/* on-accent is decided: the pole reading better on the snapped accent, else the other, walked outward. */
 function placeOnAccent(t, fl, ladder, tint, nh) {
   const p = poles(tint);
   const c0 = snap565(oklchToRgb(p[0][0], p[0][1], cosSin(nh))), c1 = snap565(oklchToRgb(p[1][0], p[1][1], cosSin(nh)));
-  const [flc, fw] = pairFloor(fl, "on_accent", "accent");
+  const [flc, fw] = pairFloor(fl, "on-accent", "accent");
   const reach = [0, 1].map((i) => poleReaches(t.accent, i, [tint, nh], snap565, flc, fw));
   let first = Math.abs(apcaRgb(c1, t.accent)) > Math.abs(apcaRgb(c0, t.accent)) ? 1 : 0;
   if (!reach[first]) first = 1 - first;
-  const binds = bindings("on_accent", t, fl, ladder);
+  const binds = bindings("on-accent", t, fl, ladder);
   const [c, k] = reach[first] ? walk(p[first][0], p[first][1], nh, snap565, binds) : [null, -1];
-  if (!c) throw new Unsatisfiable("on_accent", p[first][0], p[first][1], nh, snap565, binds);
+  if (!c) throw new Unsatisfiable("on-accent", p[first][0], p[first][1], nh, snap565, binds);
   return [c, k];
 }
 
@@ -431,7 +431,7 @@ function place(direction, seed, mode, given) {
   for (const raw of specs) {
     const [spec, snap, lad] = givenSpec(raw, given, ladder);
     if (spec.length === 1) {
-      [t.on_accent, steps.on_accent] = placeOnAccent(t, fl, ladder, tint, nh);
+      [t["on-accent"], steps["on-accent"]] = placeOnAccent(t, fl, ladder, tint, nh);
       continue;
     }
     const [name, L, C, h] = spec;
@@ -551,7 +551,7 @@ const ORDER = plan(DEFAULT.direction, DEFAULT.seed, DEFAULT.mode).specs.map(([na
 /**
  * Per overridden token, what the panel shows before any walk (a grey on the neutral axis) and each floor it
  * answers to - a pair whose other token the panel places first, taken from `tokens`, and for `accent` that
- * some `on_accent` can be read on it - as the panel grades it. `ok: false` is exactly a token derive() walks;
+ * some `on-accent` can be read on it - as the panel grades it. `ok: false` is exactly a token derive() walks;
  * cheap enough for every keystroke. Night ignores given colours, so it is graded as dark.
  * @param {{seed?: string, direction?: string, mode?: string}} theme the theme the overrides are laid over
  * @param {Record<string, string>} tokens the panel's tokens, such as derive({...theme, overrides}).tokens

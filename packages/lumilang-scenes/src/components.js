@@ -12,7 +12,7 @@ const MAX_TICKS = 64;
 /**
  * A chart's axis or a gauge's tick marks: `count` evenly spaced `line` nodes in a row (`h`, a bottom axis) or a column (`v`).
  * Each tick is a `line` whose box is `tickLen` along the axis and 4 px across it (a thinner box clips the stroke);
- * `justify: space_between` spaces them across whatever box the device lays out.
+ * `justify: space-between` spaces them across whatever box the device lays out.
  * @param {number} count 2..64 ticks
  * @param {{orientation?: "h"|"v", tickLen?: string, length?: string, style?: string}} [o]
  * @returns {Node}
@@ -36,7 +36,7 @@ export function axis(count, { orientation = "h", tickLen = "4mm", length = "fill
     type: horizontal ? "row" : "col",
     width: horizontal ? length : "hug",
     height: horizontal ? "hug" : length,
-    align: "center", justify: "space_between",
+    align: "center", justify: "space-between",
     children: Array.from({ length: count }, tick),
   }, `A ${horizontal ? "horizontal" : "vertical"} axis of ${count} evenly spaced ticks.`, "gauge");
 }

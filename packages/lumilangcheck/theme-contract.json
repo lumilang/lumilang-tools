@@ -39,16 +39,16 @@
   "aliases": {},
   "tokens": {
     "bg": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#181008", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "surface_1": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#211c18", "settable": true, "since": 1, "stability": "stable"},
-    "surface_2": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#312821", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "surface_3": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#423831", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
+    "surface-1": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#211c18", "settable": true, "since": 1, "stability": "stable"},
+    "surface-2": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#312821", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
+    "surface-3": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#423831", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "outline": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#5a4942", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "muted": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#ceb2a5", "text": true, "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "fg": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#f7efef", "text": true, "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "accent": {"contract": "theme", "type": "color", "kind": "accent", "default": "#ffa66b", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "on_accent": {"contract": "theme", "type": "color", "kind": "accent", "default": "#100800", "text": true, "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "accent_container": {"contract": "theme", "type": "color", "kind": "accent", "default": "#522c10", "settable": true, "since": 1, "stability": "stable"},
-    "on_accent_container": {"contract": "theme", "type": "color", "kind": "accent", "default": "#ffd7bd", "text": true, "settable": true, "since": 1, "stability": "stable"},
+    "on-accent": {"contract": "theme", "type": "color", "kind": "accent", "default": "#100800", "text": true, "settable": true, "firmware": true, "since": 1, "stability": "stable"},
+    "accent-container": {"contract": "theme", "type": "color", "kind": "accent", "default": "#522c10", "settable": true, "since": 1, "stability": "stable"},
+    "on-accent-container": {"contract": "theme", "type": "color", "kind": "accent", "default": "#ffd7bd", "text": true, "settable": true, "since": 1, "stability": "stable"},
     "ok": {"contract": "theme", "type": "color", "kind": "condition", "default": "#6bcb84", "settable": true, "since": 1, "stability": "stable"},
     "warn": {"contract": "theme", "type": "color", "kind": "condition", "default": "#ffba42", "settable": true, "since": 1, "stability": "stable"},
     "danger": {"contract": "theme", "type": "color", "kind": "condition", "default": "#f76d63", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
@@ -65,6 +65,6 @@
     "numeral": {"contract": "theme", "type": "font", "kind": "role", "default_px": 44, "ladder": 4, "since": 1, "stability": "stable"},
     "display": {"contract": "theme", "type": "font", "kind": "role", "default_px": 62, "ladder": 5, "since": 1, "stability": "stable"},
     "icon": {"contract": "theme", "type": "font", "kind": "icon", "default_px": 24, "since": 1, "stability": "stable"},
-    "icon_fill": {"contract": "theme", "type": "font", "kind": "icon", "default_px": 24, "since": 1, "stability": "stable"}
+    "icon-fill": {"contract": "theme", "type": "font", "kind": "icon", "default_px": 24, "since": 1, "stability": "stable"}
   }
 }

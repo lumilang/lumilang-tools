@@ -44,7 +44,7 @@ const verbOf = (action) => (typeof action.emit === "string" ? action.emit : isOb
 /** What a node writes: `[key, writer]` for a drag part, a pressed/past flag, a side set, a trigger's set and a control's value. */
 function* writes(node, place) {
   const drag = isObj(node.drag) ? node.drag : {};
-  const dragVerb = verbOf(actionOf(node.on?.drag_end));
+  const dragVerb = verbOf(actionOf(node.on?.["drag-end"]));
   for (const axis of ["x", "y", "angle", "radius"]) {
     if (isObj(drag[axis]) && typeof drag[axis].set === "string") {
       yield [drag[axis].set, { ...place, by: "drag", emit: dragVerb, range: rangeOf(drag[axis]) }];

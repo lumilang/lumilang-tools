@@ -41,11 +41,11 @@ function buildDoc(p) {
     lumilang: 1, id: "meadow_cats_clock",
     globals: { "g.time.hour": 10, "g.time.minute": 48, "g.time.valid": 1 },
     classes: {
-      dusk: { background_color: "#e0785a", background_opacity: 28 },
-      night: { background_color: "#0c1638", background_opacity: 58 },
+      dusk: { "background-color": "#e0785a", "background-opacity": 28 },
+      night: { "background-color": "#0c1638", "background-opacity": 58 },
     },
     root: note({
-      type: "box", width: "fill", height: "fill", style: { background_color: MEADOW.ground },
+      type: "box", width: "fill", height: "fill", style: { "background-color": MEADOW.ground },
       children: [
         meadow({ seed: 1 }),
         left, right,

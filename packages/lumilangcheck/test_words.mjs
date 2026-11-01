@@ -9,7 +9,7 @@ import { check } from "./lumilangcheck.js";
 import { applyOperations } from "./fixops.js";
 import { runSlips } from "./plantedslips.mjs";
 import { FIX_WORDS, shapeFaults, words } from "./messagerules.mjs";
-import { entries, nearest, snakeCase } from "./lumilangwords.js";
+import { entries, nearest, kebabCase } from "./lumilangwords.js";
 import { themeContract } from "#data";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -44,7 +44,7 @@ for (const [where, word, entry] of entries()) {
 // --- a refusal says what to write --------------------------------------------------------------
 
 const base = () => ({
-  lumilang: 1, id: "t", classes: { btn: { background_color: "surface_2", color: "fg" } },
+  lumilang: 1, id: "t", classes: { btn: { "background-color": "surface-2", color: "fg" } },
   root: { type: "col", width: "fill", height: "fill", gap: "2mm", children: [
     { type: "label", id: "title", text: "Lamp" },
     { type: "row", width: "fill", children: [
@@ -61,9 +61,9 @@ const errorsOf = (doc) => check(doc, { state }).filter((f) => f.severity === "er
 const CASES = [
   ["a typo is a near word", (d) => { delete kid(d, 0).text; kid(d, 0).txet = "x"; }, { fix: "Did you mean \"text\"?", ops: [{ op: "move", from: "/root/children/0/txet", path: "/root/children/0/text" }], safe: false }],
   ["a typo of a key already set is a repeat", (d) => { kid(d, 0).txet = "x"; }, { fix: "Remove it, since `text` is already set" }],
-  ["a camel key is its snake_case form", (d) => { d.classes.btn.borderRadius = "1mm"; }, { fix: "Write `border_radius`", safe: true }],
+  ["a camel key is its kebab-case form", (d) => { d.classes.btn.borderRadius = "1mm"; }, { fix: "Write `border-radius`", safe: true }],
   ["flex is width fill or grow", (d) => { kid(d, 1, 0).flex = 1; }, { fix: "Use width \"fill\"" }],
-  ["margin_x is its two sides", (d) => { kid(d, 0).margin_x = "2mm"; }, { fix: "Write `margin_left` and `margin_right`" }],
+  ["margin_x is its two sides", (d) => { kid(d, 0).margin_x = "2mm"; }, { fix: "Write `margin-left` and `margin-right`" }],
   ["onClick moves into on.tap", (d) => { delete kid(d, 1, 1).on; kid(d, 1, 1).onClick = "a"; }, { fix: "Move it to `on.tap`", safe: true }],
   ["a click event is a tap", (d) => { kid(d, 1, 1).on = { click: "a" }; }, { fix: "Write `tap`", ops: [{ op: "move", from: "/root/children/1/children/1/on/click", path: "/root/children/1/children/1/on/tap" }], safe: true }],
   ["a value on a label belongs to controls", (d) => { kid(d, 0).value = 3; }, { fix: "Use `value` on a `bar`, `slider`, `toggle` or `arc`" }],
@@ -80,26 +80,26 @@ const CASES = [
   ["no percent is not a size", (d) => { kid(d, 1, 0).width = "0%"; }, { fix: "Remove the node, or write a share", noOps: true }],
   ["a calc size has no ready fix", (d) => { kid(d, 1, 0).width = "calc(100% - 4px)"; }, { fix: "LumiLang has no calc", noOps: true }],
   ["a number in quotes is a number", (d) => { d.root.gap = "3"; }, { fix: "Write 3 without quotes", safe: true }],
-  ["a radius takes no percent", (d) => { d.classes.btn.border_radius = "50%"; }, { fix: "Write millimetres such as \"2mm\"" }],
+  ["a radius takes no percent", (d) => { d.classes.btn["border-radius"] = "50%"; }, { fix: "Write millimetres such as \"2mm\"" }],
   ["a two-value padding is refused with the reason", (d) => { d.root.padding = "2mm 4mm"; }, { fix: "Write one length" }],
   ["a computed size is an expr", (d) => { kid(d, 1, 0).height = "level > 5 ? 10 : 20"; }, { fix: "Write {\"expr\":" }],
-  ["a duration in seconds names milliseconds", (d) => { kid(d, 0).transition_property = "opacity"; kid(d, 0).transition_duration = 0.3; }, { text: "milliseconds", fix: "Write 300: milliseconds" }],
-  ["a duration past the cap names milliseconds", (d) => { kid(d, 0).transition_property = "opacity"; kid(d, 0).transition_duration = 3000; }, { text: "above the greatest", fix: "in milliseconds" }],
+  ["a duration in seconds names milliseconds", (d) => { kid(d, 0)["transition-property"] = "opacity"; kid(d, 0)["transition-duration"] = 0.3; }, { text: "milliseconds", fix: "Write 300: milliseconds" }],
+  ["a duration past the cap names milliseconds", (d) => { kid(d, 0)["transition-property"] = "opacity"; kid(d, 0)["transition-duration"] = 3000; }, { text: "above the greatest", fix: "in milliseconds" }],
   ["an arc angle below zero wraps", (d) => { d.classes.ring = { from: -90, to: 45 }; kid(d, 0).type = "arc"; kid(d, 0).class = "ring"; delete kid(d, 0).text; }, { fix: "Write 270: degrees run clockwise from three o'clock" }],
   ["a colour name is a token", (d) => { d.classes.btn.color = "red"; }, { fix: "Use \"danger\" for red" }],
   ["gray is muted or outline, not grass", (d) => { d.classes.btn.color = "gray"; }, { fix: "Use \"muted\" for secondary text" }],
-  ["a near token is still guessed", (d) => { d.classes.btn.background_color = "acent"; }, { fix: "Did you mean 'accent'?" }],
-  ["a far token is not guessed from spelling", (d) => { d.classes.btn.background_color = "zzzzzzzz"; }, { fix: "Use a #rrggbb value or one of" }],
+  ["a near token is still guessed", (d) => { d.classes.btn["background-color"] = "acent"; }, { fix: "Did you mean 'accent'?" }],
+  ["a far token is not guessed from spelling", (d) => { d.classes.btn["background-color"] = "zzzzzzzz"; }, { fix: "Use a #rrggbb value or one of" }],
   ["h2 is title", (d) => { kid(d, 0).style = { font: "h2" }; }, { fix: "Write 'title'", safe: false }],
   ["bold is not body", (d) => { kid(d, 0).style = { font: "bold" }; }, { fix: "LumiLang has no bold" }],
   ["middle is center", (d) => { d.root.align = "middle"; }, { fix: "Write \"center\"", safe: true }],
   ["flex-start is start", (d) => { d.root.justify = "flex-start"; }, { fix: "Write \"start\"", safe: true }],
-  ["space_around is not there", (d) => { d.root.justify = "space_around"; }, { fix: "Only `space_between` exists" }],
-  ["right is end", (d) => { kid(d, 0).style = { text_align: "right" }; }, { fix: "Write \"end\"", safe: true }],
+  ["space_around is not there", (d) => { d.root.justify = "space_around"; }, { fix: "Only `space-between` exists" }],
+  ["right is end", (d) => { kid(d, 0).style = { "text-align": "right" }; }, { fix: "Write \"end\"", safe: true }],
   ["text is label", (d) => { kid(d, 0).type = "text"; }, { text: "is not a node type", fix: "Write \"label\"", safe: true }],
   ["an undefined component is said so", (d) => { d.root.children.push({ type: "strip", id: "s1" }); }, { text: "no component of that name is defined", fix: "Define it under `components`" }],
   ["every node type is listed", (d) => { d.root.children.push({ type: "zzzzzz", id: "s1" }); }, { text: "is not a node type", fix: "`box, row, col, spacer, label, button, arc, bar, slider, toggle" }],
-  ["hover is pressed", (d) => { d.classes.btn.while = [{ state: "hover", background_color: "accent" }]; }, { fix: "Write \"pressed\"", safe: false }],
+  ["hover is pressed", (d) => { d.classes.btn.while = [{ state: "hover", "background-color": "accent" }]; }, { fix: "Write \"pressed\"", safe: false }],
   ["a media query is not a size class", (d) => { d.root.when = { "max-width:300px": { padding: 0 } }; }, { text: "is not a size class", fix: "Use a size class" }],
   ["screen is root", (d) => { d.screen = d.root; delete d.root; }, { rule: "schema", fix: "Write `root`", ops: [{ op: "move", from: "/screen", path: "/root" }], safe: true }],
   ["a lumilang version string is 1", (d) => { d.lumilang = "1.0"; }, { fix: "Write 1", ops: [{ op: "replace", path: "/lumilang", value: 1 }], safe: true }],
@@ -140,18 +140,18 @@ for (const [name, slip, want] of CASES) {
 
 /* A unit the slot does not take is not mended by guessing a value outside the slot's own range. */
 {
-  const slot = (key, value) => { const doc = base(); kid(doc, 0).transition_property = "opacity"; kid(doc, 0)[key] = value; return errorsOf(doc)[0]; };
-  assert.doesNotMatch(slot("transition_duration", "20mm").message, /has a space/, "20mm is not 20 mm with a space");
-  assert.ok(!slot("transition_duration", "20mm").fix_ops, "and gets no fix made up");
-  assert.ok(!slot("transition_duration", "0.0001s").fix_ops?.some((op) => op.value === 0), "a duration the slot refuses is not offered");
-  assert.ok(!slot("transition_duration", 0.0004).fix_ops, "nor from a number that rounds to zero");
+  const slot = (key, value) => { const doc = base(); kid(doc, 0)["transition-property"] = "opacity"; kid(doc, 0)[key] = value; return errorsOf(doc)[0]; };
+  assert.doesNotMatch(slot("transition-duration", "20mm").message, /has a space/, "20mm is not 20 mm with a space");
+  assert.ok(!slot("transition-duration", "20mm").fix_ops, "and gets no fix made up");
+  assert.ok(!slot("transition-duration", "0.0001s").fix_ops?.some((op) => op.value === 0), "a duration the slot refuses is not offered");
+  assert.ok(!slot("transition-duration", 0.0004).fix_ops, "nor from a number that rounds to zero");
   const gap = base();
   gap.root.gap = "2s";
   assert.match(errorsOf(gap)[0].message, /"2s" is not a unit LumiLang reads/);
   assert.ok(!errorsOf(gap)[0].fix_ops, "seconds mean something only to a duration");
   const both = base();
-  Object.assign(kid(both, 0), { textAlign: "start", text_align: "end" });
-  assert.match(errorsOf(both)[0].fix, /Remove it, since `text_align` is already set/);
+  Object.assign(kid(both, 0), { textAlign: "start", "text-align": "end" });
+  assert.match(errorsOf(both)[0].fix, /Remove it, since `text-align` is already set/);
 }
 
 // --- spelling alone does not guess from far away ------------------------------------------------
@@ -160,11 +160,11 @@ assert.equal(nearest("txet", ["text", "type"]), "text", "a swap of two letters i
 assert.equal(nearest("gray", ["grass", "grey"]), "grey", "a near word is still offered");
 assert.equal(nearest("gray", ["grass"]), null, "two edits on four letters: no guess");
 assert.equal(nearest("hint", ["hit"]), "hit", "one edit is within reach, which is why the table speaks first");
-assert.equal(nearest("line_height", ["min_height"]), "min_height", "two edits on eleven letters is within reach");
+assert.equal(nearest("line-height", ["min-height"]), "min-height", "two edits on eleven letters is within reach");
 assert.equal(nearest("zzzzzzzz", ["accent", "muted"]), null);
-assert.equal(snakeCase("fontSize"), "font_size");
-assert.equal(snakeCase("border-radius"), "border_radius");
-assert.equal(snakeCase("text_align"), "text_align");
+assert.equal(kebabCase("fontSize"), "font-size");
+assert.equal(kebabCase("border_radius"), "border-radius");
+assert.equal(kebabCase("text-align"), "text-align");
 
 /* The table answers before spelling: `hint` is two letters from `hit` and gets the table's word. */
 {
@@ -186,7 +186,7 @@ assert.equal(snakeCase("text_align"), "text_align");
   assert.deepEqual(grouped[0].data.names, ["flex", "margin_x", "z_index"]);
   assert.ok(!grouped[0].fix_ops, "no operation for names that only have words");
   const paint = base();
-  Object.assign(kid(paint, 0), { background_color: "accent", color: "fg" });
+  Object.assign(kid(paint, 0), { "background-color": "accent", color: "fg" });
   assert.equal(errorsOf(paint).length, 0, "paint written on a node is accepted: the checker reads it as the node's style");
   const top = base();
   Object.assign(top, { foo: 1, bar: 2 });
@@ -206,7 +206,7 @@ console.log(`test_words: ok, ${held} refusals held`);
 const SLIPS = [
   ["lumilangwords.js", "const entry = entryFor(section, key);\n  const tabled", "const entry = null;\n  const tabled", "the table is never asked about a key"],
   ["lumilangwords.js", "return best !== null && bestDistance <= reach(word)", "return best !== null && bestDistance <= 9", "spelling guesses from any distance"],
-  ["lumilangwords.js", "if (snake !== key && valid.has(snake)) return", "if (false) return", "kebab and camel keys are not mended"],
+  ["lumilangwords.js", "if (spelled !== key && valid.has(spelled)) return", "if (false) return", "snake and camel keys are not mended"],
   ["lumilangwords.js", "if (owners.length && owners.length <= 4) return { fix: `Set", "if (false) return { fix: `Set", "a key another node kind takes is moved into style"],
   ["lumilangwords.js", "fix: `Write ${whole}, or a millimetre", "fix: `Write ${whole + 1}, or a millimetre", "a px fix names the wrong number"],
   ["lumilangwords.js", "safe: Number.isInteger(amount) && amount >= 0", "safe: true", "a fractional px fix is applied unasked"],

@@ -10,7 +10,7 @@ assert.deepEqual(said(doc({ type: "col", children: [{ type: "box", height: "50%"
 assert.deepEqual(said(doc({ type: "col", height: 200, children: [{ type: "box", height: "50%" }] })), [], "a col with a height");
 assert.deepEqual(said(doc({ type: "col", children: [{ type: "box", width: "100%" }] })), [], "100% across is the floor's");
 assert.deepEqual(said(doc({ type: "col", children: [{ type: "box", height: "100%" }] })), ["warning root/0"], "100% along it is a share");
-assert.deepEqual(said(doc({ type: "row", min_width: 0, children: [{ type: "arc", width: "100%" }, { type: "box" }] })),
+assert.deepEqual(said(doc({ type: "row", "min-width": 0, children: [{ type: "arc", width: "100%" }, { type: "box" }] })),
   ["warning root/0"], "a minimum only bounds a hugging row (display-fleet #2077)");
 assert.deepEqual(said(doc({ type: "col", children: [{ type: "row", columns: 3, children: [{ type: "box", span: 3, height: "100%" }, { type: "box" }] }] })),
   ["warning root/0/0"], "100% in a hugging grid (display-fleet #2094)");

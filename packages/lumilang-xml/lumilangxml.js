@@ -359,8 +359,8 @@ function valueEnd(s, i) {
   return i;
 }
 
-/* `style="background-color: surface_3; when.wide.height: 9mm"`: each declaration is an
- * attribute of the node's `style` object, a CSS kebab-case name read as its snake_case key. @req UI-52 */
+/* `style="background-color: surface-3; when.wide.height: 9mm"`: each declaration is an
+ * attribute of the node's `style` object, a kebab-case name, as the key is written. @req UI-52 */
 /** A style attribute's declarations as offsets into `s`, `{n0, n1, v0, v1}` each; `bad` is
  * the offset of a name with no `:` after it. */
 export function declarations(s) {
@@ -385,7 +385,7 @@ function readStyle(ctx, a, node, ptr) {
   put(ctx, node, "style", body, `${ptr}/style`, a.nameSpan, [...a.span]);
   const { out, bad, name } = declarations(s);
   if (bad !== undefined) throw new XmlError(`expected : after ${name}`, ctx.xml, a.chars[bad]);
-  const decls = out.map(({ n0, n1, v0, v1 }) => ({ name: s.slice(n0, n1).replaceAll("-", "_"), nameSpan: [a.chars[n0], a.chars[n1]],
+  const decls = out.map(({ n0, n1, v0, v1 }) => ({ name: s.slice(n0, n1), nameSpan: [a.chars[n0], a.chars[n1]],
     value: s.slice(v0, v1), chars: a.chars.slice(v0, v1 + 1), span: [a.chars[v0], a.chars[v1]] }));
   readAttrs(ctx, { attrs: decls }, body, `${ptr}/style`);
 }

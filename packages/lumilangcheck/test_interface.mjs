@@ -56,7 +56,7 @@ for (const [index, [what, from, to]] of MUTANTS.entries()) {
 
 // One key written from two places is one key with both writers.
 const twice = real.deriveInterface({ lumilang: 1, id: "twice", root: { type: "col", children: [
-  { type: "box", id: "a", drag: { x: { set: "v", min: 0, max: 10, step: 1 } }, on: { drag_end: "v.set" } },
+  { type: "box", id: "a", drag: { x: { set: "v", min: 0, max: 10, step: 1 } }, on: { "drag-end": "v.set" } },
   { type: "button", id: "b", text: "Zero", on: { tap: { set: { v: 0 }, emit: "v.zero" } } },
   { type: "label", text: { $: "v" } },
 ] } }, { v: 5 });

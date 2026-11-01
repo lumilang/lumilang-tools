@@ -184,7 +184,7 @@ export function xmlTokens(doc, c = {}) {
   const add = (t) => { if (!covered[t.at]) { covered.fill(1, t.at, t.end); extra.push(t); } };
   // A dotted name's parts, or a style declaration's, where no mapped key reached them: classed as that JSON key would be.
   const names = (at, name) => {
-    const segs = name.replaceAll("-", "_").split(".");
+    const segs = name.split(".");
     let off = at;
     segs.forEach((seg, j) => { add(tok(off, off + seg.length, keyKind(["", ...segs.slice(0, j + 1)]))); off += seg.length + 1; });
   };

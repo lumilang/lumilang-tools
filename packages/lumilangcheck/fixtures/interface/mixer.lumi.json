@@ -5,22 +5,22 @@
     "reading": { "font": "title" },
     "unit": { "color": "muted", "font": "label" },
     "legend": { "font": "caption", "color": "muted" },
-    "grip": { "stroke_color": "outline", "stroke_width": 1 },
+    "grip": { "stroke-color": "outline", "stroke-width": 1 },
     "cap": {
-      "background_color": "surface_3",
-      "gradient_to": "surface_1",
-      "gradient_direction": "to_bottom",
-      "border_width": 1,
-      "border_color": "outline",
-      "while": [{ "state": "dragging", "border_color": "accent" }]
+      "background-color": "surface-3",
+      "gradient-to": "surface-1",
+      "gradient-direction": "to-bottom",
+      "border-width": 1,
+      "border-color": "outline",
+      "while": [{ "state": "dragging", "border-color": "accent" }]
     }
   },
   "components": {
     "vu_meter": {
       "params": { "db": -60, "seed": 0 },
       "classes": {
-        "cell": { "width": "100%", "height": "8%", "border_radius": "0.3mm" },
-        "dim": { "background_opacity": 25 }
+        "cell": { "width": "100%", "height": "8%", "border-radius": "0.3mm" },
+        "dim": { "background-opacity": 25 }
       },
       "root": {
         "type": "shapes",
@@ -39,7 +39,7 @@
               {
                 "type": "box",
                 "class": ["cell", { "expr": "level > i + 0", "else": "dim" }],
-                "style": { "background_color": "ok" },
+                "style": { "background-color": "ok" },
                 "at": { "x": 50, "y": { "expr": "95 - (i + 0) * 10" } }
               }
             ]
@@ -51,7 +51,7 @@
               {
                 "type": "box",
                 "class": ["cell", { "expr": "level > i + 7", "else": "dim" }],
-                "style": { "background_color": "warn" },
+                "style": { "background-color": "warn" },
                 "at": { "x": 50, "y": { "expr": "95 - (i + 7) * 10" } }
               }
             ]
@@ -63,7 +63,7 @@
               {
                 "type": "box",
                 "class": ["cell", { "expr": "level > i + 9", "else": "dim" }],
-                "style": { "background_color": "danger" },
+                "style": { "background-color": "danger" },
                 "at": { "x": 50, "y": { "expr": "95 - (i + 9) * 10" } }
               }
             ]
@@ -78,7 +78,7 @@
     "height": "fill",
     "padding": "1.5mm",
     "align": "center",
-    "justify": "space_between",
+    "justify": "space-between",
     "children": [
       {
         "type": "col",
@@ -94,7 +94,7 @@
                 "type": "label",
                 "id": "gain_txt",
                 "class": "reading",
-                "text_align": "end",
+                "text-align": "end",
                 "text": { "$": "gain", "min": -12, "max": 12, "step": 0.5 }
               },
               { "type": "label", "class": "unit", "text": "dB" }
@@ -115,11 +115,11 @@
                 "min": -12,
                 "max": 12,
                 "step": 0.5,
-                "direction": "to_top",
+                "direction": "to-top",
                 "travel": "25mm"
               }
             },
-            "on": { "drag_end": "eq.low" },
+            "on": { "drag-end": "eq.low" },
             "children": [
               {
                 "width": "100%",
@@ -127,7 +127,7 @@
                 "at": [50, 50],
                 "type": "line",
                 "id": "minor",
-                "style": { "stroke_color": "muted", "stroke_width": 1 },
+                "style": { "stroke-color": "muted", "stroke-width": 1 },
                 "ticks": { "count": 13, "from": 120, "to": 60, "inner": 40, "outer": 44 }
               },
               {
@@ -136,7 +136,7 @@
                 "at": [50, 50],
                 "type": "line",
                 "id": "major",
-                "style": { "stroke_color": "fg", "stroke_width": 2 },
+                "style": { "stroke-color": "fg", "stroke-width": 2 },
                 "ticks": { "count": 5, "from": 120, "to": 60, "inner": 38, "outer": 45 }
               },
               {
@@ -145,7 +145,7 @@
                 "at": [50, 50],
                 "type": "polygon",
                 "id": "detent",
-                "style": { "fill_color": "fg" },
+                "style": { "fill-color": "fg" },
                 "points": [
                   { "radius": 50, "angle": 265 },
                   { "radius": 50, "angle": 275 },
@@ -159,11 +159,11 @@
                 "height": "16mm",
                 "at": [50, 50],
                 "style": {
-                  "background_color": "surface_2",
-                  "border_radius": "8mm",
-                  "border_width": 1,
-                  "border_color": "outline",
-                  "while": [{ "state": "dragging", "border_color": "accent" }]
+                  "background-color": "surface-2",
+                  "border-radius": "8mm",
+                  "border-width": 1,
+                  "border-color": "outline",
+                  "while": [{ "state": "dragging", "border-color": "accent" }]
                 }
               },
               {
@@ -173,7 +173,7 @@
                 "width": "12.5mm",
                 "height": "12.5mm",
                 "at": [50, 50],
-                "style": { "border_radius": "6.25mm" }
+                "style": { "border-radius": "6.25mm" }
               },
               {
                 "width": "100%",
@@ -181,7 +181,7 @@
                 "at": [50, 50],
                 "type": "line",
                 "id": "pointer",
-                "style": { "stroke_color": "fg", "stroke_width": "0.7mm" },
+                "style": { "stroke-color": "fg", "stroke-width": "0.7mm" },
                 "points": [{ "radius": 8, "angle": 270 }, { "radius": 30, "angle": 270 }],
                 "rotate": { "expr": "gain * 12.5", "ease": {} }
               }
@@ -204,7 +204,7 @@
                 "type": "label",
                 "id": "fader_txt",
                 "class": "reading",
-                "text_align": "end",
+                "text-align": "end",
                 "text": { "$": "fader", "min": -60, "max": 10, "step": 0.5 }
               },
               { "type": "label", "class": "unit", "text": "dB" }
@@ -217,9 +217,9 @@
             "height": "27mm",
             "padding": "3mm",
             "drag": {
-              "y": { "set": "fader", "min": -60, "max": 10, "step": 0.5, "direction": "to_top" }
+              "y": { "set": "fader", "min": -60, "max": 10, "step": 0.5, "direction": "to-top" }
             },
-            "on": { "drag_end": "fader.set" },
+            "on": { "drag-end": "fader.set" },
             "children": [
               {
                 "type": "scale",
@@ -227,13 +227,13 @@
                 "width": "3mm",
                 "height": "100%",
                 "at": [30, 50],
-                "style": { "scale_color": "muted", "scale_width": 1, "scale_tick_length": "1.5mm" },
-                "scale_mode": "vertical_left",
-                "scale_labels": false,
+                "style": { "scale-color": "muted", "scale-width": 1, "scale-tick-length": "1.5mm" },
+                "scale-mode": "vertical-left",
+                "scale-labels": false,
                 "min": -60,
                 "max": 10,
-                "scale_ticks": 15,
-                "scale_major_every": 2
+                "scale-ticks": 15,
+                "scale-major-every": 2
               },
               {
                 "type": "label",
@@ -290,10 +290,10 @@
                 "height": "100%",
                 "at": [58, 50],
                 "style": {
-                  "background_color": "bg",
-                  "border_radius": "0.8mm",
-                  "border_width": 1,
-                  "border_color": "outline"
+                  "background-color": "bg",
+                  "border-radius": "0.8mm",
+                  "border-width": 1,
+                  "border-color": "outline"
                 }
               },
               {
@@ -311,7 +311,7 @@
                 "height": "6mm",
                 "padding": 0,
                 "at": { "x": 58, "y": { "expr": "(10 - fader) * 100 / 70", "ease": {} } },
-                "style": { "border_radius": "1mm" },
+                "style": { "border-radius": "1mm" },
                 "children": [
                   {
                     "type": "line",
@@ -327,7 +327,7 @@
                     "width": "100%",
                     "height": "100%",
                     "at": [50, 50],
-                    "style": { "stroke_color": "fg", "stroke_width": 2 },
+                    "style": { "stroke-color": "fg", "stroke-width": 2 },
                     "points": [[5, 50], [95, 50]]
                   },
                   {

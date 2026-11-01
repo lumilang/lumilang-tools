@@ -68,7 +68,7 @@ function sizeFaults(path, node, classes, dpi, out) {
   const under = [];
   for (const key of ["width", "height"]) {
     const found = stated(node, key, classes);
-    const minimum = stated(node, `min_${key}`, classes);
+    const minimum = stated(node, `min-${key}`, classes);
     if (!found) continue;
     const own = lengthMillimetres(found.value, dpi);
     const lower = minimum ? lengthMillimetres(minimum.value, dpi) : 0;
@@ -82,10 +82,10 @@ function sizeFaults(path, node, classes, dpi, out) {
     fix: `Write ${under.map(({ key }) => key).join(" and ")} as "${floor}mm" or more`, ref: "TOUCH.md 1" });
 }
 
-/* The gap between two siblings is the stated `gap` unless free space is spread (`space_between`) or wrapped (`columns`, `wrap`). */
+/* The gap between two siblings is the stated `gap` unless free space is spread (`space-between`) or wrapped (`columns`, `wrap`). */
 const KEEPS_GAP = new Set(["start", "center", "end"]);
 /* The margins that face the next sibling and the previous one, along a row or a col. */
-const FACING = { row: ["margin_right", "margin_left"], col: ["margin_bottom", "margin_top"] };
+const FACING = { row: ["margin-right", "margin-left"], col: ["margin-bottom", "margin-top"] };
 
 /** A length in whole pixels where the dpi is known, else millimetres; 0 unstated, null where it cannot be known here. */
 function extent(value, dpi) {
@@ -143,7 +143,7 @@ function hotspotFaults(path, node, classes, dpi, out) {
   const box = ["width", "height"].map((key) => literalPixels(node, key, classes));
   if (box.includes(null)) return;
   const spots = [];
-  for (const kid of node.children.filter((child) => counted(child) && !["hit", "rotate", "min_width", "min_height"].some((key) => key in child) && Array.isArray(child.at) && child.at.length === 2 && child.at.every(Number.isFinite))) {
+  for (const kid of node.children.filter((child) => counted(child) && !["hit", "rotate", "min-width", "min-height"].some((key) => key in child) && Array.isArray(child.at) && child.at.length === 2 && child.at.every(Number.isFinite))) {
     const [width, height] = ["width", "height"].map((key) => literalPixels(kid, key, classes));
     if (width !== null && height !== null) spots.push({ kid, left: (kid.at[0] / 100) * box[0] - width / 2, top: (kid.at[1] / 100) * box[1] - height / 2, width, height });
   }

@@ -9,8 +9,8 @@
 export const MAX_DEPTH = 8;
 export const PREFIX_MAX = 96;
 /** An instance's keys that place its root rather than name a parameter. */
-export const PLACEMENT = new Set(["width", "height", "min_width", "min_height", "max_width",
-  "max_height", "grow", "span", "at", "hidden", "when"]);
+export const PLACEMENT = new Set(["width", "height", "min-width", "min-height", "max-width",
+  "max-height", "grow", "span", "at", "hidden", "when"]);
 
 import { ownClasses } from "./lumilangwalk.js";
 

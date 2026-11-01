@@ -28,8 +28,8 @@ test("contrast() reads the same Lc as theme.py's apca(), to the last bit", () =>
 });
 
 test("the seeds the double-precision panel derived apart from theme.py (#3302) derive as theme.py does", () => {
-  assert.equal(derive({ seed: "#4cbd3b", direction: "signal", mode: "dark" }).tokens.accent_container, "#94cb8c");
-  assert.equal(derive({ seed: "#638b6a", direction: "hearth", mode: "dark" }).tokens.on_accent_container, "#ceebce");
+  assert.equal(derive({ seed: "#4cbd3b", direction: "signal", mode: "dark" }).tokens["accent-container"], "#94cb8c");
+  assert.equal(derive({ seed: "#638b6a", direction: "hearth", mode: "dark" }).tokens["on-accent-container"], "#ceebce");
 });
 
 test("checkOverrides warns of exactly the colours the panel walks", () => {
@@ -44,7 +44,7 @@ test("checkOverrides warns of exactly the colours the panel walks", () => {
   assert.ok(n > 300);
 });
 
-test("an accent no on_accent reads on is one checkOverrides warns of, as the panel walks it", () => {
+test("an accent no on-accent reads on is one checkOverrides warns of, as the panel walks it", () => {
   let walked = 0;
   for (let g = 0; g < 256; g += 5) {
     for (const accent of [`#${g.toString(16).padStart(2, "0").repeat(3)}`, `#78${g.toString(16).padStart(2, "0")}78`]) {

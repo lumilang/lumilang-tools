@@ -20,15 +20,15 @@ const doc = (cls, style = {}) => ({ lumilang: 1, id: "t", classes: { c: cls },
   root: { type: "col", id: "r", children: [{ type: "label", id: "l", text: "x", class: "c", style }] } });
 const errors = (d, opts) => check(d, opts).filter((f) => f.severity === "error").map((f) => `${f.rule}: ${f.message}. ${f.fix}`);
 
-assert.deepEqual(errors(doc({ background_color: "surface_2", color: "fg", font: "body" })), []);
-assert.deepEqual(errors(doc({ background_color: "#12ab34" })), []);
-assert.ok(errors(doc({ background_color: "surface2" }))[0].startsWith("schema: 'surface2' is not a colour in the theme"));
-assert.match(errors(doc({ background_color: "surface2" }))[0], /Did you mean 'surface_2'\?/);
+assert.deepEqual(errors(doc({ "background-color": "surface-2", color: "fg", font: "body" })), []);
+assert.deepEqual(errors(doc({ "background-color": "#12ab34" })), []);
+assert.ok(errors(doc({ "background-color": "surface2" }))[0].startsWith("schema: 'surface2' is not a colour in the theme"));
+assert.match(errors(doc({ "background-color": "surface2" }))[0], /Did you mean 'surface-2'\?/);
 assert.match(errors(doc({ font: "bodyy" }))[0], /^schema: 'bodyy' is not a font in the theme.*Did you mean 'body'\?/);
 assert.ok(errors(doc({ color: "body" }))[0].startsWith("schema: 'body' is a font name in the theme, not a colour: "));
 assert.match(errors(doc({ font: "accent" }))[0], /'accent' is a color name in the theme, not a font/);
 assert.doesNotMatch(errors(doc({}, { color: "zzzzzzzz" }))[0], /Did you mean/, "nothing near: no guess");
-assert.match(errors(doc({ while: [{ state: "pressed", background_color: { to: "acent" } }] })).join(), /Did you mean 'accent'\?/);
+assert.match(errors(doc({ while: [{ state: "pressed", "background-color": { to: "acent" } }] })).join(), /Did you mean 'accent'\?/);
 
 /* Another firmware's contract: its names, not the panel's. */
 const tok = (type, since, extra = {}) => ({ contract: "theme", type, kind: "any", since, stability: "stable", ...extra });
@@ -36,10 +36,10 @@ const other = { _doc: "", name: "other-panel", version: 2, changelog: [{ version
   contracts: { theme: { owner: "x", source: "y" } }, aliases: { paper: "page" },
   tokens: { page: tok("color", 1, { default: "#ffffff" }), ink: tok("color", 2, { default: "#000000" }), text: tok("font", 1) } };
 assert.deepEqual(contractProblems(other), []);
-assert.deepEqual(errors(doc({ background_color: "page", color: "ink", font: "text" }), { themeContract: other }), []);
-assert.deepEqual(errors(doc({ background_color: "paper" }), { themeContract: other }), [], "an alias is the token's old name");
-assert.match(errors(doc({ background_color: "bg" }), { themeContract: other })[0], /'bg' is not a colour in the theme \(other-panel v2\)/, "another firmware's contract is named");
-assert.deepEqual(errors(doc({ background_color: "bg" })), [], "the panel's schema is back after another contract's check");
+assert.deepEqual(errors(doc({ "background-color": "page", color: "ink", font: "text" }), { themeContract: other }), []);
+assert.deepEqual(errors(doc({ "background-color": "paper" }), { themeContract: other }), [], "an alias is the token's old name");
+assert.match(errors(doc({ "background-color": "bg" }), { themeContract: other })[0], /'bg' is not a colour in the theme \(other-panel v2\)/, "another firmware's contract is named");
+assert.deepEqual(errors(doc({ "background-color": "bg" })), [], "the panel's schema is back after another contract's check");
 
 assert.ok(contractProblems({ ...other, version: 3 }).some((m) => m.includes("no changelog")));
 assert.ok(contractProblems({ ...other, tokens: { "Bad-Name": tok("color", 1, { default: "#000000" }) }, aliases: {} }).length);

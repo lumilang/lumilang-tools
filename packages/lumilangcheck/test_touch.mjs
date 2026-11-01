@@ -16,7 +16,7 @@ export const MUTATIONS = [
   ["touch.js", "const TRACKS = new Set([\"slider\", \"arc\"]);", "const TRACKS = new Set([]);", "a slider's drawn length is held to the floor"],
   ["touch.js", '(node.hidden ?? false) === false', "true", "a bound `hidden` target still counts"],
   ["touch.js", '|| "hit" in node) return;', ") return;", "a node with its own hit shape is held to the floor"],
-  ["touch.js", "new Set([\"start\", \"center\", \"end\"])", "new Set([\"start\", \"center\", \"end\", \"space_between\"])", "free space spread by `space_between` is ignored"],
+  ["touch.js", "new Set([\"start\", \"center\", \"end\"])", "new Set([\"start\", \"center\", \"end\", \"space-between\"])", "free space spread by `space-between` is ignored"],
   ["touch.js", "if (value === 0) return 0;", "", "a gap of 0 is not read without a dpi"],
   ["touch.js", "if (patched(node)) return UNKNOWN;", "if (patched(node)) return null;", "a size-class patch that sets the key is not seen"],
   ["touch.js", "if (contains(first, second) || contains(second, first)) continue;", "", "a control inside a control counts as too close"],
@@ -25,7 +25,7 @@ export const MUTATIONS = [
   ["touch.js", "(conditional.includes(name) && key in classes[name])", "false", "a conditional class that sets the key is read as plain"],
   ["touch.js", "Math.floor(((pixels * 25.4) / dpi) * 10) / 10", "Math.round(((pixels * 25.4) / dpi) * 10) / 10", "a length under the floor reads as the floor"],
   ["touch.js", "padding.value !== 0", "true", "a padding of 0 skips the hotspot check"],
-  ["touch.js", '["hit", "rotate", "min_width", "min_height"]', "[]", "a hotspot with its own shape is a plain rectangle"],
+  ["touch.js", '["hit", "rotate", "min-width", "min-height"]', "[]", "a hotspot with its own shape is a plain rectangle"],
   ["touch.json", '"min_target_mm": 7', '"min_target_mm": 6', "the floor is under 7 mm"],
   ["touch.json", '"min_gap_mm": 2', '"min_gap_mm": 1', "the gap floor is under 2 mm"],
   ["lumilangcheck.js", "  checkTouch(doc, opts.manifest ?? null, problems);\n", "", "check() never asks for touch findings"],
@@ -56,7 +56,7 @@ async function suite(dir) {
   expect("no size stated", touch(column([button("b")])), []);
   expect("percent and fill are the renderer's", touch(column([button("b", { width: "20%", height: "fill" })])), []);
   expect("a label is no target", touch(column([{ type: "label", text: "x", height: "3mm" }])), []);
-  expect("a raised minimum", touch(column([button("b", { height: "4mm", min_height: "8mm" })])), []);
+  expect("a raised minimum", touch(column([button("b", { height: "4mm", "min-height": "8mm" })])), []);
   expect("a bare number without a dpi", touch(column([button("b", { height: 20 })])), []);
   expect("a bare number at 167 dpi: 46 px is 7 mm", touch(column([button("b", { height: 46 })]), MANIFEST), []);
   expect("a bare number at 167 dpi: 45 px is under", touch(column([button("b", { height: 45 })]), MANIFEST), ["touch-size"], "6.8 mm");
@@ -81,7 +81,7 @@ async function suite(dir) {
   expect("a 2 mm gap", touch(row("2mm")), []);
   expect("no gap stated", touch(row(undefined)), []);
   expect("a button beside a label", touch(row(0, {}, [button("a"), { type: "label", text: "x" }])), []);
-  expect("space_between spreads the free space", touch(row("1mm", { justify: "space_between" })), []);
+  expect("space-between spreads the free space", touch(row("1mm", { justify: "space-between" })), []);
   expect("a grid wraps", touch(row("1mm", { columns: 2 })), []);
   expect("a grid a patch makes", touch(row("1mm", { when: { compact: { columns: 2 } } })), []);
   expect("a gap a class patch sets", touch({ ...row(undefined, { class: "tight" }), classes: { tight: { gap: "1mm", when: { compact: { gap: "3mm" } } } } }), []);

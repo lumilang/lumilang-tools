@@ -2,16 +2,16 @@
   "lumilang": 1,
   "id": "audio_mixer",
   "classes": {
-    "strip": { "background_color": "surface_1", "border_radius": "1.5mm", "padding": "1mm" },
-    "name": { "font": "label", "text_align": "center" },
+    "strip": { "background-color": "surface-1", "border-radius": "1.5mm", "padding": "1mm" },
+    "name": { "font": "label", "text-align": "center" },
     "cap": {
-      "background_color": "surface_3",
-      "gradient_to": "surface_1",
-      "gradient_direction": "to_bottom",
-      "border_width": 1,
-      "border_color": "outline",
-      "border_radius": "1mm",
-      "while": [{ "state": "dragging", "border_color": "accent" }]
+      "background-color": "surface-3",
+      "gradient-to": "surface-1",
+      "gradient-direction": "to-bottom",
+      "border-width": 1,
+      "border-color": "outline",
+      "border-radius": "1mm",
+      "while": [{ "state": "dragging", "border-color": "accent" }]
     }
   },
   "components": {
@@ -37,18 +37,18 @@
                 "min": { "param": "lo" },
                 "max": { "param": "hi" },
                 "step": 0.5,
-                "direction": "to_top",
+                "direction": "to-top",
                 "travel": "30mm"
               }
             },
-            "on": { "drag_end": "v.set" },
+            "on": { "drag-end": "v.set" },
             "children": [
               {
                 "_doc": "Eleven fixed marks in one widget. A bolder min/centre/max line cost 3 KB of heap and 3 KB of pool.",
                 "type": "line",
                 "width": "fill",
                 "height": "fill",
-                "style": { "stroke_color": "muted", "stroke_width": 1 },
+                "style": { "stroke-color": "muted", "stroke-width": 1 },
                 "ticks": { "count": 11, "from": 120, "to": 60, "inner": 44, "outer": 50 }
               },
               {
@@ -84,26 +84,26 @@
                       { "radius": 41, "angle": 337.5 }
                     ],
                     "rotate": { "expr": "turn" },
-                    "style": { "fill_color": "surface_3" }
+                    "style": { "fill-color": "surface-3" }
                   },
                   {
                     "type": "box",
                     "width": "62%",
                     "height": "62%",
                     "style": {
-                      "border_radius": 256,
-                      "background_color": "surface_2",
-                      "gradient_to": "surface_1",
-                      "gradient_direction": "to_bottom",
-                      "border_width": 1,
-                      "border_color": "outline"
+                      "border-radius": 256,
+                      "background-color": "surface-2",
+                      "gradient-to": "surface-1",
+                      "gradient-direction": "to-bottom",
+                      "border-width": 1,
+                      "border-color": "outline"
                     }
                   },
                   {
                     "type": "line",
                     "points": [[50, 8], [50, 42]],
                     "rotate": { "expr": "turn" },
-                    "style": { "stroke_color": "accent", "stroke_width": "0.4mm" }
+                    "style": { "stroke-color": "accent", "stroke-width": "0.4mm" }
                   }
                 ]
               }
@@ -112,7 +112,7 @@
           {
             "type": "label",
             "text": { "param": "label" },
-            "style": { "font": "caption", "color": "muted", "text_align": "center" }
+            "style": { "font": "caption", "color": "muted", "text-align": "center" }
           }
         ]
       }
@@ -122,11 +122,11 @@
         "_doc": "The padding is half the cap's height, so the cap's centre reaches both ends of the slot.",
         "type": "box",
         "width": "fill",
-        "max_width": "11mm",
+        "max-width": "11mm",
         "height": "fill",
         "padding": "2.5mm",
-        "drag": { "y": { "set": "v", "min": -60, "max": 10, "step": 0.5, "direction": "to_top" } },
-        "on": { "drag_end": "v.set" },
+        "drag": { "y": { "set": "v", "min": -60, "max": 10, "step": 0.5, "direction": "to-top" } },
+        "on": { "drag-end": "v.set" },
         "children": [
           {
             "type": "scale",
@@ -134,13 +134,13 @@
             "width": "2mm",
             "height": "100%",
             "at": [12, 50],
-            "style": { "scale_color": "muted", "scale_width": 1, "scale_tick_length": "1.2mm" },
-            "scale_mode": "vertical_left",
-            "scale_labels": false,
+            "style": { "scale-color": "muted", "scale-width": 1, "scale-tick-length": "1.2mm" },
+            "scale-mode": "vertical-left",
+            "scale-labels": false,
             "min": -60,
             "max": 10,
-            "scale_ticks": 15,
-            "scale_major_every": 2
+            "scale-ticks": 15,
+            "scale-major-every": 2
           },
           {
             "type": "box",
@@ -149,10 +149,10 @@
             "height": "100%",
             "at": [60, 50],
             "style": {
-              "background_color": "bg",
-              "border_radius": "0.6mm",
-              "border_width": 1,
-              "border_color": "outline"
+              "background-color": "bg",
+              "border-radius": "0.6mm",
+              "border-width": 1,
+              "border-color": "outline"
             }
           },
           {
@@ -169,8 +169,8 @@
     "vu_meter": {
       "params": { "db": -60, "seed": 0 },
       "classes": {
-        "cell": { "width": "100%", "height": "8%", "border_radius": "0.3mm" },
-        "dim": { "background_opacity": 25 }
+        "cell": { "width": "100%", "height": "8%", "border-radius": "0.3mm" },
+        "dim": { "background-opacity": 25 }
       },
       "root": {
         "type": "shapes",
@@ -189,7 +189,7 @@
               {
                 "type": "box",
                 "class": ["cell", { "expr": "level > i + 0", "else": "dim" }],
-                "style": { "background_color": "ok" },
+                "style": { "background-color": "ok" },
                 "at": { "x": 50, "y": { "expr": "95 - (i + 0) * 10" } }
               }
             ]
@@ -201,7 +201,7 @@
               {
                 "type": "box",
                 "class": ["cell", { "expr": "level > i + 7", "else": "dim" }],
-                "style": { "background_color": "warn" },
+                "style": { "background-color": "warn" },
                 "at": { "x": 50, "y": { "expr": "95 - (i + 7) * 10" } }
               }
             ]
@@ -213,7 +213,7 @@
               {
                 "type": "box",
                 "class": ["cell", { "expr": "level > i + 9", "else": "dim" }],
-                "style": { "background_color": "danger" },
+                "style": { "background-color": "danger" },
                 "at": { "x": 50, "y": { "expr": "95 - (i + 9) * 10" } }
               }
             ]
@@ -348,7 +348,7 @@
             "height": "9mm",
             "padding": "3mm",
             "drag": { "x": { "set": "xf", "min": -50, "max": 50, "step": 1 } },
-            "on": { "drag_end": "xf.set" },
+            "on": { "drag-end": "xf.set" },
             "children": [
               {
                 "type": "box",
@@ -357,10 +357,10 @@
                 "height": "1.2mm",
                 "at": [50, 50],
                 "style": {
-                  "background_color": "bg",
-                  "border_radius": "0.6mm",
-                  "border_width": 1,
-                  "border_color": "outline"
+                  "background-color": "bg",
+                  "border-radius": "0.6mm",
+                  "border-width": 1,
+                  "border-color": "outline"
                 }
               },
               {
@@ -369,7 +369,7 @@
                 "width": "100%",
                 "height": "100%",
                 "at": [50, 50],
-                "style": { "stroke_color": "muted", "stroke_width": 1 },
+                "style": { "stroke-color": "muted", "stroke-width": 1 },
                 "points": [[50, 10], [50, 90]]
               },
               {

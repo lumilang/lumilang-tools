@@ -43,12 +43,12 @@ export const hides = (sizeClass) => ({ [sizeClass]: { hidden: true } });
 
 /** Paint: each scene part a theme token, so a room follows the seed and mode. */
 export const PAINT = deepFreeze({
-  wall: "surface_1", ceiling: "surface_2", floor: "surface_2", wood: "surface_3",
-  sofa: "accent_container", sky_day: "cool", sky_night: "bg", fabric: "shade", lit: "light",
+  wall: "surface-1", ceiling: "surface-2", floor: "surface-2", wood: "surface-3",
+  sofa: "accent-container", sky_day: "cool", sky_night: "bg", fabric: "shade", lit: "light",
 });
 
 /** A target drawn by the scene under it: a transparent box whose press shows, grown to a finger's width round a small part. */
 export const HIT = deepFreeze({
-  background_color: "fg", background_opacity: 0, border_width: 0, border_radius: "1.5mm",
-  while: [{ state: "pressed", background_opacity: 16, duration: [0, 120] }],
+  "background-color": "fg", "background-opacity": 0, "border-width": 0, "border-radius": "1.5mm",
+  while: [{ state: "pressed", "background-opacity": 16, duration: [0, 120] }],
 });

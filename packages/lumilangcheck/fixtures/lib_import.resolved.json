@@ -58,13 +58,13 @@
       "color": "fg"
     },
     "card": {
-      "background_color": "surface_1",
-      "border_radius": "3mm",
+      "background-color": "surface-1",
+      "border-radius": "3mm",
       "padding": "2mm",
       "while": [
         {
           "state": "pressed",
-          "background_color": "surface_2",
+          "background-color": "surface-2",
           "color": "muted"
         }
       ]
@@ -76,7 +76,7 @@
       "while": [
         {
           "state": "checked",
-          "background_color": "accent"
+          "background-color": "accent"
         }
       ]
     }

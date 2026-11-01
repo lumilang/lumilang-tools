@@ -34,7 +34,7 @@
    "fg",
    "bg",
    "accent",
-   "surface_1"
+   "surface-1"
   ],
   "states": [
    "pressed",
@@ -47,11 +47,11 @@
   ],
   "style_keys": [
    "color",
-   "background_color",
+   "background-color",
    "font",
    "while",
    "padding",
-   "border_radius"
+   "border-radius"
   ],
   "max_nodes": 400,
   "pool_bytes": 98304
@@ -79,7 +79,7 @@
     "root": {
      "type": "label",
      "text": "x",
-     "text_align": "middle"
+     "text-align": "middle"
     }
    }
   },
@@ -239,7 +239,7 @@
         }
        },
        "on": {
-        "drag_end": "v.set"
+        "drag-end": "v.set"
        }
       },
       {
@@ -273,7 +273,7 @@
       }
      },
      "on": {
-      "drag_end": "v.set"
+      "drag-end": "v.set"
      }
     }
    }
@@ -333,14 +333,14 @@
     "id": "t",
     "classes": {
      "big": {
-      "text_align": "center"
+      "text-align": "center"
      }
     },
     "root": {
      "type": "label",
      "text": "x",
      "class": "big",
-     "text_align": "center"
+     "text-align": "center"
     }
    }
   },
@@ -431,7 +431,7 @@
     "id": "t",
     "classes": {
      "f": {
-      "fill_color": "accent"
+      "fill-color": "accent"
      }
     },
     "root": {
@@ -885,7 +885,7 @@
     "id": "t",
     "classes": {
      "g": {
-      "gradient_direction": "to_bottom"
+      "gradient-direction": "to-bottom"
      }
     },
     "root": {

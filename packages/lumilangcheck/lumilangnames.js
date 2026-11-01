@@ -6,14 +6,14 @@ export const DEVICE_CLASSES = ["round", "compact", "regular", "wide", "portrait"
 
 /** Keys that size or place a node, which a class or a `when` patch carries into layout. */
 export const LAYOUT_KEYS = [
-  "width", "height", "min_width", "min_height", "max_width", "max_height", "grow", "span",
+  "width", "height", "min-width", "min-height", "max-width", "max-height", "grow", "span",
   "gap", "align", "justify", "wrap", "columns",
-  "max_lines", "text_align", "text_overflow", "reserve", "scroll", "scroll_snap",
-  "margin", "margin_top", "margin_right", "margin_bottom", "margin_left",
+  "max-lines", "text-align", "text-overflow", "reserve", "scroll", "scroll-snap",
+  "margin", "margin-top", "margin-right", "margin-bottom", "margin-left",
 ];
 
 /** Keys that say what a touch does. */
 export const EVENT_KEYS = ["on", "tap", "hold", "change", "dismiss", "swipe", "emit", "nav", "set"];
 
-export const ARC_KEYS = ["arc_color", "track_color", "arc_width", "from", "to", "arc_knob", "arc_mode"];
-export const LINE_KEYS = ["stroke_color", "stroke_width", "fill_color"];
+export const ARC_KEYS = ["arc-color", "track-color", "arc-width", "from", "to", "arc-knob", "arc-mode"];
+export const LINE_KEYS = ["stroke-color", "stroke-width", "fill-color"];

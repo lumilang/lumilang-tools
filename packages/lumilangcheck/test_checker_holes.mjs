@@ -17,7 +17,7 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 /* The audit's dimmer: a slider, a value label and two buttons that set `level`. */
 const DIMMER = {
   lumilang: 1, id: "dimmer",
-  classes: { btn: { background_color: "surface_2", color: "fg", font: "label" } },
+  classes: { btn: { "background-color": "surface-2", color: "fg", font: "label" } },
   root: { type: "col", width: "fill", height: "fill", padding: "3mm", gap: "2mm", justify: "center", children: [
     { type: "label", id: "title", text: "Living room lamp", style: { font: "title" } },
     { type: "row", width: "fill", gap: "3mm", align: "center", children: [
@@ -142,7 +142,7 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
 
 // --- a drawing with no size draws nothing: refused, with the size to add (#3722, #3712) ------------
 {
-  const group = (extra = {}) => ({ type: "shapes", id: "art", ...extra, children: [{ type: "box", width: "20mm", height: "20mm", style: { background_color: "accent" } }] });
+  const group = (extra = {}) => ({ type: "shapes", id: "art", ...extra, children: [{ type: "box", width: "20mm", height: "20mm", style: { "background-color": "accent" } }] });
   const placed = (node, parent = "box", extra = {}) => mutant((doc) => { doc.root = { type: parent, width: "fill", height: "fill", ...extra, children: [node] }; });
   const fixOf = (doc, rule) => errorsOf(doc).find((finding) => finding.rule === rule)?.fix_ops;
   refusedWith("a shapes group with no size in a box is refused", placed(group()), "shapes", ["no width and no height", 'width "fill" and height "fill"']);
@@ -154,7 +154,7 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("a shapes group sized fill", placed(group({ width: "fill", height: "fill" })));
   accepted("a shapes group sized by its class", mutant((doc) => { doc.classes.art = { width: "30mm", height: "30mm" }; doc.root = { type: "box", width: "fill", height: "fill", children: [group({ class: "art" })] }; }));
   accepted("a shapes group sized in a size-class patch", placed(group({ when: { compact: { width: "fill", height: "fill" } } })));
-  const line = (type, extra = {}) => ({ type, id: "mark", points: [[0, 0], [100, 100], [0, 100]].slice(0, type === "line" ? 2 : 3), style: { stroke_color: "fg" }, ...extra });
+  const line = (type, extra = {}) => ({ type, id: "mark", points: [[0, 0], [100, 100], [0, 100]].slice(0, type === "line" ? 2 : 3), style: { "stroke-color": "fg" }, ...extra });
   refusedWith("a line with points and no size is refused", placed(line("line")), "line", ["no width or height", "speck"]);
   expect("its fix adds both sizes", fixOf(placed(line("line")), "line")?.length === 2, JSON.stringify(fixOf(placed(line("line")), "line")));
   refusedWith("a polygon with points and no size in a col is refused", placed(line("polygon"), "col"), "line", ["polygon has `points`"]);

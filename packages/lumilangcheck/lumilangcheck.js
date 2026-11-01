@@ -123,7 +123,7 @@ const MOTION_CLASSES = Object.keys(motionData.classes).filter((k) => k !== "_");
 const FOLLOW = motionData.roles.follow;
 const REVEAL = motionData.reveal;
 const FLOW_LOOP = motionData.ambient.flow.loop_ms;
-const MOTION_STILL = [0, "step_end"];
+const MOTION_STILL = [0, "step-end"];
 
 function motionFor(role, display, periodMs = 0) {
   if (!(role in motionData.roles)) throw new Error(role);
@@ -151,7 +151,7 @@ function checkMotionRoles() {
   if (motionData.roles.press_down.ms >= motionData.press_floor_ms) {
     bad.push("press_down must acknowledge inside the press floor (TOUCH.md 6)");
   }
-  if (motionData.roles.history.ms !== 0 || motionData.roles.history.curve !== "step_end") {
+  if (motionData.roles.history.ms !== 0 || motionData.roles.history.curve !== "step-end") {
     bad.push("history steps, never eases");
   }
   if (!(FLOW_LOOP[0] > FLOW_LOOP[1] && FLOW_LOOP[1] > 0)) {
@@ -365,9 +365,9 @@ function* bindingsOf(node) {
     }
   }
   yield* whenBindings(node);
-  const trend = node.poc_trend;
+  const trend = node["poc-trend"];
   if (trend && typeof trend === "object" && trend.value && typeof trend.value === "object") {
-    yield { prop: "poc_trend.value", key: trend.value.$, property: ["poc_trend", "value"] };
+    yield { prop: "poc-trend.value", key: trend.value.$, property: ["poc-trend", "value"] };
   }
 }
 
@@ -402,17 +402,17 @@ const styleConditions = (node) => classConditions(node.class);
 
 export const FEATURES = {
   wrap: (n) => "wrap" in n,
-  snap: (n) => "scroll_snap" in n,
-  overflow: (n) => ["text_overflow", "max_lines", "text_align"].some((k) => k in n),
+  snap: (n) => "scroll-snap" in n,
+  overflow: (n) => ["text-overflow", "max-lines", "text-align"].some((k) => k in n),
   each: (n) => "each" in n,
   style_if: (n) => styleConditions(n).length > 0,
   hold: (n) => "hold" in (n.on || {}),
   mm: (n) => Object.values(n).some((v) => typeof v === "string" && v.endsWith("mm")),
-  transition: (n) => "transition_property" in n || "transition_duration" in n,
+  transition: (n) => "transition-property" in n || "transition-duration" in n,
   grid: (n) => "columns" in n || "span" in n,
   checked: (n) => "checked" in n,
   drag: (n) => "drag" in n,
-  scene3d: (n) => "camera" in n || "hit_items" in n,
+  scene3d: (n) => "camera" in n || "hit-items" in n,
 };
 
 // --- schema ------------------------------------------------------------
@@ -621,7 +621,7 @@ function capabilityStyles(doc, man, problems) {
   function styleValue(name, k, v) {
     if (!styleKeys.has(k)) problems.push(styleFinding(err, "capability", name, `sets \`${k}\`, which this panel does not style`, "the document is refused", `Remove \`${k}\`, or target a panel that has it`));
     if (k === "font" && !fonts.has(v)) problems.push(styleFinding(err, "capability", name, `uses the font '${v}', which this panel lacks`, "the document is refused", "Use a font role the panel lists, such as body or title"));
-    if (["background_color", "color", "border_color", "tint", "shadow_color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
+    if (["background-color", "color", "border-color", "tint", "shadow-color"].includes(k) && typeof v === "string" && !v.startsWith("#") && !tokens.has(v)) {
       problems.push(styleFinding(err, "capability", name, `uses the colour '${v}', which this panel's theme lacks`, "the document is refused", "Use a theme colour name or a #rrggbb value"));
     }
   }
@@ -724,11 +724,11 @@ function capabilityFill(doc, features, problems) {
   if (!features) return;
   for (const [name, body] of Object.entries(doc.classes || {})) {
     for (const [, view] of paintViews(body)) {
-      const wants = !FILL_KEYS.some((k) => k in view) ? null : view.gradient_shape === "conic" || "fill_pattern" in view ? "fill_pattern" : "fill_ramp";
+      const wants = !FILL_KEYS.some((k) => k in view) ? null : view["gradient-shape"] === "conic" || "fill-pattern" in view ? "fill_pattern" : "fill_ramp";
       if (wants && !features.has(wants) && !(wants === "fill_ramp" && features.has("fill_pattern"))) {
-        const what = wants === "fill_pattern" ? "uses the conic ramp or a `fill_pattern`" : "paints a fill from its place";
+        const what = wants === "fill_pattern" ? "uses the conic ramp or a `fill-pattern`" : "paints a fill from its place";
         problems.push(styleFinding(err, "capability", name, `${what}, which this panel's image lacks (${wants})`, "the document is refused",
-          wants === "fill_pattern" ? "Use a linear or radial ramp, or target a panel with patterns" : "Use a plain `gradient_to`, or target a panel with fills"));
+          wants === "fill_pattern" ? "Use a linear or radial ramp, or target a panel with patterns" : "Use a plain `gradient-to`, or target a panel with fills"));
         break;
       }
     }
@@ -741,7 +741,7 @@ function capabilityShadow(doc, features, problems) {
   const classes = doc.classes || {};
   for (const [name, body] of Object.entries(classes)) {   /* check() has lifted every inline style into a class */
     if (!hasShadow(body)) continue;
-    problems.push(styleFinding(err, "capability", name, "states a shadow, which this panel's image lacks (shadow)", "the document is refused", "Drop the `shadow_*` keys, or target a panel with shadows"));
+    problems.push(styleFinding(err, "capability", name, "states a shadow, which this panel's image lacks (shadow)", "the document is refused", "Drop the `shadow-*` keys, or target a panel with shadows"));
   }
 }
 
@@ -866,9 +866,9 @@ function motionWalk(doc, man, problems) {
     } else {
       for (const [k, v] of Object.entries(n)) if (!["motion", "children", "on"].includes(k)) keysRead(v, stillKeys);
     }
-    const ms = n.transition_duration;
+    const ms = n["transition-duration"];
     if (Number.isInteger(ms) && ms > CAP_MS) {
-      problems.push(err("capability", here(path), `transition_duration is ${ms} ms, past the ${CAP_MS} ms limit`, "the document is refused", `Use ${CAP_MS} ms or less`, { ref: "UI-35" }));
+      problems.push(err("capability", here(path), `transition-duration is ${ms} ms, past the ${CAP_MS} ms limit`, "the document is refused", `Use ${CAP_MS} ms or less`, { ref: "UI-35" }));
     }
   }
   return [stillKeys, moving];
@@ -914,7 +914,7 @@ let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
 const hasCols = (o) => states(o, "columns", (v) => typeof v === "number");
-const SHADOW_KEYS = ["shadow_x", "shadow_y", "shadow_blur", "shadow_spread", "shadow_color", "shadow_opacity"];
+const SHADOW_KEYS = ["shadow-x", "shadow-y", "shadow-blur", "shadow-spread", "shadow-color", "shadow-opacity"];
 const hasShadow = (o) => !!o && (SHADOW_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && SHADOW_KEYS.some((k) => k in p)));
 const hasFill = (o) => !!o && (FILL_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && FILL_KEYS.some((k) => k in p)));
 
@@ -1439,12 +1439,12 @@ export function checkInput(doc, problems) {
     if (n.type !== "input") continue;
     fields++;
     const at = (property) => here(path, property ? { property: [property] } : {});
-    const most = n.max_length ?? INPUT_DEFAULT_LENGTH, least = n.min_length ?? 0;
+    const most = n["max-length"] ?? INPUT_DEFAULT_LENGTH, least = n["min-length"] ?? 0;
     if (scope.inRepeat || scope.inEach) {
       problems.push(err("input", at(), "this text field sits inside a `repeat` or an `each`", "every copy would share one id, and what one typed would show in another", "Write each field out with its own id"));
     }
     if (least > most) {
-      problems.push(err("input", at("min_length"), `min_length ${least} is more than max_length ${most}`, "enter could never submit", "Make min_length at most max_length"));
+      problems.push(err("input", at("min-length"), `min-length ${least} is more than max-length ${most}`, "enter could never submit", "Make min-length at most max-length"));
     }
     if (n.kind === "password" && "value" in n) {
       problems.push(err("input", at("value"), "a password field has a `value`", "a password is never sent to the panel, and would sit in its state for anything to read", "Remove `value`; the field starts empty"));
@@ -1454,7 +1454,7 @@ export function checkInput(doc, problems) {
     checkPattern(n, at, problems);
     if (typeof n.value === "string") {
       if ([...n.value].length > most) {
-        problems.push(err("input", at("value"), `the value has ${[...n.value].length} characters, past max_length ${most}`, "the panel keeps the first ones only", "Shorten the value or raise max_length"));
+        problems.push(err("input", at("value"), `the value has ${[...n.value].length} characters, past max-length ${most}`, "the panel keeps the first ones only", "Shorten the value or raise max-length"));
       }
       if (n.kind === "pin" && !/^[0-9]*$/.test(n.value)) {
         problems.push(err("input", at("value"), "a pin's value is not digits only", "the panel keeps its digits and drops the rest", "Use digits only"));
@@ -1535,7 +1535,7 @@ function checkNumberField(n, at, problems) {
   else if (typeof n.value === "number" && (n.value < min || n.value > max)) {
     problems.push(err("input", at("value"), `the value ${n.value} is outside min ${min} to max ${max}`, "enter would refuse the field's own starting value", "Move the value into the range, or widen it"));
   }
-  if ("min_length" in n) problems.push(warn("input", at("min_length"), "min_length on a number field", "a number field is held to min and max, not to a count of characters", "Remove min_length; min says the least value"));
+  if ("min-length" in n) problems.push(warn("input", at("min-length"), "min-length on a number field", "a number field is held to min and max, not to a count of characters", "Remove min-length; min says the least value"));
 }
 
 /* A held stepper (on.repeat, display-fleet UI-108): the run repeats a tap, so it needs one, and a drag that
@@ -1623,9 +1623,9 @@ export function checkGrowAxis(doc, problems) {
 
 // --- margin (UI-7) -----------------------------------------------------------
 
-export const MARGIN_KEYS = ["margin", "margin_top", "margin_right", "margin_bottom", "margin_left"];
+export const MARGIN_KEYS = ["margin", "margin-top", "margin-right", "margin-bottom", "margin-left"];
 /* A row's and a col's main-axis margins, [before, after] a node. */
-const MAIN_MARGINS = { row: ["margin_left", "margin_right"], col: ["margin_top", "margin_bottom"] };
+const MAIN_MARGINS = { row: ["margin-left", "margin-right"], col: ["margin-top", "margin-bottom"] };
 const MAIN_SIZE = { row: "width", col: "height" };
 
 /** Whether `node` (classes merged) takes a share of free space along `flow`: `grow`, `fill`, or a spacer with no size along it. */
@@ -1784,8 +1784,8 @@ function gridShape(e, path, out) {
   if (e.wrap) {
     out.push(err("grid", here(path), "this grid also has `wrap`", "`columns` already sets where the rows break", "Delete `wrap`"));
   }
-  if (e.justify === "space_between") {
-    out.push(err("grid", here(path), "this grid has `justify: space_between`", "its columns are already even, so there is nothing to spread", "Delete the `justify`"));
+  if (e.justify === "space-between") {
+    out.push(err("grid", here(path), "this grid has `justify: space-between`", "its columns are already even, so there is nothing to spread", "Delete the `justify`"));
   }
   return true;
 }
@@ -2331,18 +2331,18 @@ export function checkKindKeys(doc, problems) {
 /* What each motion kind the panel draws reads; a kind no panel draws yet keeps its own keys. */
 const MOTION_KEYS = { flow: ["kind", "value", "count"], reveal: ["kind"], none: ["kind"] };
 /* A bound value's range on the panel: whole numbers, its fraction cut. */
-const BOUND_SITES = { arc: [["value"]], bar: [["value"]], slider: [["value"]], line: [["needle", "value"], ["motion", "value"], ["poc_trend"]] };
+const BOUND_SITES = { arc: [["value"]], bar: [["value"]], slider: [["value"]], line: [["needle", "value"], ["motion", "value"], ["poc-trend"]] };
 
 /** A value the panel reads and does nothing with, where the key alone is one its kind reads. @req FMT-24 */
 export function checkDeadValues(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    const transition = n.transition_property;
-    if (transition === "stroke_color" || transition === "stroke_width") {
-      problems.push(warn("stroke-transition", here(path, { property: ["transition_property"] }), `this node eases \`${transition}\``,
+    const transition = n["transition-property"];
+    if (transition === "stroke-color" || transition === "stroke-width") {
+      problems.push(warn("stroke-transition", here(path, { property: ["transition-property"] }), `this node eases \`${transition}\``,
         "a line repaints its stroke at once, so nothing eases", "Ease `opacity`, or remove the transition"));
     }
-    if ("transition_duration" in n && !("transition_property" in n)) {
-      problems.push(warn("lone-duration", here(path, { property: ["transition_duration"] }), "this `transition_duration` names no `transition_property`",
+    if ("transition-duration" in n && !("transition-property" in n)) {
+      problems.push(warn("lone-duration", here(path, { property: ["transition-duration"] }), "this `transition-duration` names no `transition-property`",
         "nothing eases, and the time is never used", "Name the property it eases, or remove it"));
     }
     for (const key of isObj(n.motion) ? Object.keys(n.motion).filter((key) => !(MOTION_KEYS[n.motion.kind] ?? [key]).includes(key)) : []) {
@@ -2353,9 +2353,9 @@ export function checkDeadValues(doc, problems) {
       problems.push(err("flow-off-line", here(path, { property: ["motion"] }), `this ${n.type} has a \`flow\` motion`,
         "dots flow along a line alone, so the document is refused", "Move the motion onto the line it runs along"));
     }
-    if ("scroll_snap" in n && !("scroll" in n) && ![...nodeStyleNames(n)].some((name) => isObj(doc.classes?.[name]) && "scroll" in doc.classes[name])) {
-      problems.push(warn("lone-snap", here(path, { property: ["scroll_snap"] }), "this `scroll_snap` is on a node that does not scroll",
-        "it settles nothing", "Give the node `scroll`, or remove `scroll_snap`"));
+    if ("scroll-snap" in n && !("scroll" in n) && ![...nodeStyleNames(n)].some((name) => isObj(doc.classes?.[name]) && "scroll" in doc.classes[name])) {
+      problems.push(warn("lone-snap", here(path, { property: ["scroll-snap"] }), "this `scroll-snap` is on a node that does not scroll",
+        "it settles nothing", "Give the node `scroll`, or remove `scroll-snap`"));
     }
     for (const site of BOUND_SITES[n.type] || []) {
       const bound = site.reduce((value, part) => (isObj(value) ? value[part] : undefined), n);
@@ -2408,7 +2408,7 @@ function sceneFaceLevel(k, index) {
 }
 
 /** A `camera` group holds only 3D items, boxes and labels, within the panel's limits; a 3D item sits in one; a label is
- * placed by `at` outside one, by `position` in one, or lies flat in a solid's face with `lie`; a `hit_items` target
+ * placed by `at` outside one, by `position` in one, or lies flat in a solid's face with `lie`; a `hit-items` target
  * names a 3D item and takes a press.
  * @req UI-104 @req UI-136 */
 export function checkScene3d(doc, problems) {
@@ -2419,8 +2419,8 @@ export function checkScene3d(doc, problems) {
     if (SCENE_TYPES.has(n.type) && !scenes.some((s) => path.startsWith(s))) {
       problems.push(err("scene3d", here(path), `a ${n.type} is drawn only in a shapes group with a \`camera\``, "the document is refused", "Move it into a 3D scene's group", { ref: "UI-104" }));
     }
-    if (n.type === "label" && ("position" in n || "on_face" in n) && !scenes.some((s) => path.startsWith(s))) {
-      problems.push(err("scene3d", here(path, { property: ["position" in n ? "position" : "on_face"] }), "a label is placed by `position` or `on_face` only in a shapes group with a `camera`", "the panel centres it on `at`", "Place it with `at`, or move it into a 3D scene", { ref: "UI-130" }));
+    if (n.type === "label" && ("position" in n || "on-face" in n) && !scenes.some((s) => path.startsWith(s))) {
+      problems.push(err("scene3d", here(path, { property: ["position" in n ? "position" : "on-face"] }), "a label is placed by `position` or `on-face` only in a shapes group with a `camera`", "the panel centres it on `at`", "Place it with `at`, or move it into a 3D scene", { ref: "UI-130" }));
     }
     if (n.type !== "shapes" || !isObj(n.camera)) continue;
     const sum = { items: 0, vertices: 0, faces: 0 }, ramps = new Set();
@@ -2428,17 +2428,17 @@ export function checkScene3d(doc, problems) {
       if (!SCENE_TYPES.has(k.type) && k.type !== "box" && k.type !== "label") {
         problems.push(err("scene3d", here(`${path}/${i}`), `a 3D scene draws cuboid, prism, extrusion, face, polyline, box and label, not ${k.type}`, "the panel leaves it out", "Draw it as one of those, or in a group of its own", { ref: "UI-104" }));
       }
-      if (k.type === "label" && "on_face" in k) {
-        problems.push(err("scene3d", here(`${path}/${i}`, { property: ["on_face"] }), "a top-level label has no solid whose face it shows with", "the panel ignores `on_face`", "Make it a solid's child, or remove `on_face`", { ref: "UI-130" }));
+      if (k.type === "label" && "on-face" in k) {
+        problems.push(err("scene3d", here(`${path}/${i}`, { property: ["on-face"] }), "a top-level label has no solid whose face it shows with", "the panel ignores `on-face`", "Make it a solid's child, or remove `on-face`", { ref: "UI-130" }));
       }
       const faces = k.cast ? 0 : { cuboid: 5, prism: 2, extrusion: Math.min((k.points || []).length, 16) + 2 }[k.type] ?? 0;
       (SCENE_SOLIDS.has(k.type) ? k.children || [] : []).forEach((d, j) => {
-        if (d.type === "label" && d.on_face >= faces) {
-          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["on_face"] }), `face ${d.on_face} is past this ${k.type}'s ${faces} faces`, "the panel ignores `on_face`", `Name a face below ${faces}`, { ref: "UI-130" }));
-        } else if (d.type === "label" && d.lie && Number.isInteger(d.on_face) && sceneFaceCorners(k, d.on_face) !== 4) {
-          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["lie"] }), `face ${d.on_face} of this ${k.type} has ${sceneFaceCorners(k, d.on_face)} corners, not 4`, "the panel leaves the text undrawn", "Lie the text on a cuboid, a prism, or an extrusion's side, or remove `lie`", { ref: "UI-136" }));
-        } else if (d.type === "label" && d.lie && sceneFaceLevel(k, d.on_face)) {
-          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["lie"] }), `face ${d.on_face} of this ${k.type} is level, with no "up" of its own`, "the panel leaves the text undrawn", "Lie the text on a side face, not the top", { ref: "UI-136" }));
+        if (d.type === "label" && d["on-face"] >= faces) {
+          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["on-face"] }), `face ${d["on-face"]} is past this ${k.type}'s ${faces} faces`, "the panel ignores `on-face`", `Name a face below ${faces}`, { ref: "UI-130" }));
+        } else if (d.type === "label" && d.lie && Number.isInteger(d["on-face"]) && sceneFaceCorners(k, d["on-face"]) !== 4) {
+          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["lie"] }), `face ${d["on-face"]} of this ${k.type} has ${sceneFaceCorners(k, d["on-face"])} corners, not 4`, "the panel leaves the text undrawn", "Lie the text on a cuboid, a prism, or an extrusion's side, or remove `lie`", { ref: "UI-136" }));
+        } else if (d.type === "label" && d.lie && sceneFaceLevel(k, d["on-face"])) {
+          problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["lie"] }), `face ${d["on-face"]} of this ${k.type} is level, with no "up" of its own`, "the panel leaves the text undrawn", "Lie the text on a side face, not the top", { ref: "UI-136" }));
         }
       });
       sceneCount(k, sum);
@@ -2450,10 +2450,10 @@ export function checkScene3d(doc, problems) {
         problems.push(err("scene3d", here(at, { property: ["points"] }), "this polyline has one point and no `lead`", "nothing is drawn", "Give it a second point, or a `lead`", { ref: "UI-104" }));
       }
       if (k.type === "label" && "at" in k) {
-        problems.push(err("scene3d", here(at, { property: ["at"] }), "a label in a 3D scene is placed by `position`, not `at`", "the panel ignores `at`", "Give it a `position`, or `on_face` on a solid", { ref: "UI-130" }));
+        problems.push(err("scene3d", here(at, { property: ["at"] }), "a label in a 3D scene is placed by `position`, not `at`", "the panel ignores `at`", "Give it a `position`, or `on-face` on a solid", { ref: "UI-130" }));
       }
-      if (k.type === "label" && k.lie && !("on_face" in k)) {
-        problems.push(err("scene3d", here(at, { property: ["lie"] }), "this label has no face to lie on", "the panel draws it upright at the origin instead", "Give it `on_face` on a solid, or remove `lie`", { ref: "UI-136" }));
+      if (k.type === "label" && k.lie && !("on-face" in k)) {
+        problems.push(err("scene3d", here(at, { property: ["lie"] }), "this label has no face to lie on", "the panel draws it upright at the origin instead", "Give it `on-face` on a solid, or remove `lie`", { ref: "UI-136" }));
       }
       if (k.type === "label" && k.lie && "position" in k) {
         problems.push(err("scene3d", here(at, { property: ["position"] }), "a label that lies on a face takes its quad from that face, not `position`", "the panel ignores `position`", "Remove `position`, or remove `lie`", { ref: "UI-136" }));
@@ -2474,11 +2474,11 @@ export function checkScene3d(doc, problems) {
     }
   }
   for (const [path, n] of walkDoc(doc)) {
-    if (!("hit_items" in n)) continue;
-    const at = here(path, { property: ["hit_items"] }), on = n.on || {};
-    if (!("tap" in on || "hold" in on || "drag" in n)) problems.push(err("scene3d", at, "this node has `hit_items` and takes no press", "there is nothing to aim", "Add on.tap, on.hold or a drag, or remove `hit_items`", { ref: "UI-104" }));
-    if ("hit" in n || "zone" in n || n.drag?.zone) problems.push(err("scene3d", at, "this node has `hit_items` beside a `hit` shape or a touch zone", "the 3D items are its whole touch area", "Remove the `hit` or the zone", { ref: "UI-104" }));
-    for (const id of [n.hit_items].flat().filter((x) => !items.has(x))) {
+    if (!("hit-items" in n)) continue;
+    const at = here(path, { property: ["hit-items"] }), on = n.on || {};
+    if (!("tap" in on || "hold" in on || "drag" in n)) problems.push(err("scene3d", at, "this node has `hit-items` and takes no press", "there is nothing to aim", "Add on.tap, on.hold or a drag, or remove `hit-items`", { ref: "UI-104" }));
+    if ("hit" in n || "zone" in n || n.drag?.zone) problems.push(err("scene3d", at, "this node has `hit-items` beside a `hit` shape or a touch zone", "the 3D items are its whole touch area", "Remove the `hit` or the zone", { ref: "UI-104" }));
+    for (const id of [n["hit-items"]].flat().filter((x) => !items.has(x))) {
       problems.push(err("scene3d", at, `'${id}' is no 3D item's id`, "a press here lands nowhere", "Name a cuboid, prism, extrusion, face or box in a `camera` group", { ref: "UI-104" }));
     }
   }
@@ -2660,19 +2660,19 @@ function checkLineShapes(doc, problems) {
   }
 }
 
-/* `poc_trend` reads its own `min`/`max`, beside `value`, not the value binding's - unlike `needle` and
+/* `poc-trend` reads its own `min`/`max`, beside `value`, not the value binding's - unlike `needle` and
  * `arc`, which read a bound range off the binding itself (resolve_bound_range(), lumilang_build.inc). A
  * document that puts them on the binding gets the trend's 0..100 default and a flat trace. */
 function checkTrendValueRange(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    if (n.type !== "line" || !isObj(n.poc_trend) || !isObj(n.poc_trend.value)) continue;
-    const found = ["min", "max"].filter((k) => k in n.poc_trend.value);
+    if (n.type !== "line" || !isObj(n["poc-trend"]) || !isObj(n["poc-trend"].value)) continue;
+    const found = ["min", "max"].filter((k) => k in n["poc-trend"].value);
     if (!found.length) continue;
     const named = found.length === 2 ? "`min` and `max`" : `\`${found[0]}\``;
-    problems.push(warn("trend-range", here(path, { property: ["poc_trend", "value"] }),
+    problems.push(warn("trend-range", here(path, { property: ["poc-trend", "value"] }),
       `this trend's value binding has ${named}`,
-      "`poc_trend` reads its own `min`/`max`, so the trace stays flat at its default range",
-      `Move ${named} onto \`poc_trend\` itself, beside \`value\``));
+      "`poc-trend` reads its own `min`/`max`, so the trace stays flat at its default range",
+      `Move ${named} onto \`poc-trend\` itself, beside \`value\``));
   }
 }
 
@@ -2686,7 +2686,7 @@ function checkLineStyleRefs(doc, problems) {
     }
   }
   for (const [name, body] of Object.entries(doc.classes || {})) {
-    const keys = LINE_KEYS.filter((k) => k in body && !(k === "fill_color" && "fill_pattern" in body));   /* a pattern's ink is a box's */
+    const keys = LINE_KEYS.filter((k) => k in body && !(k === "fill-color" && "fill-pattern" in body));   /* a pattern's ink is a box's */
     if (keys.length && !lineClasses.has(name)) {
       problems.push(styleFinding(info, "line", name, `sets ${keys.join(", ")}, and no line or polygon uses it`,
         "those properties do nothing", "Delete them, or use the class on a line"));
@@ -2742,8 +2742,8 @@ function checkLinePoints(doc, problems) {
       problems.push(err("budget", here(path), `this shape has ${total} points, past the panel's ${LUMILANG_POINTS_MAX_EXPANDED}`, "the document is refused",
         `Use ${LUMILANG_POINTS_MAX_EXPANDED} points or fewer, or split it into shapes`));
     }
-    if (n.type === "line" && lineStyleHas(doc, n, "fill_color")) {
-      problems.push(warn("line", here(path), "this line gets a `fill_color`", "a line is an open stroke and never fills", "Make it a polygon to fill it", { ref: "UI-50" }));
+    if (n.type === "line" && lineStyleHas(doc, n, "fill-color")) {
+      problems.push(warn("line", here(path), "this line gets a `fill-color`", "a line is an open stroke and never fills", "Make it a polygon to fill it", { ref: "UI-50" }));
     }
   }
 }
@@ -2804,19 +2804,19 @@ export function checkLine(doc, problems) {
 export function checkGrad(doc, problems) {
   const fillClasses = classesOf(doc, "bar", "slider");
   for (const [name, body] of Object.entries(doc.classes || {})) {
-    if ("gradient_direction" in body && !("gradient_to" in body)) {
-      problems.push(styleFinding(warn, "gradient", name, "sets `gradient_direction` and no `gradient_to`", "with no far colour, no gradient is drawn", "Add `gradient_to`"));
+    if ("gradient-direction" in body && !("gradient-to" in body)) {
+      problems.push(styleFinding(warn, "gradient", name, "sets `gradient-direction` and no `gradient-to`", "with no far colour, no gradient is drawn", "Add `gradient-to`"));
     }
-    if ("gradient_to" in body && !("background_color" in body) && !fillClasses.has(name)) {
-      problems.push(styleFinding(warn, "gradient", name, "sets `gradient_to` and no `background_color`", "the gradient has no near colour to start from", "Add `background_color`"));
+    if ("gradient-to" in body && !("background-color" in body) && !fillClasses.has(name)) {
+      problems.push(styleFinding(warn, "gradient", name, "sets `gradient-to` and no `background-color`", "the gradient has no near colour to start from", "Add `background-color`"));
     }
   }
 }
 
 // --- procedural fill (UI-134) ---------------------------------------------------
 
-const PATTERN_PARAMS = ["fill_level", "fill_pitch", "fill_angle", "fill_jitter", "fill_alpha", "fill_count"];
-const FILL_KEYS = ["gradient_shape", "gradient_via", "gradient_via_at", "fill_dither", "fill_grain", "fill_seed", "fill_pattern", ...PATTERN_PARAMS];
+const PATTERN_PARAMS = ["fill-level", "fill-pitch", "fill-angle", "fill-jitter", "fill-alpha", "fill-count"];
+const FILL_KEYS = ["gradient-shape", "gradient-via", "gradient-via-at", "fill-dither", "fill-grain", "fill-seed", "fill-pattern", ...PATTERN_PARAMS];
 
 /* A class's keys read together: its own, then each size class's patch over them. */
 function paintViews(body) {
@@ -2829,24 +2829,24 @@ function paintViews(body) {
 
 function checkFillKeys(name, where, v, problems) {
   const say = (what, why, fix) => problems.push(styleFinding(warn, "fill", name, `${what}${where}`, why, fix));
-  const ramp = "gradient_to" in v;
-  const shaped = v.gradient_shape === "radial" || v.gradient_shape === "conic";
-  if (("gradient_via" in v || shaped || "fill_dither" in v) && !ramp) {
-    const key = "gradient_via" in v ? "gradient_via" : shaped ? "gradient_shape" : "fill_dither";
-    say(`sets \`${key}\` and no \`gradient_to\``, "a ramp with one end draws flat", "Add `gradient_to`");
+  const ramp = "gradient-to" in v;
+  const shaped = v["gradient-shape"] === "radial" || v["gradient-shape"] === "conic";
+  if (("gradient-via" in v || shaped || "fill-dither" in v) && !ramp) {
+    const key = "gradient-via" in v ? "gradient-via" : shaped ? "gradient-shape" : "fill-dither";
+    say(`sets \`${key}\` and no \`gradient-to\``, "a ramp with one end draws flat", "Add `gradient-to`");
   }
-  if ("gradient_via_at" in v && !("gradient_via" in v)) {
-    say("sets `gradient_via_at` and no `gradient_via`", "the stop it places does not exist", "Add `gradient_via`");
+  if ("gradient-via-at" in v && !("gradient-via" in v)) {
+    say("sets `gradient-via-at` and no `gradient-via`", "the stop it places does not exist", "Add `gradient-via`");
   }
-  if ("fill_seed" in v && !v.fill_grain && !("fill_pattern" in v)) say("sets `fill_seed` and no `fill_grain`", "nothing is grained, so the seed is unused", "Add `fill_grain`");
+  if ("fill-seed" in v && !v["fill-grain"] && !("fill-pattern" in v)) say("sets `fill-seed` and no `fill-grain`", "nothing is grained, so the seed is unused", "Add `fill-grain`");
   const absent = PATTERN_PARAMS.filter((k) => k in v);
-  if (absent.length && !("fill_pattern" in v)) {
-    say(`sets \`${absent[0]}\` and no \`fill_pattern\``, "there are no marks to size", "Add `fill_pattern`");
-  } else if ("fill_angle" in v && !["lines", "grid", "streaks"].includes(v.fill_pattern)) {
-    say(`sets \`fill_angle\` on \`${v.fill_pattern}\``, "only lines, grid and streaks have a direction", "Remove `fill_angle`");
+  if (absent.length && !("fill-pattern" in v)) {
+    say(`sets \`${absent[0]}\` and no \`fill-pattern\``, "there are no marks to size", "Add `fill-pattern`");
+  } else if ("fill-angle" in v && !["lines", "grid", "streaks"].includes(v["fill-pattern"])) {
+    say(`sets \`fill-angle\` on \`${v["fill-pattern"]}\``, "only lines, grid and streaks have a direction", "Remove `fill-angle`");
   }
-  if (FILL_KEYS.some((k) => k in v) && !("background_color" in v) && !ramp) {   /* a ramp with no near colour is checkGrad's */
-    say("paints a fill and sets no `background_color`", "the fill has no near colour to start from", "Add `background_color`");
+  if (FILL_KEYS.some((k) => k in v) && !("background-color" in v) && !ramp) {   /* a ramp with no near colour is checkGrad's */
+    say("paints a fill and sets no `background-color`", "the fill has no near colour to start from", "Add `background-color`");
   }
 }
 
@@ -2865,7 +2865,7 @@ function shadowView(doc, n) {
   const styles = doc.classes || {};
   for (const body of [...[...nodeStyleNames(n)].map((name) => styles[name]), n.style]) {
     if (body && typeof body === "object") for (const key of SHADOW_KEYS) if (key in body) view[key] = body[key];
-    if (body && Object.values(body.when || {}).some((patch) => patch && "shadow_opacity" in patch)) view.patched_opacity = true;
+    if (body && Object.values(body.when || {}).some((patch) => patch && "shadow-opacity" in patch)) view.patched_opacity = true;
   }
   return view;
 }
@@ -2899,8 +2899,8 @@ export function checkShadow(doc, problems) {
         problems.push(info("shadow", at, "this polygon is not convex", "its shadow follows the convex hull of its points", "Split it into convex polygons to shadow each"));
       }
     }
-    if (view.shadow_opacity === 0 && !view.patched_opacity) {
-      problems.push(info("shadow", at, "this shadow has `shadow_opacity` 0", "it draws nothing, and its node is still charged the shadow's pool bytes", "Remove the shadow keys, or give it an opacity"));
+    if (view["shadow-opacity"] === 0 && !view.patched_opacity) {
+      problems.push(info("shadow", at, "this shadow has `shadow-opacity` 0", "it draws nothing, and its node is still charged the shadow's pool bytes", "Remove the shadow keys, or give it an opacity"));
     }
     if (["label", "arc", "image", "scale"].includes(n.type)) {
       const what = n.type === "label" ? "the box the text sits in, not its glyphs" : `its box's rounded rectangle, not the ${n.type}'s own outline`;
@@ -2919,8 +2919,8 @@ const EASE_PROPS = lumilangSchema.$defs.ease.oneOf[1].properties;
 function easeShapeOk(e) {
   if (e === "follow") return true;
   if (typeof e !== "object" || e === null || Array.isArray(e)) return false;
-  const tf = EASE_PROPS.timing_function, d = EASE_PROPS.duration;
-  return Object.entries(e).every(([k, v]) => (k === "timing_function" ? tf.enum.includes(v)
+  const tf = EASE_PROPS["timing-function"], d = EASE_PROPS.duration;
+  return Object.entries(e).every(([k, v]) => (k === "timing-function" ? tf.enum.includes(v)
     : k === "duration" && Number.isInteger(v) && v >= d.minimum && v <= d.maximum));
 }
 
@@ -2949,8 +2949,8 @@ export function checkEase(doc, problems) {
     const key = keys[keys.length - 1];
     const n = easeSlots(keys, parent, mult);
     if (!easeShapeOk(binding.ease)) {
-      problems.push(err("schema", at, "this `ease` is neither \"follow\" nor {timing_function, duration}", "the document is refused",
-        `Write "follow", or a duration up to ${EASE_PROPS.duration.maximum} ms and a timing_function`));
+      problems.push(err("schema", at, "this `ease` is neither \"follow\" nor {timing-function, duration}", "the document is refused",
+        `Write "follow", or a duration up to ${EASE_PROPS.duration.maximum} ms and a timing-function`));
       continue;
     }
     if (n === null) {
@@ -2972,7 +2972,7 @@ export function checkEase(doc, problems) {
 
 // --- drag (UI-57) -------------------------------------------------------------
 
-const DRAG_EVENTS = ["drag", "drag_end", "drag_cancel"];
+const DRAG_EVENTS = ["drag", "drag-end", "drag-cancel"];
 const DRAG_PARTS = ["x", "y", "angle", "radius"];
 // panel/main/lumilang_expr.h's LUMIEXPR_NAME_LEN - 1: the longest key local state keeps.
 const DRAG_KEY_MAX = 15;
@@ -3031,11 +3031,11 @@ function checkDragZone(path, drag, problems) {
   const at = here(path, { property: ["drag"] });
   const ring = drag.zone?.ring;
   const polar = "angle" in drag || "radius" in drag;
-  if ("min_radius" in drag && drag.min_radius >= (drag.max_radius ?? 50)) {
-    problems.push(err("drag", at, "the drag's min_radius is not below its max_radius", "no finger position falls inside", "Make min_radius smaller than max_radius"));
+  if ("min-radius" in drag && drag["min-radius"] >= (drag["max-radius"] ?? 50)) {
+    problems.push(err("drag", at, "the drag's min-radius is not below its max-radius", "no finger position falls inside", "Make min-radius smaller than max-radius"));
   }
-  if (ring && ("min_radius" in drag || "max_radius" in drag)) {
-    problems.push(err("drag", at, "the drag has both zone.ring and min_radius/max_radius", "they set the same ring twice", "Keep zone.ring, in millimetres"));
+  if (ring && ("min-radius" in drag || "max-radius" in drag)) {
+    problems.push(err("drag", at, "the drag has both zone.ring and min-radius/max-radius", "they set the same ring twice", "Keep zone.ring, in millimetres"));
   }
   if (ring && !polar) problems.push(err("drag", at, "the drag has a zone.ring and no angle or radius part", "only those parts read the ring", "Remove zone.ring, or drag by angle or radius"));
   const [inner, outer] = [ring?.inner, ring?.outer];
@@ -3088,7 +3088,7 @@ const FAST_PATCH_ENTRY_BYTES = 12;
 const FAST_PATCH_NOTE = 48;
 const SIZE_KEYS = new Set(["width", "height"]);
 const NOT_PATCHED = new Set(["type", "id", "children", "class", "when", "drag", "each", "on", "binding", "style", "at", "points"]);
-const NESTED_VALUES = ["needle", "motion", "poc_trend"];
+const NESTED_VALUES = ["needle", "motion", "poc-trend"];
 
 /* Whether a value reads state: a `$` key, or an `expr` naming more than i and total. */
 function readsState(v) {
@@ -3317,7 +3317,7 @@ function gateMap(doc, cls) {
     if (p.type === "shapes") return;
     const sizes = {}, hug = {};
     for (const [i, axis] of ["width", "height"].entries()) {
-      const kind = axisKind(p, axis, ctx.pflow), min = p[`min_${axis}`];
+      const kind = axisKind(p, axis, ctx.pflow), min = p[`min-${axis}`];
       const cross = (ctx.pflow === "col" && i === 0) || (ctx.pflow === "row" && i === 1);
       const floored = min === "hug" || (min === undefined && cross && ctx.hug[i] && kind === "pct100" && !isObj(p[axis]));
       sizes[axis] = kind !== "content" && !floored;
@@ -3373,24 +3373,24 @@ function checkFingerHidden(doc, problems) {
 export function checkLayers(doc, problems) {
   (doc.layers || []).forEach((layer, i) => {
     const at = here(`layers/${i}`);
-    const dismiss = layer.dismiss ?? "tap_outside";
+    const dismiss = layer.dismiss ?? "tap-outside";
     const hasTap = [...walk(layer.root)].some(([, n]) => "tap" in (n.on || {}));
     if (dismiss === "button" && !hasTap) {
       problems.push(err("layer", at, "this layer closes by a button, and nothing in it has on.tap", "nothing can close it", "Add a button with on.tap inside it"));
     }
-    if (dismiss === "tap_outside" && !("dismiss" in (layer.on || {}))) {
+    if (dismiss === "tap-outside" && !("dismiss" in (layer.on || {}))) {
       problems.push(err("layer", at, "this layer closes by a tap outside it, and has no on.dismiss", "the tap would tell no one to close it", "Add on.dismiss to the layer"));
     }
     if (!(layer.hidden && typeof layer.hidden === "object")) {
       problems.push(info("layer", at, "this layer's `hidden` reads no state", `it is always ${layer.hidden ? "hidden" : "shown"}`, "Bind `hidden` to a state key to open and close it"));
     }
     if (isObj(layer.root) && !paintsGround(doc, layer.root)) {
-      problems.push(warn("layer-ground", here(`layers/${i}/root`), "this layer's root has no `background_color`", "its content sits straight on the dimmed scrim", "Give the layer's root a `background_color`"));
+      problems.push(warn("layer-ground", here(`layers/${i}/root`), "this layer's root has no `background-color`", "its content sits straight on the dimmed scrim", "Give the layer's root a `background-color`"));
     }
   });
 }
 
-/* Types that paint a fill of their own with no `background_color`. */
+/* Types that paint a fill of their own with no `background-color`. */
 const SELF_PAINTED = new Set(["button", "image"]);
 
 /* Whether a layer's root paints the ground under its content: a fill in any style it takes, or in a component's
@@ -3399,7 +3399,7 @@ function paintsGround(doc, root, depth = 0) {
   const def = componentOf(doc, root, NODE_TYPES);
   if (def) return !(depth < MAX_DEPTH && isObj(def.root)) || paintsGround({ ...doc, classes: { ...ownClasses(def), ...doc.classes } }, def.root, depth + 1);
   if (!NODE_TYPES.has(root.type) || SELF_PAINTED.has(root.type)) return true;
-  return [...nodeStyleNames(root)].some((name) => isObj(doc.classes?.[name]) && "background_color" in doc.classes[name]);
+  return [...nodeStyleNames(root)].some((name) => isObj(doc.classes?.[name]) && "background-color" in doc.classes[name]);
 }
 
 // --- swipe ------------------------------------------------------------------
@@ -3473,7 +3473,7 @@ const FONT_PX = W.font_px;
 const COST = W.cost;
 /** Per display class that animates: how much motion may run at once. */
 export const MOTION_BUDGET = W.budget;
-const COLOUR_PROPS = new Set(["background_color", "color", "tint", "border_color", "arc_color", "track_color"]);
+const COLOUR_PROPS = new Set(["background-color", "color", "tint", "border-color", "arc-color", "track-color"]);
 const SHAPE_TYPES = new Set(["polygon", "line"]);
 const BENCH = "benchmarks/icon-spin-rotation.yml";
 const MOTION_TRIGGERS = ["tap", "hold", "change"];
@@ -3528,7 +3528,7 @@ export function checkWhileShape(doc, problems) {
 /** Every `on` key the schema names, by what starts it; `$`/`expr` or a key missing here makes a watcher. @req FMT-16 */
 export const TRIGGERS = {
   tap: "input", hold: "input", repeat: "input", change: "input", submit: "input", dismiss: "input", swipe: "input",
-  drag: "input", drag_end: "input", drag_cancel: "input", threshold: "input",
+  drag: "input", "drag-end": "input", "drag-cancel": "input", threshold: "input",
 };
 
 /** Only an input runs an action: one on a watcher could start itself again. Returns the paths it spoke for. @req FMT-16 */
@@ -4234,8 +4234,8 @@ export function check(notes, opts = {}) {
   if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
     "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
   const snake = snakeCount(written);
-  if (snake.nodes) found.push(info("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} style key${snake.keys === 1 ? "" : "s"} in snake_case`,
-    "style keys are kebab-case on a node, such as `background-color`, and snake_case is read for now", "Run `lumilangcheck --fix`, or write the keys in kebab-case"));
+  if (snake.nodes) found.push(info("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
+    "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Run `lumilangcheck --fix`"));
   return found;
 }
 

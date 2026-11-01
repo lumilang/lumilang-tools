@@ -10,7 +10,7 @@
   ],
   "classes": {
     "card": {
-      "background_color": "surface_3"
+      "background-color": "surface-3"
     }
   },
   "meta": {
