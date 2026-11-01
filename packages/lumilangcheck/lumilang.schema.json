@@ -5459,6 +5459,10 @@
         "max_angle": {
           "type": "number",
           "description": "Where the gesture range ends."
+        },
+        "travel": {
+          "$ref": "#/$defs/length",
+          "description": "`mode: relative` only: the arc the fingertip moves along round the centre to take the value from min to max, wherever on the knob it circles and whatever the node's size; it replaces the gesture range min_angle/max_angle state. Default: that gesture range, in degrees."
         }
       }
     },
@@ -5511,6 +5515,10 @@
         "ease": {
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
+        },
+        "travel": {
+          "$ref": "#/$defs/length",
+          "description": "`mode: relative` only: the finger distance straight out from the centre that moves the value from min to max, whatever the node's size. Default: the ring's width."
         }
       }
     },
@@ -5524,7 +5532,7 @@
             "absolute",
             "relative"
           ],
-          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min, an angle part's 270 degrees unless min_angle/max_angle say otherwise, a linear part's `travel`."
+          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min, an angle part's 270 degrees unless min_angle/max_angle say otherwise, or any part's `travel`."
         },
         "min_radius": {
           "type": "number",
