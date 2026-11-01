@@ -17,6 +17,21 @@ assert.equal(rule(page({ type: "row", width: "fill", children: [{ type: "box", g
 assert.equal(rule(page({ type: "row", width: "fill", children: [{ type: "box", grow: 1, height: 10, margin_top: "1mm" }, label("b")] }), "margin").length, 0,
   "across a growing child's main axis");
 
+// A sized spacer and a sized box share one rule; only a spacer with no size along its flow grows.
+const inRow = (child) => rule(page({ type: "row", width: "fill", height: 40, children: [child, label("b")] }), "margin").length;
+const inCol = (child) => rule(page({ type: "col", width: "fill", height: 40, children: [child, label("b")] }), "margin").length;
+assert.equal(inRow({ type: "spacer", margin_left: "1mm" }), 1, "a spacer with no size grows along its row");
+assert.equal(inCol({ type: "spacer", margin_top: "1mm" }), 1, "and along its col");
+assert.equal(inRow({ type: "spacer", grow: 0, margin_left: "1mm" }), 1, "`grow: 0` does not stop it: the engine grows it anyway");
+assert.equal(inRow({ type: "spacer", margin_top: "1mm" }), 0, "across its row it keeps the margin");
+for (const type of ["spacer", "box"]) {
+  assert.equal(inRow({ type, width: "5mm", margin_left: "1mm" }), 0, `a ${type} with a width keeps its margin along a row`);
+  assert.equal(inCol({ type, height: "5mm", margin_top: "1mm" }), 0, `a ${type} with a height keeps its margin along a col`);
+  assert.equal(inRow({ type, width: "fill", margin_left: "1mm" }), 1, `a ${type} that fills its row grows`);
+  assert.equal(inRow({ type, width: "5mm", grow: 1, margin_left: "1mm" }), 1, `a ${type} with \`grow\` grows`);
+}
+assert.equal(inRow({ type: "spacer", height: "5mm", margin_left: "1mm" }), 1, "a height does not size a spacer along its row");
+
 // --- the CSS shorthand --------------------------------------------------------------------------------
 
 const shorthand = page({ type: "row", width: "fill", children: [{ ...label("a"), margin: "1mm 2mm" }, label("b")] });

@@ -1627,11 +1627,12 @@ export const MARGIN_KEYS = ["margin", "margin_top", "margin_right", "margin_bott
 const MAIN_MARGINS = { row: ["margin_left", "margin_right"], col: ["margin_top", "margin_bottom"] };
 const MAIN_SIZE = { row: "width", col: "height" };
 
-/** Whether `node` (classes merged) takes a share of free space along `flow`: `grow`, `fill`, or a spacer. */
+/** Whether `node` (classes merged) takes a share of free space along `flow`: `grow`, `fill`, or a spacer with no size along it. */
 function growsAlong(node, flow) {
-  if (node.type === "spacer") return true;
+  const size = node[MAIN_SIZE[flow]];
+  if (node.type === "spacer" && size == null) return true;
   if (node.grow != null) return node.grow > 0;
-  return node[MAIN_SIZE[flow]] === "fill";
+  return size === "fill";
 }
 
 /** The margin keys a node states, on itself, in a class it names or in a size-class patch. */
