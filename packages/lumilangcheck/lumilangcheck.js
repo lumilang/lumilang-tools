@@ -3026,7 +3026,7 @@ function checkDragRelease(path, drag, problems) {
 /* A length's millimetres, or null for device pixels: two lengths compare only in one unit. */
 const mmOf = (v) => (typeof v === "string" ? parseFloat(v) : null);
 
-/* The ring and `travel`: one spelling of the ring, on a polar drag, running outwards; travel only where it is read. */
+/* The ring and `travel`: one spelling of the ring, on a polar drag, running outwards; travel only in relative mode, where the engine reads it. */
 function checkDragZone(path, drag, problems) {
   const at = here(path, { property: ["drag"] });
   const ring = drag.zone?.ring;
@@ -3043,8 +3043,9 @@ function checkDragZone(path, drag, problems) {
       && (mmOf(inner) ?? inner) >= (mmOf(outer) ?? outer)) {
     problems.push(err("drag", at, `the ring's inner edge ${inner} is not inside its outer edge ${outer}`, "the ring is empty", "Make inner smaller than outer"));
   }
-  for (const part of ["x", "y"].filter((p) => drag[p]?.travel !== undefined && drag.mode !== "relative")) {
-    problems.push(err("drag", here(path, { property: ["drag", part] }), `drag.${part} has \`travel\` and the drag is not relative`, "an absolute drag maps the node's own width", "Set `mode: relative`, or remove `travel`"));
+  const absoluteMaps = { x: "the node's own width", y: "the node's own height", angle: "the finger's own angle: there is no distance to state", radius: "the finger's own distance from the centre" };
+  for (const part of DRAG_PARTS.filter((p) => drag[p]?.travel !== undefined && drag.mode !== "relative")) {
+    problems.push(err("drag", here(path, { property: ["drag", part] }), `drag.${part} has \`travel\` and the drag is not relative`, `an absolute drag maps ${absoluteMaps[part]}`, "Set `mode: relative`, or remove `travel`"));
   }
 }
 

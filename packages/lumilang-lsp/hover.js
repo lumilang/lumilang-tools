@@ -179,8 +179,9 @@ const DRAG_AXIS = {
 /* The gesture range a drag part reads over, in words. */
 function dragRange(part, p, drag) {
   const ring = drag.zone?.ring;
+  if (p.travel && drag.mode === "relative") return `${p.travel} of finger travel${part === "angle" ? " along the circle" : ""}`;
   if (part === "radius") return `radius ${ring?.inner ?? drag.min_radius ?? DEAD_ZONE} to ${ring?.outer ?? drag.max_radius ?? (ring ? "the box's edge" : 50)}`;
-  if (part !== "angle") return p.travel && drag.mode === "relative" ? `${p.travel} of finger travel` : "the box";
+  if (part !== "angle") return "the box";
   const full = p.min_angle === undefined || p.min_angle === p.max_angle;
   if (full) return drag.mode === "relative" ? "270° of turn" : "a full turn";
   return `${p.min_angle}° to ${p.max_angle}°, clockwise`;
