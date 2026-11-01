@@ -6,6 +6,7 @@ import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangname
 import { hitBytes, hitFaults } from "./hitshape.js";
 import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
+import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf } from "./fixops.js";
@@ -4220,7 +4221,21 @@ export function checkText(text, opts = {}) {
  * `icons` (a provider's icon list, `[{name, w, h}]`, so the names an `icons.provider` serves are checked). */
 export function check(notes, opts = {}) {
   const written = dropNotes(notes);
-  return withFixOps(written, checkRaw(written, opts.state ? { ...opts, state: dropNotes(opts.state) } : opts));
+  const lift = liftPaint(written);
+  const state = opts.state ? { ...opts, state: dropNotes(opts.state) } : opts;
+  const found = [...keepApplicable(written, lift.problems.map(({ rule, path, property, what, why, fix, to }) => {
+    const finding = err(rule, here(path, { property }), what, why, fix);
+    const from = to ? pointerOfPath(written, path, property) : null;   // a misspelt paint key is its kebab-case word: moved in place, nothing else changes
+    return from ? { ...finding, fix_ops: [{ op: "move", from, path: `${from.slice(0, from.lastIndexOf("/"))}/${to}` }], fix_safe: true } : finding;
+  })),
+    ...withFixOps(lift.doc, checkRaw(lift.doc, state)).map((f) => unrename(unlift(f, lift.lifted), lift.renames))];
+  const { nodes, keys, first } = styleCount(written);
+  if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
+    "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
+  const snake = snakeCount(written);
+  if (snake.nodes) found.push(info("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} style key${snake.keys === 1 ? "" : "s"} in snake_case`,
+    "style keys are kebab-case on a node, such as `background-color`, and snake_case is read for now", "Run `lumilangcheck --fix`, or write the keys in kebab-case"));
+  return found;
 }
 
 /** Each finding that names its fix (`fixLater`) as a ready doc_patch operation on `doc`, `fix_ops`, with `fix_safe` where the change cannot alter what was meant; an operation that does not apply to `doc` is dropped. */
@@ -4237,8 +4252,6 @@ function withFixOps(doc, findings) {
     return { ...rest, fix_ops: ops, fix_safe: [fixLater].flat().every((later) => later.safe === true) };
   });
   return isObj(doc) ? keepApplicable(doc, kept) : kept;
-  const found = checkRaw(written, opts.state ? { ...opts, state: dropNotes(opts.state) } : opts);
-  return isObj(written) ? keepApplicable(written, found) : found;
 }
 
 /* `written` has no notes and `opts.state` none: check() strips them once. */

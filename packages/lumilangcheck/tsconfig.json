@@ -9,6 +9,7 @@
     "lumiexpr.js",
     "lumilangwalk.js",
     "lumilangexpand.js",
+    "paintonnode.js",
     "lumilangnames.js",
     "schemacheck.js",
     "lumilangwords.js",

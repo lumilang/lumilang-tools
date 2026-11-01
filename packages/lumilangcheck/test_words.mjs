@@ -61,11 +61,9 @@ const errorsOf = (doc) => check(doc, { state }).filter((f) => f.severity === "er
 const CASES = [
   ["a typo is a near word", (d) => { delete kid(d, 0).text; kid(d, 0).txet = "x"; }, { fix: "Did you mean \"text\"?", ops: [{ op: "move", from: "/root/children/0/txet", path: "/root/children/0/text" }], safe: false }],
   ["a typo of a key already set is a repeat", (d) => { kid(d, 0).txet = "x"; }, { fix: "Remove it, since `text` is already set" }],
-  ["a kebab key is its snake_case form", (d) => { d.classes.btn["text-align"] = "center"; }, { fix: "Write `text_align`", ops: [{ op: "move", from: "/classes/btn/text-align", path: "/classes/btn/text_align" }], safe: true }],
   ["a camel key is its snake_case form", (d) => { d.classes.btn.borderRadius = "1mm"; }, { fix: "Write `border_radius`", safe: true }],
   ["flex is width fill or grow", (d) => { kid(d, 1, 0).flex = 1; }, { fix: "Use width \"fill\"" }],
   ["margin_x is its two sides", (d) => { kid(d, 0).margin_x = "2mm"; }, { fix: "Write `margin_left` and `margin_right`" }],
-  ["a paint key on a node moves into style", (d) => { kid(d, 0).background_color = "accent"; }, { fix: "Move it to `style.background_color`", ops: [{ op: "add", path: "/root/children/0/style", value: {} }, { op: "move", from: "/root/children/0/background_color", path: "/root/children/0/style/background_color" }], safe: true }],
   ["onClick moves into on.tap", (d) => { delete kid(d, 1, 1).on; kid(d, 1, 1).onClick = "a"; }, { fix: "Move it to `on.tap`", safe: true }],
   ["a click event is a tap", (d) => { kid(d, 1, 1).on = { click: "a" }; }, { fix: "Write `tap`", ops: [{ op: "move", from: "/root/children/1/children/1/on/click", path: "/root/children/1/children/1/on/tap" }], safe: true }],
   ["a value on a label belongs to controls", (d) => { kid(d, 0).value = 3; }, { fix: "Use `value` on a `bar`, `slider`, `toggle` or `arc`" }],
@@ -110,7 +108,6 @@ const CASES = [
   ["a set value that copies state uses expr", (d) => { kid(d, 1, 1).on = { tap: { set: { level: { $: "level" } } } }; }, { fix: "Write {\"expr\": \"level\"} to copy a state key", safe: true }],
   ["an emit object is a verb string", (d) => { kid(d, 1, 1).on = { tap: { emit: { verb: "lamp.off", value: 0 } } }; }, { text: "`emit` takes a verb string" }],
   ["arithmetic keys in a value are one state key", (d) => { kid(d, 1, 0).value = { mul: [{ $: "level" }, 2] }; }, { fix: "Bind one state key" }],
-  ["a unit slot moved into style says its unit", (d) => { kid(d, 0).opacity = 0.5; }, { fix: "Move it to `style.opacity`: percent, 0 to 100", safe: true }],
   ["a colour that follows state is two classes", (d) => { kid(d, 0).style = { color: { $: "level" } }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
   ["a repeat count that reads state is a fixed number", (d) => { d.root.children.push({ type: "repeat", count: { $: "level" }, children: [{ type: "box", width: 3, height: 3 }] }); }, { text: "state value where a fixed number goes", fix: "hide the extra copies" }],
   ["a == key is eq", (d) => { kid(d, 0).hidden = { $: "level", "==": 1 }; }, { fix: "Write `eq`", safe: true }],
@@ -190,10 +187,7 @@ assert.equal(snakeCase("text_align"), "text_align");
   assert.ok(!grouped[0].fix_ops, "no operation for names that only have words");
   const paint = base();
   Object.assign(kid(paint, 0), { background_color: "accent", color: "fg" });
-  const [paintGroup] = groupUnknownNames(errorsOf(paint));
-  assert.equal(paintGroup.fix_safe, true);
-  assert.deepEqual(paintGroup.fix_ops.map((op) => op.op), ["add", "move", "move"], "the style both keys go into is added once");
-  assert.deepEqual(kid(applyOperations(paint, paintGroup.fix_ops), 0).style, { background_color: "accent", color: "fg" });
+  assert.equal(errorsOf(paint).length, 0, "paint written on a node is accepted: the checker reads it as the node's style");
   const top = base();
   Object.assign(top, { foo: 1, bar: 2 });
   assert.equal(groupUnknownNames(errorsOf(top)).length, 1, "two unknown document keys are one refusal");
@@ -222,13 +216,11 @@ const SLIPS = [
   ["schemacheck.js", "if (p.not?.pattern && typeof val === \"string\" && pattern(p.not.pattern).test(val)) return", "if (false) return", "a value the schema rules out with `not` is let through"],
   ["schemacheck.js", "...(meta ?? data ? { meta: meta ?? data } : {})", "", "no error is explained"],
   ["lumilangcheck.js", "...(fixOps ? { fix_ops: fixOps, fix_safe: fixSafe } : {})", "", "a schema refusal carries no ready fix"],
-  ["lumilangwords.js", "${slot ? `: ${slot.unit}, ${slot.limit}` : \"\"}", "", "a moved key loses its unit"],
   ["lumilangwords.js", "return key === \"value\"\n      ?", "return false\n      ?", "a value is told to be an expression"],
   ["data.browser.js", "import writtenWords from \"./written-words.json\";\n", "", "the bundler lacks the words table"],
   ["lumilangwords.js", "return /\\s/.test(text.trim()) ? {", "return true ? {", "20mm is called a spacing fault"],
   ["lumilangwords.js", "if (patch.replace !== undefined) return [{ op: \"replace\"", "if (\"replace\" in patch) return [{ op: \"replace\"", "a fix with no value is sent as a replace"],
   ["lumilangwords.js", "&& slot?.unit === \"milliseconds\") {", ") {", "seconds mend a gap"],
   ["lumilangcheck.js", "(f.path.includes(\"/\") ? f.path.slice(0, f.path.lastIndexOf(\"/\")) : \"\")", "f.path.slice(0, f.path.lastIndexOf(\"/\"))", "top-level names group by a cut-off path"],
-  ["lumilangcheck.js", ".filter((op, index, all) => all.findIndex((other) => JSON.stringify(other) === JSON.stringify(op)) === index)", "", "a folded refusal adds the style twice"],
 ];
 if (process.argv.includes("--mutants")) runSlips("test_words.mjs", SLIPS);
