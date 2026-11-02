@@ -109,6 +109,7 @@ const CASES = [
   ["an emit object is a verb string", (d) => { kid(d, 1, 1).on = { tap: { emit: { verb: "lamp.off", value: 0 } } }; }, { text: "`emit` takes a verb string" }],
   ["arithmetic keys in a value are one state key", (d) => { kid(d, 1, 0).value = { mul: [{ $: "level" }, 2] }; }, { fix: "Bind one state key" }],
   ["a colour that follows state is two classes", (d) => { kid(d, 0).style = { color: { $: "level" } }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
+  ["a multi-word colour key that follows state is two classes", (d) => { kid(d, 0).style = { "background-color": { $: "level" } }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
   ["a repeat count that reads state is a fixed number", (d) => { d.root.children.push({ type: "repeat", count: { $: "level" }, children: [{ type: "box", width: 3, height: 3 }] }); }, { text: "state value where a fixed number goes", fix: "hide the extra copies" }],
   ["a == key is eq", (d) => { kid(d, 0).hidden = { $: "level", "==": 1 }; }, { fix: "Write `eq`", safe: true }],
   ["a unit suffix is a sibling label", (d) => { kid(d, 0).text = { $: "level", suffix: "%" }; }, { fix: "A number has no unit suffix" }],

@@ -91,7 +91,7 @@ export function optionsText(options) {
 /** The table sections that hold a slot's words when the slot is not a property with its own `value` rows. */
 const SECTION_OF = { type: "type", state: "state", font: "font" };
 const NOUN = { type: "a node type", font: "a font role", state: "a look state", lumilang: "the format version" };
-const COLOUR_KEY = /(^|_)color$|^tint$/;
+const COLOUR_KEY = /(^|-)color$|^tint$/;
 const SIZE_KEYS = new Set(["width", "height"]);
 const NUMBER_TEXT = /^-?\d+(\.\d+)?$/;
 /** A number written in quotes, as its patch, or null. */
