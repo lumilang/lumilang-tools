@@ -5831,7 +5831,7 @@
       }
     },
     "node_shapes": {
-      "description": "One widget that draws its children itself, in document order (UI-59): none of them is a widget, takes touch or joins layout, so a meter of many cells costs one object. Each child is placed by `at` in the group's box and sized in it; only the children whose box or paint changed repaint. SPEC.md section 5.",
+      "description": "One widget that draws its children itself, in document order (UI-59): none of them is a widget, takes touch or joins layout, so a meter of many cells costs one object. Each child is placed by `at` in the group's box and sized in it; only the children whose box or paint changed repaint. The group itself takes `on` and `drag` as a box does, a drag read in the box its `padding` insets, the box its children are placed in, so a toggle or a slider is one widget. SPEC.md section 5.",
       "type": "object",
       "required": [
         "type",
@@ -5895,6 +5895,44 @@
         "hidden": {
           "$ref": "#/$defs/flag"
         },
+        "on": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tap": {
+              "$ref": "#/$defs/motion_action"
+            },
+            "hold": {
+              "$ref": "#/$defs/motion_action"
+            },
+            "repeat": {
+              "$ref": "#/$defs/action",
+              "description": "While the node is held past a long press, its action again every 200 ms (600 ms on e-paper), at most 50 times a hold: a stepper's fast run. Needs on.tap beside it (SPEC.md section 7)."
+            },
+            "change": {
+              "$ref": "#/$defs/change_action"
+            },
+            "drag": {
+              "$ref": "#/$defs/action",
+              "description": "While dragging, at most every 250 ms and only when the snapped value changed; never on a display class that does not animate."
+            },
+            "drag-end": {
+              "$ref": "#/$defs/action",
+              "description": "On release: the snapped absolute value of each part, `from` its `set` key."
+            },
+            "drag-cancel": {
+              "$ref": "#/$defs/action",
+              "description": "When the drag is taken away (a scroll, a system gesture, a rebuild); the value is restored."
+            },
+            "threshold": {
+              "$ref": "#/$defs/motion_action",
+              "description": "Once per gesture, when a drag part passes its `threshold` from the side the press began on: an `emit`, or a `set` and an `emit` (UI-91)."
+            }
+          }
+        },
+        "drag": {
+          "$ref": "#/$defs/drag"
+        },
         "when": {
           "type": "object",
           "additionalProperties": {
@@ -5922,6 +5960,9 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 12
+        },
+        "padding": {
+          "$ref": "#/$defs/length"
         },
         "binding": {
           "description": "Named values computed once per update of the group and read by name in every expression inside it (UI-59): a `$` key or an `expr` over state keys, `g.uptime` and `rand`, each with its own `ease`. A child's own `repeat.binding` name wins over one of these.",
