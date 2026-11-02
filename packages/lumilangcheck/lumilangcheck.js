@@ -2586,6 +2586,19 @@ function checkSizePct(path, prop, src, problems) {
   }
 }
 
+/* A `%` or `mm` on a number where the key is already percent of its box: the panel reads it as another number. @req UI-139 */
+function checkNoUnits(site, problems) {
+  const key = site.suffix.slice(1);
+  for (const token of lexExpr(site.src)) {
+    const text = site.src.slice(token.at, token.end);
+    if (token.type === "number" && /(%|mm)$/.test(text)) {
+      problems.push(err("unit", here(site.path, { where: site.path + site.suffix, property: site.property, token: { at: token.at, end: token.end } }),
+        `\`${text}\` in the \`${key}\` expression`, "a bare number there is already percent of the box, so the panel reads the suffix as another number",
+        "Write the position as a bare number of percent of the box", { ref: "UI-139" }));
+    }
+  }
+}
+
 /* A points coordinate: desugared units; `progress` only in a `repeat` block, bound by its `period`. */
 function checkPointsExpr(site, problems) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
@@ -2626,6 +2639,7 @@ export function checkExprs(doc, problems) {
       checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.suffix.slice(1), site.property,
         site.path + site.suffix, site.names);
     }
+    if (EXPR_CONTEXTS[site.kind].units === false) checkNoUnits(site, problems);
     if (site.kind === "bound" && (prop === "width" || prop === "height")) checkSizePct(site.path, prop, site.src, problems);
     else if (site.points) checkPointsExpr(site, problems);
   }

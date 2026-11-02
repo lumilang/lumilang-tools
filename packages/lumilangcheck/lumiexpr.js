@@ -65,11 +65,13 @@ const POINTS_NAMES = ["i", "total", "g.uptime", "tick", "vw", "vh", "mm", "pct"]
 
 /** Where an expression sits decides what it may read: `names` bound by rule
  * (`repeat` too, inside a repeat), whether a state key may be read, and
- * whether `vw`/`vh` unit suffixes are desugared (`points`). A `set` value is
+ * whether `vw`/`vh` unit suffixes are desugared (`points`), and `units: false`
+ * where a `%` or `mm` suffix is refused (`at` is percent of its box as a bare
+ * number); a row without it is not yet decided per key (#3821). A `set` value is
  * read once, at the tap. */
 export const EXPR_CONTEXTS = {
   bound: { names: [], repeat: ["i", "total"], state: true, points: false },
-  at: { names: [], repeat: ["i", "total"], state: true, points: false },
+  at: { names: [], repeat: ["i", "total"], state: true, points: false, units: false },
   points: { names: POINTS_NAMES, repeat: [], state: true, points: true },
   point_repeat: { names: [...POINTS_NAMES, "progress"], repeat: [], state: true, points: true },
   set: { names: [], repeat: [], state: true, points: false },

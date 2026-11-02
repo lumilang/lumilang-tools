@@ -163,6 +163,26 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("a line with points in a shapes group, sized by the group", placed(group({ width: "fill", height: "fill", children: [line("line")] })));
 }
 
+// --- `at` is percent of the box: a `%` or `mm` on a number in its expression is refused (#3825, UI-139) -----
+{
+  const placed = (position, wrap = (box) => box) => mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [wrap({ type: "box", width: 10, height: 10, at: position })] }; });
+  const repeated = (position) => placed(position, (box) => ({ type: "repeat", count: 3, children: [box] }));
+  const unitless = (name, doc, token, key) => refusedWith(name, doc, "unit", [`\`${token}\``, `\`${key}\``, "percent of the box"]);
+  unitless("a % in at.x is refused", placed({ x: { expr: "50%" }, y: 50 }), "50%", "at.x");
+  unitless("a mm in at.x is refused", placed({ x: { expr: "10mm" }, y: 50 }), "10mm", "at.x");
+  unitless("a % in at.y is refused", placed({ x: 50, y: { expr: "20%" } }), "20%", "at.y");
+  unitless("a % in a repeat's step is refused", repeated({ x: { expr: "i * 30%" }, y: 50 }), "30%", "at.x");
+  unitless("a mm in an array position is refused", placed([{ expr: "10mm" }, 50]), "10mm", "at.x");
+  unitless("a % in a radius is refused", placed({ radius: { expr: "30%" }, angle: 90 }), "30%", "at.radius");
+  unitless("a % in a function argument is refused", repeated({ x: { expr: "min(i * 20%, 90)" }, y: 50 }), "20%", "at.x");
+  expect("each unit is one finding", errorsOf(placed({ x: { expr: "10% + 5mm" }, y: { expr: "5%" } })).filter((finding) => finding.rule === "unit").length === 3);
+  accepted("the same step as a bare number", repeated({ x: { expr: "i * 30" }, y: 50 }));
+  accepted("a modulo is not a unit", repeated({ x: { expr: "i % 3 * 30 + 50 % 7" }, y: { expr: "i*5" } }));
+  accepted("a bare coordinate", placed({ x: { expr: "50" }, y: 50 }));
+  accepted("a % in a width stays a size", mutant((doc) => { doc.root = { type: "box", width: { expr: "50%" }, height: { expr: "10mm" }, children: [] }; }));
+  accepted("a % in a points coordinate stays a position unit", mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ type: "line", id: "ln", width: "fill", height: "fill", style: { stroke_color: "fg" }, points: [[{ expr: "10%" }, 0], [100, 100]] }] }; }));
+}
+
 // --- planted slips: each gate is red when its condition is gone -----------------------------------
 /* `travel` on every drag part, relative only: the engine reads it there and nowhere else (SPEC.md section 6). */
 const TRAVEL_KNOB = (mode, part, keys = {}) => mutant((doc) => {
@@ -192,6 +212,8 @@ const SLIPS = [
   ["the whole is 100.00%", "total > 10000 || (total === 10000 && gap)", "total > 100 || (total === 100 && gap)"],
   ["a shapes group with no size is refused", "if (empty.length) {", "if (false) {"],
   ["a points node with no size is refused", 'if (["width", "height"].every((axis) => unsized(doc, node, sized, parent, axis, true))) {', "if (false) {"],
+  ["an at coordinate takes no unit", "if (EXPR_CONTEXTS[site.kind].units === false) checkNoUnits(site, problems);", "if (false) checkNoUnits(site, problems);"],
+  ["a mm is a unit too", "/(%|mm)$/.test(text)", "/%$/.test(text)"],
   ["a leaf is not stretched across a flow", 'leaf ? { type: "box" } : parent ?? { type: "box" }', 'parent ?? { type: "box" }'],
   ["grow along the flow sizes an axis", "axis === main && Number(sized.grow) > 0", "false"],
   ["a size stated in a class counts", "DEVICE_CLASSES.some((cls) => axis in patched(doc, node, cls)", "DEVICE_CLASSES.some((cls) => false && axis in patched(doc, node, cls)"],
