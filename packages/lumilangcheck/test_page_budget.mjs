@@ -16,17 +16,32 @@ const base = 512 + 416, col = 416, sp = 384;
 const want = (got, exp, what) => { if (got !== exp) bad.push(`${what}: got ${got}, want ${exp}`); };
 // The 64-bit column is the host table test_lumilang_algo.c measures against; the default is a 32-bit board's.
 want(BUDGET_BYTES_64.screen + NODE_BYTES_64.col + NODE_BYTES_64.spacer, base + sp, "the 64-bit table is the host's");
-// A fractional size rides carriers: a node pays LUMILANG_FRACTION_BYTES, a box its record once; a whole percent nothing.
+// A `%` size LVGL cannot hold is held in the record: its box pays the resize hook once, a node nothing. `at` costs a node
+// its align, x and y, whatever the kind. A whole percent costs nothing.
 {
   const sized = (...kids) => charge({ ...doc(kids), classes: { share: { width: "12.5%" } } }, {});
   const plain = { type: "box", width: "50%", height: "50%" }, flat = sized(plain), two = sized(plain, plain);
-  const { fraction, at_box: box } = BUDGET_BYTES;
-  want(sized({ ...plain, width: "50.5%" }) - flat, fraction + box, "a fractional width");
-  want(sized({ ...plain, width: "50.5%", height: "50.5%" }) - flat, fraction + box, "both axes, one charge");
+  const { at, at_box: hook } = BUDGET_BYTES;
+  const label = { type: "label", text: "x" };
+  want(sized({ ...plain, width: "50.5%" }) - flat, hook, "a fractional width");
+  want(sized({ ...plain, width: "50.5%", height: "50.5%" }) - flat, hook, "both axes, one charge");
   want(sized({ ...plain, width: "100.00%" }) - flat, 0, "a whole percent spelled with decimals");
-  want(sized({ type: "box", height: "50%", class: "share" }) - flat, fraction + box, "a class's fraction");
-  want(sized({ ...plain, when: { compact: { width: "1.5%" } } }) - flat, fraction + box, "a size class's fraction");
-  want(sized({ ...plain, width: "50.5%" }, { ...plain, width: "1.5%" }) - two, 2 * fraction + box, "a box's record, once");
+  want(sized({ type: "box", height: "50%", class: "share" }) - flat, hook, "a class's fraction");
+  want(sized({ ...plain, when: { compact: { width: "1.5%" } } }) - flat, hook, "a size class's fraction");
+  want(sized({ ...plain, width: "50.5%" }, { ...plain, width: "1.5%" }) - two, hook, "a box's hook, once");
+  want(sized({ ...plain, width: { expr: "w % 3" } }) - flat, hook, "an expression holding a `%`");
+  want(sized({ ...plain, width: { expr: "w * 2" } }) - flat, 0, "an expression without a `%`");
+  want(sized({ ...plain, at: [0, 0] }) - flat, at + hook, "a placed box");
+  want(sized({ ...plain, width: "50.5%", at: [0, 0] }) - flat, at + hook, "a placed fraction: one hook");
+  want(sized({ ...label, at: [0, 0] }) - sized(label), at + hook, "a placed label is charged as a box is");
+}
+// An instance's own size and `at` land on its root, which the budget charges as it does a written node.
+{
+  const cell = { cell: { root: { type: "box", children: [{ type: "box", id: "inner", width: "fill" }] } } };
+  const placed = (extra) => charge({ ...doc([{ type: "cell", id: "c", width: 20, ...extra }]), components: cell }, {});
+  const { at, at_box: hook } = BUDGET_BYTES;
+  want(placed({ width: "50.5%" }) - placed({}), hook, "an instance's fractional width");
+  want(placed({ at: [1, 2] }) - placed({}), at + hook, "an instance's own `at`");
 }
 const three = doc([page(0, 1), page(1, 3), page(2, 2)]);
 want(charge(three, {}), BUDGET_BYTES.screen + 2 * NODE_BYTES.col + 3 * NODE_BYTES.spacer, "a board's manifest: the 32-bit table");
