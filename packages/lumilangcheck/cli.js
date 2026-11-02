@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The lumilangcheck command: check() on one document, printed; exit 0 accepted, 1 refused, 2 usage. */
 import { readFileSync, writeFileSync } from "node:fs";
-import { checkText, duplicateKeys, groupUnknownNames, label, line } from "./lumilangcheck.js";
+import { checkText, documentText, duplicateKeys, groupUnknownNames, label, line } from "./lumilangcheck.js";
 import { fixDocument, writeLike } from "./lumilangfix.js";
 import { iconIndex } from "./icons.js";
 import { loadLibs } from "./libload.js";
@@ -17,8 +17,9 @@ Refuses a LumiLang document the panel would refuse or draw wrong; exit 0 accepte
   --icons     the document's provider's icons, a JSON list of {name, w, h}, so the names it serves are checked
   --theme-contract  the target firmware's theme contract (default: the panel's theme-contract.json), whose token names a document may use
   --still     hold the document to the \`still\` goal without editing it
-  --fix       apply every safe fix to the document in place, and write each \`style\` onto its nodes, saying what changed (--dry-run: say it, change nothing); then check it
-  --emit      print the document as the panel reads it: paint written on a node moved into its \`style\`, nothing else changed; nothing printed for a key that cannot be moved or a snake_case word (run --fix)`;
+  --fix       apply every safe fix to the document in place, and write each \`style\` onto its nodes, saying what changed (--dry-run: say it, change nothing); then check it; a code fence round the document is removed from the file too
+  --emit      print the document as the panel reads it, without a code fence round it: paint written on a node moved into its \`style\`, nothing else changed; nothing printed for a key that cannot be moved or a snake_case word (run --fix)
+A document is bare JSON: one code fence round it (and one line of text beside the fence) is removed and said so; any other text beside the document is refused.`;
 
 function report(problems) {
   const fatal = problems.filter((f) => f.severity === "error");
@@ -36,27 +37,33 @@ function report(problems) {
 }
 
 /** Applies the safe fixes to the document file (or only says what it would), printing each change; a `style` is written onto its nodes last. */
-function fixFile(args, opts, source) {
+function fixFile(args, opts, raw) {
   const { stateText, ...rest } = opts;
+  const { text: source, findings: fences } = documentText(raw);   // a code fence round the document goes too, and the file is written without it
+  if (fences.some((f) => f.severity === "error")) return;   // checkText names it
   let doc, state = null;
   try { doc = JSON.parse(source); if (stateText) state = JSON.parse(stateText); } catch { return; }   // checkText names the parse fault
   if (duplicateKeys(source).length) return;   // a member said twice is refused first: the parsed copy no longer shows it
   const { doc: fixed, changes } = fixDocument(doc, state ? { ...rest, state } : rest);
   const moved = styleToNode(fixed);
+  for (const f of fences) console.log(`[ FIX  ] ${f.rule.padEnd(11)} ${f.where}: ${f.message}. Removed from the file`);
   for (const change of changes) console.log(`[ FIX  ] ${change.rule.padEnd(11)} ${change.where ?? ""}: ${change.message}. ${change.fix_ops.map(describe).join("; ")}`);
   const styled = moved.moved + moved.dropped > 0;
   if (styled) console.log(`[ FIX  ] style-object: ${moved.moved} keys moved onto their nodes, ${moved.dropped} dead copies dropped, ${moved.kept.length} left in a style`);
   if (moved.spelled) console.log(`[ FIX  ] style-key-snake: ${moved.spelled} keys written in kebab-case`);
   for (const k of moved.kept) console.log(`  left: ${k.path} ${k.size ? `when.${k.size}.` : ""}${k.key}`);
-  const places = changes.length + (styled ? 1 : 0) + (moved.spelled ? 1 : 0);
+  const places = fences.length + changes.length + (styled ? 1 : 0) + (moved.spelled ? 1 : 0);
   console.log(`${args.dryRun ? "would change" : "changed"} ${places} place(s)`);
-  if (places && !args.dryRun) writeFileSync(args.document, writeLike(source, moved.doc));
+  if (places && !args.dryRun) writeFileSync(args.document, places > fences.length ? writeLike(source, moved.doc) : source);   // only a fence: the bare text as it was written
 }
 
 /* The document as the panel reads it; a paint key that cannot be moved (spelt wrongly, said twice) is named and nothing is printed. */
 function emit(file) {
-  let lift;
-  try { lift = liftPaint(JSON.parse(readFileSync(file, "utf8"))); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
+  let read, lift;
+  try { read = documentText(readFileSync(file, "utf8")); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
+  for (const f of read.findings) console.error(`lumilangcheck: ${line(f)}`);   // on stderr: standard output stays the bare document
+  if (read.findings.some((f) => f.severity === "error")) return 1;
+  try { lift = liftPaint(JSON.parse(read.text)); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
   for (const f of lift.problems) console.error(`${f.path}: ${f.what}: ${f.why}. ${f.fix}.`);
   if (lift.renames.length) console.error(`${lift.renames.length} word(s) in snake_case, such as \`${lift.renames[0].from}\`: run lumilangcheck --fix`);
   if (lift.problems.length || lift.renames.length) return 1;

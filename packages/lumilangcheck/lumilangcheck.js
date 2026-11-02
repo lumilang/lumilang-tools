@@ -16,8 +16,9 @@ import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
 import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeContract } from "#data";
 import { explainTokens, schemaFor } from "./themecontract.js";
+import { unfence } from "./unfence.js";
 
-export { lumilangSchema, globalsData, motionData, themeContract };
+export { lumilangSchema, globalsData, motionData, themeContract, unfence };
 
 init(lumilangSchema);
 
@@ -4399,13 +4400,48 @@ const twiceFindings = (text, what) => duplicateKeys(text).map(({ path, name }) =
   `'${name}' is named twice in one object of the ${what}`, "the panel refuses it, so the one checked is not the one drawn",
   "Keep one of the two", { ref: "SEC-7" }));
 
-/** check() on a document's text and, as `opts.stateText`, its state's: a member name said twice in either is
- * refused before anything else, since a parsed object can no longer show it. */
+// --- a document that arrives as text ------------------------------------------
+
+/**
+ * A document's text as it is read: `{ text, findings }`. A code fence round the document, and a line of text beside
+ * the fence, are taken off (`text` is the bare document; one info finding each says so). Text that is not exactly one
+ * wrapping fence round a document (two fences, a fence never closed, a fence marked with another language, text
+ * beside the document) is an error finding, and `text` stays as given. A document that is already bare is given back
+ * with no finding. Every command that reads a document file and every `checkText` call goes through this.
+ */
+export function documentText(raw) {
+  const u = unfence(raw);
+  const p = u.problem;
+  if (p?.kind === "many") {
+    return { text: raw, findings: [err("code-fence-many", {}, `the text holds ${p.count} code fences`, "which one is the document is unclear, so nothing was checked", "Send one document only, with no code fence")] };
+  }
+  if (p?.kind === "open") {
+    return { text: raw, findings: [err("code-fence-open", { where: `line ${p.line}` }, "the code fence is never closed", "where the document ends is unclear, so nothing was checked", "Close the fence, or send the document without one")] };
+  }
+  if (p?.kind === "tag") {
+    return { text: raw, findings: [err("code-fence-tag", { where: `line ${p.line}` }, `the code fence is marked '${p.name}'`, "only a json fence is taken off, so nothing was checked", "Send the document as bare JSON")] };
+  }
+  if (p?.kind === "text") {
+    return { text: raw, findings: [err("document-text", { where: `line ${p.line}` }, `'${p.name}' stands outside the document`, "a document is bare JSON, so the text cannot be read as one", "Send the document only, with no text around it")] };
+  }
+  if (!u.removed) return { text: raw, findings: [] };
+  const findings = [info("code-fence", { where: `line ${u.line}` }, "the document is wrapped in a code fence", "a document is bare JSON, so the fence around it was removed", "Reply with the document only, without a code fence")];
+  if (u.prose) {
+    findings.push(info("fence-text", { where: `line ${u.prose.line}` }, `'${u.prose.name}' stands outside the code fence`, "a document is bare JSON, so that line was removed with the fence", "Reply with the document only, without text around it"));
+  }
+  return { text: u.text, findings };
+}
+
+/** check() on a document's text and, as `opts.stateText`, its state's: a code fence round the document is taken off
+ * first (documentText), and a member name said twice in either is refused before anything else, since a parsed
+ * object can no longer show it. */
 export function checkText(text, opts = {}) {
   const { stateText, ...rest } = opts;
-  const twice = [...twiceFindings(text, "document"), ...(stateText ? twiceFindings(stateText, "state") : [])];
-  if (twice.length) return twice;
-  return check(JSON.parse(text), stateText ? { ...rest, state: JSON.parse(stateText) } : rest);
+  const read = documentText(text);
+  if (read.findings.some((f) => f.severity === "error")) return read.findings;
+  const twice = [...twiceFindings(read.text, "document"), ...(stateText ? twiceFindings(stateText, "state") : [])];
+  if (twice.length) return [...read.findings, ...twice];
+  return [...read.findings, ...check(JSON.parse(read.text), stateText ? { ...rest, state: JSON.parse(stateText) } : rest)];
 }
 
 // --- entry point ------------------------------------------------------------

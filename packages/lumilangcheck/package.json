@@ -57,6 +57,10 @@
       "types": "./types/lumilanginterface.d.ts",
       "default": "./lumilanginterface.js"
     },
+    "./unfence": {
+      "types": "./types/unfence.d.ts",
+      "default": "./unfence.js"
+    },
     "./lumilanglib": {
       "types": "./types/lumilanglib.d.ts",
       "default": "./lumilanglib.js"
