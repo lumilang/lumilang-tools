@@ -3201,6 +3201,9 @@
         "type": {
           "const": "arc"
         },
+        "bind": {
+          "$ref": "#/$defs/bind"
+        },
         "id": {
           "$ref": "#/$defs/name"
         },
@@ -3534,6 +3537,9 @@
       "properties": {
         "type": {
           "const": "slider"
+        },
+        "bind": {
+          "$ref": "#/$defs/bind"
         },
         "id": {
           "$ref": "#/$defs/name"
@@ -5289,6 +5295,30 @@
           ]
         }
       ]
+    },
+    "bind": {
+      "description": "A control's one local key: it shows the key and a finger writes it, in the key's own units. Local only; a one-part drag on the control's own axis (UI-57).",
+      "type": "object",
+      "required": [
+        "$"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "$": {
+          "$ref": "#/$defs/scoped_name"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "description": "The value a release lands on; a fraction works, and a label bound to the key reads it snapped.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
     },
     "drag_linear": {
       "description": "One linear part of a drag: the finger's travel across the node's content box, as a share of it, mapped onto min..max (UI-57).",

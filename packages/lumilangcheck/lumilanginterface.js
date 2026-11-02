@@ -50,6 +50,7 @@ function* writes(node, place) {
       yield [drag[axis].set, { ...place, by: "drag", emit: dragVerb, range: rangeOf(drag[axis]) }];
     }
   }
+  if (typeof node.bind?.$ === "string") yield [node.bind.$, { ...place, by: node.type, emit: dragVerb, range: rangeOf(node.bind) }];
   for (const flag of ["pressed", "past"]) if (typeof drag[flag] === "string") yield [drag[flag], { ...place, by: "drag", emit: NONE, type: "bool" }];
   if (typeof node.side?.set === "string") yield [node.side.set, { ...place, by: "side", emit: NONE }];
   for (const trigger of ["tap", "hold", "repeat", "change"]) {

@@ -1337,6 +1337,7 @@ function* writtenKeys(doc) {
     for (const [part, d] of Object.entries(isObj(n.drag) ? n.drag : {})) {
       if (isObj(d) && typeof d.set === "string") yield [here(path, { property: ["drag", part, "set"] }), d.set];
     }
+    if (typeof n.bind?.$ === "string") yield [here(path, { property: ["bind", "$"] }), n.bind.$];
     for (const flag of ["pressed", "past"]) {
       if (isObj(n.drag) && typeof n.drag[flag] === "string") yield [here(path, { property: ["drag", flag] }), n.drag[flag]];
     }
@@ -1685,6 +1686,7 @@ export function checkStableText(doc, problems) {
   const dragged = new Set(), numeric = new Set();
   for (const [, n] of walkDoc(doc)) {
     for (const part of Object.values(isObj(n.drag) ? n.drag : {})) if (isObj(part) && typeof part.set === "string") dragged.add(part.set);
+    if (typeof n.bind?.$ === "string") dragged.add(n.bind.$);
     for (const act of Object.values(isObj(n.on) ? n.on : {})) {
       for (const [key, v] of Object.entries(isObj(act?.set) ? act.set : {})) if (typeof v === "number" || isObj(v)) numeric.add(key);
     }
@@ -3002,6 +3004,15 @@ const DRAG_PARTS = ["x", "y", "angle", "radius"];
 const DRAG_KEY_MAX = 15;
 const DRAG_FLAG_NAME = new RegExp(lumilangSchema.$defs.name.pattern);
 
+/* One part's range, step and key, `name` its place in the message. */
+function checkPartRange(at, name, p, problems) {
+  if (!(p.min < p.max)) problems.push(err("drag", at, `${name} runs from ${p.min} to ${p.max}`, "the range is empty, so the drag cannot move", "Make `min` lower than `max`"));
+  if (p.step > p.max - p.min) problems.push(err("drag", at, `${name}'s step ${p.step} is larger than its range`, "the value could never move", `Use a step under ${p.max - p.min}`));
+  if (p.set.length > DRAG_KEY_MAX) {
+    problems.push(err("drag", at, `${name} writes '${p.set}', longer than ${DRAG_KEY_MAX} characters`, "the panel cannot hold the value locally", `Shorten the key to ${DRAG_KEY_MAX} characters`));
+  }
+}
+
 /* One drag's parts: a range that runs forwards, a step inside it, one key each. */
 function checkDragParts(path, drag, problems) {
   if (("x" in drag || "y" in drag) && ("angle" in drag || "radius" in drag)) {
@@ -3011,11 +3022,7 @@ function checkDragParts(path, drag, problems) {
   for (const part of DRAG_PARTS.filter((p) => p in drag)) {
     const p = drag[part];
     const at = here(path, { property: ["drag", part] });
-    if (!(p.min < p.max)) problems.push(err("drag", at, `drag.${part} runs from ${p.min} to ${p.max}`, "the range is empty, so the drag cannot move", "Make `min` lower than `max`"));
-    if (p.step > p.max - p.min) problems.push(err("drag", at, `drag.${part}'s step ${p.step} is larger than its range`, "the value could never move", `Use a step under ${p.max - p.min}`));
-    if (p.set.length > DRAG_KEY_MAX) {
-      problems.push(err("drag", at, `drag.${part} writes '${p.set}', longer than ${DRAG_KEY_MAX} characters`, "the panel cannot hold the value locally", `Shorten the key to ${DRAG_KEY_MAX} characters`));
-    }
+    checkPartRange(at, `drag.${part}`, p, problems);
     if (keys.has(p.set)) problems.push(err("drag", at, `drag.${part} writes '${p.set}', which another part of this drag also writes`, "one value would overwrite the other", "Give each part its own key"));
     keys.add(p.set);
   }
@@ -3071,6 +3078,19 @@ function checkDragZone(path, drag, problems) {
   for (const part of DRAG_PARTS.filter((p) => drag[p]?.travel !== undefined && drag.mode !== "relative")) {
     problems.push(err("drag", here(path, { property: ["drag", part] }), `drag.${part} has \`travel\` and the drag is not relative`, `an absolute drag maps ${absoluteMaps[part]}`, "Set `mode: relative`, or remove `travel`"));
   }
+}
+
+/* `bind` is a one-part drag on the control's own axis, so a drag's limits hold it, and it replaces `value`. @req UI-57 */
+function checkBind(path, n, scope, problems) {
+  const at = here(path, { property: ["bind"] });
+  if ("value" in n) problems.push(err("bind", at, "this control has both `bind` and `value`", "`bind` already reads the key, so one of them would be ignored", "Keep `bind`, or remove it for a read-only gauge"));
+  if ("drag" in n) problems.push(err("bind", at, "this control has both `bind` and `drag`", "one finger drives one drag", "Keep `bind`"));
+  for (const e of ["tap", "change"].filter((k) => k in (n.on || {}))) {
+    problems.push(err("bind", here(path, { property: ["on", e] }), `this bound control also has on.${e}`, "every press belongs to the bind, so it never fires", `Remove on.${e}: \`bind\` stays on the panel`));
+  }
+  if (scope.inEach || scope.inRepeat) problems.push(err("bind", at, `this \`bind\` is inside ${scope.inEach ? "an `each` list" : "a repeat"}`, "every copy would write the same key", "Use a component instance per control instead"));
+  if (path.startsWith("layers/")) problems.push(err("bind", at, "this `bind` is in a layer", "the panel cannot redraw a layer as the finger moves", "Move the control to the main screen", { ref: "#715" }));
+  checkPartRange(at, "bind", { min: 0, max: 100, ...n.bind, set: String(n.bind.$) }, problems);
 }
 
 /* A drag's own events are emits; a tap or a change beside it is refused in v1, and so is a hold beside a drag
@@ -3283,6 +3303,10 @@ export function checkDrag(doc, man, problems) {
         ? err("zone", here(path, { property: ["zone"] }), "this drag node has a `zone`", "a drag reads its touch area from drag.zone", "Move it to drag.zone")
         : err("zone", here(path, { property: ["zone"] }), "this node has a `zone` and takes no press", "a zone widens a touch area, and there is none", "Add on.tap or on.hold, or remove `zone`"));
     }
+    if (isObj(n.bind)) {
+      checkBind(path, n, scope, problems);
+      continue;
+    }
     if (!("drag" in n)) {
       for (const e of [...DRAG_EVENTS, "threshold"].filter((k) => k in on)) {
         problems.push(err("drag", here(path, { property: ["on", e] }), `this node has on.${e} and no drag`, "nothing would ever send it", `Add a drag, or remove on.${e}`));
@@ -3363,8 +3387,8 @@ function gateMap(doc, cls) {
 function checkFingerHidden(doc, problems) {
   const writers = new Map();
   for (const [path, n] of walkDoc(doc)) {
-    if (!isObj(n.drag)) continue;
-    const keys = [...DRAG_PARTS.map((part) => n.drag[part]?.set), n.drag.pressed, n.drag.past].filter((k) => typeof k === "string");
+    if (!isObj(n.drag) && !isObj(n.bind)) continue;
+    const keys = [...DRAG_PARTS.map((part) => n.drag?.[part]?.set), n.drag?.pressed, n.drag?.past, n.bind?.$].filter((k) => typeof k === "string");
     for (const k of keys) writers.set(k, [...(writers.get(k) ?? []), path]);
   }
   if (!writers.size || (doc.layers || []).length || [...walkDoc(doc)].some(([, n]) => "each" in n)) return;

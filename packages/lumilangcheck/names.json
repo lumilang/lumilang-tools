@@ -21,7 +21,7 @@
     "value", "scale-mode", "scale-labels", "scale-ticks", "scale-major-every",
     "points", "rotate", "needle", "ticks", "route", "poc-trend", "length",
     "count", "inner", "outer", "shape", "binding", "then", "else", "kind",
-    "x", "y", "radius", "angle", "period", "repeat", "drag", "drag-end",
+    "x", "y", "radius", "angle", "period", "repeat", "drag", "bind", "drag-end",
     "drag-cancel", "mode", "step", "direction", "min-angle", "max-angle",
     "min-radius", "max-radius", "cyclic", "components",
     "params", "param", "src", "alt", "fit", "tint", "data", "slop", "zone",
