@@ -42,7 +42,7 @@ assert.ok(errors(doc([{ expr: "gone + 1" }]), state).some((f) => f.rule === "bin
 
 const bare = errors(doc({ expr: "home + ' of ' + people" }));
 assert.ok(bare.some((f) => f.message.includes("a bare `expr` is not computed here") && f.fix.includes("list")), `a bare expr in text names the list: ${JSON.stringify(bare)}`);
-assert.ok(errors({ lumilang: 1, id: "t", root: { type: "box", children: [{ type: "bar", value: { expr: "home" } }] } }).some((f) => f.message.includes("a bare `expr`") && !f.fix.includes("list")),
+assert.ok(errors({ lumilang: 1, id: "t", root: { type: "box", children: [{ type: "toggle", value: { expr: "home" } }] } }).some((f) => f.message.includes("a bare `expr`") && !f.fix.includes("list")),
   "another property's bare expr keeps its own fix");
 
 const some = errors(doc([{ $: "name", digits: 2 }, "x".repeat(96)]));
