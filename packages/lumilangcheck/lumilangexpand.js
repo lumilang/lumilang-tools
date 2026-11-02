@@ -45,6 +45,7 @@ class Expander {
     this.core = core;
     this.origin = new Map();
     this.tooBig = false;
+    this.counts = [];   // each unrolled repeat's written count and place: the schema never sees the repeat, so its caller holds the count
   }
 
   def(node) { return componentOf(this.doc, node, this.core); }
@@ -202,6 +203,7 @@ class Expander {
   }
 
   unroll(sc, rep, out, at, j) {
+    this.counts.push({ count: rep.count, path: at ? `${at.sp}/${j}/count` : "root" });
     const count = Number.isInteger(rep.count) ? Math.max(0, Math.min(255, rep.count)) : 0;
     const kids = Array.isArray(rep.children) ? rep.children : [];
     for (let i = 0; i < count; i++) {
@@ -234,7 +236,7 @@ class Expander {
   }
 }
 
-/** `doc` with every instance written out: `{doc, origin, tooBig}`, `origin` taking
+/** `doc` with every instance written out: `{doc, origin, tooBig, counts}`, `origin` taking
  * each written node's path to `{path, instance, use}` - where it was written,
  * the instance it belongs to, and for an instance's root the instance node.
  * Null when the document has no `components`. `core`: the core type names. */
@@ -267,5 +269,5 @@ export function expand(doc, core) {
     const own = classes(undefined);
     if (Object.keys(own).length) out.classes = own;
   }
-  return { doc: out, origin: x.origin, tooBig: x.tooBig };
+  return { doc: out, origin: x.origin, tooBig: x.tooBig, counts: x.counts };
 }
