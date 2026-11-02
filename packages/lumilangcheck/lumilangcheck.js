@@ -3038,6 +3038,27 @@ function checkDragParts(path, drag, problems) {
   checkDragZone(path, drag, problems);
 }
 
+/* The least interval of `throttle` and `debounce`, the panel's DRAG_CLOCK_FLOOR_MS: SPEC "Change reports". @req UI-140 */
+const DRAG_CLOCK_FLOOR_MS = 100;
+
+/* A drag's `on.change`: it emits, on one clock, in a form the panel reads, and `on.drag` is not reported beside it; a watched key's motion takes no clock. */
+function checkDragChange(path, on, problems) {
+  if (!("change" in on)) return;
+  const at = (...more) => here(path, { property: ["on", "change", ...more] });
+  const change = isObj(on.change) ? on.change : { emit: on.change };
+  const watched = "$" in change || "expr" in change;   // a watched key's motion: no action, so no emit and no clock
+  if ("drag" in on) problems.push(err("drag", at(), "this drag has on.change and on.drag", "both report the value during the drag", "Keep on.change", { ref: "UI-140" }));
+  if (!watched && change.emit === undefined) problems.push(err("drag", at(), "on.change on a drag has no emit", "a drag writes its own keys, and a report is all on.change adds", "Add `emit`", { ref: "UI-140" }));
+  for (const key of ["set", "nav"].filter((k) => k in change)) problems.push(err("drag", at(key), `on.change on a drag has \`${key}\``, "only its emit is read", `Remove \`${key}\``, { ref: "UI-140" }));
+  if ("throttle" in change && "debounce" in change) problems.push(err("drag", at(), "on.change has both `throttle` and `debounce`", "a value leaves on one clock", "Keep one", { ref: "UI-140" }));
+  for (const key of ["throttle", "debounce"].filter((k) => k in change)) {
+    const interval = /^(\d{1,6})ms$/.exec(change[key]);
+    if (watched) problems.push(err("drag", at(key), `${key} beside a watched key's change`, "a motion has no clock; only an emit reports", `Remove \`${key}\``, { ref: "UI-140" }));
+    else if (!interval) problems.push(err("drag", at(key), `${key} ${JSON.stringify(change[key])} is no interval`, "the panel would log it and run at the floor", "Write it as `300ms`", { ref: "UI-140" }));
+    else if (Number(interval[1]) < DRAG_CLOCK_FLOOR_MS) problems.push(err("drag", at(key), `${key} ${change[key]} is under the floor of ${DRAG_CLOCK_FLOOR_MS} ms`, "the panel would log it and run at the floor", `Write \`${DRAG_CLOCK_FLOOR_MS}ms\` or more`, { ref: "UI-140" }));
+  }
+}
+
 /* `rest` and `threshold` inside the part's range, `rest` only where a spring reads it, one threshold a drag. @req UI-91 */
 function checkDragRelease(path, drag, problems) {
   const parts = DRAG_PARTS.filter((p) => isObj(drag[p]));
@@ -3093,18 +3114,19 @@ function checkBind(path, n, scope, problems) {
   checkPartRange(at, "bind", { min: 0, max: 100, ...n.bind, set: String(n.bind.$) }, problems);
 }
 
-/* A drag's own events are emits; a tap or a change beside it is refused in v1, and so is a hold beside a drag
+/* A drag's own events are emits; a tap beside it is refused in v1, a change only as the drag's own on.change (UI-140), and so is a hold beside a drag
  * that takes the press as it lands, and any report from one whose value is put back on release. @req UI-91 */
 function checkDragEvents(path, n, problems) {
   const on = n.on || {};
-  for (const e of ["tap", "change"].filter((k) => k in on)) {
+  checkDragChange(path, on, problems);
+  for (const e of ["tap"].filter((k) => k in on)) {
     problems.push(err("drag", here(path, { property: ["on", e] }), `this drag node also has on.${e}`, "every press belongs to the drag, so it never fires", `Move on.${e} to another node`));
   }
   if (n.drag.start === "press" && "hold" in on) {
     problems.push(err("drag", here(path, { property: ["on", "hold"] }), "this node has on.hold and a drag that starts on press", "the drag takes the press as the finger lands, so a hold never fires", "Remove on.hold, or drop `start: press`"));
   }
   const local = ["restore", "clear", "spring"].includes(n.drag.release);
-  for (const e of DRAG_EVENTS.filter((k) => local && k in on)) {
+  for (const e of [...DRAG_EVENTS, "change"].filter((k) => local && k in on)) {
     problems.push(err("drag", here(path, { property: ["on", e] }), `this drag reports on.${e} and puts its value back on release`, "the reported value would never stick", `Remove on.${e}, or use \`release: keep\``, { ref: "UI-91" }));
   }
   const crossing = DRAG_PARTS.some((p) => n.drag[p]?.threshold !== undefined);
@@ -3310,6 +3332,9 @@ export function checkDrag(doc, man, problems) {
     if (!("drag" in n)) {
       for (const e of [...DRAG_EVENTS, "threshold"].filter((k) => k in on)) {
         problems.push(err("drag", here(path, { property: ["on", e] }), `this node has on.${e} and no drag`, "nothing would ever send it", `Add a drag, or remove on.${e}`));
+      }
+      for (const key of ["throttle", "debounce"].filter((k) => isObj(on.change) && k in on.change)) {
+        problems.push(err("drag", here(path, { property: ["on", "change", key] }), `on.change has \`${key}\` and this node has no drag`, "only a drag's on.change reads it so far", `Remove \`${key}\``, { ref: "UI-140" }));
       }
       continue;
     }

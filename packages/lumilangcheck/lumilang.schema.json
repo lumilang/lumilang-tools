@@ -5319,6 +5319,11 @@
           "exclusiveMinimum": 0
         }
       }
+      },
+    "drag_interval": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An interval of 100 ms or more, `300ms`: when a drag's `on.change` reports (UI-140)."
     },
     "drag_linear": {
       "description": "One linear part of a drag: the finger's travel across the node's content box, as a share of it, mapped onto min..max (UI-57).",
@@ -7886,6 +7891,14 @@
                 "down"
               ],
               "description": "up: the new number is greater than the old; down: smaller. Without it, any change."
+            },
+            "throttle": {
+              "$ref": "#/$defs/drag_interval",
+              "description": "A drag only: the value goes at once, then at most this often, and always at the end."
+            },
+            "debounce": {
+              "$ref": "#/$defs/drag_interval",
+              "description": "A drag only: the value goes once quiet for this long, and always at the end."
             }
           },
           "description": "The control's change action, or with `$`/`expr` a watched state key: a one-shot motion when its value changes, with `direction` up or down (UI-66). A watched change runs no `emit`, `nav` or `set`: only an input runs an action (FMT-16).",
