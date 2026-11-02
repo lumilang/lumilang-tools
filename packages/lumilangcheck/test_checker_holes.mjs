@@ -59,8 +59,8 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
     doc.on = { swipe: { left: { set: { level: { expr: "levl - 1" } } } } };
   }), "binding", ["'levl'"]);
   accepted("a set expression reading a repeat's binding name", mutant((doc) => {
-    doc.root.children.push({ type: "repeat", count: 2, binding: { item: { $: "level" } }, children: [{ type: "button", id: "pick", text: "x", width: "fill", height: "10mm", on: { tap: { set: { level: { expr: "item + 1" } } } } }] });
-  }), { state: { level: [1, 2] } });
+    doc.root.children.push({ type: "repeat", count: 2, binding: { item: { $: "levels" } }, children: [{ type: "button", id: "pick", text: "x", width: "fill", height: "10mm", on: { tap: { set: { level: { expr: "item + 1" } } } } }] });
+  }), { state: { level: 40, levels: [1, 2] } });
   accepted("a set expression calling a function", mutant((doc) => { OFF_BUTTON(doc).on.tap.set.level = { expr: "clamp(level + 10, 0, 100)" }; }));
   refusedWith("a typo far from every key names no guess", typo("zzzzzz"), "binding", ["'zzzzzz'"]);
   expect("a far typo gets no 'Did you mean'", !errorsOf(typo("zzzzzz")).some((finding) => line(finding).includes("Did you mean")));
@@ -183,6 +183,48 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("a % in a points coordinate stays a position unit", mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ type: "line", id: "ln", width: "fill", height: "fill", style: { stroke_color: "fg" }, points: [[{ expr: "10%" }, 0], [100, 100]] }] }; }));
 }
 
+// --- a state value of another kind than the place that reads it is refused (#3824, UI-142) -----------------
+{
+  const placed = (node) => mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ width: 20, height: 10, ...node }] }; });
+  const polygon = (extra) => ({ type: "polygon", width: 20, height: 10, points: [[10, 10], [90, 10], [90, 50]], ...extra });
+  const wrong = (name, node, found, wanted = "number", key = "s", value = "hello") =>
+    refusedWith(name, placed(node), "state-kind", [`'${key}'`, `a ${found} in the state`, `takes a ${wanted}`], { state: { [key]: value } });
+  const right = (name, node, value, key = "s") => accepted(name, placed(node), { state: { [key]: value } });
+  wrong("a string in a width is refused", { type: "box", width: { $: "s" } }, "string");
+  wrong("a string in a height is refused", { type: "box", height: { $: "s" } }, "string");
+  wrong("a boolean in a width is refused", { type: "box", width: { $: "s" } }, "boolean", "number", "s", true);
+  wrong("a null in a width is refused", { type: "box", width: { $: "s" } }, "null", "number", "s", null);
+  wrong("a list in a width is refused", { type: "box", width: { $: "s" } }, "list", "number", "s", [1]);
+  wrong("a string in hidden is refused", { type: "box", hidden: { $: "s" } }, "string");
+  wrong("a boolean in hidden is refused", { type: "box", hidden: { $: "s" } }, "boolean", "number", "s", true);
+  wrong("a string in disabled is refused", { type: "button", text: "x", disabled: { $: "s" } }, "string");
+  wrong("a string in checked is refused", { type: "box", checked: { $: "s" } }, "string");
+  wrong("a string in a bar's value is refused", { type: "bar", value: { $: "s", min: 0, max: 100 } }, "string");
+  wrong("a string in a slider's value is refused", { type: "slider", value: { $: "s", min: 0, max: 100 } }, "string");
+  wrong("a string in a toggle's value is refused", { type: "toggle", value: { $: "s" } }, "string");
+  wrong("a string in a rotation is refused", polygon({ rotate: { $: "s" } }), "string");
+  wrong("a string in an at coordinate is refused", { type: "box", at: { x: { $: "s" }, y: 50 } }, "string");
+  wrong("a string in an array position is refused", { type: "box", at: [{ $: "s" }, 50] }, "string");
+  wrong("a string in a polar radius is refused", { type: "box", at: { radius: { $: "s" }, angle: 90 } }, "string");
+  wrong("a string an expression reads is refused", { type: "box", width: { expr: "s * 2" } }, "string");
+  wrong("a string a flag's expression reads is refused", { type: "box", hidden: { expr: "s > 1" } }, "string");
+  wrong("a string an at expression reads is refused", { type: "box", at: { x: { expr: "min(s, 90)" }, y: 50 } }, "string");
+  wrong("a string a text part's expression reads is refused", { type: "label", text: [{ expr: "s", digits: 2 }] }, "string");
+  wrong("a string in a variant's flag is refused", { type: "box", hidden: false, when: { round: { hidden: { $: "s" } } } }, "string");
+  wrong("a number in an image's name is refused", { type: "image", alt: "x", src: { $: "s" } }, "number", "string or an object", "s", 7);
+  wrong("a boolean in an image's name is refused", { type: "image", alt: "x", src: { $: "s" } }, "boolean", "string or an object", "s", false);
+  right("a number in a width", { type: "box", width: { $: "s" } }, 30);
+  right("a number in hidden, with its comparison", { type: "box", hidden: { $: "s", eq: 0 } }, 0);
+  right("a number in a bar's value", { type: "bar", value: { $: "s", min: 0, max: 100 } }, 40);
+  right("a number an expression reads", { type: "box", width: { expr: "s * 2" } }, 4);
+  right("a string in an image's name", { type: "image", alt: "x", src: { $: "s" } }, "mdi:lock");
+  right("an object in an image's name", { type: "image", alt: "x", src: { $: "s" } }, { data: "AAAA" });
+  right("a number as the condition of a picked image name", { type: "image", alt: "x", src: { $: "s", then: "mdi:lock", else: "mdi:lock-open" } }, 1);
+  right("a string in a label's text", { type: "label", text: { $: "s" } }, "hello");
+  right("a string in a text field's value", { type: "input", id: "name", value: { $: "s" } }, "hello");
+  accepted("a list a repeat's binding reads", mutant((doc) => { doc.root = { type: "col", width: "fill", height: 40, children: [{ type: "repeat", count: 2, binding: { item: { $: "s" } }, children: [{ type: "box", width: { expr: "item" }, height: 10 }] }] }; }), { state: { s: [10, 20] } });
+}
+
 // --- planted slips: each gate is red when its condition is gone -----------------------------------
 /* `travel` on every drag part, relative only: the engine reads it there and nowhere else (SPEC.md section 6). */
 const TRAVEL_KNOB = (mode, part, keys = {}) => mutant((doc) => {
@@ -214,6 +256,21 @@ const SLIPS = [
   ["a points node with no size is refused", 'if (["width", "height"].every((axis) => unsized(doc, node, sized, parent, axis, true))) {', "if (false) {"],
   ["an at coordinate takes no unit", "if (EXPR_CONTEXTS[site.kind].units === false) checkNoUnits(site, problems);", "if (false) checkNoUnits(site, problems);"],
   ["a mm is a unit too", "/(%|mm)$/.test(text)", "/%$/.test(text)"],
+  ["a width and a height read a number", '"width", "height", "value", "rotate"', '"value", "rotate"'],
+  ["a bound value reads a number", '"value", "rotate", "at.x"', '"rotate", "at.x"'],
+  ["a rotation reads a number", '"rotate", "at.x"', '"at.x"'],
+  ["an at coordinate reads a number", '"at.x", "at.y", "at.radius", "at.angle", "hidden"', '"hidden"'],
+  ["a flag reads a number", '"hidden", "disabled", "checked"', '"disabled", "checked"'],
+  ["a disabled and a checked flag read a number", '"disabled", "checked"]', "]"],
+  ["an expression reads numbers wherever it sits", "binding.token || picks ||", "picks ||"],
+  ["an image's src reads a name", 'place === "src" ? PICTURE_KINDS : null', "null"],
+  ["an image's src may be a picture", '["string", "object"]', '["string"]'],
+  ["a pick's condition is a number", "binding.token || picks ||", "binding.token ||"],
+  ["a text field's value is a string", '(place === "value" && node.type === "input") || ', ""],
+  ["a variant's property is read like the node's", 'binding.prop.replace(/^when\\.[^.]+\\./, "")', "binding.prop"],
+  ["an array position's binding is read", 'if (k === "at") { yield* atBindings(v); return; }\n  if (Array.isArray(v)) {', 'if (Array.isArray(v) && k !== "text") return;\n  if (k === "at") { yield* atBindings(v); return; }\n  if (Array.isArray(v)) {'],
+  ["a state value of the wrong kind is refused", "wanted.kinds.includes(kindOf(value))", "true"],
+  ["a bound state value is compared", "else if (state != null && Object.hasOwn(state, key)) checkStateKind(", "else if (false) checkStateKind("],
   ["a leaf is not stretched across a flow", 'leaf ? { type: "box" } : parent ?? { type: "box" }', 'parent ?? { type: "box" }'],
   ["grow along the flow sizes an axis", "axis === main && Number(sized.grow) > 0", "false"],
   ["a size stated in a class counts", "DEVICE_CLASSES.some((cls) => axis in patched(doc, node, cls)", "DEVICE_CLASSES.some((cls) => false && axis in patched(doc, node, cls)"],
