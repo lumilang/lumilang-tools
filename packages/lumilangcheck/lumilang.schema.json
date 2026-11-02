@@ -6220,7 +6220,7 @@
       ]
     },
     "shape": {
-      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, a `polygon`, a `line` through `points`, a `label`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline`, `box` or `label` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
+      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, an `arc` stroke, a `polygon`, a `line` through `points`, a `label`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline`, `box` or `label` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
       "type": "object",
       "required": [
         "type"
@@ -6229,6 +6229,7 @@
         "type": {
           "enum": [
             "box",
+            "arc",
             "polygon",
             "line",
             "label",
@@ -6304,6 +6305,21 @@
           },
           "then": {
             "$ref": "#/$defs/shape_box"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "arc"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_arc"
           }
         },
         {
@@ -6774,6 +6790,66 @@
         },
         "rotate": {
           "$ref": "#/$defs/rotate"
+        }
+      }
+    },
+    "shape_arc": {
+      "description": "An arc a `shapes` group strokes itself with lv_draw_arc, as the native `arc` draws its ring (UI-59): centred in the top-left square of its box, its outer edge on that square's edge, round-ended like the native arc, from `from` clockwise to `to` (equal: the whole ring). Its stroke comes from `class`/`style`: `arc-color` (default `accent`), `arc-width` (default the native arc's) and `opacity`. When only an end moves, only the span it swept repaints.",
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "arc"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "height": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "from": {
+          "description": "Where the arc starts, degrees clockwise from three o'clock, taken whole and modulo 360: a number, a `$` binding or an `expr` (group `binding` names, params); either binding may `ease`.",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/binding"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
+            }
+          ]
+        },
+        "to": {
+          "description": "Where the arc ends, degrees clockwise from three o'clock, taken whole and modulo 360; equal to `from`, the whole ring. A number, a `$` binding or an `expr`.",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/binding"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
+            }
+          ]
         }
       }
     },
