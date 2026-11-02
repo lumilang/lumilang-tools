@@ -307,11 +307,11 @@ function* atBindings(at) {
 
 function* propBindings(k, v) {
   if (!v || typeof v !== "object") return;
+  if (k === "at") { yield* atBindings(v); return; }
   if (Array.isArray(v)) {
     if (k === "text") for (const [i, part] of v.entries()) for (const b of propBindings(k, part)) yield { ...b, property: [k, i] };
     return;
   }
-  if (k === "at") { yield* atBindings(v); return; }
   if ("$" in v) { yield { prop: k, key: v.$, property: [k] }; return; }
   if (typeof v.expr === "string") {
     for (const [key, token] of exprNameTokens(v.expr)) yield { prop: k, key, property: [k], token };
@@ -1250,10 +1250,27 @@ function itemFields(state, listKey) {
   return itemFieldCache.get(list);
 }
 
+/* What a binding reads of a state value, by the property it sits on: a number (a flag is one: zero is off), or an image's name or picture; an `expr` reads numbers wherever it sits. */
+const NUMBER_KINDS = { kinds: ["number"], text: "a number" };
+const PICTURE_KINDS = { kinds: ["string", "object"], text: "a string or an object" };
+const NUMBER_PROPS = new Set(["width", "height", "value", "rotate", "at.x", "at.y", "at.radius", "at.angle", "hidden", "disabled", "checked"]);
+
+/* A state value of another kind than the place that reads it: the panel reads the place's default and draws that. @req UI-142 */
+function checkStateKind(at, node, binding, value, problems) {
+  const place = binding.prop.replace(/^when\.[^.]+\./, "");
+  const holder = binding.property.reduce((object, segment) => object?.[segment], node);
+  const picks = isObj(holder) && ("then" in holder || "else" in holder);   // a pick reads its `$` as a condition: a number
+  const wanted = binding.token || picks || NUMBER_PROPS.has(place) ? NUMBER_KINDS : place === "src" ? PICTURE_KINDS : null;
+  if (!wanted || (place === "value" && node.type === "input") || wanted.kinds.includes(kindOf(value))) return;
+  problems.push(err("state-kind", at, `'${binding.prop}' reads '${binding.key}', a ${kindOf(value)} in the state, where it takes ${wanted.text}`,
+    "the panel reads that place's default, not the value", `Make '${binding.key}' ${wanted.text} in the state, or read another key`, { ref: "UI-142" }));
+}
+
 function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, problems) {
   const inside = eachKey !== undefined;
   checkExprNumbers(path, n, repeatNames, problems);
-  for (const { prop, key, property, token } of bindingsOf(n)) {
+  for (const binding of bindingsOf(n)) {
+    const { prop, key, property, token } = binding;
     const at = here(path, token ? { property, token } : { property });
     if (typeof key === "string" && key.startsWith(".")) {
       if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", "Move the node into the list's template"));
@@ -1265,7 +1282,7 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
         problems.push(err("binding", at, `'${prop}' reads '${key}', which is a field of each list item`, "without the dot it names a state key, and there is none", `Write '.${key}'`,
           { data: { code: "each-field", name: key }, fixLater: { op: "replace", property: [...property, "$"], value: `.${key}`, safe: true } }));
       } else problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", undeclaredFix(key, declared)));
-    }
+    } else if (state != null && Object.hasOwn(state, key)) checkStateKind(at, n, binding, state[key], problems);
   }
 }
 
