@@ -72,5 +72,7 @@ jobs:
       - run: node packages/lumilangcheck/test_accuracy.mjs
       - run: node packages/lumilangcheck/test_scene3d.mjs
       - run: node packages/lumilangcheck/test_scaling.mjs
+      - run: node packages/lumilangcheck/test_unfence.mjs --mutants
+      - run: node packages/lumilangcheck/test_unfence_cli.mjs
       - run: npm test
       - run: bash test_pack.sh

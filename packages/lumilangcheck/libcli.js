@@ -2,7 +2,7 @@
 /* The lumilanglib command (FMT-5): resolve a document's `use`, build a library's artefact, check a library. @req FMT-5 */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { label as ruleOf, line } from "./lumilangcheck.js";
+import { documentText, label as ruleOf, line } from "./lumilangcheck.js";
 import { canonical, resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibrary, loadLibs } from "./libload.js";
@@ -27,6 +27,13 @@ function report(problems) {
   return problems.some((f) => f.severity === "error") ? 1 : 0;
 }
 
+/* The JSON of a document file: a code fence round it is taken off, and said so on standard error; undefined when the text is refused. */
+function readDocument(file) {
+  const { text, findings } = documentText(readFileSync(file, "utf8"));
+  for (const f of findings) console.error(`[${f.severity === "error" ? " FAIL " : "  ok  "}] ${ruleOf(f).padEnd(11)} ${line(f)}`);
+  return findings.some((f) => f.severity === "error") ? undefined : JSON.parse(text);
+}
+
 async function main(argv) {
   const [verb, target, ...rest] = argv;
   if (verb === "-h" || verb === "--help") { console.log(USAGE); return 0; }
@@ -47,13 +54,17 @@ async function main(argv) {
   if (verb === "fetch") {
     if (!opt.cache) { console.error(USAGE); return 2; }
     const hosts = [...envHosts(), ...opt.allow, ...(opt.store ? [opt.store] : [])];
-    const r = await fetchStore(JSON.parse(readFileSync(target, "utf8")), { cache: opt.cache, hosts, host: opt.store ?? hosts[0], offline: opt.offline });
+    const document = readDocument(target);
+    if (document === undefined) return 1;
+    const r = await fetchStore(document, { cache: opt.cache, hosts, host: opt.store ?? hosts[0], offline: opt.offline });
     if (report(r.problems)) return 1;
     for (const l of r.libs) console.log(`store:${l.store.item}@${l.store.seq}#${l.store.sha256} ${l.store.license ?? "no licence"} -> ${l.lib}@${l.version}`);
     return 0;
   }
   if (verb === "resolve") {
-    const r = resolve(JSON.parse(readFileSync(target, "utf8")), loadLibs(opt.lib));
+    const document = readDocument(target);
+    if (document === undefined) return 1;
+    const r = resolve(document, loadLibs(opt.lib));
     if (report(r.problems)) return 1;
     process.stdout.write(`${JSON.stringify(opt.lock ? r.lock : r.doc, null, 2)}\n`);
     return 0;

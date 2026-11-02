@@ -6,6 +6,7 @@
   },
   "files": [
     "lumilangcheck.js",
+    "unfence.js",
     "lumiexpr.js",
     "lumilangwalk.js",
     "lumilangexpand.js",
