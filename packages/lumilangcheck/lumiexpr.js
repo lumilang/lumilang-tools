@@ -20,6 +20,12 @@ export const EXPR_FUNCS = {
   tan: 1, asin: 1, acos: 1,
 };
 
+/** `transition()` is no table function: its second and third arguments are not values. One an expression, as
+ * lumiexpr_parse_transition() takes: the call eases its binding's one ease slot. motion.json's `ease_cap_ms` holds a duration. */
+export const EXPR_TRANSITIONS = 1;
+export const EXPR_TRANSITION_MS = 2000;
+export const EXPR_CURVES = ["linear", "ease-in", "ease-out", "ease-in-out", "overshoot", "bounce", "step-end"];
+
 /** Each function's parameters and what it returns, as lumilang_expr.inc evaluates it; test_lumiexpr.mjs holds the arity to EXPR_FUNCS. */
 export const EXPR_FUNC_DOCS = {
   cos: { params: ["degrees"], doc: "the cosine of an angle in degrees" },
@@ -43,6 +49,7 @@ export const EXPR_FUNC_DOCS = {
   tan: { params: ["degrees"], doc: "the tangent of an angle in degrees, `sin` over `cos`; 0 where `cos` is 0" },
   asin: { params: ["x"], doc: "the angle in degrees, [-90, 90], whose sine is `x`; 0 when `x` is outside [-1, 1]" },
   acos: { params: ["x"], doc: "the angle in degrees, [0, 180], whose cosine is `x`; 0 when `x` is outside [-1, 1]" },
+  transition: { params: ["value", "duration", "curve"], doc: "`value`, gliding to each new result over a duration such as `200ms`; `curve` is optional, 'ease-out' unless named. Wrap the arithmetic: `transition(a * 2, 200ms)`. A panel that snaps snaps" },
 };
 
 /** Names the compiler binds itself, before any state lookup. */
@@ -124,6 +131,8 @@ class ExprParser {
     this.depth = 0;
     this.names = new Set();
     this.refs = [];
+    this.transitions = 0;
+    this.inTransition = false;
   }
 
   tokenEnd(at) {
@@ -172,6 +181,7 @@ class ExprParser {
 
   call(name, start, end) {
     this.refs.push({ name, at: start, end, call: true });
+    if (name === "transition") return this.transition(start, end);
     if (!isExprFunc(name)) this.fail(`'${name}' is not a function`, "Correct the name; hover an expression for the list", "function", start, end, { name });
     const open = this.i++;
     let nargs = 0;
@@ -188,6 +198,39 @@ class ExprParser {
     if (nargs !== EXPR_FUNCS[name]) {
       this.fail(`'${name}' takes ${EXPR_FUNCS[name]} ${EXPR_FUNCS[name] === 1 ? "argument" : "arguments"}, not ${nargs}`, `Give '${name}' ${EXPR_FUNCS[name]}`, "arity", start, this.i, { name });
     }
+    this.node();
+  }
+
+  /* lumiexpr_parse_transition(): a value, then a `ms` duration and a quoted curve that are no values. */
+  transition(start, end) {
+    if (this.inTransition) this.fail("a transition() cannot hold another", "Glide once: wrap the whole value", "transition-nested", start, end);
+    if (this.transitions >= EXPR_TRANSITIONS) this.fail("an expression holds one transition()", "Glide the whole value once, or split it into two bindings", "transition-many", start, end);
+    const open = this.i++;
+    this.inTransition = true;
+    this.ternary();
+    this.inTransition = false;
+    if (this.peek() !== ",") this.fail("transition() needs a duration", "Write it after the value, as in transition(x, 200ms)", "transition-duration", start, this.i);
+    this.i++;
+    this.skipWs();
+    const at = this.i;
+    while (isDigit(this.s[this.i] || "")) this.i++;
+    const ms = Number(this.s.slice(at, this.i));
+    if (this.i === at || this.s.slice(this.i, this.i + 2) !== "ms" || isAlnum(this.s[this.i + 2] || "")) {
+      this.fail("a transition()'s duration is a whole number of ms", "Write it as 200ms", "transition-duration", at, this.tokenEnd(this.i));
+    }
+    this.i += 2;
+    if (ms > EXPR_TRANSITION_MS) this.fail(`a transition() glides for ${EXPR_TRANSITION_MS} ms at most`, `Write ${EXPR_TRANSITION_MS}ms or less`, "transition-duration", at, this.i);
+    if (this.peek() === ",") {
+      this.i++;
+      const quote = this.peek(), from = this.i;
+      const close = quote === "'" || quote === '"' ? this.s.indexOf(quote, from + 1) : -1;
+      const curve = close < 0 ? "" : this.s.slice(from + 1, close).replaceAll("_", "-");
+      if (!EXPR_CURVES.includes(curve)) this.fail(`a transition()'s curve is one of ${EXPR_CURVES.map((c) => `'${c}'`).join(", ")}`, "Quote one of them", "transition-curve", from, close < 0 ? this.n : close + 1);
+      this.i = close + 1;
+    }
+    if (this.peek() !== ")") { this.noLogic(); this.fail("the '(' after 'transition' is never closed", "Add the missing ')'", "paren", open, open + 1); }
+    this.i++;
+    this.transitions++;
     this.node();
   }
 
@@ -387,7 +430,7 @@ export function scanExpr(src, points = false) {
 }
 
 /** Every token of `src`, whether or not it parses: `{type, at, end}`, `type` one of
- * number (its unit suffix included), name, call (a name before `(`), operator, paren, comma, space, bad. */
+ * number (its unit suffix included), name, call (a name before `(`), string, operator, paren, comma, space, bad. */
 export function lexExpr(src) {
   const out = [];
   const n = src.length;
@@ -398,6 +441,10 @@ export function lexExpr(src) {
     if (" \t\r\n".includes(c)) {
       while (i < n && " \t\r\n".includes(src[i])) i++;
       type = "space";
+    } else if (c === "'" || c === '"') {
+      const close = src.indexOf(c, i + 1);
+      i = close < 0 ? n : close + 1;
+      type = "string";
     } else if (isDigit(c)) {
       while (i < n && (isDigit(src[i]) || src[i] === ".")) i++;
       if (src[i] === "%") i++;

@@ -3340,7 +3340,14 @@
           "$ref": "#/$defs/text"
         },
         "value": {
-          "$ref": "#/$defs/number"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
+            }
+          ]
         },
         "zone": {
           "$ref": "#/$defs/zone"
@@ -3502,7 +3509,14 @@
           "$ref": "#/$defs/while"
         },
         "value": {
-          "$ref": "#/$defs/number"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
+            }
+          ]
         },
         "zone": {
           "$ref": "#/$defs/zone"
@@ -3667,7 +3681,14 @@
           "$ref": "#/$defs/while"
         },
         "value": {
-          "$ref": "#/$defs/number"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
+            }
+          ]
         },
         "zone": {
           "$ref": "#/$defs/zone"

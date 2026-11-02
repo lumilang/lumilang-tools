@@ -2653,7 +2653,12 @@ export function checkExprs(doc, problems) {
     }
     if (EXPR_CONTEXTS[site.kind].units === false) checkNoUnits(site, problems);
     if (site.kind === "bound" && (prop === "width" || prop === "height")) checkSizePct(site.path, prop, site.src, problems);
-    else if (site.points) checkPointsExpr(site, problems);
+    if (/\btransition\s*\(/.test(site.src) && (site.points || site.scope.inShapes || site.scope.inEach || site.node.type === "shapes" || (site.scope.inRepeat && prop === "value"))) {
+      problems.push(warn("transition-jumps", here(site.path, { property: site.property }), "this glide jumps to each new value",
+        "no ease slot is kept for a line's point, a group, a list row or a plain repeat's value",
+        "Read it outside them, or in a component"));
+    }
+    if (site.points) checkPointsExpr(site, problems);
   }
   /* A class's `while` conditions read state as a node's do. @req UI-66 */
   for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
