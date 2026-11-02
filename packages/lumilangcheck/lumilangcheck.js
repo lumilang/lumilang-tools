@@ -905,11 +905,11 @@ function eachWindow(node, classes = {}) {
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 384, button: 480,
   bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
-export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 64, at_attribute: 128, at_box: 80, fill: 40, shadow: 56, fraction: 128 };
+export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 24, at_box: 104, fill: 40, shadow: 56 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
 export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
   bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
-export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 112, at_attribute: 224, at_box: 96, fill: 64, shadow: 96, fraction: 208 };
+export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 48, at_box: 112, fill: 64, shadow: 96 };
 let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
@@ -987,7 +987,7 @@ function cost(node, classes) {
   let nodes = 1, bytes = table.node[node.type] ?? table.budget.node_max;
   if (node.type === "label") bytes += textBytes(node.text);
   bytes += hitBytes(node.hit);
-  bytes += atBytes(node) + fractionBytes(node, classes);
+  bytes += boxBytes(node, classes);
   if (nodeOrClassStates(node, classes, hasFill)) bytes += table.budget.fill;
   if (nodeOrClassStates(node, classes, hasShadow)) bytes += table.budget.shadow;
   if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += table.node.label + textBytes(node.text); }
@@ -1007,27 +1007,19 @@ function topCost(node, classes) {
   return cost(node, classes);
 }
 
-/* What `at` adds to a node placed in any size class, its own or a `when` patch's, as the panel's at_bytes() charges
- * it: a carrier (and a spec attr on a kind built without one), and once a box, the box's resize record. */
+/* What `at` and a `%` size LVGL cannot hold add, as the panel's box_charged_bytes() charges them: `at`'s align, x and y
+ * a node, and once a box, its resize hook, which a held size pays alone (the record is LumiLang's heap). */
 let atBoxCharged = false;
-const AT_HELD_KINDS = new Set(["box", "row", "col", "button", "arc", "scale", "input", "shapes", "slider", "image"]);
-function atBytes(node) {
-  if (node.at === undefined && !Object.values(node.when ?? {}).some((patch) => patch?.at !== undefined)) return 0;
-  const box = atBoxCharged ? 0 : table.budget.at_box;
+const atPlaced = (node) => node.at !== undefined || Object.values(node.when ?? {}).some((patch) => patch?.at !== undefined);
+const sizeHeld = (v) => (pct(v) !== null && pct(v) % 100 !== 0) || (typeof v?.expr === "string" && v.expr.includes("%"));
+const sizesHeld = (o) => sizeHeld(o?.width) || sizeHeld(o?.height);
+const heldStates = (o) => sizesHeld(o) || Object.values(o?.when ?? {}).some(sizesHeld);
+function boxBytes(node, classes) {
+  const placed = atPlaced(node);
+  if (!placed && !nodeOrClassStates(node, classes, heldStates)) return 0;
+  const hook = atBoxCharged ? 0 : table.budget.at_box;
   atBoxCharged = true;
-  return box + (AT_HELD_KINDS.has(node.type) ? table.budget.at : table.budget.at_attribute);
-}
-
-/* A fractional `%` size rides carriers, as the panel's fraction_bytes() charges it: two axes a node, and once a box, the
- * box's resize record. */
-const fractional = (v) => pct(v) !== null && pct(v) % 100 !== 0;
-const sizesFractional = (o) => fractional(o?.width) || fractional(o?.height);
-const fractionStates = (o) => sizesFractional(o) || Object.values(o?.when ?? {}).some(sizesFractional);
-function fractionBytes(node, classes) {
-  if (!nodeOrClassStates(node, classes, fractionStates)) return 0;
-  const box = atBoxCharged ? 0 : table.budget.at_box;
-  atBoxCharged = true;
-  return box + table.budget.fraction;
+  return hook + (placed ? table.budget.at : 0);
 }
 
 /* The grid cells a child takes: one, or a repeat's every copy of each child (grid_cells()). */
