@@ -94,7 +94,9 @@ refused(doc({ h: "hexy@1" }, inst("label")), "lib-colour", /#ff0000/, "a hex col
 
 const inner = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: "A", tone: "d.card", bogus: 1 }] }), { libs });
 ok(inner.some((f) => f.rule === "component" && /bogus/.test(f.message)), "an instance's own finding stays on the instance");
-const deep = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: 5 }] }), { libs });
+const deep = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: { $: "k", step: "x" } }] }), { libs });
+const passed = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: 5 }] }), { libs });
+ok(passed.some((finding) => finding.path === "root/0" && finding.property?.[0] === "name" && /^`name` of '\w+' a is 5/.test(finding.message)), `a value the instance passes that its body does not take lands on the instance (${passed.map((finding) => finding.where).join("; ")})`);
 ok(deep.some((f) => f.path === "use/d" && /^d\.tile\//.test(f.where) && /demo@1\.1\.0/.test(f.where)), `a finding inside an inlined body lands on its \`use\` entry (${deep.map((f) => f.where).join("; ")})`);
 
 const [v10, v11] = [byName("demo", "1.0.0"), byName("demo", "1.1.0")];

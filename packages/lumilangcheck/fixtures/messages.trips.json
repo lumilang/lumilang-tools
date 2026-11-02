@@ -1143,6 +1143,129 @@
      ]
     }
    }
+  },
+  {
+   "name": "a string passed for a size",
+   "rule": "component",
+   "doc": {
+    "lumilang": 1,
+    "id": "trip",
+    "components": {
+     "strip": {
+      "params": {
+       "w": 40
+      },
+      "root": {
+       "type": "col",
+       "children": [
+        {
+         "type": "box",
+         "width": {
+          "param": "w"
+         },
+         "height": 10
+        }
+       ]
+      }
+     }
+    },
+    "root": {
+     "type": "col",
+     "width": "fill",
+     "height": "fill",
+     "children": [
+      {
+       "type": "strip",
+       "id": "s1",
+       "w": "abc"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a string an expression reads, passed",
+   "rule": "component",
+   "doc": {
+    "lumilang": 1,
+    "id": "trip",
+    "components": {
+     "strip": {
+      "params": {
+       "x": 0
+      },
+      "root": {
+       "type": "col",
+       "children": [
+        {
+         "type": "box",
+         "width": 20,
+         "height": 10,
+         "hidden": {
+          "expr": "x"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "root": {
+     "type": "col",
+     "width": "fill",
+     "height": "fill",
+     "children": [
+      {
+       "type": "strip",
+       "id": "s1",
+       "x": "abc"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a bound string passed for a size",
+   "rule": "state-kind",
+   "doc": {
+    "lumilang": 1,
+    "id": "trip",
+    "components": {
+     "strip": {
+      "params": {
+       "w": 40
+      },
+      "root": {
+       "type": "col",
+       "children": [
+        {
+         "type": "box",
+         "width": {
+          "param": "w"
+         },
+         "height": 10
+        }
+       ]
+      }
+     }
+    },
+    "root": {
+     "type": "col",
+     "width": "fill",
+     "height": "fill",
+     "children": [
+      {
+       "type": "strip",
+       "id": "s1",
+       "w": {
+        "$": "s"
+       }
+      }
+     ]
+    }
+   },
+   "state": {
+    "s": "x"
+   }
   }
  ]
 }

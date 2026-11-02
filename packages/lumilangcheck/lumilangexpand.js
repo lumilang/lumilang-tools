@@ -46,6 +46,9 @@ class Expander {
     this.origin = new Map();
     this.tooBig = false;
     this.counts = [];   // each unrolled repeat's written count and place: the schema never sees the repeat, so its caller holds the count
+    this.sites = new WeakMap();   // a written object -> its keys a parameter filled -> where that value was written
+    this.uses = new Map();   // an instance node as written -> its path
+    this.misreads = [];   // a parameter an expression reads as a number that is none: where it was written, and what
   }
 
   def(node) { return componentOf(this.doc, node, this.core); }
@@ -87,20 +90,35 @@ class Expander {
     return out;
   }
 
+  // `[value, the scope it reads in, where it was written]`: the instance's key, or the definition's default.
   paramAt(sc, name) {
-    if (has(sc.inst, name)) return [sc.inst[name], sc.caller];
-    if (has(sc.params, name) && sc.params[name] !== null) return [sc.params[name], { ...sc, inst: null }];
+    if (has(sc.inst, name)) return [sc.inst[name], sc.caller, { node: sc.inst, name }];
+    if (has(sc.params, name) && sc.params[name] !== null) return [sc.params[name], { ...sc, inst: null }, { component: sc.comp?.name, name }];
     return null;
   }
 
-  paramExpr(sc, v) {
-    if (typeof v === "number") return `(${v})`;
-    if (isObj(v) && sc.inst && isParamRef(v)) {
-      const at = typeof v.param === "string" ? this.paramAt(sc, v.param) : null;
-      return at ? this.paramExpr(at[1], at[0]) : "0";
+  // Where the value of the `{"param"}` at `reference` was finally written, the chain of passes followed.
+  writtenAt(scope, reference) {
+    let from = null, found;
+    while (scope?.inst && isParamRef(reference) && typeof reference.param === "string" && (found = this.paramAt(scope, reference.param))) [reference, scope, from] = found;
+    return from;
+  }
+
+  // The key `key` of `written` was a parameter's: its value was written at `writtenAt()`.
+  mark(scope, written, key, reference) {
+    const from = scope.inst && isParamRef(reference) ? this.writtenAt(scope, reference) : null;
+    if (from) this.sites.set(written, (this.sites.get(written) ?? new Map()).set(key, from));
+  }
+
+  parameterExpression(scope, value, from) {
+    if (typeof value === "number") return `(${value})`;
+    if (isObj(value) && scope.inst && isParamRef(value)) {
+      const found = typeof value.param === "string" ? this.paramAt(scope, value.param) : null;
+      return found ? this.parameterExpression(found[1], found[0], found[2]) : "0";
     }
-    if (isObj(v) && typeof v.$ === "string") return this.name(sc, v.$, false);
-    if (isObj(v) && typeof v.expr === "string") return `(${this.expr(sc, v.expr)})`;
+    if (isObj(value) && typeof value.$ === "string") return this.name(scope, value.$, false);
+    if (isObj(value) && typeof value.expr === "string") return `(${this.expr(scope, value.expr)})`;
+    this.misreads.push({ from, value });
     return "0";
   }
 
@@ -110,7 +128,7 @@ class Expander {
     if (builtin || n === "g.uptime" || n === "tick" || this.isIndex(sc, n)) return n;
     if (!sc.inst || !has(sc.params, n)) return this.name(sc, n, false);
     const at = this.paramAt(sc, n);
-    return at ? this.paramExpr(at[1], at[0]) : "0";
+    return at ? this.parameterExpression(at[1], at[0], at[2]) : "0";
   }
 
   // A word of an `expr` at `i`: `[text, end, operand]`. A name before `(` is a
@@ -170,6 +188,7 @@ class Expander {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
       else if (k === "class") out[k] = this.classValue(sc, m);
       else out[k] = this.value(k === "children" ? inner : sc, m, k, key, k === "children" ? at : null);
+      this.mark(sc, out, k, m);
     }
     return out;
   }
@@ -184,16 +203,24 @@ class Expander {
       comp: { name: node.type, classes: ownClasses(def) } };
     const kids = root.type === "shapes" ? { ...inner, group: root.binding } : inner;   // a group root names its own bindings
     const src = `components/${node.type}/root`;
-    if (at) this.origin.set(at.ep, { path: src, instance: prefix.slice(0, -1), use: at.sp });
+    if (at) {
+      this.origin.set(at.ep, { path: src, instance: prefix.slice(0, -1), use: at.sp });
+      this.uses.set(node, at.sp);
+    }
     const out = {};
     for (const [k, m] of Object.entries(root)) {
       if (k === "id" || (PLACEMENT.has(k) && Object.hasOwn(node, k))) continue;
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(inner, m);
       else if (k === "class") out[k] = this.classValue(inner, m);
       else out[k] = this.value(k === "children" ? kids : inner, m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
+      this.mark(inner, out, k, m);
     }
     out.id = prefix.slice(0, -1);
-    for (const [k, m] of Object.entries(node)) if (PLACEMENT.has(k)) out[k] = this.value(sc, m, k, null);
+    for (const [key, member] of Object.entries(node)) {
+      if (!PLACEMENT.has(key)) continue;
+      out[key] = this.value(sc, member, key, null);
+      this.mark(sc, out, key, member);
+    }
     return out;
   }
 
@@ -236,9 +263,12 @@ class Expander {
   }
 }
 
-/** `doc` with every instance written out: `{doc, origin, tooBig, counts}`, `origin` taking
+/** `doc` with every instance written out: `{doc, origin, tooBig, counts, sites, uses, misreads}`, `origin` taking
  * each written node's path to `{path, instance, use}` - where it was written,
  * the instance it belongs to, and for an instance's root the instance node.
+ * `sites` takes a written object and a key a parameter filled to `{node, name}` (the instance that passed it) or
+ * `{component, name}` (the default), `uses` an instance node to its path, `misreads` lists `{from, value}`: a
+ * parameter an expression reads that is no number, no state key and no expression.
  * Null when the document has no `components`. `core`: the core type names. */
 export function expand(doc, core) {
   if (!isObj(doc) || !isObj(doc.components)) return null;
@@ -269,5 +299,5 @@ export function expand(doc, core) {
     const own = classes(undefined);
     if (Object.keys(own).length) out.classes = own;
   }
-  return { doc: out, origin: x.origin, tooBig: x.tooBig, counts: x.counts };
+  return { doc: out, origin: x.origin, tooBig: x.tooBig, counts: x.counts, sites: x.sites, uses: x.uses, misreads: x.misreads };
 }
