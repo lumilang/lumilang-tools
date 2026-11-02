@@ -1255,7 +1255,8 @@ function checkStateKind(at, node, binding, value, problems) {
   const wanted = binding.token || picks || NUMBER_PROPS.has(place) ? NUMBER_KINDS : place === "src" ? PICTURE_KINDS : null;
   if (!wanted || (place === "value" && node.type === "input") || wanted.kinds.includes(kindOf(value))) return;
   problems.push(err("state-kind", at, `'${binding.prop}' reads '${binding.key}', a ${kindOf(value)} in the state, where it takes ${wanted.text}`,
-    "the panel reads that place's default, not the value", `Make '${binding.key}' ${wanted.text} in the state, or read another key`, { ref: "UI-142" }));
+    "the panel reads that place's default, not the value", `Make '${binding.key}' ${wanted.text} in the state, or read another key`,
+    { ref: "UI-142", data: { code: "state-kind", key: binding.key, property: binding.prop, got: kindOf(value), wanted: wanted.text } }));
 }
 
 function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, problems) {
@@ -3978,7 +3979,7 @@ function checkInstance(doc, path, n, scope, problems) {
     if (!(k in declared)) {
       problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, "the document is refused", "Remove it, or correct its spelling", { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
     } else if (declared[k] !== null && !bindingLike(v) && kindOf(v) !== kindOf(declared[k])) {
-      problems.push(warn("component", at, `\`${k}\` is a ${kindOf(v)} here and a ${kindOf(declared[k])} by default`, "the component may read it wrongly", `Pass a ${kindOf(declared[k])}`));
+      problems.push(warn("component", at, `\`${k}\` is a ${kindOf(v)} here and a ${kindOf(declared[k])} by default`, "the component may read it wrongly", `Pass a ${kindOf(declared[k])}`, { data: { code: "param-default-kind" } }));
     }
   }
   for (const [p, dflt] of Object.entries(declared)) {
@@ -4137,12 +4138,15 @@ function relocateOwn(f, written, owned) {
   return out;
 }
 
+/* The member `segment` of `container`: a numbered segment of a node is its child. */
+const child = (container, segment) => (/^\d+$/.test(segment) && !Array.isArray(container) ? container?.children?.[Number(segment)] : container?.[segment]);
+const pathValue = (doc, path) => path.split("/").reduce(child, doc);
+
 /* The `expr` a finding's token counts in: its property's string, or that property's `expr`. */
 function exprText(doc, f) {
-  let v = doc;
-  for (const s of f.path.split("/")) v = /^\d+$/.test(s) && !Array.isArray(v) ? v?.children?.[Number(s)] : v?.[s];
-  for (const s of f.property ?? []) v = v?.[s];
-  return typeof v === "string" ? v : typeof v?.expr === "string" ? v.expr : null;
+  let value = pathValue(doc, f.path);
+  for (const segment of f.property ?? []) value = value?.[segment];
+  return typeof value === "string" ? value : typeof value?.expr === "string" ? value.expr : null;
 }
 
 /* A token counts in the expression as expanded (scoped names, params filled in); placed on the one
@@ -4154,6 +4158,62 @@ function retoken(g, f, written, expanded) {
   const e = f.data?.code && src !== null ? scanExpr(src).error : null;
   const { token, ...rest } = g;
   return e && e.code === f.data.code ? { ...rest, token: tokenOf(e) } : rest;
+}
+
+const shown = (value) => (typeof value === "string" ? JSON.stringify(value.length > 16 ? `${value.slice(0, 15)}…` : value) : Array.isArray(value) ? "a list" : isObj(value) ? "an object" : String(value));
+
+/* Who wrote a parameter's value: the instance's key, or the definition's default - the name for a finding and the place it belongs. */
+function passedBy(from, expansion) {
+  if (from.node) return { who: `\`${from.name}\` of '${from.node.type}' ${from.node.id}`, place: here(expansion.uses.get(from.node) ?? "root", { property: [from.name] }) };
+  return { who: `the default of \`${from.name}\` in '${from.component}'`, place: here(`components/${from.component}`, { property: ["params", from.name] }) };
+}
+
+/* The parameter whose value fills the place a finding on the written-out document names: `{from, key, value, rest}`, `rest` the segments below that place. */
+function parameterSiteOf(finding, expansion) {
+  const segments = [...(finding.path ?? "").split("/"), ...(finding.property ?? [])];
+  let holder = expansion.doc;
+  for (let depth = 0; depth < segments.length; depth++) {
+    const from = expansion.sites.get(holder)?.get(segments[depth]);
+    if (from) return { from, key: segments[depth], value: holder[segments[depth]], rest: segments.length - depth - 1 };
+    holder = child(holder, segments[depth]);
+  }
+  return null;
+}
+
+/* A kind refusal: the schema's general one (a specific one, such as a bare `expr`, says more where it stands) or a state value's. */
+const refusesKind = (found) => found.severity === "error" && (found.rule === "state-kind" || (found.rule === "schema" && !found.data?.code));
+
+/* A refusal at a place a parameter filled is said of the parameter, on the instance that passed it. @req UI-142 */
+function blameParameter(placed, original, expansion) {
+  const hit = refusesKind(original) ? parameterSiteOf(original, expansion) : null;
+  if (!hit || (original.rule === "schema" && hit.rest > 0)) return placed;
+  const { who, place } = passedBy(hit.from, expansion);
+  if (original.rule === "state-kind") {
+    const { key, property, got, wanted } = original.data;
+    return err("state-kind", place, `${who} reads '${key}', a ${got} in the state, where \`${property}\` takes ${wanted}`, "the panel reads that place's default, not the value", original.fix,
+      { ref: "UI-142", data: { code: "param-state-kind" } });
+  }
+  return err("component", place, `${who} is ${shown(hit.value)}, which \`${hit.key}\` in the component does not take`, "the document is refused", `Pass a value \`${hit.key}\` takes`,
+    { ref: "UI-142", data: { code: "param-kind" } });
+}
+
+/* A parameter an expression reads as a number, passed as something else: the panel reads 0. @req UI-142 */
+function checkMisreads(expansion, problems) {
+  const said = new Set();   // a copy of a repeat, or a second read in one expression, says it again
+  for (const { from, value } of expansion.misreads) {
+    const { who, place } = passedBy(from, expansion);
+    const key = `${place.path} ${who}`;
+    if (said.has(key)) continue;
+    said.add(key);
+    problems.push(err("component", place, `${who} is ${shown(value)}, which an expression in the component reads as a number`, "it reads 0", "Pass a number, a state key or an `expr`",
+      { ref: "UI-142", data: { code: "param-expr-kind" } }));
+  }
+}
+
+/* The default-kind warning on a parameter an error already names. */
+function withoutSuperseded(problems) {
+  const named = new Set(problems.filter((found) => found.data?.code?.startsWith("param-") && found.data.code !== "param-default-kind").map((found) => `${found.path} ${found.property}`));
+  return problems.filter((found) => found.data?.code !== "param-default-kind" || !named.has(`${found.path} ${found.property}`));
 }
 
 /* A repeat of instances is unrolled before the schema reads it, so a written count past the schema's 0 to 255
@@ -4177,15 +4237,16 @@ function checkWithComponents(written, opts) {
   const ex = expand(written, NODE_TYPES);
   if (ex.tooBig) return [...problems, err("component", here("components"), "nested instance ids add up to over 96 characters", "the panel cannot name the keys inside", "Shorten the instances' ids")];
   checkInstanceCounts(ex.counts, problems);
+  checkMisreads(ex, problems);
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
   for (const f of checkRaw(ex.doc, { ...opts, expanded: true })) {
-    const g = retoken(relocateOwn(relocate(f, ex.origin), written, owned), f, written, ex.doc);
-    const key = JSON.stringify([g.rule, g.path, g.property, g.style, g.message]);
-    if (!seen.has(key)) problems.push(g);
+    const placed = blameParameter(retoken(relocateOwn(relocate(f, ex.origin), written, owned), f, written, ex.doc), f, ex);
+    const key = JSON.stringify([placed.rule, placed.path, placed.property, placed.style, placed.message]);
+    if (!seen.has(key)) problems.push(placed);
     seen.add(key);
   }
-  return problems;
+  return withoutSuperseded(problems);
 }
 
 /* A finding inside what a library inlined, placed on the `use` entry that brought it, named as the document names it. */

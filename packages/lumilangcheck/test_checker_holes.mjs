@@ -225,6 +225,48 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("a list a repeat's binding reads", mutant((doc) => { doc.root = { type: "col", width: "fill", height: 40, children: [{ type: "repeat", count: 2, binding: { item: { $: "s" } }, children: [{ type: "box", width: { expr: "item" }, height: 10 }] }] }; }), { state: { s: [10, 20] } });
 }
 
+// --- a component's parameter of another kind than the place it fills is refused, naming the instance and the parameter (#3826, UI-142) -----
+{
+  const strip = (params, body, passed = {}, extra = {}) => mutant((doc) => {
+    doc.components = { strip: { params, root: { type: "col", children: body } } };
+    doc.root = { type: "col", width: "fill", height: 40, children: [{ type: "strip", id: "s1", ...passed }, ...(extra.after ?? [])] };
+    if (extra.components) Object.assign(doc.components, extra.components);
+  });
+  const boxOf = (key, value) => ({ type: "box", width: 20, height: 10, [key]: value });
+  const width = [boxOf("width", { param: "w" })];
+  const text = [{ type: "label", text: { param: "t" } }];
+  const named = (doc, code, options) => findings(doc, options).find((finding) => finding.data?.code === code);
+  const blames = (name, doc, code, parameter, texts, options) => {
+    const hit = named(doc, code, options);
+    expect(name, hit && hit.path === "root/0" && hit.property?.[0] === parameter && hit.severity === "error", JSON.stringify(findings(doc, options).map(line)));
+    for (const part of texts) expect(name, hit && line(hit).includes(part), `no '${part}' in ${JSON.stringify(hit && line(hit))}`);
+  };
+  blames("a string for a size names the instance and the parameter", strip({ w: 40 }, width, { w: "abc" }), "param-kind", "w", ["`w` of 'strip' s1", '"abc"', "`width` in the component"]);
+  blames("an object for a size is refused", strip({ w: 40 }, width, { w: { foo: 1 } }), "param-kind", "w", ["an object"]);
+  blames("a number for a text is refused", strip({ t: "hi" }, text, { t: 5 }), "param-kind", "t", ["`t` of 'strip' s1 is 5", "`text`"]);
+  blames("a string a bound size would read as a state key is refused", strip({ w: 40 }, width, { w: { $: "s" } }), "param-state-kind", "w", ["`w` of 'strip' s1 reads 's', a string in the state", "`width` takes a number"], { state: { s: "x" } });
+  blames("a string an expression reads is refused", strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: "abc" }), "param-expr-kind", "x", ["`x` of 'strip' s1 is \"abc\"", "an expression in the component reads as a number"]);
+  blames("a boolean an expression reads is refused", strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: true }), "param-expr-kind", "x", ["is true"]);
+  blames("a number the component reads as a text is refused", strip({ x: 0 }, [boxOf("hidden", { expr: "x" }), { type: "label", text: { param: "x" } }], { x: 3 }), "param-kind", "x", ["`x` of 'strip' s1 is 3", "`text`"]);
+  const nested = (passed) => strip({ b: 0 }, [{ type: "inner", id: "n1", a: { param: "b" } }], passed, { components: { inner: { params: { a: 0 }, root: boxOf("hidden", { param: "a" }) } } });
+  blames("a pass through two components names the instance that wrote it", nested({ b: "abc" }), "param-kind", "b", ["`b` of 'strip' s1", "`hidden`"]);
+  const read = (state) => strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: { $: "s" } }, { state });
+  refusedWith("a state string an expression reads through a parameter is refused, in the body, in the instance", read(), "state-kind", ["'s', a string in the state", "(in s1)"], { state: { s: "on" } });
+  const twice = strip({ x: 0 }, [boxOf("hidden", { expr: "x * x" })], { x: "abc" });
+  twice.root.children = [{ type: "repeat", count: 3, children: [twice.root.children[0]] }];
+  expect("a parameter misread twice, in three copies, is said once", findings(twice).filter((finding) => finding.data?.code === "param-expr-kind").length === 1, JSON.stringify(findings(twice).map(line)));
+  const defaulted = strip({ x: "abc" }, [boxOf("hidden", { expr: "x" })]);
+  expect("a default an expression reads names the definition", named(defaulted, "param-expr-kind")?.path === "components/strip" && line(named(defaulted, "param-expr-kind")).includes("the default of `x` in 'strip'"), JSON.stringify(findings(defaulted).map(line)));
+  refusedWith("a fault inside a passed object stays where the body reads it", strip({ w: 40 }, [boxOf("hidden", { param: "w" })], { w: { $: "s", step: "x" } }), "schema", ["components/strip/root/0/hidden/step (in s1)"], { state: { s: 1 } });
+  refusedWith("a bare expression passed for a text keeps its own refusal, in the body", strip({ t: "hi" }, text, { t: { expr: "1 + 1" } }), "schema", ["a bare `expr` is not computed here", "(in s1)"]);
+  accepted("an expression passed for a size", strip({ w: 40 }, width, { w: { expr: "50%" } }));
+  accepted("a number an expression reads", strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: 3 }));
+  accepted("a state number an expression reads through a parameter", read({ s: 1 }), { state: { s: 1 } });
+  accepted("a size word for a size", strip({ w: 40 }, width, { w: "fill" }));
+  expect("a size word beside a number default is still said", findings(strip({ w: 40 }, width, { w: "fill" })).some((finding) => finding.data?.code === "param-default-kind"));
+  expect("an error naming the parameter replaces the default's warning", !findings(strip({ w: 40 }, width, { w: "abc" })).some((finding) => finding.data?.code === "param-default-kind"));
+}
+
 // --- planted slips: each gate is red when its condition is gone -----------------------------------
 /* `travel` on every drag part, relative only: the engine reads it there and nowhere else (SPEC.md section 6). */
 const TRAVEL_KNOB = (mode, part, keys = {}) => mutant((doc) => {
@@ -270,19 +312,31 @@ const SLIPS = [
   ["a variant's property is read like the node's", 'binding.prop.replace(/^when\\.[^.]+\\./, "")', "binding.prop"],
   ["an array position's binding is read", 'if (k === "at") { yield* atBindings(v); return; }\n  if (Array.isArray(v)) {', 'if (Array.isArray(v) && k !== "text") return;\n  if (k === "at") { yield* atBindings(v); return; }\n  if (Array.isArray(v)) {'],
   ["a state value of the wrong kind is refused", "wanted.kinds.includes(kindOf(value))", "true"],
+  ["a refused pass is said of the instance's parameter", '(found.rule === "state-kind" || (found.rule === "schema" && !found.data?.code))', "false"],
+  ["a refused state pass is said of the parameter", 'found.rule === "state-kind" || (found.rule === "schema"', '(found.rule === "schema"'],
+  ["a specific refusal is left where it says more", ' && !found.data?.code))', "))"],
+  ["a fault inside a passed object is left in the body", '(original.rule === "schema" && hit.rest > 0)', "false"],
+  ["a parameter an expression misreads is refused", "  checkMisreads(ex, problems);\n", "\n"],
+  ["the default's warning goes once an error names it", 'return problems.filter((found) => found.data?.code !== "param-default-kind" || !named.has(`${found.path} ${found.property}`));', "return problems;"],
+  ["a misread parameter is said once", "    if (said.has(key)) continue;\n", "\n"],
+  ["a refused default is said of the definition", "place: here(`components/${from.component}`,", "place: here(`components/x`,"],
+  ["a pass through two components names where it was written", "while (scope?.inst && isParamRef(reference)", "if (scope?.inst && isParamRef(reference)", "lumilangexpand.js"],
+  ["a parameter a body fills is remembered", "if (from) this.sites.set(", "if (false) this.sites.set(", "lumilangexpand.js"],
+  ["an expression's misread parameter is recorded", "    this.misreads.push({ from, value });\n", "\n", "lumilangexpand.js"],
+  ["an instance's own key is where its value was written", "[sc.inst[name], sc.caller, { node: sc.inst, name }]", "[sc.inst[name], sc.caller, { component: sc.comp?.name, name }]", "lumilangexpand.js"],
   ["a bound state value is compared", "else if (state != null && Object.hasOwn(state, key)) checkStateKind(", "else if (false) checkStateKind("],
   ["a leaf is not stretched across a flow", 'leaf ? { type: "box" } : parent ?? { type: "box" }', 'parent ?? { type: "box" }'],
   ["grow along the flow sizes an axis", "axis === main && Number(sized.grow) > 0", "false"],
   ["a size stated in a class counts", "DEVICE_CLASSES.some((cls) => axis in patched(doc, node, cls)", "DEVICE_CLASSES.some((cls) => false && axis in patched(doc, node, cls)"],
 ];
 if (process.argv.includes("--mutants")) {
-  const source = readFileSync(join(HERE, "lumilangcheck.js"), "utf8");
-  for (const [name, planted, replacement] of SLIPS) {
+  for (const [name, planted, replacement, file = "lumilangcheck.js"] of SLIPS) {
+    const source = readFileSync(join(HERE, file), "utf8");
     if (source.split(planted).length !== 2) { failures.push(`planted slip '${name}': '${planted}' is not in the source exactly once`); continue; }
     const copy = mkdtempSync(join(HERE, "..", "..", ".slip-"));
     try {
       cpSync(HERE, copy, { recursive: true });
-      writeFileSync(join(copy, "lumilangcheck.js"), source.replace(planted, replacement));
+      writeFileSync(join(copy, file), source.replace(planted, () => replacement));
       const run = spawnSync(process.execPath, [join(HERE, "test_checker_holes.mjs")], { env: { ...process.env, LUMILANGCHECK_UNDER_TEST: copy }, encoding: "utf8" });
       if (run.status === 0) failures.push(`planted slip '${name}' left this test green`);
       else if (!run.stdout.includes("failure(s)")) failures.push(`planted slip '${name}' crashed the test instead of failing it: ${run.stderr.slice(0, 200)}`);
