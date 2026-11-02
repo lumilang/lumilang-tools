@@ -5530,7 +5530,7 @@
       }
     },
     "drag_radius": {
-      "description": "The radius part of a polar drag: the finger's distance from the centre across the ring min-radius..max_radius (UI-57).",
+      "description": "The radius part of a polar drag: the finger's distance from the centre across the ring min-radius..max-radius (UI-57).",
       "type": "object",
       "required": [
         "set",

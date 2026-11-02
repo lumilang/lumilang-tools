@@ -197,7 +197,7 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("a modulo is not a unit", repeated({ x: { expr: "i % 3 * 30 + 50 % 7" }, y: { expr: "i*5" } }));
   accepted("a bare coordinate", placed({ x: { expr: "50" }, y: 50 }));
   accepted("a % in a width stays a size", mutant((doc) => { doc.root = { type: "box", width: { expr: "50%" }, height: { expr: "10mm" }, children: [] }; }));
-  accepted("a % in a points coordinate stays a position unit", mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ type: "line", id: "ln", width: "fill", height: "fill", style: { stroke_color: "fg" }, points: [[{ expr: "10%" }, 0], [100, 100]] }] }; }));
+  accepted("a % in a points coordinate stays a position unit", mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ type: "line", id: "ln", width: "fill", height: "fill", style: { "stroke-color": "fg" }, points: [[{ expr: "10%" }, 0], [100, 100]] }] }; }));
 }
 
 // --- a state value of another kind than the place that reads it is refused (#3824, UI-142) -----------------
