@@ -725,16 +725,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "description": "Room outside the node that its row, col or grid keeps, added to the parent's `gap` and never part of where a press lands: `margin` every side, `margin-top`, `margin-right`, `margin-bottom` and `margin-left` one each, a side beating `margin`. A length: \"2mm\" or device pixels. SPEC.md section 3.",
@@ -1171,16 +1171,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -1639,16 +1639,16 @@
           "$ref": "#/$defs/bound_size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -1900,16 +1900,16 @@
           "$ref": "#/$defs/bound_size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -2167,16 +2167,16 @@
           "$ref": "#/$defs/bound_size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -2428,16 +2428,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -2586,16 +2586,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -2809,16 +2809,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -2998,16 +2998,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -3223,16 +3223,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -3402,16 +3402,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -3574,16 +3574,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -3743,16 +3743,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -3901,16 +3901,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -4107,16 +4107,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -4403,16 +4403,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -4590,16 +4590,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -4852,16 +4852,16 @@
           "$ref": "#/$defs/flag"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"
@@ -4915,6 +4915,13 @@
     },
     "bound": {
       "$ref": "#/$defs/length"
+    },
+    "limit": {
+      "description": "A `min-*` or `max-*`: a length, or a whole percent of the parent's content box.",
+      "oneOf": [
+        { "$ref": "#/$defs/length" },
+        { "type": "string", "pattern": "^(100|[1-9][0-9]?)%$" }
+      ]
     },
     "length": {
       "description": "A length. Millimetres (\"7mm\") are the unit to reach for wherever a finger or an eye measures the result - touch targets, gaps, padding, radii - because 44 px is 6.7 mm on one panel in this fleet and 2.4 mm on another; a bare number is device pixels, kept as the escape hatch for the one-pixel hairline and for documents written before this. SPEC.md section 3.",
@@ -5917,16 +5924,16 @@
           "$ref": "#/$defs/size"
         },
         "min-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "min-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-width": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "max-height": {
-          "$ref": "#/$defs/bound"
+          "$ref": "#/$defs/limit"
         },
         "margin": {
           "$ref": "#/$defs/length"

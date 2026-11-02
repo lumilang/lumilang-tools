@@ -32,6 +32,24 @@ for (const type of ["spacer", "box"]) {
 }
 assert.equal(inRow({ type: "spacer", height: "5mm", "margin-left": "1mm" }), 1, "a height does not size a spacer along its row");
 
+// The same rule in every size class: a `when` that sizes a spacer gives it a margin there.
+const sized = { type: "spacer", when: { wide: { width: "5mm", "margin-left": "1mm" } } };
+assert.equal(inRow(sized), 0, "a spacer sized by the `when` that states its margin keeps it");
+assert.equal(inRow({ type: "spacer", "margin-left": "1mm", when: { wide: { width: "5mm" } } }), 1, "with no size it still grows outside that `when`");
+
+// `min-*` and `max-*` take a whole percent, which the engine reads; a fraction it would round is refused.
+const limit = (key, value) => check(page({ type: "box", height: 10, [key]: value })).filter((finding) => finding.severity === "error").length;
+assert.equal(limit("min-width", "50%"), 0, "a whole percent as a minimum");
+assert.equal(limit("max-width", "50%"), 0, "and as a maximum");
+assert.equal(limit("min-width", "12.5%"), 1, "a fraction is refused");
+assert.equal(limit("gap", "5%"), 1, "and `gap` stays a length");
+
+// A slider, bar, scale or arc left without a size is reported.
+const zero = (node) => rule(page({ type: "col", width: "fill", children: [node] }), "zero-size").length;
+assert.equal(zero({ type: "slider", value: 1 }), 1, "a slider with no width");
+assert.equal(zero({ type: "bar", value: 1, width: "fill" }), 0, "a bar that fills");
+assert.equal(zero({ type: "arc", value: 1, width: "9mm" }), 1, "an arc with no height");
+
 // --- the CSS shorthand --------------------------------------------------------------------------------
 
 const shorthand = page({ type: "row", width: "fill", children: [{ ...label("a"), margin: "1mm 2mm" }, label("b")] });

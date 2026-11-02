@@ -1008,11 +1008,13 @@ function topCost(node, classes) {
 }
 
 /* What `at` and a `%` size LVGL cannot hold add, as the panel's box_charged_bytes() charges them: `at`'s align, x and y
- * a node, and once a box, its resize hook, which a held size pays alone (the record is LumiLang's heap). */
+ * a node, and once a box, its resize hook, which a held size pays alone (the record is LumiLang's heap). A whole percent beside
+ * a margin is held too. */
 let atBoxCharged = false;
 const atPlaced = (node) => node.at !== undefined || Object.values(node.when ?? {}).some((patch) => patch?.at !== undefined);
-const sizeHeld = (v) => (pct(v) !== null && pct(v) % 100 !== 0) || (typeof v?.expr === "string" && v.expr.includes("%"));
-const sizesHeld = (o) => sizeHeld(o?.width) || sizeHeld(o?.height);
+const marginedSize = (o) => MARGIN_KEYS.some((key) => o?.[key] !== undefined);
+const sizeHeld = (v, margined) => (pct(v) !== null && (margined || pct(v) % 100 !== 0)) || (typeof v?.expr === "string" && v.expr.includes("%"));
+const sizesHeld = (o) => sizeHeld(o?.width, marginedSize(o)) || sizeHeld(o?.height, marginedSize(o));
 const heldStates = (o) => sizesHeld(o) || Object.values(o?.when ?? {}).some(sizesHeld);
 function boxBytes(node, classes) {
   const placed = atPlaced(node);
@@ -1647,31 +1649,53 @@ function growsAlong(node, flow) {
   return size === "fill";
 }
 
-/** The margin keys a node states, on itself, in a class it names or in a size-class patch. */
-function marginsStated(doc, node) {
-  const own = patched(doc, node, null);
-  const patches = Object.values(isObj(node.when) ? node.when : {}).filter(isObj);
-  return MARGIN_KEYS.filter((key) => key in own || patches.some((patch) => key in patch));
+/** Whether a kind with no content of its own draws at 0 along `axis` of `own` (a node with classes and patch merged). */
+function zeroAlong(own, axis, flow) {
+  const main = MAIN_SIZE[flow] === axis, minimum = axis === "width" ? "min-width" : "min-height";
+  return own[axis] == null && own[minimum] == null && !(main && own.grow > 0);
 }
 
-/** A margin where nothing keeps room for it: outside a row, col or grid, or along a growing node's main axis. @req UI-7 */
+/** A slider, bar, scale or arc takes its length from its size alone: left out, it draws nothing and says nothing. @req UI-7 */
+export function checkZeroSize(doc, problems) {
+  const axes = { slider: ["width"], bar: ["width"], scale: ["width", "height"], arc: ["width", "height"] };
+  function visit(node, path, parent) {
+    if (!isObj(node)) return;
+    const isRepeat = nodeRepeatCount(node) !== null;
+    const flow = parent ? patched(doc, parent, null).type : null;
+    const empty = !isRepeat && (axes[node.type] || []).find((axis) => zeroAlong(patched(doc, node, null), axis, flow));
+    if (empty) problems.push(warn("zero-size", here(path, { property: [empty] }), `this ${node.type} has no \`${empty}\``,
+      "it has no content to take a size from, so it draws 0 px and nothing reports it", `Give it a \`${empty}\``, { ref: "UI-7" }));
+    (node.children || []).forEach((child, index) => visit(child, `${path}/${index}`, isRepeat ? parent : node));
+  }
+  for (const [path, root] of roots(doc)) visit(root, path, null);
+}
+
+/** The margin keys `own` states. */
+const marginsStated = (own) => MARGIN_KEYS.filter((key) => key in own);
+/** One finding of a margin where nothing keeps room for it, for `own` (the node as one size class sees it). */
+function marginFinding(doc, own, path, parent, sizeClass) {
+  const stated = marginsStated(own);
+  if (!stated.length) return null;
+  const holder = parent ? patched(doc, parent, sizeClass) : null, flow = holder?.type;
+  if (flow !== "row" && flow !== "col") {
+    return err("margin", here(path, { property: [stated[0]] }), `this ${own.type} has \`${stated[0]}\` and sits in ${parent ? withArticle(flow) : "no parent"}`,
+      "only a row, col or grid keeps room for a margin, so the panel ignores it", "Use the parent's `padding`, or put the node in a row or col", { ref: "UI-7" });
+  }
+  if ("columns" in holder || !growsAlong(own, flow)) return null;
+  const along = stated.find((key) => key === "margin" || MAIN_MARGINS[flow].includes(key));
+  return along ? err("margin", here(path, { property: [along] }), `this ${own.type} grows along its ${flow} and has \`${along}\``,
+    "its share of the free space leaves no room for it", `Put the margin on a neighbour, or use the ${flow}'s \`gap\``, { ref: "UI-7" }) : null;
+}
+/** A margin where nothing keeps room for it: outside a row, col or grid, or along a growing node's main axis, in any size class. @req UI-7 */
 export function checkMargin(doc, problems) {
   function visit(node, path, parent) {
     if (!isObj(node)) return;
     const isRepeat = nodeRepeatCount(node) !== null;
-    const stated = isRepeat ? [] : marginsStated(doc, node);
-    if (stated.length) {
-      const holder = parent ? patched(doc, parent, null) : null, flow = holder?.type;
-      const at = here(path, { property: [stated[0]] });
-      if (flow !== "row" && flow !== "col") {
-        problems.push(err("margin", at, `this ${node.type} has \`${stated[0]}\` and sits in ${parent ? withArticle(flow) : "no parent"}`,
-          "only a row, col or grid keeps room for a margin, so the panel ignores it", "Use the parent's `padding`, or put the node in a row or col", { ref: "UI-7" }));
-      } else if (!("columns" in holder) && growsAlong(patched(doc, node, null), flow)) {
-        const along = stated.filter((key) => key === "margin" || MAIN_MARGINS[flow].includes(key));
-        if (along.length) {
-          problems.push(err("margin", here(path, { property: [along[0]] }), `this ${node.type} grows along its ${flow} and has \`${along[0]}\``,
-            "its share of the free space leaves no room for it", `Put the margin on a neighbour, or use the ${flow}'s \`gap\``, { ref: "UI-7" }));
-        }
+    if (!isRepeat) {
+      const seen = new Set();
+      for (const sizeClass of [null, ...Object.keys(isObj(node.when) ? node.when : {})]) {
+        const finding = marginFinding(doc, patched(doc, node, sizeClass), path, parent, sizeClass);
+        if (finding && !seen.has(finding.message)) { seen.add(finding.message); problems.push(finding); }
       }
     }
     (node.children || []).forEach((child, index) => visit(child, `${path}/${index}`, isRepeat ? parent : node));
@@ -4486,6 +4510,7 @@ function checkRaw(written, opts = {}) {
   checkCache(doc, problems);
   checkGrowAxis(doc, problems);
   checkMargin(doc, problems);
+  checkZeroSize(doc, problems);
   checkStableText(doc, problems);
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);
