@@ -161,7 +161,7 @@ function setFallback(segments, parent) {
 }
 
 /** A table entry as a patch for this position, or null when what it names does not fit here. */
-function patchFromEntry(entry, { key, valid, styleKeys, kinds, parent, inNode }) {
+function patchFromEntry(entry, { key, valid, styleKeys, kinds, parent, inNode, outer }) {
   const safe = entry.safe === true;
   const fallback = entry.use ? { fix: entry.use, safe: false } : renameFallback(entry.rename, { kinds, parent }) ?? setFallback(entry.moveTo, parent);
   if (entry.rename) return valid.has(entry.rename) && !has(parent, entry.rename) ? { fix: `Write ${code(entry.rename)}`, safe, rename: entry.rename } : fallback;
@@ -170,6 +170,11 @@ function patchFromEntry(entry, { key, valid, styleKeys, kinds, parent, inNode })
     const roomIn = holder === undefined || (isObject(holder) && !has(holder, name));
     const fits = container === "style" ? inNode && styleKeys.has(name) : valid.has(container);
     return fits && roomIn ? { fix: movedTo(entry.moveTo), safe, moveTo: entry.moveTo } : fallback;
+  }
+  if (entry.moveOut) {
+    const holder = ("$" in parent || "expr" in parent) && outer ? outer() : null;   // a binding's node
+    if (!holder || !isObject(holder.node) || !holder.valid.has(key)) return fallback;
+    return has(holder.node, key) ? alreadySet(key) : { fix: entry.use, safe, moveOut: true };
   }
   if (entry.moveInto) return isObject(parent[entry.moveInto]) && !has(parent[entry.moveInto], key) ? { fix: movedTo([entry.moveInto, key]), safe, moveInto: entry.moveInto } : fallback;
   return fallback;
@@ -278,11 +283,14 @@ function rangePatch({ key, value, limit, side, segments }) {
 }
 
 /** The patch for a value outside a closed list: the table's word, a near word, or the list. */
-function enumPatch({ key, value, options, doc }) {
+function enumPatch({ key, value, options, doc, parent }) {
   const noun = NOUN[key];
   const said = quoted(value);
   const base = noun ? { what: `${said} is not ${noun}` } : {};
   const entry = typeof value === "string" ? (valueEntryFor(key, value) ?? (SECTION_OF[key] ? entryFor(SECTION_OF[key], value) : null)) : null;
+  if (entry?.renameKey) {
+    return isObject(parent) && has(parent, entry.renameKey) ? { ...base, ...alreadySet(entry.renameKey) } : { ...base, fix: entry.use, rename: entry.renameKey, safe: entry.safe === true };
+  }
   if (entry) {
     const target = entry.replace;
     if (target !== undefined && (typeof target !== "string" || options.includes(target))) return { ...base, fix: `Write ${quoted(target)}`, replace: target, safe: entry.safe === true };
@@ -331,6 +339,7 @@ function operations(segments, patch) {
   if (patch.replace !== undefined) return [{ op: "replace", path: at, value: patch.replace }];
   if (patch.rename) return [{ op: "move", from: at, path: pointerOf([...parent, patch.rename]) }];
   if (patch.moveInto) return [{ op: "move", from: at, path: pointerOf([...parent, patch.moveInto, segments.at(-1)]) }];
+  if (patch.moveOut) return [{ op: "move", from: at, path: pointerOf([...parent.slice(0, -1), segments.at(-1)]) }];
   if (patch.moveTo) {
     const [container, name] = patch.moveTo;
     return [...(patch.makeContainer ? [{ op: "add", path: pointerOf([...parent, container]), value: {} }] : []), { op: "move", from: at, path: pointerOf([...parent, container, name]) }];
@@ -355,12 +364,14 @@ export function explainError(error, context) {
       const parent = context.valueAt(parentPointer);
       const section = parentPointer === "#" || parentPointer === "" ? "document" : segments.at(-2) === "on" ? "on" : "key";
       if (isObject(parent)) {
-        patch = keyPatch({ key: meta.name, section, valid: new Set(context.valid(parentPointer)), styleKeys: context.styleKeys, kinds: context.kinds, parent });
+        const outerPointer = parentPointer.slice(0, parentPointer.lastIndexOf("/"));
+        const outer = () => ({ node: context.valueAt(outerPointer), valid: new Set(context.valid(outerPointer)) });
+        patch = keyPatch({ key: meta.name, section, valid: new Set(context.valid(parentPointer)), styleKeys: context.styleKeys, kinds: context.kinds, parent, outer });
         if (patch?.moveTo && parent[patch.moveTo[0]] === undefined) patch.makeContainer = true;
       }
       break;
     }
-    case "enum": patch = enumPatch({ key, value: meta.value, options: meta.options, doc: context.doc }); break;
+    case "enum": patch = enumPatch({ key, value: meta.value, options: meta.options, doc: context.doc, parent: context.valueAt(parentPointer) }); break;
     case "form": patch = formPatch({ key, value, segments }); break;
     case "type": patch = typePatch({ key, value, want: meta.want }); break;
     case "range": patch = rangePatch({ key, value, limit: meta.limit, side: meta.side, segments }); break;

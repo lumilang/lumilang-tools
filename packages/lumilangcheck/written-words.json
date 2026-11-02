@@ -1,5 +1,5 @@
 {
-  "_": "The words an author writes that LumiLang spells another way, and what to write instead. A name is checked at the slot it failed in, after its kebab-case form (camel and snake case) has been tried. `use` is the fix text (15 words, an imperative). `rename` swaps the key, `moveTo` moves its value to another place on the same node, `replace` swaps a value; `safe` marks a change that cannot alter what the author meant, which `lumilangcheck --fix` applies. A word with neither has no LumiLang equivalent or needs a choice, and says so.",
+  "_": "The words an author writes that LumiLang spells another way, and what to write instead. A name is checked at the slot it failed in, after its kebab-case form (camel and snake case) has been tried. `use` is the fix text (15 words, an imperative). `rename` swaps the key, `moveTo` moves its value to another place on the same node, `moveOut` moves a key written inside a binding onto the node that holds it, `replace` swaps a value, `renameKey` keeps a value under another key; `safe` marks a change that cannot alter what the author meant, which `lumilangcheck --fix` applies. A word with neither has no LumiLang equivalent or needs a choice, and says so.",
   "version": 1,
   "key": {
     "flex": { "use": "Use width \"fill\" to take the leftover, or `grow` for unequal shares" },
@@ -93,6 +93,7 @@
     "backdrop-blur": { "use": "A node cannot blur what is behind it; use `fill-blur` or `shadow-blur`" },
     "filter": { "use": "A node cannot filter what it paints; use `fill-blur` or `shadow-blur`" },
     "gradient": { "use": "Use `gradient-to` and `gradient-direction` in `style`" },
+    "reserve": { "moveOut": true, "safe": true, "use": "Set `reserve` on the label itself, beside `text`" },
     "background-image": { "use": "Use an `image` node with `src`, drawn first in a `box`" },
     "image": { "use": "Use an `image` node with `src`" },
     "img": { "use": "Use an `image` node with `src`" },
@@ -323,7 +324,9 @@
     },
     "gradient-direction": {
       "horizontal": "to-right",
-      "vertical": "to-bottom"
+      "vertical": "to-bottom",
+      "radial": { "renameKey": "gradient-shape", "safe": true, "use": "Write `gradient-shape` for a radial or conic ramp; `gradient-direction` is a linear one's" },
+      "conic": { "renameKey": "gradient-shape", "safe": true, "use": "Write `gradient-shape` for a radial or conic ramp; `gradient-direction` is a linear one's" }
     },
     "hidden": {
       "yes": true,
