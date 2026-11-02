@@ -4164,6 +4164,18 @@ function retoken(g, f, written, expanded) {
   return e && e.code === f.data.code ? { ...rest, token: tokenOf(e) } : rest;
 }
 
+/* A repeat of instances is unrolled before the schema reads it, so a written count past the schema's 0 to 255
+ * (or no whole number) is held here: the panel builds 255 copies and logs F171, never the count written. */
+function checkInstanceCounts(counts, problems) {
+  const { minimum, maximum } = lumilangSchema.$defs.node_repeat.properties.count;
+  for (const { count, path } of counts) {
+    if (Number.isInteger(count) && count >= minimum && count <= maximum) continue;
+    const [what, fix] = !Number.isInteger(count) ? [`${JSON.stringify(count)} is not a whole number`, `Write a whole number from ${minimum} to ${maximum}`]
+      : count > maximum ? [`${count} is above the greatest value, ${maximum}`, `Use ${maximum} or less`] : [`${count} is below the least value, ${minimum}`, `Use ${minimum} or more`];
+    problems.push(err("schema", here(path, { property: ["count"] }), what, "the document is refused", fix));
+  }
+}
+
 function checkWithComponents(written, opts) {
   const problems = [];
   checkComponents(written, problems);
@@ -4172,6 +4184,7 @@ function checkWithComponents(written, opts) {
   if (problems.some((f) => f.severity === "error")) return problems;
   const ex = expand(written, NODE_TYPES);
   if (ex.tooBig) return [...problems, err("component", here("components"), "nested instance ids add up to over 96 characters", "the panel cannot name the keys inside", "Shorten the instances' ids")];
+  checkInstanceCounts(ex.counts, problems);
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
   for (const f of checkRaw(ex.doc, { ...opts, expanded: true })) {

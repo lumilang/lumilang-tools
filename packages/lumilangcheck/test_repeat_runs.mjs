@@ -46,6 +46,15 @@ const repeatOf = (count) => box([{ type: "repeat", count, children: [tick({ expr
 assert.deepEqual(check(repeatOf(255)).filter((f) => f.severity === "error"), [], "255 is in range");
 assert.ok(check(repeatOf(256)).some((f) => f.severity === "error" && /^256 is above the greatest value, 255: /.test(f.message)), "256 is refused");
 
+// A repeat of component instances is unrolled before the schema reads it: its count is held to the same 0 to 255 here.
+const ofInstances = (count) => ({ lumilang: 1, id: "t", components: { dot: { root: { type: "box", width: 8, height: 8 } } },
+  root: { type: "col", width: "fill", height: "fill", children: [{ type: "repeat", count, children: [{ type: "dot", id: "d" }] }] } });
+const instanceErrors = (count) => check(ofInstances(count)).filter((f) => f.severity === "error").map((f) => `${f.path}: ${f.message}`);
+assert.deepEqual(instanceErrors(255), [], "255 instances are in range");
+assert.deepEqual(instanceErrors(256), ["root/0/count: 256 is above the greatest value, 255: the document is refused"], "256 instances are refused");
+assert.match(instanceErrors(-1)[0], /^root\/0\/count: -1 is below the least value, 0: /);
+assert.match(instanceErrors("3")[0], /^root\/0\/count: "3" is not a whole number: /);
+
 // Key order does not matter, and a falling step is written as a subtraction.
 const falling = notes(grid(40, (i) => (i % 2 ? { width: 4, at: [99 - i * 2.5, 4], type: "box", class: "dot" } : dot(99 - i * 2.5, { width: 4 }))));
 assert.equal(falling.length, 1);
