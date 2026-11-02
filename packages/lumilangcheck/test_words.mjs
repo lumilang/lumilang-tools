@@ -26,11 +26,11 @@ for (const [where, word, entry] of entries()) {
     assert.match(entry.use, /^[A-Z`]/, `${named}: use starts with a capital`);
     assert.doesNotMatch(entry.use, /[.;]$/, `${named}: use ends with a mark the printer adds`);
   }
-  assert.ok(entry.use !== undefined || entry.rename || entry.moveTo || entry.moveInto || "replace" in entry, `${named}: says nothing`);
+  assert.ok(entry.use !== undefined || entry.rename || entry.moveTo || entry.moveInto || entry.moveOut || entry.renameKey || "replace" in entry, `${named}: says nothing`);
   /* Every word the table points at is a word of the format, so a rename in the format breaks this test and not the author. */
-  for (const target of [entry.rename, ...(entry.moveTo ?? []), entry.moveInto].filter(Boolean)) assert.ok(FORMAT_WORDS.has(target), `${named}: '${target}' is not a word of the format`);
+  for (const target of [entry.rename, ...(entry.moveTo ?? []), entry.moveInto, entry.renameKey].filter(Boolean)) assert.ok(FORMAT_WORDS.has(target), `${named}: '${target}' is not a word of the format`);
   if (typeof entry.replace === "string") assert.ok(FORMAT_WORDS.has(entry.replace), `${named}: '${entry.replace}' is not a word of the format`);
-  if (entry.safe === true) assert.ok(entry.use === undefined || entry.rename || entry.moveTo || entry.moveInto || "replace" in entry, `${named}: safe but no change`);
+  if (entry.safe === true) assert.ok(entry.use === undefined || entry.rename || entry.moveTo || entry.moveInto || entry.moveOut || entry.renameKey || "replace" in entry, `${named}: safe but no change`);
 }
 /* The bundler gets the same data files as node: a name data.js exports is imported and exported by data.browser.js too. */
 {
@@ -113,6 +113,10 @@ const CASES = [
   ["a repeat count that reads state is a fixed number", (d) => { d.root.children.push({ type: "repeat", count: { $: "level" }, children: [{ type: "box", width: 3, height: 3 }] }); }, { text: "state value where a fixed number goes", fix: "hide the extra copies" }],
   ["a == key is eq", (d) => { kid(d, 0).hidden = { $: "level", "==": 1 }; }, { fix: "Write `eq`", safe: true }],
   ["a unit suffix is a sibling label", (d) => { kid(d, 0).text = { $: "level", suffix: "%" }; }, { fix: "A number has no unit suffix" }],
+  ["reserve inside a text binding moves onto the label", (d) => { kid(d, 0).text = { $: "level", reserve: "100" }; }, { fix: "Set `reserve` on the label itself", ops: [{ op: "move", from: "/root/children/0/text/reserve", path: "/root/children/0/reserve" }], safe: true }],
+  ["reserve inside a binding of a label that has one is not moved", (d) => { Object.assign(kid(d, 0), { reserve: "88", text: { $: "level", reserve: "100" } }); }, { fix: "Remove it, since `reserve` is already set", noOps: true }],
+  ["a radial direction is a gradient shape", (d) => { Object.assign(d.classes.btn, { "gradient-to": "accent", "gradient-direction": "radial" }); }, { fix: "Write `gradient-shape`", ops: [{ op: "move", from: "/classes/btn/gradient-direction", path: "/classes/btn/gradient-shape" }], safe: true }],
+  ["a radial direction beside a shape is a repeat", (d) => { Object.assign(d.classes.btn, { "gradient-to": "accent", "gradient-shape": "conic", "gradient-direction": "radial" }); }, { fix: "Remove it, since `gradient-shape` is already set" }],
   ["a 600 character text is not echoed", (d) => { kid(d, 0).text = "x".repeat(600); }, { text: "this text is 600 characters", fix: "Shorten it to 128 characters" }],
 ];
 
@@ -215,6 +219,10 @@ const SLIPS = [
   ["lumilangwords.js", "safe: near === rounded", "safe: true", "a percent past the whole is cut to 100% unasked"],
   ["lumilangwords.js", "if (!(rounded > 0)) return", "if (false) return", "no percent is offered the smallest one"],
   ["schemacheck.js", "if (p.not?.pattern && typeof val === \"string\" && pattern(p.not.pattern).test(val)) return", "if (false) return", "a value the schema rules out with `not` is let through"],
+  ["lumilangwords.js", "return has(holder.node, key) ? alreadySet(key) :", "return", "a key inside a binding moves onto a node that has it"],
+  ["lumilangwords.js", "if (patch.moveOut) return", "if (false) return", "a key inside a binding gets no ready fix"],
+  ["lumilangwords.js", "if (entry?.renameKey) {", "if (false) {", "a radial direction is not renamed to a shape"],
+  ["lumilangwords.js", "has(parent, entry.renameKey) ?", "false ?", "a shape already set is overwritten"],
   ["schemacheck.js", "...(meta ?? data ? { meta: meta ?? data } : {})", "", "no error is explained"],
   ["lumilangcheck.js", "...(fixOps ? { fix_ops: fixOps, fix_safe: fixSafe } : {})", "", "a schema refusal carries no ready fix"],
   ["lumilangwords.js", "return key === \"value\"\n      ?", "return false\n      ?", "a value is told to be an expression"],

@@ -2774,6 +2774,23 @@ function checkLinePoints(doc, problems) {
   }
 }
 
+/* The key that paints what a `fill-color` on `kind` meant: a polygon's own, a label's text as in SVG, an arc's lit part, else the background. */
+const fillKeyFor = (kind) => ({ polygon: "fill-color", line: "stroke-color", label: "color", arc: "arc-color", scale: "scale-color" })[kind] ?? "background-color";
+
+/* The kinds that draw nothing of a `fill-color` but a `fill-pattern`'s marks (lumilang/SPEC.md section 5). */
+const UNFILLED = new Set(["box", "row", "col", "label", "button", "bar", "slider", "toggle", "arc", "scale", "input"]);
+
+/* A `fill-color` where it is the only paint asked for, on a kind that draws nothing of it. A class shared with polygons sets both. */
+function checkFillColor(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    if (!UNFILLED.has(n.type)) continue;
+    const target = fillKeyFor(n.type), own = isObj(n.style) ? n.style : {};
+    const has = (key) => key in own || lineStyleHas(doc, n, key);
+    if (!has("fill-color") || has("fill-pattern") || has(target)) continue;
+    problems.push(warn("paint", here(path), `this ${n.type} gets a \`fill-color\``, "only a polygon or fill-pattern marks read it", `Write \`${target}\` instead`));
+  }
+}
+
 // @req UI-50
 function checkShapeSize(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
@@ -2822,6 +2839,7 @@ export function checkLine(doc, problems) {
   checkTrendValueRange(doc, problems);
   checkLineStyleRefs(doc, problems);
   checkLinePoints(doc, problems);
+  checkFillColor(doc, problems);
   checkCoordNumbers(doc, problems);
 }
 

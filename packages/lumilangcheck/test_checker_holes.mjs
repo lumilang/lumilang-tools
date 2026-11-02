@@ -140,6 +140,23 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   for (const width of ["0%", "0.00%", "100.01%", "101%", "1.555%"]) expect(`width ${width} is refused`, errorsOf(shares(width)).length > 0);
 }
 
+// --- fill-color paints a polygon: on any other kind it is said, with the key that paints it --------
+{
+  const painted = (type, style, extra = {}) => mutant((doc) => { doc.root.children.push({ type, id: "p", ...extra, style }); });
+  const said = (doc) => findings(doc).filter((finding) => finding.rule === "paint").map(line);
+  const box = said(painted("box", { "fill-color": "accent" }, { width: "5mm", height: "5mm" }));
+  expect("a box's fill-color is said", box.some((text) => text.includes("Write `background-color`")), JSON.stringify(box));
+  const label = said(painted("label", { "fill-color": "accent" }, { text: "x" }));
+  expect("a label's fill-color names color", label.some((text) => text.includes("Write `color`")), JSON.stringify(label));
+  const snake = said(mutant((doc) => { doc.root.children.push({ type: "box", id: "p", width: "5mm", height: "5mm", style: { fill_color: "accent" } }); }));
+  expect("a snake_case fill_color is said too", snake.length === 1, JSON.stringify(snake));
+  const classed = mutant((doc) => { doc.classes.ink = { "fill-color": "accent" }; doc.root.children[0].class = "ink"; });
+  expect("a class's fill-color is said", said(classed).length === 1, JSON.stringify(said(classed)));
+  expect("a polygon's fill-color is its own", said(painted("polygon", { "fill-color": "accent" }, { width: "5mm", height: "5mm", points: [[0, 0], [100, 0], [50, 100]] })).length === 0);
+  expect("a class shared with polygons sets both", said(painted("box", { "fill-color": "accent", "background-color": "accent" }, { width: "5mm", height: "5mm" })).length === 0);
+  expect("fill-pattern marks read it", said(painted("box", { "fill-color": "accent", "fill-pattern": "dots" }, { width: "5mm", height: "5mm" })).length === 0);
+}
+
 // --- a drawing with no size draws nothing: refused, with the size to add (#3722, #3712) ------------
 {
   const group = (extra = {}) => ({ type: "shapes", id: "art", ...extra, children: [{ type: "box", width: "20mm", height: "20mm", style: { "background-color": "accent" } }] });
@@ -292,6 +309,10 @@ const SLIPS = [
   ["system verbs are refused", "SYSTEM_VERBS.has(part)", "false"],
   ["motion kinds are held", "if (near && !motionKinds.includes(kind)) {", "if (false) {"],
   ["drag flags are named like state keys", "!DRAG_FLAG_NAME.test(drag[flag])", "false"],
+  ["a fill-color off a polygon is said", "if (!has(\"fill-color\") || has(\"fill-pattern\") || has(target)) continue;", "continue;"],
+  ["a class's fill-color is read", "key in own || lineStyleHas(doc, n, key)", "key in own"],
+  ["fill-pattern marks are left alone", "|| has(\"fill-pattern\") || has(target)) continue;", "|| has(target)) continue;"],
+  ["a class shared with polygons is left alone", "|| has(\"fill-pattern\") || has(target)) continue;", "|| has(\"fill-pattern\")) continue;"],
   ["a percent share keeps its decimals", "Math.round(parseFloat(v) * 100)", "parseInt(v, 10)"],
   ["the whole is 100.00%", "total > 10000 || (total === 10000 && gap)", "total > 100 || (total === 100 && gap)"],
   ["a shapes group with no size is refused", "if (empty.length) {", "if (false) {"],
