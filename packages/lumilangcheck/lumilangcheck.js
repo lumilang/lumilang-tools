@@ -27,6 +27,9 @@ export const LUMINODE_MAX_DEPTH = 32;
 /** lumilang.h's LUMILANG_MAX_DEPTH: widget levels a build may nest, an instance one and its definition's root
  * another, as lumilang_budget.inc's cost_walk() counts them; the panel refuses deeper with F108 (DEV-21). */
 export const LUMILANG_MAX_DEPTH = 14;
+/** lumilang.h's LUMILANG_PAGE_KIDS_MAX: a parent that holds a page has at most this many children, pages or not; the panel
+ * refuses a document with a parent over it, whole, at the parent's first page (F189, CAP-1). */
+export const LUMILANG_PAGE_KIDS_MAX = 128;
 export const MAX_ROUTES = routeData.max_routes;
 // panel/main/lumilang_shapes.inc's LUMILANG_SHAPES_MAX, restated; test_lumilang.py holds the two equal.
 export const SHAPES_MAX = 1024;
@@ -552,6 +555,26 @@ function checkWidgetDepth(doc, problems) {
       "the panel refuses it and keeps the screen it has", "Flatten the tree; a component instance counts as two levels",
       { ref: "DEV-21" }));
   }
+}
+
+/* A parent that holds a page and has more than LUMILANG_PAGE_KIDS_MAX children, counted as lumilang_budget.inc's pages_crowded()
+ * counts them: every child of the parent, a page or not. The parents are those cost_children() walks: a `repeat`'s children
+ * are not a parent's, an `each` is walked at its first child alone, and a `shapes` group's children are drawn by it and
+ * never walked. A page is pageOf()'s. The count is of the children and not of the pages: the panel's page walk asks every
+ * sibling about every page. @req CAP-1 */
+function checkPageKids(doc, problems) {
+  const visit = (node, path, levels) => {
+    if (!isObj(node) || node.type === "shapes" || levels > 2 * LUMINODE_MAX_DEPTH) return;
+    const kids = Array.isArray(node.children) ? node.children : [];
+    const listed = isObj(node.each) && kids.length > 0;
+    if (node.type !== "repeat" && !listed && kids.length > LUMILANG_PAGE_KIDS_MAX && kids.some((kid) => pageOf(kid))) {
+      problems.push(err("page-kids", here(path), `a parent that holds a page has ${kids.length} children, more than the panel's ${LUMILANG_PAGE_KIDS_MAX}`,
+        "the panel refuses the document and keeps the screen it has", `Split the children across parents, or reduce them to ${LUMILANG_PAGE_KIDS_MAX} or fewer`,
+        { ref: "CAP-1", data: { children: kids.length, max: LUMILANG_PAGE_KIDS_MAX } }));
+    }
+    (listed ? kids.slice(0, 1) : kids).forEach((kid, i) => visit(kid, `${path}/${i}`, levels + 1));
+  };
+  for (const [path, root] of roots(doc)) visit(root, path, 0);
 }
 
 export function checkDepth(doc, problems) {
@@ -4509,6 +4532,7 @@ function checkRaw(written, opts = {}) {
   const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
   if (!opts.expanded) checkWidgetDepth(doc, problems);
+  checkPageKids(doc, problems);
   checkIds(doc, problems);
   checkAbsolute(doc, problems);
   checkArc(doc, problems);
