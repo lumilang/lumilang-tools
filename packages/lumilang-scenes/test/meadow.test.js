@@ -20,7 +20,7 @@ test("every glyph 0-9 has an outline and a fill stroke at each of the four posit
   const g = outlinedDigits({ w: 34, h: 9.5 });
   const reps = g.children.filter((c) => c.type === "repeat");
   for (const v of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
-    const mine = reps.filter((r) => r.children[0].hidden.expr.endsWith(`!= ${v}`));
+    const mine = reps.filter((r) => r.children[0].hidden.endsWith(`!= ${v}}`));
     assert.ok(mine.length >= 2 && mine.length % 2 === 0, `glyph ${v}: ${mine.length} strokes`);
     for (const r of mine) assert.equal(r.count, 4);
   }
@@ -31,7 +31,7 @@ test("a still cat reads no clock; a blinking one reads it through one flag", () 
   const head = { size: 11 };
   assert.doesNotMatch(JSON.stringify(seatedCat({ look: CATS.black, ...head })), /g\.uptime/);
   const blink = seatedCat({ look: CATS.orange, ...head, blinkMs: 150 });
-  assert.match(blink.binding.bl.expr, /== 0$/);
+  assert.match(blink.binding.bl, /== 0\}$/);
   assert.equal(JSON.stringify(blink).match(/g\.uptime/g).length, 1);
 });
 

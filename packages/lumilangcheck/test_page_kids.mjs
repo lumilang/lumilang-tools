@@ -8,7 +8,7 @@ import { shapeFaults } from "./messagerules.mjs";
 const bad = [];
 const want = (got, exp, what) => { if (JSON.stringify(got) !== JSON.stringify(exp)) bad.push(`${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(exp)}`); };
 const spacer = () => ({ type: "spacer" });
-const page = (n, key = "page") => ({ type: "spacer", hidden: { expr: `${key} != ${n}` } });
+const page = (n, key = "page") => ({ type: "spacer", hidden: `{${key} != ${n}}` });
 const doc = (kids, extra = {}) => ({ lumilang: 1, id: "p", root: { type: "col", children: kids, ...extra } });
 const plain = (n) => Array.from({ length: n }, spacer);
 const pages = (n, key) => Array.from({ length: n }, (_, i) => page(i, key));
@@ -33,10 +33,10 @@ want(paths(doc(pages(800, "x"))), ["root"], "800 pages on one key");
 want(paths(doc(pages(1600))), ["root"], "1,600 pages");
 // What is not a page does not make a parent hold one.
 const notPage = [
-  ["a `when`", { type: "spacer", hidden: { expr: "page != 1" }, when: { compact: { gap: 0 } } }],
-  ["a repeat", { type: "repeat", count: 2, hidden: { expr: "page != 1" }, children: [spacer()] }],
-  ["an equality", { type: "spacer", hidden: { expr: "page == 1" } }],
-  ["a number too long", { type: "spacer", hidden: { expr: "page != 1234567" } }],
+  ["a `when`", { type: "spacer", hidden: "{page != 1}", when: { compact: { gap: 0 } } }],
+  ["a repeat", { type: "repeat", count: 2, hidden: "{page != 1}", children: [spacer()] }],
+  ["an equality", { type: "spacer", hidden: "{page == 1}" }],
+  ["a number too long", { type: "spacer", hidden: "{page != 1234567}" }],
   ["a plain `hidden`", { type: "spacer", hidden: true }],
 ];
 for (const [what, k] of notPage) want(paths(doc([...plain(128), k])), [], `${what} is no page`);

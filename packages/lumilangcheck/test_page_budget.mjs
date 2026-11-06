@@ -2,10 +2,11 @@
  * what is not provably exclusive keeps the sum (CAP-1). display-fleet's test_lumilang_algo.c holds the C to the
  * same documents and figures on its 64-bit host, which a manifest's `pointer_bytes: 8` asks for; a board's
  * manifest is charged the 32-bit table. `node packages/lumilangcheck/test_page_budget.mjs`. */
+import { lowerValues } from "./valuesyntax.js";
 import { check, pageOf, NODE_BYTES, BUDGET_BYTES, NODE_BYTES_64, BUDGET_BYTES_64 } from "./lumilangcheck.js";
 
 const bad = [];
-const page = (n, spacers, extra = {}) => ({ type: "col", ...extra, hidden: { expr: `page != ${n}` },
+const page = (n, spacers, extra = {}) => ({ type: "col", ...extra, hidden: `{page != ${n}}`,
   children: Array.from({ length: spacers }, () => ({ type: "spacer" })) });
 const doc = (kids) => ({ lumilang: 1, id: "p", root: { type: "col", children: kids } });
 const charge = (d, extra = { pointer_bytes: 8 }) => {
@@ -29,8 +30,8 @@ want(BUDGET_BYTES_64.screen + NODE_BYTES_64.col + NODE_BYTES_64.spacer, base + s
   want(sized({ type: "box", height: "50%", class: "share" }) - flat, hook, "a class's fraction");
   want(sized({ ...plain, when: { compact: { width: "1.5%" } } }) - flat, hook, "a size class's fraction");
   want(sized({ ...plain, width: "50.5%" }, { ...plain, width: "1.5%" }) - two, hook, "a box's hook, once");
-  want(sized({ ...plain, width: { expr: "w % 3" } }) - flat, hook, "an expression holding a `%`");
-  want(sized({ ...plain, width: { expr: "w * 2" } }) - flat, 0, "an expression without a `%`");
+  want(sized({ ...plain, width: "{w % 3}" }) - flat, hook, "an expression holding a `%`");
+  want(sized({ ...plain, width: "{w * 2}" }) - flat, 0, "an expression without a `%`");
   want(sized({ ...plain, at: [0, 0] }) - flat, at + hook, "a placed box");
   want(sized({ ...plain, width: "50.5%", at: [0, 0] }) - flat, at + hook, "a placed fraction: one hook");
   want(sized({ ...label, at: [0, 0] }) - sized(label), at + hook, "a placed label is charged as a box is");
@@ -54,7 +55,7 @@ want(charge(doc([page(0, 1, { when: { compact: { gap: 0 } } }), page(1, 3), page
 want(charge(doc(Array.from({ length: 12 }, (_, i) => page(i, 20)))), base + col + 20 * sp, "twelve pages of 21 widgets: one");
 for (const [e, ok] of [["page != 3", true], [" sel.k != -2 ", true], ["page == 3", false], ["3 != page", false],
   ["page != 1234567", false], ["page != x", false]])
-  if (!!pageOf({ type: "col", hidden: { expr: e } }) !== ok) bad.push(`'${e}' is ${ok ? "" : "not "}a page`);
+  if (!!pageOf(lowerValues({ lumilang: 1, id: "t", root: { type: "col", hidden: `{${e}}` } }).doc.root) !== ok) bad.push(`'${e}' is ${ok ? "" : "not "}a page`);
 for (const b of bad) console.log(`FAIL ${b}`);
 console.log(`page budget: ${bad.length ? "FAIL" : "ok"}`);
 process.exit(bad.length ? 1 : 0);

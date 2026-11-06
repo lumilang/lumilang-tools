@@ -58,20 +58,20 @@ for (const [index, [what, from, to]] of MUTANTS.entries()) {
 const twice = real.deriveInterface({ lumilang: 1, id: "twice", root: { type: "col", children: [
   { type: "box", id: "a", drag: { x: { set: "v", min: 0, max: 10, step: 1 } }, on: { "drag-end": "v.set" } },
   { type: "button", id: "b", text: "Zero", on: { tap: { set: { v: 0 }, emit: "v.zero" } } },
-  { type: "label", text: { $: "v" } },
+  { type: "label", text: "{v}" },
 ] } }, { v: 5 });
 assert.equal(twice.keys.length, 1);
 assert.deepEqual(twice.keys[0].writers.map((w) => `${w.node}:${w.by}:${w.emit}`), ["a:drag:v.set", "b:tap set:v.zero"]);
 assert.equal(twice.keys[0].role, "write");
 
 // A name an expression derives is never a key, and what it depends on is listed.
-const meter = real.deriveInterface({ lumilang: 1, id: "meter", root: { type: "shapes", binding: { level: { expr: "clamp(a * 2, 0, 10)" } },
-  children: [{ type: "box", hidden: { expr: "level > 3" } }] } }, { a: 1 });
+const meter = real.deriveInterface({ lumilang: 1, id: "meter", root: { type: "shapes", binding: { level: "{clamp(a * 2, 0, 10)}" },
+  children: [{ type: "box", hidden: "{level > 3}" }] } }, { a: 1 });
 assert.deepEqual(meter.keys.map((k) => [k.key, k.role]), [["a", "read"]]);
 assert.deepEqual(meter.derived, [{ name: "level", role: "read", depends_on: ["a"] }]);
 
 // What a document does not state stays unknown; a document that is not LumiLang is refused.
-const bare = real.deriveInterface({ lumilang: 1, id: "bare", root: { type: "label", text: { $: "t" } } });
+const bare = real.deriveInterface({ lumilang: 1, id: "bare", root: { type: "label", text: "{t}" } });
 assert.deepEqual([bare.keys[0].unit, bare.keys[0].range, bare.keys[0].default, bare.keys[0].type, bare.keys[0].label], Array(5).fill("unknown"));
 assert.throws(() => real.deriveInterface({ lumilang: 2 }), /not a LumiLang document/);
 console.log("test_interface: ok");

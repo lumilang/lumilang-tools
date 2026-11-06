@@ -17,7 +17,8 @@
   "scripts": {
     "generate": "bash scripts/generate-board-data.sh \"${DISPLAY_FLEET:---pinned}\"",
     "pack:check": "npm pack --dry-run --workspaces",
-    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import -w packages/board-fingerprint"
+    "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import -w packages/board-fingerprint",
+    "check:old-forms": "node scripts/check-old-forms.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.2"

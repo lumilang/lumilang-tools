@@ -1,7 +1,8 @@
 /* Only an input runs an action (display-fleet FMT-16): every `on` key is classed, and a watcher with an
  * action is refused in its own words. `node packages/lumilangcheck/test_reaction.mjs` */
 import assert from "node:assert/strict";
-import { TRIGGERS, check, lumilangSchema, line } from "./lumilangcheck.js";
+import { TRIGGERS, lumilangSchema, line } from "./lumilangcheck.js";
+import { check } from "./lumilangcheck.js";
 import { ACTION_KEYS } from "./looks.js";
 
 const errors = (doc) => check(doc).filter((finding) => finding.severity === "error");
@@ -17,26 +18,26 @@ const named = new Set();
 })(lumilangSchema);
 assert.deepEqual([...named].sort(), Object.keys(TRIGGERS).sort(), "TRIGGERS classes exactly the schema's `on` keys");
 
-const planted = errors(box({ change: { $: "k", set: { k: { expr: "k + 1" } } } }));
+const planted = errors(box({ change: { $: "k", set: { k: "{k + 1}" } } }));
 assert.deepEqual(planted.map(line), ["root/on/change: on.change watches `k` and has `set`: a state change would run an action: "
   + "the document is refused: an action a change starts could start itself again, and LumiLang never loops on its own state. "
-  + "Put the action on a tap, or compute it in the document's `script`."], "the planted document, in exactly these words");
+  + "Put the action on a tap, or write the result into the state from outside."], "the planted document, in exactly these words");
 assert.equal(planted[0].rule, "reaction");
 assert.equal(planted[0].ref, "FMT-16");
 
-for (const watch of [{ $: "k" }, { expr: "k > 2" }]) {
+for (const watch of [{ change: { $: "k" } }, { change: { expr: "k > 2" } }]) {
   for (const action of [{ set: { k: 1 } }, { emit: "x" }, { nav: "x" }]) {
-    const found = errors(box({ change: { ...watch, ...action, opacity: { to: 50 } } }));
-    assert.deepEqual(found.map((finding) => finding.rule), ["reaction"], `${JSON.stringify({ ...watch, ...action })}: refused once, by reaction`);
+    const found = errors(box({ change: { ...watch.change, ...action, opacity: { to: 50 } } }));
+    assert.deepEqual(found.map((finding) => finding.rule), ["reaction"], `${JSON.stringify({ ...watch.change, ...action })}: refused once, by reaction`);
   }
 }
 assert.match(errors(box({ change: { $: "k", set: { k: 1 }, emit: "x" } }))[0].message, /has `set` and `emit`/, "every action is named, in the document's order");
 assert.deepEqual(errors(box({ unclassed: { set: { k: 1 } } })).map((finding) => finding.rule), ["reaction"], "a trigger missing from TRIGGERS is a watcher");
 
 /* Inputs keep their actions: a control's own change, a tap, and a watched change that only moves. */
-const slider = { lumilang: 1, id: "s", root: { type: "slider", id: "v", value: { $: "v" }, on: { change: { set: { v: { expr: "v" } } } } } };
+const slider = { lumilang: 1, id: "s", root: { type: "slider", id: "v", value: { $: "v" }, on: { change: { set: { v: "{v}" } } } } };
 assert.deepEqual(errors(slider), [], "a slider's own on.change set is an input");
-assert.deepEqual(errors(box({ tap: { set: { k: { expr: "k + 1" } } }, change: { $: "k", opacity: { to: 50 }, duration: 200 } })), [], "a tap and a moving watch");
+assert.deepEqual(errors(box({ tap: { set: { k: "{k + 1}" } }, change: { $: "k", opacity: { to: 50 }, duration: 200 } })), [], "a tap and a moving watch");
 
 /* The schema says the same to any standard validator. */
 const object = lumilangSchema.$defs.change_action.oneOf.find((branch) => branch.type === "object");

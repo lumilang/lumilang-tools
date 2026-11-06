@@ -2,11 +2,13 @@
  * example passing lumilangcheck, and a minor or patch keeping every exported component's
  * params, defaults, keys read and verbs emitted. @req FMT-5 */
 import { check } from "./lumilangcheck.js";
+import { lowerValues } from "./valuesyntax.js";
 import { expand } from "./lumilangexpand.js";
 import { scanExpr } from "./lumiexpr.js";
 import { canonical, resolve, scopeProblems, withLib } from "./lumilanglib.js";
 import { libraryErrors } from "./schemacheck.js";
 import { lumilangSchema, libSchema } from "#data";
+import { dropNotes } from "./lumilangwalk.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const CORE = new Set(lumilangSchema.$defs.node.properties.type.enum);
@@ -46,6 +48,9 @@ function touched(tree) {
 /** Each exported component's contract: `{params, reads, emits}` by name. */
 export function contract(lib, libs = []) {
   const out = {};
+  const read = (l) => lowerValues(dropNotes(l)).doc;   /* a body's values are read as the checker reads them: its keys are what it reads */
+  lib = read(lib);
+  libs = libs.map(read);
   for (const name of (lib.export ?? []).filter((n) => isObj(lib.components?.[n]))) {
     const r = resolve(exampleDoc(lib, name), withLib(libs, lib));
     const ex = r.problems.length ? null : expand(r.doc, CORE);
@@ -69,7 +74,10 @@ export function checkLibrary(lib, libs = []) {
     }
     const doc = exampleDoc(lib, name);
     for (const f of check(doc, { libs: withLib(libs, lib) })) {
-      if (f.severity === "error") problems.push({ ...f, where: `${label(lib)} example of ${name}: ${f.where ?? ""}` });
+      if (f.severity !== "error") continue;
+      const own = f.where?.startsWith(`${label(lib)} `);   /* a finding on the library's own body is said once, not for each example */
+      if (own && problems.some((p) => p.where === f.where && p.message === f.message)) continue;
+      problems.push(own ? f : { ...f, where: `${label(lib)} example of ${name}: ${f.where ?? ""}` });
     }
   }
   return problems;

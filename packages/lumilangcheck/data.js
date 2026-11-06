@@ -11,6 +11,7 @@ export const routeData = read("./route.json");
 export const writtenWords = read("./written-words.json");
 export const kindKeys = read("./kind-keys.json");
 export const globalsData = read("./globals.json");
+export const oldFormExceptions = read("./old-form-exceptions.json");
 export const themeContract = read("./theme-contract.json");
 export const contractShape = read("./contract.schema.json");
 export const themeContractShape = read("./theme-contract.schema.json");

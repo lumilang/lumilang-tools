@@ -9,7 +9,7 @@ import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilan
 import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
-import { keepApplicable, pointerOfPath, pointerOf } from "./fixops.js";
+import { keepApplicable, pointerOfPath, pointerOf, segmentsOf } from "./fixops.js";
 import { editDistance } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
@@ -17,6 +17,7 @@ import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf
 import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeContract } from "#data";
 import { explainTokens, schemaFor } from "./themecontract.js";
 import { unfence } from "./unfence.js";
+import { lowerValues, oldValueForms } from "./valuesyntax.js";
 
 export { lumilangSchema, globalsData, motionData, themeContract, unfence };
 
@@ -454,30 +455,6 @@ export function textListFault(list) {
   return null;
 }
 
-const utf8Bytes = (text) => new TextEncoder().encode(text).length;
-const TEXT_LIST_LITERAL_MAX = 96;
-
-/** A text list's literal parts fit with room for the values; a list with no value is a string. @req UI-132 */
-export function checkTextList(doc, problems) {
-  for (const [path, node] of walkDoc(doc)) {
-    const sites = [[node.text, ["text"]], ...Object.entries(isObj(node.when) ? node.when : {}).map(([cls, patch]) => [patch?.text, ["when", cls, "text"]])];
-    for (const [list, property] of sites) {
-      if (!Array.isArray(list)) continue;
-      const fault = textListFault(list);   /* what the schema's own keywords let through */
-      if (fault) {
-        problems.push(err("text", here(path, { property }), fault.what, fault.why, fault.fix, { data: { code: fault.code }, ref: "UI-132" }));
-        continue;
-      }
-      const bytes = list.reduce((sum, part) => sum + (typeof part === "string" ? utf8Bytes(part) : 0), 0);
-      if (bytes > TEXT_LIST_LITERAL_MAX) {
-        problems.push(err("text", here(path, { property }), `the literal parts of this text list hold ${bytes} bytes`,
-          "the line holds 128 bytes with its values and the document is refused", `Shorten the words to ${TEXT_LIST_LITERAL_MAX} bytes or split the line over two labels`, { data: { code: "text-list-bytes" }, ref: "UI-132" }));
-      } else if (list.every((part) => typeof part === "string")) {
-        problems.push(warn("text", here(path, { property }), "this text list reads no value", "it is one string written in pieces", "Write it as one string, or read a key with `$`", { data: { code: "text-list-literal" } }));
-      }
-    }
-  }
-}
 
 /** check() refuses on any finding here before running anything downstream. */
 export function checkSchema(doc, problems) {
@@ -2156,18 +2133,26 @@ function* numberLeaves(v, path = []) {
 /* Inside a repeat `i` and `total` are the instance's: a sibling that reads a state key by either name would change meaning. */
 const readsIndex = (n) => /"(\$|expr)":"[^"]*\b(i|total)\b/.test(JSON.stringify(n));
 
+/* A sibling's shape and number leaves, once: a run is looked for from every sibling, and each is read in turn as the first, the second and a later one. `null` for one a run cannot hold. */
+const kidInfo = new WeakMap();
+function infoOf(n) {
+  if (n === null || typeof n !== "object") return null;
+  if (!kidInfo.has(n)) kidInfo.set(n, !runBlocked(n) && !("id" in n) && !readsIndex(n) ? { shape: runShape(n), leaves: [...numberLeaves(n)] } : null);
+  return kidInfo.get(n);
+}
+
 /* The run from kids[i], stepping as kids[i] to kids[i + 1] does: its end and the steps as [path, first, step], or null. */
 function runFrom(kids, i) {
-  const ok = (n) => n !== null && typeof n === "object" && !runBlocked(n) && !("id" in n) && !readsIndex(n);
-  if (i + 2 >= kids.length || !ok(kids[i])) return null;
-  const shape = runShape(kids[i]), a = [...numberLeaves(kids[i])];
-  if (!ok(kids[i + 1]) || runShape(kids[i + 1]) !== shape) return null;
-  const steps = [...numberLeaves(kids[i + 1])].map(([p, v], k) => [p, a[k][1], v - a[k][1]]);
+  const first = i + 2 >= kids.length ? null : infoOf(kids[i]), second = first && infoOf(kids[i + 1]);
+  if (!first || !second || second.shape !== first.shape) return null;
+  const a = first.leaves;
+  const steps = second.leaves.map(([p, v], k) => [p, a[k][1], v - a[k][1]]);
   if (steps.some(([p, , d]) => d !== 0 && !RUN_STEP_KEYS.has(p[0]))) return null;
   let j = i + 2;
-  for (; j < kids.length && ok(kids[j]) && runShape(kids[j]) === shape; j++) {
-    const leaves = [...numberLeaves(kids[j])];
-    if (!steps.every(([, a0, d], k) => Math.abs(leaves[k][1] - (a0 + (j - i) * d)) <= 1e-9)) break;
+  for (; j < kids.length; j++) {
+    const kid = infoOf(kids[j]);
+    if (!kid || kid.shape !== first.shape) break;
+    if (!steps.every(([, a0, d], k) => Math.abs(kid.leaves[k][1] - (a0 + (j - i) * d)) <= 1e-9)) break;
   }
   const moving = steps.filter(([, , d]) => d !== 0);
   return j - i >= RUN_MIN && moving.length ? { end: j, steps: moving } : null;
@@ -2878,7 +2863,7 @@ function checkCoordNumbers(doc, problems) {
           const m = PLAIN_NUMBER.exec(c.expr), v = m && Number(m[1]);
           const top = name === "radius" ? 50 : name === "angle" ? Infinity : 100;
           if (m && v <= top && decimals(m[1]) <= 2) {
-            problems.push(info("expr", loc, `{"expr": "${m[1]}"} is a constant`, "an expression costs memory a number does not", `Write ${m[1]}`));
+            problems.push(info("expr", loc, `\`{${m[1]}}\` is a constant`, "a value in braces costs memory a number does not", `Write ${m[1]}`));
           }
         }
       }
@@ -3109,7 +3094,7 @@ function checkDragParts(path, drag, problems) {
   checkDragZone(path, drag, problems);
 }
 
-/* The least interval of `throttle` and `debounce`, the panel's DRAG_CLOCK_FLOOR_MS: SPEC "Change reports". @req UI-140 */
+/* The least interval of `throttle` and `debounce`, the panel's DRAG_CLOCK_FLOOR_MS: SPEC "Change reports". @req UI-91 */
 const DRAG_CLOCK_FLOOR_MS = 100;
 
 /* A drag's `on.change`: it emits, on one clock, in a form the panel reads, and `on.drag` is not reported beside it; a watched key's motion takes no clock. */
@@ -3688,7 +3673,7 @@ export function checkReaction(doc, problems) {
       said.add(at);
       problems.push(err("reaction", { path: at, where: at }, `on.${trigger} watches \`${watched}\` and has ${actions}: a state change would run an action`,
         "the document is refused: an action a change starts could start itself again, and LumiLang never loops on its own state",
-        "Put the action on a tap, or compute it in the document's `script`", { ref: "FMT-16" }));
+        "Put the action on a tap, or write the result into the state from outside", { ref: "FMT-16" }));
     }
   }
   return said;
@@ -4474,14 +4459,24 @@ export function checkText(text, opts = {}) {
  * `icons` (a provider's icon list, `[{name, w, h}]`, so the names an `icons.provider` serves are checked). */
 export function check(notes, opts = {}) {
   const written = dropNotes(notes);
-  const lift = liftPaint(written);
   const state = opts.state ? { ...opts, state: dropNotes(opts.state) } : opts;
+  const low = lowerValues(written, state.state ?? null);
+  const libLow = state.libs ? state.libs.map((lib) => lowerValues(dropNotes(lib), state.state ?? null)) : null;
+  /* What the panel would show as written, and what it no longer reads as a value, are all there is to say until they are mended. */
+  const used = usedLibraries(written);
+  const stop = [...valueRefusals(low.problems), ...(libLow ?? []).flatMap((l, k) => (used.has(dropNotes(state.libs[k]).lib) ? valueRefusals(l.problems, `${dropNotes(state.libs[k]).lib}@${dropNotes(state.libs[k]).version}`) : [])), ...oldFormFindings(written, state.libs)];
+  if (stop.length) return [...stop, ...scriptFinding(written)];
+  const read = libLow ? { ...state, libs: libLow.map((l) => l.doc) } : state;
+  const lift = liftPaint(low.doc);
   const found = [...keepApplicable(written, lift.problems.map(({ rule, path, property, what, why, fix, to }) => {
     const finding = err(rule, here(path, { property }), what, why, fix);
     const from = to ? pointerOfPath(written, path, property) : null;   // a misspelt paint key is its kebab-case word: moved in place, nothing else changes
     return from ? { ...finding, fix_ops: [{ op: "move", from, path: `${from.slice(0, from.lastIndexOf("/"))}/${to}` }], fix_safe: true } : finding;
   })),
-    ...withFixOps(lift.doc, checkRaw(lift.doc, state)).map((f) => unrename(unlift(f, lift.lifted), lift.renames))];
+    ...intoWritten(onlyWrittenOps(withFixOps(lift.doc, checkRaw(lift.doc, read)).map((f) => unrename(unlift(f, lift.lifted), lift.renames)), low), low)
+      .filter((f) => !(isObj(written) && "script" in written && f.rule === "schema" && f.where === "script"))];
+  found.push(...uptimeWarnings(low.warnings));
+  found.push(...scriptFinding(written));
   const { nodes, keys, first } = styleCount(written);
   if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
     "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
@@ -4489,6 +4484,97 @@ export function check(notes, opts = {}) {
   if (snake.nodes) found.push(info("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
     "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Run `lumilangcheck --fix`"));
   return found;
+}
+
+/** g.uptime is milliseconds modulo 30000: a value that repeats with a period that does not divide it jumps where the clock wraps. */
+const uptimeWarnings = (warnings) => warnings.map(({ pointer, at, end, period }) => warn("uptime-period", { ...placeOf(pointer), token: { at, end: Math.max(end, at + 1) } },
+  `this expression of g.uptime repeats every ${period} ms`, "its period does not divide 30000 ms, so it jumps every 30 s", "Use a period that divides 30000, such as 1000, 500, 250, 150 or 100", { pointer, ref: "UI-89" }));
+
+/** A document with a top-level `script`: LumiLang documents carry none. */
+const scriptFinding = (doc) => (isObj(doc) && "script" in doc ? [err("script", here("root"), "this document has a `script`", "LumiLang documents carry no script; drive the screen from outside (state and events)", "Remove `script`, and write state and send events from outside")] : []);
+
+// --- the finding helpers of the value language (FMT-29, V5.1) -------------------------------
+
+/** A finding's place for the JSON pointer of a string: the node it sits on and the properties below it. */
+function placeOf(pointer) {
+  const segs = segmentsOf(pointer), path = [];
+  let i = 0;
+  if (segs[0] === "root") { path.push("root"); i = 1; }
+  else if ((segs[0] === "layers" || segs[0] === "components") && segs[2] === "root") { path.push(segs[0], segs[1], "root"); i = 3; }
+  while (path.length && segs[i] === "children" && /^\d+$/.test(segs[i + 1] ?? "")) { path.push(segs[i + 1]); i += 2; }
+  const property = (path.length ? segs.slice(i) : segs.slice(1)).map((seg) => (/^\d+$/.test(seg) ? Number(seg) : seg));
+  const node = path.length ? path.join("/") : segs[0] ?? "root";
+  return here(node, { where: property.length ? `${node}.${property.join(".")}` : node, property });
+}
+
+/** What the panel would show as written, as findings: where the brace stops compiling, or the limit it passes. */
+const valueRefusals = (problems, lib = null) => problems.map(({ rule, pointer, what, why, fix, at, end, number }) =>
+  err(rule, lib ? here(lib, { where: `${lib} ${pointer.slice(1).replaceAll("/", ".")}` }) : { ...placeOf(pointer), ...(at === undefined ? {} : { token: { at, end: Math.max(end, at + 1) } }) }, what, why, fix,
+    { pointer, ref: "FMT-29", data: { code: rule, ...(number === undefined ? {} : { number }) } }));
+
+/** The names of the libraries a document's `use` takes: only those are its to refuse. */
+const usedLibraries = (doc) => new Set(Object.values(isObj(doc?.use) ? doc.use : {}).map((u) => /^([a-z][a-z0-9_]*)@/.exec(isObj(u) ? u.lib : u)?.[1]).filter(Boolean));
+
+/** One finding for each value still written as an object or a list. */
+function oldFormFindings(doc, libs = []) {
+  const out = [];
+  const one = (pointer, where) => err("old-value-form", where ?? placeOf(pointer), "this value is an object or a list",
+    "the panel reads a value as one string, with its expression in braces", "Write a string such as `\"{temp}\"` or `\"Temp {fixed(temp, 1)} °C\"`", { pointer, ref: "FMT-29" });
+  for (const { pointer } of oldValueForms(doc)) out.push(one(pointer));
+  const used = usedLibraries(doc);
+  for (const lib of libs) {
+    const body = dropNotes(lib);
+    if (!used.has(body.lib)) continue;   /* a library the document does not use is not this document's to refuse */
+    for (const { pointer } of oldValueForms({ components: body.components, classes: body.classes })) {
+      out.push(one(pointer, here(`${body.lib}@${body.version}`, { where: `${body.lib}@${body.version} ${pointer.slice(1).replaceAll("/", ".")}` })));
+    }
+  }
+  return out;
+}
+
+/** The value at JSON pointer `pointer` of `doc`. */
+const valueAtPointer = (doc, pointer) => segmentsOf(pointer).reduce((x, k) => (x == null ? undefined : x[k]), doc);
+
+/** A finding on a place lowerValues made out of a string, placed on the string: the property it was written under, and the key it names inside that string. */
+function intoWritten(found, low) {
+  if (!low?.changed.length) return found;
+  return found.map((f) => {
+    if (typeof f.path !== "string" || !Array.isArray(f.property)) return f;
+    const at = pointerOfPath(low.doc, f.path, f.property);
+    if (at === null) return f;
+    const own = low.changed.find((c) => at === c || at.startsWith(`${c}/`)) ?? low.alias.get(at.replace(/\/(\$|expr|state)$/, "/$1"));
+    if (own === undefined) return f;
+    const sp = low.spans.get(own), place = placeOf(own);
+    const lowered = valueAtPointer(low.doc, at);
+    const names = sp ? Object.keys(sp.names) : [];
+    const text = typeof lowered === "string" ? lowered : isObj(lowered) && typeof lowered.expr === "string" ? lowered.expr : null;
+    const name = f.token && text !== null ? text.slice(f.token.at, f.token.end) : typeof lowered === "string" && !/\s/.test(lowered) ? lowered
+      : isObj(lowered) && typeof lowered.$ === "string" ? lowered.$ : f.data?.key ?? (names.length === 1 ? names[0] : undefined);
+    const hit = sp && name !== undefined ? sp.names[name] : undefined;
+    const { token: dropped, ...without } = f;
+    return { ...without, path: place.path, property: place.property, ...(hit ? { token: { at: hit.at, end: hit.end } } : {}) };
+  });
+}
+
+/** Fixes that name a place inside a string lowerValues read are for the document as lowered, not as written: a key renamed in a value becomes the string written with the new key. */
+function onlyWrittenOps(found, low) {
+  if (!low?.changed.length) return found;
+  const inside = (path) => low.changed.some((p) => path === p || path.startsWith(`${p}/`));
+  return found.map((f) => {
+    if (!f.fix_ops?.some((op) => inside(op.path) || (op.from && inside(op.from)))) return f;
+    const ops = f.fix_ops.map((op) => {
+      const own = op.op === "replace" && op.path.endsWith("/$") ? op.path.slice(0, -2) : null;
+      const sp = own !== null && low.changed.includes(own) ? low.spans.get(own) : null;
+      const was = own !== null ? valueAtPointer(low.doc, own)?.$ : undefined;
+      const hit = sp && was !== undefined ? sp.names[was] : undefined;
+      return hit && typeof op.value === "string" ? { op: "replace", path: own, value: sp.source.slice(0, hit.at) + op.value + sp.source.slice(hit.end) } : op;
+    });
+    if (ops.some((op) => inside(op.path) && !low.changed.includes(op.path) && !(op.from === undefined && low.changed.includes(op.path)))) {
+      const { fix_ops: dropped, fix_safe: safe, ...rest } = f;
+      return rest;
+    }
+    return { ...f, fix_ops: ops };
+  });
 }
 
 /** Each finding that names its fix (`fixLater`) as a ready doc_patch operation on `doc`, `fix_ops`, with `fix_safe` where the change cannot alter what was meant; an operation that does not apply to `doc` is dropped. */
@@ -4538,7 +4624,6 @@ function checkRaw(written, opts = {}) {
   checkArc(doc, problems);
   checkLine(doc, problems);
   checkExprs(doc, problems);
-  checkTextList(doc, problems);
   checkEase(doc, problems);
   checkHeldRepeat(doc, problems);
   checkRepeatRuns(written, problems);
@@ -4582,6 +4667,7 @@ function checkRaw(written, opts = {}) {
   checkShared(doc, problems);
   checkMotion(doc, man, problems, opts.still ?? false);
   if (man) {
+    if (Array.isArray(man.features) && !man.features.includes("inline_values")) problems.push(err("capability", here("root"), "this panel does not announce `inline_values`", "it would show every value in braces as written", "Update the panel, or target one that announces `inline_values`"));
     checkCapability(doc, man, problems);
     checkBudget(doc, man, problems);
   }

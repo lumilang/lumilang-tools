@@ -5,6 +5,7 @@ import { expand } from "./lumilangexpand.js";
 import { NODE_TYPES } from "./lumilangcheck.js";
 import { walkDoc, dropNotes } from "./lumilangwalk.js";
 import { EXPR_BUILTINS, isExprFunc, isRuleName, lexExpr } from "./lumiexpr.js";
+import { lowerValues } from "./valuesyntax.js";
 
 const UNKNOWN = "unknown";
 const NONE = "none";
@@ -143,8 +144,9 @@ function typeOf(item, state, fallback) {
 
 /** Derive the interface of `document` (a parsed LumiLang document) with `state` (its default state, optional).
  * Throws an Error naming why a document cannot be read. */
-export function deriveInterface(document, state = {}) {
-  if (!isObj(document) || document.lumilang !== 1 || !isObj(document.root)) throw new Error("not a LumiLang document (needs lumilang: 1 and a root)");
+export function deriveInterface(written, state = {}) {
+  if (!isObj(written) || written.lumilang !== 1 || !isObj(written.root)) throw new Error("not a LumiLang document (needs lumilang: 1 and a root)");
+  const document = lowerValues(dropNotes(written), state).doc;   /* a value in braces is read for the keys it names */
   const grown = isObj(document.components) ? expand(document, NODE_TYPES) : { doc: document, origin: new Map() };
   if (grown.tooBig) throw new Error("the components expand past the panel's limit");
   const doc = dropNotes(grown.doc);

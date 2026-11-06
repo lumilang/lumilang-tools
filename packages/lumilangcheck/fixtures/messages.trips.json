@@ -85,29 +85,25 @@
   },
   {
    "name": "bad expression",
-   "rule": "schema",
+   "rule": "value-function",
    "doc": {
     "lumilang": 1,
     "id": "t",
     "root": {
      "type": "box",
-     "width": {
-      "expr": "cso(1)"
-     }
+     "width": "{cso(1)}"
     }
    }
   },
   {
    "name": "trailing expression",
-   "rule": "schema",
+   "rule": "value-trailing",
    "doc": {
     "lumilang": 1,
     "id": "t",
     "root": {
      "type": "box",
-     "width": {
-      "expr": "1 2"
-     }
+     "width": "{1 2}"
     }
    }
   },
@@ -122,9 +118,7 @@
     "id": "t",
     "root": {
      "type": "label",
-     "text": {
-      "$": "x"
-     }
+     "text": "{x}"
     }
    }
   },
@@ -246,9 +240,7 @@
        "type": "box",
        "width": 20,
        "height": 20,
-       "hidden": {
-        "expr": "v < 50"
-       }
+       "hidden": "{v < 50}"
       }
      ]
     }
@@ -312,10 +304,7 @@
      "children": [
       {
        "type": "label",
-       "text": {
-        "$": "n",
-        "step": 1
-       }
+       "text": "{fixed(n, 0)}"
       },
       {
        "type": "label",
@@ -395,9 +384,7 @@
        "width": 10,
        "height": 10,
        "at": {
-        "x": {
-         "expr": "39"
-        },
+        "x": "{39}",
         "y": 5
        }
       }
@@ -871,9 +858,7 @@
     "id": "t",
     "root": {
      "type": "label",
-     "text": {
-      "$": "g.time.hour"
-     }
+     "text": "{g.time.hour}"
     }
    }
   },
@@ -923,9 +908,7 @@
     },
     "root": {
      "type": "label",
-     "text": {
-      "$": "g.time.hours"
-     }
+     "text": "{g.time.hours}"
     }
    }
   },
@@ -1201,9 +1184,7 @@
          "type": "box",
          "width": 20,
          "height": 10,
-         "hidden": {
-          "expr": "x"
-         }
+         "hidden": "{x}"
         }
        ]
       }
@@ -1256,9 +1237,7 @@
       {
        "type": "strip",
        "id": "s1",
-       "w": {
-        "$": "s"
-       }
+       "w": "{s}"
       }
      ]
     }
@@ -1266,6 +1245,525 @@
    "state": {
     "s": "x"
    }
+  },
+  {
+   "name": "a value as an object",
+   "rule": "old-value-form",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": {
+      "$": "k"
+     },
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a text list",
+   "rule": "old-value-form",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": [
+      "T ",
+      {
+       "$": "k"
+      }
+     ],
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "an unclosed brace",
+   "rule": "value-unclosed",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "Temp {k",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "empty braces",
+   "rule": "value-empty",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a number and a key side by side",
+   "rule": "value-trailing",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{k k}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a function that is none",
+   "rule": "value-function",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{nofn(k)}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a call with too few arguments",
+   "rule": "value-arity",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{min(k)}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a call never closed",
+   "rule": "value-paren",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{min(k, 2}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a point with no digit",
+   "rule": "value-number",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{5.}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a unit that is none",
+   "rule": "value-unit",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "box",
+     "id": "b",
+     "width": "{5cm}",
+     "height": 8
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a quote never closed",
+   "rule": "value-quote",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{'abc}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a pick with no other case",
+   "rule": "value-ternary",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{k > 1 ? 'a'}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "quotes nested too deep",
+   "rule": "value-nest",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{'a{'b{'c{'d{'e{k}'}'}'}'}'}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "brackets nested too deep",
+   "rule": "value-depth",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{(((((((((k)))))))))}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a key name too long",
+   "rule": "value-name-length",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}",
+     "width": 60
+    }
+   },
+   "state": {}
+  },
+  {
+   "name": "nine keys in one value",
+   "rule": "value-names",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9}",
+     "width": 60
+    }
+   },
+   "state": {}
+  },
+  {
+   "name": "a value past its bytes",
+   "rule": "value-length",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a program past its bytes",
+   "rule": "value-program",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx{k}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a stack past its depth",
+   "rule": "value-stack",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{k?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2?1:2}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a logic operator of another language",
+   "rule": "value-logic",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{k | 1}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "an operator with no right side",
+   "rule": "value-end",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{k +}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a key that is no value",
+   "rule": "value-has",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "{has(1)}",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a brace in an id",
+   "rule": "value-name",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "box",
+     "id": "a{k}",
+     "width": 10,
+     "height": 8
+    }
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a document with a script",
+   "rule": "script",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "box",
+     "id": "b",
+     "width": 10,
+     "height": 8
+    },
+    "script": "x = 1"
+   },
+   "state": {
+    "k": 1
+   }
+  },
+  {
+   "name": "a panel without inline_values",
+   "rule": "capability",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "label",
+     "id": "a",
+     "text": "hi",
+     "width": 60
+    }
+   },
+   "state": {
+    "k": 1
+   },
+   "manifest": {
+    "panel": {
+     "w": 320,
+     "h": 240,
+     "dpi": 150,
+     "shape": "rect"
+    },
+    "classes": [
+     "compact",
+     "portrait"
+    ],
+    "display": "colour",
+    "types": [
+     "box",
+     "row",
+     "col",
+     "label",
+     "button",
+     "bar",
+     "line",
+     "polygon",
+     "shapes",
+     "image",
+     "arc",
+     "slider",
+     "toggle"
+    ],
+    "fonts": [
+     "body",
+     "title"
+    ],
+    "tokens": [
+     "fg",
+     "bg",
+     "accent",
+     "surface-1"
+    ],
+    "states": [
+     "pressed",
+     "checked"
+    ],
+    "actions": [
+     "emit",
+     "set",
+     "nav"
+    ],
+    "style_keys": [
+     "color",
+     "background-color",
+     "font",
+     "while",
+     "padding",
+     "border-radius"
+    ],
+    "max_nodes": 400,
+    "pool_bytes": 98304,
+    "features": [
+     "mm"
+    ]
+   }
+  },
+  {
+   "name": "a spin whose period does not divide the clock",
+   "rule": "uptime-period",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "type": "polygon",
+     "id": "p",
+     "width": 20,
+     "height": 20,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       0,
+       10
+      ]
+     ],
+     "rotate": "{g.uptime * 0.05}"
+    }
+   },
+   "state": {}
   }
  ]
 }

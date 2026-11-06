@@ -10,8 +10,8 @@ import { deepFreeze } from "../num.js";
 
 // stage positions
 const PV = [17, 29], INV = [17, 55], BAT = [17, 85], LOAD = [52, 55], GRID = [86, 55];
-const NIGHT = deepFreeze({ expr: "sun_elevation <= 0" });
-const DAY = deepFreeze({ expr: "sun_elevation > 0" });
+const NIGHT = deepFreeze("{sun_elevation <= 0}");
+const DAY = deepFreeze("{sun_elevation > 0}");
 
 /** The battery is the one control: a tap asks the server to charge it from the grid, or to stop. */
 const CHARGE = deepFreeze({
@@ -30,8 +30,8 @@ function sky(at) {
 /** Which way the grid runs, in a word: the reading keeps its sign. @param {number[]|null} [at] */
 function gridWords(at = null) {
   const crisp = { color: "fg" }; // a word alone carries the direction on a one-frame panel
-  return [h.word("import", "h_unit", at, { style: crisp, hidden: { expr: "grid_power <= 0" } }),
-    h.word("export", "h_unit", at, { style: crisp, hidden: { expr: "grid_power >= 0" } })];
+  return [h.word("import", "h_unit", at, { style: crisp, hidden: "{grid_power <= 0}" }),
+    h.word("export", "h_unit", at, { style: crisp, hidden: "{grid_power >= 0}" })];
 }
 
 /** @param {Params} p */
@@ -53,7 +53,7 @@ function rectStage(p) {
     h.station(LOAD, h.plug(), { below: h.reading("load_power", "kW", 0, p.kw_max) }),
     h.station(GRID, h.pylon(), { below: h.reading("grid_power", "kW", kw[0], kw[1]) }),
   ];
-  const attic = h.reading("pv_power", "kW", 0, p.kw_max, { at: [30, 30], hidden: { expr: "pv_power <= 0" } });
+  const attic = h.reading("pv_power", "kW", 0, p.kw_max, { at: [30, 30], hidden: "{pv_power <= 0}" });
   return h.stage([h.house("pv_power"), ...links, ...sky([8, 11]), ...stations, attic, ...gridWords([86, 81])], false, { padding: "1mm" });
 }
 

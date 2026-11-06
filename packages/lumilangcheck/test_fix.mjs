@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { check } from "./lumilangcheck.js";
-import { fixDocument, writeLike } from "./lumilangfix.js";
+import { fixDocument } from "./lumilangfix.js";
+import { writeLike } from "./lumilangfix.js";
 import { applyOperation, applyOperations, keepApplicable, pointerOfPath } from "./fixops.js";
 import { runSlips } from "./plantedslips.mjs";
 
@@ -43,7 +44,7 @@ assert.equal(pointerOfPath({ root: { type: "col", children: [{ type: "box" }, { 
 
 const rooms = () => ({
   lumilang: 1, id: "t", root: { type: "col", width: "fill", height: "fill", children: [
-    { type: "col", id: "list", width: "fill", each: { $: "rooms", limit: 8 }, children: [{ type: "label", id: "name", text: { $: "name" } }] },
+    { type: "col", id: "list", width: "fill", each: { $: "rooms", limit: 8 }, children: [{ type: "label", id: "name", text: "{name}" }] },
   ] },
 });
 {
@@ -52,7 +53,7 @@ const rooms = () => ({
   assert.ok(hit, JSON.stringify(found));
   assert.equal(hit.message, "'text' reads 'name', which is a field of each list item: without the dot it names a state key, and there is none");
   assert.equal(hit.fix, "Write '.name'");
-  assert.deepEqual(hit.fix_ops, [{ op: "replace", path: "/root/children/0/children/0/text/$", value: ".name" }]);
+  assert.deepEqual(hit.fix_ops, [{ op: "replace", path: "/root/children/0/children/0/text", value: "{.name}" }]);
   assert.equal(hit.fix_safe, true);
   assert.deepEqual(refused(applyOperations(rooms(), hit.fix_ops)), [], "the dot mends it");
 }
@@ -100,7 +101,7 @@ const rooms = () => ({
   assert.ok(!("fix_ops" in duplicate), "an id built from the instance's name is not written into the definition");
   /* A bare name read inside an expression has no operation, only the dot to write. */
   const expression = rooms();
-  expression.root.children[0].children[0].hidden = { expr: "name > 1" };
+  expression.root.children[0].children[0].hidden = "{name > 1}";
   const dotted = refused(expression).find((f) => f.data?.code === "each-field" && f.property?.[0] === "hidden");
   assert.ok(dotted && !("fix_ops" in dotted), "an expression needs its text rewritten, which is not offered");
 }
@@ -210,4 +211,4 @@ const SLIPS = [
   ["lumilangcheck.js", "if (inside && itemFields(state, eachKey).has(key)) {", "if (false) {", "an each member without its dot gets no fix"],
   ["cli.js", "if (places && !args.dryRun) writeFileSync", "if (places) writeFileSync", "a dry run writes the file"],
 ];
-if (process.argv.includes("--mutants")) runSlips("test_fix.mjs", SLIPS);
+if (process.argv.includes("--mutants")) await runSlips("test_fix.mjs", SLIPS);

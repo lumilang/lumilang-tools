@@ -5,7 +5,7 @@ import { check } from "./lumilangcheck.js";
 import { exprNodeCount, lexExpr, scanExpr } from "./lumiexpr.js";
 
 const bad = [];
-const label = (expr) => ({ type: "label", text: "x", hidden: { expr } });
+const label = (expr) => ({ type: "label", text: "x", hidden: `{${expr}}` });
 // lumilang_expr.inc's operators emit one instruction each; panel/test/test_lumilang_expr.c holds the same counts.
 for (const [src, nodes] of [["a || b", 3], ["a && b", 3], ["(a || b)", 3], ["abs(a || b)", 4], ["a ? b && c : 0", 6], ["a == 1 || v == 0", 7],
   ["a || b || c", 5], ["a || b && c", 5], ["a && b || c", 5], ["a ? 1 : b || c", 6], ["a || b ? 1 : 2", 6]]) {
@@ -29,17 +29,17 @@ if (scanExpr("a ||").error?.code !== "end") bad.push("an operator with no right 
 
 const inComponent = (expr) => ({ lumilang: 1, id: "t", components: { card: { params: { k: 0 }, root: { type: "box", children: [label(expr)] } } },
   root: { type: "box", children: [{ type: "card", id: "c1", k: 1 }] } });
-for (const [src, at, code] of [["sel == k | lvl == 0", 9, "logic"], ["sel == k ) + 1", 9, "trailing"]]) {
+for (const [src, at, code] of [["sel == k | lvl == 0", 10, "value-logic"], ["sel == k ) + 1", 10, "value-trailing"]]) {
   const fs = check(inComponent(src)).filter((f) => f.data?.code);
   const f = fs.find((x) => x.path === "components/card/root/0");
   if (!f || f.data.code !== code || f.token?.at !== at) bad.push(`in a component, '${src}': ${JSON.stringify(fs)}`);
 }
 if (check(inComponent("sel == k || lvl == 0")).some((f) => f.data?.code)) bad.push("|| inside a component is refused");
-const named = check(inComponent("nope(k)")).find((f) => f.data?.code === "function");
-if (!named?.token || "nope(k)".slice(named.token.at, named.token.end) !== "nope") bad.push(`a bad call in a component: ${JSON.stringify(named)}`);
+const named = check(inComponent("nope(k)")).find((f) => f.data?.code === "value-function");
+if (!named?.token || "{nope(k)}".slice(named.token.at, named.token.end) !== "nope") bad.push(`a bad call in a component: ${JSON.stringify(named)}`);
 
 const frozen = check(inComponent("k + i")).find((f) => f.path === "components/card/root/0" && /never changes/.test(f.message));
-if (!frozen || frozen.token) bad.push(`a fault with no code in a component: ${JSON.stringify(frozen)}`);
+if (!frozen) bad.push(`a fault with no code in a component: ${JSON.stringify(frozen)}`);
 
 for (const b of bad) console.log(`FAIL ${b}`);
 console.log(`lumiexpr logic: ${bad.length ? "FAIL" : "ok"}`);

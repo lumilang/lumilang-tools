@@ -47,7 +47,7 @@ function exprTokens(text, str, site, c, out) {
       : t.type === "name" ? exprName(word, site, c) : EXPR_KIND[t.type];
     if (kind) out.push(tok(at(t.at), at(t.end), kind));
   }
-  // The quotes around an expression are its binding's delimiters, as `{=` and `}` are in XML.
+  // The quotes around an expression are its binding's delimiters, as the braces are in XML.
   out.push(tok(str.offset, str.offset + 1, ["binding"], { quote: true }), tok(str.offset + str.length - 1, str.offset + str.length, ["binding"], { quote: true }));
 }
 

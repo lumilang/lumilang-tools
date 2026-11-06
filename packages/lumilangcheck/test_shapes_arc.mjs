@@ -12,8 +12,8 @@ const errors = (d) => check(d, { state: { v: 40 } }).filter((f) => f.severity ==
 const arc = (extra = {}) => ({ type: "arc", class: "track", from: 135, to: 45, ...extra });
 
 assert.deepEqual(errors(doc([arc()])), [], "a literal arc");
-assert.deepEqual(errors(doc([arc(), arc({ class: "lit", to: { expr: "135 + val * 2.7" }, hidden: { expr: "val < 1" } }),
-  { type: "box", class: "knob", width: 25, height: 25, at: { radius: 44, angle: { expr: "135 + val * 2.7" } } }],
+assert.deepEqual(errors(doc([arc(), arc({ class: "lit", to: "{135 + val * 2.7}", hidden: "{val < 1}" }),
+  { type: "box", class: "knob", width: 25, height: 25, at: { radius: 44, angle: "{135 + val * 2.7}" } }],
   { drag: { angle: { set: "v", min: 0, max: 100, step: 1, "min-angle": 135, "max-angle": 45 } } })), [], "an arced slider");
 assert.deepEqual(errors(doc([arc({ style: { "arc-width": 8, opacity: 50 }, width: "50%", height: "50%", at: [25, 25] })])), [],
   "an arc in a quarter of the group, its stroke inline");

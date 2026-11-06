@@ -1,6 +1,7 @@
 /* A text field's rules (display-fleet UI-106). `node packages/lumilangcheck/test_input.mjs` */
 import assert from "node:assert/strict";
-import { INPUT_MAX_FIELDS, check } from "./lumilangcheck.js";
+import { INPUT_MAX_FIELDS } from "./lumilangcheck.js";
+import { check } from "./lumilangcheck.js";
 
 const doc = (...fields) => ({ lumilang: 1, id: "t", root: { type: "col", children: fields } });
 const field = (more) => ({ type: "input", id: "name", on: { submit: "name.set" }, ...more });

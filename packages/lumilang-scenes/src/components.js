@@ -93,7 +93,7 @@ export function tank({ value, w, h, capacity = 1.0, points = 8, amplitude = 4, p
   const yExpr = `100% - ${value}*${fmtG(levelPct)}% - ${amplitude}%*sin(progress*360 + i*${spread})`;
   const wavePoints = [
     [0, 100],
-    { repeat: { count: points, x: { expr: xExpr }, y: { expr: yExpr }, period: periodMs } },
+    { repeat: { count: points, x: `{${xExpr}}`, y: `{${yExpr}}`, period: periodMs } },
     [100, 100],
   ];
   const wave = note({ type: "polygon", points: wavePoints }, "The tank's surface: a rippling wave over two bottom corners.");

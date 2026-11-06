@@ -1,0 +1,843 @@
+{
+ "lumilang_value_corpus": 1,
+ "about": "FMT-29 value strings (V5.1): each `src` read against `state`, `i` of `total`, g.uptime at `tick` ms, px_per_mm px to a millimetre and 1% of 1. want: \"=text\" what a label shows (a number formatted), \"#n\" a number, \"!\" refused (shown as written), \"-\" a plain string, \"?\" a key absent. keys: the state keys a value reads, exact and sorted (`/key` and `.key` as written, has(key) a read, i, total and g.uptime none); refused: false, or why the panel refuses it (\"syntax\").",
+ "state": {
+  "temp": 21.5,
+  "temp_txt": "21.5 °C",
+  "mode": "heat",
+  "level": 7,
+  "t": 425,
+  "vol": 40,
+  "open": 0,
+  "home": 3,
+  "people": 4,
+  "fader": 30,
+  "spin": 10,
+  "w": 10,
+  "row": 1,
+  "xp": 12,
+  "xn": -1,
+  "X": 7,
+  "X6": 6,
+  "X3": 3,
+  "a": 0,
+  "b": 1,
+  "gain": -3.456,
+  "/night": 1,
+  ".name": "Kitchen",
+  ".dist": 2.345,
+  "rowh": 8,
+  "heating": 0,
+  "sp": 29.8,
+  "setpoint": 21
+ },
+ "total": 5,
+ "tick": 5000,
+ "px_per_mm": 4,
+ "cases": [
+  {
+   "src": "Temp {temp} °C",
+   "i": 0,
+   "want": "=Temp 21.5 °C",
+   "keys": [
+    "temp"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{temp}",
+   "i": 0,
+   "want": "#21.5",
+   "keys": [
+    "temp"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{temp_txt}",
+   "i": 0,
+   "want": "=21.5 °C",
+   "keys": [
+    "temp_txt"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{home} of {people} home",
+   "i": 0,
+   "want": "=3 of 4 home",
+   "keys": [
+    "home",
+    "people"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{pad(floor(t / 60), 2)}:{pad(wrap(t, 60), 2)}",
+   "i": 0,
+   "want": "=07:05",
+   "keys": [
+    "t"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{fixed(level, 1)} °C",
+   "i": 0,
+   "want": "=7.0 °C",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level > i ? 'lit' : 'dim'}",
+   "i": 3,
+   "want": "=lit",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level > i ? 'lit' : 'dim'}",
+   "i": 9,
+   "want": "=dim",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{mode == 'heat' ? 'lit' : 'dim'}",
+   "i": 0,
+   "want": "=lit",
+   "keys": [
+    "mode"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{mode != 'off'}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "mode"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{open == 0}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "open"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{i * 30 + spin}",
+   "i": 2,
+   "want": "#70",
+   "keys": [
+    "spin"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{clamp(floor(fader / 3) + 13, 0, 14)}",
+   "i": 0,
+   "want": "#14",
+   "keys": [
+    "fader"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{100 - (i + 0.5) * 100 / 14}",
+   "i": 0,
+   "want": "#96.4286",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{vol * 1%}",
+   "i": 0,
+   "want": "#0.4",
+   "keys": [
+    "vol"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{w * 1mm}",
+   "i": 0,
+   "want": "#40",
+   "keys": [
+    "w"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{i * 4px}",
+   "i": 3,
+   "want": "#12",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{(row + i) % 2 ? 'lit' : 'dim'}",
+   "i": 0,
+   "want": "=lit",
+   "keys": [
+    "row"
+   ],
+   "refused": false
+  },
+  {
+   "src": "\\{literal} {level}",
+   "i": 0,
+   "want": "={literal} 7",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "plain text",
+   "i": 0,
+   "want": "-",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{5cm}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{min(max(0, level), 5)}",
+   "i": 0,
+   "want": "#5",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level || 50}",
+   "i": 0,
+   "want": "#7",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{nokey || 50}",
+   "i": 0,
+   "want": "#50",
+   "keys": [
+    "nokey"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{nokey}",
+   "i": 0,
+   "want": "?",
+   "keys": [
+    "nokey"
+   ],
+   "refused": false
+  },
+  {
+   "src": "Left {t / 60}",
+   "i": 0,
+   "want": "=Left 7.0833",
+   "keys": [
+    "t"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{-level}",
+   "i": 0,
+   "want": "#-7",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level >= 7 && level < 10}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{g.time.valid == 0}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "g.time.valid"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{90deg}",
+   "i": 0,
+   "want": "#90",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{a ? 'x' : b ? 'y' : 'z'}",
+   "i": 0,
+   "want": "=y",
+   "keys": [
+    "a",
+    "b"
+   ],
+   "refused": false
+  },
+  {
+   "src": "Batt {level * 10}%",
+   "i": 0,
+   "want": "=Batt 70%",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level == 7 ? 'seven' : level}",
+   "i": 0,
+   "want": "=seven",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "Gain {fixed(gain, 2)} dB",
+   "i": 0,
+   "want": "=Gain -3.46 dB",
+   "keys": [
+    "gain"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{1000000}x",
+   "i": 0,
+   "want": "=32767.9997x",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{pad(-7, 2)}",
+   "i": 0,
+   "want": "=-07",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{'a' == 'a'}",
+   "i": 0,
+   "want": "#1",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{map(level, 0, 10, 0, 100)}",
+   "i": 0,
+   "want": "#70",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{/night ? 'dark' : 'light'}",
+   "i": 0,
+   "want": "=dark",
+   "keys": [
+    "/night"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{.name} ({i + 1} of {total})",
+   "i": 1,
+   "want": "=Kitchen (2 of 5)",
+   "keys": [
+    ".name"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{'' || 'none'}",
+   "i": 0,
+   "want": "=none",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{level",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "a } b {level}",
+   "i": 0,
+   "want": "=a } b 7",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{xp > 0 ? '{xp}px' : '1%'}",
+   "i": 0,
+   "want": "=12px",
+   "keys": [
+    "xp"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{xn > 0 ? '{xn}px' : '1%'}",
+   "i": 0,
+   "want": "=1%",
+   "keys": [
+    "xn"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{X > 5 ? '{X > 6 ? '{X}px' : ''}' : 'none'}",
+   "i": 0,
+   "want": "=7px",
+   "keys": [
+    "X"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{X6 > 5 ? '{X6 > 6 ? '{X6}px' : ''}' : 'none'}",
+   "i": 0,
+   "want": "=",
+   "keys": [
+    "X6"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{X3 > 5 ? '{X3 > 6 ? '{X3}px' : ''}' : 'none'}",
+   "i": 0,
+   "want": "=none",
+   "keys": [
+    "X3"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{'a{'b{'c{'d{level}'}'}'}'}",
+   "i": 0,
+   "want": "=abcd7",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{'a{'b{'c{'d{'e{level}'}'}'}'}'}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{level > 5 ? 'it\\'s {level}' : 'no'}",
+   "i": 0,
+   "want": "=it's 7",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level > 5 ? '\\{level}' : 'no'}",
+   "i": 0,
+   "want": "={level}",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "a\\\\b {level}",
+   "i": 0,
+   "want": "=a\\b 7",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level > 5 ? '{lev el}' : 'no'}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "Price {5cm} now",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{level > 5 ? 'abc : 'no'}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{'{home} of {people}'}",
+   "i": 0,
+   "want": "=3 of 4",
+   "keys": [
+    "home",
+    "people"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{'{level}x' == '7x' ? 'yes' : 'no'}",
+   "i": 0,
+   "want": "=yes",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{'{level}' == 7 ? 'one brace keeps its type' : 'no'}",
+   "i": 0,
+   "want": "=one brace keeps its type",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "Size: {level > 5 ? '{level * 2}px' : 'auto'}!",
+   "i": 0,
+   "want": "=Size: 14px!",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level < 5 ? '{level}px' : '{level * 10}%'}",
+   "i": 0,
+   "want": "=70%",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "it's {level}} ok",
+   "i": 0,
+   "want": "=it's 7} ok",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level > 5 ? 'a}b' : 'x'}",
+   "i": 0,
+   "want": "=a}b",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level > 5 ? '{pad(level, 3)} items' : 'few'}",
+   "i": 0,
+   "want": "=007 items",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{a + b + home + people + level + t + vol + open + fader}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{level + level + level * level}",
+   "i": 0,
+   "want": "#63",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{g.uptime / 1000}",
+   "i": 0,
+   "want": "#5",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "Temp {fixed(temp, 1)} °C",
+   "i": 0,
+   "want": "=Temp 21.5 °C",
+   "keys": [
+    "temp"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{.name} · {fixed(.dist, 1)} km",
+   "i": 0,
+   "want": "=Kitchen · 2.3 km",
+   "keys": [
+    ".dist",
+    ".name"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{rowh * 1mm}",
+   "i": 0,
+   "want": "#32",
+   "keys": [
+    "rowh"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{heating == 0}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "heating"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{clamp(sp + 0.5, 16, 30)}",
+   "i": 0,
+   "want": "#30",
+   "keys": [
+    "sp"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{i * 30deg}",
+   "i": 2,
+   "want": "#60",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{setpoint}",
+   "i": 0,
+   "want": "#21",
+   "keys": [
+    "setpoint"
+   ],
+   "refused": false
+  },
+  {
+   "src": "a { b",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{!open}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "open"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{!level}",
+   "i": 0,
+   "want": "#0",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{!(level > 5)}",
+   "i": 0,
+   "want": "#0",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{-!open}",
+   "i": 0,
+   "want": "#-1",
+   "keys": [
+    "open"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{level != 7}",
+   "i": 0,
+   "want": "#0",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{!nokey}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "nokey"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{has(level)}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{has(nokey)}",
+   "i": 0,
+   "want": "#0",
+   "keys": [
+    "nokey"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{has(nokey) ? nokey : 5}",
+   "i": 0,
+   "want": "#5",
+   "keys": [
+    "nokey"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{!has(mode) ? 'none' : mode}",
+   "i": 0,
+   "want": "=heat",
+   "keys": [
+    "mode"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{has(1)}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{has(level + 1)}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{nokey == 0}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "nokey"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{nokey < 5}",
+   "i": 0,
+   "want": "#1",
+   "keys": [
+    "nokey"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{mode == 0}",
+   "i": 0,
+   "want": "#0",
+   "keys": [
+    "mode"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{pad(23, 2)}",
+   "i": 0,
+   "want": "=23",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{pad(home, 3)}",
+   "i": 0,
+   "want": "=003",
+   "keys": [
+    "home"
+   ],
+   "refused": false
+  }
+ ]
+}

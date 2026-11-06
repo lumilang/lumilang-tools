@@ -1,7 +1,7 @@
 /* TOUCH.md rules 1 and 3 from the document alone (touch.js): what is reported, what is excused, and that each gate can fail.
  * `node test_touch.mjs` runs the cases; `node test_touch.mjs --mutants` plants each slip in MUTATIONS in a copy of the package and requires red. @req UI-2 */
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { pool, runNode } from "./slippool.mjs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -69,7 +69,7 @@ async function suite(dir) {
   // size: what excuses a target
   expect("a note excuses", touch(column([button("b", { height: "4mm", note: "under the floor: the fifth row does not fit at 7 mm" })])), []);
   expect("a hidden target", touch(column([button("b", { height: "4mm", hidden: true })])), []);
-  expect("a bound hidden target", touch(column([button("b", { height: "4mm", hidden: { $: "gone", eq: 1 } })])), []);
+  expect("a bound hidden target", touch(column([button("b", { height: "4mm", hidden: "{gone == 1}" })])), []);
   expect("a disabled target", touch(column([button("b", { height: "4mm", disabled: true })])), []);
   expect("a slider's track", touch(column([{ type: "slider", id: "s", height: "2mm", value: { $: "v", min: 0, max: 9 }, on: { change: "s" } }])), []);
   expect("a node with a hit shape", touch(column([button("b", { height: "4mm", hit: { shape: "circle" } })])), []);
@@ -88,11 +88,11 @@ async function suite(dir) {
   expect("a gap a patch sets", touch(row("1mm", { when: { compact: { gap: "3mm" } } })), []);
   const rival = { ...column([button("b", { class: ["small", "large"] })]), classes: { small: { height: "4mm" }, large: { height: "9mm" } } };
   expect("two classes that disagree", touch(rival), []);
-  expect("a conditional class that may set it", touch({ ...column([button("b", { class: ["plain", { $: "k", eq: 1, then: "tiny" }] })]), classes: { plain: {}, tiny: { height: "4mm" } } }), []);
+  expect("a conditional class that may set it", touch({ ...column([button("b", { class: ["plain", "{k == 1 ? 'tiny' : ''}"] })]), classes: { plain: {}, tiny: { height: "4mm" } } }), []);
   expect("a length rounds down", touch(column([button("b", { height: 110 })]), { panel: { dpi: 400 } }), ["touch-size"], "6.9 mm");
   expect("a hotspot with a hit shape", touch({ lumilang: 1, id: "t", root: { type: "box", width: 300, height: 200, children: [button("a", { at: [50, 50], width: 50, height: 50, hit: { shape: "circle" } }), button("b", { at: [52, 50], width: 50, height: 50 })] } }, MANIFEST), []);
   expect("a gap in a class", touch({ ...row(undefined, { class: "tight" }), classes: { tight: { gap: "1mm" } } }), ["touch-gap"]);
-  expect("a hidden neighbour", touch(row(0, {}, [button("a"), button("b", { hidden: { $: "k", eq: 1 } })])), []);
+  expect("a hidden neighbour", touch(row(0, {}, [button("a"), button("b", { hidden: "{k == 1}" })])), []);
   expect("a note excuses a gap", touch(row(0, {}, [button("a", { note: "the keys touch by design: a keypad of 16" }), button("b")])), []);
   expect("pairs are counted once", touch(row(0, {}, [button("a"), button("b"), button("c")])), ["touch-gap"], "2 pairs of targets");
   expect("a gap of 13 px at 167 dpi is under 2 mm", touch(row(13), MANIFEST), ["touch-gap"]);
@@ -123,21 +123,21 @@ if (process.argv[2] === "--against") {
 
 if (process.argv[2] === "--mutants") {
   let survived = 0;
-  for (const [file, from, to, slip] of MUTATIONS) {
+  await pool(MUTATIONS, async ([file, from, to, slip]) => {
     const root = mkdtempSync(join(tmpdir(), "touch-mutant-"));
     try {
       cpSync(HERE, join(root, "lumilangcheck"), { recursive: true, filter: (path) => !path.includes("node_modules") });
       symlinkSync(join(HERE, "..", "..", "node_modules"), join(root, "node_modules"));
       const target = join(root, "lumilangcheck", file);
       const text = readFileSync(target, "utf8");
-      if (text.split(from).length !== 2) { console.log(`FAIL mutation '${slip}': its text is not in ${file} exactly once`); survived++; continue; }
+      if (text.split(from).length !== 2) { console.log(`FAIL mutation '${slip}': its text is not in ${file} exactly once`); survived++; return; }
       writeFileSync(target, text.replace(from, () => to));
-      const run = spawnSync(process.execPath, [join(HERE, "test_touch.mjs"), "--against", join(root, "lumilangcheck")], { encoding: "utf8" });
+      const run = await runNode([join(HERE, "test_touch.mjs"), "--against", join(root, "lumilangcheck")], { encoding: "utf8" });
       if (run.status === 0 || !run.stdout.includes("FAIL ")) { console.log(`FAIL mutation '${slip}' left the test green or broke it`); survived++; } else console.log(`red  ${slip}`);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  }
+  });
   console.log(`test_touch mutants: ${MUTATIONS.length - survived} of ${MUTATIONS.length} caught`);
   process.exit(survived ? 1 : 0);
 }

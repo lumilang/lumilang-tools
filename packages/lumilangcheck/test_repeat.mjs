@@ -4,7 +4,7 @@ import { check } from "./lumilangcheck.js";
 
 const doc = (node) => ({ lumilang: 1, id: "t", root: { type: "col", children: [node] } });
 const findings = (d) => check(d).filter((f) => f.severity === "error").map((f) => `${f.rule}: ${f.message}`);
-const step = { set: { t: { expr: "clamp(t + 1, 5, 30)" } } };
+const step = { set: { t: "{clamp(t + 1, 5, 30)}" } };
 
 assert.deepEqual(findings(doc({ type: "button", id: "up", text: "+", on: { tap: step, repeat: step } })), [], "a stepper");
 assert.deepEqual(findings(doc({ type: "button", id: "up", text: "+", on: { tap: "t.up", repeat: "t.up" } })), [], "an emitting stepper");

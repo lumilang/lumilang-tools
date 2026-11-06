@@ -12,7 +12,12 @@ export const PREFIX_MAX = 96;
 export const PLACEMENT = new Set(["width", "height", "min-width", "min-height", "max-width",
   "max-height", "grow", "span", "at", "hidden", "when"]);
 
+import { oldFormExceptions } from "#data";
+import { classResults, compileValue } from "./fvalue.js";
 import { ownClasses } from "./lumilangwalk.js";
+
+/** Members whose `$` names a key the panel writes: a parameter passed there as a key stays a `$`. */
+const WRITE_BACK = new Set(oldFormExceptions.write_back);
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
@@ -78,7 +83,7 @@ class Expander {
 
   // A `class`: a name, a list, a condition's branches or a param, each read in the scope it was written in.
   classValue(sc, v) {
-    if (typeof v === "string") return this.className(sc, v);
+    if (typeof v === "string") return v.includes("{") ? this.valueString(sc, v, "class", null) : this.className(sc, v);
     if (Array.isArray(v)) return v.map((e) => this.classValue(sc, e));
     if (!isObj(v)) return v;
     if (sc.inst && isParamRef(v)) {
@@ -110,11 +115,12 @@ class Expander {
     if (from) this.sites.set(written, (this.sites.get(written) ?? new Map()).set(key, from));
   }
 
-  parameterExpression(scope, value, from) {
+  parameterExpression(scope, value, from, text = false) {
     if (typeof value === "number") return `(${value})`;
+    if (text && typeof value === "string") return this.parameterString(scope, value);
     if (isObj(value) && scope.inst && isParamRef(value)) {
       const found = typeof value.param === "string" ? this.paramAt(scope, value.param) : null;
-      return found ? this.parameterExpression(found[1], found[0], found[2]) : "0";
+      return found ? this.parameterExpression(found[1], found[0], found[2], text) : "0";
     }
     if (isObj(value) && typeof value.$ === "string") return this.name(scope, value.$, false);
     if (isObj(value) && typeof value.expr === "string") return `(${this.expr(scope, value.expr)})`;
@@ -122,13 +128,54 @@ class Expander {
     return "0";
   }
 
-  exprName(sc, n) {
+  /* `text`: the name is read in a value string, where a parameter's text is a quoted text. */
+  exprName(sc, n, text = false) {
     const builtin = n === "i" || n === "total";
     if (builtin && sc.counted) return String(n === "i" ? sc.sub : sc.total);
     if (builtin || n === "g.uptime" || n === "tick" || this.isIndex(sc, n)) return n;
     if (!sc.inst || !has(sc.params, n)) return this.name(sc, n, false);
     const at = this.paramAt(sc, n);
-    return at ? this.parameterExpression(at[1], at[0], at[2]) : "0";
+    return at ? this.parameterExpression(at[1], at[0], at[2], text) : "0";
+  }
+
+  /* A value string with its keys in `sc`'s scope: each key an instance's own, a parameter its value, a repeat's `i` and `total` their numbers; a class value's quoted names the component's own where it declares them. */
+  rewrite(sc, s, c, key) {
+    const edits = [];
+    (function visit(n, self) {
+      if (!n || typeof n !== "object") return;
+      if (Array.isArray(n)) { n.forEach((x) => visit(x, self)); return; }
+      if (n.t === "var") edits.push([n.at, n.end, self.exprName(sc, n.name, true)]);
+      else if (n.t === "has") edits.push([n.nameAt, n.nameEnd, self.exprName(sc, n.name, true)]);
+      else if ((n.t === "i" || n.t === "total") && sc.counted) edits.push([n.at, n.end, String(n.t === "i" ? sc.sub : sc.total)]);
+      else for (const v of Object.values(n)) visit(v, self);
+    })(c.ast, this);
+    if (key === "class") for (const lit of classResults(c.ast).literals) edits.push([lit.at, lit.end, this.className(sc, lit.text)]);
+    let out = s;
+    for (const [at, end, text] of edits.sort((a, b) => b[0] - a[0])) out = out.slice(0, at) + text + out.slice(end);
+    return out;
+  }
+
+  /* A value string of a body: a whole value that is a parameter is the parameter's value; any other has its keys rewritten. */
+  valueString(sc, s, key, pk) {
+    const c = compileValue(s);
+    if (c.kind !== "ok") return s;
+    if (c.collapsed && c.ast.t === "var" && sc.inst && has(sc.params, c.ast.name)) {
+      const found = this.paramAt(sc, c.ast.name);
+      return found ? (key === "class" ? this.classValue(found[1], found[0]) : this.value(found[1], found[0], key, pk)) : null;
+    }
+    return this.rewrite(sc, s, c, key);
+  }
+
+  /* A parameter's value string read inside an expression: a key its name, one expression in brackets, a template or a text a quoted template. */
+  parameterString(scope, value) {
+    const c = typeof value === "string" && value.includes("{") ? compileValue(value) : null;
+    if (c?.kind === "ok" && c.collapsed) {
+      if (c.ast.t === "var") return this.exprName(scope, c.ast.name, true);
+      return `(${this.rewrite(scope, value, c, null).slice(1, -1)})`;
+    }
+    /* a template is already a value string, its own escapes kept; plain text has none, so its backslash is doubled */
+    const quoted = (text) => text.replaceAll("'", "\\'");
+    return `'${c?.kind === "ok" ? quoted(this.rewrite(scope, value, c, null)) : quoted(value.replaceAll("\\", "\\\\"))}'`;
   }
 
   // A word of an `expr` at `i`: `[text, end, operand]`. A name before `(` is a
@@ -170,12 +217,12 @@ class Expander {
     if (key === "$" || key === "set" || verb) return this.name(sc, s, verb);
     if (key === "id") return sc.prefix + s + (sc.sub >= 0 ? `_${sc.sub}` : "");
     if (pk === "route" && (key === "from" || key === "to")) return sc.prefix + s;
-    return s;
+    return s.includes("{") ? this.valueString(sc, s, key, pk) : s;
   }
 
   setAction(sc, v) {
     const out = {};
-    for (const [k, m] of Object.entries(v)) out[this.name(sc, k, false)] = typeof m === "string" ? m : this.value(sc, m, null, "set");
+    for (const [k, m] of Object.entries(v)) out[this.name(sc, k, false)] = typeof m === "string" && !m.includes("{") ? m : this.value(sc, m, null, "set");
     return out;
   }
 
@@ -254,7 +301,9 @@ class Expander {
     if (isObj(v)) {
       if (sc.inst && isParamRef(v)) {
         const found = typeof v.param === "string" ? this.paramAt(sc, v.param) : null;
-        return found ? this.value(found[1], found[0], key, pk) : null;
+        const given = found ? this.value(found[1], found[0], key, pk) : null;
+        const lone = typeof given === "string" && WRITE_BACK.has(key) ? compileValue(given) : null;
+        return lone?.kind === "ok" && lone.collapsed && lone.ast.t === "var" ? { $: lone.ast.name } : given;
       }
       const def = (pk === "children" || key === "root") && this.def(v);
       return def ? this.instance(sc, v, def, at) : this.node(sc, v, key, at);

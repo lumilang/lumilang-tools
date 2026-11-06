@@ -20,14 +20,14 @@ export function vuMeter() {
   let base = 0;
   for (const [zone, n] of ZONES) {
     const cell = note({
-      type: "box", class: ["cell", { expr: `level > i + ${base}`, else: "dim" }],
+      type: "box", class: ["cell", `{level > i + ${base} ? '' : 'dim'}`],
       style: { "background-color": zone },
-      at: { x: 50, y: { expr: `${100 - Math.floor(Math.floor(100 / CELLS) / 2)} - (i + ${base}) * ${Math.floor(100 / CELLS)}` } },
+      at: { x: 50, y: `{${100 - Math.floor(Math.floor(100 / CELLS) / 2)} - (i + ${base}) * ${Math.floor(100 / CELLS)}}` },
     }, `One ${zone} LED cell, lit while the level is above it.`);
     zones.push(note({ type: "repeat", count: n, children: [cell] }, `${n} ${zone} cells.`));
     base += n;
   }
-  const root = note({ type: "shapes", width: "3mm", height: "fill", binding: { level: { expr: LIT } }, children: zones },
+  const root = note({ type: "shapes", width: "3mm", height: "fill", binding: { level: `{${LIT}}` }, children: zones },
     "The LED meter: ten cells lit by one level computed per frame.", "gauge");
   return { params: { db: -60, seed: 0 }, classes: deepCopy(CLASSES), root };
 }

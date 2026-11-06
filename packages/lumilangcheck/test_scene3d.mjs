@@ -5,7 +5,7 @@ import { check } from "./lumilangcheck.js";
 
 const classes = { wall0: { "fill-color": "#404040" }, wall1: { "fill-color": "#808080" }, path: { "stroke-color": "accent", "stroke-width": 2 } };
 const scene = (children, extra = {}) => ({ type: "shapes", width: "fill", height: "fill",
-  camera: { angle: { $: "yaw" }, pitch: 30, scale: [3, 4], at: [50, 60], light: [-0.3, 0.55, 0.78], levels: [0.3, 0.6], shadow: 0.5 },
+  camera: { angle: "{yaw}", pitch: 30, scale: [3, 4], at: [50, 60], light: [-0.3, 0.55, 0.78], levels: [0.3, 0.6], shadow: 0.5 },
   children, ...extra });
 const doc = (kids, more = []) => ({ lumilang: 1, id: "s3", classes,
   root: { type: "box", id: "r", width: "fill", height: "fill", children: [scene(kids), ...more] } });
@@ -16,20 +16,20 @@ const house = [
   { type: "cuboid", class: "wall", cast: true, position: [0, 0, 0], size: [8, 6, 4] },
   { type: "prism", id: "roof", class: "wall", position: [0, 0, 4], size: [8, 6, 4, 6, 0.5] },
   { type: "extrusion", class: "wall", position: [6, 0, 0], size: [2], points: [[0, 0], [1, 0], [0, 1]] },
-  { type: "polyline", class: "path", points: [[0, 0, 4], [0, 0, { $: "lift" }]], lead: [[10, 20], [90, 20]], side: { set: "chip_side" },
+  { type: "polyline", class: "path", points: [[0, 0, 4], [0, 0, "{lift}"]], lead: [[10, 20], [90, 20]], side: { set: "chip_side" },
     motion: { kind: "flow", value: { $: "kw" }, count: 3 } },
   { type: "box", id: "chip", position: [0, 0, 6], width: 20, height: 10, children: [{ type: "box", position: [0, 0, 7], width: 4, height: 4 }] }];
 const man = { types: ["box", "shapes", "cuboid", "prism", "extrusion", "face", "polyline"], actions: ["emit"], features: ["drag"],
   style_keys: ["fill-color", "stroke-color", "stroke-width"] };
 const target = (extra, on = { tap: "t.tap" }) => ({ type: "box", id: "t", at: [50, 50], width: "100%", height: "100%", "hit-items": ["walls", "roof"], ...(on && { on }), ...extra });
 
-assert.deepEqual(errors(doc(house, [target()]), { manifest: { ...man, features: ["scene3d"] } }), [], "a house, its decal, shadow, roof, lead, flow and boxes");
+assert.deepEqual(errors(doc(house, [target()]), { manifest: { ...man, features: ["scene3d", "inline_values"] } }), [], "a house, its decal, shadow, roof, lead, flow and boxes");
 assert.ok(errors(doc([...house, { type: "polygon", points: [[0, 0], [1, 0], [0, 1]] }])).some((m) => m.includes("not polygon")), "a 2D shape in a scene");
 assert.ok(errors({ lumilang: 1, id: "s", root: { type: "shapes", width: "fill", height: "fill", children: [house[0]] } })
   .some((m) => m.includes("only in a shapes group with a `camera`")), "a solid outside a scene");
 assert.ok(errors(doc(house, [target({ "hit-items": "door" })])).some((m) => m.includes("'door' is no 3D item's id")), "a target names an item");
 assert.ok(errors(doc(house, [target({}, null)])).some((m) => m.includes("takes no press")), "a target takes a press");
-assert.ok(errors(doc([{ ...house[0], class: "brick" }]), { manifest: { ...man, features: ["scene3d"] } }).some((m) => m.includes("'brick' is not defined")), "a ramp needs its first colour");
+assert.ok(errors(doc([{ ...house[0], class: "brick" }]), { manifest: { ...man, features: ["scene3d", "inline_values"] } }).some((m) => m.includes("'brick' is not defined")), "a ramp needs its first colour");
 const decal = { type: "face", "on-face": 0, points: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] };
 const many = Array.from({ length: 70 }, (_, i) => ({ type: "cuboid", position: [i, 0, 0], size: [1, 1, 1], children: Array(60).fill(decal) }));
 assert.ok(errors(doc(many)).some((m) => m.includes("4270 items, past the panel's 4096")), "the panel's item limit");
@@ -40,12 +40,12 @@ assert.ok(errors(doc([{ type: "polyline", class: "path", points: [[0, 0, 0]] }])
 assert.deepEqual(errors(doc([{ type: "polyline", class: "path", points: [[0, 0, 0]], lead: [[5, 5], [95, 5]] }])), [], "an anchored lead");
 assert.ok(errors(doc([Object.fromEntries(Object.entries(house[4]).filter(([k]) => k !== "lead"))])).some((m) => m.includes("no `lead`")), "a side needs a lead");
 assert.ok(errors(doc(house), { manifest: man }).some((m) => m.includes("uses scene3d")), "a panel without the scene3d feature");
-assert.deepEqual(errors(doc(house), { manifest: { ...man, features: ["scene3d"] } }).filter((m) => m.includes("scene3d")), []);
+assert.deepEqual(errors(doc(house), { manifest: { ...man, features: ["scene3d", "inline_values"] } }).filter((m) => m.includes("scene3d")), []);
 const noLevels = doc(house); delete noLevels.root.children[0].camera.levels;
 assert.ok(errors(noLevels).some((m) => m.includes("the camera no `levels`")), "a ramp without levels draws one colour");
 const eased = doc(house); eased.root.children[0].camera.angle = { $: "yaw", ease: "follow" };
 assert.ok(errors(eased).some((m) => m.includes("with `ease`")), "a scene runs no ease");
-const moving = doc([{ type: "box", position: [0, 0, { $: "lift" }], width: 4, height: 4 }]);
+const moving = doc([{ type: "box", position: [0, 0, "{lift}"], width: 4, height: 4 }]);
 assert.deepEqual(errors(moving), [], "a box's position may be bound");
 const far = doc(house); far.root.children[0].camera.scale = [2e9, 3];
 assert.ok(errors(far).some((m) => m.includes("above the greatest value, 1000")), "a camera scale past 1000 (display-fleet SEC-22, A-crafted F6)");
@@ -53,9 +53,9 @@ const off = doc(house); off.root.children[0].camera.at = [50, -2e6];
 assert.ok(errors(off).some((m) => m.includes("below the least value, -1000")), "an `at` past -1000");
 const edge = doc(house); edge.root.children[0].camera.scale = [1000, 1000]; edge.root.children[0].camera.at = [-1000, 1000];
 assert.deepEqual(errors(edge), [], "1000 and -1000 are the edges, allowed");
-const tag = (extra) => ({ type: "label", text: { $: "kw_txt" }, ...extra });
+const tag = (extra) => ({ type: "label", text: "{kw_txt}", ...extra });
 assert.deepEqual(errors(doc([{ ...house[0], children: [tag({ "on-face": 1 }), tag({ "on-face": 4, position: [0, 0, 4.2] })] },
-  tag({ position: [0, 0, { $: "lift" }] }), tag({})])), [], "labels on a solid's face, at a bound world point and at the origin (UI-130)");
+  tag({ position: [0, 0, "{lift}"] }), tag({})])), [], "labels on a solid's face, at a bound world point and at the origin (UI-130)");
 assert.ok(errors(doc([tag({ at: [50, 50] })])).some((m) => m.includes("placed by `position`, not `at`")), "a scene label's `at`");
 assert.ok(errors({ lumilang: 1, id: "s", root: { type: "shapes", width: "fill", height: "fill", children: [tag({ position: [0, 0, 0] })] } })
   .some((m) => m.includes("only in a shapes group with a `camera`")), "a 2D label's `position`");

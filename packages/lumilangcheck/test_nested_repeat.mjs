@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
 const cell = (extra = {}) => ({ type: "box", class: "dot", width: "6%", height: "6%",
-  at: { x: { expr: "(i + 0.5) * 100 / total" }, y: { expr: "(row + 0.5) * 100 / row_total" } }, ...extra });
+  at: { x: "{(i + 0.5) * 100 / total}", y: "{(row + 0.5) * 100 / row_total}" }, ...extra });
 const inner = (kids = [cell()], extra = {}) => ({ type: "repeat", count: 4, children: kids, ...extra });
 const outer = (kids = [inner()], extra = {}) => ({ type: "repeat", count: 4, as: "row", children: kids, ...extra });
 const doc = (kids, group = {}) => ({ lumilang: 1, id: "t", classes: { dot: { "background-color": "#ffffff" } },
@@ -24,11 +24,11 @@ assert.deepEqual(errors(doc([inner([cell()], { as: "col" })])), [], "`as` on a f
 // Refusals.
 refused(doc([outer([outer()])]), /^this repeat is two levels deep in a shapes group: /);
 refused(doc([{ type: "repeat", count: 4, children: [inner()] }]), /^this repeat holds a repeat and has no `as`/);
-refused(doc([outer([inner()], { binding: { v: { $: "vs" } } })]), /^this repeat holds a repeat and has a `binding`/);
+refused(doc([outer([inner()], { binding: { v: "{vs}" } })]), /^this repeat holds a repeat and has a `binding`/);
 refused(doc([outer([inner([cell()], { as: "col" })])]), /^an inner repeat has `as`: /);
 refused(doc([outer([inner()], { as: "i" })]), /^`as` 'i' is already a name in this expression's scope: /);
-refused(doc([outer()], { binding: { row: { $: "r" } } }), /^`as` 'row' is already a name/);
-refused(doc([outer([inner([cell()], { binding: { row: { $: "r" } } })])]), /^`as` 'row' is already a name/);
+refused(doc([outer()], { binding: { row: "{r}" } }), /^`as` 'row' is already a name/);
+refused(doc([outer([inner([cell()], { binding: { row: "{r}" } })])]), /^`as` 'row' is already a name/);
 refused(doc([outer([inner([cell({ width: { expr: "w", ease: "follow" } })])])]), /^something under a nested repeat has `ease`/);
 refused({ lumilang: 1, id: "w", root: { type: "box", id: "r", width: "fill", height: "fill", children: [
   { type: "repeat", count: 2, children: [{ type: "col", children: [{ type: "repeat", count: 2, children: [{ type: "box" }] }] }] }] } },
@@ -51,7 +51,7 @@ refused(single(256), /^256 is above the greatest value, 255: /);
 const burst = (expr, params = {}) => ({ lumilang: 1, id: "as_scope",
   components: { burst: { params, root: { type: "box", children: [{ type: "shapes", width: "100%", height: "100%", children: [
     { type: "repeat", count: 2, as: "k", children: [{ type: "repeat", count: 2, children: [
-      { type: "polygon", points: [[50, 50], [49, 3], [51, 3]], rotate: { expr } }] }] }] }] } } },
+      { type: "polygon", points: [[50, 50], [49, 3], [51, 3]], rotate: `{${expr}}` }] }] }] }] } } },
   root: { type: "box", width: "fill", height: "fill", children: [{ type: "burst", id: "b", width: "100%", height: "100%" }] } });
 assert.deepEqual(errors(burst("(k * 2 + i) * 90"), {}), [], "the issue's repro, with a state");
 assert.deepEqual(errors(burst("(k * 2 + i) * 90")), [], "the issue's repro, without one");

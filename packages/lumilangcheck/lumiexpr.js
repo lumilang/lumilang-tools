@@ -7,7 +7,8 @@
  * @req WEB-8 @req WEB-12 @req UI-133 */
 export const EXPR_MAX_NODES = 64;
 export const EXPR_MAX_NAMES = 8;
-export const EXPR_NAME_LEN = 16;
+/** A key a value or an expression READS: VP_NAME_LEN (64, NUL included) in lumilang_value.inc. A key the panel WRITES (set, drag, a global) is 15, LUMIEXPR_NAME_LEN. */
+export const EXPR_NAME_LEN = 64;
 /** lumilang_expr.h's LUMIEXPR_MAX_DEPTH: parentheses, call arguments and ternary middles nest, the top level counting
  * one; deeper would exhaust the LVGL task's stack on the device (DEV-21). */
 export const EXPR_MAX_DEPTH = 8;
@@ -236,7 +237,7 @@ class ExprParser {
 
   ident() {
     const start = this.i;
-    this.i = nameEnd(this.s, this.i);
+    this.i = nameEnd(this.s, this.s[this.i] === "/" ? this.i + 1 : this.i);   // `/key` is a global, `.field` a list item's
     const name = this.s.slice(start, this.i);
     const end = this.i;
     if (this.peek() === "(") return this.call(name, start, end);
@@ -264,7 +265,7 @@ class ExprParser {
       return;
     }
     if (isDigit(c)) return this.number();
-    if (isAlpha(c)) return this.ident();
+    if (isAlpha(c) || ((c === "." || c === "/") && isAlpha(this.s[this.i + 1] ?? ""))) return this.ident();
     this.noLogic();
     if (c) this.fail(`${JSON.stringify(c)} cannot stand here`, "Remove it, or put a value before it", "char", this.i, this.i + 1);
     this.fail("the expression ends too early", "Finish the expression after the last operator", "end", this.n, this.n);
@@ -450,8 +451,8 @@ export function lexExpr(src) {
       if (src[i] === "%") i++;
       else while (i < n && isAlpha(src[i])) i++;
       type = "number";
-    } else if (isAlpha(c)) {
-      i = nameEnd(src, i);
+    } else if (isAlpha(c) || ((c === "." || c === "/") && isAlpha(src[i + 1] ?? ""))) {
+      i = nameEnd(src, c === "/" ? i + 1 : i);
       let j = i;
       while (j < n && " \t\r\n".includes(src[j])) j++;
       type = src[j] === "(" ? "call" : "name";

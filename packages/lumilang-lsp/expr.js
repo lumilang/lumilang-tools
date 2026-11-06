@@ -1,4 +1,4 @@
-/* Inside an expression - a JSON `expr` string or XML's `{= ...}`: completion,
+/* Inside a kept JSON `expr` string (a value string has none of this yet, #306): completion,
  * signature help and function words, from lumiexpr.js's grammar and context
  * table, so a name is offered only where it is bound. @req WEB-12 @req WEB-13 */
 import { CompletionItemKind, MarkupKind } from "vscode-languageserver";

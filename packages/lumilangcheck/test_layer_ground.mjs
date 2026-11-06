@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
 const layer = (root, extra = {}) => ({ lumilang: 1, id: "g", root: { type: "label", text: "x" }, ...extra,
-  layers: [{ id: "s", dismiss: "none", hidden: { $: "open", eq: 0 }, root }] });
+  layers: [{ id: "s", dismiss: "none", hidden: "{open == 0}", root }] });
 const ground = (d) => check(d).filter((f) => f.rule === "layer-ground").map((f) => f.path);
 const kid = [{ type: "label", text: "hi" }];
 

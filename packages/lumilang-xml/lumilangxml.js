@@ -13,9 +13,9 @@ export const TEXT_CONTENT = new Set(["label", "button"]);
 export const SHAPES = new Set(["line", "polygon"]);
 const POINT_TAGS = new Set(["point", "points", "repeat"]);
 const PAIR_TOKEN = new RegExp("[^ \\t\\r\\n]+", "g");
-const LINE_BREAK = new RegExp("[\\r\\n]");
-// What ends a bare `{= …}`: an expression holding one is written `{expr='…'}` instead.
-const EXPR_STOP = new RegExp("[;}\\r\\n]");
+/* A value that opens with `{` is an object when its first member is `name=value` (or it is `{}`); any other is a value string (FMT-29), a string as it is written. */
+const OBJECT_START = new RegExp("^\\{\\s*(\\}|(?:'(?:[^']|'')*'|[A-Za-z_$][A-Za-z0-9_$.-]*)\\s*=(?!=))");
+export const isObject = (s) => OBJECT_START.test(s);
 const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 const CHAR_REF = new RegExp("^#([0-9]+|x[0-9A-Fa-f]+)$");
 
@@ -139,6 +139,31 @@ export function parseXml(text) {
   return { root, errors };
 }
 
+/* ------------------------------------------- where a `{` group ends --- */
+
+/* An XML-quoted text `'…'` (`''` is a quote in it) from the quote at `i`: the index past its closing quote. */
+function quotedEnd(s, i) {
+  for (i++; i < s.length; i++) if (s[i] === "'") { if (s[i + 1] === "'") i++; else return i + 1; }
+  return s.length;
+}
+/* A value string's template from `i` (past its opening `'`, or the start) up to `term`: `\` makes the next character literal, a `{` is an expression. */
+function templateEnd(s, i, term) {
+  while (i < s.length && s[i] !== term) i = s[i] === "\\" ? i + 2 : s[i] === "{" ? exprEnd(s, i + 1) : i + 1;
+  return i;
+}
+/* An expression of a value string from `i`, past its `{`: the index past the matching `}`; a quoted text in it is a template of its own. */
+function exprEnd(s, i) {
+  while (i < s.length && s[i] !== "}") i = s[i] === "'" ? templateEnd(s, i + 1, "'") + 1 : i + 1;
+  return Math.min(i + 1, s.length);
+}
+/* An object from its `{` at `i`: the index past its `}`; its quotes are XML's, a group inside it an object or a value string. */
+function objectEnd(s, i) {
+  for (i++; i < s.length && s[i] !== "}";) i = s[i] === "'" ? quotedEnd(s, i) : s[i] === "{" ? groupEnd(s, i) : i + 1;
+  return Math.min(i + 1, s.length);
+}
+/** The index past the `{…}` group at `i`, an object or a value string, whichever it is. */
+export const groupEnd = (s, i) => (isObject(s.slice(i)) ? objectEnd(s, i) : exprEnd(s, i + 1));
+
 /* ------------------------------------------------- attribute values --- */
 
 class Values {
@@ -157,7 +182,7 @@ class Values {
 
   item(ptr, key) {
     const ch = this.s[this.i];
-    if (ch === "{") return this.object(ptr, key);
+    if (ch === "{") return isObject(this.s.slice(this.i)) ? this.object(ptr, key) : this.braced(ptr, key);
     if (ch === "[") return this.list(ptr, key);
     if (ch === "'") return this.quoted(ptr, key);
     if (this.i >= this.s.length || STOP.includes(ch)) this.fail(ch ? `unexpected ${ch}` : "expected a value");
@@ -213,49 +238,17 @@ class Values {
     this.spaces();
   }
 
-  expression(out, ptr) {
-    const key = this.span(this.i, this.i + 1);
-    this.i++;
-    this.spaces();
-    const a = this.i;
-    while (this.i < this.s.length && this.s[this.i] !== ";" && this.s[this.i] !== "}") this.i++;
-    let b = this.i;
-    while (b > a && SPACE.includes(this.s[b - 1])) b--;
-    if (a === b) this.fail("an expression follows {=", a);
-    // A line break inside an expression (the formatter's) reads as one space, at the break's first offset.
-    let src = "";
-    const chars = [];
-    for (let k = a; k < b;) {
-      let e = k;
-      while (e < b && SPACE.includes(this.s[e])) e++;
-      if (e > k && LINE_BREAK.test(this.s.slice(k, e))) { src += " "; chars.push(this.c[k]); k = e; continue; }
-      e = Math.max(e, k + 1);
-      src += this.s.slice(k, e);
-      chars.push(...this.c.slice(k, e));
-      k = e;
-    }
-    chars.push(this.c[b]);
-    out.expr = this.record(`${ptr}/expr`, key, a, b, src, chars);
-    if (this.s[this.i] === ";") this.i++;
+  /* A `{…}` that is no object is a value string: the text from its `{` to its closing `}`, as written. */
+  braced(ptr, key) {
+    const open = this.i, end = groupEnd(this.s, open);
+    if (this.s[end - 1] !== "}" || end - open < 2) this.fail("unterminated {", open);
+    this.i = end;
+    return this.record(ptr, key, open, end, this.s.slice(open, end), this.c.slice(open, end + 1));
   }
 
   object(ptr, key) {
     const open = this.i++;
     const out = {};
-    this.spaces();
-    if (this.s[this.i] === "=") this.expression(out, ptr);
-    else if (this.i < this.s.length && this.s[this.i] !== "}") {
-      const back = this.i;
-      if (this.s[this.i] !== "{" && this.s[this.i] !== "[") this.word();
-      this.spaces();
-      const keyed = this.s[this.i] === "=";
-      this.i = back;
-      if (!keyed) {
-        out.$ = this.item(`${ptr}/$`, null);
-        this.ctx.map.get(`${ptr}/$`).key = this.ctx.map.get(`${ptr}/$`).value;
-        this.separated("}");
-      }
-    }
     for (this.spaces(); this.s[this.i] !== "}"; this.separated("}")) {
       if (this.i >= this.s.length) this.fail("unterminated {", open);
       const a = this.i;
@@ -293,6 +286,8 @@ class Values {
       for (const p of this.recorded) if (p === `${this.ptr}/0` || p.startsWith(`${this.ptr}/0/`)) this.ctx.map.delete(p);
       this.i = 0;
       this.spaces();
+    } else if (this.s[0] === "{" && !isObject(this.s)) {
+      return this.record(this.ptr, key, 0, this.s.length, this.s, this.c);   // a value string: the whole attribute, as written
     } else if (!"{['".includes(this.s[0] || " ")) {
       return this.record(this.ptr, key, 0, this.s.length, literal(this.s), this.c);
     }
@@ -350,11 +345,12 @@ export const cssForm = (v) => !v.trim() || (!"{['".includes(v.trimStart()[0]) &&
 
 const trimEnd = (s, from, to) => { while (to > from && SPACE.includes(s[to - 1])) to--; return to; };
 
-// Where a declaration's value ends: the next `;` outside quotes, braces and brackets.
+// Where a declaration's value ends: the next `;` outside quotes, brackets and braces.
 function valueEnd(s, i) {
-  for (let depth = 0, quoted = false; i < s.length && (quoted || depth || s[i] !== ";"); i++) {
-    if (s[i] === "'") quoted = !quoted;
-    else if (!quoted) depth += "{[".includes(s[i]) ? 1 : "}]".includes(s[i]) ? -1 : 0;
+  for (let list = 0; i < s.length && (list || s[i] !== ";");) {
+    if (s[i] === "{") i = groupEnd(s, i);
+    else if (s[i] === "'") i = quotedEnd(s, i);
+    else { list += s[i] === "[" ? 1 : s[i] === "]" ? -1 : 0; i++; }
   }
   return i;
 }
@@ -563,22 +559,19 @@ const numPair = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => type
 const quote = (s) => `'${s.replaceAll("'", "''")}'`;
 const bare = (s) => s !== "" && ![...s].some((ch) => STOP.includes(ch));
 
+/* A string that is one `{…}` group and no object reads back as itself unquoted. */
+const braceString = (s) => s[0] === "{" && !isObject(s) && groupEnd(s, 0) === s.length && s.endsWith("}");
+
 function item(v) {
-  if (typeof v === "string") return bare(v) && literal(v) === v && !numPair(v.split(",").map(literal)) ? v : quote(v);
+  if (typeof v === "string") return braceString(v) || (bare(v) && literal(v) === v && !numPair(v.split(",").map(literal))) ? v : quote(v);
   if (Array.isArray(v)) return numPair(v) ? v.join(",") : `[${v.map(item).join(" ")}]`;
   if (!isObj(v)) return JSON.stringify(v);
-  const keys = Object.keys(v);
-  const pairs = (ks) => ks.map((k) => `${bare(k) ? k : quote(k)}=${item(v[k])}`).join(" ");
-  const e = v.expr;
-  if (keys[0] === "expr" && typeof e === "string" && e && e.trim() === e && !EXPR_STOP.test(e)) {
-    return `{= ${e}${keys.length > 1 ? `; ${pairs(keys.slice(1))}` : ""}}`;
-  }
-  if (keys[0] === "$") return `{${[item(v.$), pairs(keys.slice(1))].filter(Boolean).join(" ")}}`;
-  return `{${pairs(keys)}}`;
+  const pairs = Object.keys(v).map((k) => `${bare(k) ? k : quote(k)}=${item(v[k])}`).join(" ");
+  return `{${pairs}}`;
 }
 
 function topValue(v) {
-  if (typeof v === "string") return !"{['".includes(v[0] || " ") && literal(v) === v ? v : quote(v);
+  if (typeof v === "string") return v[0] === "{" ? (isObject(v) ? quote(v) : v) : !"['".includes(v[0] || " ") && literal(v) === v ? v : quote(v);
   return Array.isArray(v) ? `[${v.map(item).join(" ")}]` : item(v);
 }
 
@@ -587,7 +580,7 @@ export const valueText = (v) => topValue(v);
 const classValue = (v) => (Array.isArray(v) && v.length > 1 ? v.map(item).join(" ") : item(v));
 export const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
 const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
-// A binding, an expression and a component's `{param=…}` keep the value syntax; any other object is dotted.
+// An object with a `$` or an `expr` (a key a control writes, a range or an ease), and a component's `{param=…}`, keep the value syntax; any other object is dotted.
 const flat = (v) => isObj(v) && Object.keys(v).length > 0 && !("$" in v) && !("expr" in v)
   && !(Object.keys(v).length === 1 && "param" in v) && Object.keys(v).every((k) => NAME.test(k));
 
@@ -788,9 +781,6 @@ function project(from, to, off, atEnd, quotes) {
 
 export const toXmlOffset = (conv, off, atEnd = false) => project(conv.jsonMap, conv.map, off, atEnd, [1, 0]);
 export const toJsonOffset = (conv, off, atEnd = false) => project(conv.map, conv.jsonMap, off, atEnd, [0, 1]);
-
-/* A lumilangcheck message in this spelling: a binding is `{name}`, an expression `{= …}`, a pick's arms `then=`/`else=` (#1142). */
-export const xmlWords = (m) => m.replace(/`\$`|"\$"/g, "`{name}`").replace(/`expr`/g, "`{= …}`").replace(/`(then|else)`/g, "`$1=`");
 
 export function mapDiagnostics(conv, diagnostics) {
   return diagnostics.map((d) => {
