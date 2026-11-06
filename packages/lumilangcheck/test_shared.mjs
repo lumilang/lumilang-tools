@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
 const doc = (shared, extra = {}) => ({ lumilang: 1, id: "t", ...(shared ? { shared } : {}), ...extra,
-  root: { type: "col", id: "r", children: [{ type: "label", id: "l", text: { $: "page" } },
+  root: { type: "col", id: "r", children: [{ type: "label", id: "l", text: "{page}" },
     { type: "box", id: "b", width: 40, height: 40, on: { tap: { set: { page: 1 } } } }] } });
 const all = (d) => check(d).map((f) => `${f.severity}: ${f.message}`);
 const errors = (d) => all(d).filter((m) => m.startsWith("error"));

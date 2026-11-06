@@ -5,6 +5,7 @@
  * libload.js reads a disk. @req FMT-5 */
 import { lumilangSchema, libSchema } from "#data";
 import { isParamRef } from "./lumilangexpand.js";
+import { classResults, compileValue } from "./fvalue.js";
 import { dropNotes, ownClasses } from "./lumilangwalk.js";
 import { liftPaint } from "./paintonnode.js";
 import { mergeWhile } from "./looks.js";
@@ -101,7 +102,10 @@ function merged(base, over) {
 
 /* Each param a class position reads, `{"param": p}` in a class list or a condition's branch. */
 function paramsIn(ref, out) {
-  if (isParamRef(ref)) out.add(ref.param);
+  if (typeof ref === "string" && ref.includes("{")) {   // a value string: the keys its result is read from
+    const c = compileValue(ref);
+    if (c.kind === "ok") for (const n of classResults(c.ast).names) out.add(n.name);
+  } else if (isParamRef(ref)) out.add(ref.param);
   else if (Array.isArray(ref)) ref.forEach((r) => paramsIn(r, out));
   else if (isObj(ref)) for (const k of ["then", "else"]) paramsIn(ref[k], out);
 }
@@ -289,9 +293,23 @@ class Resolver {
     return got?.local ? { def: this.doc.components[name], sc } : null;
   }
 
+  /* A class value string names the classes of its quoted results (`{on ? 'lit' : ''}`), each by the library's rules; the string is not a name. */
+  classString(holder, key, sc, at) {
+    const source = holder[key], c = compileValue(source);
+    if (c.kind !== "ok") return;
+    const { literals } = classResults(c.ast), now = literals.map((l) => l.text);
+    const write = () => {
+      let out = source;
+      for (const k of [...literals.keys()].sort((a, b) => literals[b].at - literals[a].at)) out = out.slice(0, literals[k].at) + now[k] + out.slice(literals[k].end);
+      holder[key] = out;
+    };
+    literals.forEach((l, k) => this.reach(sc, "class", l.text, (n) => { now[k] = n; write(); }, at));
+  }
+
   classRef(holder, key, sc, at) {
     const ref = holder[key];
-    if (typeof ref === "string") this.reach(sc, "class", ref, (n) => { holder[key] = n; }, at);
+    if (typeof ref === "string" && ref.includes("{")) this.classString(holder, key, sc, at);
+    else if (typeof ref === "string") this.reach(sc, "class", ref, (n) => { holder[key] = n; }, at);
     else if (Array.isArray(ref)) ref.forEach((_, i) => this.classRef(ref, i, sc, `${at}/${i}`));
     else if (isObj(ref) && !isParamRef(ref)) for (const k of ["then", "else"]) if (k in ref) this.classRef(ref, k, sc, `${at}/${k}`);
   }

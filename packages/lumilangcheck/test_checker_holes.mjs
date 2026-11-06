@@ -1,6 +1,6 @@
 /* Holes the checker once left open, each refused with the replacement to write. `node test_checker_holes.mjs`;
  * `--mutants` plants one slip per gate in a copy of the package and requires this test to go red on it. */
-import { spawnSync } from "node:child_process";
+import { pool, runNode } from "./slippool.mjs";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -49,19 +49,19 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
 
 // --- a `set` expression reads only declared state --------------------------------------------------
 {
-  const typo = (key = "levl") => mutant((doc) => { OFF_BUTTON(doc).on.tap.set.level = { expr: `${key} + 1` }; });
+  const typo = (key = "levl") => mutant((doc) => { OFF_BUTTON(doc).on.tap.set.level = `{${key} + 1}`; });
   refusedWith("set expression typo is refused", typo(), "binding", ["'levl'", "Did you mean 'level'?"]);
   accepted("set expression reading a declared key", typo("level"));
   refusedWith("a hold's set expression typo is refused", mutant((doc) => {
-    const button = OFF_BUTTON(doc); button.on = { hold: { set: { level: { expr: "levl - 1" } } } };
+    const button = OFF_BUTTON(doc); button.on = { hold: { set: { level: "{levl - 1}" } } };
   }), "binding", ["'levl'"]);
   refusedWith("a swipe's set expression typo is refused", mutant((doc) => {
-    doc.on = { swipe: { left: { set: { level: { expr: "levl - 1" } } } } };
+    doc.on = { swipe: { left: { set: { level: "{levl - 1}" } } } };
   }), "binding", ["'levl'"]);
   accepted("a set expression reading a repeat's binding name", mutant((doc) => {
-    doc.root.children.push({ type: "repeat", count: 2, binding: { item: { $: "levels" } }, children: [{ type: "button", id: "pick", text: "x", width: "fill", height: "10mm", on: { tap: { set: { level: { expr: "item + 1" } } } } }] });
+    doc.root.children.push({ type: "repeat", count: 2, binding: { item: "{levels}" }, children: [{ type: "button", id: "pick", text: "x", width: "fill", height: "10mm", on: { tap: { set: { level: "{item + 1}" } } } }] });
   }), { state: { level: 40, levels: [1, 2] } });
-  accepted("a set expression calling a function", mutant((doc) => { OFF_BUTTON(doc).on.tap.set.level = { expr: "clamp(level + 10, 0, 100)" }; }));
+  accepted("a set expression calling a function", mutant((doc) => { OFF_BUTTON(doc).on.tap.set.level = "{clamp(level + 10, 0, 100)}"; }));
   refusedWith("a typo far from every key names no guess", typo("zzzzzz"), "binding", ["'zzzzzz'"]);
   expect("a far typo gets no 'Did you mean'", !errorsOf(typo("zzzzzz")).some((finding) => line(finding).includes("Did you mean")));
 }
@@ -185,19 +185,19 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   const placed = (position, wrap = (box) => box) => mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [wrap({ type: "box", width: 10, height: 10, at: position })] }; });
   const repeated = (position) => placed(position, (box) => ({ type: "repeat", count: 3, children: [box] }));
   const unitless = (name, doc, token, key) => refusedWith(name, doc, "unit", [`\`${token}\``, `\`${key}\``, "percent of the box"]);
-  unitless("a % in at.x is refused", placed({ x: { expr: "50%" }, y: 50 }), "50%", "at.x");
-  unitless("a mm in at.x is refused", placed({ x: { expr: "10mm" }, y: 50 }), "10mm", "at.x");
-  unitless("a % in at.y is refused", placed({ x: 50, y: { expr: "20%" } }), "20%", "at.y");
-  unitless("a % in a repeat's step is refused", repeated({ x: { expr: "i * 30%" }, y: 50 }), "30%", "at.x");
-  unitless("a mm in an array position is refused", placed([{ expr: "10mm" }, 50]), "10mm", "at.x");
-  unitless("a % in a radius is refused", placed({ radius: { expr: "30%" }, angle: 90 }), "30%", "at.radius");
-  unitless("a % in a function argument is refused", repeated({ x: { expr: "min(i * 20%, 90)" }, y: 50 }), "20%", "at.x");
-  expect("each unit is one finding", errorsOf(placed({ x: { expr: "10% + 5mm" }, y: { expr: "5%" } })).filter((finding) => finding.rule === "unit").length === 3);
-  accepted("the same step as a bare number", repeated({ x: { expr: "i * 30" }, y: 50 }));
-  accepted("a modulo is not a unit", repeated({ x: { expr: "i % 3 * 30 + 50 % 7" }, y: { expr: "i*5" } }));
-  accepted("a bare coordinate", placed({ x: { expr: "50" }, y: 50 }));
-  accepted("a % in a width stays a size", mutant((doc) => { doc.root = { type: "box", width: { expr: "50%" }, height: { expr: "10mm" }, children: [] }; }));
-  accepted("a % in a points coordinate stays a position unit", mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ type: "line", id: "ln", width: "fill", height: "fill", style: { "stroke-color": "fg" }, points: [[{ expr: "10%" }, 0], [100, 100]] }] }; }));
+  unitless("a % in at.x is refused", placed({ x: "{50%}", y: 50 }), "50%", "at.x");
+  unitless("a mm in at.x is refused", placed({ x: "{10mm}", y: 50 }), "10mm", "at.x");
+  unitless("a % in at.y is refused", placed({ x: 50, y: "{20%}" }), "20%", "at.y");
+  unitless("a % in a repeat's step is refused", repeated({ x: "{i * 30%}", y: 50 }), "30%", "at.x");
+  unitless("a mm in an array position is refused", placed(["{10mm}", 50]), "10mm", "at.x");
+  unitless("a % in a radius is refused", placed({ radius: "{30%}", angle: 90 }), "30%", "at.radius");
+  unitless("a % in a function argument is refused", repeated({ x: "{min(i * 20%, 90)}", y: 50 }), "20%", "at.x");
+  expect("each unit is one finding", errorsOf(placed({ x: "{10% + 5mm}", y: "{5%}" })).filter((finding) => finding.rule === "unit").length === 3);
+  accepted("the same step as a bare number", repeated({ x: "{i * 30}", y: 50 }));
+  accepted("a modulo is not a unit", repeated({ x: "{i % 3 * 30 + 50 % 7}", y: "{i*5}" }));
+  accepted("a bare coordinate", placed({ x: "{50}", y: 50 }));
+  accepted("a % in a width stays a size", mutant((doc) => { doc.root = { type: "box", width: "{50%}", height: "{10mm}", children: [] }; }));
+  accepted("a % in a points coordinate stays a position unit", mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ type: "line", id: "ln", width: "fill", height: "fill", style: { "stroke-color": "fg" }, points: [["{10%}", 0], [100, 100]] }] }; }));
 }
 
 // --- a state value of another kind than the place that reads it is refused (#3824, UI-142) -----------------
@@ -207,39 +207,39 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   const wrong = (name, node, found, wanted = "number", key = "s", value = "hello") =>
     refusedWith(name, placed(node), "state-kind", [`'${key}'`, `a ${found} in the state`, `takes a ${wanted}`], { state: { [key]: value } });
   const right = (name, node, value, key = "s") => accepted(name, placed(node), { state: { [key]: value } });
-  wrong("a string in a width is refused", { type: "box", width: { $: "s" } }, "string");
-  wrong("a string in a height is refused", { type: "box", height: { $: "s" } }, "string");
-  wrong("a boolean in a width is refused", { type: "box", width: { $: "s" } }, "boolean", "number", "s", true);
-  wrong("a null in a width is refused", { type: "box", width: { $: "s" } }, "null", "number", "s", null);
-  wrong("a list in a width is refused", { type: "box", width: { $: "s" } }, "list", "number", "s", [1]);
-  wrong("a string in hidden is refused", { type: "box", hidden: { $: "s" } }, "string");
-  wrong("a boolean in hidden is refused", { type: "box", hidden: { $: "s" } }, "boolean", "number", "s", true);
-  wrong("a string in disabled is refused", { type: "button", text: "x", disabled: { $: "s" } }, "string");
+  wrong("a string in a width is refused", { type: "box", width: "{s}" }, "string");
+  wrong("a string in a height is refused", { type: "box", height: "{s}" }, "string");
+  wrong("a boolean in a width is refused", { type: "box", width: "{s}" }, "boolean", "number", "s", true);
+  wrong("a null in a width is refused", { type: "box", width: "{s}" }, "null", "number", "s", null);
+  wrong("a list in a width is refused", { type: "box", width: "{s}" }, "list", "number", "s", [1]);
+  wrong("a string in hidden is refused", { type: "box", hidden: "{s}" }, "string");
+  wrong("a boolean in hidden is refused", { type: "box", hidden: "{s}" }, "boolean", "number", "s", true);
+  wrong("a string in disabled is refused", { type: "button", text: "x", disabled: "{s}" }, "string");
   wrong("a string in checked is refused", { type: "box", checked: { $: "s" } }, "string");
   wrong("a string in a bar's value is refused", { type: "bar", value: { $: "s", min: 0, max: 100 } }, "string");
   wrong("a string in a slider's value is refused", { type: "slider", value: { $: "s", min: 0, max: 100 } }, "string");
   wrong("a string in a toggle's value is refused", { type: "toggle", value: { $: "s" } }, "string");
-  wrong("a string in a rotation is refused", polygon({ rotate: { $: "s" } }), "string");
-  wrong("a string in an at coordinate is refused", { type: "box", at: { x: { $: "s" }, y: 50 } }, "string");
-  wrong("a string in an array position is refused", { type: "box", at: [{ $: "s" }, 50] }, "string");
-  wrong("a string in a polar radius is refused", { type: "box", at: { radius: { $: "s" }, angle: 90 } }, "string");
-  wrong("a string an expression reads is refused", { type: "box", width: { expr: "s * 2" } }, "string");
-  wrong("a string a flag's expression reads is refused", { type: "box", hidden: { expr: "s > 1" } }, "string");
-  wrong("a string an at expression reads is refused", { type: "box", at: { x: { expr: "min(s, 90)" }, y: 50 } }, "string");
-  wrong("a string a text part's expression reads is refused", { type: "label", text: [{ expr: "s", digits: 2 }] }, "string");
-  wrong("a string in a variant's flag is refused", { type: "box", hidden: false, when: { round: { hidden: { $: "s" } } } }, "string");
+  wrong("a string in a rotation is refused", polygon({ rotate: "{s}" }), "string");
+  wrong("a string in an at coordinate is refused", { type: "box", at: { x: "{s}", y: 50 } }, "string");
+  wrong("a string in an array position is refused", { type: "box", at: ["{s}", 50] }, "string");
+  wrong("a string in a polar radius is refused", { type: "box", at: { radius: "{s}", angle: 90 } }, "string");
+  wrong("a string an expression reads is refused", { type: "box", width: "{s * 2}" }, "string");
+  wrong("a string a text's expression reads is refused", { type: "label", text: "{s * 2}" }, "string");
+  wrong("a string a flag's expression reads is refused", { type: "box", hidden: "{s > 1}" }, "string");
+  wrong("a string an at expression reads is refused", { type: "box", at: { x: "{min(s, 90)}", y: 50 } }, "string");
+  wrong("a string in a variant's flag is refused", { type: "box", hidden: false, when: { round: { hidden: "{s}" } } }, "string");
   wrong("a number in an image's name is refused", { type: "image", alt: "x", src: { $: "s" } }, "number", "string or an object", "s", 7);
   wrong("a boolean in an image's name is refused", { type: "image", alt: "x", src: { $: "s" } }, "boolean", "string or an object", "s", false);
-  right("a number in a width", { type: "box", width: { $: "s" } }, 30);
-  right("a number in hidden, with its comparison", { type: "box", hidden: { $: "s", eq: 0 } }, 0);
+  right("a number in a width", { type: "box", width: "{s}" }, 30);
+  right("a number in hidden, with its comparison", { type: "box", hidden: "{s == 0}" }, 0);
   right("a number in a bar's value", { type: "bar", value: { $: "s", min: 0, max: 100 } }, 40);
-  right("a number an expression reads", { type: "box", width: { expr: "s * 2" } }, 4);
+  right("a number an expression reads", { type: "box", width: "{s * 2}" }, 4);
   right("a string in an image's name", { type: "image", alt: "x", src: { $: "s" } }, "mdi:lock");
   right("an object in an image's name", { type: "image", alt: "x", src: { $: "s" } }, { data: "AAAA" });
   right("a number as the condition of a picked image name", { type: "image", alt: "x", src: { $: "s", then: "mdi:lock", else: "mdi:lock-open" } }, 1);
-  right("a string in a label's text", { type: "label", text: { $: "s" } }, "hello");
+  right("a string in a label's text", { type: "label", text: "{s}" }, "hello");
   right("a string in a text field's value", { type: "input", id: "name", value: { $: "s" } }, "hello");
-  accepted("a list a repeat's binding reads", mutant((doc) => { doc.root = { type: "col", width: "fill", height: 40, children: [{ type: "repeat", count: 2, binding: { item: { $: "s" } }, children: [{ type: "box", width: { expr: "item" }, height: 10 }] }] }; }), { state: { s: [10, 20] } });
+  accepted("a list a repeat's binding reads", mutant((doc) => { doc.root = { type: "col", width: "fill", height: 40, children: [{ type: "repeat", count: 2, binding: { item: "{s}" }, children: [{ type: "box", width: "{item}", height: 10 }] }] }; }), { state: { s: [10, 20] } });
 }
 
 // --- a component's parameter of another kind than the place it fills is refused, naming the instance and the parameter (#3826, UI-142) -----
@@ -261,23 +261,23 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   blames("a string for a size names the instance and the parameter", strip({ w: 40 }, width, { w: "abc" }), "param-kind", "w", ["`w` of 'strip' s1", '"abc"', "`width` in the component"]);
   blames("an object for a size is refused", strip({ w: 40 }, width, { w: { foo: 1 } }), "param-kind", "w", ["an object"]);
   blames("a number for a text is refused", strip({ t: "hi" }, text, { t: 5 }), "param-kind", "t", ["`t` of 'strip' s1 is 5", "`text`"]);
-  blames("a string a bound size would read as a state key is refused", strip({ w: 40 }, width, { w: { $: "s" } }), "param-state-kind", "w", ["`w` of 'strip' s1 reads 's', a string in the state", "`width` takes a number"], { state: { s: "x" } });
-  blames("a string an expression reads is refused", strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: "abc" }), "param-expr-kind", "x", ["`x` of 'strip' s1 is \"abc\"", "an expression in the component reads as a number"]);
-  blames("a boolean an expression reads is refused", strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: true }), "param-expr-kind", "x", ["is true"]);
-  blames("a number the component reads as a text is refused", strip({ x: 0 }, [boxOf("hidden", { expr: "x" }), { type: "label", text: { param: "x" } }], { x: 3 }), "param-kind", "x", ["`x` of 'strip' s1 is 3", "`text`"]);
+  blames("a string a bound size would read as a state key is refused", strip({ w: 40 }, width, { w: "{s}" }), "param-state-kind", "w", ["`w` of 'strip' s1 reads 's', a string in the state", "`width` takes a number"], { state: { s: "x" } });
+  blames("a string an expression reads is refused", strip({ x: 0 }, [boxOf("hidden", "{x * 1}")], { x: "abc" }), "param-expr-kind", "x", ["`x` of 'strip' s1 is \"abc\"", "an expression in the component reads as a number"]);
+  blames("a boolean an expression reads is refused", strip({ x: 0 }, [boxOf("hidden", "{x * 1}")], { x: true }), "param-expr-kind", "x", ["is true"]);
+  blames("a number the component reads as a text is refused", strip({ x: 0 }, [boxOf("hidden", "{x * 1}"), { type: "label", text: { param: "x" } }], { x: 3 }), "param-kind", "x", ["`x` of 'strip' s1 is 3", "`text`"]);
   const nested = (passed) => strip({ b: 0 }, [{ type: "inner", id: "n1", a: { param: "b" } }], passed, { components: { inner: { params: { a: 0 }, root: boxOf("hidden", { param: "a" }) } } });
   blames("a pass through two components names the instance that wrote it", nested({ b: "abc" }), "param-kind", "b", ["`b` of 'strip' s1", "`hidden`"]);
-  const read = (state) => strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: { $: "s" } }, { state });
+  const read = (state) => strip({ x: 0 }, [boxOf("hidden", "{x * 1}")], { x: "{s}" }, { state });
   refusedWith("a state string an expression reads through a parameter is refused, in the body, in the instance", read(), "state-kind", ["'s', a string in the state", "(in s1)"], { state: { s: "on" } });
-  const twice = strip({ x: 0 }, [boxOf("hidden", { expr: "x * x" })], { x: "abc" });
+  const twice = strip({ x: 0 }, [boxOf("hidden", "{x * x}")], { x: "abc" });
   twice.root.children = [{ type: "repeat", count: 3, children: [twice.root.children[0]] }];
   expect("a parameter misread twice, in three copies, is said once", findings(twice).filter((finding) => finding.data?.code === "param-expr-kind").length === 1, JSON.stringify(findings(twice).map(line)));
-  const defaulted = strip({ x: "abc" }, [boxOf("hidden", { expr: "x" })]);
+  const defaulted = strip({ x: "abc" }, [boxOf("hidden", "{x * 1}")]);
   expect("a default an expression reads names the definition", named(defaulted, "param-expr-kind")?.path === "components/strip" && line(named(defaulted, "param-expr-kind")).includes("the default of `x` in 'strip'"), JSON.stringify(findings(defaulted).map(line)));
-  refusedWith("a fault inside a passed object stays where the body reads it", strip({ w: 40 }, [boxOf("hidden", { param: "w" })], { w: { $: "s", step: "x" } }), "schema", ["components/strip/root/0/hidden/step (in s1)"], { state: { s: 1 } });
-  refusedWith("a bare expression passed for a text keeps its own refusal, in the body", strip({ t: "hi" }, text, { t: { expr: "1 + 1" } }), "schema", ["a bare `expr` is not computed here", "(in s1)"]);
-  accepted("an expression passed for a size", strip({ w: 40 }, width, { w: { expr: "50%" } }));
-  accepted("a number an expression reads", strip({ x: 0 }, [boxOf("hidden", { expr: "x" })], { x: 3 }));
+  refusedWith("a bare expression passed for a text keeps its own refusal, in the body", strip({ t: "hi" }, text, { t: "{1 + 1}" }), "schema", ["a bare `expr` is not computed here", "(in s1)"]);
+  refusedWith("a fault inside a passed object stays where the body reads it", strip({ w: 40 }, [boxOf("hidden", { param: "w" })], { w: { $: "s", min: "x" } }), "schema", ["components/strip/root/0/hidden/min (in s1)"], { state: { s: 1 } });
+  accepted("an expression passed for a size", strip({ w: 40 }, width, { w: "{50%}" }));
+  accepted("a number an expression reads", strip({ x: 0 }, [boxOf("hidden", "{x * 1}")], { x: 3 }));
   accepted("a state number an expression reads through a parameter", read({ s: 1 }), { state: { s: 1 } });
   accepted("a size word for a size", strip({ w: 40 }, width, { w: "fill" }));
   expect("a size word beside a number default is still said", findings(strip({ w: 40 }, width, { w: "fill" })).some((finding) => finding.data?.code === "param-default-kind"));
@@ -351,19 +351,19 @@ const SLIPS = [
   ["a size stated in a class counts", "DEVICE_CLASSES.some((cls) => axis in patched(doc, node, cls)", "DEVICE_CLASSES.some((cls) => false && axis in patched(doc, node, cls)"],
 ];
 if (process.argv.includes("--mutants")) {
-  for (const [name, planted, replacement, file = "lumilangcheck.js"] of SLIPS) {
+  await pool(SLIPS, async ([name, planted, replacement, file = "lumilangcheck.js"]) => {
     const source = readFileSync(join(HERE, file), "utf8");
-    if (source.split(planted).length !== 2) { failures.push(`planted slip '${name}': '${planted}' is not in the source exactly once`); continue; }
+    if (source.split(planted).length !== 2) { failures.push(`planted slip '${name}': '${planted}' is not in the source exactly once`); return; }
     const copy = mkdtempSync(join(HERE, "..", "..", ".slip-"));
     try {
       cpSync(HERE, copy, { recursive: true });
       writeFileSync(join(copy, file), source.replace(planted, () => replacement));
-      const run = spawnSync(process.execPath, [join(HERE, "test_checker_holes.mjs")], { env: { ...process.env, LUMILANGCHECK_UNDER_TEST: copy }, encoding: "utf8" });
+      const run = await runNode([join(HERE, "test_checker_holes.mjs")], { env: { ...process.env, LUMILANGCHECK_UNDER_TEST: copy }, encoding: "utf8" });
       if (run.status === 0) failures.push(`planted slip '${name}' left this test green`);
       else if (!run.stdout.includes("failure(s)")) failures.push(`planted slip '${name}' crashed the test instead of failing it: ${run.stderr.slice(0, 200)}`);
       else console.log(`slip red: ${name}`);
     } finally { rmSync(copy, { recursive: true, force: true }); }
-  }
+  });
 }
 
 if (failures.length) { console.log(failures.join("\n")); console.log(`test_checker_holes: ${failures.length} failure(s)`); process.exit(1); }

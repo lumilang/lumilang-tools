@@ -14,9 +14,7 @@
     "on": {
       "tap": {
         "set": {
-          "on": {
-            "expr": "1 - on"
-          }
+          "on": "{1 - on}"
         },
         "emit": "toggle"
       }

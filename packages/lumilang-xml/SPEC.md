@@ -18,14 +18,14 @@ The same document in both forms:
   },
   "root": {
     "type": "col",
-    "class": ["card", { "$": "drive", "eq": 1, "then": "lit" }],
+    "class": ["card", "{drive == 1 ? 'lit' : ''}"],
     "children": [
       { "type": "label", "id": "title", "text": "Blinds" },
-      { "type": "label", "text": { "$": "temp_txt" } },
+      { "type": "label", "text": "{temp_txt}" },
       { "type": "repeat", "count": 3,
         "binding": { "value": { "$": "levels", "ease": "follow" } },
-        "children": [ { "type": "box", "height": { "expr": "value * 2" } } ] },
-      { "type": "line", "points": [[0, 20], [50, 80], { "x": 100, "y": { "$": "lvl" } }] },
+        "children": [ { "type": "box", "height": "{value * 2}" } ] },
+      { "type": "line", "points": [[0, 20], [50, 80], { "x": 100, "y": "{lvl}" }] },
       { "type": "button", "id": "up", "text": "Up", "style": { "border-radius": "2mm" },
         "on": { "tap": "blind.up" } }
     ]
@@ -39,11 +39,11 @@ The same document in both forms:
     <class name="card" background-color="surface-2" border-radius="1.5mm" padding="1mm"/>
     <class name="lit" background-color="accent"/>
   </classes>
-  <col class="card {drive eq=1 then=lit}">
+  <col class="card {drive == 1 ? 'lit' : ''}">
     <label id="title">Blinds</label>
     <label text="{temp_txt}"/>
-    <repeat count="3" binding.value="{levels ease=follow}">
-      <box height="{= value * 2}"/>
+    <repeat count="3" binding.value="{$=levels ease=follow}">
+      <box height="{value * 2}"/>
     </repeat>
     <line>
       <points>0,20 50,80</points>
@@ -75,12 +75,12 @@ The same document in both forms:
 - A `<line>`'s or `<polygon>`'s `points` are its child elements, in order,
   in three forms that mix freely:
   - `<point x="…" y="…"/>` or `<point radius="…" angle="…"/>`: one point, its
-    attributes the position's keys; a value may be a number, a binding or an
-    expression (`y="{= 50 + 25 * progress}"`).
+    attributes the position's keys; a value may be a number or a value string
+    (`y="{50 + 25 * progress}"`).
   - `<points>0,100 0,40 100,40</points>`: literal-number points as SVG writes
     them, `x,y` pairs split by whitespace; `kind="polar"` makes each pair
-    `radius,angle`. Numbers only: a binding or an expression is a `<point>`.
-  - `<repeat count="16" period="2000"><point x="{= i * 100 / 15}" y="…"/></repeat>`:
+    `radius,angle`. Numbers only: a value string is a `<point>`.
+  - `<repeat count="16" period="2000"><point x="{i * 100 / 15}" y="…"/></repeat>`:
     `{"repeat": {…}}`, `count` points with `i`, `total` and `progress`.
   A `points` attribute on a shape is refused.
 
@@ -99,33 +99,34 @@ The same document in both forms:
 
 ## Values
 
+A value in LumiLang JSON is a string with its expressions in braces (`lumilang/SPEC.md`, FMT-29: `"Temp {fixed(temp, 1)} °C"`,
+`"{level > 5 ? 'lit' : 'dim'}"`). An attribute holds it as it is written; XML adds no syntax of its own for it.
 An attribute value is plain unless it starts with `{`, `[` or `'`:
 
 - Plain: a JSON number, `true`, `false` or `null` is that literal; anything
-  else is the string as written (`text="Hello world"`).
+  else is the string as written (`text="Hello world"`, `text="Temp {temp} °C"`).
 - `'…'` is a string, `''` a quote in it: `text="'42'"` is the string "42".
-- `{key}` binds a state key, `{"$": "key"}`. Further members follow as
-  `name=value`: `{setpoint min=5 max=30}`, `{heating eq=0}`,
-  `{levels ease=follow}`, `{v ease={timing-function=linear duration=400}}`,
-  `{mode eq=1 then=c_heat else={mode eq=3 then=c_cool}}`.
-- `{= expr}` is `{"expr": "expr"}`: the expression verbatim up to `;` or
-  `}`, trimmed. Members follow a `;`: `{= rail - tilt; min=10 max=180}`.
-- `{name=value …}` is any other object (`{from=solar.s to=house.n}`); `{}`
-  is empty.
-- `[a b c]` is a list. Inside braces or brackets `x,y` is the pair `[x, y]`:
-  `[0,100 50,0]`.
-- Inside braces and brackets an unquoted word is read as a plain value;
-  a string holding a space or one of `{}[]'=;` is quoted.
-- `class` is a space-separated run of those values: `class="card"` is
-  `"card"`, `class="card {drive eq=1 then=lit}"` a two-entry list,
-  `class="[card]"` a one-entry list.
+- `{` opens an object when it is followed by `name=value` (or `}`): `{$=setpoint min=5 max=30}`,
+  `{expr='level * 2' ease=follow}`, `{v={$=levels ease=follow}}`, `{from=solar.s to=house.n}`, `{param=label}`,
+  `{}`. These are the objects LumiLang JSON still holds: a key a control writes (`$`), a range or an ease, a
+  component's parameter, and any other object a dotted attribute does not spell. Values follow `=`: a plain word,
+  a quoted text, a list, an object, or a `{…}` value string.
+- Any other value that starts with `{` is a value string, kept as written to its end: `text="{temp}"`,
+  `hidden="{a == b}"`, `class="{on ? 'lit' : 'dim'}"`. It is not converted into anything; one that does not compile
+  is lumilangcheck's to refuse (`{= a + b}` and `{temp min=5}` are strings it refuses, not spellings).
+- `[a b c]` is a list. Inside brackets `x,y` is the pair `[x, y]`: `[0,100 50,0]`.
+- Inside brackets and objects an unquoted word is read as a plain value; a string holding a space or one
+  of `{}[]'=;` is quoted, except a `{…}` value string, which is written as it is.
+- `class` is a space-separated run of those values: `class="card"` is `"card"`,
+  `class="card {on ? 'lit' : ''}"` a two-entry list (a space inside a brace does not split), `class="[card]"` a
+  one-entry list.
 
-Why braces: a binding is the one thing an attribute holds that is not a
-literal. `{…}` marks one in JSX, Vue and Svelte templates, so it reads as
-"from state" to anyone who has written a template, and no LumiLang literal
-starts with `{`, so ordinary values need no escaping. The `=` separates an
-expression, which holds spaces and operators, from a bare state key, as
-`{"expr": …}` is the other binding form.
+A `{…}` group ends at its matching `}`: a quoted text inside a value string is a template of its own (`\` makes the
+next character literal, a `{` in it opens an expression), an object's quotes are XML's.
+
+Why braces: a value string is the one thing an attribute holds that is not a literal, and `{…}` marks one in JSX, Vue
+and Svelte templates, so it reads as "from state" to anyone who has written a template; no LumiLang literal starts
+with `{`, so ordinary values need no escaping.
 
 ## Canonical form
 
@@ -161,10 +162,10 @@ editor's Format (Shift-Alt-F) and the `lumilang-format` command all call it.
   button's text and every comment are kept as written.
 - JSON: two-space indentation, key order kept, an array or object inline
   when it fits in 100 columns.
-- Expressions, both forms: one space either side of a binary operator and
-  after a comma; in XML a long one breaks before its outermost operators,
-  continued under its first character. A line break inside `{= …}` reads as
-  one space. An expression that does not parse is left as written.
+- Expressions: in JSON a kept `expr` has one space either side of a binary
+  operator and after a comma; an expression that does not parse is left as
+  written. A value string, in JSON and in an XML attribute, is text and is not
+  touched; an object's line break in XML reads as one space.
 
 Formatting twice gives the same text, and the result parses to the same
 document but for key order and expression spacing; XML that would not, or

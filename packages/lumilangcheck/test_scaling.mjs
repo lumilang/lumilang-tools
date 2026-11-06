@@ -6,7 +6,7 @@ import { lumilangSchema } from "#data";
 
 /* `n` labels, each reading its own key and u0, under a state declaring them and n - 1 more nothing reads. */
 function bound(n) {
-  const labels = Array.from({ length: n }, (_, i) => ({ type: "label", text: { $: `k${i}` }, hidden: { expr: `k${i} + u0 == 1` } }));
+  const labels = Array.from({ length: n }, (_, i) => ({ type: "label", text: `{k${i}}`, hidden: `{k${i} + u0 == 1}` }));
   const cols = [];
   for (let a = 0; a < n; a += 32) cols.push({ type: "col", children: labels.slice(a, a + 32) });
   const state = Object.fromEntries(Array.from({ length: 2 * n }, (_, i) => [i < n ? `k${i}` : `u${i - n}`, 0]));

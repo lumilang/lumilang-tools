@@ -1,6 +1,7 @@
 /* A document's `globals` held to globals.json, the published contract (UI-89). `node packages/lumilangcheck/test_globals.mjs` */
 import assert from "node:assert/strict";
-import { check, globalsData } from "./lumilangcheck.js";
+import { globalsData } from "./lumilangcheck.js";
+import { check } from "./lumilangcheck.js";
 import { readFileSync } from "node:fs";
 import * as jsl from "json-schema-library";
 
@@ -28,20 +29,20 @@ for (const key of battery) assert.ok(globalsData.keys[key].wanted_when === "decl
 const { hysteresis: _, ...noHysteresis } = globalsData.keys["g.batt.level"];
 assert.ok(new Draft07(shape).validate({ ...globalsData, keys: { "g.batt.level": noHysteresis } }).length > 0, "a key without its hysteresis is refused");
 
-const ok = doc({ "g.time.hour": 12 }, label({ $: "g.time.hour" }));
+const ok = doc({ "g.time.hour": 12 }, label("{g.time.hour}"));
 assert.deepEqual(errors(ok), []);
 assert.deepEqual(errors(ok, { state: { other: 1 } }).filter((m) => m.includes("undeclared")), [], "a global is not server state");
-assert.deepEqual(errors(doc({ "g.time.hour": 12 }, { type: "box", id: "b", hidden: { expr: "g.time.hour >= 18" } })), []);
+assert.deepEqual(errors(doc({ "g.time.hour": 12 }, { type: "box", id: "b", hidden: "{g.time.hour >= 18}" })), []);
 
-assert.ok(errors(doc(null, label({ $: "g.time.hour" })))[0].includes("does not declare it"));
-assert.ok(errors(doc({ "g.time.hours": 1 }, label({ $: "g.time.hours" }))).length === 1);
-assert.ok(check(doc({ "g.time.hours": 1 }, label({ $: "g.time.hours" }))).some((f) => f.fix === "Did you mean 'g.time.hour'?"));
-assert.ok(errors(doc({ "g.time.hour": 25 }, label({ $: "g.time.hour" })))[0].includes("outside 0 to 23"));
-assert.ok(errors(doc({ "g.time.hour": 1.5 }, label({ $: "g.time.hour" })))[0].includes("not a whole number"));
+assert.ok(errors(doc(null, label("{g.time.hour}")))[0].includes("does not declare it"));
+assert.ok(errors(doc({ "g.time.hours": 1 }, label("{g.time.hours}"))).length === 1);
+assert.ok(check(doc({ "g.time.hours": 1 }, label("{g.time.hours}"))).some((f) => f.fix === "Did you mean 'g.time.hour'?"));
+assert.ok(errors(doc({ "g.time.hour": 25 }, label("{g.time.hour}")))[0].includes("outside 0 to 23"));
+assert.ok(errors(doc({ "g.time.hour": 1.5 }, label("{g.time.hour}")))[0].includes("not a whole number"));
 assert.ok(all(doc({ "g.time.minute": 0 }, label("x"))).some((m) => m.startsWith("info") && m.includes("nothing reads it")));
 /* Every bad default is refused, battery keys included (UI-125). */
 const batteryDefaults = { "g.batt.present": 0, "g.batt.level": 0, "g.batt.state": 0, "g.batt.alert": 0, "g.batt.est": 1 };
-const meter = (globals) => doc(globals, { type: "box", id: "b", hidden: { expr: battery.join(" + ") + " < 0" } });
+const meter = (globals) => doc(globals, { type: "box", id: "b", hidden: `{${battery.join(" + ") + " < 0"}}` });
 assert.deepEqual(errors(meter(batteryDefaults)), []);
 for (const [key, bad, says] of [["g.batt.level", 101, "outside 0 to 100"], ["g.batt.level", -1, "outside 0 to 100"],
   ["g.batt.state", 5, "outside 0 to 4"], ["g.batt.alert", 1.5, "not a whole number"], ["g.batt.est", "1", "not a whole number"],
@@ -52,7 +53,7 @@ for (const [key, bad, says] of [["g.batt.level", 101, "outside 0 to 100"], ["g.b
 globalsData.keys["g.test.ratio"] = { type: "number", min: 0, max: 1 };
 globalsData.keys["g.test.name"] = { type: "string" };
 try {
-  const typed = (globals) => errors(doc(globals, { type: "label", id: "l", text: { $: "g.test.name" }, hidden: { expr: "g.test.ratio > 0" } }));
+  const typed = (globals) => errors(doc(globals, { type: "label", id: "l", text: "{g.test.name}", hidden: "{g.test.ratio > 0}" }));
   assert.deepEqual(typed({ "g.test.ratio": 0.5, "g.test.name": "kitchen" }), []);
   assert.ok(typed({ "g.test.ratio": "0.5", "g.test.name": "kitchen" }).some((m) => m.includes("not a number")));
   assert.ok(typed({ "g.test.ratio": 0.5, "g.test.name": 3 }).some((m) => m.includes("not a string")));
@@ -72,19 +73,17 @@ assert.ok(!all(ok, { manifest: { globals: ["g.time.hour"] } }).some((m) => m.inc
 
 /* Inside a component a declared global is never scoped; an instance named g keeps its own keys. */
 const comp = (id) => ({ lumilang: 1, id: "t", globals: { "g.time.hour": 12 },
-  components: { clock: { root: { type: "label", text: { $: "g.time.hour" } } } },
+  components: { clock: { root: { type: "label", text: "{g.time.hour}" } } },
   root: { type: "col", id: "r", children: [{ type: "clock", id }] } });
 assert.deepEqual(errors(comp("c1")), []);
 assert.deepEqual(errors(comp("g")), []);
 
 assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "time.hour": 1 } }).some((m) => m.includes("is not a global's name")));
 assert.ok(errors({ ...ok, globals: { "g.time.hour": 12, "g.a.very.long.key": 1 } }).length > 0, "the schema holds a key to 15 bytes");
-/* g.uptime is read in an expression undeclared; `tick` still reads it, with a warning (UI-89). */
-const spin = (expr) => doc(null, { type: "shapes", width: 100, height: 100, children: [{ type: "box", width: 10, height: 10, at: { x: { expr }, y: 50 } }] });
+/* g.uptime is read in an expression undeclared; `tick` is no alias of it any more, only a key. */
+const spin = (expr) => doc(null, { type: "shapes", width: 100, height: 100, children: [{ type: "box", width: 10, height: 10, at: { x: `{${expr}}`, y: 50 } }] });
 assert.deepEqual(all(spin("g.uptime % 1000 / 10")), []);
-const old = check(spin("tick % 1000 / 10"));
-assert.ok(old.length === 1 && old[0].rule === "tick-deprecated" && old[0].severity === "warning" && old[0].fix === "Write g.uptime instead of tick", "tick warns, once");
-assert.ok(errors(doc({ "g.uptime": 0 }, { type: "box", id: "b", hidden: { expr: "g.uptime > 5" } })).some((m) => m.includes("'g.uptime' is declared")));
-assert.ok(errors(doc(null, label({ $: "g.uptime" }))).some((m) => m.includes("outside an expression")));
-assert.ok(errors(doc(null, { type: "box", id: "b", width: { expr: "g.uptime % 100" }, height: 10 })).some((m) => m.includes("'g.uptime', which never changes here")));
+assert.ok(errors(doc({ "g.uptime": 0 }, { type: "box", id: "b", hidden: "{g.uptime > 5}" })).some((m) => m.includes("'g.uptime' is declared")));
+assert.ok(errors(doc(null, label("{g.uptime}"))).some((m) => m.includes("which never changes here")), "g.uptime in braces is the clock: read once outside a group");
+assert.ok(errors(doc(null, { type: "box", id: "b", width: "{g.uptime % 100}", height: 10 })).some((m) => m.includes("'g.uptime', which never changes here")));
 console.log("test_globals: ok");

@@ -79,9 +79,7 @@
         "class": "d_inner",
         "width": "6mm",
         "height": "6mm",
-        "checked": {
-          "expr": "on"
-        }
+        "checked": "{on}"
       }
     },
     "d_tile": {
@@ -100,9 +98,7 @@
         "on": {
           "tap": {
             "set": {
-              "on": {
-                "expr": "1 - on"
-              }
+              "on": "{1 - on}"
             },
             "emit": "toggle"
           }
@@ -149,9 +145,7 @@
         "class": "o_d_inner",
         "width": "6mm",
         "height": "6mm",
-        "checked": {
-          "expr": "on"
-        }
+        "checked": "{on}"
       }
     },
     "o_d_tile": {
@@ -170,9 +164,7 @@
         "on": {
           "tap": {
             "set": {
-              "on": {
-                "expr": "1 - on"
-              }
+              "on": "{1 - on}"
             },
             "emit": "toggle"
           }

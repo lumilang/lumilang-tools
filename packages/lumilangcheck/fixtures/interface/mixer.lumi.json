@@ -27,9 +27,7 @@
         "width": "3mm",
         "height": "fill",
         "binding": {
-          "level": {
-            "expr": "clamp(floor((db + 8 * rand(floor(g.uptime / 100) + seed) + 22) / 4), 0, 10)"
-          }
+          "level": "{clamp(floor((db + 8 * rand(floor(g.uptime / 100) + seed) + 22) / 4), 0, 10)}"
         },
         "children": [
           {
@@ -38,9 +36,9 @@
             "children": [
               {
                 "type": "box",
-                "class": ["cell", { "expr": "level > i + 0", "else": "dim" }],
+                "class": ["cell", "{level > i + 0 ? '' : 'dim'}"],
                 "style": { "background-color": "ok" },
-                "at": { "x": 50, "y": { "expr": "95 - (i + 0) * 10" } }
+                "at": { "x": 50, "y": "{95 - (i + 0) * 10}" }
               }
             ]
           },
@@ -50,9 +48,9 @@
             "children": [
               {
                 "type": "box",
-                "class": ["cell", { "expr": "level > i + 7", "else": "dim" }],
+                "class": ["cell", "{level > i + 7 ? '' : 'dim'}"],
                 "style": { "background-color": "warn" },
-                "at": { "x": 50, "y": { "expr": "95 - (i + 7) * 10" } }
+                "at": { "x": 50, "y": "{95 - (i + 7) * 10}" }
               }
             ]
           },
@@ -62,9 +60,9 @@
             "children": [
               {
                 "type": "box",
-                "class": ["cell", { "expr": "level > i + 9", "else": "dim" }],
+                "class": ["cell", "{level > i + 9 ? '' : 'dim'}"],
                 "style": { "background-color": "danger" },
-                "at": { "x": 50, "y": { "expr": "95 - (i + 9) * 10" } }
+                "at": { "x": 50, "y": "{95 - (i + 9) * 10}" }
               }
             ]
           }
@@ -239,49 +237,49 @@
                 "type": "label",
                 "class": "legend",
                 "text": "+10",
-                "at": { "x": 8, "y": { "expr": "0 * 100 / 70" } }
+                "at": { "x": 8, "y": "{0 * 100 / 70}" }
               },
               {
                 "type": "label",
                 "class": "legend",
                 "text": "0",
-                "at": { "x": 8, "y": { "expr": "10 * 100 / 70" } }
+                "at": { "x": 8, "y": "{10 * 100 / 70}" }
               },
               {
                 "type": "label",
                 "class": "legend",
                 "text": "-10",
-                "at": { "x": 8, "y": { "expr": "20 * 100 / 70" } }
+                "at": { "x": 8, "y": "{20 * 100 / 70}" }
               },
               {
                 "type": "label",
                 "class": "legend",
                 "text": "-20",
-                "at": { "x": 8, "y": { "expr": "30 * 100 / 70" } }
+                "at": { "x": 8, "y": "{30 * 100 / 70}" }
               },
               {
                 "type": "label",
                 "class": "legend",
                 "text": "-30",
-                "at": { "x": 8, "y": { "expr": "40 * 100 / 70" } }
+                "at": { "x": 8, "y": "{40 * 100 / 70}" }
               },
               {
                 "type": "label",
                 "class": "legend",
                 "text": "-40",
-                "at": { "x": 8, "y": { "expr": "50 * 100 / 70" } }
+                "at": { "x": 8, "y": "{50 * 100 / 70}" }
               },
               {
                 "type": "label",
                 "class": "legend",
                 "text": "-50",
-                "at": { "x": 8, "y": { "expr": "60 * 100 / 70" } }
+                "at": { "x": 8, "y": "{60 * 100 / 70}" }
               },
               {
                 "type": "label",
                 "class": "legend",
                 "text": "-60",
-                "at": { "x": 8, "y": { "expr": "70 * 100 / 70" } }
+                "at": { "x": 8, "y": "{70 * 100 / 70}" }
               },
               {
                 "type": "box",
@@ -299,7 +297,7 @@
               {
                 "type": "vu_meter",
                 "id": "vu",
-                "db": { "expr": "fader" },
+                "db": "{fader}",
                 "height": "100%",
                 "at": [94, 50]
               },

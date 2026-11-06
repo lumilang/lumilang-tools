@@ -6,12 +6,13 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 /**
- * `[name, conditional]` for every class a node's `class` names; a name under a `then`/`else` is conditional.
+ * `[name, conditional]` for every class a node's `class` names; a name picked by a value string is conditional.
  * @param {*} s a `class` value: a name, a condition, or a list of them
  * @param {boolean} [cond]
  * @returns {Array<[string, boolean]>}
  */
 export function classRefs(s, cond = false) {
+  if (typeof s === "string" && s.includes("{")) return [...s.matchAll(/'((?:[^'\\]|\\.)*)'/g)].filter((m) => m[1]).map((m) => [m[1].replace(/\\(.)/g, "$1"), true]);   // a value string names the classes it picks between
   if (typeof s === "string") return [[s, cond]];
   if (Array.isArray(s)) return s.flatMap((x) => classRefs(x, cond));
   if (isObj(s)) return ["then", "else"].filter((k) => k in s).flatMap((k) => classRefs(s[k], true));

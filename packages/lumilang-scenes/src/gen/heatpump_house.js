@@ -53,7 +53,7 @@ function degrees(key, cls, lo, hi, step = 0.1, place = {}) {
 }
 
 /** One label per name, shown while `key` is its index: a pick chooses between two. */
-const words = (key, names, cls) => names.map((name, n) => h.word(name, cls, null, { hidden: { $: key, ne: n } }));
+const words = (key, names, cls) => names.map((name, n) => h.word(name, cls, null, { hidden: `{${key} != ${n}}` }));
 
 /** A small reading after the word that says what it is. */
 function beside(word, key, lo, hi, step = 0.1, said = {}) {
@@ -66,7 +66,7 @@ function bay(id, x, width, text, pictogram, comment, touch = {}) {
     children: [...text, { type: "spacer" }, pictogram], ...touch }, comment, touch && Object.keys(touch).length ? "target" : "layout");
 }
 
-const warms = (key) => h.radiator({ $: `${key}_heating`, eq: 1 });
+const warms = (key) => h.radiator(`{${key}_heating == 1}`);
 
 /** A drag that moves a room's target by the finger's travel, reported once on release. */
 function setpoint(key, target) {
@@ -82,16 +82,16 @@ function room(key, name, x, target) {
   return bay(key, x, BAY, text, picture(warms(key), RADIATOR), `The ${name} room: its temperature, its target and its radiator; a drag moves the target.`, setpoint(key, target));
 }
 
-const BOOST = { on: { tap: { set: { dhw_boost: { expr: "1 - dhw_boost" } }, emit: "dhw.boost" } } };
-const CHARGING = { expr: `(action == ${HOT_WATER}) + dhw_boost > 0` };
+const BOOST = { on: { tap: { set: { dhw_boost: "{1 - dhw_boost}" }, emit: "dhw.boost" } } };
+const CHARGING = `{(action == ${HOT_WATER}) + dhw_boost > 0}`;
 
 function hotWater() {
-  const boosted = { $: "dhw_boost", eq: 1, then: "Boost", else: "Water" };
+  const boosted = "{dhw_boost == 1 ? 'Boost' : 'Water'}";
   const text = [h.word(boosted, "note", null, { reserve: "Water" }), degrees("dhw_temp", "temp", 5, 80, 1)];
   return bay("dhw", CYLINDER, BAY, text, picture(h.cylinder("dhw_temp", 20, 60, CHARGING), TANK), "The hot-water cylinder: its temperature; a tap boosts the heating.", BOOST);
 }
 
-const unit = (sizes, fanMs, place = {}) => picture(h.heatPump(`action != ${IDLE}`, { $: "action", ne: DEFROST }, fanMs), sizes, place);
+const unit = (sizes, fanMs, place = {}) => picture(h.heatPump(`action != ${IDLE}`, `{action != ${DEFROST}}`, fanMs), sizes, place);
 
 function outdoors(fanMs) {
   const text = [...words("action", ACTIONS, "state"), beside("outside", "outdoor_temp", -30, 45)];
@@ -99,7 +99,7 @@ function outdoors(fanMs) {
 }
 
 function modeKey() {
-  const step = { mode: { expr: `(mode + 1) % ${MODES.length}` } };
+  const step = { mode: `{(mode + 1) % ${MODES.length}}` };
   const look = { "background-color": "surface-2", color: "fg", "border-radius": "3.5mm", width: "14mm", height: "7mm", justify: "center", align: "center", gap: "0.8mm",
     when: { wide: { width: "26mm", height: "11mm", "border-radius": "5.5mm" } }, while: [{ "background-color": "surface-3", state: "pressed" }] };
   return note({ type: "row", id: "mode", at: [UNIT, 14], style: look, on: { tap: { set: step, emit: "mode.set" } },
@@ -108,10 +108,10 @@ function modeKey() {
 }
 
 // an expression has no `and` or `or`: a product is both, a sum is either
-const NO_HEAT = { expr: `pump * ((action == ${HEATING}) + (action == ${DEFROST})) == 0` };
-const NO_CHARGE = { expr: `pump * (action == ${HOT_WATER}) == 0` };
+const NO_HEAT = `{pump * ((action == ${HEATING}) + (action == ${DEFROST})) == 0}`;
+const NO_CHARGE = `{pump * (action == ${HOT_WATER}) == 0}`;
 
-const thawing = (then, other) => ({ $: "action", eq: DEFROST, then, else: other });
+const thawing = (then, other) => `{action == ${DEFROST} ? '${then}' : '${other}'}`;
 
 // a defrost takes its heat back out of the radiators: the water runs on the same way, the pipes swap colours
 const OUT = thawing("h_s_cool", "h_s_heat"), BACK = thawing("h_s_heat", "h_s_cool");
@@ -190,7 +190,7 @@ function face(target, fanMs) {
     plate(h.cylinder("dhw_temp", 20, 60, CHARGING), [28, 50], 2.6, 4.2), degrees("dhw_temp", "r_note", 5, 80, 1, { at: [72, 50] })] },
   "The hot-water cylinder on the disc; a tap boosts the heating.", "target");
   const tracks = note({ type: "shapes", width: "100%", height: "100%", children: [...toRoom, ...toTank].map(rest) }, "The resting pipes of the disc.", "scenery");
-  const outdoor = plate(h.heatPump(`action != ${IDLE}`, { $: "action", ne: DEFROST }, fanMs), [...R_UNIT], 5.6, 4.2);
+  const outdoor = plate(h.heatPump(`action != ${IDLE}`, `{action != ${DEFROST}}`, fanMs), [...R_UNIT], 5.6, 4.2);
   return note({ type: "box", id: "face", height: "100%", width: "100%", hidden: true, when: { round: { hidden: false } },
     children: [tracks, ...flows, living, outdoor, tank, note({ type: "col", at: [62, 50], width: "hug", height: "hug", children: words("action", ACTIONS, "state") }, "What the pump is doing, in a word.", "label")] },
   "The face for a round panel: one room over the unit and the cylinder.", "layout");

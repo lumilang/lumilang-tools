@@ -79,14 +79,14 @@ assert.throws(() => checkText(fenced(broken)), SyntaxError);
 for (const bare of [GOOD, `${GOOD}\n`, `\n  ${GOOD}\n\n`, '{"lumilang": 1, "text": "```json\\n{}\\n```"}', '{\n  "text": "```json",\n  "more": "~~~"\n}\n', "[1, 2]", "not json at all", ""]) {
   assert.deepEqual(unfence(bare), { text: bare, removed: false, line: 0, prose: null, problem: null }, JSON.stringify(bare));
 }
-const inString = JSON.stringify({ lumilang: 1, id: "t", root: { type: "label", text: "```json\n{}\n```" } });
+const inString = JSON.stringify({ lumilang: 1, id: "t", root: { type: "label", text: "```json\n[]\n```" } });
 assert.equal(unfence(inString).removed, false, "a fence written inside a string value stays");
 assert.equal(unfence(`${inString}\n`).text, `${inString}\n`);
 assert.equal(checkText(inString).some((f) => f.rule === "code-fence"), false, "and is not noted");
 assert.equal(checkText(inString).filter((f) => f.severity === "error").length, 0, "nor refused");
 const inFenced = fenced(inString);
 assert.equal(unfence(inFenced).text, `${inString}\n`, "a fence round a document that holds one in a string takes off the outer one only");
-assert.equal(JSON.parse(unfence(inFenced).text).root.text, "```json\n{}\n```");
+assert.equal(JSON.parse(unfence(inFenced).text).root.text, "```json\n[]\n```");
 assert.equal(unfence(null).removed, false, "not text: given back");
 
 // --- checkText: the bare document is checked ------------------------------------------------------------
@@ -161,7 +161,7 @@ assert.deepEqual(documentText(GOOD), { text: GOOD, findings: [] });
 console.log("test_unfence: ok");
 
 if (process.argv.includes("--mutants")) {
-  runSlips("test_unfence.mjs", [
+  await runSlips("test_unfence.mjs", [
     ["unfence.js", "if (open.rest && !/^json$/i.test(open.rest)) return", "if (false) return", "any language tag is taken off"],
     ["unfence.js", "if (marks.length > 2) return", "if (marks.length > 99) return", "a second fence is taken as text"],
     ["unfence.js", "if (outside.length > 1 || (", "if ((", "any number of lines beside the fence go"],

@@ -105,16 +105,13 @@ const CASES = [
   ["a lumilang version string is 1", (d) => { d.lumilang = "1.0"; }, { fix: "Write 1", ops: [{ op: "replace", path: "/lumilang", value: 1 }], safe: true }],
   ["a missing document id is added", (d) => { delete d.id; }, { text: "has no `id`", fix: "Add \"id\": \"my_screen\" beside \"lumilang\"", ops: [{ op: "add", path: "/id", value: "my_screen" }] }],
   ["an id with a hyphen is a name", (d) => { kid(d, 1, 1).id = "lvl-v"; }, { fix: "Write \"lvl_v\"" }],
-  ["a set value that copies state uses expr", (d) => { kid(d, 1, 1).on = { tap: { set: { level: { $: "level" } } } }; }, { fix: "Write {\"expr\": \"level\"} to copy a state key", safe: true }],
   ["an emit object is a verb string", (d) => { kid(d, 1, 1).on = { tap: { emit: { verb: "lamp.off", value: 0 } } }; }, { text: "`emit` takes a verb string" }],
-  ["arithmetic keys in a value are one state key", (d) => { kid(d, 1, 0).value = { mul: [{ $: "level" }, 2] }; }, { fix: "Bind one state key" }],
-  ["a colour that follows state is two classes", (d) => { kid(d, 0).style = { color: { $: "level" } }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
-  ["a multi-word colour key that follows state is two classes", (d) => { kid(d, 0).style = { "background-color": { $: "level" } }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
-  ["a repeat count that reads state is a fixed number", (d) => { d.root.children.push({ type: "repeat", count: { $: "level" }, children: [{ type: "box", width: 3, height: 3 }] }); }, { text: "state value where a fixed number goes", fix: "hide the extra copies" }],
-  ["a == key is eq", (d) => { kid(d, 0).hidden = { $: "level", "==": 1 }; }, { fix: "Write `eq`", safe: true }],
-  ["a unit suffix is a sibling label", (d) => { kid(d, 0).text = { $: "level", suffix: "%" }; }, { fix: "A number has no unit suffix" }],
-  ["reserve inside a text binding moves onto the label", (d) => { kid(d, 0).text = { $: "level", reserve: "100" }; }, { fix: "Set `reserve` on the label itself", ops: [{ op: "move", from: "/root/children/0/text/reserve", path: "/root/children/0/reserve" }], safe: true }],
-  ["reserve inside a binding of a label that has one is not moved", (d) => { Object.assign(kid(d, 0), { reserve: "88", text: { $: "level", reserve: "100" } }); }, { fix: "Remove it, since `reserve` is already set", noOps: true }],
+  ["reserve inside a text binding moves onto the label", (d) => { kid(d, 0).text = { $: "level", min: 0, reserve: "100" }; }, { fix: "Set `reserve` on the label itself", ops: [{ op: "move", from: "/root/children/0/text/reserve", path: "/root/children/0/reserve" }], safe: true }],
+  ["reserve inside a binding of a label that has one is not moved", (d) => { Object.assign(kid(d, 0), { reserve: "88", text: { $: "level", min: 0, reserve: "100" } }); }, { fix: "Remove it, since `reserve` is already set", noOps: true }],
+  ["arithmetic keys in a value are one state key", (d) => { kid(d, 1, 0).value = { mul: ["{level}", 2] }; }, { fix: "Bind one state key" }],
+  ["a colour that follows state is two classes", (d) => { kid(d, 0).style = { color: "{level}" }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
+  ["a multi-word colour key that follows state is two classes", (d) => { kid(d, 0).style = { "background-color": "{level}" }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
+  ["a repeat count that reads state is a fixed number", (d) => { d.root.children.push({ type: "repeat", count: "{level}", children: [{ type: "box", width: 3, height: 3 }] }); }, { text: "state value where a fixed number goes", fix: "hide the extra copies" }],
   ["a radial direction is a gradient shape", (d) => { Object.assign(d.classes.btn, { "gradient-to": "accent", "gradient-direction": "radial" }); }, { fix: "Write `gradient-shape`", ops: [{ op: "move", from: "/classes/btn/gradient-direction", path: "/classes/btn/gradient-shape" }], safe: true }],
   ["a radial direction beside a shape is a repeat", (d) => { Object.assign(d.classes.btn, { "gradient-to": "accent", "gradient-shape": "conic", "gradient-direction": "radial" }); }, { fix: "Remove it, since `gradient-shape` is already set" }],
   ["a 600 character text is not echoed", (d) => { kid(d, 0).text = "x".repeat(600); }, { text: "this text is 600 characters", fix: "Shorten it to 128 characters" }],
@@ -232,4 +229,4 @@ const SLIPS = [
   ["lumilangwords.js", "&& slot?.unit === \"milliseconds\") {", ") {", "seconds mend a gap"],
   ["lumilangcheck.js", "(f.path.includes(\"/\") ? f.path.slice(0, f.path.lastIndexOf(\"/\")) : \"\")", "f.path.slice(0, f.path.lastIndexOf(\"/\"))", "top-level names group by a cut-off path"],
 ];
-if (process.argv.includes("--mutants")) runSlips("test_words.mjs", SLIPS);
+if (process.argv.includes("--mutants")) await runSlips("test_words.mjs", SLIPS);

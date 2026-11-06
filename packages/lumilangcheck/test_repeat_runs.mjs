@@ -17,7 +17,7 @@ assert.equal(forty[0].fix, 'Write them as a repeat with at.0: "1 + i * 2.5"');
 assert.ok(!check(doc(grid(40))).some((f) => f.severity === "error"), "the unrolled form is still accepted");
 
 // The suggested form is accepted and noted no more.
-const rep = (from, count) => ({ type: "repeat", count, children: [dot({ expr: `${from} + i * 2.5` })] });
+const rep = (from, count) => ({ type: "repeat", count, children: [dot(`{${from} + i * 2.5}`)] });
 const written = [rep(1, 16), rep(41, 16), rep(81, 8)];
 assert.deepEqual(check(doc(written)).filter((f) => f.severity !== "info"), []);
 assert.deepEqual(notes(written), []);
@@ -26,10 +26,10 @@ assert.deepEqual(notes(written), []);
 assert.deepEqual(notes(grid(40, (i) => dot(1 + i * 2.5, { id: `d${i}` }))), []);
 assert.deepEqual(notes(grid(40, (i) => ({ type: "line", class: "dot", points: [[10, 10 + i * 2], [90, 10 + i * 2]] }))), []);
 assert.ok(notes(grid(40, (i) => dot(1 + i * 2.5 + (i === 20 ? 0.5 : 0)))).every((f) => !f.message.startsWith("children 0 to 39")));
-assert.deepEqual(notes(grid(40, (i) => dot(50, { hidden: { $: "k", eq: i } }))), []);
+assert.deepEqual(notes(grid(40, (i) => dot(50, { hidden: `{k == ${i}}` }))), []);
 
 // A sibling reading a state key named i or total would read the instance index inside a repeat.
-assert.deepEqual(notes(grid(40, (i) => dot(1 + i * 2.5, { hidden: { expr: "total > 3" } }))), []);
+assert.deepEqual(notes(grid(40, (i) => dot(1 + i * 2.5, { hidden: "{total > 3}" }))), []);
 
 // Widgets in a box run too, and the suggested repeat of them is accepted.
 const tick = (y) => ({ type: "label", text: "-", class: "mark", width: "10%", at: [50, y] });
@@ -38,11 +38,11 @@ const ticks = check(box(Array.from({ length: 16 }, (_, i) => tick(4 + i * 6)))).
 assert.equal(ticks.length, 1);
 assert.match(ticks[0].message, /a repeat would save/);
 assert.match(ticks[0].fix, /at\.1: "4 \+ i \* 6"$/);
-const ticksAsRepeat = box([{ type: "repeat", count: 16, children: [tick({ expr: "4 + i * 6" })] }]);
+const ticksAsRepeat = box([{ type: "repeat", count: 16, children: [tick("{4 + i * 6}")] }]);
 assert.deepEqual(check(ticksAsRepeat).filter((f) => f.severity !== "info"), []);
 
 // The schema's own ceiling, restated: 0 to 255 inclusive (display-fleet UI-51).
-const repeatOf = (count) => box([{ type: "repeat", count, children: [tick({ expr: "4 + i * 6" })] }]);
+const repeatOf = (count) => box([{ type: "repeat", count, children: [tick("{4 + i * 6}")] }]);
 assert.deepEqual(check(repeatOf(255)).filter((f) => f.severity === "error"), [], "255 is in range");
 assert.ok(check(repeatOf(256)).some((f) => f.severity === "error" && /^256 is above the greatest value, 255: /.test(f.message)), "256 is refused");
 

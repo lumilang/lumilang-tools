@@ -25,7 +25,7 @@ assert.equal(notes(component).length, 1, "and in a component an instance uses");
 console.log("test_repeat_elements: ok");
 
 if (process.argv.includes("--mutants")) {
-  runSlips("test_repeat_elements.mjs", [
+  await runSlips("test_repeat_elements.mjs", [
     ["lumilangcheck.js", "if (count > 1) {\n      problems.push(info(\"repeat-elements\"", "if (count > 99) {\n      problems.push(info(\"repeat-elements\"", "the note is never made"],
     ["lumilangcheck.js", "problems.push(info(\"repeat-elements\"", "problems.push(warn(\"repeat-elements\"", "the note is a warning"],
     ["lumilangcheck.js", "const count = n.type === \"repeat\" && Array.isArray(n.children)", "const count = Array.isArray(n.children)", "every container is noted"],

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { pool, runNode } from "./slippool.mjs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +17,7 @@ function copyPackage() {
 }
 
 /** Runs `testFile` on a copy with each `[file, from, to, slip]` applied; `from` occurs once in `file`. The unchanged copy must pass first, so a harness that cannot run the test never reads as all red. Returns the slips caught. */
-export function runSlips(testFile, slips) {
+export async function runSlips(testFile, slips) {
   const caught = [];
   const clean = copyPackage();
   try {
@@ -24,18 +25,18 @@ export function runSlips(testFile, slips) {
   } finally {
     rmSync(clean.root, { recursive: true, force: true });
   }
-  for (const [file, from, to, slip] of slips) {
+  await pool(slips, async ([file, from, to, slip]) => {
     const { root, copy } = copyPackage();
     try {
       const text = readFileSync(join(copy, file), "utf8");
       assert.equal(text.split(from).length - 1, 1, `${file}: '${from}' must occur once`);
       writeFileSync(join(copy, file), text.replace(from, () => to));
-      assert.ok(spawnSync("node", [join(copy, testFile)], { encoding: "utf8" }).status > 0, `the slip '${slip}' left ${testFile} green`);
+      assert.ok((await runNode([join(copy, testFile)], { encoding: "utf8" })).status > 0, `the slip '${slip}' left ${testFile} green`);
       caught.push(slip);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  }
+  });
   console.log(`${testFile}: ${caught.length} planted slips all red`);
   return caught;
 }

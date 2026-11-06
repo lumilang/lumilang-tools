@@ -3,7 +3,7 @@
  * refuses (throws) rather than return text that parses to a different document. @req WEB-14 */
 import { lexExpr, scanExpr } from "@lumilang/check/lumiexpr";
 import { collapseWhile } from "@lumilang/check/looks";
-import { cssForm, declarations, escAttr, parseXml, SHAPES, TEXT_CONTENT, valueText, xmlToJson } from "@lumilang/xml";
+import { cssForm, declarations, escAttr, isObject, parseXml, SHAPES, TEXT_CONTENT, valueText, xmlToJson } from "@lumilang/xml";
 
 // data, not lumilangcheck itself, which the docs page's main bundle does not carry.
 import { lumilangSchema } from "@lumilang/check/data";
@@ -25,17 +25,15 @@ const parses = (src) => [false, true].some((points) => {
   return !e || e.code === "budget" || e.code === "depth";
 });
 
-// Each token as it prints; `cut` is the paren depth of a binary operator a long line may break before.
+// Each token as it prints.
 function pieces(src) {
   const out = [];
-  let depth = 0, prev = null;
+  let prev = null;
   for (const t of tokens(src)) {
-    if (t.text === ")") depth--;
     const unary = t.type === "operator" && (t.text === "-" || t.text === "+")
       && (!prev || prev.type === "operator" || prev.type === "comma" || prev.text === "(");
     const binary = t.type === "operator" && !unary;
-    out.push({ text: binary ? ` ${t.text} ` : t.type === "comma" ? ", " : t.text, cut: binary ? depth : -1 });
-    if (t.text === "(") depth++;
+    out.push({ text: binary ? ` ${t.text} ` : t.type === "comma" ? ", " : t.text });
     prev = t;
   }
   return out;
@@ -57,28 +55,6 @@ export function formatExpr(src) {
   if (!parses(src)) return src;
   const out = pieces(src).map((p) => p.text).join("").trim();
   return out.length <= Math.max(EXPR_MAX, src.length) && sameExpr(src, out) ? out : src;
-}
-
-/** formatExpr's text written from column `col`, broken before its outermost binary operators
- * where a line would pass `width`, continuation lines aligned on `col`; `esc` escapes each piece. */
-export function layoutExpr(src, col, width = WIDTH, esc = (s) => s) {
-  const flat = formatExpr(src);
-  const ps = pieces(flat);
-  const cuts = ps.filter((p) => p.cut >= 0).map((p) => p.cut);
-  if (col >= width || col + esc(flat).length <= width || !cuts.length || ps.map((p) => p.text).join("").trim() !== flat) return esc(flat);
-  const min = Math.min(...cuts);
-  const segs = [""];
-  for (const p of ps) {
-    if (p.cut === min) segs.push("");
-    segs[segs.length - 1] += p.text;
-  }
-  const lines = [];
-  let line = esc(segs[0].trim());
-  for (const s of segs.slice(1).map((x) => esc(x.trim()))) {
-    if (col + line.length + 1 + s.length > width) { lines.push(line); line = s; } else line += ` ${s}`;
-  }
-  lines.push(line);
-  return lines.join(`\n${" ".repeat(col)}`);
 }
 
 /* ------------------------------------------------------------- JSON --- */
@@ -120,8 +96,6 @@ export function formatJson(text, width = WIDTH) {
 
 /* -------------------------------------------------------------- XML --- */
 
-const escExpr = (s) => s.replace(new RegExp("[&<\"]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;" })[c]);
-const lastLine = (s) => s.length - s.lastIndexOf("\n") - 1;
 
 // The keys a widget of any kind takes: three unrelated kinds share exactly those (a repeat or a spacer takes fewer).
 const COMMON = ["node_box", "node_label", "node_line"].map((k) => Object.keys(lumilangSchema.$defs[k].properties))
@@ -155,20 +129,11 @@ function sortAttrs(el, kind) {
   return el.attrs.map((a, k) => ({ a, k, r: rank(a.name.split(".")[0]) })).sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.a);
 }
 
-// In value syntax (and `class`) whitespace outside quotes only separates, so a line break is one space.
-function plainValue(v, col, syntax = "{['".includes(v.trimStart()[0] || " ")) {
+// In value syntax (a list, an object, `class`) whitespace outside quotes only separates, so a line break is one space; a value string (FMT-29) is text and is kept as written.
+function plainValue(v, col, syntax = "['".includes(v.trimStart()[0] || " ") || (v.trimStart()[0] === "{" && isObject(v.trimStart()))) {
   let out = "";
   for (let i = 0, quoted = false; i < v.length;) {
     if (v[i] === "'") quoted = !quoted;
-    if (!quoted && v.startsWith("{=", i)) {
-      let j = i + 2;
-      while (j < v.length && v[j] !== ";" && v[j] !== "}") j++;
-      out += "{= ";
-      out += layoutExpr(v.slice(i + 2, j).trim(), out.includes("\n") ? lastLine(out) : col + out.length, WIDTH, escExpr);
-      if (v[j] === ";") { out += "; "; for (j++; SPACE.includes(v[j] || "x"); j++); }
-      i = j;
-      continue;
-    }
     if (syntax && !quoted && SPACE.includes(v[i])) {
       let j = i;
       while (j < v.length && SPACE.includes(v[j])) j++;

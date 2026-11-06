@@ -5,6 +5,7 @@ import { check } from "./lumilangcheck.js";
 import { resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibs } from "./libload.js";
+import { lowerValues } from "./valuesyntax.js";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log("usage: node packages/lumilangcheck/test_lumilanglib.mjs\n"
@@ -48,8 +49,20 @@ ok(imp.classes.card["border-radius"] === "3mm" && imp.classes.card.while.length 
   const m = mergeWhile([spin], [{ state: "pressed", color: "fg" }]);
   ok(m.length === 2 && m[0].rotate === 360 && !("color" in m[0]) && m[1].color === "fg",
     "a held colour refining a looping turn follows it, so the colour does not loop");
-  const held = mergeWhile([{ $: "on", color: "fg", duration: 100 }], [{ $: "on", "border-color": "warn", duration: 300 }]);
+  const looks = (entries) => lowerValues({ classes: { c: { while: entries } } }).doc.classes.c.while;   // the entries as the merge reads them
+  const held = mergeWhile(looks([{ state: "{on}", color: "fg", duration: 100 }]), looks([{ state: "{on}", "border-color": "warn", duration: 300 }]));
   ok(held.length === 1 && held[0].color.duration === 100 && held[0].duration === 300, "two held looks fold, each property its own timing");
+}
+{
+  // A class value string names the classes of its quoted results, never itself (FMT-29).
+  const demo = byName("demo", "1.0.0");
+  const held = (cls) => [...libs.filter((l) => l !== demo), { ...demo, components: { ...demo.components, led: { params: {}, root: { type: "box", class: cls } } }, export: [...demo.export, "led"] }];
+  const lit = (extra, cls) => resolve(doc({ d: "demo@1.0.0" }, inst("d.led"), extra), held(cls));
+  const named = lit({ classes: { inner: { color: "fg" } } }, "{on ? 'card' : 'inner'}");
+  ok(!named.problems.length && named.doc.components.led.root.class === "{on ? 'card' : 'd_inner'}" && "d_inner" in named.doc.classes, "a library's class pick names its classes, each inlined as a class is");
+  refused(doc({ d: "demo@1.0.0" }, inst("d.led")), "lib-scope", /uses the class 'nope', which it cannot see/, "a pick naming a class the library lacks", held("{on ? 'card' : 'nope'}"));
+  ok(!lit({}, "{on ? 'card' : ''}").problems.length, "an empty branch names no class");
+  refused(doc({ d: "demo@1" }, { type: "box", class: "{x ? 'd.inner' : ''}" }), "lib-scope", /internal to demo/, "a document's pick naming a class the library keeps to itself");
 }
 refused(doc({ x: "nope@1" }, inst("x.tile")), "lib-missing", /library 'nope' is not available/, "a library not held");
 refused(doc({ a: "loopa@1" }, inst("label")), "lib-missing", /use each other in a loop/, "libraries using each other in a cycle");
@@ -94,10 +107,8 @@ refused(doc({ h: "hexy@1" }, inst("label")), "lib-colour", /#ff0000/, "a hex col
 
 const inner = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: "A", tone: "d.card", bogus: 1 }] }), { libs });
 ok(inner.some((f) => f.rule === "component" && /bogus/.test(f.message)), "an instance's own finding stays on the instance");
-const deep = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: { $: "k", step: "x" } }] }), { libs });
 const passed = check(doc({ d: "demo@1" }, { type: "col", children: [{ type: "d.tile", id: "a", name: 5 }] }), { libs });
 ok(passed.some((finding) => finding.path === "root/0" && finding.property?.[0] === "name" && /^`name` of '\w+' a is 5/.test(finding.message)), `a value the instance passes that its body does not take lands on the instance (${passed.map((finding) => finding.where).join("; ")})`);
-ok(deep.some((f) => f.path === "use/d" && /^d\.tile\//.test(f.where) && /demo@1\.1\.0/.test(f.where)), `a finding inside an inlined body lands on its \`use\` entry (${deep.map((f) => f.where).join("; ")})`);
 
 const [v10, v11] = [byName("demo", "1.0.0"), byName("demo", "1.1.0")];
 ok(!checkLibrary(v10, libs).length && !compat(v11, v10, libs).length, "demo 1.1.0 only adds to 1.0.0");
@@ -109,7 +120,7 @@ const refusedCompat = (lib, re, label, published = v10) => {
 refusedCompat(edit((t) => delete t.params.tone), /loses the parameter 'tone'/, "a minor that drops a parameter");
 refusedCompat(edit((t) => { t.params.tone = "card"; }), /changes the default of 'tone'/, "a minor that changes a default");
 refusedCompat(edit((t) => { t.root.on.tap.emit = "flip"; }), /sends \[flip\]/, "a minor that changes a verb");
-refusedCompat(edit((t) => { t.root.on.tap.set = { lit: { expr: "1 - lit" } }; }), /now reads \[g\.on,lit\], where it read \[g\.on,on\]/, "a minor that changes a key read");
+refusedCompat(edit((t) => { t.root.on.tap.set = { lit: "{1 - lit}" }; }), /now reads \[g\.on,lit\], where it read \[g\.on,on\]/, "a minor that changes a key read");
 refusedCompat({ ...v11, export: ["card"] }, /'tile' is removed or no longer exported/, "a minor that stops exporting a component");
 refusedCompat(edit((t) => { t.params.size = null; }), /adds the required parameter 'size'/, "a minor that adds a required parameter");
 ok(!compat(edit((t) => { t.params.size = "1x1"; }), v10, libs).length, "a minor may add a parameter with a default");

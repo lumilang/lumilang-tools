@@ -1,0 +1,248 @@
+/* Value strings (FMT-29, V5.1): the engine's corpus through fvalue.js, what stops a brace compiling and the number it names,
+ * the owner's `!` and `has`, how a document's values are read by the checks that follow, the object forms refused (with `$` kept
+ * where a key is written), the language a board's `inline_values` picks, and a document `script` refused.
+ * `node packages/lumilangcheck/test_value_v5.mjs` */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { check } from "./lumilangcheck.js";
+import { checkLibrary } from "./libcheck.js";
+import { VALUE_LIMITS, asNumber, compileValue, evalValue } from "./fvalue.js";
+import { runCorpus } from "./valuecorpus.js";
+import { lowerValues, oldValueForms } from "./valuesyntax.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const corpus = JSON.parse(readFileSync(join(HERE, "fixtures", "value_corpus.json"), "utf8"));
+let n = 0;
+const ok = (cond, what) => { assert.ok(cond, what); n++; };
+const same = (got, want, what) => { assert.deepEqual(got, want, what); n++; };
+
+// --- the engine's corpus ---------------------------------------------------------------------------------
+const ran = runCorpus(corpus);
+same(ran.failed, [], "every case of the engine's corpus gives the engine's verdict, keys and refusal");
+ok(ran.ran === corpus.cases.length && ran.ran >= 94, `the corpus ran ${ran.ran} cases`);
+const probe = JSON.parse(readFileSync(join(HERE, "fixtures", "value_probe.json"), "utf8"));
+const probed = runCorpus(probe);
+same(probed.failed, [], "so does every probe case, recorded from the engine's own compiler");
+ok(probed.ran >= 250, `the probe ran ${probed.ran} cases`);
+
+/** What a value string gives, as a label shows it. */
+const shown = (src, state = {}, ctx = {}) => {
+  const c = compileValue(src);
+  assert.equal(c.kind, "ok", `${src} compiles: ${c.error?.what}`);
+  return evalValue(c, { lookup: (k) => state[k], ...ctx }).show();
+};
+const refused = (src) => { const c = compileValue(src); assert.equal(c.kind, "refused", `${src} is refused`); return c.error; };
+
+// --- what stops a brace compiling: the code, the place, the number ------------------------------------------
+const placed = (src, code, at, what) => { const e = refused(src); same([e.code, e.at], [code, at], what ?? `${src} -> ${code} at ${at}`); return e; };
+placed("a { b", "value-unclosed", 2);
+placed("{level +}", "value-end", 8);
+placed("Temp {level", "value-unclosed", 5);
+placed("{}", "value-empty", 0);
+placed("{level level}", "value-trailing", 7);
+placed("{nofn(1)}", "value-function", 1);
+placed("{min(1)}", "value-arity", 1);
+placed("{min(1, 2}", "value-paren", 4);
+placed("{5.}", "value-number", 1);
+placed("{5cm}", "value-unit", 2);
+placed("{'abc}", "value-quote", 1);
+placed("{level > 5 ? 'a'}", "value-ternary", 11);
+placed("{'a{'b{'c{'d{'e{level}'}'}'}'}'}", "value-nest", 13);
+placed(`{${"a".repeat(64)}}`, "value-name-length", 1);
+same(compileValue(`{${"a".repeat(63)}}`).kind, "ok", "a key a value reads takes 63 characters, the engine's VP_NAME_LEN");
+same(refused("{a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9}").number, 9, "nine keys: the number is 9");
+same(refused(`{'${"x".repeat(254)}'}`).number, 258, "a source past 255 bytes names its length");
+same(refused(`${"é".repeat(130)}{level}`).number, 267, "a source's length is in bytes");
+same(refused(`{x${"?1:2".repeat(24)}}`).code, "value-stack", "24 ?: pairs need a stack past 48");
+same(compileValue(`{x${"?1:2".repeat(23)}}`).kind, "ok", "23 fit");
+same(refused(`{(((((((((1)))))))))}`).code, "value-depth", "nine brackets nest past 8");
+const long = `${"x".repeat(246)}{temp}`;
+same(refused(long).code, "value-program", "a program past 255 bytes");
+ok(refused(long).number > 255, "and names its size");
+same(compileValue("{'a{level}b{home}c{people}d{t}e{vol}f{open}g{home}h{level}i{w}j{row}k{xp}l{X}m{X6}}'}").code ?? "ok", "ok", "templates are counted as the engine counts them");
+same(Object.keys(VALUE_LIMITS).sort(), ["depth", "names", "nameLength", "nest", "padMax", "prefixes", "program", "room", "source", "stack", "texts", "uptimeWrap"].sort(), "the limits are the engine's");
+// a key twice is one key; the text of a program is the engine's byte count
+same(compileValue("{a + a + a + a + a + a + a + a + a + a}").kind, "ok", "ten reads of one key are one key");
+same(compileValue("Temp {temp} °C").size, 21, "a program is counted in bytes: a run's text is in it, a key is 2");
+
+// --- the owner's additions ---------------------------------------------------------------------------------
+same(shown("{!open}", { open: 0 }), "1", "`!` of zero");
+same(shown("{!level}", { level: 7 }), "0", "`!` of a number");
+same(shown("{!mode ? 'a' : 'b'}", { mode: "" }), "a", "`!` of an empty text");
+same(shown("{!(level > 5)}", { level: 3 }), "1", "`!` of a compare");
+same(shown("{-!open}", { open: 0 }), "-1", "unary operators nest, the nearest first");
+same(shown("{!open == 1}", { open: 0 }), "1", "`!` binds tighter than `==`");
+same(shown("{has(level)}", { level: 0 }), "1", "`has` is true for a key at zero");
+same(shown("{has(nokey)}", {}), "0", "`has` is false for an absent key");
+same(shown("{has(.name) ? .name : 'none'}", {}), "none", "`has` guards a read");
+same(evalValue(compileValue("{has(nokey)}"), { lookup: () => undefined }).missing, false, "`has` alone does not make a key missing");
+same(refused("{has(1)}").code, "value-has", "`has` takes a key");
+same(refused("{has(a, b)}").code, "value-paren", "and only one");
+same(compileValue("{has(a) + a}").names, ["a"], "`has` and a read of one key are one key");
+same(shown("{a != b}", { a: 1, b: 2 }), "1", "`!=` is no prefix");
+
+// --- numbers and texts as the label and the slots take them --------------------------------------------------
+same(shown("{fixed(temp, 1)}", { temp: 21.54 }), "21.5", "fixed: a number as a label shows it");
+same(shown("{pad(level, 3)}", { level: 7 }), "007", "pad");
+same(asNumber(evalValue(compileValue("{mode}"), { lookup: () => "heat" })), 1, "a text in a number slot is 1 when it is not empty");
+same(asNumber(evalValue(compileValue("{mode}"), { lookup: () => "" })), 0, "and 0 when it is empty");
+same(shown("{i * 30deg}", {}, { i: 2 }), "60", "deg adds nothing");
+same(shown("{w * 1mm}", { w: 10 }), "40", "an mm literal is the board's pixels");
+same(shown("{w * 1mm}", { w: 10 }, { pxPerMm: 6 }), "60", "(the board's, so a board says it)");
+same(shown("{g.uptime / 1000}", {}, { tick: 5000 }), "5", "g.uptime");
+ok(compileValue("{g.uptime}").tick && !compileValue("{level}").tick, "a value that reads the clock says so");
+same(shown("{1 / 0}"), "0", "a division by zero is 0");
+same(shown("{map(5, 0, 10, 0, 100)}"), "50", "map");
+same(shown("{wrap(-1, 60)}"), "59", "wrap is never negative");
+same(shown("{clamp(15, 0, 10)}"), "10", "clamp");
+same(shown("{round(2.5)}{floor(-0.5)}{ceil(0.2)}"), "3-11", "round, floor and ceil");
+same(shown("{min(3, 4)} {max(3, 4)} {abs(-3)} {sign(-3)} {sqrt(16)}"), "3 4 3 -1 4", "the rest of the exact functions");
+same(shown("{100000000 * 1000000000}"), "32767.9997", "a number is held at 32767.9997, as the engine's 32-bit Q16 holds it");
+same(shown("{-100000000 * 1000000000}"), "-32767.9997", "and a negative one");
+same(shown("{1000000}"), "32767.9997", "a literal past the range is held");
+same(shown("{200 * 200}"), "32767.9997", "a product past it");
+same(shown("{200 * 100 + 0.5}"), "20000.5", "a result inside it is exact");
+
+// --- the value in a document, as the checks that follow read it -----------------------------------------------
+const wrap = (node, extra = {}) => ({ lumilang: 1, id: "t", ...extra, root: { type: "col", width: "fill", height: "fill", children: [node] } });
+const state = { temp: 21.5, mode: "heat", level: 7, on: 1, open: 0, home: 3, people: 4 };
+const found = (doc, opts = { state }) => check(doc, opts).filter((f) => f.severity !== "info");
+const errors = (doc, opts) => found(doc, opts).filter((f) => f.severity === "error");
+const label = (text) => wrap({ type: "label", id: "a", text });
+same(errors(label("Temp {fixed(temp, 1)} °C, {home} of {people}")), [], "a template reads its keys");
+same(errors(label("{mode == 'heat' ? 'On' : 'Off'}")), [], "a text key compared with a text is no number read");
+same(errors(wrap({ type: "box", id: "a", width: 10, height: 10, hidden: "{mode == 'heat'}" })), [], "a flag compared with a text");
+same(errors(wrap({ type: "box", id: "a", width: "{level * 4px}", height: "{level * 1mm}" })), [], "sizes in px and mm");
+same(errors(wrap({ type: "bar", id: "b", width: 40, height: 6, value: "{level}" })), [], "a bar reads a value in braces");
+same(errors(wrap({ type: "bar", id: "b", width: 40, height: 6, value: { $: "level", min: 0, max: 10 } })), [], "a range stays in the old form that carries it");
+same(errors(wrap({ type: "arc", id: "r", width: 40, height: 40, value: { expr: "level * 2", min: 0, max: 20 } })), [], "an `expr` with a range too: no value string holds one yet");
+same(errors(wrap({ type: "bar", id: "b", width: 40, height: 6, value: "{level}", min: 0, max: 10 })).map((f) => f.rule), ["schema", "schema"], "a range on the node is not read");
+const undeclared = errors(label("Temp {nokey} °C"));
+same(undeclared.map((f) => f.rule), ["binding"], "a key the state lacks is refused");
+same(undeclared[0].token, { at: 6, end: 11 }, "at the key, inside the string");
+const kind = errors(wrap({ type: "box", id: "a", width: "{mode * 2}", height: 10 }));
+same([kind[0].rule, kind[0].token], ["state-kind", { at: 1, end: 5 }], "a text key in arithmetic: the key, in the string");
+same(errors(wrap({ type: "box", id: "a", width: "{i * 4px}", height: 10 })).length, 1, "`i` outside a repeat reads nothing that moves");
+same(errors(wrap({ type: "box", id: "a", width: 10, height: 10, class: ["c1", "{level > 3 ? 'lit' : 'dim'}"] }, { classes: { c1: { "background-color": "accent" }, lit: { "border-width": 1 }, dim: { "border-width": 2 } } })), [], "a class picked by a value");
+same(errors(wrap({ type: "box", id: "a", width: 10, height: 10 }, { classes: { c: { "background-color": "accent", while: [{ state: "{open == 1}", "background-color": "warn" }, { state: "pressed", "background-color": "accent" }] } } })).filter((f) => f.rule !== "schema" || !/warn|colour/.test(f.message)), [], "a look's `while` condition is a value string, a state is a name");
+// the value strings that do not compile are the only findings, each at its string
+const broken = found(wrap({ type: "label", id: "a", text: "Temp {level" }));
+same(broken.map((f) => [f.rule, f.severity, f.token]), [["value-unclosed", "error", { at: 5, end: 6 }]], "a brace that does not compile is an error naming the place");
+same(found(label("{a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9}"), {}).map((f) => [f.rule, f.data.number]), [["value-names", 9]], "a value past the keys it may read: the number");
+ok(found(label("{a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9}"), {})[0].message.includes("9"), "is in the message");
+
+// --- `$` and the object forms --------------------------------------------------------------------------------
+const old = (node, extra) => errors(wrap(node, extra)).filter((f) => f.rule === "old-value-form");
+const SHARED = "this value is an object or a list: the panel reads a value as one string, with its expression in braces";
+same(old({ type: "label", id: "a", text: { $: "temp" } }).map((f) => f.message), [SHARED], "`$` in a reading place is refused, with the one message");
+same(old({ type: "box", id: "a", width: { expr: "level * 2" }, height: 10 }).map((f) => f.message), [SHARED], "`expr` too");
+same(old({ type: "box", id: "a", width: 10, height: 10, hidden: { $: "open", eq: 0 } }).length, 1, "a compare");
+same(old({ type: "label", id: "a", text: { $: "on", eq: 1, then: "On", else: "Off" } }).length, 1, "a pick");
+same(old({ type: "label", id: "a", text: { $: "temp", step: 0.1 } }).length, 1, "a value with options");
+same(old({ type: "label", id: "a", text: ["Temp ", { $: "temp" }] }).length, 1, "a text list");
+same(old({ type: "label", id: "a", text: { value: "{temp}", step: 0.1 } }).length, 1, "an options object");
+same(old({ type: "box", id: "a", width: 10, height: 10, class: [{ $: "on", eq: 1, then: "lit" }] }, { classes: { lit: { "border-width": 1 } } }).length, 1, "a conditional class");
+same(old({ type: "slider", id: "s", width: 60, height: 8, value: { $: "level" } }).length, 0, "`$` stays on a slider's value");
+same(old({ type: "toggle", id: "s", width: 12, height: 7, value: { $: "on" } }).length, 0, "and a toggle's");
+same(old({ type: "image", id: "p", width: 8, height: 8, src: { $: "mode" } }).length, 0, "and an image's `src`");
+same(old({ type: "box", id: "a", width: 20, height: 20, drag: { angle: { set: "level", min: 0, max: 10 } } }).length, 0, "a drag names the key it writes, no `$`");
+same(old({ type: "slider", id: "s", width: 60, height: 8, value: { expr: "level" } }).length, 1, "but `expr` there is the old form");
+same(old({ type: "bar", id: "s", width: 60, height: 8, value: { $: "level" } }).length, 0, "and any node's `value`, as the migrator leaves it");
+same(old({ type: "box", id: "s", width: { $: "level" }, height: 8 }).length, 1, "but `$` in a size reads, so it is refused");
+same(old({ type: "box", id: "s", width: { $: "level", min: 1, max: 9 }, height: 8 }).length, 0, "an old form that carries `min`, `max` or `ease` stays");
+same(old({ type: "box", id: "s", width: 5, height: 8, on: { change: { $: "level", emit: "moved" } } }).length, 0, "a watched `change` names what it watches");
+same(oldValueForms({ root: { type: "label", text: ["a", "b"], children: [] } }).map((x) => x.kind), ["list"], "a list under `text` says what it is");
+same(errors(wrap({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" })), [], "a slider read by a brace reads and writes no key");
+same(oldValueForms({ id: "x", title: { $: "k" } }), [], "what is no node or look is not a value");
+
+// --- how a string is lowered ---------------------------------------------------------------------------------
+const lowered = (node, st = state) => lowerValues(wrap(node), st).doc.root.children[0];
+same(lowered({ type: "label", id: "a", text: "{temp}" }).text, { $: "temp" }, "a lone key is a key");
+same(lowered({ type: "label", id: "a", text: "Temp {temp} {mode}" }).text.at(-1), { expr: "temp" }, "a template reads its keys as one part, a text key by the state not among them");
+same(lowered({ type: "box", id: "a", width: "{level * 2 + on}", height: 10 }).width, { expr: "level + on" }, "an expression is its names");
+same(lowered({ type: "box", id: "a", width: 10, height: 10, class: "{level > 3 ? 'lit' : 'dim'}" }).class, { expr: "level", then: "lit", else: "dim" }, "a pick is its condition and its branches");
+same(lowered({ type: "box", id: "a", width: 10, height: 10, hidden: "{mode == 'heat'}" }).hidden, { expr: "0" }, "a text key compared is read as text");
+same(lowered({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" }).value, { expr: "level" }, "a value beside a slider is no key it writes");
+
+// --- the budget charges a text as the panel does: its bytes, 64 a key, 20 any other expression, at most 129, one brace alone 64 ------------------
+const manifest = JSON.parse(readFileSync(join(HERE, "fixtures", "messages.trips.json"), "utf8")).manifest;
+const spent = (text) => check(wrap({ type: "label", id: "a", width: 60, text }), { state, manifest: { ...manifest, pool_bytes: 1 } }).find((f) => f.data?.bytes !== undefined).data.bytes;
+const chargeOf = (text) => spent(text) - spent("x") + 2;   // a plain string is its bytes and its end
+for (const [text, bytes] of [["{temp}", 64], ["Temp {temp} \u00b0C", 1 + 5 + 64 + 6 + 1], ["Temp {fixed(temp, 1)} C", 28], ["{temp + 1}", 64], ["Batt {level * 10}%", 1 + 5 + 20 + 1], ["{temp}{mode}", 129], ["{mode == 'heat' ? 'On' : 'Off'}", 64], ["a {mode == 'heat' ? 'On' : 'Off'} b", 1 + 2 + 20 + 2],
+  ["{ level }", 64], ["{i} of {total}", 129], ["{has(temp)} ok", 1 + 20 + 3], ["no braces", 10], ["\\{literal}", 66]]) {
+  same([text, chargeOf(text)], [text, bytes], `a label charges '${text}' ${bytes} bytes`);
+}
+
+// --- g.uptime is milliseconds modulo 30000: a period that does not divide it jumps where the clock wraps (a warning) ----------------------------------
+const periods = (node) => check(wrap(node), { state }).filter((f) => f.rule === "uptime-period").map((f) => f.message.match(/every (\S+) ms/)[1]);
+const dot = (extra) => ({ type: "polygon", id: "p", width: 20, height: 20, points: [[0, 0], [10, 0], [0, 10]], ...extra });
+const trace = (x) => ({ type: "line", id: "l", width: 40, height: 20, points: [[0, 0], { x, y: 5 }] });
+same(periods(trace("{g.uptime % 7000 / 70}")), ["7000"], "g.uptime % C: the period is C");
+same(periods(trace("{g.uptime % 6000 / 60}")), [], "a period that divides 30000 says nothing");
+same(periods(trace("{floor(g.uptime / 400) % 7}")), ["2800"], "floor(g.uptime / A) % B: A * B");
+same(periods(trace("{(g.uptime / 400) % 7}")), ["2800"], "without the floor too");
+same(periods(trace("{floor(g.uptime / 250) % 8}")), [], "250 * 8 = 2000 divides 30000");
+same(periods(trace("{wrap(g.uptime, 7000)}")), ["7000"], "wrap(g.uptime, C) is a modulus");
+same(periods(trace("{g.uptime % 0.7}")), ["0.7"], "a decimal literal is read exactly");
+same(periods(trace("{g.uptime % 2.5}")), [], "2.5 divides 30000 twelve thousand times");
+same(periods(trace("{g.uptime % w}")), [], "a period that is no literal is not judged");
+same(periods(dot({ rotate: "{g.uptime * 0.05}" })), ["7200"], "a linear angle: 360 / k");
+same(periods(dot({ rotate: "{g.uptime / 20}" })), ["7200"], "a division is a slope too");
+same(periods(dot({ rotate: "{g.uptime * 0.06}" })), [], "6000 ms divides 30000");
+same(periods(dot({ rotate: "{(g.uptime % 6000) * 0.06}" })), [], "a turn that is wrapped to a period that divides is whole");
+same(periods(trace("{50 + 40 * sin(g.uptime * 0.05)}")), ["7200"], "an angle inside sin, cos or tan");
+same(periods(trace("{50 + 40 * sin(g.uptime * 0.036)}")), [], "10000 ms divides 30000");
+same(check(wrap(dot({ rotate: "{g.uptime * 0.05}" })), { state }).find((f) => f.rule === "uptime-period").severity, "warning", "it is a warning");
+
+// --- what the engine leaves as written: a range or an ease beside a `$` or an `expr`, in a write-back place and in a read ---------
+const kept = (node) => errors(wrap(node)).map((f) => f.rule);
+same(kept({ type: "slider", id: "s", width: 60, height: 8, value: { $: "level", min: 0, max: 10 } }), [], "a slider's value keeps its range");
+same(kept({ type: "arc", id: "r", width: 40, height: 40, value: { $: "level", min: 0, max: 10 } }), [], "an arc's too");
+same(kept({ type: "label", id: "a", width: 60, text: { $: "level", min: 0, max: 99 } }), [], "a text keeps the range that holds its width");
+same(kept({ type: "box", id: "a", width: { expr: "level * 2", ease: "follow" }, height: 8 }), [], "a size keeps its ease");
+same(kept({ type: "polygon", id: "a", width: 10, height: 8, points: [[0, 0], [10, 0], [0, 10]], rotate: { expr: "level * 9", ease: "follow" } }), [], "and a rotation");
+same(kept({ type: "box", id: "a", width: { $: "level" }, height: 8 }), ["old-value-form"], "a `$` with nothing kept in a read is refused");
+const pressed = (checked) => errors(wrap({ type: "button", id: "t", width: 40, height: 20, checked }), { state: { on: 1, level: 3 } }).map((f) => f.rule);
+same(pressed({ $: "on" }), [], "a checked that names its key keeps the `$`");
+same(pressed({ $: "level", gt: 2 }), [], "and with the compare the engine left beside it");
+same(pressed({ expr: "level" }), ["old-value-form"], "an `expr` there is a read and is refused");
+const bound = (binding, child = { type: "label", id: "t", width: 40, text: "{name}" }) => wrap({ type: "col", id: "l", width: "fill", height: "fill", children: [{ type: "repeat", count: 2, binding, children: [child] }] });
+const boundState = { rows: [{ name: "a" }, { name: "b" }], level: 3 };
+same(errors(bound({ name: { $: "rows" } }), { state: boundState }).map((f) => f.rule), [], "a repeat's binding keeps the `$` that names its array");
+same(errors(bound({ name: { $: "rows" } }, { type: "box", id: "t", width: { $: "level" }, height: 8 }), { state: boundState }).map((f) => f.rule), ["old-value-form"], "a `$` beside it in a read is still refused");
+same(errors(bound({ name: { expr: "level" } }), { state: boundState }).map((f) => f.rule).includes("old-value-form"), true, "an `expr` entry is a read and is refused");
+
+// --- a list item's field and a global are names in a value, as they are in a key --------------------------------------------
+const rows = (node, extra = {}) => wrap({ type: "col", id: "l", width: "fill", height: "fill", each: { $: "rows" }, children: [node] }, extra);
+const listState = { rows: [{ name: "a", due: 1 }], "/night": 1, level: 3 };
+const pick = { classes: { a: { "border-width": 1 }, b: { "border-width": 2 } } };
+same(errors(rows({ type: "box", id: "r", width: 10, height: 6, class: "{.due == 1 ? 'a' : 'b'}" }, pick), { state: listState }), [], "a class picked by an item's field");
+same(errors(rows({ type: "box", id: "r", width: 10, height: 6, hidden: "{.due == 0}" }), { state: listState }), [], "a flag over an item's field");
+same(errors(rows({ type: "label", id: "n", width: 40, text: "{.name} ({.due * level})" }), { state: listState }), [], "a text of fields and keys");
+same(errors(wrap({ type: "box", id: "r", width: 10, height: 6, hidden: "{.due == 0}" }), { state: listState }).map((f) => f.rule), ["binding"], "an item field outside a list reads nothing");
+same(errors(wrap({ type: "box", id: "r", width: 10, height: 6, class: "{/night ? 'a' : 'b'}" }, pick), { state: listState }), [], "a global in a pick");
+same(errors(rows({ type: "box", id: "r", width: 10, height: 6, class: "{.due == 1 ? 'a' : 'b'}" }, pick), { state: listState }).length, 0, "one pick on a field does not refuse the other values");
+
+// --- one language, and a panel that does not announce it ------------------------------------------------------
+const gate = (features) => check(label("{temp}"), { state, manifest: { lumilang: 1, types: ["col", "label"], features } }).filter((f) => f.message.includes("inline_values"));
+same(gate(["mm"]).map((f) => [f.rule, f.severity, f.message]), [["capability", "error", "this panel does not announce `inline_values`: it would show every value in braces as written"]], "a panel without `inline_values` is refused, with its name");
+same(gate(["mm", "inline_values"]), [], "one that announces it is not");
+same(check(label("{temp}"), { state, manifest: { lumilang: 1, types: ["col", "label"] } }).filter((f) => f.message.includes("inline_values")), [], "a manifest that lists no features says nothing");
+same(errors(label({ $: "temp" }), { state }).map((f) => f.rule), ["old-value-form"], "an old form is refused whatever the panel announces");
+
+// --- a library's values ---------------------------------------------------------------------------------------
+const lib = (root, extra = {}) => ({ lumilang: 1, lib: "vals", version: "1.0.0", export: ["tile"], components: { tile: { params: { name: "Kitchen" }, root, example: { instance: {} } } }, ...extra });
+same(checkLibrary(lib({ type: "label", text: "{lit}" })).filter((f) => f.severity === "error"), [], "a library body holds values in braces");
+const libOld = checkLibrary(lib({ type: "label", text: { $: "lit" } })).filter((f) => f.severity === "error");
+same(libOld.map((f) => f.rule), ["old-value-form"], "its object forms are refused, once");
+ok(libOld[0].where.startsWith("vals@1.0.0 "), "at the library");
+same(checkLibrary(lib({ type: "label", text: "{lit" })).filter((f) => f.severity === "error").map((f) => f.rule), ["value-unclosed"], "and its braces must compile");
+
+// --- a document with a script ----------------------------------------------------------------------------------
+const scripted = check({ ...wrap({ type: "box", id: "a", width: 10, height: 10 }), script: "x = 1" }, { state });
+same(scripted.filter((f) => f.severity === "error").map((f) => [f.rule, f.message]),
+  [["script", "this document has a `script`: LumiLang documents carry no script; drive the screen from outside (state and events)"]], "a script is refused, with the owner's words, and only once");
+
+console.log(`value v5: ${n} checks`);

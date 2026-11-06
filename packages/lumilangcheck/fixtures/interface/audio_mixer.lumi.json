@@ -56,10 +56,8 @@
                 "width": "fill",
                 "height": "fill",
                 "binding": {
-                  "turn": {
-                    "_doc": "Degrees from twelve o'clock, -150..150: v's share of lo..hi over the 300 degree travel, less half of it. The skirt and the pointer rotate by it.",
-                    "expr": "(v - lo) * 300 / (hi - lo) - 150"
-                  }
+                  "_doc": "Degrees from twelve o'clock, -150..150: v's share of lo..hi over the 300 degree travel, less half of it. The skirt and the pointer rotate by it.",
+                  "turn": "{(v - lo) * 300 / (hi - lo) - 150}"
                 },
                 "children": [
                   {
@@ -83,7 +81,7 @@
                       { "radius": 35, "angle": 315 },
                       { "radius": 41, "angle": 337.5 }
                     ],
-                    "rotate": { "expr": "turn" },
+                    "rotate": "{turn}",
                     "style": { "fill-color": "surface-3" }
                   },
                   {
@@ -102,7 +100,7 @@
                   {
                     "type": "line",
                     "points": [[50, 8], [50, 42]],
-                    "rotate": { "expr": "turn" },
+                    "rotate": "{turn}",
                     "style": { "stroke-color": "accent", "stroke-width": "0.4mm" }
                   }
                 ]
@@ -177,9 +175,7 @@
         "width": "3mm",
         "height": "fill",
         "binding": {
-          "level": {
-            "expr": "clamp(floor((db + 8 * rand(floor(g.uptime / 100) + seed) + 22) / 4), 0, 10)"
-          }
+          "level": "{clamp(floor((db + 8 * rand(floor(g.uptime / 100) + seed) + 22) / 4), 0, 10)}"
         },
         "children": [
           {
@@ -188,9 +184,9 @@
             "children": [
               {
                 "type": "box",
-                "class": ["cell", { "expr": "level > i + 0", "else": "dim" }],
+                "class": ["cell", "{level > i + 0 ? '' : 'dim'}"],
                 "style": { "background-color": "ok" },
-                "at": { "x": 50, "y": { "expr": "95 - (i + 0) * 10" } }
+                "at": { "x": 50, "y": "{95 - (i + 0) * 10}" }
               }
             ]
           },
@@ -200,9 +196,9 @@
             "children": [
               {
                 "type": "box",
-                "class": ["cell", { "expr": "level > i + 7", "else": "dim" }],
+                "class": ["cell", "{level > i + 7 ? '' : 'dim'}"],
                 "style": { "background-color": "warn" },
-                "at": { "x": 50, "y": { "expr": "95 - (i + 7) * 10" } }
+                "at": { "x": 50, "y": "{95 - (i + 7) * 10}" }
               }
             ]
           },
@@ -212,9 +208,9 @@
             "children": [
               {
                 "type": "box",
-                "class": ["cell", { "expr": "level > i + 9", "else": "dim" }],
+                "class": ["cell", "{level > i + 9 ? '' : 'dim'}"],
                 "style": { "background-color": "danger" },
-                "at": { "x": 50, "y": { "expr": "95 - (i + 9) * 10" } }
+                "at": { "x": 50, "y": "{95 - (i + 9) * 10}" }
               }
             ]
           }
@@ -249,7 +245,7 @@
               {
                 "type": "vu_meter",
                 "id": "vu",
-                "db": { "expr": "fader.v + gain.v / 4 + xfade + /master.v" },
+                "db": "{fader.v + gain.v / 4 + xfade + /master.v}",
                 "seed": { "param": "seed" }
               }
             ]
@@ -277,7 +273,7 @@
             "label": "CH 1",
             "grow": 1,
             "seed": 11,
-            "xfade": { "expr": "-0.8 * max(xf, 0)" }
+            "xfade": "{-0.8 * max(xf, 0)}"
           },
           {
             "type": "channel_strip",
@@ -285,7 +281,7 @@
             "label": "CH 2",
             "grow": 1,
             "seed": 22,
-            "xfade": { "expr": "-0.8 * max(xf, 0)" }
+            "xfade": "{-0.8 * max(xf, 0)}"
           },
           {
             "type": "channel_strip",
@@ -293,7 +289,7 @@
             "label": "CH 3",
             "grow": 1,
             "seed": 33,
-            "xfade": { "expr": "0.8 * min(xf, 0)" }
+            "xfade": "{0.8 * min(xf, 0)}"
           },
           {
             "type": "channel_strip",
@@ -301,7 +297,7 @@
             "label": "CH 4",
             "grow": 1,
             "seed": 44,
-            "xfade": { "expr": "0.8 * min(xf, 0)" }
+            "xfade": "{0.8 * min(xf, 0)}"
           },
           {
             "type": "col",
@@ -323,9 +319,7 @@
                     "_doc": "The louder group, each through its side of the cross fade.",
                     "type": "vu_meter",
                     "id": "mix",
-                    "db": {
-                      "expr": "master.v + max(max(ch1.fader.v, ch2.fader.v) - 0.8 * max(xf, 0), max(ch3.fader.v, ch4.fader.v) + 0.8 * min(xf, 0))"
-                    },
+                    "db": "{master.v + max(max(ch1.fader.v, ch2.fader.v) - 0.8 * max(xf, 0), max(ch3.fader.v, ch4.fader.v) + 0.8 * min(xf, 0))}",
                     "seed": 7
                   }
                 ]

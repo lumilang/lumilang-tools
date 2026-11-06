@@ -5,8 +5,6 @@
     "class": "inner",
     "width": "6mm",
     "height": "6mm",
-    "checked": {
-      "expr": "on"
-    }
+    "checked": "{on}"
   }
 }

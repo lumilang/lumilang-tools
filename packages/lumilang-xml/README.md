@@ -10,3 +10,5 @@ const xml = jsonToXml(doc);
 
 - `toJsonOffset(conv, off)` / `toXmlOffset(conv, off)` map an offset between the two forms; `mapDiagnostics(conv, diagnostics)` moves JSON-ranged diagnostics onto the XML.
 - `parseXml(text)` the element tree and every error, earliest first; `printJson(v)` JSON text with its source map.
+
+A value is a string with its expressions in braces (FMT-29); an attribute holds it as written (`text="Temp {fixed(temp, 1)} °C"`, `hidden="{a == b}"`). `{` opens an object only as `{name=value …}` (`{$=level min=0 max=10}`); there is no `{key}` or `{= e}` spelling.

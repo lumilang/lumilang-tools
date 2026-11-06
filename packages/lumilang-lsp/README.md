@@ -8,7 +8,7 @@
 6. State names are checked, completed and shown on hover from `<name>.state.json` beside the document; the docs page sends its state, board and theme as a `lumilang/context` notification instead.
 7. Colour values come from `tokens.js`, display-fleet's `lumilang/theme.py json` table; `node tools/lumilang-lsp/test_lsp.mjs --write-tokens` there regenerates it after a theme change.
 8. LumiLang XML (`@lumilang/xml`'s `SPEC.md`): a document with languageId `xml` or a `.lumi.xml` name gets the same diagnostics, fixes, hover, colours and symbols at XML ranges, and element and attribute completion; give Neovim `[".*%.lumilang%.xml"] = "xml.lumilang"` and VS Code `**/*.lumi.xml` the same command.
-9. Inside an expression (a JSON `expr` string, XML's `{= ...}`) completion offers the state keys, repeat bindings and rule names (`i`, `g.uptime`, `progress`...) bound where it sits and the functions, with signature help and hover.
+9. Inside a kept JSON `expr` string completion offers the state keys, repeat bindings and rule names (`i`, `g.uptime`, `progress`...) bound where it sits and the functions, with signature help and hover.
 10. Inside a node's `style` (JSON, or XML's `style="bg: surface-3; radius: 2mm"`) keys and values complete and hover as a class's do; two quick fixes inline a class used by one node into its `style` and extract a `style` into a new class.
 11. `textDocument/semanticTokens/full` gives every word a class, the same for a construct in JSON and in XML; display-fleet's docs editor draws them itself (`docs/src/lib/semantic.js`, since @codemirror/lsp-client 6.3 has no semantic tokens) and colours its lexical layer from the same `docs/src/style.css` variables. The legend:
 
@@ -20,7 +20,7 @@
     | `type`                             | a node type: a `type` value, an XML element named by one        | `--hl-type`      |
     | `string`, `number`, `colour`       | a plain value; a number, boolean or unit; a colour token or hex | `--hl-string`, `--hl-number`, `--hl-colour` |
     | `class`, `label`, `event`          | a class name, an id or route end, a verb                        | `--hl-class`, `--hl-label`, `--hl-events` |
-    | `binding`, `operator`              | `$`/`expr` and an expression's quotes; XML's `{`, `{=`, `}`; an operator | `--hl-syntax` |
+    | `binding`, `operator`              | `$`/`expr` and an expression's quotes; XML's `{`, `}`; an operator | `--hl-syntax` |
     | `punctuation`                      | an expression's `(`, `)`, `,`; XML value brackets and separators | `--hl-punct`    |
     | `function`, `variable`, `parameter` | a function; a state name (`defaultLibrary`: a rule name); a repeat variable | `--hl-function`, `--hl-state` (`--hl-builtin`), `--hl-param` |
     | any, `unknown`                     | a name nothing binds there                                      | `--hl-unknown`, dotted underline |

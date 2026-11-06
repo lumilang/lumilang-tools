@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
-const doc = (swipe) => ({ lumilang: 1, id: "s", on: { swipe }, root: { type: "label", id: "l", text: { $: "page" } } });
+const doc = (swipe) => ({ lumilang: 1, id: "s", on: { swipe }, root: { type: "label", id: "l", text: "{page}" } });
 const errors = (d, opts) => check(d, opts).filter((f) => f.severity === "error").map((f) => `${f.rule}: ${f.message}`);
-const PAGE = { expr: "page >= 1 ? 0 : page + 1" };
-const man = (features) => ({ lumilang: 1, types: ["label"], actions: ["emit", "nav", "set"], features });
+const PAGE = "{page >= 1 ? 0 : page + 1}";
+const man = (features) => ({ lumilang: 1, types: ["label"], actions: ["emit", "nav", "set"], features: [...features, "inline_values"] });
 
 assert.deepEqual(errors(doc({ left: { emit: "page.next" } })), [], "the emit-only form is unchanged");
 assert.deepEqual(errors(doc({ left: { set: { page: PAGE }, emit: "page.next" }, right: { set: { page: 0 } } })), [],
@@ -13,13 +13,13 @@ assert.deepEqual(errors(doc({ left: { set: { page: PAGE }, emit: "page.next" }, 
 assert.deepEqual(errors(doc({ up: { set: { mode: "home", dim: true } } })), [], "a string and a boolean literal");
 
 for (const [swipe, why] of [[{ left: {} }, "an empty action"], [{ left: { set: {} } }, "an empty set"],
-  [{ left: { set: { page: { $: "x" } } } }, "a bound set value"], [{ left: { nav: "x", set: { page: 1 } } }, "nav"],
+  [{ left: { nav: "x", set: { page: 1 } } }, "nav"],
   [{ down: { set: { page: 1 } } }, "down"], [{ left: { set: { "Bad Key": 1 } } }, "a key that is no name"]]) {
   assert.ok(errors(doc(swipe)).some((e) => e.startsWith("schema")), `the schema refuses ${why}`);
 }
-assert.ok(errors(doc({ left: { set: { page: { expr: "page + i" } } } })).some((e) => e.includes("reads 'i', which has no value at the swipe")),
+assert.ok(errors(doc({ left: { set: { page: "{page + i}" } } })).some((e) => e.includes("reads 'i', which has no value at the swipe")),
   "a set expression reads only state");
-assert.ok(errors(doc({ left: { set: { page: { expr: "page +" } } } })).length, "a malformed set expression is refused");
+assert.ok(errors(doc({ left: { set: { page: "{page +}" } } })).length, "a malformed set expression is refused");
 assert.ok(errors(doc({ left: { set: { page: 1 }, emit: "sys.back" } })).some((e) => e.startsWith("swipe")),
   "the emit beside a set is held to UI-53");
 

@@ -115,7 +115,7 @@ export function house(pv = null) {
   const shell = [[WALL_L, FLOOR], [WALL_L, pyRound(roofY(WALL_L))], EAVE_L, APEX, EAVE_R, [WALL_R, pyRound(roofY(WALL_R))], [WALL_R, FLOOR]];
   const parts = [ln([[0, FLOOR], [100, FLOOR]], "h_dim"), ln(shell)];
   if (pv) {
-    const lit = ["h_pv", { expr: `${pv} > 0`, then: "h_s_warn", else: "h_s_muted" }];
+    const lit = ["h_pv", `{${pv} > 0 ? 'h_s_warn' : 'h_s_muted'}`];
     parts.push(ln([[8, pyRound(roofY(8)) - 3], [31, pyRound(roofY(31)) - 3]], lit));
     // Seams in the ground's colour cut the bar into modules.
     for (const x of [15, 23]) parts.push(ln([[x, pyRound(roofY(x)) - 6], [x + 2, pyRound(roofY(x))]], null, { style: { "stroke-color": "bg", "stroke-width": "0.3mm" } }));
@@ -155,7 +155,7 @@ export function document(id, stages, classes = {}, comment = "A house schematic 
 
 export function sun() {
   // Four strokes through the middle are eight rays once the ground's disc covers their crossing.
-  const rays = ln([{ radius: 46, angle: 0 }, { radius: 46, angle: 180 }], ["h_ink", "h_s_warn"], { rotate: { expr: "i * 45" } });
+  const rays = ln([{ radius: 46, angle: 0 }, { radius: 46, angle: 180 }], ["h_ink", "h_s_warn"], { rotate: "{i * 45}" });
   return titled("the sun", [rep(4, rays, "Four strokes through the centre: eight rays."),
     rect([50, 50], "66%", "66%", null, { "background-color": "bg", "border-radius": "10mm" }),
     rect([50, 50], "44%", "44%", null, { "background-color": "warn", "border-radius": "10mm" })]);
@@ -179,9 +179,9 @@ export function inverter() {
  * @param {number} [low] percent under which the fill turns warning
  */
 export function battery(soc, low = 20) {
-  const ink = { expr: `${soc} > ${low}`, then: "h_f_ok", else: "h_f_warn" };
+  const ink = `{${soc} > ${low} ? 'h_f_ok' : 'h_f_warn'}`;
   const fill = { type: "box", class: ink, width: "40%", style: { "border-radius": "0.3mm" },
-    height: { expr: `clamp(${soc}, 0, 100) * 0.68%` }, at: { x: 50, y: { expr: `90 - clamp(${soc}, 0, 100) * 0.34` } } };
+    height: `{clamp(${soc}, 0, 100) * 0.68%}`, at: { x: 50, y: `{90 - clamp(${soc}, 0, 100) * 0.34}` } };
   return titled("the battery", [rect([50, 10], "26%", "8%", null, { "background-color": "fg", "border-radius": "0.3mm" }),
     outlineBox([50, 56], "60%", "80%", "1mm"), fill]);
 }
@@ -266,17 +266,17 @@ export function link(id, a, b, p, ink, { steps = [0, 1.5, 3.5], ms = 1800, beat 
   const away = fwd ? "p > 0" : "p < 0";
   const n = steps.length;
   const run = `(ph * ${fmtG((beat * 100) / ms, 4)} + i * ${Math.floor(100 / n)}) % 100`;
-  const pos = { expr: `${away} ? ${run} : 100 - ${run}` };
+  const pos = `{${away} ? ${run} : 100 - ${run}}`;
   const gate = `abs(p) <= (${steps.slice(0, -1).map((s, k) => `i == ${k} ? ${fmtG(s)}`).join(" : ")} : ${fmtG(steps[steps.length - 1])})`;
-  const dot = { type: "box", class: ["h_dot", `h_f_${ink}`], hidden: { expr: gate }, at: across ? { x: pos, y: 50 } : { x: 50, y: pos } };
+  const dot = { type: "box", class: ["h_dot", `h_f_${ink}`], hidden: `{${gate}}`, at: across ? { x: pos, y: 50 } : { x: 50, y: pos } };
   const ends = across ? [[0, 50], [100, 50]] : [[50, 0], [50, 100]];
-  const track = ln(ends, ["h_dim", { expr: "p != 0", then: `h_s_${ink}` }]);
+  const track = ln(ends, ["h_dim", `{p != 0 ? 'h_s_${ink}' : ''}`]);
   const turn = across ? [0, 180] : [90, 270];
-  const chevron = ln([[30, 15], [75, 50], [30, 85]], ["h_ink", "h_chev", `h_s_${ink}`], { at: [50, 50], hidden: { expr: "p == 0" }, rotate: { expr: `${away} ? ${turn[0]} : ${turn[1]}` } });
+  const chevron = ln([[30, 15], [75, 50], [30, 85]], ["h_ink", "h_chev", `h_s_${ink}`], { at: [50, 50], hidden: "{p == 0}", rotate: `{${away} ? ${turn[0]} : ${turn[1]}}` });
   return note({
     type: "shapes", id, at: [pyRound((ax + bx) / 2), pyRound((ay + by) / 2)],
     width: across ? `${span}%` : thick, height: across ? thick : `${span}%`,
-    binding: { p: { expr: p }, ph: { expr: `(${p}) == 0 ? 0 : floor(g.uptime / ${beat})` } },
+    binding: { p: `{${p}}`, ph: `{(${p}) == 0 ? 0 : floor(g.uptime / ${beat})}` },
     children: [track, chevron, rep(n, dot, `${n} flow dots, shown by magnitude and moving with the sign.`)],
   }, `The ${ink} flow link ${id}: a track, a direction chevron and up to ${n} dots stepping every ${beat} ms while ${p} is not 0.`, "link");
 }
@@ -306,10 +306,13 @@ export function reading(value, unit, lo, hi, { step = 0.1, at = null, ...extra }
 // ---------------------------------------------------------------- heating ---
 // heatpump_house's pictograms and its pipe. Each fills its box to the bottom edge, so it stands on whatever its box stands on.
 
-/** A pictogram stroke in `ink` while `cond` holds, the plain line otherwise. @param {Node} cond @param {string} ink */
-export const lit = (cond, ink) => ["h_ink", { ...cond, then: `h_s_${ink}` }];
+/** The expression inside a value string's braces. @param {string} value */
+const bare = (value) => value.slice(1, -1);
 
-/** A panel radiator on two feet, for a box about 8:5; warm while `heating` (a condition) holds. @param {Node} heating */
+/** A pictogram stroke in `ink` while `cond` (a value in braces) holds, the plain line otherwise. @param {string} cond @param {string} ink */
+export const lit = (cond, ink) => ["h_ink", `{${bare(cond)} ? 'h_s_${ink}' : ''}`];
+
+/** A panel radiator on two feet, for a box about 8:5; warm while `heating` (a value in braces) holds. @param {string} heating */
 export function radiator(heating) {
   const warm = lit(heating, "heat");
   const fins = [20, 35, 50, 65, 80].map((x) => ln([[x, 20], [x, 66]], warm));
@@ -319,26 +322,26 @@ export function radiator(heating) {
 
 /**
  * A hot-water cylinder, for a box about 2:3: its warm layer stands as high as `temp` (a state key) lies between `lo` and `hi`,
- * solid while `charging` (a condition) holds.
- * @param {string} temp @param {number} lo @param {number} hi @param {Node} charging
+ * solid while `charging` (a value in braces) holds.
+ * @param {string} temp @param {number} lo @param {number} hi @param {string} charging
  */
 export function cylinder(temp, lo, hi, charging) {
   const level = `clamp((${temp} - ${lo}) / ${hi - lo}, 0.08, 1)`;
-  const layer = { type: "box", class: ["h_f_heat", { ...charging, else: "h_faint" }], style: { "border-radius": "0.8mm" }, width: "60%",
-    height: { expr: `${level} * 78%` }, at: { x: 50, y: { expr: `88 - ${level} * 39` } } };
+  const layer = { type: "box", class: ["h_f_heat", `{${bare(charging)} ? '' : 'h_faint'}`], style: { "border-radius": "0.8mm" }, width: "60%",
+    height: `{${level} * 78%}`, at: { x: 50, y: `{88 - ${level} * 39}` } };
   return titled("the hot-water cylinder", [layer, outlineBox([50, 48], "90%", "92%", "1.6mm"), ...[28, 72].map((x) => ln([[x, 94], [x, 100]]))]);
 }
 
 /**
  * An outdoor unit, for a 4:3 box: `running` (an expression, 0 or 1) turns the fan off `g.uptime` in steps of `fanMs`, and frost lies
- * over it unless `thawed` (a flag) holds.
- * @param {string} running @param {Node} thawed @param {number} [fanMs] ms per twelfth of a turn
+ * over it unless `thawed` (a flag in braces) holds.
+ * @param {string} running @param {string} thawed @param {number} [fanMs] ms per twelfth of a turn
  */
 export function heatPump(running, thawed, fanMs = 150) {
   const fan = { at: [36, 46], width: "48%", height: "64%" };
   // a twelfth of a turn at a time: the group repaints when the blades move, not every frame
-  const blade = ln([[50, 50], [50, 10]], undefined, { rotate: { expr: `i * 120 + (${running}) * floor(g.uptime / ${fanMs}) * 30` }, ...fan });
-  const ice = ln([[50, 0], [50, 100]], ["h_ink", "h_s_cool"], { rotate: { expr: "i * 60" }, hidden: thawed, ...fan });
+  const blade = ln([[50, 50], [50, 10]], undefined, { rotate: `{i * 120 + (${running}) * floor(g.uptime / ${fanMs}) * 30}`, ...fan });
+  const ice = ln([[50, 0], [50, 100]], ["h_ink", "h_s_cool"], { rotate: "{i * 60}", hidden: thawed, ...fan });
   const ring = rect(fan.at, fan.width, fan.height, null, { "border-color": "fg", "border-width": STROKE["stroke-width"], "border-radius": "10mm" });
   return titled("the outdoor unit", [outlineBox([50, 46], "98%", "88%"), ring,
     rep(3, blade, "Three fan blades, turning in steps while the unit runs."), rep(3, ice, "Three frost strokes, shown until the unit has thawed."),
@@ -349,7 +352,7 @@ export function heatPump(running, thawed, fanMs = 150) {
  * Water moving through stage `points`, one widget: the pipe in `ink` (a class reference) and `dots` on it that hop a fifth of their
  * spacing at a time, `rate` (a state expression) hops a second, so the group repaints a few times a second and not every frame.
  * Gone while `still` holds: draw the resting track under it.
- * @param {number[][]} points @param {*} ink @param {string} rate @param {Node} still @param {number} [dots] @param {number} [steps]
+ * @param {number[][]} points @param {*} ink @param {string} rate @param {string} still @param {number} [dots] @param {number} [steps]
  * @returns {Node}
  */
 export function pipe(points, ink, rate, still, dots = 3, steps = 5) {
@@ -366,11 +369,11 @@ export function pipe(points, ink, rate, still, dots = 3, steps = 5) {
       const arm = a === b ? String(a) : `${a} + (${along} - ${fmtG(start, 3)}) * ${fmtG((b - a) / (ends[k] - start), 4)}`;
       arms = k === run.length - 1 ? arm : `${along} < ${fmtG(ends[k], 3)} ? ${arm} : ${arms}`;
     }
-    return /^-?\d+(\.\d{1,2})?$/.test(arms) ? Number(arms) : { expr: arms };   /* a straight run's fixed axis is a number */
+    return /^-?\d+(\.\d{1,2})?$/.test(arms) ? Number(arms) : `{${arms}}`;   /* a straight run's fixed axis is a number */
   };
   // its own millimetre, not h_dot's: a pipe's dot stays one size while the link's grows on the wide panel
   const dot = rect({ x: place(0), y: place(1) }, "1mm", "1mm", null, { "background-color": "fg", "border-radius": "2mm" });
-  return note({ type: "shapes", width: "100%", height: "100%", hidden: still, binding: { hop: { expr: `floor(g.uptime * (${rate}) / 1000) % ${steps} / ${steps}` } },
+  return note({ type: "shapes", width: "100%", height: "100%", hidden: still, binding: { hop: `{floor(g.uptime * (${rate}) / 1000) % ${steps} / ${steps}}` },
     children: [ln(points, ["h_pipe", ink]), rep(dots, dot, `${dots} water dots hopping along the pipe.`)] },
   `Water moving along a pipe of ${points.length} points: ${dots} dots hopping at ${rate} a second, gone while the pipe stands still.`, "link");
 }

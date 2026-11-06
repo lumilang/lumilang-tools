@@ -14,7 +14,7 @@ import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
-import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
+import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js";
 import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, libDefinition, paramNames } from "./components.js";
 import { visible } from "@lumilang/check/lumilanglib";
 import { ownClasses } from "@lumilang/check/lumilangwalk";
@@ -278,7 +278,7 @@ export function serve(connection, { readState = () => null, findLibs = () => [],
   connection.onCompletion(on((doc, p, c) => (isXml(doc) ? xmlComplete(doc, p.position, c)
     : ['"', undefined].includes(p.context?.triggerCharacter) ? complete(doc, p.position, c) : null)));
   connection.onSignatureHelp(on((doc, p) => {
-    const at = isXml(doc) ? xmlExprAt(doc, p.position) : jsonExprAt(doc, p.position);
+    const at = isXml(doc) ? null : jsonExprAt(doc, p.position);   // a value string has no signature help yet (#306)
     return at && exprSignature(at);
   }));
   connection.languages.semanticTokens.on(on((doc, p, c) => {

@@ -3,9 +3,7 @@ import { CompletionItemKind, DiagnosticSeverity, MarkupKind } from "vscode-langu
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { lumilangSchema } from "@lumilang/check";
 import { describe, propertiesAt } from "@lumilang/check/schemacheck";
-import { exprSiteAt } from "@lumilang/check/lumilangwalk";
-import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, xmlWords, XmlError } from "@lumilang/xml";
-import { exprComplete } from "./expr.js";
+import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "@lumilang/xml";
 import { componentDoc } from "./components.js";
 import { PLACEMENT } from "@lumilang/check/lumilangexpand";
 
@@ -49,7 +47,7 @@ export function xmlDiagnose(doc, c, diagnose) {
   }
   const back = (r) => backRange(doc, x, r);
   return diagnose(x.json, c).map((d) => ({
-    ...d, message: xmlWords(d.message), range: d.range && back(d.range),
+    ...d, message: d.message, range: d.range && back(d.range),
     relatedInformation: d.relatedInformation?.map((r) => ({ ...r, location: { ...r.location, range: back(r.location.range) } })),
     data: d.data?.fixes ? { fixes: d.data.fixes.filter((f) => tokenFix(x.json, f))
       .map((f) => ({ ...f, edits: f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) })) })) } : d.data,
@@ -195,43 +193,7 @@ function styleComplete(text, off, t, edit) {
 const ENTITY = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 export const decode = (s) => s.replace(/&(lt|gt|amp|quot|apos);/g, (_, e) => ENTITY[e]);
 
-/* The expression a document typed so far converts to: as it is, else closed at the cursor. */
-function convertAround(text, off) {
-  for (const patch of ["", "0}", "0"]) {
-    try {
-      return xmlToJson(text.slice(0, off) + patch + text.slice(off));
-    } catch (e) {
-      if (!(e instanceof XmlError)) throw e;
-    }
-  }
-  return null;
-}
-
-/** The cursor inside an attribute's `{= ...}`: `{src, k, site, edit(a)}` as expr.js's jsonExprAt, the source up to the cursor; else null. */
-export function xmlExprAt(doc, position) {
-  const text = doc.getText();
-  const off = doc.offsetAt(position);
-  const t = tagAt(text, off);
-  const open = t?.kind === "value" ? text.lastIndexOf("{=", off - 1) : -1;
-  if (open < 0 || open < t.from || /[;}]/.test(decode(text.slice(open + 2, off)))) return null;
-  let start = open + 2;
-  while (start < off && " \t\n".includes(text[start])) start++;
-  const src = decode(text.slice(start, off));
-  return {
-    src, k: src.length,
-    // The typed word has no entity in it, so its characters are the text's.
-    edit: (a) => ({ start: doc.positionAt(off - (src.length - a)), end: position }),
-    get site() {
-      const conv = convertAround(text, off);
-      const hit = conv && [...conv.map].find(([p, e]) => p.endsWith("/expr") && e.value[0] <= start && start <= e.value[1]);
-      return hit ? exprSiteAt(conv.json, hit[0].split("/").slice(1, -1).map((s) => (/^\d+$/.test(s) ? Number(s) : s))) : null;
-    },
-  };
-}
-
 export function xmlComplete(doc, position, c = {}) {
-  const inExpr = xmlExprAt(doc, position);
-  if (inExpr) return exprComplete(inExpr, c);
   const text = doc.getText();
   const off = doc.offsetAt(position);
   const t = tagAt(text, off);
