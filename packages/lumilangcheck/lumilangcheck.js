@@ -19,6 +19,8 @@ import { explainTokens, schemaFor } from "./themecontract.js";
 import { unfence } from "./unfence.js";
 import { VALUE_LIMITS } from "./fvalue.js";
 import { lowerValues, oldValueForms } from "./valuesyntax.js";
+/** A document with every value string written in the wire form the checks read (`{doc, problems, warnings, changed, spans, alias}`: `doc` is the same object when nothing changed), for a caller that runs one check on a document's values as written. `lowerValues(doc, state = null)`: `state` tells a text key from a number. check() calls it itself. */
+export { lowerValues };
 
 export { lumilangSchema, globalsData, motionData, themeContract, unfence };
 

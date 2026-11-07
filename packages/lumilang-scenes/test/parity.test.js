@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { dropNotes } from "@lumilang/check/lumilangwalk";
+import * as components from "../src/components.js";
+import * as house from "../src/house.js";
 import { fmtG, pyRound, rng } from "../src/num.js";
 import { CASES } from "./parity-cases.js";
 
@@ -29,4 +31,16 @@ test("fmtG and pyRound agree with Python on the recorded values", () => {
 test("the recorded values are the ones the rng makes (the fixture can be re-recorded)", () => {
   const r = rng(20261001);
   assert.equal(fixture.numbers.values[0], Number(((r() - 0.5) * 2000).toPrecision(12)));
+});
+
+/* The comparison has teeth: each case's call with one argument moved is a different document, so a helper that ignored that argument would be caught. */
+test("a moved argument changes the output of the case it belongs to", () => {
+  const moved = {
+    tank_default: () => components.tank({ value: "lvl", capacity: 4 }),
+    tile_hidden: () => house.tile(house.sun(), [8, 11], { cls: "h_sky", hidden: "{x <= 1}" }),
+    pipe_three: () => house.pipe([[26, 82], [26, 72]], "h_s_heat", "flow_rate / 4", "{p == 1}"),
+    heating_pictograms: () => [house.radiator("{r_heating == 2}"), house.cylinder("dhw", 20, 60, "{boost > 0}"), house.heatPump("action != 0", "{action != 3}", 150)],
+    link_across_fwd: () => house.link("l1", [17, 29], [17, 55], "pv_power", "cool"),
+  };
+  for (const [name, call] of Object.entries(moved)) assert.notEqual(text(dropNotes(call())), text(fixture.cases[name]), name);
 });

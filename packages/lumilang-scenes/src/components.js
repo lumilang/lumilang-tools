@@ -88,9 +88,9 @@ export function tank({ value, w, h, capacity = 1.0, points = 8, amplitude = 4, p
   if (!(capacity > 0) || capacity > 1e6) throw new ParamError("param_invalid", `tank: capacity is ${capacity}; the range is above 0 to 1000000.`, "capacity");
   if (!Number.isInteger(periodMs) || periodMs < 150 || periodMs > 60000) throw new ParamError("param_invalid", `tank: period_ms is ${periodMs}; the range is 150..60000.`, "periodMs");
   const spread = Math.floor(360 / Math.max(points - 1, 1));
-  const xExpr = "i/(total-1)*100";
+  const xExpr = "i / (total - 1) * 100";
   const levelPct = 100 / capacity;
-  const yExpr = `100% - ${value}*${fmtG(levelPct)}% - ${amplitude}%*sin(progress*360 + i*${spread})`;
+  const yExpr = `100% - ${value} * ${fmtG(levelPct)}% - ${amplitude}% * sin(progress * 360 + i * ${spread})`;
   const wavePoints = [
     [0, 100],
     { repeat: { count: points, x: `{${xExpr}}`, y: `{${yExpr}}`, period: periodMs } },
