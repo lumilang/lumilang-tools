@@ -8,6 +8,7 @@ import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
 import { styleHome } from "./components.js";
 import { funcDoc } from "./expr.js";
 import { isStyleDecl, isStyleRef, plain, strOffset } from "./tree.js";
+import { UNIT_DOCS, VALUE_FUNC_DOCS, braces, isValue, valueSites, wordAt } from "./value.js";
 
 const cubic = (u, p1, p2) => 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3;
 /* LVGL's lv_cubic_bezier: y at the u where x(u) = t. */
@@ -152,15 +153,42 @@ function groupValueAt(data, path, name) {
   return found;
 }
 
-function valueDoc(c, name, group) {
+/* `asKey`: a word of a value string that is no call, so a key by the name of a function is a key. */
+function valueDoc(c, name, group, asKey = false) {
   if (isRuleName(name)) return `\`${name}\`: ${EXPR_RULE_NAMES[name]}`;
-  if (isExprFunc(name)) return funcDoc(name);
-  if (group) return `**${name}**: computed once per update by its \`shapes\` group from \`${group.expr ?? group.$ ?? JSON.stringify(group)}\`${group.ease ? ", eased" : ""}`;
+  if (!asKey && isExprFunc(name)) return funcDoc(name);
+  if (group) return `**${name}**: computed once per update by its \`shapes\` group from \`${typeof group === "string" ? group : group.expr ?? group.$ ?? JSON.stringify(group)}\`${group.ease ? ", eased" : ""}`;
   const shown = (v) => { const s = JSON.stringify(v); return s.length > 120 ? `${s.slice(0, 117)}...` : s; };
   const over = bindingOf(c.data, name);
   if (over) return `**${name}**: a repeat binding over \`${over}\`${c.state && over in c.state ? ` = \`${shown(c.state[over])}\`` : ""}`;
   if (!c.state) return `**${name}**: no state is known for this document`;
   return name in c.state ? `**${name}** = \`${shown(c.state[name])}\`` : `**${name}** is not in the state`;
+}
+
+/* The word of a value string under the cursor: a key, a function, a unit, or the class a quoted text names. */
+function valueStringDoc(h) {
+  const s = h.value;
+  let k = 0;
+  while (k < s.length && strOffset(h.c.text, h.node, k + 1) <= h.offset) k++;
+  const w = braces(s).map((b) => wordAt(b, k)).find(Boolean);
+  if (!w) return null;
+  const word = s.slice(w.at, w.end);
+  if (w.type === "call") return Object.hasOwn(VALUE_FUNC_DOCS, word) ? funcDoc(word, VALUE_FUNC_DOCS) : null;
+  if (w.type === "name") {
+    const group = valueSites(h.c.data).get(JSON.stringify(h.path))?.scope.shapes?.has(word) ? groupValueAt(h.c.data, h.path, word) : undefined;
+    return valueDoc(h.c, word, group, true);
+  }
+  if (w.type === "number") {
+    const [, amount, unit] = /^([\d.]*)(.*)$/.exec(word);
+    if (!Object.hasOwn(UNIT_DOCS, unit)) return null;
+    const dpi = unit === "mm" && h.c.board?.dpi;
+    return dpi ? `**${amount} mm** = ${Math.round((parseFloat(amount) * dpi) / 25.4)} px on this board (${dpi} dpi)` : `**${word}**: ${UNIT_DOCS[unit]}`;
+  }
+  if (w.type === "string" && isStyleRef(h.path)) {
+    const name = word.slice(1, -1), home = h.c.data && styleHome(h.c.data, h.path, name);
+    return home && styleDoc(name, home.body, themeOf(h.c.theme), home.owner);
+  }
+  return null;
 }
 
 function exprName(c, str, offset, points) {
@@ -235,6 +263,7 @@ const VALUE_HOVERS = [
     const site = name && h.c.data && exprSiteAt(h.c.data, h.path.slice(0, -1));
     return name && valueDoc(h.c, name, site?.scope.shapes?.has(name) ? groupValueAt(h.c.data, h.path, name) : undefined);
   }],
+  [(h) => h.key !== "expr" && isValue(h.value), valueStringDoc],
   [(h) => COLOUR_KEYS.has(h.key) && isColour(h.value), (h) => colourDoc(h.value, themeOf(h.c.theme))],
   [(h) => isStyleRef(h.path) && typeof h.value === "string", (h) => {
     const home = h.c.data && styleHome(h.c.data, h.path, h.value);

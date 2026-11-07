@@ -30,6 +30,9 @@ export const bodyOf = (path) => (path[0] === "components" && typeof path[1] === 
 /** The names a node's `type` may take for a component: the document's own and its libraries' as written. */
 export const componentNames = (data, libs = []) => [...Object.keys(isObj(data?.components) ? data.components : {}), ...visible(data, libs).components.keys()];
 
+/** The style names a class read at `path` may take: its component's own, the document's and its libraries'. */
+export const styleNames = (path, data, libs = []) => [...Object.keys(ownClasses(data.components?.[bodyOf(path)])), ...Object.keys(data.classes || {}), ...visible(data, libs).classes.keys()];
+
 /** Where style `name`, read at `path`, is defined: its component's own, else the document's; `{owner, body, at}` or null. */
 export function styleHome(data, path, name) {
   const comp = bodyOf(path);

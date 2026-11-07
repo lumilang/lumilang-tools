@@ -5,6 +5,8 @@ import { lumilangSchema } from "@lumilang/check";
 import { describe, propertiesAt } from "@lumilang/check/schemacheck";
 import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "@lumilang/xml";
 import { componentDoc } from "./components.js";
+import { exprComplete, exprIn } from "./expr.js";
+import { isValue, pointerSegs } from "./value.js";
 import { PLACEMENT } from "@lumilang/check/lumilangexpand";
 
 export const isXml = (doc) => doc.languageId === "xml" || doc.uri.endsWith(".lumi.xml");
@@ -193,7 +195,36 @@ function styleComplete(text, off, t, edit) {
 const ENTITY = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 export const decode = (s) => s.replace(/&(lt|gt|amp|quot|apos);/g, (_, e) => ENTITY[e]);
 
+/** The cursor inside the braces of an attribute's or an element's value string: `exprIn`'s answer for the string of the document it converts to (as typed, else with the brace closed at the cursor), ranges in the XML; else null. */
+export function xmlExprAt(doc, position) {
+  const text = doc.getText();
+  const off = doc.offsetAt(position);
+  const t = tagAt(text, off);
+  const from = t ? (t.kind === "value" ? t.from : off) : text.lastIndexOf(">", off - 1) + 1;   // an attribute's value, or the text of an element
+  if (!text.slice(from, off).includes("{")) return null;
+  for (const patch of ["", "}", "'}"]) {
+    let conv;
+    try {
+      conv = xmlToJson(text.slice(0, off) + patch + text.slice(off));
+    } catch (e) {
+      if (!(e instanceof XmlError)) throw e;
+      continue;
+    }
+    for (const [pointer, { chars }] of conv.map) {
+      const value = chars && pointerSegs(pointer).reduce((v, seg) => v?.[seg], conv.json);
+      if (!isValue(value) || off < chars[0] || off > chars[chars.length - 1]) continue;
+      const k = chars.findIndex((c) => c >= off);   // the characters before the cursor, entities counting one
+      const at = exprIn({ value, k: k < 0 ? value.length : k, path: pointerSegs(pointer), data: () => conv.json,
+        at: (i) => ({ start: doc.positionAt(chars[Math.min(i, chars.length - 1)]), end: position }) });
+      if (at) return at;
+    }
+  }
+  return null;
+}
+
 export function xmlComplete(doc, position, c = {}) {
+  const inExpr = xmlExprAt(doc, position);
+  if (inExpr) return exprComplete(inExpr, c);
   const text = doc.getText();
   const off = doc.offsetAt(position);
   const t = tagAt(text, off);

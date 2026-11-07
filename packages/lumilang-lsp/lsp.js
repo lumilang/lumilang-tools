@@ -14,10 +14,9 @@ import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
-import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose } from "./xml.js";
-import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, libDefinition, paramNames } from "./components.js";
+import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
+import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, libDefinition, paramNames, styleNames } from "./components.js";
 import { visible } from "@lumilang/check/lumilanglib";
-import { ownClasses } from "@lumilang/check/lumilangwalk";
 import { formatJson, formatXml } from "@lumilang/format";
 
 // The pieces a host that checks without a connection (an MCP server) calls directly.
@@ -56,10 +55,7 @@ function documentNames(path, tree, data, c) {
     const bindings = [...nodes(tree)].flatMap(([n]) => (val(n, "binding")?.children || []).map((p) => p.children[0].value));
     return [...Object.keys(c.state || {}), ...bindings];
   }
-  if (isStyleRef(path)) {
-    const own = Object.keys(ownClasses(data.components?.[bodyOf(path)]));
-    return [...own, ...Object.keys(data.classes || {}), ...visible(data, c.libs).classes.keys()];
-  }
+  if (isStyleRef(path)) return styleNames(path, data, c.libs);
   if (path[0] === "use" && (path.length === 2 || path[2] === "lib")) {   // @req FMT-5
     return (c.libs || []).flatMap((l) => [`${l.lib}@${l.version.split(".")[0]}`, `${l.lib}@${l.version}`]);
   }
@@ -253,7 +249,7 @@ export function serve(connection, { readState = () => null, findLibs = () => [],
   connection.onInitialize(() => ({
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
-      completionProvider: { triggerCharacters: ['"', "<", "."] },
+      completionProvider: { triggerCharacters: ['"', "<", ".", "{"] },
       signatureHelpProvider: { triggerCharacters: ["(", ","] },
       semanticTokensProvider: { legend: LEGEND, full: true },
       hoverProvider: true, documentSymbolProvider: true, colorProvider: true, documentFormattingProvider: true, definitionProvider: true,
@@ -274,11 +270,11 @@ export function serve(connection, { readState = () => null, findLibs = () => [],
     const doc = docs.get(uri);
     if (doc) publish(doc);
   });
-  // "<" and "." are XML's triggers; in JSON they would pop the list up inside "1.5mm".
+  // "<" and "." are XML's triggers; in JSON they would pop the list up inside "1.5mm", and a "{" only inside a value string.
   connection.onCompletion(on((doc, p, c) => (isXml(doc) ? xmlComplete(doc, p.position, c)
-    : ['"', undefined].includes(p.context?.triggerCharacter) ? complete(doc, p.position, c) : null)));
+    : ['"', undefined].includes(p.context?.triggerCharacter) || (p.context?.triggerCharacter === "{" && jsonExprAt(doc, p.position)) ? complete(doc, p.position, c) : null)));
   connection.onSignatureHelp(on((doc, p) => {
-    const at = isXml(doc) ? null : jsonExprAt(doc, p.position);   // a value string has no signature help yet (#306)
+    const at = isXml(doc) ? xmlExprAt(doc, p.position) : jsonExprAt(doc, p.position);
     return at && exprSignature(at);
   }));
   connection.languages.semanticTokens.on(on((doc, p, c) => {

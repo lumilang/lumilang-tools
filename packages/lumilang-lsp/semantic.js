@@ -5,11 +5,13 @@
 import { parse, parseTree } from "jsonc-parser";
 import { STYLE_KEYS } from "@lumilang/check";
 import { isExprFunc, isRuleName, lexExpr } from "@lumilang/check/lumiexpr";
+import { classResults, compileValue } from "@lumilang/check/fvalue";
 import { EVENT_KEYS, LAYOUT_KEYS } from "@lumilang/check/lumilangnames";
 import { docExprs, nodeSegs } from "@lumilang/check/lumilangwalk";
 import { parseXml, toXmlOffset } from "@lumilang/xml";
 import { isColour } from "./colour.js";
 import { isStyleDecl, isStyleRef, nodes, strOffset } from "./tree.js";
+import { VALUE_FUNC_DOCS, braces, isValue, valueSites } from "./value.js";
 import { convert, decode } from "./xml.js";
 
 export const LEGEND = {
@@ -51,6 +53,38 @@ function exprTokens(text, str, site, c, out) {
   out.push(tok(str.offset, str.offset + 1, ["binding"], { quote: true }), tok(str.offset + str.length - 1, str.offset + str.length, ["binding"], { quote: true }));
 }
 
+/* A value string's words: its text, the braces round each expression, and the expression's own words (a class value's quoted texts are style names where it compiles).
+ * The quotes of the JSON string go with the braces when the string starts or ends with one. */
+function valueTokens(text, str, site, c, out, isClass) {
+  const s = str.value, at = (k) => strOffset(text, str, k);
+  const compiled = isClass ? compileValue(s) : null;
+  const lits = compiled?.kind === "ok" ? classResults(compiled.ast).literals : [];
+  const plain = (a, b) => { if (b > a) out.push(tok(at(a), at(b), ["string"])); };
+  let from = 0;
+  const regions = braces(s);
+  for (const b of regions) {
+    plain(from, b.open);
+    out.push(tok(at(b.open), at(b.open + 1), ["binding"]));
+    for (const t of b.tokens) {
+      const word = s.slice(t.at, t.end);
+      const lit = t.type === "string" && lits.find((l) => t.at < l.at && l.end < t.end);
+      if (lit) {
+        out.push(tok(at(t.at), at(lit.at), ["string"]), tok(at(lit.at), at(lit.end), ["class"]), tok(at(lit.end), at(t.end), ["string"]));
+        continue;
+      }
+      const kind = t.type === "call" ? ["function", Object.hasOwn(VALUE_FUNC_DOCS, word) ? "defaultLibrary" : "unknown"]
+        : t.type === "name" ? exprName(word, site, c) : t.type === "string" ? ["string"] : word === "!" ? ["operator"] : EXPR_KIND[t.type];
+      if (kind) out.push(tok(at(t.at), at(t.end), kind));
+    }
+    if (b.close !== null) out.push(tok(at(b.close), at(b.close + 1), ["binding"]));
+    from = b.close === null ? s.length : b.close + 1;
+  }
+  plain(from, s.length);
+  const edge = (a, b, braced) => out.push(tok(a, b, [braced ? "binding" : "string"], { quote: true }));
+  edge(str.offset, str.offset + 1, s.startsWith("{"));
+  edge(str.offset + str.length - 1, str.offset + str.length, regions.at(-1)?.close === s.length - 1);
+}
+
 /* A `$` binding: an item field, a repeat variable in scope, or a state key; `each` and a repeat's `binding` read the state only. */
 function bindingKind(path, value, scope, c) {
   if (value.startsWith(".")) return ["property"];
@@ -89,9 +123,11 @@ function tokensOf(text, c) {
   const data = parse(text, [], { allowTrailingComma: true });
   const scopes = new Map([...nodes(tree, data)].map(([n, scope]) => [n.offset, scope]));
   const sites = new Map([...docExprs(data)].map((s) => [JSON.stringify([...nodeSegs(s.path), ...s.property]), s]));
+  const placed = valueSites(data);
   const out = [];
   const scalar = (v, at, key, scope) => {
-    if (v.type === "string") out.push(tok(v.offset + 1, v.offset + v.length - 1, stringKind(at, key, v.value, scope, c), { quoted: true }));
+    if (v.type === "string" && isValue(v.value)) valueTokens(text, v, placed.get(JSON.stringify(at)) ?? { scope: scope ?? { bindings: new Map() }, names: new Set(), state: true }, c, out, isStyleRef(at));
+    else if (v.type === "string") out.push(tok(v.offset + 1, v.offset + v.length - 1, stringKind(at, key, v.value, scope, c), { quoted: true }));
     else out.push(tok(v.offset, v.offset + v.length, ["number"]));
   };
   const visit = (n, path, scope) => {
