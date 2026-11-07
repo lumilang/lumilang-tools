@@ -136,6 +136,34 @@ same([compileValue("{0}").size, compileValue("{1.5}").size, compileValue("{0.1}"
   ok(lumilangcheck.lowerValues(plain).doc === plain, "a document without a value string comes back as the same object");
 }
 
+// --- what lowering keeps for the rules that read a class and a size ----------------------------------------------------
+{
+  const cls = "c {round(hr) == 3 ? 'on' : ''}";
+  const scrub = { type: "box", id: "s", width: "40mm", height: "8mm", drag: { x: { set: "hr", min: 0, max: 100, step: 1 } } };
+  const drag = (node) => check({ lumilang: 1, id: "t", classes: { c: {}, on: {} }, root: { type: "col", children: [scrub, node] } }, { state: { hr: 1 } })
+    .filter((f) => f.rule === "drag" && /^`class` reads 'hr', which a drag writes/.test(f.message));
+  same(drag({ type: "box", class: cls }).length, 1, "a class template that reads a key a finger writes is warned: the drag rule sees `hr`");
+  same(drag({ type: "box", class: ["c", "{hr > 1 ? 'on' : ''}"] }).length, 1, "a pick in a list, as before");
+  same(drag({ type: "shapes", children: [{ type: "box", class: cls, at: [50, 50], width: 4, height: 4 }] }).length, 0, "inside shapes a picked class patches: no warning");
+  same(drag({ type: "box", class: "c {other}" }).length, 0, "another key is not warned");
+  const lowered = (node, state = { hr: 1, mode: "heat" }) => lumilangcheck.lowerValues({ lumilang: 1, id: "t", root: { type: "col", children: [node] } }, state).doc.root.children[0].class;
+  same(lowered({ type: "box", class: cls }), { expr: "hr" }, "the lowered class keeps the keys it reads, a condition with no branch");
+  same(lowered({ type: "box", class: "c {1 + 1}" }), undefined, "a class that reads nothing is no condition");
+  same(lowered({ type: "box", class: "{mode}" }), undefined, "nor is a key the state says is text");
+  same(lowered({ type: "box", class: "{hr > 1 ? 'a' : 'b'}" }), { expr: "hr", then: "a", else: "b" }, "a pick is unchanged");
+
+  const size = (width) => check({ lumilang: 1, id: "s", root: { type: "box", width: 100, height: 100, children: [{ type: "box", width, height: 20 }] } }, { state: { level: 1 } }).filter((f) => f.severity === "error");
+  const inside = size("{max(level * 1%, 2mm)}");
+  same(inside.length, 1, "a percent inside a function in a bound width is refused");
+  ok(/^`1%` is inside a function in a `width` expression/.test(inside[0].message), inside[0].message);
+  same(size("{min(max(level, 1), 5) * 2%}"), [], "a percent beside the function is the parent's");
+  same(size("{level * 1% + 2mm}"), [], "and beside a unit");
+  same(size("{abs(level) * 3%}"), [], "the function's own argument holds none");
+  same(size("{clamp(level, 0, 3%)}").length, 1, "any call, any argument");
+  const wire = (width) => lumilangcheck.lowerValues({ lumilang: 1, id: "s", root: { type: "box", width, height: 20 } }, { level: 1 }).doc.root.width;
+  same([wire("{max(level * 1%, 2mm)}"), wire("{level * 1%}")], [{ expr: "level + abs(1%) + 2mm" }, { expr: "level + 1%" }], "the call is kept around the percent in it, and only there");
+}
+
 // --- the value in a document, as the checks that follow read it -----------------------------------------------
 const wrap = (node, extra = {}) => ({ lumilang: 1, id: "t", ...extra, root: { type: "col", width: "fill", height: "fill", children: [node] } });
 const state = { temp: 21.5, mode: "heat", level: 7, on: 1, open: 0, home: 3, people: 4 };

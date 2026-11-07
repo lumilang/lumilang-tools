@@ -27,6 +27,7 @@ const WRITERS = new Set(["slider", "toggle", "arc", "input"]);
 export function readsOf(ast) {
   const num = new Set(), any = new Set(), rules = new Set(), units = new Set(), at = new Map();
   const note = (name, node) => { if (!at.has(name)) at.set(name, { at: node.nameAt ?? node.at, end: node.nameEnd ?? node.end }); };
+  let calls = 0;   // the function calls a unit literal sits inside: the checks that follow keep a `%` in a function apart from one beside it
   (function walk(n, ctx) {
     if (!n || typeof n !== "object") return;
     switch (n.t) {
@@ -34,10 +35,10 @@ export function readsOf(ast) {
       case "has": any.add(n.name); note(n.name, n); return;
       case "i": case "total": rules.add(n.t); note(n.t, n); return;
       case "tick": rules.add("g.uptime"); note("g.uptime", n); return;
-      case "num": if (n.unit === "mm" || n.unit === "%") units.add(`${n.value}${n.unit}`); return;
+      case "num": if (n.unit === "mm" || n.unit === "%") units.add(calls && n.unit === "%" ? `abs(${n.value}%)` : `${n.value}${n.unit}`); return;
       case "group": walk(n.x, ctx); return;
       case "un": walk(n.x, n.op === "-" ? "num" : "any"); return;
-      case "call": n.args.forEach((a, k) => walk(a, (n.name === "fixed" || n.name === "pad") && k === 0 ? "any" : "num")); return;
+      case "call": calls++; n.args.forEach((a, k) => walk(a, (n.name === "fixed" || n.name === "pad") && k === 0 ? "any" : "num")); calls--; return;
       case "bin": { if (n.op === "%") units.add("1 % 1"); const c = ["+", "-", "*", "/", "%", "<", ">", "<=", ">="].includes(n.op) ? "num" : "any"; walk(n.a, c); walk(n.b, c); return; }
       case "tern": walk(n.cond, "any"); walk(n.yes, "any"); walk(n.no, "any"); return;
       case "tpl": for (const p of n.parts) if (p.expr) walk(p.expr, "any"); return;
@@ -122,7 +123,11 @@ function wireOf(c, key, owner, state, holder, scope) {
     if (key === "src" && lone) return { $: lone.name };
     const p = pickWire(c.ast, state, 0, scope);
     if (p !== undefined) return p;
-    return key === "class" ? undefined : lone ? { $: lone.name } : reads.any.size + reads.num.size ? { $: [...reads.any, ...reads.num][0] } : undefined;
+    if (key === "class") {   // a template that names no class a check can name still reads its keys: a condition with no branch keeps them where the rules that read a class find them
+      const expr = synthetic(reads, state, scope);
+      return expr === "0" ? undefined : { expr };
+    }
+    return lone ? { $: lone.name } : reads.any.size + reads.num.size ? { $: [...reads.any, ...reads.num][0] } : undefined;
   }
   if (lone && !(key === "value" && WRITERS.has(owner)) && holder !== "set" && !scope.points && !param) return { $: lone.name };
   if (lone && (param || scope.points)) return { expr: lone.name };
@@ -161,7 +166,7 @@ export function lowerValues(doc, state = null) {
   const problems = [], warnings = [], changed = [], spans = new Map(), alias = new Map();
   const scope = { params: new Set(), points: false };   // the parameters of the component walked, and whether a `points` is
   function value(s, key, owner, pointer, holder) {
-    if (!s.includes("{") || s.length < 2) return s;
+    if (!s.includes("{")) return s;
     if (NAME_KEYS.has(key)) {
       problems.push({ rule: "value-name", pointer, what: `\`${key}\` holds a brace`, why: "a name is plain text and the panel would not find it",
         fix: key === "emit" ? "Write plain text, or `{\"$\": \".verb\"}` to take it from an item" : `Write the ${key} as plain text, with no braces`, at: s.indexOf("{"), end: s.indexOf("{") + 1 });

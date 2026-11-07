@@ -13,8 +13,8 @@ export const TEXT_CONTENT = new Set(["label", "button"]);
 export const SHAPES = new Set(["line", "polygon"]);
 const POINT_TAGS = new Set(["point", "points", "repeat"]);
 const PAIR_TOKEN = new RegExp("[^ \\t\\r\\n]+", "g");
-/* A value that opens with `{` is an object when its first member is `name=value` (or it is `{}`); any other is a value string (FMT-29), a string as it is written. */
-const OBJECT_START = new RegExp("^\\{\\s*(\\}|(?:'(?:[^']|'')*'|[A-Za-z_$][A-Za-z0-9_$.-]*)\\s*=(?!=))");
+/* A value that opens with `{` is an object when its first member is `name=value` (or it is `{}`; a name may open with `/`, a global key); any other is a value string (FMT-29), a string as it is written. */
+const OBJECT_START = new RegExp("^\\{\\s*(\\}|(?:'(?:[^']|'')*'|/?[A-Za-z_$][A-Za-z0-9_$.-]*)\\s*=(?!=))");
 export const isObject = (s) => OBJECT_START.test(s);
 const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 const CHAR_REF = new RegExp("^#([0-9]+|x[0-9A-Fa-f]+)$");

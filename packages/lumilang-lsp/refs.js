@@ -4,7 +4,7 @@ import { findNodeAtLocation } from "jsonc-parser";
 import { isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
 import { docExprs, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
-import { before, closest, inner, nodeStyleRefs, nodes, ownObjects, removeStyle, setAt, span, strRange, val } from "./tree.js";
+import { before, closest, nodeStyleRefs, nodes, ownObjects, refRange, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
 // `code` names the problem as lumilangcheck's `rule` does; "binding" is lumilangcheck's rule for a name the state lacks.
 const warn = (code, range, message, fixes = []) => ({
@@ -30,7 +30,7 @@ function unusedStyles(c, used) {
 }
 
 function unknownStyle(c, str, comp, own) {
-  const name = str.value, at = inner(c.doc, str), best = closest(name, [...own, ...c.styles]);
+  const name = str.value, at = refRange(c.doc, str), best = closest(name, [...own, ...c.styles]);
   return warn("style-unknown", at, `there is no style '${name}': it styles nothing. ${best ? `Did you mean '${best}'?` : `Define '${name}' in \`classes\`.`}`, [
     ...(best ? replace(at, best) : []),
     { title: `Create style '${name}'`, edits: setAt(c.doc, [...(comp ? ["components", comp] : []), "classes", name], {}, before("root")) },

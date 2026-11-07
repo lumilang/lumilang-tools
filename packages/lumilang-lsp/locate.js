@@ -5,6 +5,7 @@ import { DiagnosticSeverity } from "vscode-languageserver";
 import { parseTree, printParseErrorCode } from "jsonc-parser";
 import { check, line } from "@lumilang/check";
 import { EXPR_FUNCS } from "@lumilang/check/lumiexpr";
+import { VALUE_FUNCTIONS } from "@lumilang/check/fvalue";
 import { propertiesAt } from "@lumilang/check/schemacheck";
 import { before, closest, inner, plain, prop, range, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
@@ -86,12 +87,23 @@ function exprMessage(tok, f, best) {
   return said(`${detail}: ${REFUSED}`, best ? `Did you mean '${best}'?` : f.fix);
 }
 
+/* A refusal of a value string (FMT-29, `value-...`), or any finding with no `detail` of the expression scanner: lumilangcheck's own words, and the nearest function when a name is not one. */
+function valueToken(c, f, str, at) {
+  const name = str.value.slice(f.token.at, f.token.end);
+  const best = f.data.code === "value-function" && closest(name, Object.keys(VALUE_FUNCTIONS));
+  return {
+    range: at, message: said(f.message, best ? `Did you mean '${best}'?` : f.fix),
+    fixes: best ? [{ title: `Change to '${best}'`, edits: [{ range: at, newText: best }] }] : [],
+  };
+}
+
 function tokenAt(c, f, target) {
   const str = target.value?.type === "string" ? target.value : val(target.value, "expr");
   if (str?.type !== "string") return null;
   const at = strRange(c.doc, str, f.token.at, f.token.end);
   if (f.rule === "tick-deprecated") return { range: at, fixes: [{ title: "Change to 'g.uptime'", edits: [{ range: at, newText: "g.uptime" }] }] };
   if (!f.data?.code) return { range: at };
+  if (f.data.detail === undefined) return valueToken(c, f, str, at);
   const best = f.data.code === "function" && closest(f.data.name, Object.keys(EXPR_FUNCS));
   return {
     range: at, message: exprMessage(str.value.slice(f.token.at, f.token.end), f, best),

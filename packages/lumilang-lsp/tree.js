@@ -1,6 +1,7 @@
 /* The document's JSON tree, read the way LumiLang nests it. @req WEB-12 */
 import { findNodeAtLocation, getNodeValue, modify } from "jsonc-parser";
 import { nodeSegs, walkBodies, walkDoc } from "@lumilang/check/lumilangwalk";
+import { classResults, compileValue } from "@lumilang/check/fvalue";
 
 export const prop = (obj, name) => (obj?.type === "object"
   ? obj.children.find((p) => p.children[0].value === name) : undefined);
@@ -50,8 +51,18 @@ export function* ownObjects(node, path = []) {
   }
 }
 
+/** The class names a class value string writes (the quoted texts its result is picked from), each a ref placed where it stands inside the string; null for a string with no brace, [] for one that does not compile. */
+function valueRefs(s) {
+  if (!s.value.includes("{")) return null;
+  const c = compileValue(s.value);
+  return c.kind === "ok" ? classResults(c.ast).literals.map((l) => ({ type: "string", value: l.text, offset: s.offset, length: s.length, within: { str: s, at: l.at, end: l.end } })) : [];
+}
+
+/** Where a style ref is written: its own string, or the quoted text inside a class value string. */
+export const refRange = (doc, ref) => (ref.within ? strRange(doc, ref.within.str, ref.within.at, ref.within.end) : inner(doc, ref));
+
 export function styleRefs(s, out = []) {
-  if (s?.type === "string") out.push(s);
+  if (s?.type === "string") out.push(...(valueRefs(s) ?? [s]));
   else if (s?.type === "array") s.children.forEach((x) => styleRefs(x, out));
   else if (s?.type === "object") ["then", "else"].forEach((k) => styleRefs(val(s, k), out));
   return out;

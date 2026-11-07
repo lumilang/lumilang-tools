@@ -37,6 +37,13 @@ same(val('width="{expr=\'level * 2\' ease=follow}"', "width"), { expr: "level * 
 same(val('binding="{v={$=levels ease=follow}}"', "binding"), { v: { $: "levels", ease: "follow" } }, "objects nest");
 same(val('on.tap.set.n="{n + 1}"', "on"), { tap: { set: { n: "{n + 1}" } } }, "a value string in a dotted attribute");
 ok(isObject("{a=1}") && isObject("{ 'my key'=1}") && isObject("{}") && !isObject("{a == 1}") && !isObject("{a}") && !isObject("{a<=b}") && !isObject("{= a}"), "what opens an object");
+same(val('on.tap.set="{/page={n}}"', "on"), { tap: { set: { "/page": "{n}" } } }, "a global key opens an object: `/page` is a member name");
+same(val('on.tap.set="{n=1 /page=2 \'a b\'={x}}"', "on"), { tap: { set: { n: 1, "/page": 2, "a b": "{x}" } } }, "and a member name after the first");
+ok(isObject("{/page={n}}") && isObject("{ /mixer.vol=3}") && !isObject("{/night == 1}") && !isObject("{/night}") && !isObject("{/night < 3}"), "a compare or a lone global key is still a value string");
+same(val('hidden="{/night == 1}"', "hidden"), "{/night == 1}", "a value string over a global key is kept as written");
+const withGlobal = { lumilang: 1, id: "t", root: { type: "box", id: "b", on: { tap: { set: { "/page": "{n + 1}", "/mixer.vol": 3 } } } } };
+same(xmlToJson(jsonToXml(withGlobal)).json, withGlobal, "an action that sets a global key round-trips");
+same(jsonToXml(withGlobal).includes('on.tap.set="{/page={n + 1} /mixer.vol=3}"'), true, "and is written as one object attribute");
 
 // --- the old spellings are no conversion: they are strings, which the checker refuses ---------------------------------------------
 same(val('text="{= a + b}"'), "{= a + b}", "`{= e}` is kept as the string it is written");
@@ -100,4 +107,14 @@ ok(walked >= 60, `${walked} fixture documents came back from XML`);
   ok(text.slice(back, back + 3) === "? 1", "a JSON offset inside a value string lands on the same character in the XML, past an entity");
   ok(toJsonOffset(conv, back) === at, "and back");
 }
+// --- SPEC.md's example is what the printer writes, and what the reader reads ----------------------------------------------------
+{
+  const spec = readFileSync(new URL("SPEC.md", import.meta.url), "utf8");
+  const block = (lang) => spec.split(`\`\`\`${lang}\n`)[1].split("```")[0];
+  const specXml = block("xml"), specJson = JSON.parse(block("json"));
+  same(xmlToJson(specXml).json, specJson, "SPEC.md's XML example reads as its JSON example");
+  same(jsonToXml(specJson), specXml, "and its JSON example prints as its XML example");
+  same(specXml.includes("<label>{temp_txt}</label>"), true, "a label's text, a value string too, is its content");
+}
+
 console.log(`test_lumilangxml: ok (${n} checks)`);
