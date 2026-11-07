@@ -100,12 +100,50 @@ const UNIT_TEXT = /^(-?\d+(?:\.\d+)?)\s*(px|cm|mm|in|pt|dp|sp|em|rem|vh|vw|vmin|
 const MILLIMETRES_PER = { cm: 10, in: 25.4, pt: 25.4 / 72 };
 const roundTo = (value, places = 1) => Number(value.toFixed(places));
 
+// --- a position: `at` and `points` are percent of a box, never pixels --------------------------
+
+/** What a pointer's value is when it stands in a position: the slot (`at`, `points`, a camera's `at`, a hit shape's `radius`) and the axis it is (`x`, `y`, `radius`, `angle`; null for the whole position). */
+function positionOf(segments) {
+  const slot = Math.max(segments.lastIndexOf("at"), segments.lastIndexOf("points"));
+  const hitRadius = segments.at(-1) === "radius" && segments.includes("hit");
+  if (slot < 0 && !hitRadius) return null;
+  if (slot < 0) return { slot: "hit", axis: "radius" };
+  const rest = segments.slice(slot + 1), name = rest.at(-1);
+  const named = name === "0" ? "x" : name === "1" ? "y" : name;
+  const axis = segments[slot] === "at" ? (rest.length ? named : null) : rest.length === 2 ? named : null;
+  return { slot: segments[slot] === "at" && segments.includes("camera") ? "camera" : segments[slot], axis: ["x", "y", "radius", "angle"].includes(axis) ? axis : null };
+}
+const BOX_WORD = { at: "the parent box", points: "the shape's box", camera: "the group's box", hit: "the box's shorter side" };
+const RANGE_WORD = (axis) => (axis === "radius" ? "0 to 50, 50 the edge" : "0 to 100, 50 the middle");
+const slotName = (place) => (place.slot === "camera" ? "at" : place.slot);
+
+/** What a position is percent of, as a message says it: the box with its size in pixels when the board and the document give it exactly. */
+const boxText = (place, box) => (box && place.slot === "at" ? `this box (${box[0]} x ${box[1]} px)` : BOX_WORD[place.slot]);
+
+/** The fix for pixels written in a position: the percent they come to when the box is known, else what a position is. A refusal, never a replacement: the anchor and the edge are the author's to say. */
+function pixelFix(pixels, place, box) {
+  const size = box && place.slot === "at" && Number.isFinite(pixels) ? { x: box[0], y: box[1] }[place.axis] : null;
+  if (!size) return `Write ${RANGE_WORD(place.axis)}; pixels need the box's size to convert`;
+  const write = roundTo((pixels / size) * 100, 2);
+  return write >= 0 && write <= 100 ? `If ${pixels} px is from the box's ${place.axis === "x" ? "left" : "top"} edge to the element's centre, write ${write}` : `Write 0 to 100, 50 the middle: ${pixels} px is past this box`;
+}
+
+/** Pixels or a percent sign in a position, as a refusal and never a replacement: pixels need the box and an anchor, and a unit written is meaning the author put there, which a rewrite would delete. */
+function positionUnit(said, amount, unit, place, box) {
+  const where = `\`${slotName(place)}\``;
+  if (unit === "px") return { what: `${said} is pixels: ${where} is percent of ${boxText(place, box())}`, fix: pixelFix(amount, place, box()) };
+  const top = place.axis === "radius" ? 50 : 100, fits = amount >= 0 && amount <= top && roundTo(amount, 2) === amount;
+  return { what: `${said} has a percent sign: ${where} is already percent of ${BOX_WORD[place.slot]}`, fix: fits ? `Write ${amount} without the percent sign` : `Write 0 to ${top}, percent of ${BOX_WORD[place.slot]} without the sign` };
+}
+
 /** A unit written beside a number ("20px", "1cm", "0.3s") as a patch, or null when `text` is not one. */
-function unitPatch(text, key = "width") {
+function unitPatch(text, key = "width", segments = [], box = () => null) {
   const sizeKey = SIZE_KEYS.has(key), slot = unitFor(key);
   const match = UNIT_TEXT.exec(text.trim());
   if (!match) return null;
   const amount = Number(match[1]), unit = match[2].toLowerCase(), said = quoted(text);
+  const place = positionOf(segments);
+  if (place && place.axis !== "angle" && (unit === "px" || unit === "%")) return positionUnit(said, amount, unit, place, box);
   if (unit === "px") {
     const whole = Math.max(0, Math.round(amount));
     return { what: `${said} is not a size: a pixel size is a bare number`, fix: `Write ${whole}, or a millimetre size such as "5mm"`, replace: whole, safe: Number.isInteger(amount) && amount >= 0 };
@@ -140,6 +178,31 @@ function unitPatch(text, key = "width") {
   return { what: `${said} is not a unit LumiLang reads: lengths are millimetres or pixels`, fix: "Write a bare number for pixels, or \"5mm\" for millimetres" };
 }
 
+/** The keys of a box a size says nothing else about: any other (a class, padding, a margin, a border, a limit, a size class) can change the box a child is placed in. */
+const PLAIN_BOX_KEYS = new Set(["type", "id", "width", "height", "children", "at"]);
+
+/** The size in px of the box the position at `pointer` is percent of, when the board names its screen and the document says the rest exactly: every box from the root down is a plain `box` of a fixed, percent or `fill` size
+ * (the root takes the screen), nothing else on the way. Else null: layout decides, and layout is the engine's. */
+export function parentBox(pointer, valueAt, manifest) {
+  const [w, h] = [manifest?.panel?.w, manifest?.panel?.h];
+  if (!(w > 0 && h > 0)) return null;
+  const segments = segmentsOf(pointer), node = segments.slice(0, Math.max(segments.lastIndexOf("at"), segments.lastIndexOf("points")));
+  if (node[0] !== "root" || node.some((segment, i) => i && (i % 2 ? segment !== "children" : !/^\d+$/.test(segment)))) return null;
+  let box = [w, h];
+  for (let length = 1; length <= node.length - 2; length += 2) {   // the root, then each box down to this node's parent
+    const ancestor = valueAt(pointerOf(node.slice(0, length)));
+    if (!isObject(ancestor) || ancestor.type !== "box" || Object.keys(ancestor).some((key) => !PLAIN_BOX_KEYS.has(key))) return null;
+    const sides = ["width", "height"].map((key, axis) => {
+      const size = ancestor[key], percent = typeof size === "string" ? /^(\d+(?:\.\d+)?)%$/.exec(size) : null;
+      if (size === undefined) return length === 1 ? box[axis] : null;   // the root takes the screen; another box's default is layout's
+      return Number.isInteger(size) && size > 0 ? size : size === "fill" ? box[axis] : percent ? Math.round((box[axis] * Number(percent[1])) / 100) : null;
+    });
+    if (sides.includes(null)) return null;
+    box = sides;
+  }
+  return box;
+}
+
 // --- an unknown key -----------------------------------------------------------------------------
 
 /** The fix for a key whose place is taken. */
@@ -160,10 +223,32 @@ function setFallback(segments, parent) {
   return isObject(parent[container]) && has(parent[container], name) ? alreadySet(segments.join(".")) : null;
 }
 
+/** The pixels a position key holds: a number, or "40px"; else null. */
+const pixelsOf = (value) => (Number.isFinite(value) ? value : typeof value === "string" && /^\d+(\.\d+)?\s*px$/i.test(value.trim()) ? Number.parseFloat(value) : null);
+
+/** The fix for a node-level `x`, `left`, `cy` ... written in pixels: the percent for `at` when the box and the node's size are exact, else null. The anchor is assumed (an edge is the node's top-left corner, a centre its middle) and said. */
+function pixelKeyFix(entry, key, parent, box) {
+  const pixels = pixelsOf(parent[key]), size = box && { x: box[0], y: box[1] }[entry.axis];
+  if (pixels === null || !size) return null;
+  const own = parent[entry.axis === "x" ? "width" : "height"], percent = typeof own === "string" ? /^(\d+(?:\.\d+)?)%$/.exec(own) : null;
+  const length = Number.isInteger(own) ? own : percent ? (size * Number(percent[1])) / 100 : null;
+  if (entry.anchor === "edge" && length === null) return null;
+  const write = roundTo(((pixels + (entry.anchor === "edge" ? length / 2 : 0)) / size) * 100, 2), side = entry.axis === "x" ? "left" : "top";
+  if (!(write >= 0 && write <= 100)) return null;
+  return entry.anchor === "edge" ? `If ${pixels} px is the element's ${side} edge in this box, write ${write}` : `If ${pixels} px is from the box's ${side} edge to the centre, write ${write}`;
+}
+
 /** A table entry as a patch for this position, or null when what it names does not fit here. */
-function patchFromEntry(entry, { key, valid, styleKeys, kinds, parent, inNode, outer }) {
-  const safe = entry.safe === true;
-  const fallback = entry.use ? { fix: entry.use, safe: false } : renameFallback(entry.rename, { kinds, parent }) ?? setFallback(entry.moveTo, parent);
+function patchFromEntry(entry, { key, valid, styleKeys, kinds, parent, inNode, outer, box }) {
+  const say = entry.by_type?.[parent.type] ?? entry.use;
+  const polar = entry.polar;
+  if (polar?.with.some((word) => has(parent, word))) return { fix: polar.use, safe: false };   // a distance beside an angle is a polar position, not a corner
+  const safe = entry.safe === true && !polar?.unsafe_with.some((word) => has(parent, word));
+  if (entry.axis) {
+    const written = pixelKeyFix(entry, key, parent, box?.());
+    if (written) return { fix: written, safe: false };
+  }
+  const fallback = say ? { fix: say, safe: false } : renameFallback(entry.rename, { kinds, parent }) ?? setFallback(entry.moveTo, parent);
   if (entry.rename) return valid.has(entry.rename) && !has(parent, entry.rename) ? { fix: `Write ${code(entry.rename)}`, safe, rename: entry.rename } : fallback;
   if (entry.moveTo) {
     const [container, name] = entry.moveTo, holder = parent[container];
@@ -218,7 +303,7 @@ function marginShorthand(value, segments) {
 }
 
 /** The patch for a value that matched none of the forms its slot takes. */
-function formPatch({ key, value, segments }) {
+function formPatch({ key, value, segments, box }) {
   if (typeof value === "string" && key === "margin" && /\s/.test(value.trim())) {
     const sides = marginShorthand(value, segments);
     if (sides) return sides;
@@ -226,7 +311,7 @@ function formPatch({ key, value, segments }) {
   if (typeof value === "string") {
     const word = valueEntryFor(key, value);
     if (word && word.replace !== undefined) return { what: `${quoted(value)} is not ${typeof word.replace === "boolean" ? "true or false" : "a value this takes"}`, fix: `Write ${quoted(word.replace)}`, replace: word.replace, safe: word.safe === true };
-    const unit = unitPatch(value, key);
+    const unit = unitPatch(value, key, segments, box);
     if (unit) return unit;
     const number = quotedNumber(value);
     if (number) return number;
@@ -246,7 +331,7 @@ function formPatch({ key, value, segments }) {
 }
 
 /** The patch for a value of the wrong JSON type. */
-function typePatch({ key, value, want }) {
+function typePatch({ key, value, want, segments, box }) {
   const unit = unitFor(key);
   const numberWanted = want.some((type) => type === "number" || type === "integer");
   if (numberWanted && typeof value === "number" && unit && unit.unit === "milliseconds") {
@@ -256,7 +341,7 @@ function typePatch({ key, value, want }) {
   }
   if (numberWanted && typeof value === "boolean") return { what: `this is ${value}, a boolean where a number goes`, fix: `Write ${value ? 1 : 0}: 1 stands for true and 0 for false`, replace: value ? 1 : 0, safe: true };
   if (numberWanted && typeof value === "string") {
-    const unitText = unitPatch(value, key);
+    const unitText = unitPatch(value, key, segments, box);
     if (unitText) return unitText;
     const number = quotedNumber(value);
     if (number) return number;
@@ -271,7 +356,13 @@ function typePatch({ key, value, want }) {
 }
 
 /** The patch for a number outside the least or greatest value its slot takes. */
-function rangePatch({ key, value, limit, side, segments }) {
+function rangePatch({ key, value, limit, side, segments, box }) {
+  const place = positionOf(segments);
+  if (place && side === "max" && (place.axis === "x" || place.axis === "y" || place.axis === "radius")) {
+    const top = place.axis === "radius" ? 50 : 100;
+    const edge = place.axis === "radius" ? ", and 50 is the edge" : "";
+    return { what: `${value} is above ${top}: \`${slotName(place)}\` is percent of ${boxText(place, box())}${edge}`, fix: pixelFix(value, place, box()) };
+  }
   const unit = segments.includes("camera") ? null : unitFor(key);
   if (!unit) return null;
   if (unit.unit === "degrees") {
@@ -308,8 +399,24 @@ const ARITHMETIC = new Set(["mul", "add", "sub", "div", "plus", "minus", "times"
 const NAME_PATTERN = "^[a-z][a-z0-9_.]{0,31}$";
 
 /** The patch for a required key a value lacks, when what is there says what was meant. */
+/** What other languages call the parts of a position, and the word LumiLang has for each. */
+const POSITION_WORDS = { r: "radius", distance: "radius", theta: "angle", left: "x", top: "y", cx: "x", cy: "y" };
+/** A position object that names its parts in another language (`r`, `theta`, `left`, `cx`): the words to write. No rename is made: the unit and the anchor are the author's to say. */
+function positionWords(value, place) {
+  const found = Object.keys(value).filter((word) => has(POSITION_WORDS, word));
+  if (!found.length) return null;
+  const clauses = found.map((word) => `${code(POSITION_WORDS[word])} for ${code(word)}${POSITION_WORDS[word] === "radius" ? " (0 to 50)" : ""}`);
+  const onlyXY = found.every((word) => ["x", "y"].includes(POSITION_WORDS[word]));
+  return { what: `${found.map(code).join(", ")} ${found.length > 1 ? "are" : "is"} not read by ${code(slotName(place))}: a position is x and y, or radius and angle`, fix: `Write ${clauses.join(" and ")}${onlyXY ? " (percent, not pixels)" : ""}` };
+}
+
 function requiredPatch({ key, value, name, segments }) {
   if (!isObject(value)) return null;
+  const place = positionOf(segments);
+  if (place && !place.axis) {
+    const words = positionWords(value, place);
+    if (words) return words;
+  }
   const parent = segments.at(-2);
   if (name === "$" && key === "emit") return { what: "`emit` takes a verb string, not an object", fix: "Write the verb alone: \"emit\": \"lamp.off\"; values travel as state" };
   if (name === "expr" && parent === "set" && typeof value.$ === "string" && Object.keys(value).length === 1) {
@@ -358,6 +465,7 @@ export function explainError(error, context) {
   const key = [...segments].reverse().find((segment) => !/^\d+$/.test(segment)) ?? "";
   const parentPointer = error.pointer.slice(0, error.pointer.lastIndexOf("/"));
   const value = meta.code === "unknown-property" ? undefined : context.valueAt(error.pointer);
+  const box = () => context.box?.(error.pointer) ?? null;   // the box a position is percent of, when the board and the document say it exactly
   let patch = null;
   switch (meta.code) {
     case "unknown-property": {
@@ -366,15 +474,15 @@ export function explainError(error, context) {
       if (isObject(parent)) {
         const outerPointer = parentPointer.slice(0, parentPointer.lastIndexOf("/"));
         const outer = () => ({ node: context.valueAt(outerPointer), valid: new Set(context.valid(outerPointer)) });
-        patch = keyPatch({ key: meta.name, section, valid: new Set(context.valid(parentPointer)), styleKeys: context.styleKeys, kinds: context.kinds, parent, outer });
+        patch = keyPatch({ key: meta.name, section, valid: new Set(context.valid(parentPointer)), styleKeys: context.styleKeys, kinds: context.kinds, parent, outer, box: () => context.box?.(`${parentPointer}/at`) ?? null });
         if (patch?.moveTo && parent[patch.moveTo[0]] === undefined) patch.makeContainer = true;
       }
       break;
     }
     case "enum": patch = enumPatch({ key, value: meta.value, options: meta.options, doc: context.doc, parent: context.valueAt(parentPointer) }); break;
-    case "form": patch = formPatch({ key, value, segments }); break;
-    case "type": patch = typePatch({ key, value, want: meta.want }); break;
-    case "range": patch = rangePatch({ key, value, limit: meta.limit, side: meta.side, segments }); break;
+    case "form": patch = formPatch({ key, value, segments, box }); break;
+    case "type": patch = typePatch({ key, value, want: meta.want, segments, box }); break;
+    case "range": patch = rangePatch({ key, value, limit: meta.limit, side: meta.side, segments, box }); break;
     case "required": patch = requiredPatch({ key, value, name: meta.name, segments }); break;
     case "pattern": patch = namePatch({ value, pattern: meta.pattern }); break;
     case "maxLength": patch = typeof value === "string" && value.length > 40 ? { what: `this text is ${[...value].length} characters`, fix: `Shorten it to ${meta.limit} characters, or split it over labels` } : null; break;

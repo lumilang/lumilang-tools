@@ -16,7 +16,7 @@
 // on which of `Draft07`/`default.Draft07` exists. A namespace import
 // captures whichever shape is real either way; the fallback below picks it.
 import * as jsonSchemaLibrary from "json-schema-library";
-import { explainError } from "./lumilangwords.js";
+import { explainError, parentBox } from "./lumilangwords.js";
 
 const Draft07 = jsonSchemaLibrary.Draft07 || jsonSchemaLibrary.default.Draft07;
 
@@ -422,11 +422,11 @@ export function libraryErrors(lib, libSchema) {
  * property's type/enum/pattern violated, an unknown property where the
  * schema closes it - for the document's own keys and every node. lumilangcheck.js
  * refuses on any; an editor marks them while the document is being typed. */
-export function schemaErrors(data) {
+export function schemaErrors(data, manifest = null) {
   const out = [];
   try {
     const validAt = new Map();   // a node refused for several keys is asked once
-    const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesAt(data, pointer).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey };
+    const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesAt(data, pointer).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey, box: (pointer) => parentBox(pointer, (at) => valueAt(data, at), manifest) };
     for (const { pointer, node, schema: s } of walkNodes(data)) out.push(...nodeErrors(pointer, node, s).map((error) => explainError(error, context)));
   } catch (e) {
     out.push(schemaError("#", ["", `the schema check stopped: ${String((e && e.message) || e)}`, "Report this document to the lumilang-tools maintainers"]));
