@@ -1,9 +1,12 @@
 /* References nothing defines, definitions nothing references, faint text; state names only once the state is known. @req WEB-12 */
 import { DiagnosticSeverity } from "vscode-languageserver";
 import { findNodeAtLocation } from "jsonc-parser";
+import { lowerValues } from "@lumilang/check";
 import { isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
-import { docExprs, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
+import { compileValue } from "@lumilang/check/fvalue";
+import { docExprs, dropNotes, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
+import { pointerSegs } from "./value.js";
 import { before, closest, nodeStyleRefs, nodes, ownObjects, refRange, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
 // `code` names the problem as lumilangcheck's `rule` does; "binding" is lumilangcheck's rule for a name the state lacks.
@@ -63,6 +66,47 @@ function bindingRefs(c, node, scope) {
   return out;
 }
 
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+/** The keys a value string's wire form (what lowerValues makes of it) reads: its `$`, the names of its `expr`, and those of a pick's branches and a text's parts. */
+const wireNames = (w) => (Array.isArray(w) ? w.flatMap(wireNames) : !isObj(w) ? [] : [
+  ...(typeof w.$ === "string" ? [w.$] : typeof w.expr === "string" ? scanExpr(w.expr).refs.filter((r) => !r.call && !isRuleName(r.name)).map((r) => r.name) : []),
+  ...wireNames(w.then), ...wireNames(w.else)]);
+
+/** Every place `source` reads the key `name`, `{at, end}` each. */
+function readsAt(source, name) {
+  const out = [];
+  (function walk(n) {
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (!n || typeof n !== "object") return null;
+    if (n.t === "var" && n.name === name) out.push({ at: n.at, end: n.end });
+    if (n.t === "has" && n.name === name) out.push({ at: n.nameAt, end: n.nameEnd });
+    return Object.values(n).forEach(walk);
+  })(compileValue(source).ast);
+  return out;
+}
+
+/* A key no state key or repeat binding provides, read in a value string: the checker lowers every string to the keys it reads (`lowerValues`) and says where
+ * in the string each name stands; the node it is in gives the bindings in scope. A name starting `.` or `/` is an item's field or a global, not the state's. */
+function valueRefs(c) {
+  const low = lowerValues(dropNotes(c.data), c.state);
+  const owners = [...nodes(c.tree, c.data)].map(([, scope]) => [nodeSegs(scope.path).map(String), scope]);
+  const out = [];
+  for (const pointer of low.changed) {
+    const segs = pointerSegs(pointer), key = low.spans.get(pointer).key;
+    const owner = owners.filter(([own]) => own.every((x, i) => x === String(segs[i]))).sort((a, b) => b[0].length - a[0].length)[0];
+    const str = findNodeAtLocation(c.tree, segs);
+    if (!owner || str?.type !== "string") continue;
+    const entry = key === "state" ? segs.slice(0, -1) : segs;   // a `while` entry's condition is the entry's own wire
+    const names = new Set(wireNames(entry.reduce((x, k) => x?.[k], low.doc)));
+    const { bindings } = owner[1];
+    for (const name of names) {
+      if (/^[./]/.test(name) || known(c, name, bindings)) continue;
+      for (const at of readsAt(str.value, name)) out.push(unknownName(c, str, { name, ...at }, bindings));
+    }
+  }
+  return out;
+}
+
 /* A state name no state key or binding in scope provides; a rule name is lumilangcheck's to judge, by the context table. */
 function exprRefs(c) {
   const out = [];
@@ -93,5 +137,5 @@ export function references(c) {
     const low = contrast(c, node, scope);
     if (low) out.push(low);
   }
-  return [...out, ...exprRefs(c), ...unusedStyles(c, used)];
+  return [...out, ...exprRefs(c), ...(c.state ? valueRefs(c) : []), ...unusedStyles(c, used)];
 }
