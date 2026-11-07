@@ -1760,7 +1760,7 @@
        10
       ]
      ],
-     "rotate": "{g.uptime * 0.05}"
+     "rotate": "{g.uptime / 11}"
     }
    },
    "state": {}

@@ -21,11 +21,11 @@ const same = (got, want, what) => { assert.deepEqual(got, want, what); n++; };
 // --- the engine's corpus ---------------------------------------------------------------------------------
 const ran = runCorpus(corpus);
 same(ran.failed, [], "every case of the engine's corpus gives the engine's verdict, keys and refusal");
-ok(ran.ran === corpus.cases.length && ran.ran >= 94, `the corpus ran ${ran.ran} cases`);
+ok(ran.ran === corpus.cases.length && ran.ran >= 508, `the corpus ran ${ran.ran} cases`);
 const probe = JSON.parse(readFileSync(join(HERE, "fixtures", "value_probe.json"), "utf8"));
 const probed = runCorpus(probe);
 same(probed.failed, [], "so does every probe case, recorded from the engine's own compiler");
-ok(probed.ran >= 250, `the probe ran ${probed.ran} cases`);
+ok(probed.ran >= 500, `the probe ran ${probed.ran} cases`);
 
 /** What a value string gives, as a label shows it. */
 const shown = (src, state = {}, ctx = {}) => {
@@ -99,11 +99,28 @@ same(shown("{wrap(-1, 60)}"), "59", "wrap is never negative");
 same(shown("{clamp(15, 0, 10)}"), "10", "clamp");
 same(shown("{round(2.5)}{floor(-0.5)}{ceil(0.2)}"), "3-11", "round, floor and ceil");
 same(shown("{min(3, 4)} {max(3, 4)} {abs(-3)} {sign(-3)} {sqrt(16)}"), "3 4 3 -1 4", "the rest of the exact functions");
-same(shown("{100000000 * 1000000000}"), "32767.9997", "a number is held at 32767.9997, as the engine's 32-bit Q16 holds it");
-same(shown("{-100000000 * 1000000000}"), "-32767.9997", "and a negative one");
-same(shown("{1000000}"), "32767.9997", "a literal past the range is held");
-same(shown("{200 * 200}"), "32767.9997", "a product past it");
-same(shown("{200 * 100 + 0.5}"), "20000.5", "a result inside it is exact");
+// the float32 arithmetic (FMT-30): single precision, a number shows at 7 significant digits and then half away from zero; each line is what the engine's own evaluator gives
+same(shown("{100000000 * 1000000000}"), "99999998430674944", "a number is the float itself, past 7 digits too");
+same(shown("{-100000000 * 1000000000}"), "-99999998430674944", "and a negative one");
+same(shown("{340282346638528859811704183484516925440 * 2}"), "340282346638528859811704183484516925440", "a result past 3.4028235e38 is held there");
+same(shown("{-340282346638528859811704183484516925440 * 2}"), "-340282346638528859811704183484516925440", "and below it");
+same(shown("{1000000}"), "1000000", "a literal past the Q16 range is exact");
+same(shown("{200 * 200}"), "40000", "a product past it too");
+same(shown("{200 * 100 + 0.5}"), "20000.5", "a half is exact");
+same(shown("{16777216 + 1}"), "16777216", "an integer past 2^24 rounds to the float");
+same(shown("{1 / 3}"), "0.3333", "up to 4 decimals, trailing zeros dropped");
+same(shown("{0.1 + 0.2}"), "0.3", "0.1 + 0.2 in single precision");
+same(shown("{12345.6}"), "12345.6", "a float shows at 7 significant digits first: 12345.6, not its 12345.599609");
+same(shown("{fixed(2.675, 2)}"), "2.68", "then half away from zero at its decimals: fixed(2.675, 2) shows 2.68");
+same(shown("{fixed(0.1 + 0.2, 6)}"), "0.300000", "fixed up to 6 decimals, zeros kept");
+same(shown("{0.00001234}"), "0", "under 4 decimals it is 0");
+same(shown("{-0.00001}"), "0", "a negative one too, without a sign");
+same(shown("{1 / 0}") + shown("{5 % 0}") + shown("{log10(0)}") + shown("{sqrt(-4)}"), "0000", "a division by zero, a remainder by zero, a log of 0 and a root of a negative are 0, never NaN");
+same(shown("{sqrt(2)} {sin(30)} {cos(60)} {tan(45)} {asin(0.5)} {atan2(1, 1)} {pow(2, 10)} {pow(2, 0.5)} {log10(1000)} {hypot(3, 4)}"), "1.4142 0.5 0.5 1 30 45 1024 1.4142 3 5", "the functions that were approximate in Q16 are the engine's integer kernels now");
+same(shown("{g.uptime % 7000}", {}, { tick: 15121000 }), "1000", "g.uptime wraps at 15120000 ms");
+same(shown("{4mm} {25.4mm} {50%}"), "17 102 0.5", "mm, and a percent as a fraction");
+// a literal is its float's top bytes: 1.5 (0x3FC00000) takes 2, 0 takes none, a long one all 4
+same([compileValue("{0}").size, compileValue("{1.5}").size, compileValue("{0.1}").size, compileValue("{16777216}").size], [2, 4, 6, 4], "a literal's program bytes are its float32's non-zero top bytes");
 
 // --- the value in a document, as the checks that follow read it -----------------------------------------------
 const wrap = (node, extra = {}) => ({ lumilang: 1, id: "t", ...extra, root: { type: "col", width: "fill", height: "fill", children: [node] } });
@@ -175,26 +192,30 @@ for (const [text, bytes] of [["{temp}", 64], ["Temp {temp} \u00b0C", 1 + 5 + 64 
   same([text, chargeOf(text)], [text, bytes], `a label charges '${text}' ${bytes} bytes`);
 }
 
-// --- g.uptime is milliseconds modulo 30000: a period that does not divide it jumps where the clock wraps (a warning) ----------------------------------
+// --- g.uptime is milliseconds modulo 15,120,000 (4 h 12 min = 2^7 * 3^3 * 5^4 * 7): a period that does not divide it jumps where the clock wraps (a warning) ----------------------------------
 const periods = (node) => check(wrap(node), { state }).filter((f) => f.rule === "uptime-period").map((f) => f.message.match(/every (\S+) ms/)[1]);
 const dot = (extra) => ({ type: "polygon", id: "p", width: 20, height: 20, points: [[0, 0], [10, 0], [0, 10]], ...extra });
 const trace = (x) => ({ type: "line", id: "l", width: 40, height: 20, points: [[0, 0], { x, y: 5 }] });
-same(periods(trace("{g.uptime % 7000 / 70}")), ["7000"], "g.uptime % C: the period is C");
-same(periods(trace("{g.uptime % 6000 / 60}")), [], "a period that divides 30000 says nothing");
-same(periods(trace("{floor(g.uptime / 400) % 7}")), ["2800"], "floor(g.uptime / A) % B: A * B");
-same(periods(trace("{(g.uptime / 400) % 7}")), ["2800"], "without the floor too");
-same(periods(trace("{floor(g.uptime / 250) % 8}")), [], "250 * 8 = 2000 divides 30000");
-same(periods(trace("{wrap(g.uptime, 7000)}")), ["7000"], "wrap(g.uptime, C) is a modulus");
-same(periods(trace("{g.uptime % 0.7}")), ["0.7"], "a decimal literal is read exactly");
-same(periods(trace("{g.uptime % 2.5}")), [], "2.5 divides 30000 twelve thousand times");
+same(periods(trace("{g.uptime % 11000 / 110}")), ["11000"], "g.uptime % C: the period is C");
+same(periods(trace("{g.uptime % 6000 / 60}")), [], "a period that divides the wrap says nothing");
+same(periods(trace("{g.uptime % 7000 / 70}")), [], "7000 divides it too, as 30000 did not allow");
+same(periods(trace("{g.uptime % 30000 / 300}")), [], "and a 30 s period");
+same(periods(trace("{floor(g.uptime / 400) % 11}")), ["4400"], "floor(g.uptime / A) % B: A * B");
+same(periods(trace("{(g.uptime / 400) % 11}")), ["4400"], "without the floor too");
+same(periods(trace("{floor(g.uptime / 250) % 8}")), [], "250 * 8 = 2000 divides it");
+same(periods(trace("{wrap(g.uptime, 11000)}")), ["11000"], "wrap(g.uptime, C) is a modulus");
+same(periods(trace("{g.uptime % 0.11}")), ["0.11"], "a decimal literal is read exactly");
+same(periods(trace("{g.uptime % 2.5}")), [], "2.5 divides it six million times");
 same(periods(trace("{g.uptime % w}")), [], "a period that is no literal is not judged");
-same(periods(dot({ rotate: "{g.uptime * 0.05}" })), ["7200"], "a linear angle: 360 / k");
-same(periods(dot({ rotate: "{g.uptime / 20}" })), ["7200"], "a division is a slope too");
-same(periods(dot({ rotate: "{g.uptime * 0.06}" })), [], "6000 ms divides 30000");
+same(periods(dot({ rotate: "{g.uptime / 11}" })), ["3960"], "a linear angle: 360 / k");
+same(periods(dot({ rotate: "{g.uptime * 0.0003}" })), ["1200000"], "a turn in 20 minutes does not divide 4 h 12 min");
+same(periods(dot({ rotate: "{g.uptime * 0.05}" })), [], "7200 ms divides it: the turn is whole");
+same(periods(dot({ rotate: "{g.uptime * 0.06}" })), [], "6000 ms divides it");
 same(periods(dot({ rotate: "{(g.uptime % 6000) * 0.06}" })), [], "a turn that is wrapped to a period that divides is whole");
-same(periods(trace("{50 + 40 * sin(g.uptime * 0.05)}")), ["7200"], "an angle inside sin, cos or tan");
-same(periods(trace("{50 + 40 * sin(g.uptime * 0.036)}")), [], "10000 ms divides 30000");
-same(check(wrap(dot({ rotate: "{g.uptime * 0.05}" })), { state }).find((f) => f.rule === "uptime-period").severity, "warning", "it is a warning");
+same(periods(trace("{50 + 40 * sin(g.uptime / 11)}")), ["3960"], "an angle inside sin, cos or tan");
+same(periods(trace("{50 + 40 * sin(g.uptime * 0.036)}")), [], "10000 ms divides it");
+same(check(wrap(dot({ rotate: "{g.uptime / 11}" })), { state }).find((f) => f.rule === "uptime-period").severity, "warning", "it is a warning");
+same(VALUE_LIMITS.uptimeWrap % 30000 === 0 && VALUE_LIMITS.uptimeWrap % 1440 === 0 && VALUE_LIMITS.uptimeWrap % 7000 === 0 && VALUE_LIMITS.uptimeWrap < 2 ** 24, true, "the wrap is a multiple of 30000, 1440 and 7000 and exact in a float32");
 
 // --- what the engine leaves as written: a range or an ease beside a `$` or an `expr`, in a write-back place and in a read ---------
 const kept = (node) => errors(wrap(node)).map((f) => f.rule);

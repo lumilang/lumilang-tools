@@ -1,9 +1,18 @@
 /* The engine's corpus of value strings (display-fleet's lumilang/value_corpus.json, copied to fixtures/value_corpus.json)
  * run through fvalue.js: every case must give what the engine's own test gives (panel/test/test_lumilang_value_corpus.c). Its verdict is "-"
  * (a plain string, no program), "!" (refused), "?" (a key absent, nothing else read), "=text" (a text, a number shown as a label shows
- * it) or "#number" (to 1e-3); its keys are the state keys the program reads, sorted, each once (`/key` and `.key` as written; `i`, `total`
+ * it) or "#number" (C's %g of the float, to 1e-3); its keys are the state keys the program reads, sorted, each once (`/key` and `.key` as written; `i`, `total`
  * and `g.uptime` none); its refusal is false or "syntax". */
 import { compileValue, evalValue } from "./fvalue.js";
+
+/** A number as C's `%g` writes it: 6 significant digits, trailing zeros dropped, an exponent (e+06) below 1e-4 and from 1e6 on. */
+export function gFormat(x) {
+  if (x === 0) return Object.is(x, -0) ? "-0" : "0";
+  const [mantissa, exp] = x.toExponential(5).split("e"), e = Number(exp);
+  if (e < -4 || e >= 6) return `${mantissa.replace(/\.?0+$/, "")}e${e < 0 ? "-" : "+"}${String(Math.abs(e)).padStart(2, "0")}`;
+  const fixed = x.toFixed(5 - e);
+  return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
+}
 
 /** The verdict for one case, in the corpus's own spelling. */
 export function verdictOf(c, corpus) {
@@ -13,9 +22,9 @@ export function verdictOf(c, corpus) {
   const state = corpus.state ?? {};
   const r = evalValue(compiled, { i: c.i ?? 0, total: corpus.total ?? 5, tick: corpus.tick ?? 5000, lookup: (k) => state[k], pxPerMm: corpus.px_per_mm ?? 4 });
   if (c.want?.[0] === "=" && !r.text && !r.missing) return `=${r.show()}`;
-  if (r.missing && !r.text && r.num === 0n) return "?";
+  if ((r.missing || r.nil) && !r.text && r.num === 0) return "?";
   if (r.text) return `=${r.s}`;
-  return `#${Number(r.num) / 65536}`;
+  return `#${gFormat(r.num)}`;
 }
 
 /** Whether `got` is `want`: numbers to 1e-3, everything else exact. */

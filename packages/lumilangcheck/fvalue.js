@@ -1,21 +1,21 @@
 /* A value string (FMT-29, V5.1): text outside braces, lumiexpr inside, compiled to one byte program and run by one
- * evaluator with a typed result. A mirror of the engine's lumilang_value.inc, `vp_compile` and `vp_eval`: the same
- * grammar, the same bytes (so the 255-byte program is the engine's), the same refusals and the same Q16 arithmetic
- * (the kernels main's lumiexpr has: exact for + - * / % comparisons, min, max, wrap, clamp, map, floor, ceil, round,
- * abs, sign, sqrt, rand; approximate through doubles for the trig functions, pow, log10, atan2 and hypot).
- * A departure from the C is a bug here; test_value_corpus.mjs holds both to the engine's corpus.
+ * evaluator with a typed result. A mirror of the engine's lumilang_value.inc: the same grammar, the same bytes (so the
+ * 255-byte program is the engine's: a literal is the top bytes of its float32), the same refusals and the same single
+ * precision arithmetic (fnumber.js, a mirror of lumilang_value_number.inc, bit for bit). A departure from the C is a bug
+ * here; test_value_v5.mjs holds both to the engine's corpus and a probe recorded from its compiler.
  * `has(key)` and a unary `!` are the owner's additions to the engine's grammar.
  * @req FMT-29 @req UI-142 */
+import { BINARY, UNARY, clamp, floatBits, floatOf, formatNumber, hold, map, millimetres, numberOfDigits } from "./fnumber.js";
 
 /** The engine's caps (lumilang_value.inc): program bytes, source bytes, stack, texts an evaluation names, distinct keys, quoted levels, expression depth. */
-export const VALUE_LIMITS = { program: 255, source: 255, stack: 48, texts: 12, names: 8, nest: 4, depth: 8, nameLength: 63, prefixes: 16, room: 160, padMax: 16, uptimeWrap: 30000 };
+export const VALUE_LIMITS = { program: 255, source: 255, stack: 48, texts: 12, names: 8, nest: 4, depth: 8, nameLength: 63, prefixes: 16, room: 160, padMax: 16, uptimeWrap: 15120000 };
 
 /** lumilang_value.inc's opcodes; NOT and HAS are the additions. */
 const OP = {
-  NUM0: 0, VAR: 9, I: 10, TOTAL: 11, TICK: 12, MM: 13, PCT: 14, TERN: 15, OR: 16, AND: 17, EQ: 18, NE: 19, LT: 20, GT: 21, LE: 22, GE: 23,
-  ADD: 24, SUB: 25, MUL: 26, DIV: 27, MOD: 28, MIN: 29, MAX: 30, POW: 31, ATAN2: 32, HYPOT: 33, WRAP: 34, FIXED: 35, PAD: 36,
-  NEG: 37, COS: 38, SIN: 39, TAN: 40, ASIN: 41, ACOS: 42, FLOOR: 43, CEIL: 44, ROUND: 45, ABS: 46, SQRT: 47, SIGN: 48, LOG10: 49, RAND: 50,
-  CLAMP: 51, MAP: 52, LIT: 53, OUT: 54, BEG: 55, END: 56, NOT: 57, HAS: 58,
+  NUM0: 0, VAR: 5, I: 6, TOTAL: 7, TICK: 8, MM: 9, PCT: 10, TERN: 11, OR: 12, AND: 13, EQ: 14, NE: 15, LT: 16, GT: 17, LE: 18, GE: 19,
+  ADD: 20, SUB: 21, MUL: 22, DIV: 23, MOD: 24, MIN: 25, MAX: 26, POW: 27, ATAN2: 28, HYPOT: 29, WRAP: 30, FIXED: 31, PAD: 32,
+  NEG: 33, COS: 34, SIN: 35, TAN: 36, ASIN: 37, ACOS: 38, FLOOR: 39, CEIL: 40, ROUND: 41, ABS: 42, SQRT: 43, SIGN: 44, LOG10: 45, RAND: 46,
+  CLAMP: 47, MAP: 48, LIT: 49, OUT: 50, BEG: 51, END: 52, NOT: 53, HAS: 54,
 };
 const FUNCTIONS = "cos sin tan asin acos floor ceil round abs sqrt sign log10 rand min max pow atan2 hypot wrap clamp map fixed pad".split(" ");
 const FUNCTION_OPS = [OP.COS, OP.SIN, OP.TAN, OP.ASIN, OP.ACOS, OP.FLOOR, OP.CEIL, OP.ROUND, OP.ABS, OP.SQRT, OP.SIGN, OP.LOG10, OP.RAND,
@@ -99,11 +99,11 @@ class Compiler {
       while (this.p < this.e && digit(this.b[this.p])) this.p++;
     }
     const raw = this.text(a, this.p);
-    const v = decimalQ16(raw);
+    const bits = floatBits(numberOfDigits(raw));
     let n = 0;
-    if (v) for (n = 1; n < 4 && BigInt.asIntN(8 * n, v) !== v; n++);
+    if (bits) n = 4 - ((31 - Math.clz32(bits & -bits)) >> 3);   // the float's zero low bytes are not kept
     this.emit(OP.NUM0 + n, 1);
-    for (let k = 0; k < n; k++) this.emit(Number((v >> BigInt(8 * k)) & 0xffn));
+    for (let k = 0; k < n; k++) this.emit((bits >>> (24 - 8 * k)) & 0xff);
     let unit = "";
     if (this.suffix("mm")) { this.emit(OP.MM); unit = "mm"; }
     else if (this.suffix("%")) { this.emit(OP.PCT); unit = "%"; }
@@ -141,7 +141,7 @@ class Compiler {
     return { t: "call", name, args, at: a, end: this.p };
   }
 
-  /** `has(key)`: whether the key is there. As the engine reads it, a primary whose last op reads a key: a key, or a key in brackets. */
+  /** `has(key)`: whether the key is there. As the engine reads it, a primary whose last op reads a key: a key, or a key in brackets. (The engine checks it by the program's second-last byte, so `has(total)` after a sixth key's id, 5, slips through there; here it is refused.) */
   has(a, len) {
     const open = this.p;
     this.p++;
@@ -315,13 +315,6 @@ class Compiler {
   }
 }
 
-/** `raw` (digits, one optional point) on the Q16 grid with one rounding, to nearest, ties to even; held at 2^62 - 1. */
-function decimalQ16(raw) {
-  const [whole, frac = ""] = raw.split(".");
-  const digits = BigInt(whole + frac), scale = 10n ** BigInt(frac.length);
-  return hold(roundDiv(digits * ONE, scale));
-}
-
 /** The program for `source`, or why not. `{kind: "plain"}`: no brace, no program. `{kind: "ok", ...}`: `size` bytes, `names` (the distinct keys, in order),
  * `tick` (reads `g.uptime`), `ast`, `program` (the bytes), `texts`, `stack`, `depth`, `nest`, `units` (the unit literals read). `{kind: "refused", error}`: `error` is a `ValueError` with character offsets. */
 const PLAIN = { kind: "plain" };
@@ -374,7 +367,7 @@ function compileOnce(source) {
 
 /* ------------------------------------------------------------------ g.uptime */
 
-/* g.uptime is milliseconds modulo VALUE_LIMITS.uptimeWrap (30000): an expression of it that repeats with a period that does not divide 30000 jumps where the clock wraps.
+/* g.uptime is milliseconds modulo VALUE_LIMITS.uptimeWrap (4 h 12 min, 15,120,000 ms: a multiple of 30000, 1440 and 7000, exact in a float32): an expression of it that repeats with a period that does not divide it jumps where the clock wraps.
  * Literals are read as the rationals they are written as, so the test is integer arithmetic. */
 const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a || 1n; };
 const rational = (n, d) => { const g = gcd(n, d); return d < 0n ? [-n / g, -d / g] : [n / g, d / g]; };
@@ -403,7 +396,7 @@ function slopeOf(n) {
   return null;
 }
 const ratText = ([n, d]) => (d === 1n ? String(n) : (Number(n) / Number(d)).toFixed(4).replace(/\.?0+$/, ""));
-/** The places an expression of `ast` repeats with a period (ms) that does not divide 30000, `{at, end, period}` each: `g.uptime % C` and `wrap(g.uptime, C)` (C), `floor(g.uptime / A) % B` (A * B), a linear angle
+/** The places an expression of `ast` repeats with a period (ms) that does not divide the wrap, `{at, end, period}` each: `g.uptime % C` and `wrap(g.uptime, C)` (C), `floor(g.uptime / A) % B` (A * B), a linear angle
  * (`g.uptime * k` in a `rotate` or `angle`, or inside sin, cos or tan: 360 / k). `key` is the member the value stands in. */
 export function uptimePeriods(ast, key) {
   const wrap = VALUE_LIMITS.uptimeWrap, out = [];
@@ -465,97 +458,28 @@ export function valueTextBytes(s) {
 /** `valueTextBytes` of a document's text as it is sent: JSON-escaped, any non-ASCII as \uXXXX. */
 export const textBytesOf = (s) => valueTextBytes(JSON.stringify(s).slice(1, -1).replace(/[^\x00-\x7f]/g, "\\uXXXX"));
 
-/* ------------------------------------------------------------------ Q16 */
-
-const ONE = 65536n, MAX = 2147483631n;   // Q16_MAX, INT32_MAX - 16: a number is held at +-32767.9997, the 16 values under it are the evaluator's tags
-const hold = (v) => (v > MAX ? MAX : v < -MAX ? -MAX : v);
-const abs = (v) => (v < 0n ? -v : v);
-/** `n / d` rounded to nearest, ties to even. */
-function roundDiv(n, d) {
-  const neg = (n < 0n) !== (d < 0n), top = abs(n), bottom = abs(d);
-  let q = top / bottom;
-  const rest = top - q * bottom;
-  if (rest > bottom - rest || (rest === bottom - rest && (q & 1n))) q++;
-  return neg ? -q : q;
-}
-const mul = (a, b) => hold(roundDiv(a * b, ONE));
-const div = (a, b) => (b === 0n ? 0n : hold(roundDiv(a << 16n, b)));
-const mulDiv = (a, b, d) => (d === 0n ? 0n : hold(roundDiv(a * b, d)));
-const rem = (a, b) => (b === 0n ? 0n : a % b);
-const wrap = (x, n) => { if (n <= 0n) return 0n; const r = rem(x, n); return r < 0n ? r + n : r; };
-/** A double on the Q16 grid, to nearest, ties to even, held. */
-export function q16Of(value) {
-  if (Number.isNaN(value)) return 0n;
-  const x = value * 65536;
-  if (!Number.isFinite(x) || Math.abs(x) >= 2 ** 62) return x > 0 ? MAX : -MAX;
-  let r = Math.round(x);
-  if (Math.abs(x % 1) === 0.5) r = 2 * Math.round(x / 2);
-  return hold(BigInt(r));
-}
-/** A Q16 raw number as a double. */
-export const q16To = (raw) => Number(raw) / 65536;
-/** lumilang_math.h's integer_square_root_64: round(sqrt(value)), bit by bit. */
-function isqrtRound(value) {
-  let root = 0n, bit = 1n << 62n;
-  while (bit > value) bit >>= 2n;
-  for (; bit; bit >>= 2n) {
-    if (value >= root + bit) { value -= root + bit; root = (root >> 1n) + bit; } else root >>= 1n;
-  }
-  return root + (value > root ? 1n : 0n);
-}
-/** fixed_square_root_q16: rounded once below 2^31, 0 for 0 or less. */
-function sqrtQ16(v) {
-  if (v <= 0n) return 0n;
-  let magnitude = v, shift = 0n;
-  for (; magnitude >> 47n; shift++) magnitude >>= 2n;
-  return hold(isqrtRound(magnitude << 16n) << shift);
-}
-function randQ16(seed) {
-  let x = Number(BigInt.asUintN(32, seed >> 16n));
-  x ^= x >>> 16; x = Math.imul(x, 0x7feb352d) >>> 0; x ^= x >>> 15; x = Math.imul(x, 0x846ca68b) >>> 0; x ^= x >>> 16;
-  return BigInt(x >>> 16);
-}
-const viaDouble = (f) => (...a) => q16Of(f(...a.map(q16To)));
-const approx = {
-  [OP.COS]: viaDouble((d) => Math.cos((d * Math.PI) / 180)), [OP.SIN]: viaDouble((d) => Math.sin((d * Math.PI) / 180)),
-  [OP.TAN]: viaDouble((d) => { const c = Math.cos((d * Math.PI) / 180); return Math.abs(c) < 1e-9 ? 0 : Math.tan((d * Math.PI) / 180); }),
-  [OP.ASIN]: viaDouble((x) => (x > 1 || x < -1 ? 0 : (Math.asin(x) * 180) / Math.PI)), [OP.ACOS]: viaDouble((x) => (x > 1 || x < -1 ? 0 : (Math.acos(x) * 180) / Math.PI)),
-  [OP.LOG10]: viaDouble((x) => (x <= 0 ? 0 : Math.log10(x))), [OP.POW]: viaDouble((a, b) => { const r = Math.pow(a, b); return Number.isFinite(r) ? r : 0; }),
-  [OP.ATAN2]: viaDouble((y, x) => (y === 0 && x === 0 ? 0 : (Math.atan2(y, x) * 180) / Math.PI)), [OP.HYPOT]: viaDouble((x, y) => Math.hypot(x, y)),
-};
-/** Whether `op` is evaluated through doubles here, not by main's integer kernels: a result may differ in the last bits. */
-export const APPROXIMATE = new Set(Object.keys(approx).map(Number));
 
 /* ------------------------------------------------------------------ evaluation */
 
 const NIL = null;
 const isText = (v) => typeof v === "string";
-const num = (v) => (typeof v === "bigint" ? v : 0n);
-const truthy = (v) => (isText(v) ? v.length > 0 : v !== NIL && v !== 0n);
+const num = (v) => (typeof v === "number" ? v : 0);
+const truthy = (v) => (isText(v) ? v.length > 0 : v !== NIL && v !== 0);
 const bin = (s) => Array.from(encoder.encode(s), (c) => String.fromCharCode(c)).join("");   // a text as bytes, one character each
 const unbin = (s) => decoder.decode(Uint8Array.from(s, (c) => c.charCodeAt(0)));
-
-/** dec < 0: up to 4 decimals, trailing zeros dropped; pad: zero-fill the whole part to that many digits. */
-function formatNumber(v, dec, pad) {
-  let d = dec < 0 ? 4 : dec;
-  const u = abs(v);
-  let p10 = 1n;
-  for (let j = 0; j < d; j++) p10 *= 10n;
-  let ip = u >> 16n, fr = (((u & 0xffffn) * p10) + 0x8000n) >> 16n;
-  if (fr >= p10) { ip++; fr -= p10; }
-  if (dec < 0) while (d && fr % 10n === 0n) { fr /= 10n; d--; }
-  const neg = v < 0n && (ip | fr) !== 0n;
-  let out = "";
-  for (let k = 0; k < d; k++) { out = String(fr % 10n) + out; fr /= 10n; }
-  if (d) out = "." + out;
-  let w = 0;
-  let whole = "";
-  do { whole = String(ip % 10n) + whole; ip /= 10n; w++; } while (ip || w < pad);   // digits written: pad fills to it, never past the number's own
-  return (neg ? "-" : "") + whole + out;
-}
+const BINARY_BY_OP = {
+  [OP.LT]: BINARY["<"], [OP.GT]: BINARY[">"], [OP.LE]: BINARY["<="], [OP.GE]: BINARY[">="], [OP.ADD]: BINARY["+"], [OP.SUB]: BINARY["-"],
+  [OP.MUL]: BINARY["*"], [OP.DIV]: BINARY["/"], [OP.MOD]: BINARY["%"], [OP.MIN]: BINARY.min, [OP.MAX]: BINARY.max, [OP.POW]: BINARY.pow,
+  [OP.ATAN2]: BINARY.atan2, [OP.HYPOT]: BINARY.hypot, [OP.WRAP]: BINARY.wrap,
+};
+const UNARY_BY_OP = {
+  [OP.NEG]: (a) => -a, [OP.COS]: UNARY.cos, [OP.SIN]: UNARY.sin, [OP.TAN]: UNARY.tan, [OP.ASIN]: UNARY.asin, [OP.ACOS]: UNARY.acos,
+  [OP.FLOOR]: UNARY.floor, [OP.CEIL]: UNARY.ceil, [OP.ROUND]: UNARY.round, [OP.ABS]: UNARY.abs, [OP.SQRT]: UNARY.sqrt, [OP.SIGN]: UNARY.sign,
+  [OP.LOG10]: UNARY.log10, [OP.RAND]: UNARY.rand,
+};
 
 /** Runs a compiled value. `ctx`: `i`, `total`, `tick` (ms), `lookup(key)` giving a number, a string or undefined for an absent key, `pxPerMm` (4 as the engine's host tests have it).
- * `{text, num, s, missing, cut, dec, pad}`: a text result in `s`, or a number as Q16 raw in `num`; `show()` is what a label draws. */
+ * `{text, nil, num, s, missing, cut, dec, pad}`: a text result in `s`, or a number as a float32 in `num`; `show()` is what a label draws. */
 export function evalValue(compiled, ctx = {}) {
   const prog = compiled.program, nn = prog[0] & 15, n = prog.length - 2 * nn;
   const st = [], snap = [], fs = [], fw = [];
@@ -577,28 +501,20 @@ export function evalValue(compiled, ctx = {}) {
     const v = ctx.lookup ? ctx.lookup(name) : undefined;
     if (v === undefined || v === null) snap.push(NIL);
     else if (typeof v === "string") snap.push(text(bin(v)));
-    else snap.push(hold(q16Of(v)));
+    else snap.push(hold(Math.fround(v)));
   }
-  /* The engine's q16_of_mm: thousandths of a millimetre (floor), then mm_milli_px's integers: rounded up unless the fraction is 0.05 or less, held at 4096 px, a negative length 0; the test display is round(25.4 * pxPerMm) dpi. */
-  const dpi = BigInt(Math.round(25.4 * (ctx.pxPerMm ?? 4)));
-  const px = (mm) => {
-    if (mm < 0n) return 0n;
-    const milli = (mm * 1000n) >> 16n;
-    if (milli > (4096n * 25400n) / dpi) return 4096n;
-    const scaled = milli * dpi;
-    return scaled / 25400n + (scaled % 25400n > 1270n ? 1n : 0n);
-  };
+  const dpi = Math.round(25.4 * (ctx.pxPerMm ?? 4));
   for (let pc = 1; pc < n;) {
     const op = prog[pc++];
-    if (op <= OP.NUM0 + 8) {
-      let v = 0n;
-      for (let k = 0; k < op; k++) v |= BigInt(prog[pc++]) << BigInt(8 * k);
-      st.push(op ? BigInt.asIntN(8 * op, v) : 0n);
+    if (op <= OP.NUM0 + 4) {
+      let bits = 0;
+      for (let k = 0; k < op; k++) bits |= prog[pc++] << (24 - 8 * k);
+      st.push(floatOf(bits >>> 0));
     } else if (op === OP.VAR) {
       const v = snap[prog[pc++]];
       st.push(v);
       if (v === NIL && prog[pc] !== OP.HAS) missing = true;   // absent, and not asked whether it is
-    } else if (op === OP.HAS) st.push(st.pop() !== NIL ? ONE : 0n);
+    } else if (op === OP.HAS) st.push(st.pop() !== NIL ? 1 : 0);
     else if (op === OP.LIT) {
       const l = prog[pc];
       len = fw[fw.length - 1];
@@ -608,58 +524,24 @@ export function evalValue(compiled, ctx = {}) {
     } else if (op === OP.OUT) { len = fw.at(-1); app(st.pop()); fw[fw.length - 1] = len; }
     else if (op === OP.BEG) { fs.push(len); fw.push(len); }
     else if (op === OP.END) { const a = fs.pop(), b = fw.pop(); st.push(text(buf.slice(a, b).join(""))); }
-    else if (op >= OP.I && op <= OP.TICK) st.push(BigInt(op === OP.I ? (ctx.i ?? 0) : op === OP.TOTAL ? (ctx.total ?? 0) : (ctx.tick ?? 0) % VALUE_LIMITS.uptimeWrap) * ONE);
-    else if (op === OP.NOT) st.push(truthy(st.pop()) ? 0n : ONE);
-    else if (op >= OP.NEG && op <= OP.RAND) {
-      const a = num(st.pop());
-      let r;
-      switch (op) {
-        case OP.NEG: r = -a; break;
-        case OP.FLOOR: r = a & ~0xffffn; break;
-        case OP.CEIL: r = hold(-(-a & ~0xffffn)); break;
-        case OP.ROUND: r = hold((a + 0x8000n) & ~0xffffn); break;
-        case OP.ABS: r = abs(a); break;
-        case OP.SIGN: r = a > 0n ? ONE : a < 0n ? -ONE : 0n; break;
-        case OP.SQRT: r = sqrtQ16(a); break;
-        case OP.RAND: r = randQ16(a); break;
-        default: r = approx[op](a);
-      }
-      st.push(r);
-    } else if (op === OP.MM || op === OP.PCT) {
-      const x = num(st.pop());
-      st.push(op === OP.MM ? px(x) * ONE : mulDiv(x, ONE, 100n * ONE));
-    } else if (op === OP.TERN) { const no = st.pop(), yes = st.pop(), c = st.pop(); st.push(truthy(c) ? yes : no); }
-    else if (op === OP.CLAMP) { const hi = num(st.pop()), lo = num(st.pop()); let x = num(st.pop()); if (x < lo) x = lo; if (x > hi) x = hi; st.push(x); }
-    else if (op === OP.MAP) {
-      const [x, a, b, c, d] = st.splice(st.length - 5).map(num);
-      st.push(a === b ? c : hold(c + mulDiv(x - a, d - c, b - a)));
-    } else {
+    else if (op >= OP.I && op <= OP.TICK) st.push(op === OP.I ? Math.fround(ctx.i ?? 0) : op === OP.TOTAL ? Math.fround(ctx.total ?? 0) : (((ctx.tick ?? 0) >>> 0) % VALUE_LIMITS.uptimeWrap));
+    else if (op === OP.NOT) st.push(truthy(st.pop()) ? 0 : 1);
+    else if (op >= OP.NEG && op <= OP.RAND) st.push(UNARY_BY_OP[op](num(st.pop())));
+    else if (op === OP.MM) st.push(millimetres(num(st.pop()), dpi));
+    else if (op === OP.PCT) st.push(Math.fround(num(st.pop()) / 100));
+    else if (op === OP.TERN) { const no = st.pop(), yes = st.pop(), c = st.pop(); st.push(truthy(c) ? yes : no); }
+    else if (op === OP.CLAMP) { const hi = num(st.pop()), lo = num(st.pop()); st.push(clamp(num(st.pop()), lo, hi)); }
+    else if (op === OP.MAP) st.push(map(...st.splice(st.length - 5).map(num)));
+    else {
       const b = st.pop(), a = st.pop();
       let r;
       switch (op) {
         case OP.OR: r = truthy(a) ? a : b; break;
         case OP.AND: r = truthy(a) ? b : a; break;
-        case OP.EQ: case OP.NE: { const same = isText(a) && isText(b) ? a === b : isText(a) || isText(b) ? false : num(a) === num(b); r = same === (op === OP.EQ) ? ONE : 0n; break; }
-        case OP.FIXED: { const k = num(b) >> 16n; dec = Number(BigInt.asIntN(8, k > 6n ? 6n : k)); r = a; break; }
-        case OP.PAD: { const k = num(b) >> 16n; pad = Number(BigInt.asIntN(8, k > BigInt(VALUE_LIMITS.padMax) ? BigInt(VALUE_LIMITS.padMax) : k)); r = a; break; }
-        default: {
-          const x = num(a), y = num(b);
-          switch (op) {
-            case OP.LT: r = x < y ? ONE : 0n; break;
-            case OP.GT: r = x > y ? ONE : 0n; break;
-            case OP.LE: r = x <= y ? ONE : 0n; break;
-            case OP.GE: r = x >= y ? ONE : 0n; break;
-            case OP.ADD: r = hold(x + y); break;
-            case OP.SUB: r = hold(x - y); break;
-            case OP.MUL: r = mul(x, y); break;
-            case OP.DIV: r = div(x, y); break;
-            case OP.MOD: r = rem(x, y); break;
-            case OP.MIN: r = x < y ? x : y; break;
-            case OP.MAX: r = x > y ? x : y; break;
-            case OP.WRAP: r = wrap(x, y); break;
-            default: r = approx[op](x, y);
-          }
-        }
+        case OP.EQ: case OP.NE: { const same = isText(a) && isText(b) ? a === b : isText(a) || isText(b) ? false : num(a) === num(b); r = same === (op === OP.EQ) ? 1 : 0; break; }
+        case OP.FIXED: { const k = num(b); dec = k >= 6 ? 6 : k > -1 ? Math.trunc(k) : -1; r = a; break; }
+        case OP.PAD: { const k = num(b); pad = k >= VALUE_LIMITS.padMax ? VALUE_LIMITS.padMax : k > 0 ? Math.trunc(k) : 0; r = a; break; }
+        default: r = BINARY_BY_OP[op](num(a), num(b));
       }
       st.push(r);
     }
@@ -671,4 +553,4 @@ export function evalValue(compiled, ctx = {}) {
 }
 
 /** A value read as a number slot reads it: a text is 1 when it is not empty. */
-export const asNumber = (r) => (r.text ? (r.s.length ? 1 : 0) : q16To(r.num));
+export const asNumber = (r) => (r.text ? (r.s.length ? 1 : 0) : r.num);

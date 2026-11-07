@@ -17,6 +17,7 @@ import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf
 import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeContract } from "#data";
 import { explainTokens, schemaFor } from "./themecontract.js";
 import { unfence } from "./unfence.js";
+import { VALUE_LIMITS } from "./fvalue.js";
 import { lowerValues, oldValueForms } from "./valuesyntax.js";
 
 export { lumilangSchema, globalsData, motionData, themeContract, unfence };
@@ -4486,9 +4487,10 @@ export function check(notes, opts = {}) {
   return found;
 }
 
-/** g.uptime is milliseconds modulo 30000: a value that repeats with a period that does not divide it jumps where the clock wraps. */
+/** g.uptime is milliseconds modulo 15,120,000 (4 h 12 min): a value that repeats with a period that does not divide it jumps where the clock wraps. */
 const uptimeWarnings = (warnings) => warnings.map(({ pointer, at, end, period }) => warn("uptime-period", { ...placeOf(pointer), token: { at, end: Math.max(end, at + 1) } },
-  `this expression of g.uptime repeats every ${period} ms`, "its period does not divide 30000 ms, so it jumps every 30 s", "Use a period that divides 30000, such as 1000, 500, 250, 150 or 100", { pointer, ref: "UI-89" }));
+  `this expression of g.uptime repeats every ${period} ms`, `its period does not divide ${VALUE_LIMITS.uptimeWrap} ms, so it jumps when the clock wraps`,
+  `Use a period that divides ${VALUE_LIMITS.uptimeWrap}, such as 1000, 500, 250, 150, 100 or 7000`, { pointer, ref: "UI-89" }));
 
 /** A document with a top-level `script`: LumiLang documents carry none. */
 const scriptFinding = (doc) => (isObj(doc) && "script" in doc ? [err("script", here("root"), "this document has a `script`", "LumiLang documents carry no script; drive the screen from outside (state and events)", "Remove `script`, and write state and send events from outside")] : []);
