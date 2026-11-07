@@ -67,6 +67,10 @@ export function* entries() {
   for (const [key, rows] of Object.entries(writtenWords.value)) for (const [word, raw] of Object.entries(rows)) yield [`value.${key}`, word, asEntry(raw)];
 }
 
+/** The keys that take a flag: true or false or a value string, never a number (the engine reads a number there as not true). */
+export const FLAG_KEYS = new Set(["checked", "hidden", "disabled"]);
+const FLAG_WHY = "a flag is true or false or a value string";
+
 /** What a slot says about its own unit and range, or null. */
 const unitFor = (key) => (has(writtenWords.unit, key) ? writtenWords.unit[key] : null);
 
@@ -311,6 +315,7 @@ function formPatch({ key, value, segments, box }) {
   if (typeof value === "string") {
     const word = valueEntryFor(key, value);
     if (word && word.replace !== undefined) return { what: `${quoted(value)} is not ${typeof word.replace === "boolean" ? "true or false" : "a value this takes"}`, fix: `Write ${quoted(word.replace)}`, replace: word.replace, safe: word.safe === true };
+    if (FLAG_KEYS.has(key)) return { what: `${quoted(value)} is not a flag: ${FLAG_WHY}`, fix: "Write true or false, or a value string such as {x == 1}" };
     const unit = unitPatch(value, key, segments, box);
     if (unit) return unit;
     const number = quotedNumber(value);
@@ -323,6 +328,7 @@ function formPatch({ key, value, segments, box }) {
     }
     if (/\s/.test(value.trim()) && !/[?<>*+()]/.test(value)) return { what: `${quoted(value)} is not one length`, fix: key === "padding" ? "Write one length: padding is the same on every side" : "Write one length, such as \"2mm\"" };
   }
+  if (typeof value === "number" && FLAG_KEYS.has(key)) return { what: `${value} is a number, and ${FLAG_WHY}`, fix: "Write true or false, or a value string such as {x == 1}" };
   if (isObject(value) && ("$" in value || "expr" in value)) {
     if (COLOUR_KEY.test(key)) return { what: "a colour cannot follow state here", fix: "Make two classes and pick one: \"class\": [\"a\", {\"$\": \"on\", \"then\": \"b\"}]" };
     return { what: `\`${key}\` takes a fixed value, not state`, fix: "Write the value itself: this key does not read state" };

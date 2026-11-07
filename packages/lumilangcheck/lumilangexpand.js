@@ -20,6 +20,8 @@ import { ownClasses } from "./lumilangwalk.js";
 const WRITE_BACK = new Set(oldFormExceptions.write_back);
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+/** A value string compiled where it stands is not known (a point of a line reads `vw` and `vh` as units, every other place refuses them): the plain reading, else the line's. */
+const compileAny = (s) => { const c = compileValue(s); return c.kind === "refused" && c.error.code === "value-unit" ? compileValue(s, true) : c; };
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
 const alpha = (c) => (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_";
 const digit = (c) => c >= "0" && c <= "9";
@@ -157,7 +159,7 @@ class Expander {
 
   /* A value string of a body: a whole value that is a parameter is the parameter's value; any other has its keys rewritten. */
   valueString(sc, s, key, pk) {
-    const c = compileValue(s);
+    const c = compileAny(s);
     if (c.kind !== "ok") return s;
     if (c.collapsed && c.ast.t === "var" && sc.inst && has(sc.params, c.ast.name)) {
       const found = this.paramAt(sc, c.ast.name);
@@ -168,7 +170,7 @@ class Expander {
 
   /* A parameter's value string read inside an expression: a key its name, one expression in brackets, a template or a text a quoted template. */
   parameterString(scope, value) {
-    const c = typeof value === "string" && value.includes("{") ? compileValue(value) : null;
+    const c = typeof value === "string" && value.includes("{") ? compileAny(value) : null;
     if (c?.kind === "ok" && c.collapsed) {
       if (c.ast.t === "var") return this.exprName(scope, c.ast.name, true);
       return `(${this.rewrite(scope, value, c, null).slice(1, -1)})`;
