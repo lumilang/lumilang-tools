@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as lumilangcheck from "./lumilangcheck.js";
 import { check } from "./lumilangcheck.js";
 import { checkLibrary } from "./libcheck.js";
 import { VALUE_LIMITS, asNumber, compileValue, evalValue } from "./fvalue.js";
@@ -121,6 +122,19 @@ same(shown("{g.uptime % 7000}", {}, { tick: 15121000 }), "1000", "g.uptime wraps
 same(shown("{4mm} {25.4mm} {50%}"), "17 102 0.5", "mm, and a percent as a fraction");
 // a literal is its float's top bytes: 1.5 (0x3FC00000) takes 2, 0 takes none, a long one all 4
 same([compileValue("{0}").size, compileValue("{1.5}").size, compileValue("{0.1}").size, compileValue("{16777216}").size], [2, 4, 6, 4], "a literal's program bytes are its float32's non-zero top bytes");
+
+// --- lowerValues, as a caller of one check reads it ----------------------------------------------------------------
+{
+  const written = { lumilang: 1, id: "t", root: { type: "label", id: "a", text: "Temp {temp} C", hidden: "{level > 5}" } };
+  same(lumilangcheck.lowerValues, lowerValues, "lumilangcheck exports the one lowerValues");
+  const low = lumilangcheck.lowerValues(written, { temp: 1, level: 1 });
+  same(Object.keys(low).sort(), ["alias", "changed", "doc", "problems", "spans", "warnings"], "it answers {doc, problems, warnings, changed, spans, alias}");
+  same(low.doc.root.hidden, { expr: "level > 5" }, "a value string is its wire form in `doc`");
+  same(low.changed, ["/root/text", "/root/hidden"], "and the places lowered are listed");
+  same(written.root.hidden, "{level > 5}", "the document passed is not changed");
+  const plain = { lumilang: 1, id: "t", root: { type: "label", id: "a", text: "x" } };
+  ok(lumilangcheck.lowerValues(plain).doc === plain, "a document without a value string comes back as the same object");
+}
 
 // --- the value in a document, as the checks that follow read it -----------------------------------------------
 const wrap = (node, extra = {}) => ({ lumilang: 1, id: "t", ...extra, root: { type: "col", width: "fill", height: "fill", children: [node] } });

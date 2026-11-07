@@ -8,7 +8,7 @@ import * as room from "../src/room.js";
 import { tidy } from "../src/classes.js";
 import { rng } from "../src/num.js";
 
-/** @type {Array<{name: string, js: () => any, py: string}>} `py` is evaluated with h=_house, comp=components, meter=_meter, room=_room, tidy=_house.tidy */
+/** @type {Array<{name: string, js: () => any, py: string}>} `py` is evaluated with h=_house, comp=components, meter=_meter, room=_room, tidy=_house.tidy; a value is written as the Python helpers take it (a condition as a bare expression, any other value as `h.calc(...)`, which is the string `{...}`) */
 export const CASES = [
   { name: "axis_default", js: () => components.axis(6, { length: "80%" }), py: 'comp.axis(6, length="80%")' },
   { name: "axis_v", js: () => components.axis(4, { orientation: "v", tickLen: "3mm", style: "tick" }), py: 'comp.axis(4, orientation="v", tick_len="3mm", style="tick")' },
@@ -36,9 +36,9 @@ export const CASES = [
   { name: "pictograms", js: () => [house.sun(), house.moon(), house.inverter(), house.battery("soc"), house.battery("soc", 35), house.pylon(), house.plug()],
     py: "[h.sun(), h.moon(), h.inverter(), h.battery('soc'), h.battery('soc', 35), h.pylon(), h.plug()]" },
   { name: "heating_pictograms", js: () => [house.radiator("{r_heating == 1}"), house.cylinder("dhw", 20, 60, "{boost > 0}"), house.heatPump("action != 0", "{action != 3}", 150)],
-    py: "[h.radiator({'$': 'r_heating', 'eq': 1}), h.cylinder('dhw', 20, 60, {'expr': 'boost > 0'}), h.heat_pump('action != 0', {'$': 'action', 'ne': 3})]" },
+    py: "[h.radiator('r_heating == 1'), h.cylinder('dhw', 20, 60, 'boost > 0'), h.heat_pump('action != 0', h.calc('action != 3'))]" },
   { name: "tile_plain", js: () => house.tile(house.plug(), [50, 50]), py: "h.tile(h.plug(), (50, 50))" },
-  { name: "tile_hidden", js: () => house.tile(house.sun(), [8, 11], { cls: "h_sky", hidden: "{x <= 0}" }), py: "h.tile(h.sun(), (8, 11), cls='h_sky', hidden={'expr': 'x <= 0'})" },
+  { name: "tile_hidden", js: () => house.tile(house.sun(), [8, 11], { cls: "h_sky", hidden: "{x <= 0}" }), py: "h.tile(h.sun(), (8, 11), cls='h_sky', hidden=h.calc('x <= 0'))" },
   { name: "tile_tap", js: () => house.tile(house.battery("soc"), [19, 47], { id: "b", cls: "h_key_r", checked: { $: "g" }, on: { tap: "x" } }), py: "h.tile(h.battery('soc'), (19, 47), 'b', cls='h_key_r', checked={'$': 'g'}, on={'tap': 'x'})" },
   { name: "station_plain", js: () => house.station([17, 55], house.inverter()), py: "h.station((17, 55), h.inverter())" },
   { name: "station_full", js: () => house.station([17, 85], house.battery("soc"), { id: "battery", below: house.word("x"), right: [house.reading("soc", "%", 0, 100, { step: 1 })], checked: { $: "g" }, on: { tap: "t" } }),
@@ -49,10 +49,10 @@ export const CASES = [
   { name: "link_down_two", js: () => house.link("l3", [50, 24], [50, 50], "pv_power", "warn", { steps: [0, 2.5], ms: 2400, beat: 200, thick: "2mm" }), py: "h.link('l3', (50, 24), (50, 50), 'pv_power', 'warn', steps=(0, 2.5), ms=2400, beat=200, thick='2mm')" },
   { name: "link_odd_mid", js: () => house.link("l4", [17, 55], [52, 55], "a - b", "accent"), py: "h.link('l4', (17, 55), (52, 55), 'a - b', 'accent')" },
   { name: "reading_word", js: () => [house.reading("v", "kW", -9.9, 9.9), house.reading("v", "%", 0, 100, { step: 1, at: [23, 68], hidden: "{v <= 0}" }), house.word("hi"), house.word("{k}", "h_num", [1, 2], { reserve: "Water" })],
-    py: "[h.reading('v', 'kW', -9.9, 9.9), h.reading('v', '%', 0, 100, step=1, at=[23, 68], hidden={'expr': 'v <= 0'}), h.word('hi'), h.word({'$': 'k'}, 'h_num', at=[1, 2], reserve='Water')]" },
-  { name: "pipe_three", js: () => house.pipe([[26, 82], [26, 72]], "h_s_heat", "flow_rate / 4", "{p == 0}"), py: "h.pipe([[26, 82], [26, 72]], 'h_s_heat', 'flow_rate / 4', {'expr': 'p == 0'})" },
-  { name: "pipe_bent", js: () => house.pipe([[79, 82], [79, 72], [40, 72], [40, 60]], "h_s_cool", "r", "{p == 0}", 2, 4), py: "h.pipe([[79, 82], [79, 72], [40, 72], [40, 60]], 'h_s_cool', 'r', {'expr': 'p == 0'}, 2, 4)" },
-  { name: "pipe_reverse", js: () => house.pipe([[10, 20], [10, 50], [90, 50], [90, 10], [60, 10]], "h_s_heat", "r", "{p == 0}"), py: "h.pipe([[10, 20], [10, 50], [90, 50], [90, 10], [60, 10]], 'h_s_heat', 'r', {'expr': 'p == 0'})" },
+    py: "[h.reading('v', 'kW', -9.9, 9.9), h.reading('v', '%', 0, 100, step=1, at=[23, 68], hidden=h.calc('v <= 0')), h.word('hi'), h.word(h.calc('k'), 'h_num', at=[1, 2], reserve='Water')]" },
+  { name: "pipe_three", js: () => house.pipe([[26, 82], [26, 72]], "h_s_heat", "flow_rate / 4", "{p == 0}"), py: "h.pipe([[26, 82], [26, 72]], 'h_s_heat', 'flow_rate / 4', h.calc('p == 0'))" },
+  { name: "pipe_bent", js: () => house.pipe([[79, 82], [79, 72], [40, 72], [40, 60]], "h_s_cool", "r", "{p == 0}", 2, 4), py: "h.pipe([[79, 82], [79, 72], [40, 72], [40, 60]], 'h_s_cool', 'r', h.calc('p == 0'), 2, 4)" },
+  { name: "pipe_reverse", js: () => house.pipe([[10, 20], [10, 50], [90, 50], [90, 10], [60, 10]], "h_s_heat", "r", "{p == 0}"), py: "h.pipe([[10, 20], [10, 50], [90, 50], [90, 10], [60, 10]], 'h_s_heat', 'r', h.calc('p == 0'))" },
   { name: "tidy", js: () => tidy({ lumilang: 1, id: "x", classes: { ...house.CLASSES }, root: { type: "box", children: [house.ln([[0, 0], [1, 1]], "h_pv"), house.ln([[0, 0], [1, 2]], ["h_ink", "h_s_warn"]), house.ln([[0, 0], [1, 3]], "h_dim"), house.ln([[0, 0], [1, 4]], "h_dim")] } }),
     py: "tidy({'lumilang': 1, 'id': 'x', 'classes': dict(h.CLASSES), 'root': {'type': 'box', 'children': [h.ln([[0, 0], [1, 1]], 'h_pv'), h.ln([[0, 0], [1, 2]], ['h_ink', 'h_s_warn']), h.ln([[0, 0], [1, 3]], 'h_dim'), h.ln([[0, 0], [1, 4]], 'h_dim')]}})" },
 ];
