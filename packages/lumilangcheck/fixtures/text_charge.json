@@ -1,4 +1,4 @@
-{"about":"A label's text charge as the engine counts it (display-fleet lumilang/engine/lumilang_budget.inc at cda2b52, engine-values-only): value_text_bytes() of the string as JSON sends it for a text with a brace, its length and one for one without. Recorded by compiling that function on a host.","cases":[
+{"about":"A label's text charge as the engine counts it (display-fleet lumilang/engine/lumilang_budget.inc at 4b39585, engine-values-only): value_text_bytes() of the string as JSON sends it for a text with a brace, its length and one for one without. Recorded by compiling that function on a host.","cases":[
 {"text":"","bytes":1},
 {"text":"a","bytes":2},
 {"text":"Temp","bytes":5},
