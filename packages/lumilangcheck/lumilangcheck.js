@@ -782,6 +782,39 @@ function routeEnd(spec) {
   return [spec, null];
 }
 
+/* The words an author may write for a port, with the letter a panel reads (tools rewrite the word; corners and the centre are no port). */
+const PORT_WORDS = new Map([["top", "n"], ["right", "e"], ["bottom", "s"], ["left", "w"]]);
+
+/** `house.Top` as [`house`, `n`]: the id before the last dot and the letter of the port word after it, in any case or separator style; null for any other end, and for one that is itself an id in `ids`. */
+function portWordEnd(spec, ids) {
+  const dot = typeof spec === "string" ? spec.lastIndexOf(".") : -1;
+  const letter = dot > 0 ? PORT_WORDS.get(spec.slice(dot + 1).toLowerCase().replace(/[-_\s]/g, "")) : undefined;
+  return letter === undefined || ids.has(spec) ? null : [spec.slice(0, dot), letter];
+}
+
+/** The refusal of an end that spells its port as a word, or null; its fix names the port alone, since `spec` may carry an instance's prefix the author never wrote. @req UI-37 */
+function portWordFinding(path, k, spec, ids) {
+  const end = portWordEnd(spec, ids);
+  return end === null ? null : err("route", here(path, { property: ["route", k] }), `route.${k} '${spec}' spells its port as a word`,
+    "a panel reads only n, e, s and w, so the line is not drawn", `Replace '${spec.slice(end[0].length)}' with '.${end[1]}'`);
+}
+
+/** Such an end is refused beside the schema's own refusals (checkRoute is not reached while it refuses), and the schema's refusal of the end itself (`House.Top` is no name) gives way to it. */
+function replacePortWordRefusals(doc, problems) {
+  const ids = new Map();
+  for (const [path, n] of walkDoc(doc)) if ("id" in n) ids.set(n.id, path);
+  for (const [path, n] of walkDoc(doc)) {
+    if (n.type !== "line" || "points" in n || !isObj(n.route)) continue;
+    for (const k of ["from", "to"]) {
+      const said = portWordFinding(path, k, n.route[k], ids);
+      const refusal = problems.findIndex((f) => f.rule === "schema" && f.where === `${path}/route/${k}`);
+      if (said === null) continue;
+      if (refusal >= 0) problems[refusal] = said;
+      else problems.push(said);
+    }
+  }
+}
+
 function routeIndex(path, parent) {
   return parseInt(path.slice(parent.length + 1).split("/")[0], 10);
 }
@@ -831,9 +864,13 @@ export function checkRoute(doc, problems) {
     routes.push(path);
     const parent = path.slice(0, path.lastIndexOf("/"));
     if (routeNodeRefused(path, n, problems)) continue;
-    const ends = ["from", "to"].map((k) => routeEnd(n.route[k])[0]);
+    const ends = ["from", "to"].map((k) => (portWordEnd(n.route[k], ids) ?? routeEnd(n.route[k]))[0]);
     if (ends[0] === ends[1]) problems.push(err("route", here(path), `this route runs from '${ends[0]}' to itself`, "there is no line to draw", "Point `to` at a different node"));
-    ["from", "to"].forEach((k, i) => checkRouteEnd(path, parent, k, ends[i], ids, virtualSet, problems));
+    ["from", "to"].forEach((k, i) => {
+      const said = portWordFinding(path, k, n.route[k], ids);
+      if (said !== null) problems.push(said);
+      checkRouteEnd(path, parent, k, ends[i], ids, virtualSet, problems);
+    });
     if ([...virtualSet].some((v) => path === v || path.startsWith(v + "/"))) {
       problems.push(err("route", here(path), "this routed line is inside an `each` list", "it would be built again for every item", "Move the line outside the list"));
     }
@@ -4623,7 +4660,10 @@ function checkRaw(written, opts = {}) {
     const f = problems[i];
     if (f.rule === "schema" && f.data && [...shaped].some((p) => f.path === p || f.path?.startsWith(`${p}/`))) problems.splice(i, 1);
   }
-  if (problems.some((f) => f.rule === "schema")) return problems;
+  if (problems.some((f) => f.rule === "schema")) {
+    if (isObj(written)) replacePortWordRefusals(written, problems);
+    return problems;
+  }
   const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
   if (!opts.expanded) checkWidgetDepth(doc, problems);
