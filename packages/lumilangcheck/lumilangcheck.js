@@ -909,11 +909,11 @@ function eachWindow(node, classes = {}) {
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 432, label: 384, button: 480,
   bar: 576, arc: 576, toggle: 640, slider: 656, scale: 560, input: 512 };
-export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 24, at_box: 104, fill: 40, shadow: 56 };
+export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, text_key: 64, expr_text: 20, text_template_max: 129, at: 24, at_box: 104, fill: 40, shadow: 56 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
 export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 416, label: 512, button: 640,
   bar: 704, arc: 736, toggle: 800, slider: 896, scale: 896, input: 448 };
-export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, binding_text: 64, expr_text: 20, list_text_max: 129, at: 48, at_box: 112, fill: 64, shadow: 96 };
+export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, text_key: 64, expr_text: 20, text_template_max: 129, at: 48, at_box: 112, fill: 64, shadow: 96 };
 let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
@@ -983,11 +983,12 @@ function cost(node, classes) {
   if (c !== null) return copies(c, kids, 0);
   // The panel charges the text as sent, escapes included: counted here as JSON writes it, any non-ASCII as \\uXXXX.
   const escaped = (t) => JSON.stringify(t).replace(/[^\x00-\x7f]/g, "\\uXXXX").length - 2;
-  /* A text list: its literals, 64 for a key, 20 for an expression, at most a list's whole line (text_bytes()). */
-  const listBytes = (list) => Math.min(table.budget.list_text_max, 1 + list.reduce((sum, part) => sum + (typeof part === "string" ? escaped(part)
-    : isObj(part) && "expr" in part ? table.budget.expr_text : isObj(part) ? table.budget.binding_text : 0), 0));
+  /* A value string as lowerValues writes it for the checks: its literals, 64 for a key, 20 for an expression, at most a label's whole line, and one brace alone is a key's: what
+   * lumilang_budget.inc's value_text_bytes() charges the string (valueTextBytes() is that function, and test_text_charge.mjs holds the two to each other). */
+  const listBytes = (list) => Math.min(table.budget.text_template_max, 1 + list.reduce((sum, part) => sum + (typeof part === "string" ? escaped(part)
+    : isObj(part) && "expr" in part ? table.budget.expr_text : isObj(part) ? table.budget.text_key : 0), 0));
   const textBytes = (t) => typeof t === "string" ? escaped(t) + 1 : Array.isArray(t) ? listBytes(t)
-    : t === undefined ? 0 : table.budget.binding_text;
+    : t === undefined ? 0 : table.budget.text_key;
   let nodes = 1, bytes = table.node[node.type] ?? table.budget.node_max;
   if (node.type === "label") bytes += textBytes(node.text);
   bytes += hitBytes(node.hit);
@@ -1659,7 +1660,7 @@ function zeroAlong(own, axis, flow) {
   return own[axis] == null && own[minimum] == null && !(main && own.grow > 0);
 }
 
-/** A slider, bar, scale or arc takes its length from its size alone: left out, it draws nothing and says nothing. @req UI-7 */
+/** A slider, bar, scale or arc takes its length from its size alone: left out, it draws nothing and says nothing. The finding is on the node: the key it lacks is not there to point at. @req UI-7 */
 export function checkZeroSize(doc, problems) {
   const axes = { slider: ["width"], bar: ["width"], scale: ["width", "height"], arc: ["width", "height"] };
   function visit(node, path, parent) {
@@ -1667,7 +1668,7 @@ export function checkZeroSize(doc, problems) {
     const isRepeat = nodeRepeatCount(node) !== null;
     const flow = parent ? patched(doc, parent, null).type : null;
     const empty = !isRepeat && (axes[node.type] || []).find((axis) => zeroAlong(patched(doc, node, null), axis, flow));
-    if (empty) problems.push(warn("zero-size", here(path, { property: [empty] }), `this ${node.type} has no \`${empty}\``,
+    if (empty) problems.push(warn("zero-size", here(path), `this ${node.type} has no \`${empty}\``,
       "it has no content to take a size from, so it draws 0 px and nothing reports it", `Give it a \`${empty}\``, { ref: "UI-7" }));
     (node.children || []).forEach((child, index) => visit(child, `${path}/${index}`, isRepeat ? parent : node));
   }

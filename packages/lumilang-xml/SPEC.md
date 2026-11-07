@@ -41,7 +41,7 @@ The same document in both forms:
   </classes>
   <col class="card {drive == 1 ? 'lit' : ''}">
     <label id="title">Blinds</label>
-    <label text="{temp_txt}"/>
+    <label>{temp_txt}</label>
     <repeat count="3" binding.value="{$=levels ease=follow}">
       <box height="{value * 2}"/>
     </repeat>

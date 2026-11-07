@@ -49,6 +49,13 @@ const zero = (node) => rule(page({ type: "col", width: "fill", children: [node] 
 assert.equal(zero({ type: "slider", value: 1 }), 1, "a slider with no width");
 assert.equal(zero({ type: "bar", value: 1, width: "fill" }), 0, "a bar that fills");
 assert.equal(zero({ type: "arc", value: 1, width: "9mm" }), 1, "an arc with no height");
+// ... and the finding is on the node: the key it lacks is not there to point at.
+{
+  const [found] = rule(page({ type: "col", width: "fill", children: [{ type: "slider", value: 1 }] }), "zero-size");
+  assert.equal(found.path, "root/0/0", "the finding names the node");
+  assert.ok(!found.property?.length, "and no property of it");
+  assert.equal(found.where, "root/0/0", "so an editor puts it on the node");
+}
 
 // --- the CSS shorthand --------------------------------------------------------------------------------
 

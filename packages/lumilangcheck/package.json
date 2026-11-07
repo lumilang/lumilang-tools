@@ -29,6 +29,10 @@
       "types": "./types/lumilangwalk.d.ts",
       "default": "./lumilangwalk.js"
     },
+    "./fvalue": {
+      "types": "./types/fvalue.d.ts",
+      "default": "./fvalue.js"
+    },
     "./lumilangfix": {
       "types": "./types/lumilangfix.d.ts",
       "default": "./lumilangfix.js"
