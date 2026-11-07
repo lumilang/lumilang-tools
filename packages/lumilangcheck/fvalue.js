@@ -17,6 +17,8 @@ const OP = {
   NEG: 33, COS: 34, SIN: 35, TAN: 36, ASIN: 37, ACOS: 38, FLOOR: 39, CEIL: 40, ROUND: 41, ABS: 42, SQRT: 43, SIGN: 44, LOG10: 45, RAND: 46,
   CLAMP: 47, MAP: 48, LIT: 49, OUT: 50, BEG: 51, END: 52, NOT: 53, HAS: 54,
 };
+/** The names a unit reads in a line's point: N% is N x `pct`, as lumilang_value.inc's VALUE_UNITS has them (`px` and `deg` read none). */
+const LINE_UNITS = { mm: "mm", "%": "pct", vw: "vw", vh: "vh" };
 const FUNCTIONS = "cos sin tan asin acos floor ceil round abs sqrt sign log10 rand min max pow atan2 hypot wrap clamp map fixed pad".split(" ");
 const FUNCTION_OPS = [OP.COS, OP.SIN, OP.TAN, OP.ASIN, OP.ACOS, OP.FLOOR, OP.CEIL, OP.ROUND, OP.ABS, OP.SQRT, OP.SIGN, OP.LOG10, OP.RAND,
   OP.MIN, OP.MAX, OP.POW, OP.ATAN2, OP.HYPOT, OP.WRAP, OP.CLAMP, OP.MAP, OP.FIXED, OP.PAD];
@@ -42,7 +44,9 @@ const ch = (s) => s.charCodeAt(0);
 
 /** The compiler: `vp_cc_t`. Limits are measured, not enforced while parsing, so a refusal can name its number. */
 class Compiler {
-  constructor(source) {
+  constructor(source, line = false) {
+    this.line = line;              // a line's or polygon's point: a unit reads its name times N (mm, pct, vw, vh), as the engine's compile_unit() does
+    this.unitOnly = new Set();     // the keys a unit introduced and nothing reads as a state key
     this.src = source;
     this.b = encoder.encode(source);
     this.e = this.b.length;
@@ -105,14 +109,20 @@ class Compiler {
     this.emit(OP.NUM0 + n, 1);
     for (let k = 0; k < n; k++) this.emit((bits >>> (24 - 8 * k)) & 0xff);
     let unit = "";
-    if (this.suffix("mm")) { this.emit(OP.MM); unit = "mm"; }
-    else if (this.suffix("%")) { this.emit(OP.PCT); unit = "%"; }
-    else if (this.suffix("px")) unit = "px";
-    else if (this.suffix("deg")) unit = "deg";
-    else if (this.p < this.e && alpha(this.b[this.p])) {
+    for (const word of this.line ? ["mm", "%", "px", "deg", "vw", "vh"] : ["mm", "%", "px", "deg"]) if (this.suffix(word)) { unit = word; break; }
+    if (unit && this.line && LINE_UNITS[unit]) {   // N x the name the line resolves: one key of the program, read and multiplied
+      this.key(LINE_UNITS[unit], a, this.p, true);
+      this.emit(OP.VAR, 1);
+      this.emit(this.names.indexOf(LINE_UNITS[unit]));
+      this.emit(OP.MUL, -1);
+    } else if (unit === "mm") this.emit(OP.MM);
+    else if (unit === "%") this.emit(OP.PCT);
+    else if (!unit && this.p < this.e && alpha(this.b[this.p])) {
       let j = this.p;
       while (j < this.e && (alpha(this.b[j]) || digit(this.b[j]))) j++;
-      this.fail("value-unit", `\`${this.text(this.p, j)}\` is not a unit`, "Use mm, %, px or deg after a number, or no unit", this.p, j);
+      const word = this.text(this.p, j);
+      if (word === "vw" || word === "vh") this.fail("value-unit", `\`${word}\` is a unit only in the points of a line or polygon`, "Use mm, %, px or deg here, or write it in `points`", this.p, j);
+      this.fail("value-unit", `\`${word}\` is not a unit`, "Use mm, %, px or deg after a number, or no unit", this.p, j);
     }
     if (unit) this.units.add(unit);
     return { t: "num", value: raw, unit, at: a, end: this.p };
@@ -162,9 +172,11 @@ class Compiler {
   }
 
   /** A key read: its place in the program's own table, once a program. */
-  key(name, at, end) {
+  key(name, at, end, unit = false) {
     if (encoder.encode(name).length > VALUE_LIMITS.nameLength) this.fail("value-name-length", `the key \`${name}\` is longer than ${VALUE_LIMITS.nameLength} characters`, `Shorten it to ${VALUE_LIMITS.nameLength}; a key a control writes takes 15`, at, end, { name });
+    if (!unit) this.unitOnly.delete(name);
     if (!this.names.includes(name)) {
+      if (unit) this.unitOnly.add(name);
       this.names.push(name);
       this.nt++;
       if (this.names.length > VALUE_LIMITS.names && !this.firstExcess) this.firstExcess = { at, end, name };
@@ -315,23 +327,24 @@ class Compiler {
   }
 }
 
-/** The program for `source`, or why not. `{kind: "plain"}`: no brace, no program. `{kind: "ok", ...}`: `size` bytes, `names` (the distinct keys, in order),
+/** The program for `source`, or why not. `line`: the value is a point of a line or polygon, where `N%`, `Nmm`, `Nvw` and `Nvh` read N times the name the line resolves (the engine's compile_unit()), `vw` and `vh` units there alone; their names count as keys of the program and are in `keys`, not in `names`. `{kind: "plain"}`: no brace, no program. `{kind: "ok", ...}`: `size` bytes, `names` (the distinct keys, in order),
  * `tick` (reads `g.uptime`), `ast`, `program` (the bytes), `texts`, `stack`, `depth`, `nest`, `units` (the unit literals read). `{kind: "refused", error}`: `error` is a `ValueError` with character offsets. */
 const PLAIN = { kind: "plain" };
 const MEMO = new Map();   // a string read twice is compiled once; a result is never changed after it is made
-export function compileValue(source) {
+export function compileValue(source, line = false) {
   if (!source.includes("{")) return PLAIN;
-  let hit = MEMO.get(source);
+  const memo = line ? `\0${source}` : source;
+  let hit = MEMO.get(memo);
   if (!hit) {
-    hit = compileOnce(source);
+    hit = compileOnce(source, line);
     if (MEMO.size >= 4096) MEMO.clear();
-    MEMO.set(source, hit);
+    MEMO.set(memo, hit);
   }
   return hit;
 }
 
-function compileOnce(source) {
-  const c = new Compiler(source);
+function compileOnce(source, line) {
+  const c = new Compiler(source, line);
   /* byte offset -> character offset: the same number for ASCII, a table where a character takes more bytes */
   const ascii = !/[^\x00-\x7f]/.test(source);
   const toChar = [];
@@ -362,7 +375,7 @@ function compileOnce(source) {
     for (const k of ["at", "end", "nameAt", "nameEnd"]) if (typeof n[k] === "number") n[k] = toChar[n[k]];
     for (const v of Object.values(n)) Array.isArray(v) ? v.forEach(chars) : chars(v);
   })(ast);
-  return { kind: "ok", source, size: bytes, names: c.names, reads: [...c.readNames], tick: Boolean(c.flags & 0x80), ast, program, texts: c.nt, stack: c.msp, depth: c.mdepth, nest: c.mtdepth, units: [...units], collapsed: c.topCollapsed };
+  return { kind: "ok", source, size: bytes, names: c.names.filter((name) => !c.unitOnly.has(name)), keys: c.names, unitKeys: [...c.unitOnly], line, reads: [...c.readNames], tick: Boolean(c.flags & 0x80), ast, program, texts: c.nt, stack: c.msp, depth: c.mdepth, nest: c.mtdepth, units: [...units], collapsed: c.topCollapsed };
 }
 
 /* ------------------------------------------------------------------ g.uptime */
@@ -497,8 +510,8 @@ export function evalValue(compiled, ctx = {}) {
     else if (v !== NIL) put(formatNumber(v, dec, pad));
     dec = -1; pad = 0;
   };
-  for (const name of compiled.names) {
-    const v = ctx.lookup ? ctx.lookup(name) : undefined;
+  for (const name of compiled.keys ?? compiled.names) {
+    const v = compiled.unitKeys?.includes(name) ? (ctx.units?.[name] ?? 1) : ctx.lookup ? ctx.lookup(name) : undefined;   // a unit's name reads 1 unless the caller says what a vw is
     if (v === undefined || v === null) snap.push(NIL);
     else if (typeof v === "string") snap.push(text(bin(v)));
     else snap.push(hold(Math.fround(v)));

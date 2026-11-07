@@ -10,7 +10,7 @@ import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonno
 import { init, schemaErrors } from "./schemacheck.js";
 import { resolve } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, segmentsOf } from "./fixops.js";
-import { editDistance } from "./lumilangwords.js";
+import { FLAG_KEYS, editDistance } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
@@ -4302,8 +4302,9 @@ function blameParameter(placed, original, expansion) {
     return err("state-kind", place, `${who} reads '${key}', a ${got} in the state, where \`${property}\` takes ${wanted}`, "the panel reads that place's default, not the value", original.fix,
       { ref: "UI-142", data: { code: "param-state-kind" } });
   }
-  return err("component", place, `${who} is ${shown(hit.value)}, which \`${hit.key}\` in the component does not take`, "the document is refused", `Pass a value \`${hit.key}\` takes`,
-    { ref: "UI-142", data: { code: "param-kind" } });
+  const flag = FLAG_KEYS.has(hit.key);   // a number reaches a flag as a number, which the engine reads as not true
+  return err("component", place, `${who} is ${shown(hit.value)}, which \`${hit.key}\` in the component does not take`, flag ? "a flag is true or false or a value string" : "the document is refused",
+    flag ? "Pass true, false or a value string such as {x == 1}" : `Pass a value \`${hit.key}\` takes`, { ref: "UI-142", data: { code: "param-kind" } });
 }
 
 /* A parameter an expression reads as a number, passed as something else: the panel reads 0. @req UI-142 */

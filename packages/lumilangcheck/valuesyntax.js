@@ -6,6 +6,7 @@
  * options object, a text list; a `$` stays where it is a key the panel writes to (a slider's value, a drag, an `each`, a
  * `binding` array, an image `src`). @req FMT-29 */
 import { lumilangSchema, oldFormExceptions } from "#data";
+import { FLAG_KEYS } from "./lumilangwords.js";
 import { compileValue, evalValue, textBytesOf, uptimePeriods } from "./fvalue.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -35,7 +36,7 @@ export function readsOf(ast) {
       case "has": any.add(n.name); note(n.name, n); return;
       case "i": case "total": rules.add(n.t); note(n.t, n); return;
       case "tick": rules.add("g.uptime"); note("g.uptime", n); return;
-      case "num": if (n.unit === "mm" || n.unit === "%") units.add(calls && n.unit === "%" ? `abs(${n.value}%)` : `${n.value}${n.unit}`); return;
+      case "num": if (n.unit === "mm" || n.unit === "%" || n.unit === "vw" || n.unit === "vh") units.add(calls && n.unit === "%" ? `abs(${n.value}%)` : `${n.value}${n.unit}`); return;
       case "group": walk(n.x, ctx); return;
       case "un": walk(n.x, n.op === "-" ? "num" : "any"); return;
       case "call": calls++; n.args.forEach((a, k) => walk(a, (n.name === "fixed" || n.name === "pad") && k === 0 ? "any" : "num")); calls--; return;
@@ -130,6 +131,7 @@ function wireOf(c, key, owner, state, holder, scope) {
     return lone ? { $: lone.name } : reads.any.size + reads.num.size ? { $: [...reads.any, ...reads.num][0] } : undefined;
   }
   if (lone && !(key === "value" && WRITERS.has(owner)) && holder !== "set" && !scope.points && !param) return { $: lone.name };
+  if (param && FLAG_KEYS.has(key)) return { param: lone.name };   // the parameter's value goes into the flag as it is, and the engine reads a number there as not true: the checks see that value
   if (lone && (param || scope.points)) return { expr: lone.name };
   /* a key against a whole number is said as the compare it is: a `hidden` of it is how a page is told */
   const cmp = c.collapsed && c.ast.t === "bin" && ["!=", "==", "<", ">", "<=", ">="].includes(c.ast.op) ? c.ast : null;
@@ -172,7 +174,7 @@ export function lowerValues(doc, state = null) {
         fix: key === "emit" ? "Write plain text, or `{\"$\": \".verb\"}` to take it from an item" : `Write the ${key} as plain text, with no braces`, at: s.indexOf("{"), end: s.indexOf("{") + 1 });
       return s;
     }
-    const c = compileValue(s);
+    const c = compileValue(s, scope.points && (owner === "line" || owner === "polygon"));   // a line's point reads `vw` and `vh` as units
     if (c.kind === "refused") {
       problems.push({ rule: c.error.code, pointer, what: c.error.what, why: "the panel would show this value as written", fix: c.error.fix, at: c.error.at, end: c.error.end, number: c.error.number });
       return s;
