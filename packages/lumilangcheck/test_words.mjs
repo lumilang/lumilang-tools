@@ -26,6 +26,9 @@ for (const [where, word, entry] of entries()) {
     assert.match(entry.use, /^[A-Z`]/, `${named}: use starts with a capital`);
     assert.doesNotMatch(entry.use, /[.;]$/, `${named}: use ends with a mark the printer adds`);
   }
+  for (const text of [...Object.values(entry.by_type ?? {}), entry.polar?.use].filter(Boolean)) {
+    assert.ok(words(text) <= FIX_WORDS && /^[A-Z`]/.test(text) && !/[.;]$/.test(text), `${named}: '${text}' is not a fix`);
+  }
   assert.ok(entry.use !== undefined || entry.rename || entry.moveTo || entry.moveInto || entry.moveOut || entry.renameKey || "replace" in entry, `${named}: says nothing`);
   /* Every word the table points at is a word of the format, so a rename in the format breaks this test and not the author. */
   for (const target of [entry.rename, ...(entry.moveTo ?? []), entry.moveInto, entry.renameKey].filter(Boolean)) assert.ok(FORMAT_WORDS.has(target), `${named}: '${target}' is not a word of the format`);

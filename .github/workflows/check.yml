@@ -72,6 +72,7 @@ jobs:
       - run: node packages/lumilangcheck/test_messages.mjs
       - run: node packages/lumilangcheck/test_repeat_elements.mjs --mutants
       - run: node packages/lumilangcheck/test_words.mjs --mutants
+      - run: node packages/lumilangcheck/test_position.mjs --mutants
       - run: node packages/lumilangcheck/test_fix.mjs --mutants
       - run: node packages/lumilangcheck/test_margin.mjs
       - run: node packages/lumilangcheck/test_accuracy.mjs

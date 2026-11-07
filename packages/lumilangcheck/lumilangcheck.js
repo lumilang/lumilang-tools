@@ -458,9 +458,9 @@ export function textListFault(list) {
 
 
 /** check() refuses on any finding here before running anything downstream. */
-export function checkSchema(doc, problems) {
+export function checkSchema(doc, problems, manifest = null) {
   const listsSaid = new Set();
-  for (const { pointer, what, why, fix, data, fix_ops: fixOps, fix_safe: fixSafe } of schemaErrors(doc)) {
+  for (const { pointer, what, why, fix, data, fix_ops: fixOps, fix_safe: fixSafe } of schemaErrors(doc, manifest)) {
     const p = pointer.startsWith("#") ? pointer.slice(1) : pointer;
     const ptr = (p.startsWith("/") ? p.slice(1) : p) || "root";
     const where = !p ? "the document" : ptr.replace(/\/(children|each)\/(?=\d)/g, "/").replace(/\/each$/, "/each");   /* printed as a node path */
@@ -4609,7 +4609,7 @@ function checkRaw(written, opts = {}) {
   /* Token names are the theme contract's (#1440): another firmware's swaps the schema's enums. */
   const contract = opts.themeContract ?? themeContract, schema = schemaFor(lumilangSchema, contract);
   if (schema !== lumilangSchema) init(schema);
-  try { checkSchema(written, problems); } finally { if (schema !== lumilangSchema) init(lumilangSchema); }
+  try { checkSchema(written, problems, opts.manifest ?? null); } finally { if (schema !== lumilangSchema) init(lumilangSchema); }
   explainTokens(schema, contract, written, problems);
   /* A specific word on a `while` entry or an `on` motion stands for the schema's generic ones under it. */
   for (let i = problems.length - 1; i >= 0; i--) {

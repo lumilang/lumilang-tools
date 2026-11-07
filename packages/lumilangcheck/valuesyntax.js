@@ -6,7 +6,7 @@
  * options object, a text list; a `$` stays where it is a key the panel writes to (a slider's value, a drag, an `each`, a
  * `binding` array, an image `src`). @req FMT-29 */
 import { lumilangSchema, oldFormExceptions } from "#data";
-import { compileValue, textBytesOf, uptimePeriods } from "./fvalue.js";
+import { compileValue, evalValue, textBytesOf, uptimePeriods } from "./fvalue.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const pointerSeg = (k) => (/[~/]/.test(k) ? String(k).replaceAll("~", "~0").replaceAll("/", "~1") : k);
@@ -56,6 +56,27 @@ function synthetic(reads, state, scope = { params: new Set() }) {
 }
 
 const quoted = (n) => (n.t === "tpl" && n.quoted && n.parts.every((p) => p.lit !== undefined) ? n.parts.map((p) => p.lit).join("") : null);
+
+/** Whether a value stands in a position: an `at` or a `points` coordinate, or the x, y or radius of one. Percent of a box, never pixels. */
+const inPosition = (key, holder) => key === "at" || key === "points" || ((key === "x" || key === "y" || key === "radius") && (holder === "at" || holder === "points"));
+
+/** The first number written with `px` in an expression, as its node, or null. */
+function firstPx(node) {
+  if (!node || typeof node !== "object") return null;
+  if (node.t === "num" && node.unit === "px") return node;
+  for (const child of Object.values(node)) {
+    const found = Array.isArray(child) ? child.map(firstPx).find(Boolean) : firstPx(child);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** A value that reads nothing (no key, no clock, no `i`, no unit) as the number it comes to, in the words a plain number is written in: `{30 + 15}` is 45. Null for a text or anything that varies. */
+function constantOf(c) {
+  if (c.names.length || c.tick || c.units.length || readsOf(c.ast).rules.size) return null;
+  const r = evalValue(c);
+  return r.text || r.nil ? null : r.show();
+}
 
 /** A pick the wire form knows: a condition, a branch for true and one for false; a branch is a name or another pick. */
 function pickWire(ast, state, depth = 0, scope = { params: new Set() }) {
@@ -110,6 +131,8 @@ function wireOf(c, key, owner, state, holder, scope) {
   const number = cmp && (cmp.b.t === "num" && !cmp.b.unit ? cmp.b.value : cmp.b.t === "un" && cmp.b.op === "-" && cmp.b.x.t === "num" && !cmp.b.x.unit ? `-${cmp.b.x.value}` : null);
   if (cmp && cmp.a.t === "var" && number !== null) return { expr: `${cmp.a.name} ${cmp.op} ${number}` };
   if (c.collapsed && c.ast.t === "num" && !c.ast.unit) return { expr: c.ast.value };   /* a constant is said as it is: a number costs less */
+  const constant = inPosition(key, holder) && c.collapsed ? constantOf(c) : null;   /* a computed constant in a position is the number it comes to, so the note says that one */
+  if (constant !== null) return { expr: constant };
   return { expr: synthetic(reads, state, scope) };
 }
 
@@ -150,6 +173,13 @@ export function lowerValues(doc, state = null) {
       return s;
     }
     if (c.kind === "plain") return s;
+    const px = inPosition(key, holder) ? firstPx(c.ast) : null;
+    if (px) {
+      const text = s.slice(px.at, px.end), slot = key === "points" || holder === "points" ? "points" : "at";
+      problems.push({ rule: "unit", pointer, what: `\`${text}\` is pixels in the \`${slot}\` value`, why: `\`${slot}\` is percent of the box, and the panel reads ${text} as ${px.value} percent`,
+        fix: "Write percent of the box, 0 to 100: pixels need the box's size to convert", at: px.at, end: px.end });
+      return s;
+    }
     if (c.tick) for (const w of uptimePeriods(c.ast, key)) warnings.push({ rule: "uptime-period", pointer, ...w });
     if (FREE_TEXT_KEYS.has(key)) { changed.push(pointer); spans.set(pointer, spansOf(c, null, s)); return "…"; }
     if (key === "state" && owner === "while") return s;
