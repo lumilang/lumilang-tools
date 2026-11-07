@@ -298,6 +298,50 @@ refusedWith("travel on an angle part with no mode", TRAVEL_KNOB(undefined, "angl
 refusedWith("travel on an absolute y part names the height", TRAVEL_KNOB("absolute", "y"), "drag", ["drag.y has `travel`", "the node's own height"]);
 refusedWith("travel on an absolute radius part", TRAVEL_KNOB("absolute", "radius"), "drag", ["drag.radius has `travel`", "distance from the centre"]);
 
+// --- a route port spelled as a word is refused with its letter, once (@req UI-37) -----------------------
+{
+  const wires = (from, to = "grid.w", more = []) => ({ lumilang: 1, id: "wires", root: { type: "row", children: [
+    { type: "line", id: "link", route: { from, to } },
+    { type: "box", id: "house", width: 40, height: 40 }, { type: "box", id: "grid", width: 40, height: 40 }, ...more] } });
+  const said = (found) => found.filter((finding) => line(finding).includes("spells its port as a word"));
+  accepted("a route with letter ports", wires("house.e"));
+  for (const [word, letter] of [["top", "n"], ["right", "e"], ["bottom", "s"], ["left", "w"]]) {
+    for (const spelled of [word, word.toUpperCase(), word[0].toUpperCase() + word.slice(1)]) {
+      const found = errorsOf(wires(`house.${spelled}`));
+      expect(`house.${spelled} is refused once with its letter`, found.length === 1 && found[0].rule === "route"
+        && line(found[0]).includes(`route.from 'house.${spelled}' spells its port as a word`) && found[0].fix === `Replace '.${spelled}' with '.${letter}'`, JSON.stringify(found.map(line)));
+    }
+  }
+  refusedWith("the `to` end too", wires("house.e", "grid.left"), "route", ["route.to 'grid.left' spells its port as a word", "Replace '.left' with '.w'"]);
+  expect("both ends in one document", errorsOf(wires("house.top", "grid.left")).length === 2);
+  refusedWith("a separator inside the word", wires("house.bot_tom"), "route", ["Replace '.bot_tom' with '.s'"]);
+  const capital = errorsOf(wires("House.Top", "grid.Left"));
+  expect("a capital id and a capital port are said in one pass, and the schema's bad name gives way", capital.length === 2 && capital.every((finding) => finding.rule === "route"), JSON.stringify(capital.map(line)));
+  expect("a port word beside another schema refusal is still said", said(errorsOf(wires("house.top", "grid.w", [{ type: "box", id: "BAD" }]))).length === 1);
+  accepted("an end that is the id of a node is left as written", wires("card.top", "grid.w", [{ type: "box", id: "card.top", width: 1, height: 1 }]));
+  for (const end of ["house.center", "house.top_left", "house.top.n"]) {
+    const found = errorsOf(wires(end));
+    expect(`${end} is no port word`, found.length === 1 && line(found[0]).includes("which no node has as its id"), JSON.stringify(found.map(line)));
+  }
+  expect(".top is no port word", said(errorsOf(wires(".top"))).length === 0);
+  expect("a number as an end is refused without a crash", errorsOf(wires(5)).length > 0);
+  const same = errorsOf(wires("house.top", "house.bottom"));
+  expect("two port words on one node are also a route to itself, in the same pass", said(same).length === 2 && same.some((finding) => line(finding).includes("runs from 'house' to itself")), JSON.stringify(same.map(line)));
+  const missing = errorsOf(wires("nothere.top"));
+  expect("a port word on a missing id also names the missing id", said(missing).length === 1 && missing.some((finding) => line(finding).includes("route.from names 'nothere'")), JSON.stringify(missing.map(line)));
+  const early = errorsOf({ lumilang: 1, id: "wires", root: { type: "row", children: [
+    { type: "box", id: "house", width: 40, height: 40 }, { type: "line", id: "link", route: { from: "house.top", to: "grid.w" } }, { type: "box", id: "grid", width: 40, height: 40 }] } });
+  expect("a port word on a target listed first also says so", said(early).length === 1 && early.some((finding) => line(finding).includes("'house' is listed before the line that joins it")), JSON.stringify(early.map(line)));
+  const pointed = (more = []) => check({ lumilang: 1, id: "wires", root: { type: "row", children: [{ type: "line", id: "link", width: 40, height: 40, points: [[0, 0], [100, 100]], route: { from: "house.top", to: "grid.w" } },
+    { type: "box", id: "house", width: 40, height: 40 }, { type: "box", id: "grid", width: 40, height: 40 }, ...more] } }).filter((finding) => finding.severity === "error");
+  expect("a route beside points is ignored, so its port word is no refusal", pointed().length === 0, JSON.stringify(pointed().map(line)));
+  expect("nor beside another schema refusal", said(pointed([{ type: "box", id: "BAD" }])).length === 0, JSON.stringify(pointed([{ type: "box", id: "BAD" }]).map(line)));
+  const pair = { components: { pair: { root: { type: "row", children: [
+    { type: "line", id: "link", route: { from: "house.top", to: "grid.w" } }, { type: "box", id: "house", width: 40, height: 40 }, { type: "box", id: "grid", width: 40, height: 40 }] } } } };
+  const inside = errorsOf({ lumilang: 1, id: "wires", ...pair, root: { type: "col", children: [{ type: "pair", id: "p1" }, { type: "pair", id: "p2" }] } });
+  expect("in a component the fix names the port, not the instance's prefix", said(inside).length === 2 && said(inside).every((finding) => finding.fix === "Replace '.top' with '.n'"), JSON.stringify(inside.map(line)));
+}
+
 const SLIPS = [
   ["travel on a polar part is held to relative", 'DRAG_PARTS.filter((p) => drag[p]?.travel !== undefined', '["x", "y"].filter((p) => drag[p]?.travel !== undefined'],
   ["set expressions are read", '.filter((site) => site.kind === "set")', ".filter(() => false)"],
@@ -346,6 +390,11 @@ const SLIPS = [
   ["an expression's misread parameter is recorded", "    this.misreads.push({ from, value });\n", "\n", "lumilangexpand.js"],
   ["an instance's own key is where its value was written", "[sc.inst[name], sc.caller, { node: sc.inst, name }]", "[sc.inst[name], sc.caller, { component: sc.comp?.name, name }]", "lumilangexpand.js"],
   ["a bound state value is compared", "else if (state != null && Object.hasOwn(state, key)) checkStateKind(", "else if (false) checkStateKind("],
+  ["a port word is read in any case", '.toLowerCase().replace(/[-_\\s]/g, "")', ""],
+  ["an end that is a node's id is left as written", " || ids.has(spec) ? null", " ? null"],
+  ["a bad name gives way once the port word is said", "if (refusal >= 0) problems[refusal] = said;", "if (refusal >= 0) problems.push(said);"],
+  ["a port word is said beside the schema's refusals", "if (n.type !== \"line\" || \"points\" in n || !isObj(n.route)) continue;", "continue;"],
+  ["the id of a port word's end is still checked", "(portWordEnd(n.route[k], ids) ?? routeEnd(n.route[k]))[0]", "routeEnd(n.route[k])[0]"],
   ["a leaf is not stretched across a flow", 'leaf ? { type: "box" } : parent ?? { type: "box" }', 'parent ?? { type: "box" }'],
   ["grow along the flow sizes an axis", "axis === main && Number(sized.grow) > 0", "false"],
   ["a size stated in a class counts", "DEVICE_CLASSES.some((cls) => axis in patched(doc, node, cls)", "DEVICE_CLASSES.some((cls) => false && axis in patched(doc, node, cls)"],
