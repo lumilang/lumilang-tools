@@ -651,6 +651,30 @@
    }
   },
   {
+   "name": "part= takes a VEML7700 light sensor at 0x10 on the touch bus, which takes no values (DEV-51)",
+   "in": {
+    "line": "id=t part=veml7700:touch:0x10:-"
+   }
+  },
+  {
+   "name": "part= takes a power monitor, a clock and a light sensor together",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-,veml7700:touch:0x10:-"
+   }
+  },
+  {
+   "name": "part= refuses a VEML7700 with a value",
+   "in": {
+    "line": "id=t part=veml7700:touch:0x10:-:1"
+   }
+  },
+  {
+   "name": "part= refuses two light sensors",
+   "in": {
+    "line": "id=t part=veml7700:touch:0x10:-,veml7700:touch:0x11:-"
+   }
+  },
+  {
    "name": "part= refuses a clock at the INA226's address",
    "in": {
     "line": "id=t part=rx8130:touch:0x41:-,ina226:touch:0x41:-:5000:1:2"

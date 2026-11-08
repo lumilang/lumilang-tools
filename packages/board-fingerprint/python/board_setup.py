@@ -50,10 +50,10 @@ def _wake_pins(v):
 # An I2C address 0x08-0x77, as part= and exhold= write it.
 ADDRESS = r"0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7])"
 # panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each bus address once;
-# bus touch (the line's tsda/tscl), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks take none.
+# bus touch (the line's tsda/tscl), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks and the light sensor take none.
 PART_HEAD = rf"touch:{ADDRESS}:(?:{PIN}|-)"
-PART = re.compile(rf"ina226:{PART_HEAD}:[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563):{PART_HEAD}")
-PART_PURPOSE = {"ina226": "power monitor", "rx8130": "clock", "pcf85063": "clock", "pcf8563": "clock"}
+PART = re.compile(rf"ina226:{PART_HEAD}:[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700):{PART_HEAD}")
+PART_PURPOSE = {"ina226": "power monitor", "rx8130": "clock", "pcf85063": "clock", "pcf8563": "clock", "veml7700": "light sensor"}
 
 
 def _part_pins(v):

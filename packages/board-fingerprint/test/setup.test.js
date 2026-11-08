@@ -119,14 +119,16 @@ test("bsense= takes charging, external power and a fitted cell as a GPIO read at
   assert.deepEqual(bs.lineRoles(bs.parseLine("id=a bsense=current_sign,current_sign,12:0").fields), [{ field: "bsense", role: "present", gpio: 12, out: false }]);
 });
 
-test("part= takes an INA226 with its shunt, orientation and cells and a clock with no values, one of each, and refuses the value whole on any fault (HW-172, PWR-8, DEV-43)", () => {
+test("part= takes an INA226 with its shunt, orientation and cells, a clock and a VEML7700 with no values, one of each, and refuses the value whole on any fault (HW-172, PWR-8, DEV-43, DEV-51)", () => {
   for (const value of ["ina226:touch:0x41:-:5000:1:2", "ina226:touch:0x40:7:100000:0:1", "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-", "pcf85063:touch:0x51:-",
-    "pcf8563:touch:0x51:8", "pcf85063:touch:0x51:48,ina226:touch:0x41:48:9999999:-1:8"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
+    "pcf8563:touch:0x51:8", "pcf85063:touch:0x51:48,ina226:touch:0x41:48:9999999:-1:8", "veml7700:touch:0x10:-",
+    "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-,veml7700:touch:0x10:-"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
   for (const value of ["", "ina226:touch:0x41:-", "ina226:touch:0x41:-:0:1:2", "ina226:touch:0x41:-:5000:2:2", "ina226:touch:0x41:-:5000:1:9",
     "ina219:touch:0x41:-:5000:1:2", "ina226:spi:0x41:-:5000:1:2", "ina226:touch:0x78:-:5000:1:2", "ina226:touch:0x41:49:5000:1:2",
     "ina226:touch:0x40:-:5000:1:2,ina226:touch:0x41:-:5000:1:2", "rx8130:touch:0x32:-:1", "rx8130:touch:0x32", "rx8130x:touch:0x32:-", "rx8130:touch:0x78:-",
     "rx8130:touch:0x32:-,pcf85063:touch:0x51:-", "rx8130:touch:0x32:-,rx8130:touch:0x33:-", "rx8130:touch:0x41:-,ina226:touch:0x41:-:5000:1:2",
-    "ina226:touch:0x51:-:5000:1:2,pcf8563:touch:0X51:-"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
+    "ina226:touch:0x51:-:5000:1:2,pcf8563:touch:0X51:-", "veml7700:touch:0x10:-:1", "veml7700:touch:0x10", "veml7700:touch:0x10:-,veml7700:touch:0x11:-",
+    "veml7700:touch:0x32:-,rx8130:touch:0x32:-"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
   assert.deepEqual(bs.lineRoles(bs.parseLine("id=a part=ina226:touch:0x41:7:5000:1:2,pcf85063:touch:0x51:9").fields),
     [{ field: "part", role: "part0", gpio: 7, out: false }, { field: "part", role: "part1", gpio: 9, out: false }]);
 });
