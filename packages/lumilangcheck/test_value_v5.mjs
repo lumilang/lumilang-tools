@@ -210,6 +210,11 @@ same(old({ type: "box", id: "a", width: 20, height: 20, drag: { angle: { set: "l
 same(old({ type: "slider", id: "s", width: 60, height: 8, value: { expr: "level" } }).length, 1, "but `expr` there is the old form");
 same(old({ type: "bar", id: "s", width: 60, height: 8, value: { $: "level" } }).length, 0, "and any node's `value`, as the migrator leaves it");
 same(old({ type: "box", id: "s", width: { $: "level" }, height: 8 }).length, 1, "but `$` in a size reads, so it is refused");
+same(old({ type: "image", id: "p", width: 8, height: 8, src: { $: "mode", eq: 1, then: "a", else: "b" } }).length, 1, "a pick under `src` is refused: the panel keeps only a plain `$` there");
+same(old({ type: "bar", id: "s", width: 60, height: 8, value: { $: "level", eq: 1 } }).length, 1, "a compare under `value` is refused");
+same(old({ type: "toggle", id: "s", width: 12, height: 7, checked: { $: "on", eq: 1 } }).length, 1, "and under `checked`");
+same(old({ type: "bar", id: "s", width: 60, height: 8, value: { $: "level", min: 0, max: 9, eq: 1 } }).length, 1, "a compare is refused beside min and max too");
+same(old({ type: "bar", id: "s", width: 60, height: 8, value: { $: "level", min: 0, max: 9 } }).length, 0, "while min and max alone stay");
 same(old({ type: "box", id: "s", width: { $: "level", min: 1, max: 9 }, height: 8 }).length, 0, "an old form that carries `min`, `max` or `ease` stays");
 same(old({ type: "box", id: "s", width: 5, height: 8, on: { change: { $: "level", emit: "moved" } } }).length, 0, "a watched `change` names what it watches");
 same(oldValueForms({ root: { type: "label", text: ["a", "b"], children: [] } }).map((x) => x.kind), ["list"], "a list under `text` says what it is");
@@ -269,7 +274,7 @@ same(kept({ type: "polygon", id: "a", width: 10, height: 8, points: [[0, 0], [10
 same(kept({ type: "box", id: "a", width: { $: "level" }, height: 8 }), ["old-value-form"], "a `$` with nothing kept in a read is refused");
 const pressed = (checked) => errors(wrap({ type: "button", id: "t", width: 40, height: 20, checked }), { state: { on: 1, level: 3 } }).map((f) => f.rule);
 same(pressed({ $: "on" }), [], "a checked that names its key keeps the `$`");
-same(pressed({ $: "level", gt: 2 }), [], "and with the compare the engine left beside it");
+same(pressed({ $: "level", gt: 2 }), ["old-value-form"], "but a compare beside it is refused: the engine keeps no compare");
 same(pressed({ expr: "level" }), ["old-value-form"], "an `expr` there is a read and is refused");
 const bound = (binding, child = { type: "label", id: "t", width: 40, text: "{name}" }) => wrap({ type: "col", id: "l", width: "fill", height: "fill", children: [{ type: "repeat", count: 2, binding, children: [child] }] });
 const boundState = { rows: [{ name: "a" }, { name: "b" }], level: 3 };
