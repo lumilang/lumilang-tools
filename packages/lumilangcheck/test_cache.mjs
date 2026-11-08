@@ -15,4 +15,12 @@ assert.deepEqual(found(doc({ type: "col", id: "l", scroll: "y", cache: true, chi
 for (const [bad, why] of [[{ ...glow, cache: "yes" }, "a string"], [{ type: "label", text: "x", cache: true }, "a label"]]) {
   assert.ok(found(doc(bad)).some((e) => e === "error schema"), `the schema refuses ${why}`);
 }
+/* a glow is never its own ground: its copy needs one plain colour under it (UI-134) */
+{
+  const lit = (ground) => ({ lumilang: 1, id: "c", classes: { halo: { "background-color": "accent", "fill-glow": 100 } },
+    root: { type: "box", ...ground, children: [{ type: "box", class: "halo", width: 40, height: 40, cache: true }] } });
+  assert.deepEqual(found(lit({ "background-color": "bg" })), [], "a cached glow on a plain ground");
+  assert.deepEqual(found(lit({})), [], "a cached glow on the screen's own ground");
+  assert.deepEqual(found(lit({ "background-color": "bg", "gradient-to": "surface-1" })), ["warning cache"], "a cached glow on a ramp");
+}
 console.log("test_cache: ok");
