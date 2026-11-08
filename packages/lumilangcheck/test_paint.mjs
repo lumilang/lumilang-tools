@@ -31,6 +31,10 @@ assert.deepEqual(warned({ ...ground, "fill-seed": 3 }), ["warning fill"], "seed 
 assert.deepEqual(warned({ ...ground, "fill-level": 30 }), ["warning fill"], "level with no pattern");
 assert.deepEqual(warned({ ...ground, "fill-pattern": "dots", "fill-angle": 45 }), ["warning fill"], "angle on dots");
 assert.deepEqual(warned({ "fill-pattern": "lines" }), ["warning fill"], "no near colour");
+assert.deepEqual(warned({ ...ground, "fill-glow": 100 }), [], "a glow");
+assert.deepEqual(warned({ "fill-glow": 100 }), ["warning fill"], "a glow with no colour");
+assert.deepEqual(warned({ ...ground, "fill-blur": 30 }), ["warning fill"], "blur with no pattern");
+assert.deepEqual(warned({ ...ground, "fill-pattern": "rings", "fill-blur": 30 }), [], "blur on rings");
 assert.deepEqual(found(doc({ ...ground, "fill-pattern": "lines", when: { round: { "fill-pattern": "dots", "fill-angle": 45 } } })), ["warning fill"], "a size class's patch is read with its class");
 
 /* none of the keys, none of the findings */
@@ -45,6 +49,7 @@ console.log("test_paint: ok");
   assert.equal(cost({ ...ground, "fill-pattern": "dots" }, box) - flat, BUDGET_BYTES.fill, "a pattern is charged");
   assert.equal(cost({ ...ground, when: { compact: { "fill-grain": 4 } } }, box) - flat, BUDGET_BYTES.fill, "a size class's fill is charged");
   assert.equal(cost({ ...ground, "gradient-to": "accent" }, box), flat, "a plain ramp is not");
+  assert.equal(cost({ ...ground, "fill-glow": 100 }, box) - flat, BUDGET_BYTES.fill, "a glow is charged as the fill it is");
 }
 
 /* a panel whose image lacks the fill refuses it, by kind */
@@ -57,6 +62,8 @@ console.log("test_paint: ok");
   assert.match(refused(["fill_ramp"], dotted)[0], /fill_pattern/, "a ramps image refuses a pattern");
   assert.match(refused(["fill_ramp"], { ...radial, "gradient-shape": "conic" })[0], /fill_pattern/, "a ramps image refuses the conic ramp");
   assert.match(refused([], radial)[0], /fill_ramp/, "an image without fills refuses a radial ramp");
+  assert.match(refused([], { ...ground, "fill-glow": 100 })[0], /fill_ramp/, "an image without fills refuses a glow, which it would draw as a square");
+  assert.equal(refused(["fill_ramp"], { ...ground, "fill-glow": 100 }).length, 0, "a ramps image takes a glow");
   assert.equal(refused([], { ...ground, "gradient-to": "accent" }).length, 0, "a plain gradient is LVGL's, in every image");
   assert.equal(refused(null, dotted).length, 0, "a panel that lists no features is not graded");
 }

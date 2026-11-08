@@ -957,7 +957,9 @@ const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when ||
 const hasCols = (o) => states(o, "columns", (v) => typeof v === "number");
 const SHADOW_KEYS = ["shadow-x", "shadow-y", "shadow-blur", "shadow-spread", "shadow-color", "shadow-opacity"];
 const hasShadow = (o) => !!o && (SHADOW_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && SHADOW_KEYS.some((k) => k in p)));
-const hasFill = (o) => !!o && (FILL_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && FILL_KEYS.some((k) => k in p)));
+/* A light's focus is read by the fill too: the panel paints and charges a node whose class states only `fill-glow-at`. */
+const paintsFill = (p) => !!p && (FILL_KEYS.some((k) => k in p) || "fill-glow-at" in p);
+const hasFill = (o) => paintsFill(o) || (!!o && Object.values(o.when || {}).some(paintsFill));
 
 /* Every class a `class` names, every branch of a conditional one: a ceiling must not depend on the state. */
 function namedClasses(ref, out = []) {
@@ -1642,12 +1644,30 @@ export function checkScrollIds(doc, problems) {
   }
 }
 
-/* A cached surface is blitted only while nothing inside it moves: a list scrolling in it never lets it. @req UI-94 */
+/* What a node paints under its children: a plain colour, or a ramp, a fill or a picture no copy can be laid over. */
+const groundOf = (doc, n) => {
+  const view = { ...[...nodeStyleNames(n)].reduce((v, name) => ({ ...v, ...(doc.classes || {})[name] }), {}), ...n.style, ...n };
+  if (n.type === "image" || "gradient-to" in view || FILL_KEYS.some((k) => k in view)) return "painted";
+  return "background-color" in view && (view["background-opacity"] ?? 100) >= 100 ? "plain" : null;
+};
+
+/* A cached surface is blitted only while nothing inside it moves: a list scrolling in it never lets it. A glow covers none
+ * of its box, so as its own surface its copy lies over the one plain colour under it; over anything else the panel
+ * refuses the copy and draws it directly. @req UI-94 @req UI-134 */
 export function checkCache(doc, problems) {
-  const cached = [];
-  for (const [path, raw] of walkDoc(doc)) {
+  const cached = [], nodes = new Map();
+  for (const [path, raw, scope] of walkDoc(doc)) {
     const n = patched(doc, raw, null);
+    nodes.set(path, n);
     if (n.cache === true) cached.push(path);
+    if (n.cache === true && nodeOrClassStates(n, doc.classes || {}, (o) => states(o, "fill-glow", (v) => typeof v === "number" && v > 0))) {
+      const under = [...scope.parents].reverse().map((p) => groundOf(doc, nodes.get(p) || {})).find((g) => g);
+      if (under === "painted") {
+        problems.push(warn("cache", here(path), "this cached glow has no plain ground",
+          "a glow covers none of its box, so the panel draws it uncached", "Lay the glow on a plain `background-color` ground, or drop `cache`",
+          { ref: "UI-134" }));
+      }
+    }
     const scrolls = (typeof n.scroll === "string" && n.scroll !== "none") || n.each;
     const holder = scrolls && cached.find((p) => path === p || path.startsWith(`${p}/`));
     if (holder) {
@@ -2250,7 +2270,17 @@ function checkShapeClasses(doc, path, n, problems) {
         "a shape takes no touch and joins no layout, so the document is refused", `Use a class without ${refused.join(", ")} here`));
     }
   }
+  const bodies = [...nodeStyleNames(n)].map((name) => styles[name]).filter(isObj);
+  if (n.type !== "box" || !bodies.some((b) => states(b, "fill-glow", (v) => typeof v === "number" && v > 0))) return;
+  const dropped = LIGHT_DROPS.filter((key) => bodies.some((b) => states(b, key, (v) => v !== undefined)));   /* @req UI-134 */
+  if (dropped.length) {
+    problems.push(warn("light", here(path, { property: ["class"] }), `this light's classes set ${dropped.map((k) => `\`${k}\``).join(", ")}`,
+      "a light is a soft ellipse in one colour, with no ramp, border, corner or shadow", `Move ${dropped.length > 1 ? "them" : "it"} to a class the light does not name`, { ref: "UI-134" }));
+  }
 }
+
+/* What a box in a shapes group that states `fill-glow`, a light, does not draw. */
+const LIGHT_DROPS = ["gradient-to", "border-width", "border-radius", ...SHADOW_KEYS];
 
 /** A node's children that are widgets: a group draws its own. @req UI-59 */
 function widgetChildren(node) {
@@ -2942,7 +2972,7 @@ export function checkGrad(doc, problems) {
 // --- procedural fill (UI-134) ---------------------------------------------------
 
 const PATTERN_PARAMS = ["fill-level", "fill-pitch", "fill-angle", "fill-jitter", "fill-alpha", "fill-count"];
-const FILL_KEYS = ["gradient-shape", "gradient-via", "gradient-via-at", "fill-dither", "fill-grain", "fill-seed", "fill-pattern", ...PATTERN_PARAMS];
+const FILL_KEYS = ["gradient-shape", "gradient-via", "gradient-via-at", "fill-dither", "fill-grain", "fill-seed", "fill-pattern", "fill-glow", "fill-blur", ...PATTERN_PARAMS];
 
 /* A class's keys read together: its own, then each size class's patch over them. */
 function paintViews(body) {
@@ -2971,6 +3001,8 @@ function checkFillKeys(name, where, v, problems) {
   } else if ("fill-angle" in v && !["lines", "grid", "streaks"].includes(v["fill-pattern"])) {
     say(`sets \`fill-angle\` on \`${v["fill-pattern"]}\``, "only lines, grid and streaks have a direction", "Remove `fill-angle`");
   }
+  if ("fill-blur" in v && !("fill-pattern" in v)) say("sets `fill-blur` and no `fill-pattern`", "there is no mark edge to soften, so it blurs nothing", "Remove `fill-blur`; for soft light use `fill-glow`");
+  if (v["fill-glow-at"] === 50 && v["fill-glow"]) say("sets `fill-glow-at` at its default, 50", "the light is brightest at its centre already", "Remove `fill-glow-at`");
   if (FILL_KEYS.some((k) => k in v) && !("background-color" in v) && !ramp) {   /* a ramp with no near colour is checkGrad's */
     say("paints a fill and sets no `background-color`", "the fill has no near colour to start from", "Add `background-color`");
   }
@@ -2978,8 +3010,15 @@ function checkFillKeys(name, where, v, problems) {
 
 export function checkPaint(doc, problems) {
   for (const [name, body] of Object.entries(doc.classes || {})) {
-    if (!FILL_KEYS.some((k) => k in body) && !Object.values(body.when || {}).some((p) => p && FILL_KEYS.some((k) => k in p))) continue;
+    const paints = (o) => o && (FILL_KEYS.some((k) => k in o) || "fill-glow-at" in o);
+    if (!paints(body) && !Object.values(body.when || {}).some(paints)) continue;
     for (const [where, view] of paintViews(body)) checkFillKeys(name, where, view, problems);
+  }
+  for (const [path, n] of walkDoc(doc)) {   /* a focus may sit in a class of its own beside the light's */
+    const bodies = [...nodeStyleNames(n)].map((name) => (doc.classes || {})[name]).filter(isObj);
+    if (!bodies.some((b) => states(b, "fill-glow-at", (v) => v !== undefined)) || bodies.some((b) => states(b, "fill-glow", (v) => !!v))) continue;
+    problems.push(warn("fill", here(path, { property: ["class"] }), "this node's classes set `fill-glow-at` and no `fill-glow`", "there is no light to place",
+      "Add `fill-glow`, or remove `fill-glow-at`", { ref: "UI-134" }));
   }
 }
 

@@ -542,7 +542,7 @@
           "maximum": 128
         },
         "fill-glow": {
-          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient-shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
+          "description": "A soft light: this percentage (default 0, off) of the fill's own opacity fades out over the ellipse inscribed in the box, from its focus (`fill-glow-at`, centred across) to the box's edge, along a smooth (1 - q)^2 fall of the ellipse's squared distance q, mixed with an ordered dither so it never rings, and stippled on a two-ink panel; at 100 nothing past the ellipse is drawn, so the box's own edge is never a hard line. On a node independent of `gradient-shape`: a flat fill glows as a soft ellipse (a disc in a square box), a ramp glows through its own colours. In a class a `box` in a `shapes` group names it makes the box a light: the ellipse in its `background-color` at its `opacity`, with no border, ramp or corner. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
@@ -552,6 +552,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        },
+        "fill-glow-at": {
+          "description": "Where a `fill-glow` light is brightest down its box: this percentage (default 50, the centre) of the box's height from its top, centred across. The light reaches the box's top above this point and its bottom below it, so 88 is a ray standing on its foot. Read with `fill-glow`, on a node and on a `box` in a `shapes` group; not stated at its default. SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
         },
         "shadow-x": {
           "description": "A soft shadow or glow outside the node's box, drawn from its own shape (a box and its corner radius, a disc, a two-point line's capsule, a polygon's convex hull) under what the node paints: how far right it falls, in pixels, negative left (default 0). A glow is a shadow with no offset. Any `shadow-*` key states a shadow; with none stated nothing draws and nothing costs. A shadow is clipped to the node's parent like every child. SPEC.md section 5.",
@@ -1013,7 +1019,7 @@
           "maximum": 128
         },
         "fill-glow": {
-          "description": "A radial soft halo: this percentage (default 0, off) of the fill's own opacity fades out from the box's centre to its `reach` (half the shorter side), so the box's own edge is never a hard line. Independent of `gradient-shape`: a flat fill glows as a soft disc, a ramp glows through its own colours. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
+          "description": "A soft light: this percentage (default 0, off) of the fill's own opacity fades out over the ellipse inscribed in the box, from its focus (`fill-glow-at`, centred across) to the box's edge, along a smooth (1 - q)^2 fall of the ellipse's squared distance q, mixed with an ordered dither so it never rings, and stippled on a two-ink panel; at 100 nothing past the ellipse is drawn, so the box's own edge is never a hard line. On a node independent of `gradient-shape`: a flat fill glows as a soft ellipse (a disc in a square box), a ramp glows through its own colours. In a class a `box` in a `shapes` group names it makes the box a light: the ellipse in its `background-color` at its `opacity`, with no border, ramp or corner. LumiLang's own kernel paints it, like a ramp (`fill_ramp`); no mark is needed. SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
@@ -1023,6 +1029,9 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        },
+        "fill-glow-at": {
+          "$ref": "#/$defs/style/properties/fill-glow-at"
         },
         "shadow-x": {
           "$ref": "#/$defs/style/properties/shadow-x"
