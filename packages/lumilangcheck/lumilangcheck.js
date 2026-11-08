@@ -1299,9 +1299,7 @@ const NUMBER_PROPS = new Set(["width", "height", "value", "rotate", "at.x", "at.
 /* A state value of another kind than the place that reads it: the panel reads the place's default and draws that. @req UI-142 */
 function checkStateKind(at, node, binding, value, problems) {
   const place = binding.prop.replace(/^when\.[^.]+\./, "");
-  const holder = binding.property.reduce((object, segment) => object?.[segment], node);
-  const picks = isObj(holder) && ("then" in holder || "else" in holder);   // a pick reads its `$` as a condition: a number
-  const wanted = binding.token || picks || NUMBER_PROPS.has(place) ? NUMBER_KINDS : place === "src" ? PICTURE_KINDS : null;
+  const wanted = binding.token || NUMBER_PROPS.has(place) ? NUMBER_KINDS : place === "src" ? PICTURE_KINDS : null;
   if (!wanted || (place === "value" && node.type === "input") || wanted.kinds.includes(kindOf(value))) return;
   problems.push(err("state-kind", at, `'${binding.prop}' reads '${binding.key}', a ${kindOf(value)} in the state, where it takes ${wanted.text}`,
     "the panel reads that place's default, not the value", `Make '${binding.key}' ${wanted.text} in the state, or read another key`,

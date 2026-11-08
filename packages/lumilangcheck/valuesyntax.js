@@ -261,6 +261,7 @@ const KEPT_OPTIONS = OLD_FORM_EXCEPTIONS.kept_options;
 /** An old read form: an object with `$` or `expr` (not both) that is no node. */
 /** Members whose own `value` is no value in braces beside options: a needle, a motion, a record of parameters. */
 const RECORDS = new Set(["needle", "motion", "poc-trend", "poc_trend", "options", "params", "binding", "classes", "children", "root"]);
+const NEVER_KEPT = ["eq", "ne", "gt", "lt", "ge", "le", "then", "else"];
 const isOld = (v) => isObj(v) && ("$" in v) !== ("expr" in v) && !("type" in v);
 
 /** The old forms in a document the panel does not read as values: `{pointer, kind}` for each (`$`, `expr`, `compare`, `pick`, `list`). A `$` stays where a control
@@ -276,7 +277,8 @@ export function oldValueForms(doc) {
     }
     if (!isObj(x)) return;
     /* a `$` stays under the write-back members, and as an entry of a repeat's `binding` (each names the state array it walks) */
-    if (isOld(x) && key !== "change" && !("$" in x && (WRITE_BACK.has(key) || parent === "binding")) && !KEPT_OPTIONS.some((k) => k in x)) {
+    /* a compare or a pick is never kept, whatever holds it: the panel's parser keeps only a plain `$` under a write-back member, and a form with options */
+    if (isOld(x) && key !== "change" && (NEVER_KEPT.some((k) => k in x) || (!("$" in x && (WRITE_BACK.has(key) || parent === "binding")) && !KEPT_OPTIONS.some((k) => k in x)))) {
       found.push({ pointer, kind: "expr" in x ? "expr" : ["then", "else"].some((k) => k in x) ? "pick" : ["eq", "ne", "gt", "lt", "ge", "le"].some((k) => k in x) ? "compare" : "$" });
     }
     else if (!("type" in x) && typeof x.value === "string" && x.value.includes("{") && !RECORDS.has(key) && ["step", "digits", "min", "max", "ease"].some((k) => k in x)) found.push({ pointer, kind: "options" });

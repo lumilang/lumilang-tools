@@ -236,7 +236,7 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   right("a number an expression reads", { type: "box", width: "{s * 2}" }, 4);
   right("a string in an image's name", { type: "image", alt: "x", src: { $: "s" } }, "mdi:lock");
   right("an object in an image's name", { type: "image", alt: "x", src: { $: "s" } }, { data: "AAAA" });
-  right("a number as the condition of a picked image name", { type: "image", alt: "x", src: { $: "s", then: "mdi:lock", else: "mdi:lock-open" } }, 1);
+  right("a number as the condition of a picked image name", { type: "image", alt: "x", src: "{s ? 'mdi:lock' : 'mdi:lock-open'}" }, 1);
   right("a string in a label's text", { type: "label", text: "{s}" }, "hello");
   right("a string in a text field's value", { type: "input", id: "name", value: { $: "s" } }, "hello");
   accepted("a list a repeat's binding reads", mutant((doc) => { doc.root = { type: "col", width: "fill", height: 40, children: [{ type: "repeat", count: 2, binding: { item: "{s}" }, children: [{ type: "box", width: "{item}", height: 10 }] }] }; }), { state: { s: [10, 20] } });
@@ -369,10 +369,9 @@ const SLIPS = [
   ["an at coordinate reads a number", '"at.x", "at.y", "at.radius", "at.angle", "hidden"', '"hidden"'],
   ["a flag reads a number", '"hidden", "disabled", "checked"', '"disabled", "checked"'],
   ["a disabled and a checked flag read a number", '"disabled", "checked"]', "]"],
-  ["an expression reads numbers wherever it sits", "binding.token || picks ||", "picks ||"],
+  ["an expression reads numbers wherever it sits", "binding.token ||", ""],
   ["an image's src reads a name", 'place === "src" ? PICTURE_KINDS : null', "null"],
   ["an image's src may be a picture", '["string", "object"]', '["string"]'],
-  ["a pick's condition is a number", "binding.token || picks ||", "binding.token ||"],
   ["a text field's value is a string", '(place === "value" && node.type === "input") || ', ""],
   ["a variant's property is read like the node's", 'binding.prop.replace(/^when\\.[^.]+\\./, "")', "binding.prop"],
   ["an array position's binding is read", 'if (k === "at") { yield* atBindings(v); return; }\n  if (Array.isArray(v)) {', 'if (Array.isArray(v) && k !== "text") return;\n  if (k === "at") { yield* atBindings(v); return; }\n  if (Array.isArray(v)) {'],
