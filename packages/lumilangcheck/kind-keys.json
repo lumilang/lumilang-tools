@@ -91,7 +91,7 @@
    "when": ["height", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"]
   },
   "shapes/path": {
-   "class": ["fill-color", "height", "opacity", "width"],
+   "class": ["d", "fill-color", "height", "opacity", "width"],
    "node": ["at", "d", "fill-rule", "height", "hidden", "view", "width"],
    "when": ["height", "width"]
   },
@@ -146,7 +146,7 @@
    "reason": "a size-class patch carries a node's layout for that class ($defs/patch); the panel's lookup would take any key through it"
   },
   {
-   "cells": ["*.class.text", "*.class.value", "*.class.points", "*.class.needle", "*.class.poc-trend", "*.class.route", "*.class.ticks", "*.class.src", "*.class.alt"],
+   "cells": ["*.class.text", "*.class.value", "*.class.points", "*.class.needle", "*.class.poc-trend", "*.class.route", "*.class.ticks", "*.class.src", "*.class.alt", "*.class.d"],
    "reason": "a node's own content, never a class's: a class carries paint and layout"
   },
   {
