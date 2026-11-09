@@ -6236,7 +6236,7 @@
       ]
     },
     "shape": {
-      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, an `arc` stroke, a `polygon`, a `line` through `points`, a `label`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline`, `box` or `label` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
+      "description": "A child of a `shapes` group (UI-59): a `box` rectangle, an `arc` stroke, a `polygon`, a vector `path`, a `line` through `points`, a `label`, or a `repeat` of them; in a `camera` group (UI-104), a `cuboid`, `prism`, `extrusion`, `face`, `polyline`, `box` or `label` in world units. Paint comes from `class`/`style` as anywhere else; no child takes an action, a drag or a layout key, and only a 3D item an `id`.",
       "type": "object",
       "required": [
         "type"
@@ -6247,6 +6247,7 @@
             "box",
             "arc",
             "polygon",
+            "path",
             "line",
             "label",
             "repeat",
@@ -6351,6 +6352,21 @@
           },
           "then": {
             "$ref": "#/$defs/shape_polygon"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "path"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shape_path"
           }
         },
         {
@@ -6770,6 +6786,59 @@
         },
         "rotate": {
           "$ref": "#/$defs/rotate"
+        }
+      }
+    },
+    "shape_path": {
+      "description": "A filled vector outline (UI-59): `d` holds absolute M, L, C and Z commands in `view` units, several contours allowed, filled by `fill-rule`; the panel cuts its curves at the size it draws. At most 255 commands.",
+      "type": "object",
+      "required": [
+        "d"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "path"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "class": {
+          "$ref": "#/$defs/style_ref"
+        },
+        "style": {
+          "$ref": "#/$defs/inline_style"
+        },
+        "width": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "height": {
+          "$ref": "#/$defs/shape_size"
+        },
+        "hidden": {
+          "$ref": "#/$defs/flag"
+        },
+        "d": {
+          "description": "Absolute M, L, C and Z commands, numbers separated by spaces or commas: `M12 2L22 22H2Z` is written `M12 2 L22 22 L2 22 Z`.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "view": {
+          "description": "The rectangle of `d`'s coordinates the box shows: [x, y, width, height], default [0, 0, 100, 100].",
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "fill-rule": {
+          "description": "Which points are inside where contours overlap: `non-zero` (the default, a hole runs the other way) or `even-odd`.",
+          "enum": [
+            "non-zero",
+            "even-odd"
+          ]
         }
       }
     },

@@ -1299,7 +1299,9 @@ const NUMBER_PROPS = new Set(["width", "height", "value", "rotate", "at.x", "at.
 /* A state value of another kind than the place that reads it: the panel reads the place's default and draws that. @req UI-142 */
 function checkStateKind(at, node, binding, value, problems) {
   const place = binding.prop.replace(/^when\.[^.]+\./, "");
-  const wanted = binding.token || NUMBER_PROPS.has(place) ? NUMBER_KINDS : place === "src" ? PICTURE_KINDS : null;
+  const holder = binding.property.reduce((object, segment) => object?.[segment], node);
+  const picks = isObj(holder) && ("then" in holder || "else" in holder);   // a pick reads its `$` as a condition: a number
+  const wanted = binding.token || picks || NUMBER_PROPS.has(place) ? NUMBER_KINDS : place === "src" ? PICTURE_KINDS : null;
   if (!wanted || (place === "value" && node.type === "input") || wanted.kinds.includes(kindOf(value))) return;
   problems.push(err("state-kind", at, `'${binding.prop}' reads '${binding.key}', a ${kindOf(value)} in the state, where it takes ${wanted.text}`,
     "the panel reads that place's default, not the value", `Make '${binding.key}' ${wanted.text} in the state, or read another key`,
@@ -2777,7 +2779,7 @@ export function checkExprs(doc, problems) {
 
 // --- lines --------------------------------------------------------------
 
-const SHAPES = ["line", "polygon"];
+const SHAPES = ["line", "polygon", "path"];
 const LINE_SHAPES = ["points", "needle", "ticks"];
 
 function checkLineShapes(doc, problems) {
@@ -2943,7 +2945,72 @@ function checkCoordNumbers(doc, problems) {
   }
 }
 
+/* A `path`'s commands, as the panel's reader takes them (lumilang_path.inc): absolute M, L, C and Z, numbers the format's
+ * decimals (no exponent, at most nine decimals, within int32 unscaled), spaces or commas between; pairs after an M are lines. `{commands, contours, points}` or `{error, at}`. @req UI-59 */
+export const PATH_COMMANDS_MAX = 255;
+const PATH_ARGS = { M: 2, L: 2, C: 6, Z: 0 };
+export function parsePathData(d) {
+  const number = /[-+]?(?:\d+(?:\.\d*)?|\.\d+)/y, points = [];
+  let at = 0, commands = 0, contours = 0, letter = null;
+  const skip = () => { while (at < d.length && /[\s,]/.test(d[at])) at++; };
+  for (skip(); at < d.length; skip()) {
+    if (/[A-Za-z]/.test(d[at])) {
+      letter = d[at];
+      if (!(letter in PATH_ARGS)) return { error: `the command '${letter}' is not one the panel reads`, at };
+      if (letter !== "M" && !contours) return { error: `'${letter}' comes before any M`, at };
+      at++;
+      if (letter === "M") contours++;
+      if (letter === "Z") { commands++; letter = null; continue; }
+    } else if (letter === null) return { error: "a number stands where a command letter belongs", at };
+    for (let k = 0; k < PATH_ARGS[letter]; k++) {
+      skip();
+      number.lastIndex = at;
+      const m = number.exec(d);
+      if (!m) return { error: `'${letter}' needs ${PATH_ARGS[letter]} numbers`, at };
+      const digits = m[0].replace(/^[-+]/, ""), fraction = digits.split(".")[1] ?? "";
+      if (fraction.length > 9 || Number(digits.replace(".", "")) > 2147483647) return { error: "a number has more than nine decimals or ten digits", at };
+      points.push(Number(m[0]));   /* x, y alternate */
+      at = number.lastIndex;
+      if (/[eE]/.test(d[at] ?? "")) return { error: "a number has an exponent", at };
+    }
+    commands++;
+    if (letter === "M") letter = "L";
+  }
+  if (!contours) return { error: "it holds no M", at: 0 };
+  return { commands, contours, points };
+}
+
+/* A `path`: its `d` read as the panel reads it, its command budget, and `view` a rectangle its points stay near. @req UI-59 */
+function checkPaths(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    if (n.type !== "path" || typeof n.d !== "string") continue;
+    const where = here(path, { property: ["d"] });
+    const read = parsePathData(n.d);
+    if (read.error) {
+      problems.push(err("path-data", where, `this path's d: ${read.error} (at character ${read.at})`, "the panel draws nothing of it",
+        "Write absolute M, L, C and Z only; lumilang-icons converts any SVG path"));
+      continue;
+    }
+    if (read.commands > PATH_COMMANDS_MAX) {
+      problems.push(err("budget", where, `this path has ${read.commands} commands, past the panel's ${PATH_COMMANDS_MAX}`, "the document is refused",
+        `Split it into paths of ${PATH_COMMANDS_MAX} commands or fewer`));
+    }
+    const view = Array.isArray(n.view) && n.view.length === 4 ? n.view : [0, 0, 100, 100];
+    if (!(view[2] > 0 && view[3] > 0)) {
+      problems.push(err("schema", here(path, { property: ["view"] }), `this path's view is ${view[2]} by ${view[3]}`, "it shows nothing",
+        "Give view a positive width and height: [x, y, width, height]"));
+      continue;
+    }
+    const far = read.points.findIndex((v, i) => { const t = (v - view[i % 2]) / view[2 + (i % 2)]; return t < -4 || t >= 4; });
+    if (far >= 0) {
+      problems.push(err("path-data", where, `this path's point ${read.points[far]} lies over four views from its view`, "the panel draws nothing of it",
+        "Keep the points within the view, or widen view"));
+    }
+  }
+}
+
 export function checkLine(doc, problems) {
+  checkPaths(doc, problems);
   checkShapeSize(doc, problems);
   checkLineShapes(doc, problems);
   checkTrendValueRange(doc, problems);
