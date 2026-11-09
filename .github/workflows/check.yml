@@ -39,6 +39,7 @@ jobs:
       - run: node packages/lumilangcheck/test_shapes_label.mjs
       - run: node packages/lumilangcheck/test_shapes_touch.mjs
       - run: node packages/lumilangcheck/test_shapes_arc.mjs
+      - run: node packages/lumilangcheck/test_shapes_path.mjs
       - run: node packages/lumilangcheck/test_value_v5.mjs
       - run: node packages/lumilangcheck/test_expand_values.mjs
       - run: node packages/lumilang-xml/test_lumilangxml.mjs

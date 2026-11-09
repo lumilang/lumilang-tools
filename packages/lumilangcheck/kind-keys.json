@@ -90,6 +90,11 @@
    "node": ["at", "height", "hidden", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"],
    "when": ["height", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"]
   },
+  "shapes/path": {
+   "class": ["fill-color", "height", "opacity", "width"],
+   "node": ["at", "d", "fill-rule", "height", "hidden", "view", "width"],
+   "when": ["height", "width"]
+  },
   "shapes/repeat": {
    "node": ["as", "binding", "count"]
   },
