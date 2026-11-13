@@ -47,6 +47,26 @@ const keyed = { root: { type: "button", id: "k", on: { tap: { set: { n: "{n + 1}
 const [k] = out({ keyed }, [{ type: "keyed", id: "z" }]);
 same(k.on.tap.set, { "z.n": "{z.n + 1}", "z.label": "plain" }, "a set writes the instance's key from the instance's keys");
 
-// a string no value is left alone
+// a default reads the instance's other params, a default of a default too; a key no param names is the instance's own
+const derived = { params: { n: 4, twice: "{n * 2}", more: "{twice + level}" }, root: { type: "box", id: "x", width: "{more}", hidden: "{twice > lim}" } };
+const [e1, e2] = out({ derived }, [{ type: "derived", id: "e" }, { type: "derived", id: "f", n: "{k}" }]);
+same([e1.width, e1.hidden], ["{((4) * 2) + e.level}", "{((4) * 2) > e.lim}"], "a default is computed from the instance's params");
+same([e2.width, e2.hidden], ["{(k * 2) + f.level}", "{(k * 2) > f.lim}"], "a param the caller passed reaches the defaults that read it");
+
+// the names a point reads itself, and a shape's `at` its group's size, are no key of the instance
+const dial = { params: { r: 2 }, root: { type: "shapes", id: "g", width: 40, height: 40, children: [
+  { type: "line", points: [["{w / 2 + r * pct}", "{progress * h}"], ["{v}", 0]] },
+  { type: "label", text: "{w}", at: ["{w / 2}", "{h - r}"] }] } };
+const [g] = out({ dial }, [{ type: "dial", id: "d" }]);
+same(g.children[0].points, [["{w / 2 + (2) * pct}", "{progress * h}"], ["{d.v}", 0]], "a point's own names stay, a key beside them is the instance's");
+same([g.children[1].at, g.children[1].text], [["{w / 2}", "{h - (2)}"], "{d.w}"], "a shape's at reads its group's w and h, its text the instance's key");
+same(out({ flat: { root: { type: "box", id: "b", at: ["{w}", "{h}"] } } }, [{ type: "flat", id: "o" }])[0].at, ["{o.w}", "{o.h}"], "outside a shapes group they are keys");
+
+// a param that is "" leaves its key unstated: the default, or what the caller passed
+const tinted = { params: { tint: "" }, root: { type: "box", id: "t", "border-color": { param: "tint" }, children: [{ type: "label", text: "x", style: { color: { param: "tint" } } }] } };
+const [plain, red, cleared] = out({ tinted }, [{ type: "tinted", id: "p" }, { type: "tinted", id: "q", tint: "red" }, { type: "tinted", id: "c", tint: "" }]);
+same(["border-color" in plain, red["border-color"], "border-color" in cleared], [false, "red", false], "an empty param leaves the root's key it fills out");
+same([plain.children[0].style, red.children[0].style], [{}, { color: "red" }], "and a child's");
+
 same(out({ cell }, [{ type: "col", children: [{ type: "label", text: "a { b" }] }])[0].children[0].text, "a { b", "a brace that does not compile is left as written");
 console.log(`test_expand_values: ok (${n} checks)`);

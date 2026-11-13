@@ -72,28 +72,28 @@
   },
   "shapes/box": {
    "class": ["background-color", "background-opacity", "border-color", "border-radius", "border-width", "fill-glow", "fill-glow-at", "gradient-direction", "gradient-to", "height", "opacity", "shadow-blur", "shadow-color", "shadow-opacity", "shadow-spread", "shadow-x", "shadow-y", "width"],
-   "node": ["at", "height", "hidden", "width"],
+   "node": ["anchor", "at", "height", "hidden", "width"],
    "when": ["height", "width"]
   },
   "shapes/label": {
    "class": ["color", "font", "opacity", "text"],
-   "node": ["at", "hidden", "text"],
+   "node": ["anchor", "at", "hidden", "text"],
    "when": ["text"]
   },
   "shapes/line": {
    "class": ["height", "needle", "opacity", "poc-trend", "points", "route", "shadow-blur", "shadow-color", "shadow-opacity", "shadow-spread", "shadow-x", "shadow-y", "stroke-color", "stroke-width", "ticks", "width"],
-   "node": ["at", "height", "hidden", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"],
-   "when": ["height", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"]
-  },
-  "shapes/polygon": {
-   "class": ["fill-color", "height", "needle", "opacity", "poc-trend", "points", "route", "shadow-blur", "shadow-color", "shadow-opacity", "shadow-spread", "shadow-x", "shadow-y", "stroke-color", "stroke-width", "ticks", "width"],
-   "node": ["at", "height", "hidden", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"],
+   "node": ["anchor", "at", "height", "hidden", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"],
    "when": ["height", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"]
   },
   "shapes/path": {
    "class": ["d", "fill-color", "height", "opacity", "width"],
-   "node": ["at", "d", "fill-rule", "height", "hidden", "view", "width"],
+   "node": ["anchor", "at", "d", "fill-rule", "height", "hidden", "view", "width"],
    "when": ["height", "width"]
+  },
+  "shapes/polygon": {
+   "class": ["fill-color", "height", "needle", "opacity", "poc-trend", "points", "route", "shadow-blur", "shadow-color", "shadow-opacity", "shadow-spread", "shadow-x", "shadow-y", "stroke-color", "stroke-width", "ticks", "width"],
+   "node": ["anchor", "at", "height", "hidden", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"],
+   "when": ["height", "needle", "poc-trend", "points", "rotate", "route", "ticks", "width"]
   },
   "shapes/repeat": {
    "node": ["as", "binding", "count"]
@@ -138,6 +138,10 @@
   {
    "cells": ["*.node.hit-items"],
    "reason": "aims a press at a scene's drawn faces: a frame shows none of it"
+  },
+  {
+   "cells": ["shapes.node.overflow"],
+   "reason": "room past the group's box for a child that paints there (a bar scale's numbers): the probe's children stay inside, so a settled frame shows none"
   }
  ],
  "refused": [

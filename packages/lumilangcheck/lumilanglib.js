@@ -8,7 +8,9 @@ import { isParamRef } from "./lumilangexpand.js";
 import { classResults, compileValue } from "./fvalue.js";
 import { dropNotes, ownClasses } from "./lumilangwalk.js";
 import { liftPaint } from "./paintonnode.js";
+import { lowerKinds } from "./lower.js";
 import { mergeWhile } from "./looks.js";
+import { pruneComponents } from "./prune.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
@@ -404,8 +406,8 @@ function styleSingles(out, inlined) {
  * "<version> <sha256>"; `origin` maps an inlined name, by `components`/`classes`,
  * to `{name, at, lib}`: its qualified name, the `use` entry and the library. */
 export function resolve(notes, held = []) {
-  const doc = dropNotes(notes);
   const libs = held.map(dropNotes);
+  const doc = lowerKinds(dropNotes(notes), libs).doc;   /* a `scale`, `ticks` or `needle` is the std library's instance (lower.js) */
   const origin = { components: new Map(), classes: new Map() };
   if (!isObj(doc) || !("use" in doc)) return { doc, lock: {}, problems: [], origin, attribution: [] };
   const r = new Resolver(libs);
@@ -430,6 +432,8 @@ export function resolve(notes, held = []) {
   /* A library written with paint on its nodes is read as the document is: the resolved document is the panel's format. */
   const lift = liftPaint(written);
   const painted = lift.problems.map(({ rule, path, what, why, fix }) => err(rule, path, what, why, fix));
+  /* An inlined component is sent as its uses need it: the parts none of them can show left out (prune.js). */
+  pruneComponents(lift.doc, origin.components.keys());
   return { doc: lift.doc, lock, problems: [...r.problems, ...painted], origin, attribution };
 }
 

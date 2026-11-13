@@ -349,6 +349,18 @@
         },
         "ease": {
           "$ref": "#/$defs/ease"
+        },
+        "cyclic": {
+          "description": "On a shapes group's binding with an `ease`: the loop the value runs on (360 for a whole dial), a number or a value string; the eased value takes the short way round it. 0 or absent: a plain sweep.",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
+            }
+          ]
         }
       }
     },
@@ -675,6 +687,9 @@
             {
               "type": "string",
               "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
             }
           ]
         },
@@ -721,6 +736,9 @@
             {
               "type": "string",
               "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
             }
           ]
         },
@@ -4943,6 +4961,9 @@
         {
           "type": "string",
           "pattern": "^[0-9]+(\\.[0-9]+)?mm$"
+        },
+        {
+          "$ref": "#/$defs/expr_binding"
         }
       ]
     },
@@ -6059,6 +6080,10 @@
           "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `g.uptime`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
           "type": "boolean"
         },
+        "overflow": {
+          "description": "How far past its box the group paints, a length: a bar scale's numbers and end ticks reach that far. LVGL leaves the room, so nothing clips.",
+          "$ref": "#/$defs/length"
+        },
         "camera": {
           "description": "This group is a 3D scene (UI-104). Its children are solids (`cuboid`, `prism`, `extrusion`), `face`s and `polyline`s in world units, and `box`es placed at a `position` world point; the panel projects them through an orthographic camera turned by `angle`, culls back faces, shades each face by its normal against `light` along a class ramp (`name0`, `name1`, ... reached at `levels`), sorts each run of consecutive solids, faces and boxes back to front by a separating plane, else centroid depth, and fills them with the one-pass rasteriser. Needs the panel's `scene3d` feature.",
           "type": "object",
@@ -6736,6 +6761,22 @@
         "at": {
           "$ref": "#/$defs/at"
         },
+        "anchor": {
+          "description": "The point of this shape's own box, `[x, y]` each in percent of its size (default `[50, 50]`, its centre; a value string may read the group's `w` and `h` in px), that sits on `at`: `[50, 0]` hangs a number's top from a tick's end. An anchored `at` past 0..100 is not held at the edge, so a shape may stand outside its group.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/at_coord"
+              }
+            ]
+          }
+        },
         "class": {
           "$ref": "#/$defs/style_ref"
         },
@@ -6765,6 +6806,22 @@
         },
         "at": {
           "$ref": "#/$defs/at"
+        },
+        "anchor": {
+          "description": "The point of this shape's own box, `[x, y]` each in percent of its size (default `[50, 50]`, its centre; a value string may read the group's `w` and `h` in px), that sits on `at`: `[50, 0]` hangs a number's top from a tick's end. An anchored `at` past 0..100 is not held at the edge, so a shape may stand outside its group.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/at_coord"
+              }
+            ]
+          }
         },
         "class": {
           "$ref": "#/$defs/style_ref"
@@ -6802,6 +6859,22 @@
         },
         "at": {
           "$ref": "#/$defs/at"
+        },
+        "anchor": {
+          "description": "The point of this shape's own box, `[x, y]` each in percent of its size (default `[50, 50]`, its centre; a value string may read the group's `w` and `h` in px), that sits on `at`: `[50, 0]` hangs a number's top from a tick's end. An anchored `at` past 0..100 is not held at the edge, so a shape may stand outside its group.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/at_coord"
+              }
+            ]
+          }
         },
         "class": {
           "$ref": "#/$defs/style_ref"
@@ -6855,6 +6928,22 @@
         "at": {
           "$ref": "#/$defs/at"
         },
+        "anchor": {
+          "description": "The point of this shape's own box, `[x, y]` each in percent of its size (default `[50, 50]`, its centre; a value string may read the group's `w` and `h` in px), that sits on `at`: `[50, 0]` hangs a number's top from a tick's end. An anchored `at` past 0..100 is not held at the edge, so a shape may stand outside its group.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/at_coord"
+              }
+            ]
+          }
+        },
         "class": {
           "$ref": "#/$defs/style_ref"
         },
@@ -6892,6 +6981,22 @@
         },
         "at": {
           "$ref": "#/$defs/at"
+        },
+        "anchor": {
+          "description": "The point of this shape's own box, `[x, y]` each in percent of its size (default `[50, 50]`, its centre; a value string may read the group's `w` and `h` in px), that sits on `at`: `[50, 0]` hangs a number's top from a tick's end. An anchored `at` past 0..100 is not held at the edge, so a shape may stand outside its group.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/at_coord"
+              }
+            ]
+          }
         },
         "class": {
           "$ref": "#/$defs/style_ref"
@@ -6967,6 +7072,22 @@
         },
         "at": {
           "$ref": "#/$defs/at"
+        },
+        "anchor": {
+          "description": "The point of this shape's own box, `[x, y]` each in percent of its size (default `[50, 50]`, its centre; a value string may read the group's `w` and `h` in px), that sits on `at`: `[50, 0]` hangs a number's top from a tick's end. An anchored `at` past 0..100 is not held at the edge, so a shape may stand outside its group.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/at_coord"
+              }
+            ]
+          }
         },
         "position": {
           "description": "In a `camera` group: the text is centred on this world point (x, y, z), each a number or a binding, projected and drawn upright. A solid's label with `on-face` defaults to that face's centre, any other to the origin.",

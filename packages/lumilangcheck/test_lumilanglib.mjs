@@ -6,6 +6,8 @@ import { resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibs } from "./libload.js";
 import { lowerValues } from "./valuesyntax.js";
+import { lowerKinds } from "./lower.js";
+import { liveParams } from "./prune.js";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log("usage: node packages/lumilangcheck/test_lumilanglib.mjs\n"
@@ -145,6 +147,95 @@ ok(libFindings("hexy").includes("lib-colour") && libFindings("leaky").includes("
   const hexy = libs.find((l) => l.lib === "hexy");
   const inWhile = { ...hexy, looks: { loud: { card: { while: [{ state: "pressed", "background-color": "#ff0000" }] } } } };
   ok(checkLibrary(inWhile, libs).some((f) => f.rule === "lib-colour"), "libcheck refuses a hex colour inside a look's `while` entry (UI-66)");
+}
+
+{   /* the native kinds lowered to std instances before a resolve (lower.js) @req UI-31 */
+  const dial = { lumilang: 1, id: "d", root: { type: "col", children: [
+    { type: "scale", id: "s", width: 100, height: 100, "scale-ticks": 11, "scale-major-every": 5, min: 0, max: 50, style: { "scale-color": "accent", "scale-width": "0.6mm" } },
+    { type: "line", width: 50, height: 50, ticks: { count: 12, inner: 40, outer: 46 }, style: { "stroke-color": "fg" } },
+    { type: "line", width: 50, height: 50, needle: { value: { $: "v", min: 0, max: 100 }, length: 40, from: 135, to: 45 } }] } };
+  const low = lowerKinds(dial);
+  const [s, t, h] = low.doc.root.children;
+  ok(low.changed === 3 && low.doc.use.std === "std@2", "a scale, ticks and a needle lower to three std instances and the document takes std@2");
+  ok(s.type === "std.scale_dial" && s.id === "s" && s.ticks === 11 && s.major_every === 5 && s.max === 50 && s.tint === "accent" && s.stroke === "{0.6mm}" && !("style" in s),
+    "a scale's closed set and look become the dial's params");
+  ok(t.type === "std.ticks" && t.id === "ticks1" && t.count === 12 && t.inner === 40 && t.outer === 46 && t.style["stroke-color"] === "fg" && !("ticks" in t),
+    "line.ticks becomes std.ticks with its counts, an id and the line's paint");
+  ok(h.type === "std.hand" && h.value?.$ === "v" && h.min === 0 && h.max === 100 && h.length === 40 && h.from === 135 && h.to === 45,
+    "line.needle becomes std.hand, its binding the state key with its range as params");
+  const plain = { lumilang: 1, id: "p", root: { type: "box" } };
+  ok(lowerKinds(plain).doc === plain && lowerKinds(plain).changed === 0, "a document writing none of the three comes back as it is");
+  const bar = lowerKinds({ lumilang: 1, id: "b", use: { s: "std@2" }, root: { type: "scale", "scale-mode": "horizontal-top", width: "fill", height: 18 } }).doc;
+  ok(bar.root.type === "s.scale_horizontal" && bar.root.flip === 1 && bar.use.s === "std@2", "a bar takes the document's own std alias and its side as flip");
+  ok(resolve(dial, libs).problems.some((f) => f.rule === "lib-missing"), "resolve lowers first: with no std among the libraries the lowered instances are lib-missing");
+  const classed = { lumilang: 1, id: "c", classes: { dial: { "scale-color": "accent", "scale-width": 2, width: 80 }, hour: { "stroke-width": 3 } }, root: { type: "col", children: [
+    { type: "scale", id: "s", class: "dial" }, { type: "line", id: "h", class: "hour", needle: { value: 3, length: 30 } }] } };
+  const lowClassed = lowerKinds(classed).doc;
+  ok(JSON.stringify(lowClassed.root.children.map((n) => n.class)) === '[["dial"],["hour"]]', "a class name goes to the instance as the list its `class` param is");
+  ok(lowClassed.root.children[0].tint === "accent" && JSON.stringify(lowClassed.classes.dial) === '{"width":80}' && lowClassed.classes.hour["stroke-width"] === 3 && classed.classes.dial["scale-color"] === "accent",
+    "a class's scale look is the instance's params, and the lowered document's class no longer states it");
+  const shadowed = (params, version) => { const l = structuredClone(v11); l.version = version; l.components.shadowed_needle = { params, root: { type: "box" } }; l.export = [...l.export, "shadowed_needle"]; return l; };
+  ok(!compat(shadowed({ length: 0 }, "1.2.0"), shadowed({ needle: {}, length: 0 }, "1.1.0"), libs).length, "a minor may drop the object param the lowering writes as flat ones");
+  refusedCompat(shadowed({ needle: {} }, "1.2.0"), /'shadowed_needle' loses the parameter 'length'/, "... and no other param of that component", shadowed({ needle: {}, length: 0 }, "1.1.0"));
+  const stdLib = (version, params) => ({ lib: "std", version, lumilang: 1, components: Object.fromEntries(["scale_dial", "scale_vertical"]
+    .map((name) => [name, { params, root: { type: "box" } }])) });
+  const std22 = stdLib("2.2.0", { ticks: 6, major_every: 1, labels: 1 }), std23 = stdLib("2.3.0", { ticks: 6, major_every: 1, labels: 1, majors: 6 });
+  const dials = (use) => ({ lumilang: 1, id: "m", use: { std: use }, root: { type: "col", children: [
+    { type: "scale", id: "a", "scale-ticks": 41, "scale-major-every": 5 }, { type: "scale", id: "b", "scale-ticks": 121 },
+    { type: "scale", id: "c", "scale-major-every": 2 }, { type: "std.scale_dial", id: "d", ticks: 21, major_every: 5 },
+    { type: "std.scale_dial", id: "e", ticks: 24, major_every: 5, majors: 2 }, { type: "std.scale_dial", id: "f", ticks: "{n}" },
+    { type: "scale", id: "g", "scale-mode": "vertical-left", "scale-ticks": 11 }, { type: "scale", id: "h", "scale-ticks": 121, "scale-labels": false },
+    { type: "std.scale_dial", id: "j", ticks: 24, labels: 0 }] } });
+  const majorsOf = (doc, libs) => lowerKinds(doc, libs).doc.root.children.map((n) => n.majors);
+  ok(JSON.stringify(majorsOf(dials("std@2"), [std22, std23])) === "[9,121,3,5,2,null,11,0,0]",
+    "a scale's majors is written where std 2.3 takes it: floor((ticks - 1) / major_every) + 1, a stated one kept, none for a count that is not a number, 0 with its numbers off");
+  ok(majorsOf(dials("std@2"), [std22]).every((m) => m === undefined || m === 2) && majorsOf(dials("std@2.2.0"), [std22, std23]).every((m) => m === undefined || m === 2)
+    && majorsOf(dials("std@2"), []).every((m) => m === undefined || m === 2), "... and none where the std library picked has no `majors`, or none is held");
+  const own = { lumilang: 1, id: "o", use: { std: "std@2" }, root: { type: "box" } };
+  ok(lowerKinds(own, [std23]).doc === own, "a document with no dial still comes back as it is with libraries held");
+  const resolvedDial = resolve({ lumilang: 1, id: "r", root: { type: "scale", id: "s", "scale-ticks": 13, "scale-major-every": 4 } },
+    [{ ...std23, export: ["scale_dial"], sha256: "0".repeat(64) }]);
+  ok(JSON.stringify(resolvedDial.doc).includes('"majors":4'), "resolve() hands the held libraries to the lowering");
+  const std23s = { ...std23, components: { ...std23.components, scale_dial: { params: { ...std23.components.scale_dial.params, steps: 5 }, root: { type: "box" } } } };
+  const stepsOf = (doc, libs) => lowerKinds(doc, libs).doc.root.children.map((n) => n.steps);
+  ok(JSON.stringify(stepsOf(dials("std@2"), [std23s])) === "[40,120,5,20,23,null,null,120,23]",
+    "a dial's steps, its tick run's count, is written where std takes it: ticks - 1, none for a count that is not a number or a bar");
+  ok(stepsOf(dials("std@2"), [std23]).every((m) => m === undefined), "... and none where the std library picked has no `steps`");
+  const keysOf = lowerKinds(dials("std@2"), [std23s]).doc.root.children[3];
+  ok(JSON.stringify(Object.keys(keysOf)) === '["type","id","ticks","steps","major_every","majors"]', "... written after the tick count it follows from");
+  const stated = { lumilang: 1, id: "t", use: { std: "std@2" }, root: { type: "std.scale_dial", id: "s", ticks: 24, steps: 7 } };
+  ok(lowerKinds(stated, [std23s]).doc.root.steps === 7, "... a stated one kept");
+  const bounded = { ...std23s, components: { ...std23s.components, scale_dial: { params: { ...std23s.components.scale_dial.params, steps_bound: 0, majors_bound: 0 }, root: { type: "box" } } } };
+  const copies = (dial) => ({ lumilang: 1, id: "c", use: { std: "std@2" }, root: { type: "row", children: [{ type: "repeat", count: 3, children: [dial] }] } });
+  const countsOf = (doc) => { const n = lowerKinds(doc, [bounded]).doc.root.children[0].children[0]; return [n.steps, n.steps_bound, n.majors, n.majors_bound]; };
+  ok(JSON.stringify(countsOf(copies({ type: "std.scale_dial", id: "d", ticks: "{20+i}", major_every: 5 }))) === "[0,21,0,5]"
+    && JSON.stringify(countsOf(copies({ type: "scale", id: "d", "scale-ticks": "{20+i}", "scale-major-every": 5 }))) === "[0,21,0,5]",
+    "a count read from the index of a repeat of instances goes to the bounded run, the most it takes over the copies (ticks 20, 21, 22)");
+  ok(JSON.stringify(countsOf(copies({ type: "std.scale_dial", id: "d", ticks: 21, major_every: "{2+i}" }))) === "[20,null,0,11]"
+    && JSON.stringify(countsOf(copies({ type: "std.scale_dial", id: "d", ticks: "{10*2}", major_every: 5, labels: "{on}" }))) === "[19,null,4,null]",
+    "... a major_every alike; a count reading no name stays exact, numbers a state key may turn off counted as on");
+  const kept = { lumilang: 1, id: "k", use: { std: "std@2" }, components: { gauge: { params: { n: 12 }, root: { type: "std.scale_dial", ticks: { param: "n" } } } },
+    root: { type: "gauge", id: "g", n: 30 } };
+  const keptDial = lowerKinds(kept, [bounded]).doc.components.gauge.root;
+  ok(keptDial.steps === 0 && keptDial.steps_bound === 253 && keptDial.majors_bound === 254, "... and a dial inside a definition reading its ticks from a param bounded by the most a dial holds");
+  const statedBound = lowerKinds({ lumilang: 1, id: "b", use: { std: "std@2" }, root: { type: "std.scale_dial", id: "d", ticks: "{n}", steps_bound: 19, majors_bound: 5 } }, [bounded]).doc.root;
+  ok(statedBound.steps === 0 && statedBound.majors === 0 && statedBound.steps_bound === 19 && statedBound.majors_bound === 5, "... a bound the instance states kept, its exact runs' counts 0");
+}
+
+{ /* prune.js: an inlined component is sent as its uses need it */
+  const dial = { params: { labels: 1, n: 3, q: "{n * 2}", r: "{labels ? 1 : 0}" }, root: { type: "shapes", children: [
+    { type: "repeat", count: { param: "n" }, children: [{ type: "line", points: [[0, 0], [1, 1]], hidden: "{i == n - 1}" }] },
+    { type: "label", text: "{q}", hidden: "{!labels}" }, { type: "box", width: 1, height: 1, hidden: "{r == 0}" }] } };
+  const lib = { lib: "std", version: "2.3.0", lumilang: 1, export: ["dial"], sha256: "0".repeat(64), components: { dial } };
+  const sent = (...uses) => resolve({ lumilang: 1, id: "p", use: { std: "std@2" }, root: { type: "col", children: uses } }, [lib]).doc;
+  const off = sent({ type: "std.dial", id: "a", labels: 0 });
+  ok(JSON.stringify(off.components.dial.root.children.map((c) => c.type)) === '["repeat"]' && JSON.stringify(Object.keys(off.components.dial.params)) === '["n"]'
+    && !("labels" in off.root.children[0]), "the parts no instance can show are not sent, nor the params nothing reads any more, on the instances neither");
+  ok(sent({ type: "std.dial", id: "a", labels: 0 }, { type: "std.dial", id: "b" }).components.dial.root.children.length === 3, "... a part one instance can show is sent");
+  ok(sent({ type: "std.dial", id: "a", labels: "{show}" }).components.dial.root.children.length === 3, "... and one a param bound to state decides");
+  ok(sent({ type: "std.dial", id: "a", n: 0 }).components.dial.root.children.length === 2, "... a repeat of no instances is not sent");
+  ok(!liveParams(dial, { labels: 0 }).has("q") && liveParams(dial, { labels: 1 }).has("q") && liveParams(dial, { labels: 0 }).has("labels"),
+    "liveParams() names what an instance's parts that can show read, and what decides the ones that cannot");
 }
 
 console.log(fail.length ? `\n${fail.length} failed` : "\nall passed");
