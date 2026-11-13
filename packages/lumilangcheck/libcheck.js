@@ -9,6 +9,7 @@ import { canonical, resolve, scopeProblems, withLib } from "./lumilanglib.js";
 import { libraryErrors } from "./schemacheck.js";
 import { lumilangSchema, libSchema } from "#data";
 import { dropNotes } from "./lumilangwalk.js";
+import { LOWERED_PARAMS } from "./lower.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const CORE = new Set(lumilangSchema.$defs.node.properties.type.enum);
@@ -102,7 +103,7 @@ export function compat(next, published, libs = []) {
     const n = now[name];
     if (!n) { refuse(`'${name}' is removed or no longer exported`); continue; }
     for (const [p, d] of Object.entries(c.params)) {
-      if (!(p in n.params)) refuse(`'${name}' loses the parameter '${p}'`);
+      if (!(p in n.params)) { if (LOWERED_PARAMS[name] !== p) refuse(`'${name}' loses the parameter '${p}'`); }   /* a lowered one: resolve() rewrites the documents written with it */
       else if (d !== null && n.params[p] === null) refuse(`'${name}' now requires '${p}'`);
       else if (d !== null && !same(d, n.params[p])) refuse(`'${name}' changes the default of '${p}' from ${JSON.stringify(d)} to ${JSON.stringify(n.params[p])}`);
     }

@@ -26,6 +26,11 @@ const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
 const alpha = (c) => (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_";
 const digit = (c) => c >= "0" && c <= "9";
 
+/** The names a point of a line or polygon reads itself, and a shape's `at` its group's size: read before any key on the
+ * panel (lumilang_line_expr.inc, value_lookup()), so no scope takes them. */
+const POINT_NAMES = new Set(["vw", "vh", "mm", "px", "pct", "w", "h", "progress"]);
+const SIZE_NAMES = new Set(["w", "h"]);
+
 /** Is `v` a `{"param": name}` reference? */
 export const isParamRef = (v) => isObj(v) && Object.keys(v).length === 1 && "param" in v;
 
@@ -93,14 +98,24 @@ class Expander {
       return at ? this.classValue(at[1], at[0]) : null;
     }
     const out = {};
-    for (const [k, m] of Object.entries(v)) out[k] = k === "then" || k === "else" ? this.classValue(sc, m) : this.value(sc, m, k, "class");
+    for (const [k, m] of Object.entries(v)) {
+      out[k] = k === "then" || k === "else" ? this.classValue(sc, m) : this.value(sc, m, k, "class");
+      if (this.unstated(sc, m, out[k])) delete out[k];
+    }
     return out;
   }
 
-  // `[value, the scope it reads in, where it was written]`: the instance's key, or the definition's default.
+  // A param that is "" leaves the key it fills unstated (a colour a class gives otherwise), as the panel's lumis_param_in.
+  unstated(scope, written, value) {
+    return value === "" && Boolean(scope.inst) && isParamRef(written);
+  }
+
+  // `[value, the scope it reads in, where it was written]`: the instance's key, read in its caller, or the definition's
+  // default, which reads the instance's other params (one naming itself stops MAX_DEPTH deep, as the panel's LUMIS_EXPR_DEPTH).
   paramAt(sc, name) {
-    if (has(sc.inst, name)) return [sc.inst[name], sc.caller, { node: sc.inst, name }];
-    if (has(sc.params, name) && sc.params[name] !== null) return [sc.params[name], { ...sc, inst: null }, { component: sc.comp?.name, name }];
+    if (has(sc.inst, name)) return [sc.inst[name], sc.own ? { ...sc.caller, own: sc.own } : sc.caller, { node: sc.inst, name }];
+    const nested = sc.nested ?? 0;
+    if (has(sc.params, name) && sc.params[name] !== null && nested < MAX_DEPTH) return [sc.params[name], { ...sc, nested: nested + 1 }, { component: sc.comp?.name, name }];
     return null;
   }
 
@@ -133,6 +148,7 @@ class Expander {
   /* `text`: the name is read in a value string, where a parameter's text is a quoted text. */
   exprName(sc, n, text = false) {
     const builtin = n === "i" || n === "total";
+    if (sc.own?.has(n)) return n;
     if (builtin && sc.counted) return String(n === "i" ? sc.sub : sc.total);
     if (builtin || n === "g.uptime" || n === "tick" || this.isIndex(sc, n)) return n;
     if (!sc.inst || !has(sc.params, n)) return this.name(sc, n, false);
@@ -231,13 +247,14 @@ class Expander {
   members(sc, v, key, at) {
     // A repeat's `i`, `total`, binding and `as` names are its own (an inner repeat keeps the outer's `as`); a shapes group's binding names too.
     const inner = v.type === "repeat" ? { ...sc, counted: false, bind: v.binding, as: typeof v.as === "string" ? v.as : sc.as }
-      : v.type === "shapes" ? { ...sc, group: v.binding } : sc;
+      : v.type === "shapes" ? { ...sc, group: v.binding, shape: true } : sc.shape ? { ...sc, shape: false } : sc;
     const out = {};
     for (const [k, m] of Object.entries(v)) {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
       else if (k === "class") out[k] = this.classValue(sc, m);
       else out[k] = this.value(k === "children" ? inner : sc, m, k, key, k === "children" ? at : null);
-      this.mark(sc, out, k, m);
+      if (this.unstated(sc, m, out[k])) delete out[k];
+      else this.mark(sc, out, k, m);
     }
     return out;
   }
@@ -250,7 +267,7 @@ class Expander {
     const prefix = `${sc.prefix}${id}${sc.sub >= 0 ? `_${sc.sub}` : ""}.`;
     const inner = { caller: sc, inst: node, params: isObj(def.params) ? def.params : null, bind: null, prefix, depth: sc.depth + 1, sub: -1, total: 0,
       comp: { name: node.type, classes: ownClasses(def) } };
-    const kids = root.type === "shapes" ? { ...inner, group: root.binding } : inner;   // a group root names its own bindings
+    const kids = root.type === "shapes" ? { ...inner, group: root.binding, shape: true } : inner;   // a group root names its own bindings
     const src = `components/${node.type}/root`;
     if (at) {
       this.origin.set(at.ep, { path: src, instance: prefix.slice(0, -1), use: at.sp });
@@ -262,7 +279,8 @@ class Expander {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(inner, m);
       else if (k === "class") out[k] = this.classValue(inner, m);
       else out[k] = this.value(k === "children" ? kids : inner, m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
-      this.mark(inner, out, k, m);
+      if (this.unstated(inner, m, out[k])) delete out[k];
+      else this.mark(inner, out, k, m);
     }
     out.id = prefix.slice(0, -1);
     for (const [key, member] of Object.entries(node)) {
@@ -290,6 +308,7 @@ class Expander {
   }
 
   value(sc, v, key, pk, at = null) {
+    if (key === "points" || (key === "at" && sc.shape)) sc = { ...sc, own: key === "points" ? POINT_NAMES : SIZE_NAMES };
     if (Array.isArray(v)) {
       if (key !== "children") return v.map((e) => this.value(sc, e, null, key === null ? pk : key));
       const out = [];

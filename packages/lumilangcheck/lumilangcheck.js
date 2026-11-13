@@ -945,11 +945,11 @@ function eachWindow(node, classes = {}) {
 /* Bytes of LVGL pool per widget kind, and the fixed charges, on a 32-bit board: lumilang_budget.inc's node_bytes()
  * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 512, label: 384, button: 480,
-  bar: 576, arc: 576, toggle: 656, slider: 656, scale: 560, input: 512 };
+  bar: 576, arc: 576, toggle: 656, slider: 656, input: 512 };
 export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, text_key: 64, expr_text: 20, text_template_max: 129, at: 24, at_box: 104, fill: 40, shadow: 56, action: 160, hit_items: 104 };
 /* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
 export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 576, label: 512, button: 640,
-  bar: 704, arc: 736, toggle: 816, slider: 896, scale: 896, input: 448 };
+  bar: 704, arc: 736, toggle: 816, slider: 896, input: 448 };
 export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, text_key: 64, expr_text: 20, text_template_max: 129, at: 48, at_box: 112, fill: 64, shadow: 96, action: 176, hit_items: 112 };
 let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
 
@@ -1218,13 +1218,15 @@ function checkBindingArray(loc, what, key, count, declared, state, problems) {
   }
 }
 
-function* walkNames(node, path, repeatNames, declared, state, problems) {
+/* `shape`: the node is placed in a shapes group, whose `at` reads the group's size as `w` and `h`. */
+function* walkNames(node, path, repeatNames, declared, state, problems, shape = false) {
   const active = new Map([...repeatNames, ...repeatBindingNames(path, node, declared, state, problems)]);
-  yield [path, node, active];
+  yield [path, node, active, shape];
   if (node.type === "shapes") for (const name of Object.keys(node.binding || {})) active.set(name, null);
+  const inside = node.type === "shapes" || (shape && node.type === "repeat");
   const children = node.children || [];
   for (let i = 0; i < children.length; i++) {
-    yield* walkNames(children[i], `${path}/${i}`, active, declared, state, problems);
+    yield* walkNames(children[i], `${path}/${i}`, active, declared, state, problems, inside);
   }
 }
 
@@ -1308,7 +1310,7 @@ function checkStateKind(at, node, binding, value, problems) {
     { ref: "UI-142", data: { code: "state-kind", key: binding.key, property: binding.prop, got: kindOf(value), wanted: wanted.text } }));
 }
 
-function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, problems) {
+function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, problems, shape = false) {
   const inside = eachKey !== undefined;
   checkExprNumbers(path, n, repeatNames, problems);
   for (const binding of bindingsOf(n)) {
@@ -1318,7 +1320,7 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
       if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", "Move the node into the list's template"));
       continue;
     }
-    if (repeatNames.has(key)) continue;
+    if (repeatNames.has(key) || (shape && prop.startsWith("at.") && (key === "w" || key === "h"))) continue;
     if (state != null && !declared.has(key)) {
       if (inside && itemFields(state, eachKey).has(key)) {
         problems.push(err("binding", at, `'${prop}' reads '${key}', which is a field of each list item`, "without the dot it names a state key, and there is none", `Write '.${key}'`,
@@ -1344,14 +1346,14 @@ export function checkBindings(doc, state, problems) {
   }
   for (const [rootPath, root] of roots(doc)) {
     const eaches = [];   // the `each` nodes around the node walked, innermost last: [path, the list it reads]
-    for (const [path, n, repeatNames] of walkNames(root, rootPath, new Map(), declared, state, problems)) {
+    for (const [path, n, repeatNames, shape] of walkNames(root, rootPath, new Map(), declared, state, problems)) {
       while (eaches.length && !path.startsWith(`${eaches.at(-1)[0]}/`)) eaches.pop();
       const enclosing = eaches.at(-1);
       if ("each" in n) {
         eaches.push([path, n.each.$]);
         checkEach(path, n, declared, state, problems);
       }
-      checkNodeBindings(path, n, enclosing?.[1], repeatNames, declared, state, problems);
+      checkNodeBindings(path, n, enclosing?.[1], repeatNames, declared, state, problems, shape);
     }
   }
   (doc.layers || []).forEach((layer, i) => {
@@ -2705,12 +2707,14 @@ function checkSizePct(path, prop, src, problems) {
   }
 }
 
-/* A `%` or `mm` on a number where the key is already percent of its box: the panel reads it as another number. @req UI-139 */
+/* A `%` or `mm` on a number where the key is already percent of its box: the panel reads it as another number. A shape's
+ * `at` reads its group's `w` and `h` in pixels, so a length in mm is one more of them there. @req UI-139 */
 function checkNoUnits(site, problems) {
   const key = site.suffix.slice(1);
+  const refused = site.kind === "at" && site.scope.inShapes ? /%$/ : /(%|mm)$/;
   for (const token of lexExpr(site.src)) {
     const text = site.src.slice(token.at, token.end);
-    if (token.type === "number" && /(%|mm)$/.test(text)) {
+    if (token.type === "number" && refused.test(text)) {
       problems.push(err("unit", here(site.path, { where: site.path + site.suffix, property: site.property, token: { at: token.at, end: token.end } }),
         `\`${text}\` in the \`${key}\` expression`, "a bare number there is already percent of the box, so the panel reads the suffix as another number",
         "Write the position as a bare number of percent of the box", { ref: "UI-139" }));

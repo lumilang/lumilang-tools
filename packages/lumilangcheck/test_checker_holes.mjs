@@ -196,6 +196,9 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("the same step as a bare number", repeated({ x: "{i * 30}", y: 50 }));
   accepted("a modulo is not a unit", repeated({ x: "{i % 3 * 30 + 50 % 7}", y: "{i*5}" }));
   accepted("a bare coordinate", placed({ x: "{50}", y: 50 }));
+  const shape = (position) => mutant((doc) => { doc.root = { type: "shapes", width: "fill", height: 40, children: [{ type: "label", text: "a", at: position }] }; });
+  accepted("a mm in a shape's at is a length beside the group's w and h", shape(["{(w / 2 + 2mm) * 100 / w}", 50]));
+  unitless("a % in a shape's at is refused", shape(["{50%}", 50]), "50%", "at.x");
   accepted("a % in a width stays a size", mutant((doc) => { doc.root = { type: "box", width: "{50%}", height: "{10mm}", children: [] }; }));
   accepted("a % in a points coordinate stays a position unit", mutant((doc) => { doc.root = { type: "box", width: "fill", height: 40, children: [{ type: "line", id: "ln", width: "fill", height: "fill", style: { "stroke-color": "fg" }, points: [["{10%}", 0], [100, 100]] }] }; }));
 }
@@ -362,7 +365,8 @@ const SLIPS = [
   ["a shapes group with no size is refused", "if (empty.length) {", "if (false) {"],
   ["a points node with no size is refused", 'if (["width", "height"].every((axis) => unsized(doc, node, sized, parent, axis, true))) {', "if (false) {"],
   ["an at coordinate takes no unit", "if (EXPR_CONTEXTS[site.kind].units === false) checkNoUnits(site, problems);", "if (false) checkNoUnits(site, problems);"],
-  ["a mm is a unit too", "/(%|mm)$/.test(text)", "/%$/.test(text)"],
+  ["a mm is a unit too", "? /%$/ : /(%|mm)$/", "? /%$/ : /%$/"],
+  ["a mm in a shape's at is a length", 'site.kind === "at" && site.scope.inShapes ? /%$/', "false ? /%$/"],
   ["a width and a height read a number", '"width", "height", "value", "rotate"', '"value", "rotate"'],
   ["a bound value reads a number", '"value", "rotate", "at.x"', '"rotate", "at.x"'],
   ["a rotation reads a number", '"rotate", "at.x"', '"at.x"'],
@@ -387,7 +391,7 @@ const SLIPS = [
   ["a pass through two components names where it was written", "while (scope?.inst && isParamRef(reference)", "if (scope?.inst && isParamRef(reference)", "lumilangexpand.js"],
   ["a parameter a body fills is remembered", "if (from) this.sites.set(", "if (false) this.sites.set(", "lumilangexpand.js"],
   ["an expression's misread parameter is recorded", "    this.misreads.push({ from, value });\n", "\n", "lumilangexpand.js"],
-  ["an instance's own key is where its value was written", "[sc.inst[name], sc.caller, { node: sc.inst, name }]", "[sc.inst[name], sc.caller, { component: sc.comp?.name, name }]", "lumilangexpand.js"],
+  ["an instance's own key is where its value was written", "sc.caller, { node: sc.inst, name }]", "sc.caller, { component: sc.comp?.name, name }]", "lumilangexpand.js"],
   ["a bound state value is compared", "else if (state != null && Object.hasOwn(state, key)) checkStateKind(", "else if (false) checkStateKind("],
   ["a port word is read in any case", '.toLowerCase().replace(/[-_\\s]/g, "")', ""],
   ["an end that is a node's id is left as written", " || ids.has(spec) ? null", " ? null"],
