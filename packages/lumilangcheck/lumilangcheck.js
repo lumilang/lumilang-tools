@@ -1320,7 +1320,8 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
       if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", "Move the node into the list's template"));
       continue;
     }
-    if (repeatNames.has(key) || (shape && prop.startsWith("at.") && (key === "w" || key === "h"))) continue;
+    const sized = (shape && prop.startsWith("at.")) || (n.type === "shapes" && prop.startsWith("binding."));   // the group's size (UI-31)
+    if (repeatNames.has(key) || (sized && Object.hasOwn(GROUP_SIZE, key))) continue;
     if (state != null && !declared.has(key)) {
       if (inside && itemFields(state, eachKey).has(key)) {
         problems.push(err("binding", at, `'${prop}' reads '${key}', which is a field of each list item`, "without the dot it names a state key, and there is none", `Write '.${key}'`,
@@ -2342,6 +2343,37 @@ function outerNamesRead(group, path, scope) {
   return out;
 }
 
+/* The group's laid-out size, which its `binding` reads as `w` and `h` (UI-31). */
+const GROUP_SIZE = { w: "width", h: "height" };
+
+/* Written group `group` with its binding `from` named `to`, and every `$`, `expr` and "{...}" under it that reads it so,
+ * down to a repeat that binds `from` itself; null when a text template mixes it in (no safe rename). */
+function groupRenamed(group, { from, to }) {   // @req UI-31
+  let whole = true;
+  const rename = (src, points) => scanExpr(src, points).refs.filter((r) => r.name === from && !r.call)
+    .reduceRight((text, r) => text.slice(0, r.at) + to + text.slice(r.end), src);
+  const value = (v, points) => {
+    if (typeof v === "string") {
+      const template = /^\{([^{}]*)\}$/.exec(v);
+      if (template) return `{${rename(template[1], points)}}`;
+      if (v.includes("{") && v.includes(from)) whole = false;
+      return v;
+    }
+    if (Array.isArray(v)) return v.map((item) => value(item, points));
+    if (!isObj(v)) return v;
+    return Object.fromEntries(Object.entries(v).map(([k, item]) => [k, k === "expr" && typeof item === "string" ? rename(item, points)
+      : k === "$" && item === from ? to : value(item, points || k === "points")]));
+  };
+  const node = (n, top) => {
+    if (!isObj(n) || (!top && isObj(n.binding) && Object.hasOwn(n.binding, from))) return n;
+    return Object.fromEntries(Object.entries(n).map(([k, v]) => [k, k === "children" && Array.isArray(v) ? v.map((kid) => node(kid, false))
+      : k === "binding" && top ? Object.fromEntries(Object.entries(v).map(([name, entry]) => [name === from ? to : name, value(entry, false)]))
+      : k === "type" ? v : value(v, k === "points")]));
+  };
+  const renamed = node(group, true);
+  return whole ? renamed : null;
+}
+
 // @req UI-59
 export function checkShapes(doc, problems) {
   for (const [path, n, scope] of walkDoc(doc)) {
@@ -2365,6 +2397,13 @@ export function checkShapes(doc, problems) {
       for (const name of Object.keys(n.binding || {}).filter((k) => isRuleName(k))) {
         problems.push(err("shapes", here(path, { property: ["binding", name] }), `the binding '${name}' has a name expressions already use`,
           `an expression reads the built-in '${name}', never this binding`, "Rename the binding"));
+      }
+      for (const name of Object.keys(isObj(n.binding) ? n.binding : {}).filter((k) => Object.hasOwn(GROUP_SIZE, k))) {   // @req UI-31
+        let to = `${GROUP_SIZE[name]}_value`;
+        while (Object.hasOwn(n.binding, to)) to += "_";
+        problems.push(err("shapes", here(path, { property: ["binding", name] }), `the binding '${name}' has the name of the group's ${GROUP_SIZE[name]}`,
+          `the group reads '${name}' as its laid-out ${GROUP_SIZE[name]} in px, never this binding`,
+          `Rename the binding and what reads it, to '${to}'`, { data: { code: "group-size-name", from: name, to } }));
       }
     }
     if (scope.inShapes) checkShapeClasses(doc, path, n, problems);
@@ -4628,6 +4667,10 @@ export function check(notes, opts = {}) {
   })),
     ...intoWritten(onlyWrittenOps(withFixOps(lift.doc, checkRaw(lift.doc, read)).map((f) => unrename(unlift(f, lift.lifted), lift.renames)), low), low)
       .filter((f) => !(isObj(written) && "script" in written && f.rule === "schema" && f.where === "script"))];
+  for (const finding of found.filter((each) => each.data?.code === "group-size-name")) {   /* renamed in the forms the document is written in */
+    const at = pointerOfPath(written, finding.path, []), renamed = at === null ? null : groupRenamed(valueAtPointer(written, at), finding.data);
+    if (renamed) Object.assign(finding, { fix_ops: [{ op: "replace", path: at, value: renamed }], fix_safe: true });
+  }
   found.push(...uptimeWarnings(low.warnings));
   found.push(...scriptFinding(written));
   const { nodes, keys, first } = styleCount(written);
