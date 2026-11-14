@@ -1,0 +1,140 @@
+{
+  "lumilang": 1,
+  "id": "heating",
+  "components": {
+    "hand": {
+      "params": { "value": 0, "class": [] },
+      "root": {
+        "type": "shapes",
+        "binding": {
+          "a": {
+            "expr": "270 + ((floor(360 * wrap(value - 0, 8) / 8)))",
+            "ease": "follow",
+            "min": 270,
+            "cyclic": 360
+          }
+        },
+        "children": [
+          {
+            "type": "line",
+            "class": { "param": "class" },
+            "style": { "stroke-width": 3, "stroke-color": "fg" },
+            "points": [
+              ["{floor(w / 2) * 100 / w}", "{floor(h / 2) * 100 / h}"],
+              [
+                "{(floor(w / 2) + floor(floor(min(w, h) / 2) * 72 / 100) * cos(floor(a)) - floor(floor(min(w, h) / 2) * 72 / 100) * cos(floor(a)) % 1) * 100 / w}",
+                "{(floor(h / 2) + floor(floor(min(w, h) / 2) * 72 / 100) * sin(floor(a)) - floor(floor(min(w, h) / 2) * 72 / 100) * sin(floor(a)) % 1) * 100 / h}"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "row",
+    "width": "fill",
+    "height": "fill",
+    "padding": "4mm",
+    "gap": "6mm",
+    "align": "center",
+    "justify": "center",
+    "children": [
+      {
+        "type": "box",
+        "id": "sp",
+        "width": "46mm",
+        "height": "46mm",
+        "padding": "2mm",
+        "drag": {
+          "zone": { "ring": { "inner": "6mm" } },
+          "angle": {
+            "set": "sp",
+            "min": 16,
+            "max": 30,
+            "step": 0.5,
+            "min-angle": 135,
+            "max-angle": 45
+          }
+        },
+        "on": { "drag-end": "heat.setpoint" },
+        "children": [
+          {
+            "type": "arc",
+            "id": "ring",
+            "width": "fill",
+            "height": "fill",
+            "value": { "$": "sp", "min": 16, "max": 30 },
+            "style": {
+              "arc-width": "3mm",
+              "arc-color": "heat",
+              "track-color": "surface-3",
+              "from": 135,
+              "to": 45,
+              "arc-knob": false
+            }
+          },
+          {
+            "type": "row",
+            "id": "readout",
+            "at": [50, 50],
+            "gap": "0.5mm",
+            "align": "start",
+            "children": [
+              {
+                "type": "label",
+                "id": "sp_txt",
+                "style": { "font": "numeral" },
+                "text": { "$": "sp", "min": 16, "max": 30, "step": 0.5 }
+              },
+              { "type": "label", "style": { "font": "label", "color": "muted" }, "text": "°C" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "scene",
+        "width": "46mm",
+        "height": "46mm",
+        "padding": "2mm",
+        "drag": {
+          "release": "fling",
+          "angle": { "set": "scene", "min": 0, "max": 8, "step": 1, "cyclic": true }
+        },
+        "on": { "drag-end": "scene.set" },
+        "children": [
+          {
+            "type": "arc",
+            "id": "wheel_rim",
+            "width": "fill",
+            "height": "fill",
+            "value": 100,
+            "style": {
+              "arc-width": "3mm",
+              "arc-color": "shade",
+              "track-color": "surface-3",
+              "from": 0,
+              "to": 360,
+              "arc-knob": false
+            }
+          },
+          {
+            "type": "hand",
+            "id": "pointer",
+            "width": "fill",
+            "height": "fill",
+            "value": { "$": "scene" }
+          },
+          {
+            "type": "label",
+            "id": "scene_txt",
+            "at": [50, 50],
+            "style": { "font": "numeral" },
+            "text": { "$": "scene", "min": 0, "max": 7, "step": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

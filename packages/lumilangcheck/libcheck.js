@@ -5,7 +5,7 @@ import { check } from "./lumilangcheck.js";
 import { lowerValues } from "./valuesyntax.js";
 import { expand } from "./lumilangexpand.js";
 import { scanExpr } from "./lumiexpr.js";
-import { canonical, resolve, scopeProblems, withLib } from "./lumilanglib.js";
+import { canonical, inlineLibraries, scopeProblems, withLib } from "./lumilanglib.js";
 import { libraryErrors } from "./schemacheck.js";
 import { lumilangSchema, libSchema } from "#data";
 import { dropNotes } from "./lumilangwalk.js";
@@ -53,7 +53,7 @@ export function contract(lib, libs = []) {
   lib = read(lib);
   libs = libs.map(read);
   for (const name of (lib.export ?? []).filter((n) => isObj(lib.components?.[n]))) {
-    const r = resolve(exampleDoc(lib, name), withLib(libs, lib));
+    const r = inlineLibraries(exampleDoc(lib, name), withLib(libs, lib));
     const ex = r.problems.length ? null : expand(r.doc, CORE);
     out[name] = { params: lib.components[name].params ?? {}, ...touched(ex?.doc.root ?? null) };
   }

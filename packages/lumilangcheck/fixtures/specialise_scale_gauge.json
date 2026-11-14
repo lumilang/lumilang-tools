@@ -1,0 +1,145 @@
+{
+  "lumilang": 1,
+  "id": "scale_gauge",
+  "components": {
+    "scale_horizontal": {
+      "params": {
+        "flip": 0,
+        "labels": 1,
+        "min": 0,
+        "max": 100,
+        "ticks": 6,
+        "major_every": 1,
+        "stroke": 0,
+        "tick_length": 0,
+        "tint": "",
+        "look": "none",
+        "look_if": "none",
+        "label_style": {},
+        "class": [],
+        "style": {},
+        "sw": "{stroke > 0 ? ceil(stroke - 0.05) : 2}",
+        "tl": "{tick_length > 0 ? ceil(tick_length - 0.05) : 5}",
+        "ml": "{tick_length > 0 ? floor(tl * 3 / 5) : tl}",
+        "q": "{major_every * (max - min) / (ticks - 1)}",
+        "dm": "{abs(min * 1 - round(min * 1)) < 0.001 ? 0 : abs(min * 10 - round(min * 10)) < 0.001 ? 1 : abs(min * 100 - round(min * 100)) < 0.001 ? 2 : abs(min * 1000 - round(min * 1000)) < 0.001 ? 3 : abs(min * 10000 - round(min * 10000)) < 0.001 ? 4 : 5}",
+        "dq": "{abs(q * 1 - round(q * 1)) < 0.001 ? 0 : abs(q * 10 - round(q * 10)) < 0.001 ? 1 : abs(q * 100 - round(q * 100)) < 0.001 ? 2 : abs(q * 1000 - round(q * 1000)) < 0.001 ? 3 : abs(q * 10000 - round(q * 10000)) < 0.001 ? 4 : 5}",
+        "dec": "{max(dm, dq) < 5 ? max(dm, dq) : clamp(ceil(1 - log10(abs(q)) - 0.00001), 1, 4)}",
+        "half": "{floor(sw / 2)}",
+        "high": "{ceil((sw - 1) / 2)}",
+        "sl": "{flip ? -tl : tl}",
+        "slm": "{flip ? -ml : ml}",
+        "majors": 6
+      },
+      "classes": {
+        "major": { "background-color": "fg" },
+        "minor": { "background-color": "muted" },
+        "ring": { "background-color": "surface-3" },
+        "none": {}
+      },
+      "root": {
+        "type": "shapes",
+        "class": { "param": "class" },
+        "style": { "param": "style" },
+        "overflow": "{tl + 2 * sw + 48}",
+        "children": [
+          {
+            "type": "repeat",
+            "count": { "param": "ticks" },
+            "children": [
+              {
+                "type": "box",
+                "class": [
+                  "{i % major_every ? 'minor' : 'major'}",
+                  { "param": "look" },
+                  { "param": "look_if" }
+                ],
+                "style": { "background-color": { "param": "tint" } },
+                "hidden": "{i % major_every ? ml <= 0 : tl <= 0}",
+                "width": { "param": "sw" },
+                "height": "{abs((i % major_every ? slm : sl))}",
+                "anchor": [0, 0],
+                "at": [
+                  "{((i == ticks - 1 ? w - 1 : floor(i * w / (ticks - 1))) - high) * 100 / w}",
+                  "{((flip ? h - 1 + half : half) + min((i % major_every ? slm : sl), 0)) * 100 / h}"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "repeat",
+            "count": { "param": "majors" },
+            "children": [
+              {
+                "type": "label",
+                "class": { "param": "class" },
+                "style": { "param": "label_style" },
+                "text": "{fixed(min + i * major_every * (max - min) / (ticks - 1), dec)}",
+                "hidden": "{!labels || 0}",
+                "anchor": [50, "{flip ? 100 : 0}"],
+                "at": [
+                  "{(i * major_every == ticks - 1 ? w - 1 : floor(i * major_every * w / (ticks - 1))) * 100 / w}",
+                  "{((flip ? h - 1 + half : half) + sl) * 100 / h}"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "class": ["ring", { "param": "look" }, { "param": "look_if" }],
+            "style": { "background-color": { "param": "tint" } },
+            "width": "{100% + half - 1}",
+            "height": { "param": "sw" },
+            "anchor": [0, 0],
+            "at": ["{-half * 100 / w}", "{((flip ? h - 1 + half : half) - high) * 100 / h}"]
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": "1.5mm",
+    "gap": "1mm",
+    "children": [
+      {
+        "type": "label",
+        "id": "title",
+        "style": { "font": "title", "color": "fg" },
+        "text": "Tank level"
+      },
+      {
+        "type": "col",
+        "width": "fill",
+        "gap": "0.6mm",
+        "style": { "background-color": "surface-1", "border-radius": "1.5mm", "padding": "1.2mm" },
+        "children": [
+          { "type": "bar", "id": "level", "width": "fill", "height": 12, "value": 68 },
+          {
+            "type": "scale_horizontal",
+            "id": "ticks",
+            "width": "fill",
+            "height": 18,
+            "ticks": 11,
+            "major_every": 5,
+            "min": 0,
+            "max": 100,
+            "majors": 3,
+            "flip": 0,
+            "tint": "outline",
+            "stroke": "{0.6mm}",
+            "tick_length": "{1.4mm}"
+          },
+          {
+            "type": "label",
+            "id": "level_txt",
+            "style": { "font": "label", "color": "muted" },
+            "text": "68%"
+          }
+        ]
+      }
+    ]
+  }
+}
