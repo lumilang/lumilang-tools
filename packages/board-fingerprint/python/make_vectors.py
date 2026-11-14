@@ -83,7 +83,7 @@ def promote_cases(bench):
 
     def conf(i, board, f, proof, day, success=True, **kw):
         return {"id": f"s{i}", "board": board, "variant": "same", "fp": f, "success": success, "proof": proof,
-                "plausible": proof == "qr", "digits_ok": proof == "digits", "day": day, **kw}
+                "plausible": proof in ("glass", "qr"), "digits_ok": proof == "digits", "day": day, **kw}
 
     b = "esp32-4848s040c"
     cases = [
@@ -95,6 +95,11 @@ def promote_cases(bench):
             conf(2, b, B, "digits", "2026-10-02"), conf(3, b, B, "digits", "2026-10-02"), conf(4, b, B, "none", "2026-10-03"),
             conf(5, b, B, "qr", "2026-10-03")]),
         ("one QR scan plus a maintainer's approval", [conf(1, b, B, "qr", "2026-10-01", approved=True)]),
+        ("setups kept on the glass count as QR scans did: three sessions on two days", [conf(1, b, B, "glass", "2026-10-01"),
+            conf(2, b, B, "glass", "2026-10-02"), conf(3, b, B, "digits", "2026-10-02"), conf(4, b, B, "digits", "2026-10-02")]),
+        ("one setup kept on the glass plus a maintainer's approval", [conf(1, b, B, "glass", "2026-10-01", approved=True)]),
+        ("a glass confirmation that failed the plausibility check weighs nothing", [conf(1, b, B, "glass", "2026-10-01",
+            plausible=False, approved=True), conf(2, b, B, "digits", "2026-10-02"), conf(3, b, B, "digits", "2026-10-03")]),
         ("digits plus approval: an approval needs a QR scan", [conf(1, b, B, "digits", "2026-10-01", approved=True)]),
         ("failures count against", [conf(i, b, B, "qr", d) for i, d in ((1, "2026-10-01"), (2, "2026-10-02"),
             (3, "2026-10-03"), (4, "2026-10-04"))] + [conf(5, b, B, "qr", "2026-10-05", success=False),
