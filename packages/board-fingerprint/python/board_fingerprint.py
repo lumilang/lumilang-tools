@@ -1683,7 +1683,7 @@ def build_contribution(inp):
 
 # ------------------------------------------------------------------------------------------------- promotion
 
-PROMOTE = {"v": 1, "W_QR": 1.0, "W_DIGITS": 0.5, "W_NONE": 0.25, "W_FAILED": -1.0, "SCORE": 3.0, "SESSIONS": 3,
+PROMOTE = {"v": 2, "W_GLASS": 1.0, "W_QR": 1.0, "W_DIGITS": 0.5, "W_NONE": 0.25, "W_FAILED": -1.0, "SCORE": 3.0, "SESSIONS": 3,
            "DAYS": 2, "PER_BOARD": 20}
 
 
@@ -1691,6 +1691,8 @@ TOUCH_COUNTS = ["pass", "no", "untestable", "absent"]
 
 
 def _proof_weight(c):
+    if c.get("proof") == "glass":
+        return PROMOTE["W_GLASS"] if c.get("plausible") is True else 0
     if c.get("proof") == "qr":
         return PROMOTE["W_QR"] if c.get("plausible") is True else 0
     if c.get("proof") == "digits":
@@ -1739,17 +1741,18 @@ def promote(confirmations, library=None):
             score = r6(score)
             pos = [x for x in cl["items"] if x["w"] > 0]
             sessions, days = len({x.get("id") for x in pos}), len({x.get("day") for x in pos})
-            qr = len([x for x in cl["items"] if x["w"] == PROMOTE["W_QR"]])
+            glass = len([x for x in cl["items"] if x.get("proof") == "glass" and x["w"] == PROMOTE["W_GLASS"]])
+            qr = len([x for x in cl["items"] if x.get("proof") == "qr" and x["w"] == PROMOTE["W_QR"]])
             approved = any(x.get("approved") is True for x in cl["items"])
             first = not samples
             outlier = not first and min(distance(cl["rep"]["rec"], s["fp"])["d"] for s in samples) > 2 * K["T_DECAY"]
             by_rule = (score >= PROMOTE["SCORE"] and sessions >= PROMOTE["SESSIONS"] and days >= PROMOTE["DAYS"]
-                       and qr >= 1 and not outlier)
+                       and glass + qr >= 1 and not outlier)
             rep_fp = cl["rep"].get("fp")
             out.append({"board": board, "rep": cl["rep"].get("id"),
                         "fp": known_record(rep_fp) if _is_obj(rep_fp) else None,
                         "variant": cl["rep"].get("variant"), "score": score, "sessions": sessions, "days": days,
-                        "qr": qr, "approved": approved, "first": first, "outlier": outlier,
-                        "promotable": by_rule or (approved and qr >= 1),
+                        "glass": glass, "qr": qr, "approved": approved, "first": first, "outlier": outlier,
+                        "promotable": by_rule or (approved and glass + qr >= 1),
                         "members": [x.get("id") for x in cl["items"]]})
     return out

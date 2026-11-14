@@ -113,14 +113,14 @@ test("the identify step carries one link, the terms one sentence, the contributi
   assert.ok(!/operator|waive/i.test(bf.CONTRIBUTION_LICENCE_TEXT));
 });
 
-test("a single confirmation is never promoted without a maintainer, and an approval needs a QR scan", () => {
+test("a single confirmation is never promoted without a maintainer, and an approval needs a glass keep or a QR scan", () => {
   for (const c of cases("promote")) {
     for (const x of c.out) {
       if (x.promotable && !x.approved) {
         assert.ok(x.sessions >= bf.PROMOTE.SESSIONS && x.days >= bf.PROMOTE.DAYS && x.score >= bf.PROMOTE.SCORE, c.name);
         assert.equal(x.outlier, false, c.name);
       }
-      if (x.promotable) assert.ok(x.qr >= 1, c.name);
+      if (x.promotable) assert.ok(x.glass + x.qr >= 1, c.name);
       if (x.sessions === 1 && !x.approved) assert.equal(x.promotable, false, c.name);
     }
   }

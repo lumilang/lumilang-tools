@@ -1407,7 +1407,7 @@ export function buildContribution(input) {
 
 /** Soft-confirmation weights and the promotion rule (probe/FINGERPRINT.md §5.5); `v` is the rule's version. */
 export const PROMOTE = Object.freeze({
-  v: 1, W_QR: 1.0, W_DIGITS: 0.5, W_NONE: 0.25, W_FAILED: -1.0, SCORE: 3.0, SESSIONS: 3, DAYS: 2, PER_BOARD: 20,
+  v: 2, W_GLASS: 1.0, W_QR: 1.0, W_DIGITS: 0.5, W_NONE: 0.25, W_FAILED: -1.0, SCORE: 3.0, SESSIONS: 3, DAYS: 2, PER_BOARD: 20,
 });
 
 /** The touch verdicts that let a success count when a touch test is required: a judged pass, the owner's no, an untestable unknown part, a scan-proven absent touch. */
@@ -1415,6 +1415,7 @@ export const TOUCH_COUNTS = Object.freeze(["pass", "no", "untestable", "absent"]
 
 /** What the proof alone is worth (see confirmationWeight). */
 function proofWeight(c) {
+  if (c.proof === "glass") return c.plausible === true ? PROMOTE.W_GLASS : 0;
   if (c.proof === "qr") return c.plausible === true ? PROMOTE.W_QR : 0;
   if (c.proof === "digits") return c.digits_ok === true ? PROMOTE.W_DIGITS : 0;
   if (c.proof === "none" || c.proof === "skipped") return PROMOTE.W_NONE;
@@ -1422,8 +1423,9 @@ function proofWeight(c) {
 }
 
 /**
- * One confirmation's weight. c: {success, proof: "qr"|"digits"|"none", plausible, digits_ok, touch_required, touch, touch_denied}.
- * A failure counts against; a QR scan counts only when it passed the plausibility check. When a touch test is required (SRV-75)
+ * One confirmation's weight. c: {success, proof: "glass"|"qr"|"digits"|"none", plausible, digits_ok, touch_required, touch, touch_denied}.
+ * A failure counts against; a setup kept on the glass (its check's lines received by the flash tool) or a QR scan counts
+ * only when it passed the plausibility check. When a touch test is required (SRV-75)
  * a success weighs nothing unless `touch` is one of TOUCH_COUNTS (a judged pass, the owner's no, an untestable unknown part);
  * `touch_denied` (the owner said no touch to a candidate that declares it) caps the weight at W_NONE.
  */
@@ -1438,8 +1440,9 @@ export function confirmationWeight(c) {
  * Cluster confirmations per board and say which clusters may enter the library.
  * confirmations: [{id, board, variant, fp (raw record), success, proof, plausible, digits_ok, day, approved}]
  * library: a loaded library (for the `first` and `outlier` flags), or null.
- * -> [{board, rep, fp, variant, score, sessions, days, qr, approved, first, outlier, promotable, members}] sorted by board, then
- * cluster order. A single confirmation is never promotable without a maintainer's approval.
+ * -> [{board, rep, fp, variant, score, sessions, days, glass, qr, approved, first, outlier, promotable, members}] sorted by board,
+ * then cluster order; `glass` and `qr` count the confirmations at full weight. A single confirmation is never promotable
+ * without a maintainer's approval.
  */
 export function promote(confirmations, library = null) {
   const byBoard = {};
@@ -1463,14 +1466,15 @@ export function promote(confirmations, library = null) {
       const score = r6(cl.items.reduce((s, x) => s + x.w, 0));
       const sessions = new Set(cl.items.filter((x) => x.w > 0).map((x) => x.id)).size;
       const days = new Set(cl.items.filter((x) => x.w > 0).map((x) => x.day)).size;
-      const qr = cl.items.filter((x) => x.w === PROMOTE.W_QR).length;
+      const full = (proof, weight) => cl.items.filter((x) => x.proof === proof && x.w === weight).length;
+      const glass = full("glass", PROMOTE.W_GLASS), qr = full("qr", PROMOTE.W_QR);
       const approved = cl.items.some((x) => x.approved === true);
       const first = samples.length === 0;
       const outlier = !first && Math.min(...samples.map((s) => distance(cl.rep.rec, s.fp).d)) > 2 * K.T_DECAY;
-      const byRule = score >= PROMOTE.SCORE && sessions >= PROMOTE.SESSIONS && days >= PROMOTE.DAYS && qr >= 1 && !outlier;
+      const byRule = score >= PROMOTE.SCORE && sessions >= PROMOTE.SESSIONS && days >= PROMOTE.DAYS && glass + qr >= 1 && !outlier;
       out.push({
-        board, rep: cl.rep.id, fp: isObj(cl.rep.fp) ? knownRecord(cl.rep.fp) : null, variant: cl.rep.variant ?? null, score, sessions, days, qr,
-        approved, first, outlier, promotable: byRule || (approved && qr >= 1), members: cl.items.map((x) => x.id ?? null),
+        board, rep: cl.rep.id, fp: isObj(cl.rep.fp) ? knownRecord(cl.rep.fp) : null, variant: cl.rep.variant ?? null, score, sessions, days, glass, qr,
+        approved, first, outlier, promotable: byRule || (approved && glass + qr >= 1), members: cl.items.map((x) => x.id ?? null),
       });
     }
   }
