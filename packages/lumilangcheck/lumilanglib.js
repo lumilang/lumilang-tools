@@ -11,6 +11,7 @@ import { liftPaint } from "./paintonnode.js";
 import { lowerKinds } from "./lower.js";
 import { mergeWhile } from "./looks.js";
 import { pruneComponents } from "./prune.js";
+import { specialise } from "./specialise.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
@@ -401,11 +402,11 @@ function styleSingles(out, inlined) {
   }
 }
 
-/** `doc` with its `use` inlined: `{doc, lock, problems, origin, attribution}`. `libs`: the built
- * libraries held, each with its `sha256`. `lock` pins each alias path to
+/** `doc` with its `use` inlined as lumilangcheck reads it, before specialise(): `{doc, lock, problems, origin,
+ * attribution}`. `libs`: the built libraries held, each with its `sha256`. `lock` pins each alias path to
  * "<version> <sha256>"; `origin` maps an inlined name, by `components`/`classes`,
  * to `{name, at, lib}`: its qualified name, the `use` entry and the library. */
-export function resolve(notes, held = []) {
+export function inlineLibraries(notes, held = []) {
   const libs = held.map(dropNotes);
   const doc = lowerKinds(dropNotes(notes), libs).doc;   /* a `scale`, `ticks` or `needle` is the std library's instance (lower.js) */
   const origin = { components: new Map(), classes: new Map() };
@@ -435,6 +436,12 @@ export function resolve(notes, held = []) {
   /* An inlined component is sent as its uses need it: the parts none of them can show left out (prune.js). */
   pruneComponents(lift.doc, origin.components.keys());
   return { doc: lift.doc, lock, problems: [...r.problems, ...painted], origin, attribution };
+}
+
+/** What a panel is sent of `doc`: inlineLibraries() and then, unless it refused, specialise(). */
+export function resolve(notes, held = []) {
+  const inlined = inlineLibraries(notes, held);
+  return inlined.problems.some((finding) => finding.severity === "error") ? inlined : { ...inlined, doc: specialise(inlined.doc) };
 }
 
 /** A library's own scope checked whole, every component and look, not only what a document reaches. */

@@ -1,0 +1,77 @@
+{
+  "lumilang": 1,
+  "id": "bench_s121",
+  "root": {
+    "type": "box",
+    "width": "100%",
+    "height": "100%",
+    "children": [
+      {
+        "type": "box",
+        "children": [
+          {
+            "type": "shapes",
+            "width": "100%",
+            "height": "100%",
+            "children": [
+              {
+                "type": "repeat",
+                "count": 120,
+                "as": "k",
+                "children": [
+                  {
+                    "type": "line",
+                    "class": ["{k % 10 == 0 ? 'scale_dial.major' : 'scale_dial.minor'}"],
+                    "style": { "stroke-width": 2 },
+                    "points": [
+                      [
+                        "{((floor(min(w, h) / 2) - 0.5) + (floor(min(w, h) / 2) + (-1)) * cos((270 + k * 3))) * 100 / w}",
+                        "{((floor(min(w, h) / 2) - 0.5) + (floor(min(w, h) / 2) + (-1)) * sin((270 + k * 3))) * 100 / h}"
+                      ],
+                      [
+                        "{((floor(min(w, h) / 2) - 0.5) + (floor(min(w, h) / 2) + (-6)) * cos((270 + k * 3))) * 100 / w}",
+                        "{((floor(min(w, h) / 2) - 0.5) + (floor(min(w, h) / 2) + (-6)) * sin((270 + k * 3))) * 100 / h}"
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "repeat",
+                "count": 13,
+                "children": [
+                  {
+                    "type": "label",
+                    "text": "{fixed(0 + i * 10 * 120 / 120, 0)}",
+                    "anchor": [50, 50],
+                    "at": [
+                      "{(floor(min(w, h) / 2) + abs(floor(min(w, h) / 2) + (-20)) * cos((270 + i * 10 * 3) + (floor(min(w, h) / 2) + (-20) < 0) * 180)) * 100 / w}",
+                      "{(floor(min(w, h) / 2) + abs(floor(min(w, h) / 2) + (-20)) * sin((270 + i * 10 * 3) + (floor(min(w, h) / 2) + (-20) < 0) * 180)) * 100 / h}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "arc",
+            "width": "100%",
+            "height": "100%",
+            "value": 0,
+            "class": ["scale_dial.ring"],
+            "style": { "arc-width": 2, "arc-knob": false, "from": 270, "to": 270 }
+          }
+        ],
+        "id": "scale1",
+        "width": 220,
+        "height": 220,
+        "at": [50, 50]
+      }
+    ]
+  },
+  "classes": {
+    "scale_dial.major": { "stroke-color": "fg" },
+    "scale_dial.minor": { "stroke-color": "muted" },
+    "scale_dial.ring": { "arc-color": "surface-3", "track-color": "surface-3" }
+  }
+}

@@ -2,7 +2,7 @@
  * refusal of docs/architecture/component-library.md §2 on its own case, libcheck's compat. @req FMT-5 */
 import { readFileSync } from "node:fs";
 import { check } from "./lumilangcheck.js";
-import { resolve } from "./lumilanglib.js";
+import { inlineLibraries, resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibs } from "./libload.js";
 import { lowerValues } from "./valuesyntax.js";
@@ -193,9 +193,9 @@ ok(libFindings("hexy").includes("lib-colour") && libFindings("leaky").includes("
     && majorsOf(dials("std@2"), []).every((m) => m === undefined || m === 2), "... and none where the std library picked has no `majors`, or none is held");
   const own = { lumilang: 1, id: "o", use: { std: "std@2" }, root: { type: "box" } };
   ok(lowerKinds(own, [std23]).doc === own, "a document with no dial still comes back as it is with libraries held");
-  const resolvedDial = resolve({ lumilang: 1, id: "r", root: { type: "scale", id: "s", "scale-ticks": 13, "scale-major-every": 4 } },
+  const resolvedDial = inlineLibraries({ lumilang: 1, id: "r", root: { type: "scale", id: "s", "scale-ticks": 13, "scale-major-every": 4 } },
     [{ ...std23, export: ["scale_dial"], sha256: "0".repeat(64) }]);
-  ok(JSON.stringify(resolvedDial.doc).includes('"majors":4'), "resolve() hands the held libraries to the lowering");
+  ok(JSON.stringify(resolvedDial.doc).includes('"majors":4'), "inlineLibraries() hands the held libraries to the lowering");
   const std23s = { ...std23, components: { ...std23.components, scale_dial: { params: { ...std23.components.scale_dial.params, steps: 5 }, root: { type: "box" } } } };
   const stepsOf = (doc, libs) => lowerKinds(doc, libs).doc.root.children.map((n) => n.steps);
   ok(JSON.stringify(stepsOf(dials("std@2"), [std23s])) === "[40,120,5,20,23,null,null,120,23]",

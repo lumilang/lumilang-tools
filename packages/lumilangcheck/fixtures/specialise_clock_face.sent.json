@@ -1,0 +1,171 @@
+{
+  "lumilang": 1,
+  "id": "clock_face",
+  "components": {
+    "hand": {
+      "params": {
+        "value": 0,
+        "min": 0,
+        "max": 100,
+        "length": 0,
+        "from": 0,
+        "to": 360,
+        "class": [],
+        "style": {}
+      },
+      "root": {
+        "type": "shapes",
+        "binding": {
+          "a": {
+            "expr": "from + (wrap(to - from, 360) ? clamp(floor(wrap(to - from, 360) * (value - min) / (max - min)), 0, wrap(to - from, 360)) : floor(360 * wrap(value - min, max - min) / (max - min)))",
+            "ease": "follow",
+            "min": { "param": "from" },
+            "cyclic": "{wrap(to - from, 360) ? 0 : 360}"
+          }
+        },
+        "children": [
+          {
+            "type": "line",
+            "class": { "param": "class" },
+            "style": { "param": "style" },
+            "points": [
+              ["{floor(w / 2) * 100 / w}", "{floor(h / 2) * 100 / h}"],
+              [
+                "{(floor(w / 2) + floor(floor(min(w, h) / 2) * round(2 * length) / 100) * cos(floor(a)) - floor(floor(min(w, h) / 2) * round(2 * length) / 100) * cos(floor(a)) % 1) * 100 / w}",
+                "{(floor(h / 2) + floor(floor(min(w, h) / 2) * round(2 * length) / 100) * sin(floor(a)) - floor(floor(min(w, h) / 2) * round(2 * length) / 100) * sin(floor(a)) % 1) * 100 / h}"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "ticks": {
+      "params": { "class": [] },
+      "root": {
+        "type": "shapes",
+        "children": [
+          {
+            "type": "repeat",
+            "count": 12,
+            "as": "k",
+            "children": [
+              {
+                "type": "line",
+                "class": { "param": "class" },
+                "style": {
+                  "stroke-color": "outline",
+                  "stroke-width": 2,
+                  "when": { "round": { "stroke-width": 1 }, "wide": { "stroke-width": 4 } }
+                },
+                "points": [
+                  [
+                    "{(floor(w / 2) + floor(floor(min(w, h) / 2) * 70 / 100) * cos(270 + k * 30) - floor(floor(min(w, h) / 2) * 70 / 100) * cos(270 + k * 30) % 1) * 100 / w}",
+                    "{(floor(h / 2) + floor(floor(min(w, h) / 2) * 70 / 100) * sin(270 + k * 30) - floor(floor(min(w, h) / 2) * 70 / 100) * sin(270 + k * 30) % 1) * 100 / h}"
+                  ],
+                  [
+                    "{(floor(w / 2) + floor(floor(min(w, h) / 2) * 92 / 100) * cos(270 + k * 30) - floor(floor(min(w, h) / 2) * 92 / 100) * cos(270 + k * 30) % 1) * 100 / w}",
+                    "{(floor(h / 2) + floor(floor(min(w, h) / 2) * 92 / 100) * sin(270 + k * 30) - floor(floor(min(w, h) / 2) * 92 / 100) * sin(270 + k * 30) % 1) * 100 / h}"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "align": "center",
+    "justify": "center",
+    "children": [
+      {
+        "type": "box",
+        "id": "dial_box",
+        "width": "30mm",
+        "height": "30mm",
+        "when": {
+          "round": { "width": "15mm", "height": "15mm" },
+          "wide": { "width": "60mm", "height": "60mm" }
+        },
+        "children": [
+          {
+            "type": "ticks",
+            "id": "dial",
+            "width": "30mm",
+            "height": "30mm",
+            "when": {
+              "round": { "width": "15mm", "height": "15mm" },
+              "wide": { "width": "60mm", "height": "60mm" }
+            }
+          },
+          {
+            "type": "hand",
+            "id": "hour",
+            "width": "30mm",
+            "height": "30mm",
+            "when": {
+              "round": { "width": "15mm", "height": "15mm" },
+              "wide": { "width": "60mm", "height": "60mm" }
+            },
+            "length": 20,
+            "from": 270,
+            "to": 270,
+            "value": { "$": "h12m" },
+            "min": 0,
+            "max": 720,
+            "style": {
+              "stroke-color": "fg",
+              "stroke-width": 4,
+              "when": { "round": { "stroke-width": 2 }, "wide": { "stroke-width": 8 } }
+            }
+          },
+          {
+            "type": "hand",
+            "id": "minute",
+            "width": "30mm",
+            "height": "30mm",
+            "when": {
+              "round": { "width": "15mm", "height": "15mm" },
+              "wide": { "width": "60mm", "height": "60mm" }
+            },
+            "length": 31,
+            "from": 270,
+            "to": 270,
+            "value": { "$": "mm_n" },
+            "min": 0,
+            "max": 60,
+            "style": {
+              "stroke-color": "fg",
+              "stroke-width": 2,
+              "when": { "round": { "stroke-width": 1 }, "wide": { "stroke-width": 4 } }
+            }
+          },
+          {
+            "type": "hand",
+            "id": "second",
+            "width": "30mm",
+            "height": "30mm",
+            "when": {
+              "round": { "width": "15mm", "height": "15mm" },
+              "wide": { "width": "60mm", "height": "60mm" }
+            },
+            "length": 43,
+            "from": 270,
+            "to": 270,
+            "value": { "$": "sec_n" },
+            "min": 0,
+            "max": 60,
+            "style": {
+              "stroke-color": "accent",
+              "stroke-width": 1,
+              "when": { "wide": { "stroke-width": 2 } }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

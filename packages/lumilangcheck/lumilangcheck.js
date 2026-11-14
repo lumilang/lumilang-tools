@@ -8,7 +8,7 @@ import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeE
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
-import { resolve } from "./lumilanglib.js";
+import { inlineLibraries } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, segmentsOf } from "./fixops.js";
 import { FLAG_KEYS, editDistance } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
@@ -4519,7 +4519,7 @@ function relocateLib(f, origin) {
 
 /* A document with `use`: its libraries inlined (FMT-5), then checked as the document written out. */
 function checkWithLibraries(written, opts) {
-  const r = resolve(written, opts.libs ?? []);
+  const r = inlineLibraries(written, opts.libs ?? []);
   if (r.problems.length) return r.problems;
   /* A library's class read by one of its components here is shared by others the document does not use: its place is the library's call. */
   const own = (f) => !(f.data?.code === "style-only-in" && r.origin.classes.has(f.style));

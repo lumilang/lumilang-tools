@@ -5,7 +5,7 @@ Refuses a LumiLang document the panel would refuse or draw wrong, before it is s
 ```sh
 lumilangcheck doc.lumi.json [--manifest device.json] [--state state.json] [--lib dir]... [--icons index.json] [--still] [--fix [--dry-run] | --emit]   # exit 0 accepted, 1 refused, 2 usage
 lumilanginterface doc.lumi.json [state.json] [--sidecar] | lumilanginterface --survey doc...   # the state keys to bind to Home Assistant, or a draft sidecar (WEB-71, WEB-72)
-lumilanglib resolve doc.lumi.json --lib dir... [--lock]      # the document with its `use` inlined, or its lock (FMT-5)
+lumilanglib resolve doc.lumi.json --lib dir... [--lock]      # the document as a panel is sent it (`use` inlined, std instances specialised), or its lock (FMT-5)
 lumilanglib build lib-dir [--out dir] | lumilanglib check lib-dir [--lib dir]... [--against published.lib.json]
 lumilanglib fetch doc.lumi.json --cache dir [--store host]    # each `store:<item>@<seq>#<sha256>` fetched, checked, cached; then --lib dir (FMT-13)
 ```
