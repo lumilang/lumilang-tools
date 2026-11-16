@@ -3455,6 +3455,10 @@
         "margin-left": {
           "$ref": "#/$defs/length"
         },
+        "padding": {
+          "description": "Insets the fill on every side, floor((length - 2 x padding) x fraction) long; the track stays the whole box (SPEC.md 'Range and reading').",
+          "$ref": "#/$defs/length"
+        },
         "grow": {
           "type": "integer",
           "minimum": 0,
@@ -3625,6 +3629,10 @@
           "$ref": "#/$defs/length"
         },
         "margin-left": {
+          "$ref": "#/$defs/length"
+        },
+        "padding": {
+          "description": "Insets the fill and the knob's travel on every side; a press in the padding reads min or max; the track and the knob's thickness stay the box's (SPEC.md 'Range and reading').",
           "$ref": "#/$defs/length"
         },
         "grow": {
