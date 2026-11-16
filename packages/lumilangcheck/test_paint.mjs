@@ -1,6 +1,6 @@
 /* Procedural fill keys (display-fleet UI-134). `node packages/lumilangcheck/test_paint.mjs` */
 import assert from "node:assert/strict";
-import { check, checkBudget, checkCapability, BUDGET_BYTES } from "./lumilangcheck.js";
+import { check, checkCapability } from "./lumilangcheck.js";
 
 const doc = (classes, node = { type: "box", class: "f", width: 40, height: 40 }) => ({ lumilang: 1, id: "p", classes: { f: classes }, root: node });
 const found = (d) => check(d).filter((f) => f.severity !== "info").map((f) => `${f.severity} ${f.rule}`);
@@ -40,17 +40,6 @@ assert.deepEqual(found(doc({ ...ground, "fill-pattern": "lines", when: { round: 
 /* none of the keys, none of the findings */
 assert.deepEqual(found(doc({ ...ground, "gradient-to": "accent" })), [], "an old gradient is as it was");
 console.log("test_paint: ok");
-
-/* a node that states a fill is charged its paint record, from its class or a size class's patch of it */
-{
-  const cost = (classes, node) => { const out = []; checkBudget({ lumilang: 1, id: "p", classes: { f: classes }, root: node }, { pool_bytes: 1 }, out); return out[0].data.bytes; };
-  const box = { type: "box", class: "f", width: 40, height: 40 };
-  const flat = cost(ground, box);
-  assert.equal(cost({ ...ground, "fill-pattern": "dots" }, box) - flat, BUDGET_BYTES.fill, "a pattern is charged");
-  assert.equal(cost({ ...ground, when: { compact: { "fill-grain": 4 } } }, box) - flat, BUDGET_BYTES.fill, "a size class's fill is charged");
-  assert.equal(cost({ ...ground, "gradient-to": "accent" }, box), flat, "a plain ramp is not");
-  assert.equal(cost({ ...ground, "fill-glow": 100 }, box) - flat, BUDGET_BYTES.fill, "a glow is charged as the fill it is");
-}
 
 /* a panel whose image lacks the fill refuses it, by kind */
 {

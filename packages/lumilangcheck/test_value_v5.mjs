@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as lumilangcheck from "./lumilangcheck.js";
 import { check } from "./lumilangcheck.js";
 import { checkLibrary } from "./libcheck.js";
-import { VALUE_LIMITS, asNumber, compileValue, evalValue } from "./fvalue.js";
+import { VALUE_LIMITS, asNumber, compileValue, evalValue, textBytesOf } from "./fvalue.js";
 import { runCorpus } from "./valuecorpus.js";
 import { lowerValues, oldValueForms } from "./valuesyntax.js";
 
@@ -230,13 +230,10 @@ same(lowered({ type: "box", id: "a", width: 10, height: 10, class: "{level > 3 ?
 same(lowered({ type: "box", id: "a", width: 10, height: 10, hidden: "{mode == 'heat'}" }).hidden, { expr: "0" }, "a text key compared is read as text");
 same(lowered({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" }).value, { expr: "level" }, "a value beside a slider is no key it writes");
 
-// --- the budget charges a text as the panel does: its bytes, 64 a key, 20 any other expression, at most 129, one brace alone 64 ------------------
-const manifest = JSON.parse(readFileSync(join(HERE, "fixtures", "messages.trips.json"), "utf8")).manifest;
-const spent = (text) => check(wrap({ type: "label", id: "a", width: 60, text }), { state, manifest: { ...manifest, pool_bytes: 1 } }).find((f) => f.data?.bytes !== undefined).data.bytes;
-const chargeOf = (text) => spent(text) - spent("x") + 2;   // a plain string is its bytes and its end
+// --- a text lowers to the size the panel holds it at: its bytes, 64 a key, 20 any other expression, at most 129, one brace alone 64 ------------------
 for (const [text, bytes] of [["{temp}", 64], ["Temp {temp} \u00b0C", 1 + 5 + 64 + 6 + 1], ["Temp {fixed(temp, 1)} C", 28], ["{temp + 1}", 64], ["Batt {level * 10}%", 1 + 5 + 20 + 1], ["{temp}{mode}", 129], ["{mode == 'heat' ? 'On' : 'Off'}", 64], ["a {mode == 'heat' ? 'On' : 'Off'} b", 1 + 2 + 20 + 2],
   ["{ level }", 64], ["{i} of {total}", 129], ["{has(temp)} ok", 1 + 20 + 3], ["no braces", 10], ["\\{literal}", 66]]) {
-  same([text, chargeOf(text)], [text, bytes], `a label charges '${text}' ${bytes} bytes`);
+  same([text, textBytesOf(text)], [text, bytes], `'${text}' is held at ${bytes} bytes`);
 }
 
 // --- g.uptime is milliseconds modulo 15,120,000 (4 h 12 min = 2^7 * 3^3 * 5^4 * 7): a period that does not divide it jumps where the clock wraps (a warning) ----------------------------------

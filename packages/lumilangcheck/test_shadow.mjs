@@ -1,6 +1,6 @@
 /* Shadow and glow keys (display-fleet UI-137). `node packages/lumilangcheck/test_shadow.mjs` */
 import assert from "node:assert/strict";
-import { check, checkBudget, checkCapability, BUDGET_BYTES } from "./lumilangcheck.js";
+import { check, checkCapability } from "./lumilangcheck.js";
 
 const doc = (classes, node) => ({ lumilang: 1, id: "s", classes: { f: classes }, root: { type: "box", width: 100, height: 100, children: [node] } });
 const box = { type: "box", class: "f", width: 40, height: 40 };
@@ -36,16 +36,6 @@ const hint = (key) => check({ lumilang: 1, id: "s", root: { type: "box", width: 
 assert.match(hint("box_shadow"), /shadow-blur/, "box_shadow");
 assert.match(hint("text_shadow"), /box behind it/, "text_shadow");
 assert.match(hint("backdrop_filter"), /cannot blur what is behind/, "backdrop_filter");
-
-/* a node that states a shadow is charged its event */
-{
-  const cost = (classes, node) => { const out = []; checkBudget({ lumilang: 1, id: "p", classes: { f: classes }, root: node }, { pool_bytes: 1 }, out); return out[0].data.bytes; };
-  const flat = cost({ "background-color": "surface-1" }, box);
-  assert.equal(cost(shadow, box) - flat, BUDGET_BYTES.shadow, "a shadow is charged");
-  assert.equal(cost({ "background-color": "surface-1", when: { compact: { "shadow-blur": 4 } } }, box) - flat, BUDGET_BYTES.shadow, "a size class's shadow is charged");
-  const group = { type: "shapes", width: 40, height: 40, children: [{ type: "polygon", class: "f", points: [[0, 0], [10, 0], [5, 8]] }] };
-  assert.equal(cost(shadow, group), cost({ "background-color": "surface-1" }, group), "a shape's shadow, in a group's own table, is not charged the pool");
-}
 
 /* a panel whose image lacks the shadow refuses it */
 {

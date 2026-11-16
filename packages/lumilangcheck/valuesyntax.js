@@ -113,7 +113,7 @@ function wireOf(c, key, owner, state, holder, scope) {
     if (param) return { param: lone.name };
     if (lone) return { $: lone.name };
     if (c.collapsed && c.ast.t === "tern") { const p = pickWire(c.ast, state, 0, scope); if (isObj(p) && "then" in p && "else" in p) return p; }   /* a whole text that is a pick stays one */
-    /* A template is the bytes the panel charges it (valueTextBytes): one expression part over every name it reads, which costs 20, and a literal to make up the rest. */
+    /* A template is its size as the panel holds it (valueTextBytes): one expression part over every name it reads, which costs 20, and a literal to make up the rest. */
     const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !(state && typeof state[k] === "string")), ...reads.rules])];
     const bytes = textBytesOf(c.source);
     if (!names.length) return "x".repeat(bytes - 1);

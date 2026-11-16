@@ -458,7 +458,7 @@ function braceBytes(s, i) {
   }
   return [name && p > i ? 64 : 20, p + (p < s.length ? 1 : 0)];
 }
-/** What the panel's value_text_bytes() charges the text `s` as the panel holds it (JSON-escaped): its bytes, 64 for a key and 20 for any other expression in braces, at most 129; one brace alone is 64. */
+/** The size the checks lower the text `s` to, as the panel holds it (JSON-escaped): its bytes, 64 for a key and 20 for any other expression in braces, at most 129; one brace alone is 64. */
 export function valueTextBytes(s) {
   let bytes = 1, braces = 0, p = 0;
   while (p < s.length) {
