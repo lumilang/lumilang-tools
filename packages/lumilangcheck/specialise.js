@@ -11,7 +11,7 @@
  * g.uptime, a unit (mm needs the panel's dpi), fixed()/pad() or rand(). @req FMT-5 */
 import { lumilangSchema } from "#data";
 import { PLACEMENT, expand, isParamRef } from "./lumilangexpand.js";
-import { check } from "./lumilangcheck.js";
+import { REPEAT_COUNT_MAX, check } from "./lumilangcheck.js";
 import { compileValue, evalValue } from "./fvalue.js";
 import { numberOfDigits } from "./fnumber.js";
 import { liveParams } from "./prune.js";
@@ -116,7 +116,7 @@ const FLAGS = new Set(["hidden", "disabled", "checked"]);
 function foldTree(value, key = null, index = null) {
   if (Array.isArray(value)) return value.map((item) => foldTree(item, key, index));
   if (isObj(value)) {
-    const inner = value.type === "repeat" && typeof value.as === "string" && Number.isInteger(value.count) ? { name: value.as, count: value.count } : index;
+    const inner = value.type === "repeat" && typeof value.as === "string" && Number.isInteger(value.count) ? { name: value.as, count: Math.min(value.count, REPEAT_COUNT_MAX) } : index;   // the copies a panel builds
     const out = {};
     for (const [member, part] of Object.entries(value)) {
       out[member] = member === "expr" && typeof part === "string" ? foldString(`{${part}}`, index).slice(1, -1)

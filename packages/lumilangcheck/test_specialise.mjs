@@ -55,5 +55,14 @@ ok(JSON.stringify(inlineLibraries(fixture).doc) === JSON.stringify(fixture), "in
 const plainPage = { lumilang: 1, id: "q", root: { type: "box" } };
 ok(specialise(plainPage) === plainPage, "a document with no std definition comes back as it is");
 
+/* a repeat's literal count past the copies a panel builds (REPEAT_COUNT_MAX) folds over those copies: a count of 2e19
+ * (a fuzz case's scale-ticks) returns at once, as 255 does */
+const counted = (count) => ({ lumilang: 1, id: "h", components: { ticks: { params: {}, root: { type: "shapes", children: [
+  { type: "repeat", count, as: "k", children: [{ type: "box", width: 4, height: "{k * 0 + 4}" }] }] } } },
+  root: { type: "box", children: [{ type: "ticks", id: "t" }] } });
+const started = Date.now(), huge = specialise(counted(2e19)).root.children[0].children[0];
+ok(Date.now() - started < 2000 && huge.count === 2e19 && huge.children[0].height === 4,
+  `a repeat of 2e19 copies folds its index over the 255 a panel builds, in ${Date.now() - started} ms`);
+
 if (fail.length) { console.log(`\n${fail.length} failed`); process.exit(1); }
 console.log("\nall passed");
