@@ -1,6 +1,6 @@
 /* Components (SPEC 6, Components): a document's `components` written out
- * once per instance, by the rules panel/main/lumilang_expand.inc applies on the
- * panel; panel/test/test_lumilang_expand.py holds the two to the same output.
+ * once per instance, by the rules the panel reads each instance through its
+ * scope by; display-fleet's template tests hold the two to the same drawing.
  * Each written node's source is kept, so a finding lands where it was
  * written. A component's own `classes` are written into the document's as
  * `<component>.<name>`, and a `class` inside its body names them first.
@@ -26,8 +26,8 @@ const has = (o, k) => isObj(o) && Object.hasOwn(o, k);
 const alpha = (c) => (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_";
 const digit = (c) => c >= "0" && c <= "9";
 
-/** The names a point of a line or polygon reads itself, and a shape's `at` its group's size: read before any key on the
- * panel (lumilang_line_expr.inc, value_lookup()), so no scope takes them. */
+/** The names a point of a line or polygon reads itself, and a shape's `at` and its group's `binding` the group's size: read
+ * before any key on the panel (lumilang_line_expr.inc, value_lookup()), so no scope takes them. */
 const POINT_NAMES = new Set(["vw", "vh", "mm", "px", "pct", "w", "h", "progress"]);
 const SIZE_NAMES = new Set(["w", "h"]);
 
@@ -252,11 +252,16 @@ class Expander {
     for (const [k, m] of Object.entries(v)) {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
       else if (k === "class") out[k] = this.classValue(sc, m);
-      else out[k] = this.value(k === "children" ? inner : sc, m, k, key, k === "children" ? at : null);
+      else out[k] = this.value(this.memberScope(sc, v, k, inner), m, k, key, k === "children" ? at : null);
       if (this.unstated(sc, m, out[k])) delete out[k];
       else this.mark(sc, out, k, m);
     }
     return out;
+  }
+
+  // The scope member `k` of `v` is written in: `kids` for its children; a shapes group's `binding` reads the group's size as `w` and `h`.
+  memberScope(sc, v, k, kids) {
+    return k === "children" ? kids : k === "binding" && v.type === "shapes" ? { ...sc, own: SIZE_NAMES } : sc;
   }
 
   instance(sc, node, def, at) {
@@ -278,7 +283,7 @@ class Expander {
       if (k === "id" || (PLACEMENT.has(k) && Object.hasOwn(node, k))) continue;
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(inner, m);
       else if (k === "class") out[k] = this.classValue(inner, m);
-      else out[k] = this.value(k === "children" ? kids : inner, m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
+      else out[k] = this.value(this.memberScope(inner, root, k, kids), m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
       if (this.unstated(inner, m, out[k])) delete out[k];
       else this.mark(inner, out, k, m);
     }

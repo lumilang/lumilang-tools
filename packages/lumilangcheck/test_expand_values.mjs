@@ -1,5 +1,5 @@
 /* Components written out with value strings (FMT-29, V5.1): the keys inside braces take the instance's scope as the panel's
- * lumilang_expand does (its fixtures are the same cases), a parameter its value, a repeat's `i` and `total` their numbers. @req UI-58 @req FMT-29 */
+ * scope reads them (its fixtures are the same cases), a parameter its value, a repeat's `i` and `total` their numbers. @req UI-58 @req FMT-29 */
 import assert from "node:assert/strict";
 import { lumilangSchema } from "./data.js";
 import { expand } from "./lumilangexpand.js";
@@ -61,6 +61,9 @@ const [g] = out({ dial }, [{ type: "dial", id: "d" }]);
 same(g.children[0].points, [["{w / 2 + (2) * pct}", "{progress * h}"], ["{d.v}", 0]], "a point's own names stay, a key beside them is the instance's");
 same([g.children[1].at, g.children[1].text], [["{w / 2}", "{h - (2)}"], "{d.w}"], "a shape's at reads its group's w and h, its text the instance's key");
 same(out({ flat: { root: { type: "box", id: "b", at: ["{w}", "{h}"] } } }, [{ type: "flat", id: "o" }])[0].at, ["{o.w}", "{o.h}"], "outside a shapes group they are keys");
+const meter = { params: { r: 2 }, root: { type: "col", id: "m", children: [{ type: "shapes", width: 40, height: 20, binding: { mid: "{w / 2 + v}", top: { expr: "h - r" } }, children: [] }] } };
+same(out({ meter }, [{ type: "meter", id: "n" }])[0].children[0].binding, { mid: "{w / 2 + n.v}", top: { expr: "h - (2)" } }, "a group's binding reads its own w and h, a key beside them is the instance's");
+same(out({ dial: { ...dial, root: { ...dial.root, binding: { half: "{h / 2}" } } } }, [{ type: "dial", id: "d" }])[0].binding, { half: "{h / 2}" }, "and so does a group that is the root");
 
 // a param that is "" leaves its key unstated: the default, or what the caller passed
 const tinted = { params: { tint: "" }, root: { type: "box", id: "t", "border-color": { param: "tint" }, children: [{ type: "label", text: "x", style: { color: { param: "tint" } } }] } };
