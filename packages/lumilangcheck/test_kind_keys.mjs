@@ -35,6 +35,10 @@ assert.equal(refused(doc([box({ when: { compact: { gap: 2 } } })]))[0],
 assert.deepEqual(check(doc([{ type: "label", text: "a", when: { compact: { padding: 4 } } }]), {}).filter((finding) => finding.rule === "patch-key").map(line),
   ["root/0: a label takes no `padding` of its own: its size-class patch may not set one either, so the document is refused. Remove `padding` from the patch."],
   "a patch carries only what the node may state itself");
+const padded = [{ type: "slider", width: 120, height: 30, padding: "2mm", value: 40 },
+  { type: "bar", width: 120, height: 30, padding: 4, value: 40, when: { compact: { padding: 2 } } }];
+assert.deepEqual(check(doc(padded), {}).filter((finding) => finding.severity === "error").map(line), [],
+  "a slider's and a bar's padding insets the fill, on the node and in its patch");
 
 // In a class: a warning, and only when no node naming it reads the key (a class is shared by design).
 assert.deepEqual(refused(doc([arc({ class: "dial" })], { dial: { "arc-width": 6, align: "center" } })),
