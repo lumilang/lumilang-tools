@@ -1,61 +1,51 @@
-/* Pages one KEY shows one at a time are charged the dearest, as lumilang_budget.inc's cost_node() charges them;
- * what is not provably exclusive keeps the sum (CAP-1). display-fleet's test_lumilang_algo.c holds the C to the
- * same documents and figures on its 64-bit host, which a manifest's `pointer_bytes: 8` asks for; a board's
- * manifest is charged the 32-bit table. `node packages/lumilangcheck/test_page_budget.mjs`. */
+/* A document's widgets are counted as lumilang_budget.inc's cost_children() counts them: pages one KEY shows one at a time count
+ * their page with the most widgets, what is not provably exclusive keeps the sum; and any document is charged the records' flat
+ * pool figure, LUMILANG_RECORDS_POOL_BYTES and LUMILANG_POOL_RESERVE, which display-fleet's lumilang/test_lumilangcheck.mjs holds to the
+ * engine (CAP-1). `node packages/lumilangcheck/test_page_budget.mjs [--mutants]` */
 import { lowerValues } from "./valuesyntax.js";
-import { check, pageOf, NODE_BYTES, BUDGET_BYTES, NODE_BYTES_64, BUDGET_BYTES_64 } from "./lumilangcheck.js";
+import { check, pageOf, POOL_RESERVE, RECORDS_POOL_BYTES } from "./lumilangcheck.js";
 
 const bad = [];
 const page = (n, spacers, extra = {}) => ({ type: "col", ...extra, hidden: `{page != ${n}}`,
   children: Array.from({ length: spacers }, () => ({ type: "spacer" })) });
 const doc = (kids) => ({ lumilang: 1, id: "p", root: { type: "col", children: kids } });
-const charge = (d, extra = { pointer_bytes: 8 }) => {
-  const f = check(d, { manifest: { max_nodes: 1, pool_bytes: 1, ...extra } }).find((x) => x.rule === "budget" && x.data?.bytes !== undefined);
-  return f ? f.data.bytes : null;
+const widgets = (d) => {
+  const f = check(d, { manifest: { max_nodes: 1 } }).find((x) => x.rule === "budget" && x.severity === "error");
+  return f ? Number(/has (\d+) widgets/.exec(f.message)[1]) : null;
 };
-const base = 512 + 416, col = 416, sp = 384;
 const want = (got, exp, what) => { if (got !== exp) bad.push(`${what}: got ${got}, want ${exp}`); };
-// The 64-bit column is the host table test_lumilang_algo.c measures against; the default is a 32-bit board's.
-want(BUDGET_BYTES_64.screen + NODE_BYTES_64.col + NODE_BYTES_64.spacer, base + sp, "the 64-bit table is the host's");
-// A `%` size LVGL cannot hold is held in the record: its box pays the resize hook once, a node nothing. `at` costs a node
-// its align, x and y, whatever the kind. A whole percent costs nothing.
-{
-  const sized = (...kids) => charge({ ...doc(kids), classes: { share: { width: "12.5%" } } }, {});
-  const plain = { type: "box", width: "50%", height: "50%" }, flat = sized(plain), two = sized(plain, plain);
-  const { at, at_box: hook } = BUDGET_BYTES;
-  const label = { type: "label", text: "x" };
-  want(sized({ ...plain, width: "50.5%" }) - flat, hook, "a fractional width");
-  want(sized({ ...plain, width: "50.5%", height: "50.5%" }) - flat, hook, "both axes, one charge");
-  want(sized({ ...plain, width: "100.00%" }) - flat, 0, "a whole percent spelled with decimals");
-  want(sized({ type: "box", height: "50%", class: "share" }) - flat, hook, "a class's fraction");
-  want(sized({ ...plain, when: { compact: { width: "1.5%" } } }) - flat, hook, "a size class's fraction");
-  want(sized({ ...plain, width: "50.5%" }, { ...plain, width: "1.5%" }) - two, hook, "a box's hook, once");
-  want(sized({ ...plain, width: "{w % 3}" }) - flat, hook, "an expression holding a `%`");
-  want(sized({ ...plain, width: "{w * 2}" }) - flat, 0, "an expression without a `%`");
-  want(sized({ ...plain, at: [0, 0] }) - flat, at + hook, "a placed box");
-  want(sized({ ...plain, width: "50.5%", at: [0, 0] }) - flat, at + hook, "a placed fraction: one hook");
-  want(sized({ ...label, at: [0, 0] }) - sized(label), at + hook, "a placed label is charged as a box is");
-}
-// An instance's own size and `at` land on its root, which the budget charges as it does a written node.
-{
-  const cell = { cell: { root: { type: "box", children: [{ type: "box", id: "inner", width: "fill" }] } } };
-  const placed = (extra) => charge({ ...doc([{ type: "cell", id: "c", width: 20, ...extra }]), components: cell }, {});
-  const { at, at_box: hook } = BUDGET_BYTES;
-  want(placed({ width: "50.5%" }) - placed({}), hook, "an instance's fractional width");
-  want(placed({ at: [1, 2] }) - placed({}), at + hook, "an instance's own `at`");
-}
-const three = doc([page(0, 1), page(1, 3), page(2, 2)]);
-want(charge(three, {}), BUDGET_BYTES.screen + 2 * NODE_BYTES.col + 3 * NODE_BYTES.spacer, "a board's manifest: the 32-bit table");
-want(charge(three, { pointer_bytes: 4 }), charge(three, {}), "pointer_bytes 4 is a board's");
-if (!(charge(three, {}) < charge(three))) bad.push("a 32-bit board is not charged less than the 64-bit host");
-want(charge(doc([page(0, 1), page(1, 3), page(2, 2)])), base + col + 3 * sp, "three pages on one key: the dearest");
-want(charge(doc([page(0, 1), page(1, 3), page(0, 2)])), base + 3 * col + 6 * sp, "two pages on one N: the sum");
-want(charge(doc([page(0, 1, { when: { compact: { gap: 0 } } }), page(1, 3), page(2, 2)])),
-  base + (col + sp) + (col + 3 * sp), "a page with a `when`: charged beside the dearest of the rest");
-want(charge(doc(Array.from({ length: 12 }, (_, i) => page(i, 20)))), base + col + 20 * sp, "twelve pages of 21 widgets: one");
+want(widgets(doc([page(0, 1), page(1, 3), page(2, 2)])), 5, "three pages on one key: the one with the most");
+want(widgets(doc([page(0, 1), page(1, 3), page(0, 2)])), 10, "two pages on one N: the sum");
+want(widgets(doc([page(0, 1, { when: { compact: { gap: 0 } } }), page(1, 3), page(2, 2)])), 7, "a page with a `when`: counted beside the largest of the rest");
+want(widgets(doc(Array.from({ length: 12 }, (_, i) => page(i, 20)))), 22, "twelve pages of 21 widgets: one");
+want(widgets(doc([{ type: "button", text: "x" }, { type: "button" }])), 4, "a button with text is two widgets");
 for (const [e, ok] of [["page != 3", true], [" sel.k != -2 ", true], ["page == 3", false], ["3 != page", false],
   ["page != 1234567", false], ["page != x", false]])
   if (!!pageOf(lowerValues({ lumilang: 1, id: "t", root: { type: "col", hidden: `{${e}}` } }).doc.root) !== ok) bad.push(`'${e}' is ${ok ? "" : "not "}a page`);
+
+// The pool charge is one figure per pointer width, whatever the document holds.
+const refused = (d, pool, pointer) => check(d, { manifest: { max_nodes: 1000, pool_bytes: pool, ...(pointer ? { pointer_bytes: pointer } : {}) } })
+  .some((f) => f.rule === "budget" && f.severity === "error");
+const big = doc(Array.from({ length: 200 }, () => ({ type: "slider", min: 0, max: 10, value: 5 })));
+want(POOL_RESERVE, 2048, "the reserve is LUMILANG_POOL_RESERVE");
+for (const [pointer, need] of [[4, 1120], [8, 1904], [undefined, 1120]]) {
+  want(refused(big, need + POOL_RESERVE, pointer), false, `pointer_bytes ${pointer}: ${need} B and the reserve fit`);
+  want(refused(doc([]), need + POOL_RESERVE - 1, pointer), true, `pointer_bytes ${pointer}: one byte short is refused`);
+}
+want(RECORDS_POOL_BYTES[8], 1904, "the host's figure");
 for (const b of bad) console.log(`FAIL ${b}`);
 console.log(`page budget: ${bad.length ? "FAIL" : "ok"}`);
-process.exit(bad.length ? 1 : 0);
+if (bad.length) process.exit(1);
+
+// --- planted slips ------------------------------------------------------------------------------------------------------
+
+const SLIPS = [
+  ["lumilangcheck.js", "{ 4: 1120, 8: 1904 }", "{ 4: 1120, 8: 1120 }", "the host is charged a board's figure"],
+  ["lumilangcheck.js", "if (pool && bytes + POOL_RESERVE > pool)", "if (pool && bytes > pool)", "the reserve is not charged"],
+  ["lumilangcheck.js", "nodes += new Set(ns).size === ns.length ? Math.max(...each)", "nodes += true ? Math.max(...each)", "two pages on one N count as one"],
+  ["lumilangcheck.js", "\"text\" in node ? 2 : 1", "\"text\" in node ? 1 : 1", "a button's text is no widget"],
+];
+if (process.argv.includes("--mutants")) {
+  const { runSlips } = await import("./plantedslips.mjs");
+  await runSlips("test_page_budget.mjs", SLIPS);
+}

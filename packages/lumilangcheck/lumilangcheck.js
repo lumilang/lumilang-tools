@@ -3,7 +3,7 @@
  * and @lumilang/lsp places them. test_lumilangcheck.mjs holds each rule. */
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
-import { hitBytes, hitFaults } from "./hitshape.js";
+import { hitFaults } from "./hitshape.js";
 import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
 import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
@@ -942,24 +942,15 @@ function eachWindow(node, classes = {}) {
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
-/* Bytes of LVGL pool per widget kind, and the fixed charges, on a 32-bit board: lumilang_budget.inc's node_bytes()
- * and lumilang.h's LUMILANG_*_BYTES, their 32-bit column, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
-export const NODE_BYTES = { spacer: 384, row: 384, col: 384, box: 368, shapes: 512, label: 384, button: 480,
-  bar: 576, arc: 576, toggle: 656, slider: 656, input: 512 };
-export const BUDGET_BYTES = { node_max: 656, screen: 192, reserve: 2048, grid_cell: 64, text_key: 64, expr_text: 20, text_template_max: 129, at: 24, at_box: 104, fill: 40, shadow: 56, action: 160, hit_items: 104 };
-/* The same on a 64-bit build of the renderer (the host tier), for a manifest with `pointer_bytes: 8`. */
-export const NODE_BYTES_64 = { spacer: 384, row: 416, col: 416, box: 416, shapes: 576, label: 512, button: 640,
-  bar: 704, arc: 736, toggle: 816, slider: 896, input: 448 };
-export const BUDGET_BYTES_64 = { node_max: 896, screen: 512, reserve: 2048, grid_cell: 64, text_key: 64, expr_text: 20, text_template_max: 129, at: 48, at_box: 112, fill: 64, shadow: 96, action: 176, hit_items: 112 };
-let table = { node: NODE_BYTES, budget: BUDGET_BYTES };   /* checkBudget() picks it for its manifest */
+/* LVGL pool a records build holds for any document, by pointer width: the screen, its hooks and one animation per running
+ * ease, no widget (a widget is a record in LumiLang's heap). lumilang_budget.inc's LUMILANG_RECORDS_POOL_BYTES and lumilang.h's
+ * LUMILANG_POOL_RESERVE, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
+export const RECORDS_POOL_BYTES = { 4: 1120, 8: 1904 };
+export const POOL_RESERVE = 2048;
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
-const hasCols = (o) => states(o, "columns", (v) => typeof v === "number");
 const SHADOW_KEYS = ["shadow-x", "shadow-y", "shadow-blur", "shadow-spread", "shadow-color", "shadow-opacity"];
 const hasShadow = (o) => !!o && (SHADOW_KEYS.some((k) => k in o) || Object.values(o.when || {}).some((p) => p && SHADOW_KEYS.some((k) => k in p)));
-/* A light's focus is read by the fill too: the panel paints and charges a node whose class states only `fill-glow-at`. */
-const paintsFill = (p) => !!p && (FILL_KEYS.some((k) => k in p) || "fill-glow-at" in p);
-const hasFill = (o) => paintsFill(o) || (!!o && Object.values(o.when || {}).some(paintsFill));
 
 /* Every class a `class` names, every branch of a conditional one: a ceiling must not depend on the state. */
 function namedClasses(ref, out = []) {
@@ -985,131 +976,50 @@ export function pageOf(node) {
   return m ? { key: m[1], n: Number(m[2]) } : null;
 }
 
-/* Children as cost_node() charges them: a run of pages on one KEY costs its dearest page, in widgets and in bytes,
- * or every page when two share an N; any other child its own. */
-function costKids(kids, classes, cell) {
-  const one = (k) => { const c = cost(k, classes); return { nodes: c.nodes, bytes: c.bytes + cell * gridCells(k) }; };
-  let nodes = 0, bytes = 0;
+/* Children as cost_children() counts them: a run of pages on one KEY counts its page with the most widgets, or every page
+ * when two share an N; any other child its own. */
+function costKids(kids, classes) {
+  let nodes = 0;
   kids.forEach((k, i) => {
     const pg = pageOf(k);
     if (pg && kids.slice(0, i).some((j) => pageOf(j)?.key === pg.key)) return;
     const run = pg ? kids.filter((j) => pageOf(j)?.key === pg.key) : [k];
-    const entryBox = atBoxCharged;   // the dearest page is picked, so each pays the box record itself
-    let anyBox = entryBox;
-    const ns = run.map((j) => pageOf(j)?.n), each = run.map((j) => { atBoxCharged = entryBox; const c = one(j); anyBox ||= atBoxCharged; return c; });
-    atBoxCharged = anyBox;
-    const pick = new Set(ns).size === ns.length ? Math.max : (...v) => v.reduce((a, b) => a + b, 0);
-    nodes += pick(...each.map((c) => c.nodes));
-    bytes += pick(...each.map((c) => c.bytes));
+    const ns = run.map((j) => pageOf(j)?.n), each = run.map((j) => cost(j, classes));
+    nodes += new Set(ns).size === ns.length ? Math.max(...each) : each.reduce((a, b) => a + b, 0);
   });
-  return { nodes, bytes };
+  return nodes;
 }
 
-/* A node's widgets and pool bytes in one walk, as the device's cost_walk() charges them (an instance as
- * its definition in its own scope, which is what the expanded document holds). */
+/* A node's widgets, as the device's cost_walk() counts them (an instance as its definition in its own scope, which is
+ * what the expanded document holds); a button or an arc with `text` is two. */
 function cost(node, classes) {
   const kids = widgetChildren(node);
-  const sum = (list, cell = 0) => list.reduce((a, k) => {
-    const c = cost(k, classes);
-    return { nodes: a.nodes + c.nodes, bytes: a.bytes + c.bytes + cell * gridCells(k) };
-  }, { nodes: 0, bytes: 0 });
-  // copies pay their box's `at` record once, not once a copy (at_box_due())
-  const copies = (count, list, cell) => {
-    const due = atBoxCharged ? 0 : table.budget.at_box, one = sum(list, cell), box = atBoxCharged ? due : 0;
-    return { nodes: count * one.nodes, bytes: count * (one.bytes - box) + box };
-  };
   const c = nodeRepeatCount(node);
-  if (c !== null) return copies(c, kids, 0);
-  // The panel charges the text as sent, escapes included: counted here as JSON writes it, any non-ASCII as \\uXXXX.
-  const escaped = (t) => JSON.stringify(t).replace(/[^\x00-\x7f]/g, "\\uXXXX").length - 2;
-  /* A value string as lowerValues writes it for the checks: its literals, 64 for a key, 20 for an expression, at most a label's whole line, and one brace alone is a key's: what
-   * lumilang_budget.inc's value_text_bytes() charges the string (valueTextBytes() is that function, and test_text_charge.mjs holds the two to each other). */
-  const listBytes = (list) => Math.min(table.budget.text_template_max, 1 + list.reduce((sum, part) => sum + (typeof part === "string" ? escaped(part)
-    : isObj(part) && "expr" in part ? table.budget.expr_text : isObj(part) ? table.budget.text_key : 0), 0));
-  const textBytes = (t) => typeof t === "string" ? escaped(t) + 1 : Array.isArray(t) ? listBytes(t)
-    : t === undefined ? 0 : table.budget.text_key;
-  let nodes = 1, bytes = table.node[node.type] ?? table.budget.node_max;
-  if (node.type === "label") bytes += textBytes(node.text);
-  bytes += hitBytes(node.hit);
-  // a plain container with `on` or `drag` takes an action record, any node with `hit-items` its item list (touch_bytes())
-  if (["box", "row", "col", "spacer"].includes(node.type) && (node.on !== undefined || node.drag !== undefined)) bytes += table.budget.action;
-  if ("hit-items" in node) bytes += table.budget.hit_items;
-  bytes += boxBytes(node, classes);
-  if (nodeOrClassStates(node, classes, hasFill)) bytes += table.budget.fill;
-  if (nodeOrClassStates(node, classes, hasShadow)) bytes += table.budget.shadow;
-  if (["button", "arc"].includes(node.type) && "text" in node) { nodes += 1; bytes += table.node.label + textBytes(node.text); }
-  const cell = nodeOrClassStates(node, classes, hasCols) ? table.budget.grid_cell : 0;
-  const outerBox = atBoxCharged;   // this node is the box its children's `at` pay a record to
-  atBoxCharged = false;
-  let all;
-  if ("each" in node && kids.length) all = copies(eachWindow(node, classes), kids.slice(0, 1), cell);
-  else all = costKids(kids, classes, cell);
-  atBoxCharged = outerBox;
-  return { nodes: nodes + all.nodes, bytes: bytes + all.bytes };
-}
-
-/* A walk from the top, whose box has paid no `at` record yet. */
-function topCost(node, classes) {
-  atBoxCharged = false;
-  return cost(node, classes);
-}
-
-/* What `at` and a `%` size LVGL cannot hold add, as the panel's box_charged_bytes() charges them: `at`'s align, x and y
- * a node, and once a box, its resize hook, which a held size pays alone (the record is LumiLang's heap). A whole percent beside
- * a margin is held too. */
-let atBoxCharged = false;
-const atPlaced = (node) => node.at !== undefined || Object.values(node.when ?? {}).some((patch) => patch?.at !== undefined);
-const marginedSize = (o) => MARGIN_KEYS.some((key) => o?.[key] !== undefined);
-const sizeHeld = (v, margined) => (pct(v) !== null && (margined || pct(v) % 100 !== 0)) || (typeof v?.expr === "string" && v.expr.includes("%"));
-const sizesHeld = (o) => sizeHeld(o?.width, marginedSize(o)) || sizeHeld(o?.height, marginedSize(o));
-const heldStates = (o) => sizesHeld(o) || Object.values(o?.when ?? {}).some(sizesHeld);
-function boxBytes(node, classes) {
-  const placed = atPlaced(node);
-  if (!placed && !nodeOrClassStates(node, classes, heldStates)) return 0;
-  const hook = atBoxCharged ? 0 : table.budget.at_box;
-  atBoxCharged = true;
-  return hook + (placed ? table.budget.at : 0);
-}
-
-/* The grid cells a child takes: one, or a repeat's every copy of each child (grid_cells()). */
-function gridCells(node) {
-  const c = nodeRepeatCount(node);
-  return c === null ? 1 : c * widgetChildren(node).reduce((a, k) => a + gridCells(k), 0);
+  if (c !== null) return c * kids.reduce((a, k) => a + cost(k, classes), 0);
+  const nodes = ["button", "arc"].includes(node.type) && "text" in node ? 2 : 1;
+  if ("each" in node && kids.length) return nodes + eachWindow(node, classes) * cost(kids[0], classes);
+  return nodes + costKids(kids, classes);
 }
 
 export function countNodes(node) {
-  return topCost(node, {}).nodes;
+  return cost(node, {});
 }
 
+/* The records' widgets against the panel's ceiling, and the records' pool charge against its free pool. LumiLang's heap is
+ * the panel's to refuse (F110); no charge for it here yet. @req CAP-1 */
 export function checkBudget(doc, man, problems) {
-  table = man.pointer_bytes === 8 ? { node: NODE_BYTES_64, budget: BUDGET_BYTES_64 } : { node: NODE_BYTES, budget: BUDGET_BYTES };
-  try {
-    budgetOf(doc, man, problems);
-  } finally {
-    table = { node: NODE_BYTES, budget: BUDGET_BYTES };
-  }
-}
-
-function budgetOf(doc, man, problems) {
   const classes = doc.classes || {};
-  let nodes = 0, bytes = table.budget.screen;
-  for (const [, r] of roots(doc)) {
-    const c = topCost(r, classes);
-    nodes += c.nodes;
-    bytes += c.bytes;
-  }
-  const layers = (doc.layers || []).length;
-  nodes += 3 * layers;
-  bytes += 3 * layers * table.node.box;
+  let nodes = 3 * (doc.layers || []).length;
+  for (const [, r] of roots(doc)) nodes += cost(r, classes);
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
     problems.push(err("budget", here("root"), `the document has ${nodes} widgets, past this panel's ${limit}`,
       "the document is refused", `Cut ${nodes - limit} widgets, or use a repeat or a list`, { ref: "CAP-1" }));
   }
-  const pool = man.pool_bytes;
-  if (pool && bytes + table.budget.reserve > pool) {
-    problems.push(err("budget", here("root"), `the widgets need ${bytes} B of memory; this panel has ${Math.max(0, pool - table.budget.reserve)} B for them`,
-      "the document is refused", `Cut about ${kbText(bytes + table.budget.reserve - pool)} of widgets`, { ref: "CAP-1", data: { bytes, pool } }));
+  const pool = man.pool_bytes, bytes = RECORDS_POOL_BYTES[man.pointer_bytes === 8 ? 8 : 4];
+  if (pool && bytes + POOL_RESERVE > pool) {
+    problems.push(err("budget", here("root"), `the screen needs ${bytes} B of the panel's drawing memory; this panel has ${Math.max(0, pool - POOL_RESERVE)} B of it`,
+      "the document is refused", "Send it to a panel with more drawing memory", { ref: "CAP-1", data: { bytes, pool } }));
   }
 }
 
