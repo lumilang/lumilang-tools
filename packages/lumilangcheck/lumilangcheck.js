@@ -942,11 +942,37 @@ function eachWindow(node, classes = {}) {
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
-/* LVGL pool a records build holds for any document, by pointer width: the screen, its hooks and one animation per running
- * ease, no widget (a widget is a record in LumiLang's heap). lumilang_budget.inc's LUMILANG_RECORDS_POOL_BYTES and lumilang.h's
+/* LVGL pool a records build holds for any document, by pointer width: the screen and its hooks, no widget (a widget is a
+ * record in LumiLang's heap), a running ease charged apiece below. lumilang_budget.inc's LUMILANG_RECORDS_POOL_BYTES and lumilang.h's
  * LUMILANG_POOL_RESERVE, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
 export const RECORDS_POOL_BYTES = { 4: 1120, 8: 1904 };
 export const POOL_RESERVE = 2048;
+/* LVGL pool an `ease` holds while it sweeps, by pointer width: lv_anim_start()'s list node, lv_anim_t with two links and
+ * the pool's block header. lumilang_budget.inc's LUMILANG_EASE_POOL_BYTES. @req CAP-1 @req UI-49 */
+export const EASE_POOL_BYTES = { 4: 108, 8: 160 };
+
+const easedObject = (v) => isObj(v) && "ease" in v;
+
+/* A node's own eased values, as node_eases() counts them: any of its keys, each binding and `at` entry, a needle's value. */
+function nodeEases(node) {
+  let n = 0;
+  for (const [k, v] of Object.entries(node)) {
+    if (k === "binding" || k === "at") n += (Array.isArray(v) ? v : isObj(v) ? Object.values(v) : []).filter(easedObject).length;
+    else n += easedObject(k === "needle" && isObj(v) ? v.value : v) ? 1 : 0;
+  }
+  return n;
+}
+
+/* The values a node's subtree can sweep at once, as the device's cost walk counts them: once a repeat's copy and an
+ * `each`'s charged item, on every page; checkBudget() holds the sum at EASE_SLOTS. */
+function sweeps(node, classes) {
+  if (!isObj(node)) return 0;
+  const kids = widgetChildren(node), c = nodeRepeatCount(node);
+  const below = () => kids.reduce((a, k) => a + sweeps(k, classes), 0);
+  if (c !== null) return c * (nodeEases(node) + below());
+  if ("each" in node && kids.length) return nodeEases(node) + eachWindow(node, classes) * sweeps(kids[0], classes);
+  return nodeEases(node) + below();
+}
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
 const SHADOW_KEYS = ["shadow-x", "shadow-y", "shadow-blur", "shadow-spread", "shadow-color", "shadow-opacity"];
@@ -1005,18 +1031,22 @@ export function countNodes(node) {
   return cost(node, {});
 }
 
-/* The records' widgets against the panel's ceiling, and the records' pool charge against its free pool. LumiLang's heap is
- * the panel's to refuse (F110); no charge for it here yet. @req CAP-1 */
+/* The records' widgets against the panel's ceiling, and the records' pool charge with the sweeps its eases can run at once
+ * against its free pool. LumiLang's heap is the panel's to refuse (F110); no charge for it here yet. @req CAP-1 */
 export function checkBudget(doc, man, problems) {
   const classes = doc.classes || {};
-  let nodes = 3 * (doc.layers || []).length;
-  for (const [, r] of roots(doc)) nodes += cost(r, classes);
+  let nodes = 3 * (doc.layers || []).length, eases = 0;
+  for (const [, r] of roots(doc)) {
+    nodes += cost(r, classes);
+    eases += sweeps(r, classes);
+  }
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
     problems.push(err("budget", here("root"), `the document has ${nodes} widgets, past this panel's ${limit}`,
       "the document is refused", `Cut ${nodes - limit} widgets, or use a repeat or a list`, { ref: "CAP-1" }));
   }
-  const pool = man.pool_bytes, bytes = RECORDS_POOL_BYTES[man.pointer_bytes === 8 ? 8 : 4];
+  const pool = man.pool_bytes, width = man.pointer_bytes === 8 ? 8 : 4;
+  const bytes = RECORDS_POOL_BYTES[width] + Math.min(eases, EASE_SLOTS) * EASE_POOL_BYTES[width];
   if (pool && bytes + POOL_RESERVE > pool) {
     problems.push(err("budget", here("root"), `the screen needs ${bytes} B of the panel's drawing memory; this panel has ${Math.max(0, pool - POOL_RESERVE)} B of it`,
       "the document is refused", "Send it to a panel with more drawing memory", { ref: "CAP-1", data: { bytes, pool } }));
