@@ -942,10 +942,10 @@ function eachWindow(node, classes = {}) {
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
-/* LVGL pool a records build holds for any document, by pointer width: the screen and its hooks, no widget (a widget is a
+/* LVGL pool a records build holds for any document, by pointer width: no widget (a widget is a
  * record in LumiLang's heap), a running ease charged apiece below. lumilang_budget.inc's LUMILANG_RECORDS_POOL_BYTES and lumilang.h's
  * LUMILANG_POOL_RESERVE, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
-export const RECORDS_POOL_BYTES = { 4: 1120, 8: 1904 };
+export const RECORDS_POOL_BYTES = { 4: 928, 8: 1504 };
 export const POOL_RESERVE = 2048;
 /* LVGL pool an `ease` holds while it sweeps, by pointer width: lv_anim_start()'s list node, lv_anim_t with two links and
  * the pool's block header. lumilang_budget.inc's LUMILANG_EASE_POOL_BYTES. @req CAP-1 @req UI-49 */
