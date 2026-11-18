@@ -28,11 +28,11 @@ const refused = (d, pool, pointer) => check(d, { manifest: { max_nodes: 1000, po
   .some((f) => f.rule === "budget" && f.severity === "error");
 const big = doc(Array.from({ length: 200 }, () => ({ type: "slider", min: 0, max: 10, value: 5 })));
 want(POOL_RESERVE, 2048, "the reserve is LUMILANG_POOL_RESERVE");
-for (const [pointer, need] of [[4, 1120], [8, 1904], [undefined, 1120]]) {
+for (const [pointer, need] of [[4, 928], [8, 1504], [undefined, 928]]) {
   want(refused(big, need + POOL_RESERVE, pointer), false, `pointer_bytes ${pointer}: ${need} B and the reserve fit`);
   want(refused(doc([]), need + POOL_RESERVE - 1, pointer), true, `pointer_bytes ${pointer}: one byte short is refused`);
 }
-want(RECORDS_POOL_BYTES[8], 1904, "the host's figure");
+want(RECORDS_POOL_BYTES[8], 1504, "the host's figure");
 
 // A running ease holds one animation in the pool: each value an ease sweeps, once a repeat's copy, at most EASE_SLOTS.
 const eased = (count, extra = {}) => doc([{ type: "repeat", count, binding: { value: { $: "xs", ease: "follow" } },
@@ -53,7 +53,7 @@ if (bad.length) process.exit(1);
 // --- planted slips ------------------------------------------------------------------------------------------------------
 
 const SLIPS = [
-  ["lumilangcheck.js", "{ 4: 1120, 8: 1904 }", "{ 4: 1120, 8: 1120 }", "the host is charged a board's figure"],
+  ["lumilangcheck.js", "{ 4: 928, 8: 1504 }", "{ 4: 928, 8: 928 }", "the host is charged a board's figure"],
   ["lumilangcheck.js", "if (pool && bytes + POOL_RESERVE > pool)", "if (pool && bytes > pool)", "the reserve is not charged"],
   ["lumilangcheck.js", "nodes += new Set(ns).size === ns.length ? Math.max(...each)", "nodes += true ? Math.max(...each)", "two pages on one N count as one"],
   ["lumilangcheck.js", "\"text\" in node ? 2 : 1", "\"text\" in node ? 1 : 1", "a button's text is no widget"],
