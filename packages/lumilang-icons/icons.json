@@ -1,0 +1,10 @@
+{
+  "sizes": [24, 30, 40, 48, 96],
+  "icons": [
+    "lock", "lock-open-variant", "home", "home-outline", "lightbulb", "lightbulb-on-outline",
+    "thermometer", "water-percent", "fan", "power", "wifi", "bluetooth",
+    "battery-70", "weather-sunny", "weather-partly-cloudy", "heart-pulse", "play", "pause",
+    "skip-next", "volume-high", "bell-outline", "cog", "door-open", "window-open-variant",
+    "motion-sensor", "shield-check", "garage", "account", "alert-circle-outline", "television"
+  ]
+}

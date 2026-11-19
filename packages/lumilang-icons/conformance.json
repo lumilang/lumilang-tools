@@ -1,0 +1,20 @@
+{
+  "what": "How far the Python (Pillow) image may be from the JavaScript image of the same icon at the same size, in alpha 0..255, for icons.json's 30 icons at each size: the largest difference of any pixel, the mean difference over an image, the mean of those means over the 30 icons, and Python's ink (sum of alpha) over the JavaScript tool's. Measured on Pillow 8.0.0 to 13.1.0.dev0 (FreeType 2.10.3 to 2.15.0), which all give the same pixels; test_conformance.py holds every Pillow in the matrix to it.",
+  "ink_ratio": [0.95, 1.05],
+  "by_size": {
+    "24": { "max_pixel": 160, "mean_image": 16, "mean_of_means": 2.5 },
+    "30": { "max_pixel": 230, "mean_image": 21, "mean_of_means": 10 },
+    "40": { "max_pixel": 230, "mean_image": 22, "mean_of_means": 7.5 },
+    "48": { "max_pixel": 160, "mean_image": 7, "mean_of_means": 1 },
+    "96": { "max_pixel": 100, "mean_image": 2, "mean_of_means": 0.8 }
+  },
+  "measured": {
+    "24": { "max_pixel": 132, "mean_image": 13.24, "mean_of_means": 1.56 },
+    "30": { "max_pixel": 203, "mean_image": 17.52, "mean_of_means": 7.95 },
+    "40": { "max_pixel": 205, "mean_image": 18.59, "mean_of_means": 5.80 },
+    "48": { "max_pixel": 131, "mean_image": 5.91, "mean_of_means": 0.68 },
+    "96": { "max_pixel": 78, "mean_image": 1.31, "mean_of_means": 0.51 },
+    "ink_ratio": [0.977, 1.030]
+  },
+  "why": "FreeType auto-hints the font's glyphs (the font carries no hinting program) and Pillow offers no way to turn that off, so an edge that falls between pixel boundaries is snapped by up to half a pixel and single edge pixels move by up to ~205 levels; the JavaScript tool never hints. Sizes that are a multiple of 24 put the font's grid on pixel boundaries and agree closely (the worst icons there, cog, heart-pulse and motion-sensor, have thin features); 30 and 40 px do not and differ most. Each limit is 20 to 25 percent over the measured worst case, so it holds what is measured without failing on a rounding, and still fails a wrong glyph, a wrong scale or an inverted image."
+}

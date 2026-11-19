@@ -12,7 +12,8 @@
     "packages/lumilang-theme",
     "packages/ha-catalog",
     "packages/board-import",
-    "packages/board-fingerprint"
+    "packages/board-fingerprint",
+    "packages/lumilang-icons"
   ],
   "scripts": {
     "generate": "bash scripts/generate-board-data.sh \"${DISPLAY_FLEET:---pinned}\"",

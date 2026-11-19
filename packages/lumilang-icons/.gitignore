@@ -1,0 +1,5 @@
+.cache/
+dist/
+lumilang_icons/data/
+*.egg-info/
+.venv*/

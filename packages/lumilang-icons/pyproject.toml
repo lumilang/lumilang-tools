@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumilang-icons"
+version = "0.1.0"
+description = "Material Design Icons as LVGL A8 images at the exact pixel size, drawn by Pillow from the pinned icon font."
+requires-python = ">=3.9"
+# Pillow only, and as a range: Home Assistant core pins Pillow itself. The range is generated from matrix.json
+# (python matrix.py --range) and test_matrix.py holds this line to it; never an exact pin.
+dependencies = ["Pillow>=8.0.0,<14"]
+license = { text = "UNLICENSED" }
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Graphics",
+]
+
+[tool.setuptools]
+packages = ["lumilang_icons"]

@@ -1,0 +1,36 @@
+{
+  "name": "@lumilang/icons",
+  "version": "0.1.0",
+  "description": "Material Design Icons as LVGL A8 images at the exact pixel size a box needs: a dependency-free JavaScript rasteriser and bundle built from the pinned icon data, and a Pillow path for Python.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./index.js",
+  "bin": {
+    "lumilang-icons": "cli.js"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./bundle": "./dist/lumilang-icons.mjs"
+  },
+  "files": [
+    "*.js",
+    "build/",
+    "deps/",
+    "dist/lumilang-icons.mjs",
+    "lumilang_icons/*.py",
+    "pyproject.toml"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/display-fleet.git",
+    "directory": "lumilang-tools/packages/lumilang-icons"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "build": "node build/bundle.mjs",
+    "test": "node test_icons.mjs && node test_golden.mjs && node test_bundle.mjs && node test_cli.mjs"
+  }
+}
