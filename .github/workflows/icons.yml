@@ -1,0 +1,103 @@
+# The icon tool (packages/lumilang-icons): the JavaScript tests on the Node lines in use, the Python (Pillow) path on the
+# Python x Pillow matrix in packages/lumilang-icons/matrix.json, and a weekly run on Pillow's nightly builds so a removal in the
+# next Pillow shows here before a Home Assistant core bump brings it. The glyphs are fetched at build, pinned by sha256.
+name: icons
+on:
+  push:
+    branches: [main]
+    paths: ['packages/lumilang-icons/**', '.github/workflows/icons.yml']
+  pull_request:
+    paths: ['packages/lumilang-icons/**', '.github/workflows/icons.yml']
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  js:
+    if: github.event_name != 'schedule'
+    runs-on: [self-hosted, lumilang-tools]
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run build -w packages/lumilang-icons
+      - run: npm test -w packages/lumilang-icons
+
+  matrix:
+    if: github.event_name != 'schedule'
+    runs-on: [self-hosted, lumilang-tools]
+    timeout-minutes: 4
+    outputs:
+      include: ${{ steps.m.outputs.include }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "include=$(python3 packages/lumilang-icons/matrix.py)" >> "$GITHUB_OUTPUT"
+
+  python:
+    needs: matrix
+    runs-on: [self-hosted, lumilang-tools]
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.include) }}
+    name: python ${{ matrix.python }}, Pillow ${{ matrix.pillow }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: npm ci
+      - run: npm run build -w packages/lumilang-icons
+      # `latest` is the newest Pillow the declared range allows; the others are exact, to hold the range's edges.
+      - name: Install Pillow
+        run: |
+          if [ "${{ matrix.pillow }}" = latest ]; then
+            python -m pip install "$(python packages/lumilang-icons/matrix.py --range)"
+          else
+            python -m pip install "Pillow==${{ matrix.pillow }}"
+          fi
+          python -c "import PIL; from PIL import features; print('Pillow', PIL.__version__, 'FreeType', features.version('freetype2'))"
+      - run: python -m lumilang_icons fetch
+        working-directory: packages/lumilang-icons
+      # A FreeType with no golden hash fails here: record one (LUMILANG_ICONS_RECORD=1) when a new Pillow brings a new FreeType.
+      - run: python -I -m unittest discover -s . -p 'test_*.py'
+        working-directory: packages/lumilang-icons
+        env:
+          LUMILANG_ICONS_STRICT_GOLDEN: '1'
+
+  pillow-nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, lumilang-tools]
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: npm ci
+      - run: npm run build -w packages/lumilang-icons
+      - name: Install Pillow's newest pre-release or nightly build
+        run: |
+          python -m pip install --pre --upgrade Pillow --extra-index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple
+          python -W error::DeprecationWarning -c "import PIL; from PIL import features; print('Pillow', PIL.__version__, 'FreeType', features.version('freetype2'))"
+      - run: python -m lumilang_icons fetch
+        working-directory: packages/lumilang-icons
+      # Deprecations are errors here: a warning in a nightly is a removal in a release. No golden is required of an unrecorded FreeType.
+      - run: python -I -W error::DeprecationWarning -m unittest discover -s . -p 'test_*.py'
+        working-directory: packages/lumilang-icons

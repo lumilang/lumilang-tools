@@ -1,0 +1,12 @@
+{
+  "url": "https://registry.npmjs.org/@mdi/js/-/js-7.4.47.tgz",
+  "version": "7.4.47",
+  "sha256": "83c7da0af018050b208e61629bbfb549bfad2eed57482e0923eff2eeaeb12d93",
+  "files": {
+    "package/mdi.js": "0edde73c83c07bc4d8675e96aba3a853a1fc8fa2b251e3f5f6dede4d0332ab3f"
+  },
+  "license": "Apache-2.0",
+  "source": "https://github.com/Templarian/MaterialDesign-JS (Pictogrammers, @mdi/js on npm)",
+  "attribution": "Material Design Icons by Pictogrammers, Apache License 2.0",
+  "why": "the SVG outlines the JavaScript tool bundles (build/bundle.mjs); fetched at build, never committed (REG-7)"
+}

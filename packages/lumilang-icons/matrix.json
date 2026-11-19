@@ -1,0 +1,14 @@
+{
+  "what": "The Python x Pillow runs CI makes (icons.yml) and the one source of the Pillow range pyproject.toml declares (python matrix.py --range). Home Assistant core needs Python 3.14.2 and pins Pillow 13.0.0 (2026.11; 12.3.0 in 2026.10, 12.2.0 in 2026.6); 3.13 is kept for the older core lines. `latest` is the newest Pillow the range allows, so a new release is tried when it appears. The scheduled run on Pillow's nightly builds is in icons.yml.",
+  "entries": [
+    { "python": "3.9", "pillow": "8.0.0", "why": "the floor of the range: the oldest Pillow with text anchors; 7.2.0 and older draw the glyph in the wrong place" },
+    { "python": "3.13", "pillow": "10.4.0", "why": "the oldest Pillow with a Python 3.13 wheel" },
+    { "python": "3.13", "pillow": "12.3.0", "why": "the previous core pin (2026.10)" },
+    { "python": "3.13", "pillow": "13.0.0", "why": "the current core pin (2026.11)" },
+    { "python": "3.13", "pillow": "latest", "why": "the newest the range allows" },
+    { "python": "3.14", "pillow": "11.3.0", "why": "the oldest Pillow with a Python 3.14 wheel" },
+    { "python": "3.14", "pillow": "12.3.0", "why": "the previous core pin (2026.10)" },
+    { "python": "3.14", "pillow": "13.0.0", "why": "the current core pin (2026.11)" },
+    { "python": "3.14", "pillow": "latest", "why": "the newest the range allows" }
+  ]
+}
