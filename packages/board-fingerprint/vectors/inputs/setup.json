@@ -369,6 +369,12 @@
    }
   },
   {
+   "name": "the touch-only keys come after every other field, in schema order (HW-191)",
+   "in": {
+    "line": "tmirror_y=1 id=a tswap_xy=1"
+   }
+  },
+  {
    "name": "rotby=ppa is a rotation path (HW-70)",
    "in": {
     "line": "id=a rotby=ppa"

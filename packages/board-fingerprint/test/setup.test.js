@@ -112,6 +112,18 @@ test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=p
   assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense"]);
 });
 
+test("tswap_xy, tmirror_x and tmirror_y are touch-only bools the panel asks about, last in the line (HW-191)", () => {
+  const keys = ["tswap_xy", "tmirror_x", "tmirror_y"];
+  assert.deepEqual(Object.keys(bs.SETUP_FIELDS).slice(-3), keys);
+  for (const key of keys) {
+    const row = bs.SETUP_FIELDS[key];
+    assert.deepEqual([row.kind, row.confirm, row.default], ["bool", "confirm", "0"], key);
+    assert.equal(bs.parseLine(`id=a ${key}=1`).ok, true, key);
+    assert.deepEqual(bs.parseLine(`id=a ${key}=2`).errors, [`line.${key}:value`], key);
+  }
+  assert.equal(bs.normaliseLine("tmirror_y=1 id=a tswap_xy=1"), "id=a tswap_xy=1 tmirror_y=1");
+});
+
 test("bsense= takes charging, external power and a fitted cell as a GPIO read at a level, the power monitor's current sign or -, and only a pin is a role (HW-183)", () => {
   for (const value of ["current_sign", "current_sign,current_sign", "0:0", "-,-,48:1", "12:1,current_sign,-"]) assert.equal(bs.parseLine(`id=a bsense=${value}`).ok, true, value);
   for (const value of ["", "-", "-,-,-", "49:1", "12:2", "12", "current", "CURRENT_SIGN", "012:1", "12:1,", ",12:1", "-,-,-,12:1", "12:1;13:0"])
