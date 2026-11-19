@@ -42,7 +42,7 @@ export function bundleSource(fontVersion, entries, want = null) {
 const NAMES = ${JSON.stringify(use.map((e) => e[0]).join(","))};
 const OUTLINES = ${JSON.stringify(use.map((e) => e[1]).join("\n"))};
 const icons = makeIcons(${JSON.stringify(fontVersion)}, NAMES.split(","), OUTLINES.split("\\n"));
-export const { iconA8, nearest, names, has, outline, version } = icons;
+export const { iconA8, iconShape, nearest, names, has, outline, version } = icons;
 export default icons;
 `;
   return head + runtime.replace(/^\/\*[\s\S]*?\*\/\n/, "") + tail;

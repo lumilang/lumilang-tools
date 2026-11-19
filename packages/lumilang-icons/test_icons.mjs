@@ -3,8 +3,8 @@
  * `node packages/lumilang-icons/test_icons.mjs` @req UI-63 @req UI-85 */
 import assert from "node:assert/strict";
 import { absolute, canonical, tokenise } from "./pathcanon.js";
-import { GRID, rasterise } from "./runtime.js";
-import { iconA8, has, names, nearest, outline, version, UnknownIconError } from "./index.js";
+import { GRID, pathData, rasterise } from "./runtime.js";
+import { iconA8, iconShape, has, names, nearest, outline, version, UnknownIconError } from "./index.js";
 import { iconHeader, iconIndex, iconVerdicts } from "../lumilangcheck/icons.js";
 
 const px = (d, size) => rasterise(canonical(d), size).subarray(12);
@@ -99,4 +99,13 @@ assert.ok(errors(doc(pushed("lock@96", 96)), man(store)).some((v) => v.rule === 
 assert.ok(errors(doc(pushed("lock@96", 96)), man({ ...store, pinned_bytes: 1000 })).some((v) => v.rule === "budget"), "pinned bytes are counted");
 assert.deepEqual(errors(doc(pushed("lock@40", 40)), man({ ...store, pinned_bytes: 12 + 40 * 40 })), [], "exactly the pinned bytes fit");
 
+// The shape emitter: a LumiLang path's d read back is the icon's outline exactly, for every icon; the node draws in its box.
+assert.equal(pathData("M0 0L1000 0 0 1000Z"), "M0 0L1 0 1 1Z", "absolute icon units, a letter written once");
+assert.equal(pathData("M1500 2250C-500 0 -1000 250 -1500 -250"), "M1.5 2.25C1 2.25 0.5 2.5 0 2");
+for (const n of names()) assert.equal(canonical(pathData(outline(n))), outline(n), `${n}: the path's d is its outline`);
+const shape = iconShape("lock", { size: "6mm", class: "icon" });
+assert.deepEqual(Object.keys(shape), ["type", "width", "height", "children"]);
+assert.deepEqual([shape.type, shape.width, shape.children[0].type, shape.children[0].class, shape.children[0].view], ["shapes", "6mm", "path", "icon", [0, 0, 24, 24]]);
+assert.equal(shape.children[0]["fill-rule"], undefined, "non-zero, the default, as the icon data winds its holes");
+assert.throws(() => iconShape("lok"), UnknownIconError);
 console.log("test_icons: ok");
