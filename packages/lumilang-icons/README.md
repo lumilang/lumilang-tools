@@ -6,6 +6,7 @@ Material Design Icons as LVGL A8 images (12-byte header, one alpha byte a pixel)
 npm run build -w packages/lumilang-icons                 # dist/lumilang-icons.mjs: rasteriser + all outlines, one dependency-free ES module
 node build/bundle.mjs --names list.txt                # the same with only the names in list.txt (dist/lumilang-icons.small.mjs)
 lumilang-icons render lock 40 [--out lock.png|lock.a8]   # JSON {name, w, h, bytes, data}, or a file
+lumilang-icons shape lock --size 6 --class icon          # a LumiLang shapes node of one vector path: drawn at its box's size, no bitmap
 lumilang-icons names [substring]
 ```
 

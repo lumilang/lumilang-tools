@@ -8,5 +8,5 @@ const file = process.env.LUMILANG_ICONS_BUNDLE ? resolve(process.env.LUMILANG_IC
 if (!existsSync(file)) throw new Error(`no icon bundle at ${file}: run npm run build -w packages/lumilang-icons (it fetches the pinned Material Design Icons)`);
 
 const bundle = await import(pathToFileURL(file).href);
-export const { iconA8, nearest, names, has, outline, version, rasterise, base64, UnknownIconError, TOOL_VERSION, MAX_PX } = bundle;
+export const { iconA8, iconShape, nearest, names, has, outline, version, rasterise, pathData, base64, UnknownIconError, TOOL_VERSION, MAX_PX } = bundle;
 export default bundle.default;

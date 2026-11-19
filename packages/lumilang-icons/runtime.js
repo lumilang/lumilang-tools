@@ -157,6 +157,39 @@ export class UnknownIconError extends Error {
   }
 }
 
+/* A canonical number of icon units (GRID steps) as the shortest decimal: 12500 -> "12.5". */
+function units(v) {
+  const sign = v < 0 ? "-" : "", a = Math.abs(v), whole = Math.floor(a / GRID), part = a % GRID;
+  return sign + whole + (part ? "." + String(part).padStart(3, "0").replace(/0+$/, "") : "");
+}
+
+/** A canonical outline as a LumiLang `path`'s `d`: absolute M, L, C and Z in icon units (the 24 grid), curves kept as
+ * cubics, a letter written only where it changes and a space only where no minus sign separates two numbers. */
+export function pathData(outline) {
+  let d = "", last = "", x = 0, y = 0, sx = 0, sy = 0, cmd = "";
+  const num = [];
+  const put = (letter, values) => {
+    if (letter !== last || letter === "M") d += letter;
+    else if (values[0] >= 0) d += " ";
+    last = letter;
+    values.forEach((v, i) => { d += (i && v >= 0 ? " " : "") + units(v); });
+  };
+  for (const t of outline.match(/[MLCZ]|-?\d+/g) || []) {
+    if (t === "Z") { d += "Z"; last = "Z"; x = sx; y = sy; continue; }
+    if (t === "M" || t === "L" || t === "C") { cmd = t; num.length = 0; continue; }
+    num.push(Number(t));
+    if (cmd === "M" && num.length === 2) { x = sx = x + num[0]; y = sy = y + num[1]; put("M", [x, y]); }
+    else if (cmd === "L" && num.length === 2) { x += num[0]; y += num[1]; put("L", [x, y]); }
+    else if (cmd === "C" && num.length === 6) {
+      const c = [x + num[0], y + num[1], x + num[2], y + num[3], x + num[4], y + num[5]];
+      x = c[4]; y = c[5];
+      put("C", c);
+    } else continue;
+    num.length = 0;
+  }
+  return d;
+}
+
 /** The tool over some icons: `names` sorted, `outlines[i]` the canonical outline of `names[i]`. */
 export function makeIcons(fontVersion, names, outlines) {
   const index = new Map(names.map((n, i) => [n, i]));
@@ -173,8 +206,18 @@ export function makeIcons(fontVersion, names, outlines) {
     const raw = rasterise(outlines[i], px);
     return { name: n, w: px, h: px, bytes: raw.length, data: base64(raw), raw };
   };
+  /** A LumiLang `shapes` node drawing the icon as one vector `path` at its box's size: `size` its side ("6mm", 40), `class`
+   * the path's paint (its `fill-color`). Icon data winds holes against their outline, so the fill is non-zero. */
+  const iconShape = (name, { size = "100%", class: paint } = {}) => {
+    const n = bare(name), i = index.get(n);
+    if (i === undefined) throw new UnknownIconError(n, nearest(n));
+    const path = { type: "path", d: pathData(outlines[i]), view: [0, 0, 24, 24] };
+    if (paint) path.class = paint;
+    return { type: "shapes", width: size, height: size, children: [path] };
+  };
   return {
     iconA8,
+    iconShape,
     nearest,
     names: () => names.slice(),
     has: (name) => index.has(bare(name)),

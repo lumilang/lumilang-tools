@@ -37,6 +37,13 @@ try {
   assert.equal(run().status, 2);
   assert.equal(run("--help").status, 0);
 
+  const shape = run("shape", "home", "--size", "6", "--class", "icon");
+  assert.equal(shape.status, 0, shape.stderr);
+  assert.deepEqual(JSON.parse(shape.stdout), { type: "shapes", width: "6mm", height: "6mm", children: [
+    { type: "path", d: "M10 20L10 14 14 14 14 20 19 20 19 12 22 12 12 3 2 12 5 12 5 20 10 20Z", view: [0, 0, 24, 24], class: "icon" }] });
+  assert.equal(run("shape", "lok").status, 1, "an unknown name");
+  assert.equal(run("shape", "home", "--size", "big").status, 2, "a size not in mm is a usage error");
+
   const names = run("names", "heart-pulse");
   assert.equal(names.status, 0);
   assert.equal(names.stdout.trim(), "heart-pulse");
