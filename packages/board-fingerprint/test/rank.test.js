@@ -396,11 +396,11 @@ test("a reserved pin that is no console pin still rules a board out, and a layou
 // MR-55 (SRV-89): a board on a P4 is offered on its chip and I2C answers, marked probe_draws false; the draw path is unchanged.
 const p4Cases = () => read("../vectors/rank_small.json").cases.filter((testCase) => testCase.name.startsWith("a P4 ") || testCase.name.startsWith("a GT911 on 7/8 of a P4") || testCase.name.startsWith("the Tab5's parts on an S3"));
 
-test("probeDraws, which the draw path rests on, is the buses a chip's peripherals carry (a P4 draws spi, i80, rgb and dsi); only offerable adds qspi on a P4", () => {
+test("probeDraws, which the draw path rests on, is the buses a chip's peripherals carry (a P4 draws spi, i80, rgb, dsi and qspi)", () => {
   const buses = ["spi", "i80", "rgb", "dsi", "qspi", "unknown"], chips = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-P4", undefined];
   const drivable = { ESP32: [true, true, false], "ESP32-S2": [true, true, false], "ESP32-S3": [true, true, true], "ESP32-C3": [true, false, false], "ESP32-P4": [true, true, true, true] };
   for (const chip of chips) for (const [index, bus] of buses.entries()) {
-    const expected = (drivable[chip] ?? [true, false, false])[index] ?? false;
+    const expected = bus === "qspi" || ((drivable[chip] ?? [true, false, false])[index] ?? false);   // SPI2 with four data lines, on every GPSPI die
     assert.equal(br.probeDraws(bus, chip), expected, `${chip} ${bus}`);
     assert.equal(br.offerable(bus, chip), expected || chip === "ESP32-P4", `${chip} ${bus} offerable`);
   }
@@ -409,7 +409,7 @@ test("probeDraws, which the draw path rests on, is the buses a chip's peripheral
 test("the buses a probe reports decide whether it draws; with no report the table does, and a bus the chip has no peripheral for is never believed (HW-153)", () => {
   const hello = (draws) => ({ t: "hello", fwk: "probe", build: "0123456789abcdef", ...(draws ? { draws } : {}) });
   assert.deepEqual(br.drawsReported([hello(["spi", "dsi"])], "ESP32-P4"), ["spi", "dsi"]);
-  assert.deepEqual(br.drawsReported([hello(["spi", "dsi", "i80", "rgb"])], "ESP32-C3"), ["spi"], "a C3 has no i80, RGB or DSI peripheral");
+  assert.deepEqual(br.drawsReported([hello(["spi", "dsi", "i80", "rgb", "qspi"])], "ESP32-C3"), ["spi", "qspi"], "a C3 has no i80, RGB or DSI peripheral");
   assert.deepEqual(br.drawsReported([hello(["spi"]), { t: "lamp" }, hello(["spi", "i80"])], "ESP32"), ["spi", "i80"], "the latest hello wins");
   assert.equal(br.drawsReported([hello(null), { t: "fp" }], "ESP32-P4"), null, "a hello without the key is a probe that predates it");
   assert.equal(br.drawsReported(undefined, "ESP32-P4"), null);

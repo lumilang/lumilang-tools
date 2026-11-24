@@ -40,7 +40,7 @@ def probe_draws(bus, chip, reported=None):
     if reported is not None:
         return bus in reported
     k = _chip_kind(chip)
-    if bus == "spi":
+    if bus in ("spi", "qspi"):
         return True
     if bus == "i80":
         return k != "spi-only"
@@ -58,7 +58,7 @@ def draws_reported(lines, chip):
     """The buses the latest probe hello of the lines reports drawing on, those the chip has a peripheral for, else None (a probe that predates the report). @req HW-153"""
     for line in reversed(lines or []):
         if isinstance(line, dict) and line.get("t") == "hello" and isinstance(line.get("draws"), list):
-            return [bus for bus in line["draws"] if bus == "spi" or chip in BUS_CHIPS.get(bus, ())]
+            return [bus for bus in line["draws"] if bus in ("spi", "qspi") or chip in BUS_CHIPS.get(bus, ())]
     return None
 
 

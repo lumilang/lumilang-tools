@@ -107,7 +107,7 @@ function chipKind(chip) {
 export function probeDraws(bus, chip, reported = null) {
   if (reported) return reported.includes(bus);
   const k = chipKind(chip);
-  if (bus === "spi") return true;
+  if (bus === "spi" || bus === "qspi") return true;
   if (bus === "i80") return k !== "spi-only";
   if (bus === "rgb") return k === "s3" || k === "p4";
   return bus === "dsi" && k === "p4";
@@ -121,7 +121,7 @@ const reportedDraws = (lines, chip) => { const draws = drawsReported(lines, chip
 /** The buses the latest probe hello of the lines reports drawing on, those the chip has a peripheral for, else null (a probe that predates the report). @req HW-153 */
 export function drawsReported(lines, chip) {
   const hello = [...(lines ?? [])].reverse().find((line) => line?.t === "hello" && Array.isArray(line.draws));
-  return hello ? hello.draws.filter((bus) => bus === "spi" || BUS_CHIPS[bus]?.includes(chip)) : null;
+  return hello ? hello.draws.filter((bus) => bus === "spi" || bus === "qspi" || BUS_CHIPS[bus]?.includes(chip)) : null;
 }
 /** The buses each chip's LCD peripherals carry (soc_caps.h). */
 const BUS_CHIPS = Object.freeze({ i80: ["ESP32", "ESP32-S3", "ESP32-P4"], rgb: ["ESP32-S3", "ESP32-P4"], dsi: ["ESP32-P4"] });
