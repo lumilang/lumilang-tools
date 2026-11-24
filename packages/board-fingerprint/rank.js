@@ -107,11 +107,10 @@ function chipKind(chip) {
 export function probeDraws(bus, chip, reported = null) {
   if (reported) return reported.includes(bus);
   const k = chipKind(chip);
-  if (k === "p4") return false;
   if (bus === "spi") return true;
   if (bus === "i80") return k !== "spi-only";
-  if (bus === "rgb") return k === "s3";
-  return false;
+  if (bus === "rgb") return k === "s3" || k === "p4";
+  return bus === "dsi" && k === "p4";
 }
 /** A bus the probe cannot draw on but whose board is still offered, on its chip's I2C answers (SRV-89): every bus on a P4. */
 export function offerable(bus, chip, reported = null) {

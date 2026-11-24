@@ -40,15 +40,13 @@ def probe_draws(bus, chip, reported=None):
     if reported is not None:
         return bus in reported
     k = _chip_kind(chip)
-    if k == "p4":
-        return False
     if bus == "spi":
         return True
     if bus == "i80":
         return k != "spi-only"
     if bus == "rgb":
-        return k == "s3"
-    return False
+        return k in ("s3", "p4")
+    return bus == "dsi" and k == "p4"
 
 
 def offerable(bus, chip, reported=None):

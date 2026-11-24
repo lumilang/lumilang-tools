@@ -522,7 +522,7 @@ def rank_inputs():
         ("a backlight no map uses empties the field, so the filter is backed out", v(backlight=40)),
         ("a pin an answer took rules out every map using it", v(taken=[6])),
         ("on a C3 only spi maps are drivable", v(chip="ESP32-C3")),
-        ("on a P4 nothing is drivable: the best off-bus map is named", v(chip="ESP32-P4")),
+        ("on a P4 whose probe reports no bus nothing is drivable: the best off-bus map is named", v(chip="ESP32-P4", draws=[])),
         ("a GT911 on 19/20 puts the reference's map first among equals", v(touch_bus={"sda": 19, "scl": 20})),
         ("the owner's 16 MB flash and 8 MB PSRAM rule out m5dial (8 MB, none) and the C3 board; matching boards go first",
          br.inventory_from_record(owner_record())),
@@ -580,7 +580,7 @@ def layout_inputs():
         ("an excluded board and its aliases are left out", given(exclude=["lilygo_t_display_s3", "tft_espi_setup206_lilygo_t_display_s3"])),
         ("at most the limit", given(limit=3)),
         ("on a C3 only spi layouts of a C3 or of no stated chip", given(br.inventory_from_record(owner_record(chip="ESP32-C3")))),
-        ("on a P4 nothing is drivable", given(br.inventory_from_record(owner_record(chip="ESP32-P4")))),
+        ("on a P4 whose probe reports no bus nothing is drivable", given(dict(br.inventory_from_record(owner_record(chip="ESP32-P4")), draws=[]))),
         ("a layout never rests on a reserved console pin", given(br.inventory_from_record(console_pins_reserved({"u0": False, "usj": True})))),
     ]
 
@@ -758,7 +758,7 @@ def p4_inputs():
 
     def scanned(addresses, pair=(31, 32), chip="ESP32-P4"):
         scans = [{"sda": pair[0], "scl": pair[1], "outcome": "ok", "a": list(addresses), "id": {}, "source": "i2cscan", "tried": []}] if addresses else []
-        return {"chip": chip, "flash_mb": 16, "psram_mb": 32, "pins": pins, "taken": [], "touch_bus": {"sda": pair[0], "scl": pair[1]} if addresses else {"sda": -1, "scl": -1}, "i2c": scans}
+        return {"chip": chip, "flash_mb": 16, "psram_mb": 32, "pins": pins, "taken": [], "touch_bus": {"sda": pair[0], "scl": pair[1]} if addresses else {"sda": -1, "scl": -1}, "i2c": scans, "draws": []}
     def dense(seen):
         scan = {"sda": 31, "scl": 32, "outcome": "implausible", "a": [], "id": {}, "source": "i2cscan", "tried": [], **({"seen": seen} if seen else {})}
         return dict(scanned([]), i2c=[scan], touch_bus=None)   # the touch bus is null while no scan names a touch part
@@ -1357,7 +1357,7 @@ RULE_CASES = {
     "MR-5": {"ledger_class": ["a declared pair scanned clean"]},
     "MR-6": {"ledger_class": ["a pin the map claims", "a pin an answer took", "a map rule failing"], "ledger": ["the 7-inch family", "a pin an answer took"], "rank": ["golden fp_host_v4_s3", "a pin an answer took", "the owner's CrowPanel"], "line_fit": ["a pin an answer took"]},
     "MR-55": {"rank_small": ["a P4 "]},
-    "MR-7": {"ledger": ["the board file the touch bus names"], "rank": ["on a C3 only spi", "on a P4 nothing", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
+    "MR-7": {"ledger": ["the board file the touch bus names"], "rank": ["on a C3 only spi", "on a P4 whose probe reports no bus", "the named board file's bus"], "line_fit": ["rgb on a C3"]},
     "MR-8": {"ledger": ["an e-paper answer drops the parallel maps"], "rank": ["an e-paper answer"]},
     "MR-9": {"rank": ["the touch bus names one board file"]},
     "MR-10": {"rank": ["a found backlight", "a backlight no map uses", "the owner's WZ2432R024"], "rank_inventory": ["a lamp trial", "a lit group", "the map lit", "a map that did not", "a trial nobody", "the first map", "the answers contradict"]},
