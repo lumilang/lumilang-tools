@@ -396,9 +396,9 @@ test("a reserved pin that is no console pin still rules a board out, and a layou
 // MR-55 (SRV-89): a board on a P4 is offered on its chip and I2C answers, marked probe_draws false; the draw path is unchanged.
 const p4Cases = () => read("../vectors/rank_small.json").cases.filter((testCase) => testCase.name.startsWith("a P4 ") || testCase.name.startsWith("a GT911 on 7/8 of a P4") || testCase.name.startsWith("the Tab5's parts on an S3"));
 
-test("probeDraws, which the draw path rests on, is false for every bus on a P4 and as before elsewhere; only offerable differs", () => {
+test("probeDraws, which the draw path rests on, is the buses a chip's peripherals carry (a P4 draws spi, i80, rgb and dsi); only offerable adds qspi on a P4", () => {
   const buses = ["spi", "i80", "rgb", "dsi", "qspi", "unknown"], chips = ["ESP32", "ESP32-S2", "ESP32-S3", "ESP32-C3", "ESP32-P4", undefined];
-  const drivable = { ESP32: [true, true, false], "ESP32-S2": [true, true, false], "ESP32-S3": [true, true, true], "ESP32-C3": [true, false, false], "ESP32-P4": [false, false, false] };
+  const drivable = { ESP32: [true, true, false], "ESP32-S2": [true, true, false], "ESP32-S3": [true, true, true], "ESP32-C3": [true, false, false], "ESP32-P4": [true, true, true, true] };
   for (const chip of chips) for (const [index, bus] of buses.entries()) {
     const expected = (drivable[chip] ?? [true, false, false])[index] ?? false;
     assert.equal(br.probeDraws(bus, chip), expected, `${chip} ${bus}`);
@@ -413,7 +413,7 @@ test("the buses a probe reports decide whether it draws; with no report the tabl
   assert.deepEqual(br.drawsReported([hello(["spi"]), { t: "lamp" }, hello(["spi", "i80"])], "ESP32"), ["spi", "i80"], "the latest hello wins");
   assert.equal(br.drawsReported([hello(null), { t: "fp" }], "ESP32-P4"), null, "a hello without the key is a probe that predates it");
   assert.equal(br.drawsReported(undefined, "ESP32-P4"), null);
-  assert.ok(br.probeDraws("dsi", "ESP32-P4", ["dsi"]) && !br.probeDraws("dsi", "ESP32-P4") && !br.probeDraws("dsi", "ESP32-P4", []) && !br.probeDraws("spi", "ESP32-S3", ["rgb"]), "the report overrides the table both ways");
+  assert.ok(br.probeDraws("dsi", "ESP32-P4", ["dsi"]) && br.probeDraws("dsi", "ESP32-P4") && !br.probeDraws("dsi", "ESP32-P4", []) && !br.probeDraws("spi", "ESP32-P4", ["dsi"]) && !br.probeDraws("spi", "ESP32-S3", ["rgb"]), "the report overrides the table both ways");
   const inventory = br.inventoryFromRecord({ chip: "ESP32-P4" }, {}, [hello(["dsi"])]);
   assert.deepEqual(inventory.draws, ["dsi"]);
   assert.ok(!("draws" in br.inventoryFromRecord({ chip: "ESP32-P4" }, {}, [hello(null)])));
@@ -468,7 +468,7 @@ test("firmwareDrives follows the panel image's controllers, buses and chips, not
     ["spi", "ESP32", "ST7735S+ILI9341"], ["spi", "ESP32", "ST7789 / ILI9341 runtime auto-detected"], ["i2c", "ESP32", "SSD1306"], ["spi", "ESP32", "IT8951"]];
   for (const [bus, chip, controller] of yes) assert.equal(br.firmwareDrives(bus, chip, controller), true, `${bus} ${chip} ${controller}`);
   for (const [bus, chip, controller] of no) assert.equal(br.firmwareDrives(bus, chip, controller), false, `${bus} ${chip} ${controller}`);
-  assert.ok(br.firmwareDrives("dsi", "ESP32-P4", "ST7123") && !br.probeDraws("dsi", "ESP32-P4"), "a P4 DSI board: the panel image drives it, the probe does not draw on it");
+  assert.ok(br.firmwareDrives("dsi", "ESP32-P4", "ST7123") && !br.probeDraws("dsi", "ESP32-P4", []), "a P4 DSI board: the panel image drives it, a probe reporting no bus does not draw on it");
 });
 
 test("every (bus, controller) of the corpus has an answer, and the corpus's own chips are asked about", () => {
