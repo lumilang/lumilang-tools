@@ -609,6 +609,134 @@
    }
   },
   {
+   "name": "i2c= takes a bus on the 4848S040's free relay pins and a light sensor names it (HW-200)",
+   "in": {
+    "line": "id=t i2c=ext:40:2 part=veml7700:ext:0x10:-"
+   }
+  },
+  {
+   "name": "i2c= takes two buses, one at 400 kHz, and a part on each beside one on touch",
+   "in": {
+    "line": "id=t i2c=ext:40:2:400000,aux:41:42 part=ina226:touch:0x41:-:5000:1:2,veml7700:aux:0x10:-,rx8130:ext:0x32:-"
+   }
+  },
+  {
+   "name": "part= may use one address on two buses",
+   "in": {
+    "line": "id=t i2c=ext:40:2 part=ina226:touch:0x10:-:5000:1:2,veml7700:ext:0x10:-"
+   }
+  },
+  {
+   "name": "part= refuses a bus no i2c= defines",
+   "in": {
+    "line": "id=t part=veml7700:ext:0x10:-"
+   }
+  },
+  {
+   "name": "part= refuses a bus of another name than i2c= defines",
+   "in": {
+    "line": "id=t i2c=aux:40:2 part=veml7700:ext:0x10:-"
+   }
+  },
+  {
+   "name": "part= refuses one address twice on a named bus",
+   "in": {
+    "line": "id=t i2c=ext:40:2 part=veml7700:ext:0x10:-,rx8130:ext:0x10:-"
+   }
+  },
+  {
+   "name": "i2c= refuses a third bus",
+   "in": {
+    "line": "id=t i2c=a:40:2,b:41:42,c:38:39"
+   }
+  },
+  {
+   "name": "i2c= refuses the name touch",
+   "in": {
+    "line": "id=t i2c=touch:40:2"
+   }
+  },
+  {
+   "name": "i2c= refuses a name of six characters",
+   "in": {
+    "line": "id=t i2c=extbus:40:2"
+   }
+  },
+  {
+   "name": "i2c= refuses an upper-case name",
+   "in": {
+    "line": "id=t i2c=Ext:40:2"
+   }
+  },
+  {
+   "name": "i2c= refuses one pin as SDA and SCL",
+   "in": {
+    "line": "id=t i2c=ext:40:40"
+   }
+  },
+  {
+   "name": "i2c= refuses a pin on two buses",
+   "in": {
+    "line": "id=t i2c=ext:40:2,aux:2:41"
+   }
+  },
+  {
+   "name": "i2c= refuses a name twice",
+   "in": {
+    "line": "id=t i2c=ext:40:2,ext:41:42"
+   }
+  },
+  {
+   "name": "i2c= refuses a rate below 10000",
+   "in": {
+    "line": "id=t i2c=ext:40:2:9999"
+   }
+  },
+  {
+   "name": "i2c= refuses a rate above 400000",
+   "in": {
+    "line": "id=t i2c=ext:40:2:400001"
+   }
+  },
+  {
+   "name": "i2c= refuses a rate that is no number",
+   "in": {
+    "line": "id=t i2c=ext:40:2:fast"
+   }
+  },
+  {
+   "name": "i2c= refuses a pin above 48",
+   "in": {
+    "line": "id=t i2c=ext:49:2"
+   }
+  },
+  {
+   "name": "i2c= refuses a leading zero",
+   "in": {
+    "line": "id=t i2c=ext:040:2"
+   }
+  },
+  {
+   "name": "i2c= refuses an empty value",
+   "in": {
+    "line": "id=t i2c="
+   }
+  },
+  {
+   "name": "i2c= refuses a flash pin of the chip",
+   "in": {
+    "line": "id=t i2c=ext:4:12",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
+   "name": "i2c= refuses a pin the chip lacks",
+   "in": {
+    "line": "id=t i2c=ext:4:30",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
    "name": "part= refuses an interrupt pin above 48",
    "in": {
     "line": "id=t part=ina226:touch:0x41:49:5000:1:2"
