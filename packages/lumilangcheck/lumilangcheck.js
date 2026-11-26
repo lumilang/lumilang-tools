@@ -3035,8 +3035,8 @@ function checkFillKeys(name, where, v, problems) {
   const say = (what, why, fix) => problems.push(styleFinding(warn, "fill", name, `${what}${where}`, why, fix));
   const ramp = "gradient-to" in v;
   const shaped = v["gradient-shape"] === "radial" || v["gradient-shape"] === "conic";
-  if (("gradient-via" in v || shaped || "fill-dither" in v) && !ramp) {
-    const key = "gradient-via" in v ? "gradient-via" : shaped ? "gradient-shape" : "fill-dither";
+  if (("gradient-via" in v || shaped) && !ramp) {   /* fill-dither alone may switch another class's ramp */
+    const key = "gradient-via" in v ? "gradient-via" : "gradient-shape";
     say(`sets \`${key}\` and no \`gradient-to\``, "a ramp with one end draws flat", "Add `gradient-to`");
   }
   if ("gradient-via-at" in v && !("gradient-via" in v)) {
