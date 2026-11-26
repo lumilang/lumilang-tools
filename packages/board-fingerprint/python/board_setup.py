@@ -49,15 +49,39 @@ def _wake_pins(v):
 
 # An I2C address 0x08-0x77, as part= and exhold= write it.
 ADDRESS = r"0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7])"
-# panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each bus address once;
-# bus touch (the line's tsda/tscl), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks and the light sensor take none.
-PART_HEAD = rf"touch:{ADDRESS}:(?:{PIN}|-)"
+# A bus as part= and i2c= name it: 1-5 lower-case letters or digits, a letter first; `touch` is the line's tsda/tscl.
+BUS_NAME = r"[a-z][a-z0-9]{0,4}"
+# panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each address once on its bus;
+# bus touch or a name i2c= defines (_part_buses_defined), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks and the light sensor take none.
+PART_HEAD = rf"{BUS_NAME}:{ADDRESS}:(?:{PIN}|-)"
 PART = re.compile(rf"ina226:{PART_HEAD}:[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700):{PART_HEAD}")
 PART_PURPOSE = {"ina226": "power monitor", "rx8130": "clock", "pcf85063": "clock", "pcf8563": "clock", "veml7700": "light sensor"}
 
 
 def _part_pins(v):
     return [pin for pin in (item.split(":")[3] for item in v.split(",")) if pin != "-"]
+
+
+# panel_setup.c's i2c= (board_io_part_buses_parse): 1-2 `name:sda:scl[:hz]`, a name not touch, GPIO 0-48, 10000-400000 Hz; each name and each pin once.
+BUS = re.compile(rf"{BUS_NAME}:{PIN}:{PIN}(?::[1-9][0-9]{{4,5}})?")
+
+
+def _bus_pins(v):
+    return [pin for item in v.split(",") for pin in item.split(":")[1:3]]
+
+
+def _buses_ok(v):
+    items, pins = v.split(","), _bus_pins(v)
+    if len(items) > 2 or not all(BUS.fullmatch(item) and not item.startswith("touch:") for item in items):
+        return False
+    rates_ok = all(len(item.split(":")) < 4 or 10000 <= int(item.split(":")[3]) <= 400000 for item in items)
+    return rates_ok and len({item.split(":")[0] for item in items}) == len(items) and len(set(pins)) == len(pins)
+
+
+def _part_buses_defined(parts, buses):
+    """Every bus a parsed part= names is touch or one the parsed i2c= defines (board_io_part_buses_defined)."""
+    defined = {item.split(":")[0] for item in buses.split(",")} if buses else set()
+    return all(item.split(":")[1] == "touch" or item.split(":")[1] in defined for item in parts.split(","))
 
 
 # panel_setup.c's bsense= (board_io_sense_parse): charging, external power and a fitted cell in that order, 1-3 items, each `G:L` (GPIO 0-48 read at
@@ -75,7 +99,7 @@ def _first_pins(v):
 
 
 # A pin field's GPIO texts, by key; every other pin field names its pin first in each item.
-PIN_TEXTS = {"out": _output_pins, "part": _part_pins, "wake": _wake_pins, "bsense": _sense_pins}
+PIN_TEXTS = {"out": _output_pins, "part": _part_pins, "i2c": _bus_pins, "wake": _wake_pins, "bsense": _sense_pins}
 
 
 # panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once.
@@ -124,6 +148,8 @@ def _value_ok(row, v):
         if not all(PART.fullmatch(item) for item in items):
             return False
         return len({PART_PURPOSE[item.split(":")[0]] for item in items}) == len({":".join(item.lower().split(":")[1:3]) for item in items}) == len(items)
+    if kind == "buses":
+        return _buses_ok(v)
     if kind == "outputs":
         pins = _output_pins(v)
         items = v.split(",")
@@ -162,6 +188,8 @@ def parse_line(line, pins=None):
             fields[key] = value
     if not fields.get("id") or not BOARD.fullmatch(fields["id"]) or len(fields["id"]) >= SETUP_FIELDS["id"]["size"]:
         errors.append("line.id:required")
+    if fields.get("part") and not _part_buses_defined(fields["part"], fields.get("i2c")):
+        errors.append("line.part:value")
     if pins:
         for key in PIN_FIELDS:
             if key not in fields:
@@ -185,8 +213,9 @@ READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in ra
 OUTPUT_ROLES = [role for i in range(4) for role in (f"output{i}", f"output{i}_red", f"output{i}_green", f"output{i}_blue")]
 WAKE_ROLES = [f"wake{i}" for i in range(8)]
 PART_ROLES = [f"part{i}" for i in range(4)]
+BUS_ROLES = [role for i in range(2) for role in (f"bus{i}_sda", f"bus{i}_scl")]  # an i2c= bus's lines; open drain, so driven
 PIN_ROLES = list(dict.fromkeys([r for rs in SIG_ROLES.values() for r in rs] + [f"sig{i}" for i in range(8)] + [f"d{i}" for i in range(16)]
-                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES + PART_ROLES + SENSE_ROLES))
+                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES + PART_ROLES + BUS_ROLES + SENSE_ROLES))
 
 
 def line_roles(fields):
@@ -222,6 +251,9 @@ def line_roles(fields):
     for i, item in enumerate(items("part")):
         if item.split(":")[3] != "-":
             add("part", f"part{i}", item.split(":")[3])
+    for bus, item in enumerate(items("i2c")):
+        add("i2c", f"bus{bus}_sda", item.split(":")[1])
+        add("i2c", f"bus{bus}_scl", item.split(":")[2])
     for i, item in enumerate(items("bsense")):
         if ":" in item:
             add("bsense", SENSE_ROLES[i], item.split(":")[0])
