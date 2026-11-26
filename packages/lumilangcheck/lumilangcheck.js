@@ -3122,6 +3122,96 @@ export function checkShadow(doc, problems) {
   }
 }
 
+/* A key as a device in `set` reads it (SPEC.md "Which value wins"): the node's patch, the node, then each class last to first. */
+function cascadeKey(doc, node, key, set) {
+  const active = DEVICE_CLASSES.filter((cls) => set.includes(cls)).reverse();
+  const answer = (body) => {
+    for (const cls of active) if (isObj(body.when?.[cls]) && key in body.when[cls]) return body.when[cls][key];
+    return body[key];
+  };
+  const own = answer(node);
+  if (own !== undefined) return own;
+  const styles = doc.classes || {};
+  for (const name of styleNames(node.class).reverse()) {
+    const value = isObj(styles[name]) ? answer(styles[name]) : undefined;
+    if (value !== undefined) return value;
+  }
+  return undefined;
+}
+
+/* A box length in px: a number, or a `%` of `whole`; null for mm, fill, hug or a binding. */
+function lengthPx(value, whole) {
+  if (Number.isFinite(value)) return value;
+  const percent = pct(value);
+  return percent !== null && whole !== null ? (percent / 10000) * whole : null;
+}
+
+/* A child's centre as percent of its box's content: [x, y] or {radius, angle}; null for a bound one. */
+function centrePercent(at) {
+  const coords = positionCoords(at);
+  if ([coords.x, coords.y].every(Number.isFinite)) return [coords.x, coords.y];
+  if (![coords.radius, coords.angle].every(Number.isFinite)) return null;
+  const turn = (coords.angle * Math.PI) / 180;
+  return [50 + coords.radius * Math.cos(turn), 50 + coords.radius * Math.sin(turn)];
+}
+
+/* How far, in px, the shadow of `child` in `box` passes each edge of the box, for one device class set; null where it cannot tell. */
+function shadowOvershoot(doc, child, box, set) {
+  const read = (node, key) => cascadeKey(doc, node, key, set);
+  if (read(box, "type") !== "box" || read(child, "hidden") === true || read(child, "shadow-opacity") === 0) return null;
+  const padding = read(box, "padding") ?? 0, boxWidth = read(box, "width"), boxHeight = read(box, "height");
+  if (![padding, boxWidth, boxHeight].every(Number.isFinite)) return null;
+  const contentWidth = boxWidth - 2 * padding, contentHeight = boxHeight - 2 * padding;
+  const centre = centrePercent(read(child, "at"));
+  const width = lengthPx(read(child, "width"), contentWidth), height = lengthPx(read(child, "height"), contentHeight);
+  if (!centre || width === null || height === null) return null;
+  const number = (key) => (Number.isFinite(read(child, key)) ? read(child, key) : 0);
+  const grow = Math.max(number("shadow-spread"), 0) + number("shadow-blur");
+  const left = padding + (centre[0] / 100) * contentWidth - width / 2 - grow + number("shadow-x");
+  const top = padding + (centre[1] / 100) * contentHeight - height / 2 - grow + number("shadow-y");
+  return { left: -left, top: -top, right: left + width + 2 * grow - boxWidth, bottom: top + height + 2 * grow - boxHeight };
+}
+
+/* The panels a set of CLASS_SETS keys covers, by size class; `round` only where the rectangular panel differs. */
+function panelsNamed(keys) {
+  if (keys.size === CLASS_SETS.length) return "every panel";
+  const named = [...keys].map((key) => {
+    const classes = key.split(" "), rectangular = classes.filter((cls) => cls !== "round").join(" ");
+    const size = classes.filter((cls) => ["compact", "regular", "wide"].includes(cls)).join(" ");
+    return classes.includes("round") && !keys.has(rectangular) ? `round ${size}` : size;
+  });
+  return `${[...new Set(named)].sort().join(", ").replace(/, ([^,]*)$/, " and $1")} panels`;
+}
+
+/** A shadow or glow past the box its parent clips it to ends in a straight line: said, with the edge, the px and the classes. @req UI-189 */
+export function checkShadowClip(doc, problems) {
+  const visit = (node, path, parent, depth) => {
+    if (!isObj(node)) return;
+    const isRepeat = nodeRepeatCount(node) !== null;
+    if (depth > 1 && !isRepeat && nodeOrClassStates(node, doc.classes || {}, hasShadow) && "at" in node) {
+      const worst = new Map();
+      for (const set of CLASS_SETS) {
+        const overshoot = shadowOvershoot(doc, node, parent, set);
+        for (const [edge, px] of Object.entries(overshoot || {})) {
+          if (px < 1) continue;
+          const seen = worst.get(edge) || { px: 0, sets: new Set() };
+          seen.px = Math.max(seen.px, Math.round(px));
+          seen.sets.add(set.join(" "));
+          worst.set(edge, seen);
+        }
+      }
+      const [edge, seen] = [...worst].sort((a, b) => b[1].px - a[1].px)[0] || [];
+      if (edge) {
+        problems.push(warn("shadow", here(path), `this ${node.type}'s shadow reaches ${seen.px} px past its parent box's ${edge} edge on ${panelsNamed(seen.sets)}`,
+          "a box clips its children to its box, so the shadow ends in a straight line there",
+          "Grow the parent box and pad it by the overshoot, or shrink the shadow", { ref: "UI-189" }));
+      }
+    }
+    (node.children || []).forEach((child, index) => visit(child, `${path}/${index}`, isRepeat ? parent : node, isRepeat ? depth : depth + 1));
+  };
+  for (const [path, root] of roots(doc)) visit(root, path, null, 0);
+}
+
 // --- ease (UI-49) ------------------------------------------------------------
 
 // panel/main/lumilang_prop.inc's LUMILANG_EASE_SLOTS; test_lumilang.py holds the two equal.
@@ -4775,6 +4865,7 @@ function checkRaw(written, opts = {}) {
   checkGrad(doc, problems);
   checkPaint(doc, problems);
   checkShadow(doc, problems);
+  checkShadowClip(doc, problems);
   checkRoute(doc, problems);
   checkLayers(doc, problems);
   checkInput(doc, problems);

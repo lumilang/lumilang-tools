@@ -50,4 +50,24 @@ assert.match(hint("backdrop_filter"), /cannot blur what is behind/, "backdrop_fi
   assert.equal(theme(["glow_accent", "surface-1"]).length, 0, "a token the theme has");
   assert.equal(theme(["surface-1"]).length, 1, "a token the theme lacks");
 }
+/* a glow past the box its parent clips it to is said, with its edge and classes (UI-189) */
+{
+  const glow = { "shadow-color": "danger", "shadow-blur": 20, "shadow-spread": 6 };
+  const placed = (child, box = {}) => ({ lumilang: 1, id: "s", classes: { lamp: glow },
+    root: { type: "box", width: "fill", height: "fill", children: [{ type: "box", at: [50, 50], width: 200, height: 200, padding: 0, ...box, children: [child] }] } });
+  const clipped = (d) => check(d).filter((f) => f.severity === "warning" && f.rule === "shadow").map((f) => f.what ?? f.message);
+  const lamp = { type: "box", class: "lamp", at: [50, 10], width: "10%", height: "10%" };
+  assert.match(clipped(placed(lamp)).join(), /reaches 16 px past its parent box's top edge on every panel/, "a glow 10 px under the top");
+  assert.match(clipped(placed({ ...lamp, at: { radius: 40, angle: 180 } })).join(), /left edge/, "a polar place");
+  assert.match(clipped(placed({ ...lamp, at: [50, 50] }, { when: { compact: { width: 30, height: 30 } } })).join(), /edge on compact and compact wide panels:/, "a size class that shrinks the box");
+  assert.match(clipped(placed({ ...lamp, at: [50, 70], style: { "shadow-y": 60 } })).join(), /36 px past its parent box.s bottom edge/, "an offset");
+  assert.deepEqual(clipped(placed({ ...lamp, at: [50, 50] })), [], "a glow inside");
+  assert.deepEqual(clipped(placed({ ...lamp, at: [50, 10] }, { padding: 16, width: 232, height: 232 })), [], "padding that holds it");
+  assert.deepEqual(clipped(placed({ ...lamp, hidden: true })), [], "a hidden node");
+  assert.deepEqual(clipped(placed({ ...lamp, style: { "shadow-opacity": 0 } })), [], "an opacity of 0");
+  assert.deepEqual(clipped(placed({ ...lamp, at: [50, "{y}"] })), [], "a bound place");
+  assert.deepEqual(clipped(placed({ ...lamp, width: "6mm" })), [], "a size in mm");
+  assert.deepEqual(clipped(placed(lamp, { width: "fill" })), [], "a parent it cannot size");
+  assert.deepEqual(clipped({ lumilang: 1, id: "s", classes: { lamp: glow }, root: { type: "box", width: 200, height: 200, children: [lamp] } }), [], "the root's child");
+}
 console.log("test_shadow: ok");
