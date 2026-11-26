@@ -478,7 +478,7 @@
           "maximum": 99
         },
         "fill-dither": {
-          "description": "Whether a ramp that LumiLang's kernel paints is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Needs a ramp. SPEC.md section 5.",
+          "description": "Whether a ramp (a `gradient-to` alone included) is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Switches the node's ramp from any of its classes or its style. SPEC.md section 5.",
           "type": "boolean"
         },
         "fill-grain": {
@@ -961,7 +961,7 @@
           "maximum": 99
         },
         "fill-dither": {
-          "description": "Whether a ramp that LumiLang's kernel paints is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Needs a ramp. SPEC.md section 5.",
+          "description": "Whether a ramp (a `gradient-to` alone included) is ordered-dithered (4x4 Bayer) into the panel's colours: on unless false, which leaves the bands of 16-bit colour. Switches the node's ramp from any of its classes or its style. SPEC.md section 5.",
           "type": "boolean"
         },
         "fill-grain": {

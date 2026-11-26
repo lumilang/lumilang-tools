@@ -25,7 +25,7 @@ for (const bad of [{ "gradient-shape": "spiral" }, { "gradient-via-at": 0 }, { "
 const warned = (cls) => found(doc(cls));
 assert.deepEqual(warned({ ...ground, "gradient-via": "heat" }), ["warning fill"], "via with no far stop");
 assert.deepEqual(warned({ ...ground, "gradient-shape": "radial" }), ["warning fill"], "radial with no far stop");
-assert.deepEqual(warned({ ...ground, "fill-dither": true }), ["warning fill"], "dither with no ramp");
+assert.deepEqual(warned({ ...ground, "fill-dither": false }), [], "dither alone: it switches the ramp another class states");
 assert.deepEqual(warned({ ...ground, "gradient-to": "accent", "gradient-via-at": 40 }), ["warning fill"], "via_at with no via");
 assert.deepEqual(warned({ ...ground, "fill-seed": 3 }), ["warning fill"], "seed with no grain");
 assert.deepEqual(warned({ ...ground, "fill-level": 30 }), ["warning fill"], "level with no pattern");
