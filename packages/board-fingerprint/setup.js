@@ -62,8 +62,8 @@ const BUS_NAME = "[a-z][a-z0-9]{0,4}";
 /** panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each address once on its bus;
  * bus touch or a name i2c= defines (partBusesDefined), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks and the light sensor take none. */
 const PART_HEAD = `${BUS_NAME}:${ADDRESS}:(?:${PIN}|-)`;
-const PART = new RegExp(`^(?:ina226:${PART_HEAD}:[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700):${PART_HEAD})$`);
-const PART_PURPOSE = { ina226: "power monitor", rx8130: "clock", pcf85063: "clock", pcf8563: "clock", veml7700: "light sensor" };
+const PART = new RegExp(`^(?:ina226:${PART_HEAD}:[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700|vl53l1x):${PART_HEAD})$`);
+const PART_PURPOSE = { ina226: "power monitor", rx8130: "clock", pcf85063: "clock", pcf8563: "clock", veml7700: "light sensor", vl53l1x: "distance sensor" };
 const partPins = (/** @type {string} */ value) => value.split(",").map((item) => item.split(":")[3]).filter((pin) => pin !== "-");
 const partsOk = (v) => {
   const items = v.split(",");
