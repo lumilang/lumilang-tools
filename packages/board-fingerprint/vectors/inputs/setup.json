@@ -797,6 +797,18 @@
    }
   },
   {
+   "name": "part= takes a VL53L1X distance sensor at 0x29 on the touch bus beside a clock, and it takes no values (DEV-53)",
+   "in": {
+    "line": "id=t part=pcf85063:touch:0x51:-,vl53l1x:touch:0x29:-"
+   }
+  },
+  {
+   "name": "part= refuses two distance sensors",
+   "in": {
+    "line": "id=t part=vl53l1x:touch:0x29:-,vl53l1x:touch:0x30:-"
+   }
+  },
+  {
    "name": "part= refuses a VEML7700 with a value",
    "in": {
     "line": "id=t part=veml7700:touch:0x10:-:1"
