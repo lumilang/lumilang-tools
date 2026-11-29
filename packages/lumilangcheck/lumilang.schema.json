@@ -280,10 +280,10 @@
       }
     },
     "image_src": {
-      "description": "Where an image's pixels come from: an icon name (a built-in the manifest's `images` names, a pushed icon or one the `icons.provider` serves), an `http(s)://` link, one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5. A pick, `{\"$\": \"on\", \"then\": \"lamp_on\", \"else\": \"lamp_off\"}`, names a built-in per branch; a flip, like a bound built-in changing, fades through on the one image (UI-66).",
+      "description": "Where an image's pixels come from: an icon name (a built-in the manifest's `images` names, a pushed icon or one the `icons.provider` serves), an `http(s)://` link, `live:<name>` (a picture the panel keeps filling, such as `live:camera`), one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5. A pick, `{\"$\": \"on\", \"then\": \"lamp_on\", \"else\": \"lamp_off\"}`, names a built-in per branch; a flip, like a bound built-in changing, fades through on the one image (UI-66).",
       "oneOf": [
         {
-          "description": "An icon name, an `http(s)://` link the panel fetches (PLG-95) or `sha256:<64 hex>`; lumilangcheck checks which.",
+          "description": "An icon name, an `http(s)://` link the panel fetches (PLG-95), `live:<name>` or `sha256:<64 hex>`; lumilangcheck checks which.",
           "type": "string",
           "minLength": 1,
           "maxLength": 512
