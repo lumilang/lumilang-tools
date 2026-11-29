@@ -3392,7 +3392,7 @@ function checkBind(path, n, scope, problems) {
 }
 
 /* A drag's own events are emits; a tap beside it is refused in v1, a change only as the drag's own on.change (UI-140), and so is a hold beside a drag
- * that takes the press as it lands, and any report from one whose value is put back on release. @req UI-91 */
+ * that takes the press as it lands, and any report from one whose value is put back on release or that has no part to report. @req UI-91 */
 function checkDragEvents(path, n, problems) {
   const on = n.on || {};
   checkDragChange(path, on, problems);
@@ -3401,6 +3401,9 @@ function checkDragEvents(path, n, problems) {
   }
   if (n.drag.start === "press" && "hold" in on) {
     problems.push(err("drag", here(path, { property: ["on", "hold"] }), "this node has on.hold and a drag that starts on press", "the drag takes the press as the finger lands, so a hold never fires", "Remove on.hold, or drop `start: press`"));
+  }
+  for (const e of DRAG_EVENTS.filter((k) => k in on && !DRAG_PARTS.some((part) => part in n.drag))) {
+    problems.push(err("drag", here(path, { property: ["on", e] }), `this drag has on.${e} and no x, y, angle or radius part`, "the panel never sends it", `Remove on.${e}; only an app's Python can read the \`pressed\` key`, { ref: "UI-91" }));
   }
   const local = ["restore", "clear", "spring"].includes(n.drag.release);
   for (const e of [...DRAG_EVENTS, "change"].filter((k) => local && k in on)) {
