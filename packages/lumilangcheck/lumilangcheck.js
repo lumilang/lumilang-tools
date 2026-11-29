@@ -671,7 +671,7 @@ function imageFormat(man, at, src, problems, icons) {
     return null;
   }
   if (typeof src === "string") {
-    if (isLink(src)) return null;   // a picture the panel fetches (PLG-95); its format arrives with it
+    if (isLink(src)) return null;   // a picture fetched (PLG-95) or filled live (FMT-33); its format arrives with it
     const b = Object.hasOwn(man.images || {}, src) ? man.images[src] : null;
     if (b) return b.cf;
     // A name the `icons` block supplies is an A8 icon; only a device with an icon_store reads the block.
