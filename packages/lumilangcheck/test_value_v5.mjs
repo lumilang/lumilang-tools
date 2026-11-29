@@ -128,7 +128,7 @@ same([compileValue("{0}").size, compileValue("{1.5}").size, compileValue("{0.1}"
   const written = { lumilang: 1, id: "t", root: { type: "label", id: "a", text: "Temp {temp} C", hidden: "{level > 5}" } };
   same(lumilangcheck.lowerValues, lowerValues, "lumilangcheck exports the one lowerValues");
   const low = lumilangcheck.lowerValues(written, { temp: 1, level: 1 });
-  same(Object.keys(low).sort(), ["alias", "changed", "doc", "problems", "spans", "warnings"], "it answers {doc, problems, warnings, changed, spans, alias}");
+  same(Object.keys(low).sort(), ["alias", "changed", "doc", "problems", "spans", "textReads", "warnings"], "it answers {doc, problems, warnings, changed, spans, alias, textReads}");
   same(low.doc.root.hidden, { expr: "level > 5" }, "a value string is its wire form in `doc`");
   same(low.changed, ["/root/text", "/root/hidden"], "and the places lowered are listed");
   same(written.root.hidden, "{level > 5}", "the document passed is not changed");
@@ -304,6 +304,29 @@ const libOld = checkLibrary(lib({ type: "label", text: { $: "lit" } })).filter((
 same(libOld.map((f) => f.rule), ["old-value-form"], "its object forms are refused, once");
 ok(libOld[0].where.startsWith("vals@1.0.0 "), "at the library");
 same(checkLibrary(lib({ type: "label", text: "{lit" })).filter((f) => f.severity === "error").map((f) => f.rule), ["value-unclosed"], "and its braces must compile");
+
+// --- a text key read inside a longer value is read ------------------------------------------------------------
+const unread = (doc, st) => check(doc, { state: st }).filter((f) => f.message.includes("nothing reads")).map((f) => f.message.split("'")[1]);
+const words = { viewer: "Ann" };
+same(unread(label("{viewer} is watching."), words), [], "a text key inside a longer text");
+same(unread(label("Code of {viewer}."), words), [], "and at its end");
+same(unread(wrap({ type: "box", id: "a", width: 10, height: 10, hidden: "{viewer == ''}" }), words), [], "in a flag's compare");
+same(unread(wrap({ type: "box", id: "a", width: 10, height: 10, class: ["{viewer == 'Ann' ? 'lit' : ''}"] }, { classes: { lit: { "border-width": 1 } } }), words), [], "in a class pick");
+same(unread(wrap({ type: "box", id: "a", width: 10, height: 10, while: [{ state: "{viewer == 'Ann'}", opacity: 50 }] }), words), [], "in a `while` condition");
+same(unread(wrap({ type: "label", id: "a", text: "Hi {viewer}" }, { shared: ["viewer"] }), words), [], "and a shared one is used");
+same(unread(label("{viewer} is watching."), { viewer: "Ann", spare: "x" }), ["spare"], "a text nothing reads is still said");
+const own = wrap({ type: "who", id: "w" }, { components: { who: { root: { type: "label", text: "{viewer} here" } } } });
+same(unread(own, words), ["viewer"], "a component's body reads its instance's key, not the document's");
+
+// --- a text picks between any number of texts ------------------------------------------------------------------
+for (const source of ["{level == 1 ? 'A' : level == 2 ? 'B' : 'C'}", "{level == 1 ? 'A' : (level == 2 ? 'B' : 'C')}", "{level == 1 ? (on ? 'A' : 'B') : 'C'}", "{mode == 'a' ? 'A' : mode == 'b' ? 'B' : mode == 'c' ? 'C' : 'D'}"]) {
+  same(errors(label(source)), [], `a chained pick in a label: ${source}`);
+  same(errors(wrap({ type: "button", id: "a", text: source, width: 80, height: 40 })), [], `and on a button: ${source}`);
+}
+same(lowerValues(label("{on ? 'A' : 'B'}"), state).doc.root.children[0].text, { expr: "on", then: "A", else: "B" }, "a pick of two texts is still a pick");
+const keyOnly = errors(wrap({ type: "toggle", id: "t", value: "{on == 1}" }));
+same(keyOnly.map((f) => f.data?.code), ["bare-expr"], "a toggle takes a key, not a calculation");
+ok(!/then|else|`\$`|expr/.test(`${keyOnly[0].message} ${keyOnly[0].fix}`), `and the refusal names no object form: ${keyOnly[0].message}. ${keyOnly[0].fix}`);
 
 // --- a document with a script ----------------------------------------------------------------------------------
 const scripted = check({ ...wrap({ type: "box", id: "a", width: 10, height: 10 }), script: "x = 1" }, { state });

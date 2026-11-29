@@ -19,7 +19,7 @@ import { explainTokens, schemaFor } from "./themecontract.js";
 import { unfence } from "./unfence.js";
 import { VALUE_LIMITS } from "./fvalue.js";
 import { lowerValues, oldValueForms } from "./valuesyntax.js";
-/** A document with every value string written in the wire form the checks read (`{doc, problems, warnings, changed, spans, alias}`: `doc` is the same object when nothing changed), for a caller that runs one check on a document's values as written. `lowerValues(doc, state = null)`: `state` tells a text key from a number. check() calls it itself. */
+/** A document with every value string written in the wire form the checks read (`{doc, problems, warnings, changed, spans, alias, textReads}`: `doc` is the same object when nothing changed), for a caller that runs one check on a document's values as written. `lowerValues(doc, state = null)`: `state` tells a text key from a number. check() calls it itself. */
 export { lowerValues };
 
 export { lumilangSchema, globalsData, motionData, themeContract, unfence };
@@ -483,9 +483,9 @@ export function checkSchema(doc, problems, manifest = null) {
       }
     }
     if (data?.code === "required" && data.name === "$" && isObj(v) && "expr" in v) {
-      const text = /\/text$/.test(p);
-      problems.push(err("schema", { path: ptr, where }, "a bare `expr` is not computed here", "the document is refused",
-        text ? "Join parts in a list, `[\"n \", {\"expr\": \"n\"}]`, or give the `expr` a `then` and an `else`" : "Read the key with `$`, or give the `expr` a `then` and an `else`", { data: { code: "bare-expr" }, ref: "#1142" }));
+      const text = /\/text$/.test(p);   /* a label's own value string computes: what is refused here is a parameter's or an object's */
+      problems.push(err("schema", { path: ptr, where }, text ? "this text cannot be calculated this way" : "a calculation cannot go here", "the document is refused",
+        text ? "Write one string with braces in the label's own `text`" : "Write one key in braces, such as `\"{level}\"`", { data: { code: "bare-expr" }, ref: "#1142" }));
     } else problems.push(err("schema", { path: ptr, where }, what, why, fix, { ...(data ? { data } : {}), ...(fixOps ? { fix_ops: fixOps, fix_safe: fixSafe } : {}) }));
   }
 }
@@ -1099,8 +1099,8 @@ const byName = (m) => [...m].sort(([a], [b]) => a.localeCompare(b));
 
 // --- bindings ---------------------------------------------------------------
 
-function boundKeys(doc) {
-  const keys = new Set();
+function boundKeys(doc, textReads = []) {
+  const keys = new Set(textReads);
   keysRead(doc, keys);
   return keys;
 }
@@ -1271,7 +1271,7 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
   }
 }
 
-export function checkBindings(doc, state, problems) {
+export function checkBindings(doc, state, problems, textReads) {
   const declared = checkReservedNameCollisions(doc, state, problems);
   /* A class's `while` conditions read state as a node's do. @req UI-66 */
   for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
@@ -1308,7 +1308,7 @@ export function checkBindings(doc, state, problems) {
   });
   if (state != null) checkSetReads(doc, declared, problems);
   if (state != null) {
-    const bound = boundKeys(doc);
+    const bound = boundKeys(doc, textReads);
     for (const unused of [...declared].filter((k) => !bound.has(k)).sort()) {
       problems.push(info("binding", { state: unused }, `state '${unused}' is declared and nothing reads it`, "it is sent for nothing", `Remove '${unused}' from the state`));
     }
@@ -1387,9 +1387,9 @@ export function checkGlobals(doc, man, problems) {
 
 /** Shared state (PRO-7): each `shared` key is a state key the document uses, never a global, and one a panel can hold
  * (at most 4, 31 bytes: the schema). A key nothing reads or writes is noted. */
-export function checkShared(doc, problems) {
+export function checkShared(doc, problems, textReads) {
   if (!Array.isArray(doc.shared)) return;
-  const used = new Set([...boundKeys(doc), ...[...writtenKeys(doc)].map(([, k]) => k)]);
+  const used = new Set([...boundKeys(doc, textReads), ...[...writtenKeys(doc)].map(([, k]) => k)]);
   for (const [i, k] of doc.shared.entries()) {
     const at = { path: "shared", where: `shared/${k}`, property: [k] };
     if (typeof k !== "string") continue;
@@ -4698,7 +4698,7 @@ export function check(notes, opts = {}) {
     const from = to ? pointerOfPath(written, path, property) : null;   // a misspelt paint key is its kebab-case word: moved in place, nothing else changes
     return from ? { ...finding, fix_ops: [{ op: "move", from, path: `${from.slice(0, from.lastIndexOf("/"))}/${to}` }], fix_safe: true } : finding;
   })),
-    ...intoWritten(onlyWrittenOps(withFixOps(lift.doc, checkRaw(lift.doc, read)).map((f) => unrename(unlift(f, lift.lifted), lift.renames)), low), low)
+    ...intoWritten(onlyWrittenOps(withFixOps(lift.doc, checkRaw(lift.doc, { ...read, textReads: low.textReads })).map((f) => unrename(unlift(f, lift.lifted), lift.renames)), low), low)
       .filter((f) => !(isObj(written) && "script" in written && f.rule === "schema" && f.where === "script"))];
   for (const finding of found.filter((each) => each.data?.code === "group-size-name")) {   /* renamed in the forms the document is written in */
     const at = pointerOfPath(written, finding.path, []), renamed = at === null ? null : groupRenamed(valueAtPointer(written, at), finding.data);
@@ -4894,11 +4894,11 @@ function checkRaw(written, opts = {}) {
   checkGrid(doc, problems);
   checkStyleDup(doc, problems);
   checkFontRoles(doc, problems);
-  checkBindings(doc, opts.state ?? null, problems);
+  checkBindings(doc, opts.state ?? null, problems, opts.textReads);
   const man = opts.manifest ?? null;
   checkGlobals(doc, man, problems);
   checkTickAlias(doc, problems);
-  checkShared(doc, problems);
+  checkShared(doc, problems, opts.textReads);
   checkMotion(doc, man, problems, opts.still ?? false);
   if (man) {
     if (Array.isArray(man.features) && !man.features.includes("inline_values")) problems.push(err("capability", here("root"), "this panel does not announce `inline_values`", "it would show every value in braces as written", "Update the panel, or target one that announces `inline_values`"));

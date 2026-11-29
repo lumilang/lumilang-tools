@@ -95,6 +95,9 @@ function pickWire(ast, state, depth = 0, scope = { params: new Set() }) {
   return undefined;
 }
 
+/** Whether a pick is two texts, the one pick the checks that follow take; a chain is computed text to them, as it is to the panel. */
+const twoWay = (pick) => isObj(pick) && typeof pick.then === "string" && typeof pick.else === "string";
+
 /** A value passed to a component or given as a parameter's default: it lands in a slot of the body that is not known here, so it is a key read, a constant, a text, or an expression. */
 function paramWire(c, state, scope) {
   const lone = c.collapsed && c.ast.t === "var" ? c.ast : null;
@@ -112,7 +115,7 @@ function wireOf(c, key, owner, state, holder, scope) {
   if (key === "text") {
     if (param) return { param: lone.name };
     if (lone) return { $: lone.name };
-    if (c.collapsed && c.ast.t === "tern") { const p = pickWire(c.ast, state, 0, scope); if (isObj(p) && "then" in p && "else" in p) return p; }   /* a whole text that is a pick stays one */
+    if (c.collapsed && c.ast.t === "tern") { const p = pickWire(c.ast, state, 0, scope); if (twoWay(p)) return p; }   /* a whole text that is a pick of two stays one */
     /* A template is its size as the panel holds it (valueTextBytes): one expression part over every name it reads, which costs 20, and a literal to make up the rest. */
     const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !(state && typeof state[k] === "string")), ...reads.rules])];
     const bytes = textBytesOf(c.source);
@@ -162,11 +165,15 @@ function spansOf(c, wire, source) {
   return { names, source, whole: { at: 0, end: source.length }, synthetic: isObj(wire) && typeof wire.expr === "string" ? wire.expr : null, parts: Array.isArray(wire) ? wire.map((p) => p.$ ?? p.expr) : null };
 }
 
-/** `{doc, problems, warnings, changed, spans}`: the document with every value string in the wire form, what the panel would show as written, `warnings` the values of g.uptime whose period does not divide the clock's 30000 ms, and the places lowered (JSON pointers, each with the offsets of the names it reads).
+/** `{doc, problems, warnings, changed, spans, textReads}`: the document with every value string in the wire form, what the panel would show as written, `warnings` the values of g.uptime whose period does not divide the clock's 30000 ms, the places lowered (JSON pointers, each with the offsets of the names it reads), and the text keys the document's own strings read.
  * `state`, when given, tells a text key from a number so the key is read as the kind the string reads it. `doc` is the same object when nothing changed. */
 export function lowerValues(doc, state = null) {
-  const problems = [], warnings = [], changed = [], spans = new Map(), alias = new Map();
+  const problems = [], warnings = [], changed = [], spans = new Map(), alias = new Map(), textReads = new Set();
   const scope = { params: new Set(), points: false };   // the parameters of the component walked, and whether a `points` is
+  /* A text key may leave the wire form (it would read as a number there), so its read is kept here. A component's names are its instance's own. */
+  function noteTextReads(names, pointer) {
+    if (!pointer.startsWith("/components/")) for (const name of names) if (typeof state?.[name] === "string") textReads.add(name);
+  }
   function value(s, key, owner, pointer, holder) {
     if (!s.includes("{")) return s;
     if (NAME_KEYS.has(key)) {
@@ -180,6 +187,7 @@ export function lowerValues(doc, state = null) {
       return s;
     }
     if (c.kind === "plain") return s;
+    noteTextReads(c.names, pointer);
     const px = inPosition(key, holder) ? firstPx(c.ast) : null;
     if (px) {
       const text = s.slice(px.at, px.end), slot = key === "points" || holder === "points" ? "points" : "at";
@@ -205,7 +213,7 @@ export function lowerValues(doc, state = null) {
       if (k === "state" && typeof v === "string" && v.includes("{")) {
         const c = compileValue(v);
         if (c.kind === "refused") { problems.push({ rule: c.error.code, pointer: at, what: c.error.what, why: "the panel would show this value as written", fix: c.error.fix, at: c.error.at, end: c.error.end, number: c.error.number }); out[k] = v; continue; }
-        if (c.kind === "ok") { Object.assign(out, whenWire(c, state, scope)); changed.push(at); alias.set(`${pointer}/$`, at); alias.set(`${pointer}/expr`, at); spans.set(at, { ...spansOf(c, null, v), key: "state" }); touched = true; continue; }
+        if (c.kind === "ok") { noteTextReads(c.names, at); Object.assign(out, whenWire(c, state, scope)); changed.push(at); alias.set(`${pointer}/$`, at); alias.set(`${pointer}/expr`, at); spans.set(at, { ...spansOf(c, null, v), key: "state" }); touched = true; continue; }
       }
       const seen = typeof v === "string" ? value(v, k, owner, at, "while") : walk(v, k, owner, at, "while");
       if (seen !== v) touched = true;
@@ -243,7 +251,7 @@ export function lowerValues(doc, state = null) {
     } finally { Object.assign(scope, saved); }
     return touched ? out : x;
   }
-  if (!isObj(doc)) return { doc, problems, warnings, changed, spans, alias };
+  if (!isObj(doc)) return { doc, problems, warnings, changed, spans, alias, textReads };
   const out = {};
   let touched = false;
   for (const [k, v] of Object.entries(doc)) {
@@ -251,7 +259,7 @@ export function lowerValues(doc, state = null) {
     if (seen !== v) touched = true;
     out[k] = seen;
   }
-  return { doc: touched ? out : doc, problems, warnings, changed, spans, alias };
+  return { doc: touched ? out : doc, problems, warnings, changed, spans, alias, textReads };
 }
 
 /** Where an old form stays valid, the one table (old-form-exceptions.json): a `$` the panel writes through, by the member it sits under, and the options an old form may carry. */
