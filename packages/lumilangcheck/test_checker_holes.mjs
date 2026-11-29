@@ -118,6 +118,17 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   }
 }
 
+// --- a drag with no part reports nothing, so an event stated on it is refused ---------------------------
+{
+  const held = (on) => mutant((doc) => {
+    doc.root.children.push({ type: "box", id: "talk", width: "20mm", height: "10mm", drag: { pressed: "talking" }, ...(on ? { on } : {}) });
+  });
+  accepted("a drag of pressed alone", held());
+  for (const event of ["drag", "drag-end", "drag-cancel"]) {
+    refusedWith(`on.${event} on a drag with no part is refused`, held({ [event]: "talk.stop" }), "drag", [`on.${event}`, "never sends it"]);
+  }
+}
+
 // --- repeat counts: schema, checker and panel agree on 0 to 255 -----------------------------------
 {
   const repeating = (count) => mutant((doc) => { doc.root.children.push({ type: "repeat", count, children: [{ type: "box", width: 3, height: 3 }] }); });
@@ -356,6 +367,7 @@ const SLIPS = [
   ["system verbs are refused", "SYSTEM_VERBS.has(part)", "false"],
   ["motion kinds are held", "if (near && !motionKinds.includes(kind)) {", "if (false) {"],
   ["drag flags are named like state keys", "!DRAG_FLAG_NAME.test(drag[flag])", "false"],
+  ["a drag with no part reports nothing", "!DRAG_PARTS.some((part) => part in n.drag)", "false"],
   ["a fill-color off a polygon is said", "if (!has(\"fill-color\") || has(\"fill-pattern\") || has(target)) continue;", "continue;"],
   ["a class's fill-color is read", "key in own || lineStyleHas(doc, n, key)", "key in own"],
   ["fill-pattern marks are left alone", "|| has(\"fill-pattern\") || has(target)) continue;", "|| has(target)) continue;"],
