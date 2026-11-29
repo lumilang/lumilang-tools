@@ -288,7 +288,7 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   expect("a parameter misread twice, in three copies, is said once", findings(twice).filter((finding) => finding.data?.code === "param-expr-kind").length === 1, JSON.stringify(findings(twice).map(line)));
   const defaulted = strip({ x: "abc" }, [boxOf("hidden", "{x * 1}")]);
   expect("a default an expression reads names the definition", named(defaulted, "param-expr-kind")?.path === "components/strip" && line(named(defaulted, "param-expr-kind")).includes("the default of `x` in 'strip'"), JSON.stringify(findings(defaulted).map(line)));
-  refusedWith("a bare expression passed for a text keeps its own refusal, in the body", strip({ t: "hi" }, text, { t: "{1 + 1}" }), "schema", ["a bare `expr` is not computed here", "(in s1)"]);
+  refusedWith("a bare expression passed for a text keeps its own refusal, in the body", strip({ t: "hi" }, text, { t: "{1 + 1}" }), "schema", ["this text cannot be calculated this way", "(in s1)"]);
   refusedWith("a fault inside a passed object stays where the body reads it", strip({ w: 40 }, [boxOf("hidden", { param: "w" })], { w: { $: "s", min: "x" } }), "schema", ["components/strip/root/0/hidden/min (in s1)"], { state: { s: 1 } });
   accepted("an expression passed for a size", strip({ w: 40 }, width, { w: "{50%}" }));
   accepted("a number an expression reads", strip({ x: 0 }, [boxOf("hidden", "{x * 1}")], { x: 3 }));
