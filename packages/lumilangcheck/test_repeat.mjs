@@ -11,4 +11,7 @@ assert.deepEqual(findings(doc({ type: "button", id: "up", text: "+", on: { tap: 
 assert.ok(findings(doc({ type: "button", id: "up", text: "+", on: { repeat: step } })).some((e) => e.includes("on.repeat without on.tap")));
 assert.ok(findings(doc({ type: "button", id: "up", text: "+", on: { tap: step, repeat: 5 } })).some((e) => e.startsWith("schema")), "repeat is an action");
 assert.ok(findings(doc({ type: "button", id: "up", text: "+", on: { tap: step, repeat: step, hold: "x" } })).some((e) => e.includes("on.repeat and on.hold")));
+for (const type of ["box", "row", "col"]) {   // only a button runs the held run
+  assert.ok(findings(doc({ type, id: "up", on: { tap: step, repeat: step } })).some((e) => e.includes(`on.repeat on a ${type}`)), `a ${type} runs no repeat`);
+}
 console.log("test_repeat: ok");
