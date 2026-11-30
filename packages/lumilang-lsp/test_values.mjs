@@ -47,6 +47,10 @@ ok(!bad.some((d) => /^nothing named '(v|i|level|temp|g\.time\.hour|pressed)'/.te
 same(diagnose(named.doc, {}).filter((d) => d.code === "binding"), [], "with no state known, nothing is judged");
 const twice = open({ lumilang: 1, id: "t", root: { type: "label", text: "{temp}", hidden: "{has(temp) && lvl > 1}", class: "{lvl > 2 ? 'a' : 'b'}" } });
 same(diagnose(twice.doc, { state }).filter((d) => d.code === "binding").map((d) => spot(twice, d.range)), ["lvl", "lvl"], "in a hidden and in a class pick");
+const sized = open({ lumilang: 1, id: "t", root: { type: "shapes", width: 100, height: 100, binding: { r: "{floor(min(w, h) / 2)}", s: "{w / h}" },
+  children: [{ type: "box", at: { x: "{w / 2}", y: 50 }, width: "{r + h}", height: "{s}" }] } });
+same(diagnose(sized.doc, { state }).filter((d) => d.code === "binding").map((d) => spot(sized, d.range)), ["h"],
+  "a shapes group's binding and a child's at read the group's size as w and h; a child's width does not");
 
 // --- completion ------------------------------------------------------------------------------------------------------------
 const typed = open({ lumilang: 1, id: "t", classes: { lit: { "background-color": "ok" }, dim: { "background-color": "warn" } }, root: { type: "col", children: [
@@ -133,6 +137,9 @@ const semXml = openXml(jsonToXml(semJson));
 const xgot = words(semXml.text, xmlTokens(semXml.doc, { state }));
 ok(xgot.includes('height:property.layout ":binding {:binding clamp:function.defaultLibrary (:punctuation level:variable *:operator 2mm:number ,:punctuation 0:number ,:punctuation 40:number ):punctuation +:operator !:operator tick:variable.unknown }:binding ":binding')
   && xgot.includes("T :string {:binding fixed:function.defaultLibrary (:punctuation temp:variable ,:punctuation 1:number ):punctuation }:binding  - :string {:binding i:variable.unknown }:binding"), `the same words in XML (${xgot})`);
+const sizedWords = words(sized.text, jsonTokens(sized.text, { state }));
+ok(sizedWords.includes("(:punctuation w:variable.defaultLibrary ,:punctuation h:variable.defaultLibrary ):punctuation") && sizedWords.includes("w:variable.defaultLibrary /:operator h:variable.defaultLibrary")
+  && sizedWords.includes("r:parameter +:operator h:variable.unknown"), `a group's size reads as a rule name in its binding and a child's at, not in a width (${sizedWords})`);
 
 // --- the same in LumiLang XML -------------------------------------------------------------------------------------------------
 const xmlText = jsonToXml(JSON.parse(typed.text));
@@ -188,10 +195,13 @@ console.log(`test_values: ok, ${n} checks`);
 // --- planted slips ---------------------------------------------------------------------------------------------------------
 
 const SLIPS = [
-  ["refs.js", "if (/^[./]/.test(name) || known(c, name, bindings)) continue;", "if (/^[./]/.test(name)) continue;", "a known key is marked"],
+  ["refs.js", "if (/^[./]/.test(name) || known(c, name, bindings, sized)) continue;", "if (/^[./]/.test(name)) continue;", "a known key is marked"],
   ["refs.js", "for (const at of readsAt(str.value, name)) out.push(", "for (const at of readsAt(str.value, name).slice(0, 1)) out.push(", "only the first read of a key is marked"],
   ["refs.js", "...(c.state ? valueRefs(c) : []),", "...[],", "no key a value string reads is checked"],
   ["refs.js", "const entry = key === \"state\" ? segs.slice(0, -1) : segs;", "const entry = segs;", "a while entry's condition is read as its own string"],
+  ["refs.js", "(sized && GROUP_SIZE.has(name)) || ", "", "a shapes group's binding may not read the group's size"],
+  ["value.js", "(scope?.inShapes === true && property[0] === \"at\")", "false", "a shape's at may not read its group's size"],
+  ["semantic.js", "if (GROUP_SIZE.has(name) && site?.node && readsGroupSize(", "if (false && readsGroupSize(", "a group's size is an unknown word in its binding"],
   ["expr.js", "docs: open ? VALUE_FUNC_DOCS : EXPR_FUNC_DOCS,", "docs: EXPR_FUNC_DOCS,", "a value calls the functions of the old expression language"],
   ["expr.js", "return /[\\w.%]/.test(next) ? [] : Object.keys(UNIT_DOCS)", "return true ? [] : Object.keys(UNIT_DOCS)", "no unit is offered after a number"],
   ["expr.js", "return !isStyleRef(at.path) ? [] :", "return true ? [] :", "no style name is offered in a class's quotes"],

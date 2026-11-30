@@ -11,7 +11,7 @@ import { docExprs, nodeSegs } from "@lumilang/check/lumilangwalk";
 import { parseXml, toXmlOffset } from "@lumilang/xml";
 import { isColour } from "./colour.js";
 import { isStyleDecl, isStyleRef, nodes, strOffset } from "./tree.js";
-import { VALUE_FUNC_DOCS, braces, isValue, valueSites } from "./value.js";
+import { GROUP_SIZE, VALUE_FUNC_DOCS, braces, isValue, readsGroupSize, valueSites } from "./value.js";
 import { convert, decode } from "./xml.js";
 
 export const LEGEND = {
@@ -34,6 +34,7 @@ const tok = (at, end, [type, ...mods], extra) => ({ at, end, type, mods, ...extr
 /* A name inside an expression: a repeat variable, a rule name, a state key, or none of these. */
 function exprName(name, site, c) {
   if (site?.scope.bindings.has(name) || (["i", "total"].includes(name) && site?.names.has(name))) return ["parameter"];
+  if (GROUP_SIZE.has(name) && site?.node && readsGroupSize(site.node.type, site.property, site.scope)) return ["variable", "defaultLibrary"];
   if (isRuleName(name)) return ["variable", ...(site?.names.has(name) ? ["defaultLibrary"] : ["unknown"])];
   if (site && !site.state) return ["variable", "unknown"];
   return ["variable", ...(c.state && !Object.hasOwn(c.state, name) ? ["unknown"] : [])];
