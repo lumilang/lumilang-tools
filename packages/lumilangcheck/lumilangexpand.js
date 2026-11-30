@@ -31,6 +31,20 @@ const digit = (c) => c >= "0" && c <= "9";
 const POINT_NAMES = new Set(["vw", "vh", "mm", "px", "pct", "w", "h", "progress"]);
 const SIZE_NAMES = new Set(["w", "h"]);
 
+/** Values and params read writing a document out, the panel's LUMIS_WRITTEN_MAX: params can write one out without end. */
+export const WRITTEN_MAX = 1 << 18;
+
+/** The names the value string `s` reads, none when it does not compile. */
+export function valueNames(s) {
+  const c = s.includes("{") ? compileAny(s) : null, names = [];
+  (function visit(n) {
+    if (!n || typeof n !== "object") return;
+    if (n.t === "var" || n.t === "has") names.push(n.name);
+    else Object.values(n).forEach(visit);
+  })(c?.kind === "ok" ? c.ast : null);
+  return names;
+}
+
 /** Is `v` a `{"param": name}` reference? */
 export const isParamRef = (v) => isObj(v) && Object.keys(v).length === 1 && "param" in v;
 
@@ -61,7 +75,11 @@ class Expander {
     this.sites = new WeakMap();   // a written object -> its keys a parameter filled -> where that value was written
     this.uses = new Map();   // an instance node as written -> its path
     this.misreads = [];   // a parameter an expression reads as a number that is none: where it was written, and what
+    this.written = 0;   // values and params read, held to WRITTEN_MAX
   }
+
+  // Whether the writing out may go on: past WRITTEN_MAX every value and param reads as nothing.
+  spend() { return ++this.written <= WRITTEN_MAX; }
 
   def(node) { return componentOf(this.doc, node, this.core); }
 
@@ -113,6 +131,7 @@ class Expander {
   // `[value, the scope it reads in, where it was written]`: the instance's key, read in its caller, or the definition's
   // default, which reads the instance's other params (one naming itself stops MAX_DEPTH deep, as the panel's LUMIS_EXPR_DEPTH).
   paramAt(sc, name) {
+    if (!this.spend()) return null;
     if (has(sc.inst, name)) return [sc.inst[name], sc.own ? { ...sc.caller, own: sc.own } : sc.caller, { node: sc.inst, name }];
     const nested = sc.nested ?? 0;
     if (has(sc.params, name) && sc.params[name] !== null && nested < MAX_DEPTH) return [sc.params[name], { ...sc, nested: nested + 1 }, { component: sc.comp?.name, name }];
@@ -313,6 +332,7 @@ class Expander {
   }
 
   value(sc, v, key, pk, at = null) {
+    if (!this.spend()) return null;
     if (key === "points" || (key === "at" && sc.shape)) sc = { ...sc, own: key === "points" ? POINT_NAMES : SIZE_NAMES };
     if (Array.isArray(v)) {
       if (key !== "children") return v.map((e) => this.value(sc, e, null, key === null ? pk : key));
@@ -374,5 +394,5 @@ export function expand(doc, core) {
     const own = classes(undefined);
     if (Object.keys(own).length) out.classes = own;
   }
-  return { doc: out, origin: x.origin, tooBig: x.tooBig, counts: x.counts, sites: x.sites, uses: x.uses, misreads: x.misreads };
+  return { doc: out, origin: x.origin, tooBig: x.tooBig, endless: x.written > WRITTEN_MAX, counts: x.counts, sites: x.sites, uses: x.uses, misreads: x.misreads };
 }

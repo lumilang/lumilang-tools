@@ -5,7 +5,7 @@ import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
 import { hitFaults } from "./hitshape.js";
 import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
-import { MAX_DEPTH, PLACEMENT, componentOf, expand, isParamRef } from "./lumilangexpand.js";
+import { MAX_DEPTH, PLACEMENT, WRITTEN_MAX, componentOf, expand, isParamRef, valueNames } from "./lumilangexpand.js";
 import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
@@ -244,13 +244,16 @@ function walkCopies(v, keys, parent, mult, visit) {
   for (const [k, x] of Object.entries(v)) walkCopies(x, [...keys, k], v, mult, visit);
 }
 
-// The siblings a parent lays out: a repeat node is its children, count times.
+// The siblings a parent lays out: a repeat node is its children, count times; held near LAID_OUT_MAX, as nested counts multiply without end.
+const LAID_OUT_MAX = 4096;
 function laidOut(kids) {
   const out = [];
   for (const k of kids || []) {
+    if (out.length >= LAID_OUT_MAX) break;
     const c = nodeRepeatCount(k);
-    if (c === null) out.push(k);
-    else for (let n = 0; n < c; n++) out.push(...laidOut(k.children));
+    if (c === null) { out.push(k); continue; }
+    const inner = laidOut(k.children);
+    for (let n = 0; n < c && inner.length && out.length < LAID_OUT_MAX; n++) for (const one of inner) out.push(one);
   }
   return out;
 }
@@ -4285,6 +4288,41 @@ function checkDefRoot(doc, name, def, nesting, problems) {
   if (!nesting.cycle && depth > MAX_DEPTH) problems.push(err("component", here(`components/${name}`), `'${name}' nests ${depth} components deep, past ${MAX_DEPTH}`, "the document is refused", "Flatten the nesting"));
 }
 
+/* The params a default reads, on the document as written: a `{"param"}`, or a name in an `expr` or a value string. */
+function* defaultReads(value, key) {
+  if (isParamRef(value)) yield value.param;
+  else if (value && typeof value === "object") for (const [k, member] of Object.entries(value)) yield* defaultReads(member, k);
+  else if (typeof value === "string") yield* key === "expr" ? exprNames(value) : valueNames(value);
+}
+
+/* A default that reads itself, directly or through other defaults, has no value: the panel reads nothing or refuses the document.
+ * A walk on its own stack, as a document writes any number of params. @req UI-58 */
+function checkParamCycles(name, def, problems) {
+  const params = isObj(def.params) ? def.params : {};
+  const done = new Set(), onTrail = new Set(), trail = [], left = [];
+  const open = (param) => {
+    trail.push(param);
+    onTrail.add(param);
+    left.push([...defaultReads(params[param])]);
+  };
+  for (const first of Object.keys(params)) {
+    if (!done.has(first)) open(first);
+    while (left.length) {
+      const read = left.at(-1).pop();
+      if (read === undefined) {
+        const param = trail.pop();
+        left.pop();
+        onTrail.delete(param);
+        done.add(param);
+      } else if (onTrail.has(read)) {
+        const loop = trail.slice(trail.indexOf(read));
+        problems.push(err("component", here(`components/${name}`, { property: ["params", read] }), `the default of \`${read}\` reads itself: ${[...loop.slice(0, 8), read].join(" > ")}`, "it has no value on the panel", "Break the loop"));
+        return;
+      } else if (!done.has(read) && Object.hasOwn(params, read)) open(read);
+    }
+  }
+}
+
 function checkDefinition(doc, name, def, nesting, problems) {
   const at = here(`components/${name}`);
   if (!COMPONENT_NAME.test(name)) problems.push(err("component", at, `'${name}' is not a valid component name`, "the document is refused", "Use lower-case words joined by _, up to 24 characters"));
@@ -4565,6 +4603,7 @@ function checkWithComponents(written, opts) {
   checkWidgetDepth(written, problems);
   if (problems.some((f) => f.severity === "error")) return problems;
   const ex = expand(written, NODE_TYPES);
+  if (ex.endless) return [...problems, err("component", here("components"), `the components write out more than ${WRITTEN_MAX} values`, "the panel refuses the document", "Use fewer instances, or defaults that read fewer params")];
   if (ex.tooBig) return [...problems, err("component", here("components"), "nested instance ids add up to over 96 characters", "the panel cannot name the keys inside", "Shorten the instances' ids")];
   checkInstanceCounts(ex.counts, problems);
   checkMisreads(ex, problems);
@@ -4705,6 +4744,8 @@ export function check(notes, opts = {}) {
     if (renamed) Object.assign(finding, { fix_ops: [{ op: "replace", path: at, value: renamed }], fix_safe: true });
   }
   found.push(...uptimeWarnings(low.warnings));
+  /* On `written`: lowering reads a default's own params as state keys, the panel reads them as the params. */
+  for (const [name, def] of Object.entries(isObj(written?.components) ? written.components : {})) if (isObj(def)) checkParamCycles(name, def, found);
   found.push(...scriptFinding(written));
   const { nodes, keys, first } = styleCount(written);
   if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
