@@ -8,6 +8,11 @@ import { VALUE_FUNCTIONS } from "@lumilang/check/fvalue";
 
 export const isValue = (s) => typeof s === "string" && s.includes("{");
 
+/** Whether an expression at `property` of a node of `type` reads `w` and `h` as its shapes group's laid-out size in px:
+ * the group's `binding` entries and its shapes' `at`, where lumilangcheck allows them (SPEC.md, shapes `binding`). */
+export const GROUP_SIZE = new Set(["w", "h"]);
+export const readsGroupSize = (type, property, scope) => (type === "shapes" && property[0] === "binding") || (scope?.inShapes === true && property[0] === "at");
+
 /** The JSON segments of a JSON pointer: `/root/children/0` is `["root", "children", 0]`. */
 export const pointerSegs = (p) => p.slice(1).split("/").map((s) => s.replaceAll("~1", "/").replaceAll("~0", "~")).map((s) => (/^\d+$/.test(s) ? Number(s) : s));
 

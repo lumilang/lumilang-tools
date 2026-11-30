@@ -6,7 +6,7 @@ import { isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
 import { compileValue } from "@lumilang/check/fvalue";
 import { docExprs, dropNotes, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
-import { pointerSegs } from "./value.js";
+import { GROUP_SIZE, pointerSegs, readsGroupSize } from "./value.js";
 import { before, closest, nodeStyleRefs, nodes, ownObjects, refRange, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
 // `code` names the problem as lumilangcheck's `rule` does; "binding" is lumilangcheck's rule for a name the state lacks.
@@ -45,8 +45,9 @@ const SCENE = new Set(["cuboid", "prism", "extrusion", "face"]);
 /* Styles some component owns: used outside it, lumilangcheck reports them, so no "no style named" here. */
 const ownedStyles = (data) => new Set(Object.values(data.components || {}).flatMap((d) => Object.keys(ownClasses(d))));
 
-/* A name is known when the state, a binding in scope or the document's `globals` (the keys the panel's firmware feeds) provides it. */
-const known = (c, name, bindings) => !c.state || bindings.has(name) || Object.hasOwn(c.state, name) || Object.hasOwn(c.data?.globals || {}, name);
+/* A name is known when the state, a binding in scope, the document's `globals` (the keys the panel's firmware feeds) or, where `sized`, the group's size provides it. */
+const known = (c, name, bindings, sized = false) => !c.state || (sized && GROUP_SIZE.has(name)) || bindings.has(name) || Object.hasOwn(c.state, name)
+  || Object.hasOwn(c.data?.globals || {}, name);
 
 function unknownName(c, str, ref, bindings) {
   const at = strRange(c.doc, str, ref.at, ref.end);
@@ -61,7 +62,7 @@ function bindingRefs(c, node, scope) {
     const str = val(obj, "$");
     if (str?.type !== "string" || str.value.startsWith(".")) continue;
     const bindings = path[0] === "each" || path[0] === "binding" ? new Map() : scope.bindings;
-    if (!known(c, str.value, bindings)) out.push(unknownName(c, str, { name: str.value, at: 0, end: str.value.length }, bindings));
+    if (!known(c, str.value, bindings, readsGroupSize(val(node, "type")?.value, path, scope))) out.push(unknownName(c, str, { name: str.value, at: 0, end: str.value.length }, bindings));
   }
   return out;
 }
@@ -99,8 +100,9 @@ function valueRefs(c) {
     const entry = key === "state" ? segs.slice(0, -1) : segs;   // a `while` entry's condition is the entry's own wire
     const names = new Set(wireNames(entry.reduce((x, k) => x?.[k], low.doc)));
     const { bindings } = owner[1];
+    const sized = readsGroupSize(owner[0].reduce((x, k) => x?.[k], c.data)?.type, segs.slice(owner[0].length), owner[1]);
     for (const name of names) {
-      if (/^[./]/.test(name) || known(c, name, bindings)) continue;
+      if (/^[./]/.test(name) || known(c, name, bindings, sized)) continue;
       for (const at of readsAt(str.value, name)) out.push(unknownName(c, str, { name, ...at }, bindings));
     }
   }
@@ -113,8 +115,9 @@ function exprRefs(c) {
   for (const site of c.state ? docExprs(c.data) : []) {
     const str = site.state && findNodeAtLocation(c.tree, [...nodeSegs(site.path), ...site.property, "expr"]);
     if (str?.type !== "string") continue;
+    const sized = readsGroupSize(site.node.type, site.property, site.scope);
     for (const ref of scanExpr(site.src, site.points).refs) {
-      if (!ref.call && !isRuleName(ref.name) && !known(c, ref.name, site.scope.bindings)) out.push(unknownName(c, str, ref, site.scope.bindings));
+      if (!ref.call && !isRuleName(ref.name) && !known(c, ref.name, site.scope.bindings, sized)) out.push(unknownName(c, str, ref, site.scope.bindings));
     }
   }
   return out;
