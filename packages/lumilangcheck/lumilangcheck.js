@@ -1544,13 +1544,17 @@ function checkNumberField(n, at, problems) {
   if ("min-length" in n) problems.push(warn("input", at("min-length"), "min-length on a number field", "a number field is held to min and max, not to a count of characters", "Remove min-length; min says the least value"));
 }
 
-/* A held stepper (on.repeat, display-fleet UI-108): the run repeats a tap, so it needs one, and a drag that
- * takes the press would never let the hold start. */
+/* A held stepper (on.repeat, display-fleet UI-108): only a button runs it, the run repeats a tap, so it needs
+ * one, and a drag that takes the press would never let the hold start. */
 export function checkHeldRepeat(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
     const on = isObj(n.on) ? n.on : null;
     if (!on || !("repeat" in on)) continue;
     const at = here(path, { property: ["on", "repeat"] });
+    if (n.type !== "button") {
+      problems.push(err("repeat", at, `on.repeat on a ${n.type}`, "only a button runs it; the panel would just tap at the lift", "Make it a button, or remove on.repeat"));
+      continue;
+    }
     if (!("tap" in on)) problems.push(err("repeat", at, "on.repeat without on.tap", "a short press would do nothing, and only a hold would step", "Add on.tap with the same step"));
     if ("hold" in on) problems.push(err("repeat", at, "this node has on.repeat and on.hold", "the hold answers the long press and ends it, so the run never starts", "Keep one: on.repeat for a stepper, on.hold for a second action"));
     if (n.drag?.start === "press") problems.push(err("repeat", at, "this node has on.repeat and a drag that starts on press", "the drag takes the press as the finger lands, so the hold never starts", "Remove on.repeat, or drop `start: press`"));
