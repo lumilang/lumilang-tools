@@ -130,6 +130,7 @@ function* boundExprs(node) {
       .map(([name, entry]) => [["binding", name], `.binding.${name}`, entry])];
   for (const [i, en] of (Array.isArray(node.while) ? node.while : []).entries()) sites.push([["while", i], `.while[${i}]`, en]);
   if (isObj(node.on?.change)) sites.push([["on", "change"], ".on.change", node.on.change]);
+  if (isObj(node.motion)) sites.push([["motion", "value"], ".motion.value", node.motion.value]);
   for (const [property, suffix, v] of sites) {
     const src = exprOf(v);
     if (src !== null) yield { property, suffix, src, kind: "bound" };
