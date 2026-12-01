@@ -2490,7 +2490,7 @@ const SCENE_ITEMS_MAX = 4096, SCENE_VERTICES_MAX = 1024 * 2 * 16, SCENE_FACES_MA
 /** What one item and its children add to a scene, as lumilang_scene3d.inc's scene_count() sizes it. */
 function sceneCount(k, sum) {
   const p = Array.isArray(k.points) ? Math.min(k.points.length, 16) : 0;
-  const [v, f] = k.cast && SCENE_SOLIDS.has(k.type) ? [k.type === "cuboid" ? 8 : k.type === "prism" ? 6 : 2 * p, 1]
+  const [v, f] = k.cast === true && SCENE_SOLIDS.has(k.type) ? [k.type === "cuboid" ? 8 : k.type === "prism" ? 6 : 2 * p, 1]
     : { cuboid: [8, 5], prism: [6, 2], extrusion: [2 * p, p + 2], face: [p, 1], box: [1, 0], label: [1, 0] }[k.type] ?? [p, 0];
   sum.items++;
   sum.vertices += v + (k.type === "polyline" && Array.isArray(k.lead) ? 2 : 0);
@@ -2538,7 +2538,7 @@ export function checkScene3d(doc, problems) {
       if (k.type === "label" && "on-face" in k) {
         problems.push(err("scene3d", here(`${path}/${i}`, { property: ["on-face"] }), "a top-level label has no solid whose face it shows with", "the panel ignores `on-face`", "Make it a solid's child, or remove `on-face`", { ref: "UI-130" }));
       }
-      const faces = k.cast ? 0 : { cuboid: 5, prism: 2, extrusion: Math.min((k.points || []).length, 16) + 2 }[k.type] ?? 0;
+      const faces = k.cast === true ? 0 : { cuboid: 5, prism: 2, extrusion: Math.min((k.points || []).length, 16) + 2 }[k.type] ?? 0;
       (SCENE_SOLIDS.has(k.type) ? k.children || [] : []).forEach((d, j) => {
         if (d.type === "label" && d["on-face"] >= faces) {
           problems.push(err("scene3d", here(`${path}/${i}/${j}`, { property: ["on-face"] }), `face ${d["on-face"]} is past this ${k.type}'s ${faces} faces`, "the panel ignores `on-face`", `Name a face below ${faces}`, { ref: "UI-130" }));
@@ -2573,7 +2573,7 @@ export function checkScene3d(doc, problems) {
     for (const r of [...ramps].filter((r) => `${r}1` in styles && !Array.isArray(n.camera.levels) && !Array.isArray(own[r]))) {
       problems.push(err("scene3d", here(path, { property: ["camera"] }), `the ramp '${r}' has several colours and the camera no \`levels\``, `every face draws '${r}0'`, `Give the camera \`levels\`, or \`ramps.${r}\``, { ref: "UI-104" }));
     }
-    if (hasEase(n.camera) || hasEase(n.children)) {
+    if (hasEase(n.camera) || hasEase(n.children) || hasEase(n.binding)) {
       problems.push(err("scene3d", here(path), "a 3D scene has a binding with `ease`", "the scene jumps to each value; it runs no ease", "Remove the `ease`", { ref: "UI-104" }));
     }
     for (const [what, count, max] of [["items", sum.items, SCENE_ITEMS_MAX], ["corners", sum.vertices, SCENE_VERTICES_MAX], ["faces", sum.faces, SCENE_FACES_MAX], ["shade ramps", ramps.size, SCENE_RAMPS_MAX]]) {

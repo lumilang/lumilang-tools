@@ -41,6 +41,15 @@ assert.deepEqual(errors(doc([{ type: "polyline", class: "path", points: [[0, 0, 
 assert.ok(errors(doc([Object.fromEntries(Object.entries(house[4]).filter(([k]) => k !== "lead"))])).some((m) => m.includes("no `lead`")), "a side needs a lead");
 assert.ok(errors(doc(house), { manifest: man }).some((m) => m.includes("uses scene3d")), "a panel without the scene3d feature");
 assert.deepEqual(errors(doc(house), { manifest: { ...man, features: ["scene3d", "inline_values"] } }).filter((m) => m.includes("scene3d")), []);
+// a flow's value is worked out of state too, in a scene and on a 2D line (UI-36)
+const flowing = (value) => ({ ...house[4], motion: { kind: "flow", value } });
+assert.deepEqual(errors(doc([flowing("{abs(kw)}")])), [], "a scene flow from a value string");
+assert.deepEqual(errors(doc([flowing({ expr: "abs(kw)", min: 0, max: 5 })])), [], "a scene flow's expression with a range");
+assert.deepEqual(errors({ lumilang: 1, id: "f", classes, root: { type: "line", class: "path", width: "fill", height: "fill", points: [[0, 50], [100, 50]],
+  motion: { kind: "flow", value: "{max(kw, 0)}" } } }), [], "a 2D line's flow from a value string");
+assert.deepEqual(errors(doc([flowing("{g.uptime % 100}")])), [], "a scene flow reads the clock");
+assert.ok(errors({ lumilang: 1, id: "f", classes, root: { type: "line", class: "path", width: "fill", height: "fill", points: [[0, 50], [100, 50]],
+  motion: { kind: "flow", value: "{g.uptime % 100}" } } }).some((m) => m.includes("never changes here")), "a 2D line's flow does not");
 const noLevels = doc(house); delete noLevels.root.children[0].camera.levels;
 assert.ok(errors(noLevels).some((m) => m.includes("the camera no `levels`")), "a ramp without levels draws one colour");
 const eased = doc(house); eased.root.children[0].camera.angle = { $: "yaw", ease: "follow" };
@@ -74,4 +83,17 @@ const capExtrusion = { type: "extrusion", class: "wall", position: [6, 0, 0], si
 assert.ok(errors(doc([{ ...capExtrusion, children: [tag({ "on-face": 3, lie: true })] }])).some((m) => m.includes("has 3 corners, not 4")), "`lie` on a triangular extrusion end cap");
 assert.deepEqual(errors(doc([{ ...capExtrusion, children: [tag({ "on-face": 0, lie: true })] }])), [], "`lie` on an extrusion's rectangular side");
 assert.ok(errors(doc([{ ...house[0], children: [tag({ "on-face": 4, lie: true })] }])).some((m) => m.includes("is level, with no")), "`lie` on a cuboid's level top");
+// Every number and flag of a camera and its children takes an expression, as a 2D shape's does.
+const live = doc([{ type: "cuboid", class: "wall", cast: "{open == 1}", position: ["{lift}", 0, 0], size: [2, "{lift + 1}", 2], open: ["{open}"],
+  children: [{ type: "face", class: "wall", "on-face": "{open}", points: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] }, tag({ "on-face": "{open + 1}", lie: true })] },
+  { type: "extrusion", class: "wall", position: [0, 0, 0], size: ["{lift}"], points: [[0, 0], [1, 0], [0, "{lift}"]] },
+  { type: "polyline", class: "path", points: [[0, 0, 4]], lead: [[10, "{lift}"], [90, 20]] }]);
+Object.assign(live.root.children[0].camera, { light: ["{lift}", 0.5, 0.8], levels: ["{lift / 10}", 0.6], ramps: { wall: ["{g.uptime % 2}"] }, shadow: "{lift}" });
+assert.deepEqual(errors(live), [], "bound solids, faces and lighting");
+const named = doc(house);
+named.root.children[0].binding = { turn: "{g.uptime / 20}" };
+named.root.children[0].camera.angle = "{turn}";
+assert.deepEqual(errors(named), [], "a camera reads its group's `binding`");
+named.root.children[0].binding = { turn: { expr: "yaw", ease: "follow" } };
+assert.ok(errors(named).some((m) => m.includes("with `ease`")), "a scene's `binding` runs no ease");
 console.log("test_scene3d: ok");
