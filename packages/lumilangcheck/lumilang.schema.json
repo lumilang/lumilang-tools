@@ -565,6 +565,12 @@
           "minimum": 0,
           "maximum": 100
         },
+        "poc-line-feather": {
+          "description": "POC. A line's edge feather, 0 to 100: the coverage ramp across the stroke edge is this many hundredths of a pixel wide, 100 the exact one-pixel coverage, 50 half a pixel, 0 off. A line with it set draws exact edges while it moves. Without the key the host's default applies; see SPEC.md section 5.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
         "fill-glow-at": {
           "description": "Where a `fill-glow` light is brightest down its box: this percentage (default 50, the centre) of the box's height from its top, centred across. The light reaches the box's top above this point and its bottom below it, so 88 is a ray standing on its foot. Read with `fill-glow`, on a node and on a `box` in a `shapes` group; not stated at its default. SPEC.md section 5.",
           "type": "integer",
@@ -1047,6 +1053,9 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        },
+        "poc-line-feather": {
+          "$ref": "#/$defs/style/properties/poc-line-feather"
         },
         "fill-glow-at": {
           "$ref": "#/$defs/style/properties/fill-glow-at"
