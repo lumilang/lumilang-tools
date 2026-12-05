@@ -63,6 +63,7 @@ jobs:
       - run: node packages/lumilangcheck/test_paint.mjs
       - run: node packages/lumilangcheck/test_paint_on_node.mjs
       - run: node packages/lumilangcheck/test_lights.mjs
+      - run: node packages/lumilangcheck/test_shape_opacity.mjs
       - run: node packages/lumilangcheck/test_shadow.mjs
       - run: node packages/lumilangcheck/test_widget_depth.mjs
       - run: node packages/lumilangcheck/test_hangs.mjs

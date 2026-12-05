@@ -126,6 +126,7 @@ function* boundExprs(node) {
   const sites = [...BOUND.map((k) => [[k], "", node[k]]),
     ...(Array.isArray(node.text) ? node.text.map((part, i) => [["text", i], `.text[${i}]`, part]) : []),   /* a text list's parts, UI-132 */
     ...classConditions(node.class).map(([cond, segs]) => [["class", ...segs], ".class", cond]),
+    ...(isObj(node.style) ? [[["style", "opacity"], ".style.opacity", node.style.opacity]] : []),   /* a shape's own fade, UI-50 */
     ...Object.entries(node.type === "shapes" && isObj(node.binding) ? node.binding : {})
       .map(([name, entry]) => [["binding", name], `.binding.${name}`, entry])];
   for (const [i, en] of (Array.isArray(node.while) ? node.while : []).entries()) sites.push([["while", i], `.while[${i}]`, en]);
