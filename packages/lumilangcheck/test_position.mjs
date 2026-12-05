@@ -114,7 +114,7 @@ const says = (f) => `${f.message}. ${f.fix}`;
   same(found(box([label({ angle: 30 })])).map((f) => f.fix), ["To place by angle, write `at`: {radius, angle}, radius 0 to 50"], "angle on a label");
   same(found(box([line({ angle: 30 })])).map((f) => f.fix), ["Write `rotate`: degrees clockwise about the shape's centre"], "angle on a line is rotate");
   same(found(box([line({ rotation: 30 })])).map((f) => f.fix), ["Write `rotate`: degrees clockwise about the shape's centre"], "rotation on a line is rotate");
-  same(found(box([label({ rotation: 30 })])).map((f) => f.fix), ["Only a line or a polygon takes `rotate`"], "rotation on a label");
+  same(found(box([label({ rotation: 30 })])).map((f) => f.fix), ["Only a line, a polygon or a path takes `rotate`"], "rotation on a label");
   ok([line({ angle: 30 }), line({ rotation: 30 }), label({ rotation: 30 })].every((node) => found(box([node])).every((f) => !f.fix_ops)), "none of them is renamed: that is for the safe renames, not this change");
   for (const [written, fix] of [
     [{ r: 40, angle: 90 }, "Write `radius` for `r` (0 to 50)"],

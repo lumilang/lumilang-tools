@@ -31,6 +31,8 @@ assert.match(refused({ d: "M401 1 L2 2" })[0], /point 401 lies over four views f
 assert.deepEqual(refused({ d: "M399 1 L2 2" }), [], "a point within four views");
 assert.match(refused({ d: "M1 1 L2 2", "fill-rule": "evenodd" })[0], /Did you mean "even-odd"/);
 assert.match(refused({ d: "M1 1 L2 2", points: [[0, 0]] })[0], /`points` is not a property of a path/);
-assert.match(refused({ d: "M1 1 L2 2", rotate: 30 })[0], /`rotate` is not a property of a path/);
+assert.deepEqual(refused({ d: "M1 1 L2 2", rotate: 30 }), [], "a turned path");
+assert.deepEqual(refused({ d: "M1 1 L2 2", rotate: { $: "spin", ease: { duration: 300 } } }), [], "a bound, eased turn");
+assert.match(refused({ d: "M1 1 L2 2", rotate: "thirty" })[0], /rotate/, "a turn that is no number, binding or expr");
 assert.ok(check(doc([{ type: "path", class: "ink", d: "M0 0 L1 1 L0 1 Z" }]), {}).every((f) => f.rule !== "line"), "a path's class counts as a shape class");
 console.log("test_shapes_path: ok");

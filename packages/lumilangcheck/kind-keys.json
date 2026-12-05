@@ -87,7 +87,7 @@
   },
   "shapes/path": {
    "class": ["d", "fill-color", "height", "opacity", "width"],
-   "node": ["anchor", "at", "d", "fill-rule", "height", "hidden", "view", "width"],
+   "node": ["anchor", "at", "d", "fill-rule", "height", "hidden", "rotate", "view", "width"],
    "when": ["height", "width"]
   },
   "shapes/polygon": {
