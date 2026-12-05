@@ -9,8 +9,7 @@ export const ICON_STORE_KEYS = ["bytes", "pinned_bytes", "max_icon", "format", "
 /** An A8 24x24 icon with its 12-byte header: what a provider name costs when no index says. */
 export const ASSUMED_ICON_BYTES = 588;
 
-/** A picture the panel gets by name: a link it fetches, or `live:<name>` the host fills. @req FMT-33 */
-export const isLink = (s) => /^(https?:\/\/|live:.)/.test(s);
+export const isLink = (s) => /^https?:\/\//.test(s);
 /** A `src` string that is neither a link nor a `sha256:` hash names an icon. */
 export const isIconName = (s) => typeof s === "string" && !isLink(s) && !s.startsWith("sha256:");
 

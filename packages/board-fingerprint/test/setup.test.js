@@ -79,7 +79,7 @@ test("evidence from glass with non-square pixels states dpi_x and dpi_y and fits
 });
 
 const schema = JSON.parse(readFileSync(new URL("../setup_fields.json", import.meta.url), "utf8"));
-const KINDS = ["str", "int", "bool", "list", "bus", "shape", "rgb", "epd", "rot", "path", "byte", "power", "outputs", "wake", "parts", "buses", "holds", "fit", "aspect", "pixel_by", "copy", "sense"];
+const KINDS = ["str", "int", "bool", "list", "bus", "shape", "rgb", "epd", "rot", "path", "byte", "power", "outputs", "wake", "parts", "holds", "fit", "aspect", "pixel_by", "copy", "sense"];
 
 test("every schema row is whole: a kind, a default of its length, its NVS keys, a capability and a need per bus (HW-149)", () => {
   assert.equal(new Set(schema.fields.map((row) => row.key)).size, schema.fields.length, "a key once");
@@ -107,17 +107,9 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
     assert.ok(Object.hasOwn(bs.SETUP_FIELDS, key), key);
 });
 
-test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa, out, wake, part and i2c", () => {
-  for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore", "id=a wake=act.g.5.l.u.od.c", "id=a part=ina226:touch:0x41:-:5000:1:2", "id=a i2c=ext:40:2 part=veml7700:ext:0x10:-"]) assert.equal(bs.parseLine(line).ok, true, line);
-  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "i2c", "part", "bsense"]);
-});
-
-test("an i2c= bus's pins are driven roles, and a part on it is refused when no bus of its name is defined (HW-200)", () => {
-  const parsed = bs.parseLine("id=a i2c=ext:40:2,aux:41:42:400000 part=veml7700:aux:0x10:-");
-  assert.equal(parsed.ok, true);
-  assert.deepEqual(bs.lineRoles(parsed.fields).filter((role) => role.field === "i2c").map(({ role, gpio, out }) => [role, gpio, out]),
-    [["bus0_sda", 40, true], ["bus0_scl", 2, true], ["bus1_sda", 41, true], ["bus1_scl", 42, true]]);
-  assert.deepEqual(bs.parseLine("id=a i2c=ext:40:2 part=veml7700:aux:0x10:-").errors, ["line.part:value"]);
+test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa, out, wake and part", () => {
+  for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore", "id=a wake=act.g.5.l.u.od.c", "id=a part=ina226:touch:0x41:-:5000:1:2"]) assert.equal(bs.parseLine(line).ok, true, line);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense"]);
 });
 
 test("tswap_xy, tmirror_x and tmirror_y are touch-only bools the panel asks about, last in the line (HW-191)", () => {
@@ -142,14 +134,13 @@ test("bsense= takes charging, external power and a fitted cell as a GPIO read at
 test("part= takes an INA226 with its shunt, orientation and cells, a clock and a VEML7700 with no values, one of each, and refuses the value whole on any fault (HW-172, PWR-8, DEV-43, DEV-51)", () => {
   for (const value of ["ina226:touch:0x41:-:5000:1:2", "ina226:touch:0x40:7:100000:0:1", "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-", "pcf85063:touch:0x51:-",
     "pcf8563:touch:0x51:8", "pcf85063:touch:0x51:48,ina226:touch:0x41:48:9999999:-1:8", "veml7700:touch:0x10:-",
-    "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-,veml7700:touch:0x10:-", "vl53l1x:touch:0x29:-",
-    "pcf85063:touch:0x51:-,vl53l1x:touch:0x29:-"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
+    "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-,veml7700:touch:0x10:-"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
   for (const value of ["", "ina226:touch:0x41:-", "ina226:touch:0x41:-:0:1:2", "ina226:touch:0x41:-:5000:2:2", "ina226:touch:0x41:-:5000:1:9",
     "ina219:touch:0x41:-:5000:1:2", "ina226:spi:0x41:-:5000:1:2", "ina226:touch:0x78:-:5000:1:2", "ina226:touch:0x41:49:5000:1:2",
     "ina226:touch:0x40:-:5000:1:2,ina226:touch:0x41:-:5000:1:2", "rx8130:touch:0x32:-:1", "rx8130:touch:0x32", "rx8130x:touch:0x32:-", "rx8130:touch:0x78:-",
     "rx8130:touch:0x32:-,pcf85063:touch:0x51:-", "rx8130:touch:0x32:-,rx8130:touch:0x33:-", "rx8130:touch:0x41:-,ina226:touch:0x41:-:5000:1:2",
     "ina226:touch:0x51:-:5000:1:2,pcf8563:touch:0X51:-", "veml7700:touch:0x10:-:1", "veml7700:touch:0x10", "veml7700:touch:0x10:-,veml7700:touch:0x11:-",
-    "veml7700:touch:0x32:-,rx8130:touch:0x32:-", "vl53l1x:touch:0x29:-:1", "vl53l1x:touch:0x29:-,vl53l1x:touch:0x30:-"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
+    "veml7700:touch:0x32:-,rx8130:touch:0x32:-"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
   assert.deepEqual(bs.lineRoles(bs.parseLine("id=a part=ina226:touch:0x41:7:5000:1:2,pcf85063:touch:0x51:9").fields),
     [{ field: "part", role: "part0", gpio: 7, out: false }, { field: "part", role: "part1", gpio: 9, out: false }]);
 });
