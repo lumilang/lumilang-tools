@@ -669,10 +669,20 @@
           "$ref": "#/$defs/font"
         },
         "opacity": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100,
-          "description": "Opacity, a percentage: 0 is invisible, 100 opaque."
+          "description": "Opacity, a percentage: 0 is invisible, 100 opaque. On a shape in a `shapes` group (box, path, polygon, line, label) it may also be a value string, a `$` binding or an `expr` reading state, globals, `g.uptime`, `i` or `as`, either binding arm admitting `ease`: clamped to 0-100, it replaces the class's opacity and multiplies the group's (UI-50). Anywhere else, and in a class, it is a fixed number.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "$ref": "#/$defs/binding"
+            },
+            {
+              "$ref": "#/$defs/expr_binding"
+            }
+          ]
         },
         "arc-color": {
           "description": "An arc's LIT stroke - the part its `value` has swept. Read on an `arc` and ignored on every other node, which the report names. SPEC.md section 5.",

@@ -2354,7 +2354,29 @@ export function checkShapes(doc, problems) {
       }
     }
     if (scope.inShapes) checkShapeClasses(doc, path, n, problems);
+    checkBoundOpacity(doc, path, n, scope, problems);
   }
+  for (const [name, body] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
+    if (!name.endsWith("/style") && isObj(body) && readsValue(body.opacity)) {   /* a node's own style is checked where it stands */
+      problems.push(err("schema", here(`classes/${name}`, { property: ["opacity"] }), `the class '${name}' reads state in \`opacity\``,
+        "a class's opacity is a fixed number, so the document is refused", "Write the number in the class, or bind `opacity` on each shape that fades", { ref: "UI-50" }));
+    }
+  }
+}
+
+/* The kinds that read their own bound `opacity`: a shapes child's, not a camera group's item. @req UI-50 */
+const FADING_SHAPES = new Set(["box", "path", "polygon", "line", "label"]);
+
+/* A value that reads: a binding, or a value string before it is read as one. */
+const readsValue = (value) => isObj(value) || (typeof value === "string" && value.includes("{"));
+
+function checkBoundOpacity(doc, path, n, scope, problems) {
+  const own = doc.classes?.[`${path}/style`];   /* a node's own style, as inlineAsClasses() keeps it */
+  if (!isObj(own) || !readsValue(own.opacity)) return;
+  if (scope.inShapes && FADING_SHAPES.has(n.type) && !("position" in n)) return;
+  problems.push(err("schema", here(path, { property: ["style", "opacity"] }), "`opacity` reads state off a shape in a `shapes` group",
+    "only a shape in a group fades by a value, so the document is refused",
+    "Write the number itself, or use a `while` look to fade a widget", { ref: "UI-50" }));
 }
 
 // --- what a kind reads (display-fleet FMT-24) ----------------------------------
