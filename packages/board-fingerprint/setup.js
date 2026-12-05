@@ -2,7 +2,7 @@
 // the setup line's fields, the `obs/1` observation vocabulary, the rule table from observations to the next line,
 // the touch test's raw evidence (HW-75) and the touch transform it implies. No dependencies; python/board_setup.py
 // is its twin and both are held to vectors/{setup_line,compose_line,observations,setup_rules,touch_evidence,touch_fit}.json.
-// @req SRV-35 @req SRV-36 @req HW-75 @req SRV-89 @req HW-149 @req HW-200
+// @req SRV-35 @req SRV-36 @req HW-75 @req SRV-89 @req HW-149
 import { secretKey } from "./index.js";
 import SCHEMA from "./setup_fields.json" with { type: "json" };
 
@@ -57,31 +57,16 @@ const wakeOk = (v) => v.length <= 96 && v.split(",").length <= 8 && v.split(",")
   && new Set(wakeParts(v, 0)).size === v.split(",").length && new Set(wakePins(v)).size === wakePins(v).length;
 /** An I2C address 0x08-0x77, as part= and exhold= write it. */
 const ADDRESS = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7])";
-/** A bus as part= and i2c= name it: 1-5 lower-case letters or digits, a letter first; `touch` is the line's tsda/tscl. */
-const BUS_NAME = "[a-z][a-z0-9]{0,4}";
-/** panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each address once on its bus;
- * bus touch or a name i2c= defines (partBusesDefined), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks and the light sensor take none. */
-const PART_HEAD = `${BUS_NAME}:${ADDRESS}:(?:${PIN}|-)`;
-const PART = new RegExp(`^(?:ina226:${PART_HEAD}:[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700|vl53l1x):${PART_HEAD})$`);
-const PART_PURPOSE = { ina226: "power monitor", rx8130: "clock", pcf85063: "clock", pcf8563: "clock", veml7700: "light sensor", vl53l1x: "distance sensor" };
+/** panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each bus address once;
+ * bus touch (the line's tsda/tscl), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks and the light sensor take none. */
+const PART_HEAD = `touch:${ADDRESS}:(?:${PIN}|-)`;
+const PART = new RegExp(`^(?:ina226:${PART_HEAD}:[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700):${PART_HEAD})$`);
+const PART_PURPOSE = { ina226: "power monitor", rx8130: "clock", pcf85063: "clock", pcf8563: "clock", veml7700: "light sensor" };
 const partPins = (/** @type {string} */ value) => value.split(",").map((item) => item.split(":")[3]).filter((pin) => pin !== "-");
 const partsOk = (v) => {
   const items = v.split(",");
   return items.every((item) => PART.test(item)) && new Set(items.map((item) => PART_PURPOSE[item.split(":")[0]])).size === items.length
     && new Set(items.map((item) => item.toLowerCase().split(":").slice(1, 3).join(":"))).size === items.length;
-};
-/** panel_setup.c's i2c= (board_io_part_buses_parse): 1-2 `name:sda:scl[:hz]`, a name not touch, GPIO 0-48, 10000-400000 Hz; each name and each pin once. */
-const BUS = new RegExp(`^${BUS_NAME}:${PIN}:${PIN}(?::[1-9][0-9]{4,5})?$`);
-const busPins = (/** @type {string} */ value) => value.split(",").flatMap((item) => item.split(":").slice(1, 3));
-const busesOk = (/** @type {string} */ v) => {
-  const items = v.split(",");
-  return items.length <= 2 && items.every((item) => BUS.test(item) && !item.startsWith("touch:") && (item.split(":").length < 4 || (toInt(item.split(":")[3]) >= 10000 && toInt(item.split(":")[3]) <= 400000)))
-    && new Set(items.map((item) => item.split(":")[0])).size === items.length && new Set(busPins(v)).size === busPins(v).length;
-};
-/** Every bus a parsed part= names is touch or one the parsed i2c= defines (board_io_part_buses_defined). */
-const partBusesDefined = (/** @type {string} */ parts, /** @type {string | undefined} */ buses) => {
-  const defined = new Set(buses ? buses.split(",").map((item) => item.split(":")[0]) : []);
-  return parts.split(",").every((item) => item.split(":")[1] === "touch" || defined.has(item.split(":")[1]));
 };
 /** panel_setup.c's bsense= (board_io_sense_parse): charging, external power and a fitted cell in that order, 1-3 items, each `G:L` (GPIO 0-48 read at
  * level 0 or 1), `current_sign` (the power monitor's current) or `-` (not read), not all `-`. */
@@ -91,7 +76,7 @@ const senseOk = (/** @type {string} */ v) => SENSE.test(v) && v.split(",").some(
 const sensePins = (/** @type {string} */ value) => value.split(",").filter((item) => item.includes(":")).map((item) => item.split(":")[0]);
 const firstPins = (/** @type {string} */ value) => value.split(",").map((item) => item.split(":")[0]);
 /** A pin field's GPIO texts, by key; every other pin field names its pin first in each item. */
-const PIN_TEXTS = new Map([["out", outputPins], ["part", partPins], ["i2c", busPins], ["wake", wakePins], ["bsense", sensePins]]);
+const PIN_TEXTS = new Map([["out", outputPins], ["part", partPins], ["wake", wakePins], ["bsense", sensePins]]);
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
 const HOLD = `${ADDRESS}:(?:[0-9]|1[0-5]):[01]`;
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
@@ -114,7 +99,6 @@ function valueOk(row, value) {
     case "outputs": return outputsOk(value);
     case "wake": return wakeOk(value);
     case "parts": return partsOk(value);
-    case "buses": return busesOk(value);
     case "fit": return fitOk(value);
     case "holds": return holdsOk(value);
     case "sense": return senseOk(value);
@@ -148,7 +132,6 @@ export function parseLine(line, pins = null) {
     else fields[key] = value;
   }
   if (!fields.id || !BOARD.test(fields.id) || fields.id.length >= SETUP_FIELDS.id.size) errors.push("line.id:required");
-  if (fields.part && !partBusesDefined(fields.part, fields.i2c)) errors.push("line.part:value");
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
@@ -180,13 +163,11 @@ const OUTPUT_ROLES = range("output", 4).flatMap((name) => [name, `${name}_red`, 
 const WAKE_ROLES = range("wake", 8);
 /** part= interrupt pins are read, never driven. */
 const PART_ROLES = range("part", 4);
-/** An i2c= bus's two lines; open drain, so driven. */
-const BUS_ROLES = range("bus", 2).flatMap((name) => [`${name}_sda`, `${name}_scl`]);
 /** Roles the panel only reads; every other role is driven by the chip. */
 const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
-  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES, ...PART_ROLES, ...BUS_ROLES, ...SENSE_ROLES])]);
+  ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES])]);
 
 /**
  * What each GPIO of a parsed line's fields does: [{field, role, gpio, out}] in field order, `-1` left out; `data` counts to `dw`.
@@ -211,7 +192,6 @@ export function lineRoles(fields) {
   list("pwr").forEach((v, i) => add("pwr", `power${i}`, v.split(":")[0]));
   if (Object.hasOwn(fields, "wake")) wakeParts(fields.wake, 2).forEach((pin, i) => { if (pin !== "-") add("wake", `wake${i}`, pin); });
   list("part").forEach((item, i) => { if (item.split(":")[3] !== "-") add("part", `part${i}`, item.split(":")[3]); });
-  list("i2c").forEach((item, i) => { add("i2c", `bus${i}_sda`, item.split(":")[1]); add("i2c", `bus${i}_scl`, item.split(":")[2]); });
   list("bsense").forEach((item, i) => { if (item.includes(":")) add("bsense", SENSE_ROLES[i], item.split(":")[0]); });
   list("out").forEach((item, i) => {
     const [kind, ...rest] = item.split(":");

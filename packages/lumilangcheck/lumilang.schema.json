@@ -280,10 +280,10 @@
       }
     },
     "image_src": {
-      "description": "Where an image's pixels come from: an icon name (a built-in the manifest's `images` names, a pushed icon or one the `icons.provider` serves), an `http(s)://` link, `live:<name>` (a picture the panel keeps filling, such as `live:camera`), one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5. A pick, `{\"$\": \"on\", \"then\": \"lamp_on\", \"else\": \"lamp_off\"}`, names a built-in per branch; a flip, like a bound built-in changing, fades through on the one image (UI-66).",
+      "description": "Where an image's pixels come from: an icon name (a built-in the manifest's `images` names, a pushed icon or one the `icons.provider` serves), an `http(s)://` link, one LVGL binary image inline as base64 `data`, a server-delivered image by content hash, or a binding to any of these. SPEC.md section 5. A pick, `{\"$\": \"on\", \"then\": \"lamp_on\", \"else\": \"lamp_off\"}`, names a built-in per branch; a flip, like a bound built-in changing, fades through on the one image (UI-66).",
       "oneOf": [
         {
-          "description": "An icon name, an `http(s)://` link the panel fetches (PLG-95), `live:<name>` or `sha256:<64 hex>`; lumilangcheck checks which.",
+          "description": "An icon name, an `http(s)://` link the panel fetches (PLG-95) or `sha256:<64 hex>`; lumilangcheck checks which.",
           "type": "string",
           "minLength": 1,
           "maxLength": 512
@@ -561,12 +561,6 @@
         },
         "fill-blur": {
           "description": "Softens `fill-pattern`'s own edge: this percentage (default 0, off) of a mark's own period is a linear fade straddling each edge instead of a hard step, for `lines`, `grid`, `rings` and `spokes` (their edges all run through the same function); `streaks` has no edge to soften and `dots` and `dither` keep theirs (not yet reached). The cheap stand-in for a real per-pixel blur, which a procedural kernel with no neighbour-pixel access cannot afford (research/arc-glow-options.md). Needs `fill-pattern`. SPEC.md section 5.",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100
-        },
-        "poc-line-feather": {
-          "description": "POC. A line's edge feather, 0 to 100: the coverage ramp across the stroke edge is this many hundredths of a pixel wide, 100 the exact one-pixel coverage, 50 half a pixel, 0 off. A line with it set draws exact edges while it moves. Without the key the host's default applies; see SPEC.md section 5.",
           "type": "integer",
           "minimum": 0,
           "maximum": 100
@@ -1063,9 +1057,6 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
-        },
-        "poc-line-feather": {
-          "$ref": "#/$defs/style/properties/poc-line-feather"
         },
         "fill-glow-at": {
           "$ref": "#/$defs/style/properties/fill-glow-at"
