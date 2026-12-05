@@ -5829,7 +5829,7 @@
       }
     },
     "rotate": {
-      "description": "Turns every point clockwise about the centre of the node's own box, in degrees (UI-50): a number, computed once at build; a `$` binding; or an `expr` (the bound-`height` grammar and rules, `i`/`total` inside a `repeat` node). Either binding arm may carry `ease`. Read on a `line` carrying `points` and on a `polygon`.",
+      "description": "Turns every point clockwise about the centre of the node's own box, in degrees (UI-50): a number, computed once at build; a `$` binding; or an `expr` (the bound-`height` grammar and rules, `i`/`total` inside a `repeat` node). Either binding arm may carry `ease`. Read on a `line` carrying `points`, on a `polygon` and on a `path`, each turned about its own box's centre.",
       "oneOf": [
         {
           "type": "number"
@@ -6918,7 +6918,7 @@
       }
     },
     "shape_path": {
-      "description": "A filled vector outline (UI-59): `d` holds absolute M, L, C and Z commands in `view` units, several contours allowed, filled by `fill-rule`; the panel cuts its curves at the size it draws. At most 255 commands.",
+      "description": "A filled vector outline (UI-59): `d` holds absolute M, L, C and Z commands in `view` units, several contours allowed, filled by `fill-rule`; the panel cuts its curves at the size it draws. At most 255 commands. `rotate` turns it as a polygon.",
       "type": "object",
       "required": [
         "d"
@@ -6930,6 +6930,9 @@
         },
         "at": {
           "$ref": "#/$defs/at"
+        },
+        "rotate": {
+          "$ref": "#/$defs/rotate"
         },
         "anchor": {
           "description": "The point of this shape's own box, `[x, y]` each in percent of its size (default `[50, 50]`, its centre; a value string may read the group's `w` and `h` in px), that sits on `at`: `[50, 0]` hangs a number's top from a tick's end. An anchored `at` past 0..100 is not held at the edge, so a shape may stand outside its group.",
