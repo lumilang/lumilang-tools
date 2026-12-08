@@ -2844,7 +2844,9 @@ function checkLineStyleRefs(doc, problems) {
   }
 }
 
-const LUMILANG_POINTS_MAX_EXPANDED = 16;
+const LUMILANG_POINTS_MAX_EXPANDED = 256;
+/** lumilang_shadow_math.h's SHADOW_POINTS_MAX: a polygon past it casts no shadow. */
+const SHADOW_POINTS_MAX = 16;
 
 function linePtItemCount(item) {
   if (Object.keys(positionCoords(item)).length) return 1;
@@ -3137,6 +3139,8 @@ export function checkShadow(doc, problems) {
         problems.push(err("shadow", at, "this line draws `ticks` and states a shadow", "the marks are many strokes and cast none, so the document is refused", "Draw each mark as its own line with a shadow, or drop the shadow"));
       } else if (n.type === "line" && "points" in n && total > 2) {
         problems.push(err("shadow", at, `this line of ${total} points states a shadow`, "only a line of two points has one (its capsule), so the document is refused", "Cast it from a polygon, or from two-point lines"));
+      } else if (n.type === "polygon" && total > SHADOW_POINTS_MAX) {
+        problems.push(err("shadow", at, `this polygon of ${total} points states a shadow`, `a polygon casts one from ${SHADOW_POINTS_MAX} points at most, so the document is refused`, `Cast it from a polygon of ${SHADOW_POINTS_MAX} points or fewer under this one`));
       } else if (n.type === "polygon" && Array.isArray(n.points) && !convexLiteral(n.points)) {
         problems.push(info("shadow", at, "this polygon is not convex", "its shadow follows the convex hull of its points", "Split it into convex polygons to shadow each"));
       }
