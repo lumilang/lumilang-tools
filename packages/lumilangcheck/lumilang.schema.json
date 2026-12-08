@@ -1731,10 +1731,18 @@
           "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
+        "refreshing": {
+          "description": "While true, a pull of this scroller (on.pull) does nothing: the server's refresh is under way. A flag like `disabled`, read at the lift; it draws nothing.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "pull": {
+              "$ref": "#/$defs/action",
+              "description": "On a scroller that does not snap: the lift of a drag that pulled the content past its start by 5 mm (a quarter of 20 mm of finger), or an eighth of the view if less; once per pull, never while `refreshing` is true. The scroller gives past its ends as `overscroll: bounce` does. An image built without the scroll option never pulls."
+            },
             "tap": {
               "$ref": "#/$defs/motion_action"
             },
@@ -1999,10 +2007,18 @@
           "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
+        "refreshing": {
+          "description": "While true, a pull of this scroller (on.pull) does nothing: the server's refresh is under way. A flag like `disabled`, read at the lift; it draws nothing.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "pull": {
+              "$ref": "#/$defs/action",
+              "description": "On a scroller that does not snap: the lift of a drag that pulled the content past its start by 5 mm (a quarter of 20 mm of finger), or an eighth of the view if less; once per pull, never while `refreshing` is true. The scroller gives past its ends as `overscroll: bounce` does. An image built without the scroll option never pulls."
+            },
             "tap": {
               "$ref": "#/$defs/motion_action"
             },
@@ -2273,10 +2289,18 @@
           "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
+        "refreshing": {
+          "description": "While true, a pull of this scroller (on.pull) does nothing: the server's refresh is under way. A flag like `disabled`, read at the lift; it draws nothing.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "pull": {
+              "$ref": "#/$defs/action",
+              "description": "On a scroller that does not snap: the lift of a drag that pulled the content past its start by 5 mm (a quarter of 20 mm of finger), or an eighth of the view if less; once per pull, never while `refreshing` is true. The scroller gives past its ends as `overscroll: bounce` does. An image built without the scroll option never pulls."
+            },
             "tap": {
               "$ref": "#/$defs/motion_action"
             },
@@ -3111,10 +3135,18 @@
           "description": "Whether the node is checked, a flag like `disabled`: while true a `{\"state\": \"checked\"}` entry of its `while` holds. Set by the document and its state only. A tap does not flip it: it reports the node's verb with `value` = the requested `!checked`, and the server's next state sets it. SPEC.md section 6.",
           "$ref": "#/$defs/flag"
         },
+        "refreshing": {
+          "description": "While true, a pull of this scroller (on.pull) does nothing: the server's refresh is under way. A flag like `disabled`, read at the lift; it draws nothing.",
+          "$ref": "#/$defs/flag"
+        },
         "on": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "pull": {
+              "$ref": "#/$defs/action",
+              "description": "On a scroller that does not snap: the lift of a drag that pulled the content past its start by 5 mm (a quarter of 20 mm of finger), or an eighth of the view if less; once per pull, never while `refreshing` is true. The scroller gives past its ends as `overscroll: bounce` does. An image built without the scroll option never pulls."
+            },
             "tap": {
               "$ref": "#/$defs/motion_action"
             },
