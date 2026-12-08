@@ -49,6 +49,12 @@ for (const [key, bad, says] of [["g.batt.level", 101, "outside 0 to 100"], ["g.b
   ["g.batt.present", true, "not a whole number"]]) {
   assert.deepEqual(errors(meter({ ...batteryDefaults, [key]: bad })).map((message) => message.includes(says)), [true], `${key}: ${JSON.stringify(bad)}`);
 }
+/* The Android app's screen keys (APP-12, APP-27): a wallpaper's declaration passes, and a panel that does not feed them warns. */
+const wallpaper = doc({ "g.screen.locked": 0, "g.screen.pages": 1, "g.screen.scroll": 0, "g.screen.page": 0, "g.screen.way": 0 },
+  { type: "box", id: "b", hidden: "{g.screen.scroll * g.screen.pages + g.screen.page + g.screen.way + g.screen.locked > 99}" });
+assert.deepEqual(errors(wallpaper), []);
+assert.ok(errors(doc({ "g.screen.scroll": 1.5 }, label("{g.screen.scroll}")))[0].includes("outside 0 to 1"));
+assert.ok(all(wallpaper, { manifest: { globals: [] } }).some((m) => m.startsWith("warning") && m.includes("does not supply 'g.screen.scroll'")));
 /* A number or string key's default is held to its type too; planted, as no shipped key has one. */
 globalsData.keys["g.test.ratio"] = { type: "number", min: 0, max: 1 };
 globalsData.keys["g.test.name"] = { type: "string" };
