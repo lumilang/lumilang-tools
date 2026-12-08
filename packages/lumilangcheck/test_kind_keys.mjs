@@ -40,6 +40,16 @@ const padded = [{ type: "slider", width: 120, height: 30, padding: "2mm", value:
 assert.deepEqual(check(doc(padded), {}).filter((finding) => finding.severity === "error").map(line), [],
   "a slider's and a bar's padding insets the fill, on the node and in its patch");
 
+// A scroller states `overscroll` as bounce or clamp, nothing else, and a label states none. @req UI-198
+const scroller = (extra) => ({ type: "col", id: "list", width: "fill", height: 100, scroll: "y", children: [{ type: "label", text: "a" }], ...extra });
+const errors = (node) => check(doc([node]), {}).filter((finding) => finding.severity === "error").map(line);
+assert.deepEqual(errors(scroller({ overscroll: "bounce" })), [], "a scrolling col may bounce");
+assert.deepEqual(errors(scroller({ overscroll: "clamp" })), [], "or clamp");
+assert.deepEqual(errors(scroller({ overscroll: "elastic" })),
+  ['root/0/overscroll: "elastic" is not a value this takes: the document is refused. Use one of "clamp", "bounce".'], "no other word");
+assert.deepEqual(errors({ type: "label", text: "a", overscroll: "bounce" }),
+  ["root/0/overscroll: `overscroll` is not a property of a label: the document is refused. Set `overscroll` on a box, a row, a col or a button."], "a label never scrolls");
+
 // In a class: a warning, and only when no node naming it reads the key (a class is shared by design).
 assert.deepEqual(refused(doc([arc({ class: "dial" })], { dial: { "arc-width": 6, align: "center" } })),
   ["style 'dial' sets `align`, which no arc naming it reads: it changes nothing on the panel. Remove `align`, or set it on a col or row."],

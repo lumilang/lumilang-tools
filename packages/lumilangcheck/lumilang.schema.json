@@ -864,6 +864,13 @@
             "child"
           ]
         },
+        "overscroll": {
+          "description": "For a scrolling container that does not snap: `bounce` gives past an end by a quarter of the finger's travel, returns on the lift and lets a flick coast; `clamp` (the default) stops at the ends and at the lift. An image built without the option clamps.",
+          "enum": [
+            "clamp",
+            "bounce"
+          ]
+        },
         "when": {
           "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, “Which value wins”.",
           "type": "object",
@@ -1310,6 +1317,13 @@
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
+          ]
+        },
+        "overscroll": {
+          "description": "For a scrolling container that does not snap: `bounce` gives past an end by a quarter of the finger's travel, returns on the lift and lets a flick coast; `clamp` (the default) stops at the ends and at the lift. An image built without the option clamps.",
+          "enum": [
+            "clamp",
+            "bounce"
           ]
         },
         "scale-color": {
@@ -1841,6 +1855,13 @@
             "child"
           ]
         },
+        "overscroll": {
+          "description": "For a scrolling container that does not snap: `bounce` gives past an end by a quarter of the finger's travel, returns on the lift and lets a flick coast; `clamp` (the default) stops at the ends and at the lift. An image built without the option clamps.",
+          "enum": [
+            "clamp",
+            "bounce"
+          ]
+        },
         "cache": {
           "description": "Draw this surface and everything inside it once into a copy in PSRAM, and blit that copy while nothing inside it changes: a still backdrop under scrolling or moving content then costs a copy, not a redraw. On a `shapes` group that reads `g.uptime`, the copy holds the shapes under its first moving one. Best effort: with no PSRAM to spare above its reserve, or nothing opaque under it, the surface draws as ever and the panel says why once. A change inside it redraws the copy once it rests.",
           "type": "boolean"
@@ -2100,6 +2121,13 @@
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
+          ]
+        },
+        "overscroll": {
+          "description": "For a scrolling container that does not snap: `bounce` gives past an end by a quarter of the finger's travel, returns on the lift and lets a flick coast; `clamp` (the default) stops at the ends and at the lift. An image built without the option clamps.",
+          "enum": [
+            "clamp",
+            "bounce"
           ]
         },
         "cache": {
@@ -2367,6 +2395,13 @@
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
+          ]
+        },
+        "overscroll": {
+          "description": "For a scrolling container that does not snap: `bounce` gives past an end by a quarter of the finger's travel, returns on the lift and lets a flick coast; `clamp` (the default) stops at the ends and at the lift. An image built without the option clamps.",
+          "enum": [
+            "clamp",
+            "bounce"
           ]
         },
         "cache": {
@@ -3170,6 +3205,13 @@
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
+          ]
+        },
+        "overscroll": {
+          "description": "For a scrolling container that does not snap: `bounce` gives past an end by a quarter of the finger's travel, returns on the lift and lets a flick coast; `clamp` (the default) stops at the ends and at the lift. An image built without the option clamps.",
+          "enum": [
+            "clamp",
+            "bounce"
           ]
         },
         "each": {
@@ -4927,6 +4969,13 @@
           "description": "For a scrolling container: settle on a child boundary when the finger lifts, one child per swipe, no momentum. A page of rooms that stops between two rooms is the failure this prevents.",
           "enum": [
             "child"
+          ]
+        },
+        "overscroll": {
+          "description": "For a scrolling container that does not snap: `bounce` gives past an end by a quarter of the finger's travel, returns on the lift and lets a flick coast; `clamp` (the default) stops at the ends and at the lift. An image built without the option clamps.",
+          "enum": [
+            "clamp",
+            "bounce"
           ]
         },
         "text-overflow": {
