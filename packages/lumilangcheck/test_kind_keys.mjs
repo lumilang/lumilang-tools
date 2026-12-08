@@ -50,6 +50,15 @@ assert.deepEqual(errors(scroller({ overscroll: "elastic" })),
 assert.deepEqual(errors({ type: "label", text: "a", overscroll: "bounce" }),
   ["root/0/overscroll: `overscroll` is not a property of a label: the document is refused. Set `overscroll` on a box, a row, a col or a button."], "a label never scrolls");
 
+// A scroller that does not snap may be pulled and say it is refreshing; any other node is refused. @req UI-207
+const pull = { emit: "rooms.scan" };
+assert.deepEqual(errors(scroller({ on: { pull }, refreshing: "{scan == 1}" })), [], "a scrolling col may be pulled");
+assert.deepEqual(errors({ type: "col", id: "still", width: "fill", height: 100, on: { pull }, children: [] }),
+  ["root/0: this on.pull is on a node that does not scroll: only a scroller that does not snap is pulled, so the document is refused. Put it on the scroller of the list, without `scroll-snap`."], "a col that does not scroll is never pulled");
+assert.deepEqual(errors(scroller({ "scroll-snap": "child", on: { pull } })),
+  ["root/0: this on.pull is on a node that snaps: only a scroller that does not snap is pulled, so the document is refused. Put it on the scroller of the list, without `scroll-snap`."], "a snapping scroller is never pulled");
+assert.equal(errors({ type: "label", text: "a", on: { pull } }).length > 0, true, "a label is never pulled");
+
 // In a class: a warning, and only when no node naming it reads the key (a class is shared by design).
 assert.deepEqual(refused(doc([arc({ class: "dial" })], { dial: { "arc-width": 6, align: "center" } })),
   ["style 'dial' sets `align`, which no arc naming it reads: it changes nothing on the panel. Remove `align`, or set it on a col or row."],

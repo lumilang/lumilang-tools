@@ -2486,6 +2486,12 @@ export function checkDeadValues(doc, problems) {
       problems.push(warn("lone-snap", here(path, { property: ["scroll-snap"] }), "this `scroll-snap` is on a node that does not scroll",
         "it settles nothing", "Give the node `scroll`, or remove `scroll-snap`"));
     }
+    const scrolls = "scroll" in n || [...nodeStyleNames(n)].some((name) => isObj(doc.classes?.[name]) && "scroll" in doc.classes[name]);
+    if (("pull" in (n.on || {}) || "refreshing" in n) && (!scrolls || "scroll-snap" in n)) {   // @req UI-207
+      problems.push(err("lone-pull", here(path, { property: "refreshing" in n && !("pull" in (n.on || {})) ? ["refreshing"] : ["on", "pull"] }),
+        `this ${"pull" in (n.on || {}) ? "on.pull" : "`refreshing`"} is on a node that ${scrolls ? "snaps" : "does not scroll"}`,
+        "only a scroller that does not snap is pulled, so the document is refused", "Put it on the scroller of the list, without `scroll-snap`"));
+    }
     for (const site of BOUND_SITES[n.type] || []) {
       const bound = site.reduce((value, part) => (isObj(value) ? value[part] : undefined), n);
       for (const end of isObj(bound) ? ["min", "max"] : []) {
@@ -3914,7 +3920,7 @@ export function checkWhileShape(doc, problems) {
 /** Every `on` key the schema names, by what starts it; `$`/`expr` or a key missing here makes a watcher. @req FMT-16 */
 export const TRIGGERS = {
   tap: "input", hold: "input", repeat: "input", change: "input", submit: "input", dismiss: "input", swipe: "input",
-  drag: "input", "drag-end": "input", "drag-cancel": "input", threshold: "input",
+  drag: "input", "drag-end": "input", "drag-cancel": "input", threshold: "input", pull: "input",
 };
 
 /** Only an input runs an action: one on a watcher could start itself again. Returns the paths it spoke for. @req FMT-16 */
