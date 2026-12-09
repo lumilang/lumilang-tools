@@ -1,0 +1,456 @@
+{
+ "_": "Surface (document pixels) at a dpi, the host's media sizes from media.json and a document's `media` -> the media names that apply, in cascade order (host first, then the document, as written). The engine, lumilangcheck and uicheck read this file in their tests (UI-209).",
+ "cases": [
+  {
+   "label": "widget-1x1 portrait",
+   "surface": [
+    57,
+    102
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short",
+    "narrow"
+   ]
+  },
+  {
+   "label": "widget-1x1 landscape",
+   "surface": [
+    127,
+    51
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short",
+    "narrow"
+   ]
+  },
+  {
+   "label": "widget-2x1 portrait",
+   "surface": [
+    130,
+    102
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short",
+    "narrow"
+   ]
+  },
+  {
+   "label": "widget-2x1 landscape",
+   "surface": [
+    269,
+    51
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short"
+   ]
+  },
+  {
+   "label": "widget-2x2 portrait",
+   "surface": [
+    130,
+    220
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "narrow"
+   ]
+  },
+  {
+   "label": "widget-2x2 landscape",
+   "surface": [
+    269,
+    117
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short"
+   ]
+  },
+  {
+   "label": "widget-3x2 portrait",
+   "surface": [
+    203,
+    220
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "narrow"
+   ]
+  },
+  {
+   "label": "widget-3x2 landscape",
+   "surface": [
+    412,
+    117
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short"
+   ]
+  },
+  {
+   "label": "widget-4x1 portrait",
+   "surface": [
+    276,
+    102
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short"
+   ]
+  },
+  {
+   "label": "widget-4x1 landscape",
+   "surface": [
+    554,
+    51
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short"
+   ]
+  },
+  {
+   "label": "widget-4x2 portrait",
+   "surface": [
+    276,
+    220
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": []
+  },
+  {
+   "label": "widget-4x2 landscape",
+   "surface": [
+    554,
+    117
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "short"
+   ]
+  },
+  {
+   "label": "widget-4x3 portrait",
+   "surface": [
+    276,
+    338
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "tall"
+   ]
+  },
+  {
+   "label": "widget-4x3 landscape",
+   "surface": [
+    554,
+    183
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": []
+  },
+  {
+   "label": "widget-4x4 portrait",
+   "surface": [
+    276,
+    456
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "tall"
+   ]
+  },
+  {
+   "label": "widget-4x4 landscape",
+   "surface": [
+    554,
+    249
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": []
+  },
+  {
+   "label": "widget-5x4 portrait",
+   "surface": [
+    349,
+    456
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": [
+    "tall"
+   ]
+  },
+  {
+   "label": "widget-5x4 landscape",
+   "surface": [
+    697,
+    249
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {},
+   "active": []
+  },
+  {
+   "label": "panel 480x480 at 160 dpi",
+   "surface": [
+    480,
+    480
+   ],
+   "dpi": 160,
+   "host": null,
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "square"
+   ]
+  },
+  {
+   "label": "panel 320x240 at 160 dpi",
+   "surface": [
+    320,
+    240
+   ],
+   "dpi": 160,
+   "host": null,
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "small-panel",
+    "square"
+   ]
+  },
+  {
+   "label": "panel 320x240 at 120 dpi",
+   "surface": [
+    320,
+    240
+   ],
+   "dpi": 120,
+   "host": null,
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "square"
+   ]
+  },
+  {
+   "label": "panel 466x466 at 326 dpi",
+   "surface": [
+    466,
+    466
+   ],
+   "dpi": 326,
+   "host": null,
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "small-panel",
+    "square"
+   ]
+  },
+  {
+   "label": "panel 100x100 at 160 dpi",
+   "surface": [
+    100,
+    100
+   ],
+   "dpi": 160,
+   "host": null,
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "tiny",
+    "small-panel"
+   ]
+  },
+  {
+   "label": "panel 249x139 at 160 dpi",
+   "surface": [
+    249,
+    139
+   ],
+   "dpi": 160,
+   "host": null,
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "small-panel"
+   ]
+  },
+  {
+   "label": "panel 250x140 at 160 dpi",
+   "surface": [
+    250,
+    140
+   ],
+   "dpi": 160,
+   "host": null,
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "small-panel"
+   ]
+  },
+  {
+   "label": "host and document together, document last",
+   "surface": [
+    100,
+    100
+   ],
+   "dpi": 160,
+   "host": "android-widget",
+   "media": {
+    "tiny": {
+     "max-width": 120,
+     "max-height": 120
+    },
+    "small-panel": {
+     "max-width": "60mm"
+    },
+    "square": {
+     "min-width": 200,
+     "max-width": 480,
+     "min-height": 200,
+     "max-height": 480
+    }
+   },
+   "active": [
+    "short",
+    "narrow",
+    "tiny",
+    "small-panel"
+   ]
+  }
+ ]
+}

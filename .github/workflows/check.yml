@@ -32,6 +32,7 @@ jobs:
       - run: node packages/lumilangcheck/test_storefetch.mjs
       - run: node packages/lumilangcheck/test_coords.mjs
       - run: node packages/lumilangcheck/test_caps.mjs
+      - run: node packages/lumilangcheck/test_media.mjs
       - run: node packages/lumilangcheck/test_points_cap.mjs
       - run: node packages/lumilangcheck/test_swipe.mjs
       - run: node packages/lumilangcheck/test_bind.mjs
