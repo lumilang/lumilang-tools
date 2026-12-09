@@ -29,11 +29,8 @@ init(lumilangSchema);
 // panel/main/luminode.h's, restated; test_lumilang.py holds the two equal.
 export const LUMINODE_MAX_DEPTH = 32;
 /** lumilang.h's LUMILANG_MAX_DEPTH: widget levels a build may nest, an instance one and its definition's root
- * another, as lumilang_budget.inc's cost_walk() counts them; the panel refuses deeper with F108 (DEV-21). */
+ * another, as the build's tree_add() counts them; the panel refuses deeper with F108 (DEV-21). */
 export const LUMILANG_MAX_DEPTH = 14;
-/** lumilang.h's LUMILANG_PAGE_KIDS_MAX: a parent that holds a page has at most this many children, pages or not; the panel
- * refuses a document with a parent over it, whole, at the parent's first page (F189, CAP-1). */
-export const LUMILANG_PAGE_KIDS_MAX = 128;
 export const MAX_ROUTES = routeData.max_routes;
 // panel/main/lumilang_shapes.inc's LUMILANG_SHAPES_MAX, restated; test_lumilang.py holds the two equal.
 export const SHAPES_MAX = 1024;
@@ -509,7 +506,7 @@ function deepestPath(value) {
   return best === null ? [] : [best, ...deepestPath(value[best])];
 }
 
-/** The widget depth cost_walk() counts: a node is a level, an instance a level and its definition's root
+/** The widget depth the build's tree_add() counts: a node is a level, an instance a level and its definition's root
  * another; a repeat's and an `each`'s first child are walked, a `shapes` group's children are not. */
 export function widgetDepth(doc) {
   const rootLevels = new Map();
@@ -538,26 +535,6 @@ function checkWidgetDepth(doc, problems) {
       "the panel refuses it and keeps the screen it has", "Flatten the tree; a component instance counts as two levels",
       { ref: "DEV-21" }));
   }
-}
-
-/* A parent that holds a page and has more than LUMILANG_PAGE_KIDS_MAX children, counted as lumilang_budget.inc's pages_crowded()
- * counts them: every child of the parent, a page or not. The parents are those cost_children() walks: a `repeat`'s children
- * are not a parent's, an `each` is walked at its first child alone, and a `shapes` group's children are drawn by it and
- * never walked. A page is pageOf()'s. The count is of the children and not of the pages: the panel's page walk asks every
- * sibling about every page. @req CAP-1 */
-function checkPageKids(doc, problems) {
-  const visit = (node, path, levels) => {
-    if (!isObj(node) || node.type === "shapes" || levels > 2 * LUMINODE_MAX_DEPTH) return;
-    const kids = Array.isArray(node.children) ? node.children : [];
-    const listed = isObj(node.each) && kids.length > 0;
-    if (node.type !== "repeat" && !listed && kids.length > LUMILANG_PAGE_KIDS_MAX && kids.some((kid) => pageOf(kid))) {
-      problems.push(err("page-kids", here(path), `a parent that holds a page has ${kids.length} children, more than the panel's ${LUMILANG_PAGE_KIDS_MAX}`,
-        "the panel refuses the document and keeps the screen it has", `Split the children across parents, or reduce them to ${LUMILANG_PAGE_KIDS_MAX} or fewer`,
-        { ref: "CAP-1", data: { children: kids.length, max: LUMILANG_PAGE_KIDS_MAX } }));
-    }
-    (listed ? kids.slice(0, 1) : kids).forEach((kid, i) => visit(kid, `${path}/${i}`, levels + 1));
-  };
-  for (const [path, root] of roots(doc)) visit(root, path, 0);
 }
 
 export function checkDepth(doc, problems) {
@@ -945,37 +922,15 @@ function eachWindow(node, classes = {}) {
   return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
 }
 
-/* LVGL pool a records build holds for any document, by pointer width: no widget (a widget is a
- * record in LumiLang's heap), a running ease charged apiece below. lumilang_budget.inc's LUMILANG_RECORDS_POOL_BYTES and lumilang.h's
- * LUMILANG_POOL_RESERVE, which lumilang/test_lumilangcheck.mjs holds these to. @req CAP-1 */
+/* LVGL pool a records build holds for any document, by pointer width: no widget (a widget is a record in LumiLang's heap).
+ * lumilang_budget.inc's LUMILANG_RECORDS_POOL_BYTES and lumilang.h's LUMILANG_POOL_RESERVE, which lumilang/test_lumilangcheck.mjs holds
+ * these to. @req CAP-1 */
 export const RECORDS_POOL_BYTES = { 4: 928, 8: 1504 };
 export const POOL_RESERVE = 2048;
 /* LVGL pool an `ease` holds while it sweeps, by pointer width: lv_anim_start()'s list node, lv_anim_t with two links and
- * the pool's block header. lumilang_budget.inc's LUMILANG_EASE_POOL_BYTES. @req CAP-1 @req UI-49 */
+ * the pool's block header; every one of EASE_SLOTS is kept for any document. lumilang_budget.inc's LUMILANG_EASE_POOL_BYTES.
+ * @req CAP-1 @req UI-49 */
 export const EASE_POOL_BYTES = { 4: 108, 8: 160 };
-
-const easedObject = (v) => isObj(v) && "ease" in v;
-
-/* A node's own eased values, as node_eases() counts them: any of its keys, each binding and `at` entry, a needle's value. */
-function nodeEases(node) {
-  let n = 0;
-  for (const [k, v] of Object.entries(node)) {
-    if (k === "binding" || k === "at") n += (Array.isArray(v) ? v : isObj(v) ? Object.values(v) : []).filter(easedObject).length;
-    else n += easedObject(k === "needle" && isObj(v) ? v.value : v) ? 1 : 0;
-  }
-  return n;
-}
-
-/* The values a node's subtree can sweep at once, as the device's cost walk counts them: once a repeat's copy and an
- * `each`'s charged item, on every page; checkBudget() holds the sum at EASE_SLOTS. */
-function sweeps(node, classes) {
-  if (!isObj(node)) return 0;
-  const kids = widgetChildren(node), c = nodeRepeatCount(node);
-  const below = () => kids.reduce((a, k) => a + sweeps(k, classes), 0);
-  if (c !== null) return c * (nodeEases(node) + below());
-  if ("each" in node && kids.length) return nodeEases(node) + eachWindow(node, classes) * sweeps(kids[0], classes);
-  return nodeEases(node) + below();
-}
 
 const states = (o, key, want) => !!o && (want(o[key]) || Object.values(o.when || {}).some((p) => p && want(p[key])));
 const SHADOW_KEYS = ["shadow-x", "shadow-y", "shadow-blur", "shadow-spread", "shadow-color", "shadow-opacity"];
@@ -1005,7 +960,7 @@ export function pageOf(node) {
   return m ? { key: m[1], n: Number(m[2]) } : null;
 }
 
-/* Children as cost_children() counts them: a run of pages on one KEY counts its page with the most widgets, or every page
+/* Children counted against the records' limit: a run of pages on one KEY counts its page with the most widgets, or every page
  * when two share an N; any other child its own. */
 function costKids(kids, classes) {
   let nodes = 0;
@@ -1019,8 +974,8 @@ function costKids(kids, classes) {
   return nodes;
 }
 
-/* A node's widgets, as the device's cost_walk() counts them (an instance as its definition in its own scope, which is
- * what the expanded document holds); a button or an arc with `text` is two. */
+/* A node's widgets, counted against the records' limit (an instance as its definition in its own scope, which is what
+ * the expanded document holds); a button or an arc with `text` is two. */
 function cost(node, classes) {
   const kids = widgetChildren(node);
   const c = nodeRepeatCount(node);
@@ -1034,24 +989,27 @@ export function countNodes(node) {
   return cost(node, {});
 }
 
-/* The records' widgets against the panel's ceiling, and the records' pool charge with the sweeps its eases can run at once
- * against its free pool. LumiLang's heap is the panel's to refuse (F110); no charge for it here yet. @req CAP-1 */
+/* The pool every load must find free, the same for any document: the records' own blocks, every ease slot sweeping and
+ * the reserve. lumilang_budget.inc's LUMILANG_LOAD_POOL_BYTES; the panel refuses a load short of it with F241. @req CAP-1 */
+export const loadPoolBytes = (pointerBytes) => {
+  const width = pointerBytes === 8 ? 8 : 4;
+  return RECORDS_POOL_BYTES[width] + EASE_SLOTS * EASE_POOL_BYTES[width] + POOL_RESERVE;
+};
+
+/* What is statically knowable of a load: its widgets against the records' limit, and the panel's pool against the fixed
+ * figure every load needs. LumiLang's heap is the panel's to refuse as it builds (F110); no document is costed. @req CAP-1 */
 export function checkBudget(doc, man, problems) {
   const classes = doc.classes || {};
-  let nodes = 3 * (doc.layers || []).length, eases = 0;
-  for (const [, r] of roots(doc)) {
-    nodes += cost(r, classes);
-    eases += sweeps(r, classes);
-  }
+  let nodes = 3 * (doc.layers || []).length;
+  for (const [, r] of roots(doc)) nodes += cost(r, classes);
   const limit = man.max_nodes;
   if (limit && nodes > limit) {
     problems.push(err("budget", here("root"), `the document has ${nodes} widgets, past this panel's ${limit}`,
       "the document is refused", `Cut ${nodes - limit} widgets, or use a repeat or a list`, { ref: "CAP-1" }));
   }
-  const pool = man.pool_bytes, width = man.pointer_bytes === 8 ? 8 : 4;
-  const bytes = RECORDS_POOL_BYTES[width] + Math.min(eases, EASE_SLOTS) * EASE_POOL_BYTES[width];
-  if (pool && bytes + POOL_RESERVE > pool) {
-    problems.push(err("budget", here("root"), `the screen needs ${bytes} B of the panel's drawing memory; this panel has ${Math.max(0, pool - POOL_RESERVE)} B of it`,
+  const pool = man.pool_bytes, bytes = loadPoolBytes(man.pointer_bytes);
+  if (pool && bytes > pool) {
+    problems.push(err("budget", here("root"), `a load needs ${bytes} B of the panel's drawing memory; this panel has ${pool} B of it`,
       "the document is refused", "Send it to a panel with more drawing memory", { ref: "CAP-1", data: { bytes, pool } }));
   }
 }
@@ -4928,7 +4886,6 @@ function checkRaw(written, opts = {}) {
   const doc = inlineAsClasses(written);
   checkDepth(doc, problems);
   if (!opts.expanded) checkWidgetDepth(doc, problems);
-  checkPageKids(doc, problems);
   checkIds(doc, problems);
   checkAbsolute(doc, problems);
   checkArc(doc, problems);
