@@ -1,5 +1,5 @@
-/* A document's widgets nest at most LUMILANG_MAX_DEPTH deep, an instance counting a level, as lumilang_budget.inc's
- * cost_walk() counts them: deeper is a `depth` error, F108 on the panel (DEV-21). display-fleet's
+/* A document's widgets nest at most LUMILANG_MAX_DEPTH deep, an instance counting a level, as the build's
+ * tree_add() counts them: deeper is a `depth` error, F108 on the panel (DEV-21). display-fleet's
  * test_lumilang_scope.py holds this count to the C on every document there.
  * `node packages/lumilangcheck/test_widget_depth.mjs`. */
 import { LUMILANG_MAX_DEPTH, check, widgetDepth } from "./lumilangcheck.js";

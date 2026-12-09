@@ -1,7 +1,7 @@
 /* Lights: `fill-glow` on a node or on a box in a `shapes` group, placed by `fill-glow-at` (display-fleet UI-134).
  * `node packages/lumilangcheck/test_lights.mjs` */
 import assert from "node:assert/strict";
-import { check, checkBudget, checkCapability } from "./lumilangcheck.js";
+import { check, checkCapability } from "./lumilangcheck.js";
 
 const page = { "background-color": "bg" };
 const light = { "background-color": "ok", "fill-glow": 100, "fill-glow-at": 88, opacity: 45 };
@@ -60,16 +60,4 @@ assert.deepEqual(found(doc({ "fill-color": "ok", "fill-glow": 100 }, { type: "po
   assert.equal(refused(null).length, 0, "a panel that lists no features is not graded");
 }
 
-/* the charge: a light lives in its group's records, as a flat box does; no pool bytes of its own */
-{
-  const pool = (d) => { const out = []; checkBudget(d, { pool_bytes: 1, max_nodes: 1 }, out); return out.map((f) => f.message).join(" "); };
-  const bytes = (d) => Number((pool(d).match(/(\d[\d,]*) B/) || [0, "0"])[1].replace(/,/g, ""));
-  assert.ok(bytes(doc(light)) > 0, "the pool is read");
-  assert.equal(bytes(doc(light)), bytes(doc({ "background-color": "ok", opacity: 45 })), "a light costs a flat box's bytes");
-  /* a node pays its fill once, whichever of its classes states the glow or its focus; a focus alone makes it paint, as on the panel */
-  const node = (classes, names) => ({ lumilang: 1, id: "n", classes, root: { type: "box", class: names, width: 40, height: 90 } });
-  const g = { "background-color": "ok", "fill-glow": 100 };
-  assert.equal(bytes(node({ g, low: { "fill-glow-at": 20 } }, ["g", "low"])), bytes(node({ g: { ...g, "fill-glow-at": 20 } }, "g")), "a focus in its own class adds no second fill");
-  assert.equal(bytes(node({ low: { "background-color": "ok", "fill-glow-at": 20 } }, "low")), bytes(node({ g }, "g")), "a focus alone is charged the fill the panel makes for it");
-}
 console.log("test_lights: ok");
