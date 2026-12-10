@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Refuses a LumiLang document the panel would refuse or draw wrong: the schema, the word list, the expression grammar and the checker, as an API and the lumilangcheck command.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./lumilangcheck.js",
   "types": "./types/lumilangcheck.d.ts",
@@ -142,8 +142,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/display-fleet.git",
-    "directory": "lumilang-tools/packages/lumilangcheck"
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/lumilangcheck"
   },
   "engines": {
     "node": ">=18.19"

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "LumiLang's formatter for JSON and XML documents, as an API and the lumilang-format command; layout only, never meaning.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./format.js",
   "types": "./types/format.d.ts",
@@ -27,8 +27,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/display-fleet.git",
-    "directory": "lumilang-tools/packages/lumilang-format"
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/lumilang-format"
   },
   "engines": {
     "node": ">=18.19"

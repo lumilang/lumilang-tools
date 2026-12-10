@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Home Assistant's entity domains as data, generated from HA core's source at a pinned version: states, device classes, feature bits, attributes, services and a safety flag per device class.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -16,8 +16,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/display-fleet.git",
-    "directory": "lumilang-tools/packages/ha-catalog"
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/ha-catalog"
   },
   "engines": {
     "node": ">=18.19"

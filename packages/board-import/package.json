@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Pure importers from ESPHome, openHASP, TFT_eSPI, LovyanGFX, PlatformIO board JSON and Tasmota uDisplay into a boards/*.yml board, with what was unmapped, uncertain or refused, and a redacted provenance record.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./src/index.js",
   "types": "./types/src/index.d.ts",
@@ -28,8 +28,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/display-fleet.git",
-    "directory": "lumilang-tools/packages/board-import"
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/board-import"
   },
   "engines": {
     "node": ">=18.19"
