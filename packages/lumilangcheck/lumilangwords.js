@@ -157,7 +157,7 @@ function unitPatch(text, key = "width", segments = [], box = () => null) {
     const millimetres = roundTo(amount * MILLIMETRES_PER[unit]);
     return { what: `${said} is not a unit LumiLang reads: lengths are millimetres or pixels`, fix: `Write "${millimetres}mm"`, replace: `${millimetres}mm`, safe: true };
   }
-  if (unit === "%" && !sizeKey) return { what: `${said} is not a length: a percent is a size, not a length`, fix: "Write millimetres such as \"2mm\", or a bare number for pixels" };
+  if (unit === "%" && !sizeKey) return { what: `${said} is not a length: a percent is a size, not a length`, fix: key === "border-radius" ? "For a circle write half the side in px; else millimetres such as \"2mm\"" : "Write millimetres such as \"2mm\", or a bare number for pixels" };
   if (unit === "%") {
     const what = `${said} is not a size: a percent is above 0, at most 100, two decimals at most`;
     const rounded = roundTo(amount, 2);
@@ -361,13 +361,23 @@ function typePatch({ key, value, want, segments, box }) {
   return null;
 }
 
+/* The route past an edge, by slot (a coordinate, a radius): a node may be larger than its parent, which clips it. */
+const PAST_EDGE = {
+  at: ["Keep `at` 0 to 100 in a holder box larger than the parent; it clips", "Keep radius 0 to 50 in a larger holder box; its parent clips it"],
+  points: ["Keep points 0 to 100 and make the shape's box larger; its parent clips it"],
+};
+
 /** The patch for a number outside the least or greatest value its slot takes. */
 function rangePatch({ key, value, limit, side, segments, box }) {
   const place = positionOf(segments);
-  if (place && side === "max" && (place.axis === "x" || place.axis === "y" || place.axis === "radius")) {
+  if (place && PAST_EDGE[place.slot] && (place.axis === "x" || place.axis === "y" || place.axis === "radius")) {
     const top = place.axis === "radius" ? 50 : 100;
     const edge = place.axis === "radius" ? ", and 50 is the edge" : "";
-    return { what: `${value} is above ${top}: \`${slotName(place)}\` is percent of ${boxText(place, box())}${edge}`, fix: pixelFix(value, place, box()) };
+    /* Just past an edge is a reach past it, which a larger box gives; far past is pixels written as percent. */
+    const what = `${value} is ${side === "min" ? "below 0" : `above ${top}`}: \`${slotName(place)}\` is percent of ${boxText(place, box())}${edge}`;
+    if (place.axis === "radius" && side === "min") return { what, fix: "Write 0 to 50; add 180 to the angle for the opposite side" };
+    const past = side === "min" ? value > -top * 0.5 : value < top * 1.5;
+    return { what, fix: past ? PAST_EDGE[place.slot][place.axis === "radius" ? 1 : 0] : pixelFix(value, place, box()) };
   }
   const unit = segments.includes("camera") ? null : unitFor(key);
   if (!unit) return null;

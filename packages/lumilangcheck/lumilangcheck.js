@@ -2632,6 +2632,98 @@ function unsized(doc, node, sized, parent, axis, leaf = false) {
   return hugs(sized, leaf ? { type: "box" } : parent ?? { type: "box" }, axis);
 }
 
+// --- what a first draft expects and does not get: a bare button, an arc with no value, a polar ring ----------
+
+/* A node's paint as its classes and inline style give it, later classes over earlier ones. */
+const paintOf = (doc, node) => Object.assign({}, ...classBodies(doc, node));
+/* Keys that draw a box's or a button's own body; without one only its text shows. */
+const drawsBody = (paint) => Object.keys(paint).some((key) => key === "background-color" || key === "gradient-to" || key.startsWith("fill-") || key.startsWith("shadow-")
+  || (key === "border-width" && paint[key] !== 0 && paint[key] !== "0mm"));
+
+/* A button, or a tappable box, whose look paints nothing but its text: a first draft expects a filled control and sees a word. */
+export function checkTextOnly(doc, problems) {
+  for (const [path, node] of walkDoc(doc)) {
+    const tappable = node.type === "button" || (node.type === "box" && isObj(node.on) && Object.keys(node.on).some((event) => ["tap", "hold", "press"].includes(event)));
+    if (!tappable || (node.type === "box" && !Array.isArray(node.children))) continue;
+    const kids = Array.isArray(node.children) ? node.children : [];
+    const text = typeof node.text === "string" || kids.some((kid) => isObj(kid) && kid.type === "label");
+    if (!text || kids.some((kid) => !isObj(kid) || kid.type !== "label" || drawsBody(paintOf(doc, kid)))) continue;
+    /* a size class may paint it where this rest look does not */
+    if (drawsBody(paintOf(doc, node)) || [node, ...classBodies(doc, node)].some((body) => Object.values(isObj(body.when) ? body.when : {}).some((patch) => isObj(patch) && drawsBody(patch)))) continue;
+    problems.push(warn("text-only", here(path), `this ${node.type} paints no background or border`, "only its text shows, with no shape to tap",
+      "Give it `background-color` or a `border-width`"));
+  }
+}
+
+/* An arc with no `value` draws the panel's default value: a partial sweep where a ring was meant. */
+export function checkArcValue(doc, problems) {
+  for (const [path, node] of walkDoc(doc)) {
+    if (node.type !== "arc" || "value" in node || "bind" in node || Object.values(node.when || {}).some((patch) => isObj(patch) && "value" in patch)) continue;
+    const paint = paintOf(doc, node);
+    if (paint["arc-knob"] === false && (paint["track-color"] ?? "surface-3") === (paint["arc-color"] ?? "accent")) continue;   /* the sweep cannot be told from the track */
+    problems.push(warn("arc-value", here(path), "this arc has no `value`", "it draws a default partial sweep in `arc-color` over its track",
+      "Bind `value`; for a full ring, equal `from` and `to`, `track-color` as `arc-color`, `arc-knob` false"));
+  }
+}
+
+/* One side of a node in px, from its parent's side: a whole number, millimetres on a board with a dpi, `fill` or a percent of a known parent;
+ * else null (hug, grow, a size class, `fill` in a row or col, which is a share). The root takes the panel's side. */
+function sidePixels(doc, node, axis, parentSide, manifest, isRoot, parentType = "box") {
+  if (Object.values(node.when || {}).some((patch) => isObj(patch) && axis in patch)) return null;
+  const size = patched(doc, node, null)[axis], dpi = manifest?.panel?.dpi;
+  if (size === undefined) return isRoot ? parentSide : null;
+  if (Number.isInteger(size) && size > 0) return size;
+  const mm = typeof size === "string" ? /^(\d+(?:\.\d+)?)mm$/.exec(size) : null;
+  if (mm) return dpi > 0 ? (Number(mm[1]) * dpi) / 25.4 : null;
+  if (parentSide === null) return null;
+  if (size === "fill") return ["row", "col"].includes(parentType) ? null : parentSide;
+  const percent = typeof size === "string" ? /^(\d+(?:\.\d+)?)%$/.exec(size) : null;
+  return percent ? (parentSide * Number(percent[1])) / 100 : null;
+}
+
+/* A box's padding in px when it is a plain number, 0 when unstated, null otherwise. */
+function paddingPixels(doc, node) {
+  const padding = { ...paintOf(doc, node), ...node }.padding;
+  return padding === undefined ? 0 : Number.isFinite(padding) ? padding : null;
+}
+
+/* A child placed by a polar `at`: in a box that is not square its radius reads per axis, so a ring of them is an ellipse; a literal radius
+ * that puts the child past the box's edge is cut by the box, which clips what it places. @req UI-50 */
+export function checkPolar(doc, manifest, problems) {
+  const panel = manifest?.panel?.w > 0 && manifest?.panel?.h > 0 ? [manifest.panel.w, manifest.panel.h] : [null, null];
+  const told = new Set();
+  function visit(node, path, parent, box) {
+    if (!isObj(node)) return;
+    if (parent && isObj(node.at) && "radius" in node.at && ["box", "shapes"].includes(parent.type) && !told.has(path)) {
+      told.add(path);
+      const [width, height] = box, radius = node.at.radius, literal = typeof radius === "number";
+      if (width !== null && height !== null && Math.abs(width - height) > 1 && !(literal && radius === 0)) {
+        const [w, h] = [Math.round(width), Math.round(height)];
+        problems.push(warn("polar-ellipse", here(path, { property: ["at", "radius"] }), `this child sits at a polar radius in a ${w} x ${h} px box`,
+          "the radius is per axis, so the ring is an ellipse", `Place it in a square holder box, such as ${Math.min(w, h)} x ${Math.min(w, h)} px`));
+      }
+      const side = width !== null && height !== null ? Math.min(width, height) : null;
+      const child = [sidePixels(doc, node, "width", null, manifest, false), sidePixels(doc, node, "height", null, manifest, false)];
+      const reach = side !== null && child.every((x) => x !== null) ? Math.max(...child) : null;
+      const cut = literal && radius > 0 && (side !== null && reach !== null ? (radius / 50) * (side / 2) + reach / 2 > side / 2 + 0.5 : radius >= 50);
+      if (cut) {
+        const most = side === null || reach === null ? 45 : reach < side ? Math.floor((50 * (side - reach)) / side) : null;
+        problems.push(warn("polar-edge", here(path, { property: ["at", "radius"] }), `this child at polar radius ${radius} reaches past its box's edge`,
+          "the box clips what it places, so part is cut off", most === null ? "Place it in a larger holder box" : `Use radius ${most} or less, or a larger holder box`));
+      }
+    }
+    const isRepeat = node.type === "repeat";
+    let inner = box;
+    if (!isRepeat) {
+      const root = parent === null, padding = paddingPixels(doc, node);
+      const sides = ["width", "height"].map((axis, axisIndex) => sidePixels(doc, node, axis, root ? panel[axisIndex] : box[axisIndex], manifest, root, parent?.type));
+      inner = sides.map((side) => (side === null || padding === null ? null : Math.max(0, side - 2 * padding)));
+    }
+    (Array.isArray(node.children) ? node.children : []).forEach((kid, childIndex) => visit(kid, `${path}/${childIndex}`, isRepeat ? parent : node, inner));
+  }
+  for (const [path, root] of roots(doc)) visit(root, path, null, panel);
+}
+
 /* A line or polygon outside a shapes group scales its `points` into its own box, which is 24 px square when no size is
  * stated, so the drawing is a speck in the corner (#3712). @req UI-29 */
 function checkPointsSize(doc, problems) {
@@ -2771,7 +2863,8 @@ function checkLineShapes(doc, problems) {
         : `${stated.slice(0, -1).map((k) => `\`${k}\``).join(", ")} and \`${stated[stated.length - 1]}\``;
       const verb = losers.length === 1 ? "is" : "are";
       const losersNamed = losers.map((k) => `\`${k}\``).join(" and ");
-      problems.push(warn("line", here(path), `this line has ${named}`, `only \`${winner}\` is drawn; ${losersNamed} ${verb} ignored`, `Remove ${losersNamed}`));
+      problems.push(err("line", here(path), `this line has ${named}`, `only \`${winner}\` is drawn; ${losersNamed} ${verb} dropped`,
+        `Move ${losersNamed} to a second line with the same size and \`at\``));
     }
   }
 }
@@ -4911,6 +5004,9 @@ function checkRaw(written, opts = {}) {
   checkMedia(doc, opts.manifest ?? null, problems);
   checkDeadValues(doc, problems);
   checkAt(doc, problems);
+  checkPolar(doc, opts.manifest ?? null, problems);
+  checkTextOnly(doc, problems);
+  checkArcValue(doc, problems);
   checkPointsSize(doc, problems);
   checkGrad(doc, problems);
   checkPaint(doc, problems);

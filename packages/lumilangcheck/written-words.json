@@ -61,7 +61,7 @@
     "enabled": { "use": "Use `disabled`, which is the opposite of enabled" },
     "selected": { "use": "Use `checked` for an on or selected node" },
     "active": { "use": "Use `checked` for an on or selected node" },
-    "overflow": { "use": "Use `scroll` on a container, or `text-overflow` on a label" },
+    "overflow": { "use": "Drop it: a box clips its children; for stripes use `fill-pattern`, to scroll `scroll`" },
     "overflow-x": { "use": "Use `scroll`: \"x\" on a container" },
     "overflow-y": { "use": "Use `scroll`: \"y\" on a container" },
     "size": { "use": "Use `width` and `height`" },

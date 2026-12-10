@@ -83,7 +83,7 @@ const CASES = [
   ["no percent is not a size", (d) => { kid(d, 1, 0).width = "0%"; }, { fix: "Remove the node, or write a share", noOps: true }],
   ["a calc size has no ready fix", (d) => { kid(d, 1, 0).width = "calc(100% - 4px)"; }, { fix: "LumiLang has no calc", noOps: true }],
   ["a number in quotes is a number", (d) => { d.root.gap = "3"; }, { fix: "Write 3 without quotes", safe: true }],
-  ["a radius takes no percent", (d) => { d.classes.btn["border-radius"] = "50%"; }, { fix: "Write millimetres such as \"2mm\"" }],
+  ["a radius takes no percent", (d) => { d.classes.btn["border-radius"] = "50%"; }, { fix: "For a circle write half the side in px" }],
   ["a two-value padding is refused with the reason", (d) => { d.root.padding = "2mm 4mm"; }, { fix: "Write one length" }],
   ["a computed size is an expr", (d) => { kid(d, 1, 0).height = "level > 5 ? 10 : 20"; }, { fix: "Write {\"expr\":" }],
   ["a duration in seconds names milliseconds", (d) => { kid(d, 0)["transition-property"] = "opacity"; kid(d, 0)["transition-duration"] = 0.3; }, { text: "milliseconds", fix: "Write 300: milliseconds" }],
