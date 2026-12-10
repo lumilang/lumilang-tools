@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "LumiLang's XML form: parse, convert to and from LumiLang JSON with a source map, and map diagnostics between the two.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./lumilangxml.js",
   "types": "./types/lumilangxml.d.ts",
@@ -23,8 +23,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/display-fleet.git",
-    "directory": "lumilang-tools/packages/lumilang-xml"
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/lumilang-xml"
   },
   "engines": {
     "node": ">=18.19"

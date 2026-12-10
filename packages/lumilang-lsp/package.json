@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "The LumiLang language server: diagnostics, fixes, completion, hover, colours and formatting for LumiLang JSON and XML, over stdio (lumilang-lsp --stdio) or in a browser web worker.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./lsp.js",
   "types": "./types/lsp.d.ts",
@@ -38,8 +38,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/display-fleet.git",
-    "directory": "lumilang-tools/packages/lumilang-lsp"
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/lumilang-lsp"
   },
   "engines": {
     "node": ">=18.19"

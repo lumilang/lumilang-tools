@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Pure generators for LumiLang example documents (energy_house, heatpump_house and the components they share), one registry, and the command that writes or checks an example from it.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./src/index.js",
   "types": "./types/src/index.d.ts",
@@ -29,8 +29,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/display-fleet.git",
-    "directory": "lumilang-tools/packages/lumilang-scenes"
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/lumilang-scenes"
   },
   "engines": {
     "node": ">=18.19"

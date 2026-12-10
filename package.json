@@ -1,7 +1,7 @@
 {
   "name": "lumilang-tools",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "The LumiLang tools as npm packages (packages/*), one workspace; npm ci here, npm run generate (the board data), then npm test, npm run pack:check and bash test_pack.sh.",
   "workspaces": [
     "packages/lumilangcheck",
