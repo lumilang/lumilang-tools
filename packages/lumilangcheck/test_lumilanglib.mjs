@@ -1,7 +1,7 @@
 /* Component libraries (FMT-5): each lib_* fixture resolves to its .resolved.json, each
  * refusal of docs/architecture/component-library.md §2 on its own case, libcheck's compat. @req FMT-5 */
 import { readFileSync } from "node:fs";
-import { check } from "./lumilangcheck.js";
+import { check, readLibraries } from "./lumilangcheck.js";
 import { inlineLibraries, resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibs } from "./libload.js";
@@ -236,6 +236,16 @@ ok(libFindings("hexy").includes("lib-colour") && libFindings("leaky").includes("
   ok(sent({ type: "std.dial", id: "a", n: 0 }).components.dial.root.children.length === 2, "... a repeat of no instances is not sent");
   ok(!liveParams(dial, { labels: 0 }).has("q") && liveParams(dial, { labels: 1 }).has("q") && liveParams(dial, { labels: 0 }).has("labels"),
     "liveParams() names what an instance's parts that can show read, and what decides the ones that cannot");
+}
+
+{ /* check() lowers only the held libraries a document can read: lowering all of them cost more than the document */
+  const names = (d, held = libs) => readLibraries(d, held).map((l) => `${l.lib}@${l.version}`).sort().join(" ");
+  ok(names(doc({ d: "demo@1" }, inst("d.card"))) === "demo@1.0.0 demo@1.1.0", `the library a document uses is read, no other (${names(doc({ d: "demo@1" }, inst("d.card")))})`);
+  ok(names(doc({ o: "other@1" }, inst("o.card"))) === "demo@1.0.0 demo@1.1.0 other@1.0.0", "... and the libraries that library uses in turn");
+  const std = { lib: "std", version: "2.3.0", lumilang: 1, sha256: "0".repeat(64), components: {} };
+  ok(names(doc(undefined, { type: "scale", id: "s", width: 100, height: 100 }), [...libs, std]) === "std@2.3.0", "... a scale written without `use` takes std");
+  const stored = { lib: "shop", version: "1.0.0", lumilang: 1, sha256: "0".repeat(64), store: { item: "i", seq: 1, sha256: "0".repeat(64) }, components: {} };
+  ok(names(doc({ d: "demo@1" }, inst("d.card")), [...libs, stored]).includes("shop@1.0.0"), "... and a store library is always read, its `use` naming an item");
 }
 
 console.log(fail.length ? `\n${fail.length} failed` : "\nall passed");
