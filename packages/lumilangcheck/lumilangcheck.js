@@ -20,6 +20,7 @@ import { unfence } from "./unfence.js";
 import { HOST_MEDIA, HOST_MEDIA_NAMES, WIDGET_TARGETS, activeMedia, boundPixels } from "./media.js";
 import { VALUE_LIMITS } from "./fvalue.js";
 import { lowerValues, oldValueForms } from "./valuesyntax.js";
+import { lowerKinds } from "./lower.js";
 /** A document with every value string written in the wire form the checks read (`{doc, problems, warnings, changed, spans, alias, textReads}`: `doc` is the same object when nothing changed), for a caller that runs one check on a document's values as written. `lowerValues(doc, state = null)`: `state` tells a text key from a number. check() calls it itself. */
 export { lowerValues };
 
@@ -4720,10 +4721,11 @@ export function check(notes, opts = {}) {
   const written = dropNotes(notes);
   const state = opts.state ? { ...opts, state: dropNotes(opts.state) } : opts;
   const low = lowerValues(written, state.state ?? null);
-  const libLow = state.libs ? state.libs.map((lib) => lowerValues(dropNotes(lib), state.state ?? null)) : null;
+  const libs = state.libs ? readLibraries(written, state.libs) : null;   /* lowering every held library cost more than the document */
+  const libLow = libs ? libs.map((lib) => lowerValues(dropNotes(lib), state.state ?? null)) : null;
   /* What the panel would show as written, and what it no longer reads as a value, are all there is to say until they are mended. */
   const used = usedLibraries(written);
-  const stop = [...valueRefusals(low.problems), ...(libLow ?? []).flatMap((l, k) => (used.has(dropNotes(state.libs[k]).lib) ? valueRefusals(l.problems, `${dropNotes(state.libs[k]).lib}@${dropNotes(state.libs[k]).version}`) : [])), ...oldFormFindings(written, state.libs)];
+  const stop = [...valueRefusals(low.problems), ...(libLow ?? []).flatMap((l, k) => (used.has(dropNotes(libs[k]).lib) ? valueRefusals(l.problems, `${dropNotes(libs[k]).lib}@${dropNotes(libs[k]).version}`) : [])), ...oldFormFindings(written, state.libs)];
   if (stop.length) return [...stop, ...scriptFinding(written)];
   const read = libLow ? { ...state, libs: libLow.map((l) => l.doc) } : state;
   const lift = liftPaint(low.doc);
@@ -4779,6 +4781,15 @@ const valueRefusals = (problems, lib = null) => problems.map(({ rule, pointer, w
     { pointer, ref: "FMT-29", data: { code: rule, ...(number === undefined ? {} : { number }) } }));
 
 /** The names of the libraries a document's `use` takes: only those are its to refuse. */
+/** The held libraries a document can read: those its `use` names once its kinds are lowered (a `scale` takes std),
+ * those they `use` in turn, and every store library (its `use` names an item, not a library). */
+export function readLibraries(doc, libs) {
+  const bodies = libs.map(dropNotes);
+  const read = usedLibraries(lowerKinds(doc, bodies).doc);
+  for (const name of read) for (const body of bodies) if (body.lib === name) for (const more of usedLibraries(body)) read.add(more);
+  return libs.filter((lib, index) => read.has(bodies[index].lib) || bodies[index].store);
+}
+
 const usedLibraries = (doc) => new Set(Object.values(isObj(doc?.use) ? doc.use : {}).map((u) => /^([a-z][a-z0-9_]*)@/.exec(isObj(u) ? u.lib : u)?.[1]).filter(Boolean));
 
 /** One finding for each value still written as an object or a list. */
