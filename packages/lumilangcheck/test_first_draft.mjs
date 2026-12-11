@@ -1,5 +1,5 @@
 /* What a first draft expects and does not get, each said by a finding: a button that paints only its text, an arc with no value, a polar ring
- * past its edge, a position past its range, `overflow`, a percent radius, two drawings on one line.
+ * in a box that is not square or past its edge, a position past its range, `overflow`, a percent radius, two drawings on one line.
  * `node test_first_draft.mjs` */
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
@@ -34,10 +34,12 @@ assert.equal(rule(page(arc({ "track-color": "fg", "arc-knob": false })), "arc-va
 const dot = (radius) => ({ type: "box", width: 10, height: 10, "background-color": "fg", at: { radius, angle: "{i * 30}" } });
 const ring = (radius) => page({ type: "repeat", count: 12, children: [dot(radius)] });
 const held = (radius, side = 200) => page({ type: "box", width: side, height: side, at: [50, 50], children: [{ type: "repeat", count: 12, children: [dot(radius)] }] });
-assert.equal(rule(ring(31.25), "polar-edge", board(480, 320)).length, 0, "a ring in a 480 x 320 screen is a circle of the shorter side, inside it");
-assert.equal(rule(page({ type: "box", width: 300, height: 200, at: [50, 50], children: [dot(48)] }), "polar-edge").length, 1,
-  "radius 48 of a 300 x 200 box's shorter side puts a 10 px dot past its top");
-assert.equal(rule(page({ type: "box", width: 300, height: 200, at: [50, 50], children: [dot(45)] }), "polar-edge").length, 0, "radius 45 keeps it inside");
+assert.equal(rule(ring(31.25), "polar-ellipse", board(480, 320)).length, 1, "a ring in a 480 x 320 screen is an ellipse");
+assert.match(rule(ring(31.25), "polar-ellipse", board(480, 320))[0].fix, /320 x 320 px/, "the fix names the square that fits");
+assert.equal(rule(ring(31.25), "polar-ellipse", board(480, 480)).length, 0, "a square screen draws a circle");
+assert.equal(rule(ring(31.25), "polar-ellipse").length, 0, "no board, no known box: nothing said");
+assert.equal(rule(held(31.25), "polar-ellipse", board(480, 320)).length, 0, "a square holder box draws a circle");
+assert.equal(rule(page({ type: "box", width: 160, height: 80, at: [50, 50], children: [dot(40)] }), "polar-ellipse").length, 1, "a 160 x 80 px box, with or without a board");
 assert.equal(rule(held(50), "polar-edge").length, 1, "radius 50 puts the dot's centre on the edge, and the box clips half of it");
 assert.match(rule(held(50), "polar-edge")[0].fix, /radius 47 or less/, "the fix names the largest radius that keeps a 10 px dot whole in 200 px");
 assert.equal(rule(held(47), "polar-edge").length, 0, "radius 47 keeps it inside");
@@ -45,6 +47,8 @@ assert.equal(rule(ring(50), "polar-edge").length, 1, "radius 50 in a box of unkn
 assert.equal(rule(ring(45), "polar-edge").length, 0, "radius 45 in a box of unknown size is not judged");
 assert.equal(rule(page({ type: "box", width: 40, height: 40, at: [50, 50], children: [{ ...dot(50), width: 40, height: 40 }] }), "polar-edge")[0].fix, "Place it in a larger holder box",
   "a child as large as its box fits at no radius");
+const share = page({ type: "row", width: 300, height: 100, at: [50, 50], children: [{ type: "box", width: 200, height: 100 }, { type: "box", width: "fill", height: "fill", children: [dot(30)] }] });
+assert.equal(rule(share, "polar-ellipse").length, 0, "`fill` in a row is a share, not the row's width");
 
 // --- a position past its range: the fix names the route that works --------------------------------------
 const past = (node) => check(page(node)).filter((finding) => finding.severity === "error" && finding.rule === "schema");

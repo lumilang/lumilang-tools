@@ -2686,8 +2686,8 @@ function paddingPixels(doc, node) {
   return padding === undefined ? 0 : Number.isFinite(padding) ? padding : null;
 }
 
-/* A child placed by a polar `at` whose literal radius, a percent of the box's shorter side, puts it past the box's edge is cut by the box,
- * which clips what it places. @req UI-50 */
+/* A child placed by a polar `at`: in a box that is not square its radius reads per axis, so a ring of them is an ellipse; a literal radius
+ * that puts the child past the box's edge is cut by the box, which clips what it places. @req UI-50 */
 export function checkPolar(doc, manifest, problems) {
   const panel = manifest?.panel?.w > 0 && manifest?.panel?.h > 0 ? [manifest.panel.w, manifest.panel.h] : [null, null];
   const told = new Set();
@@ -2696,6 +2696,11 @@ export function checkPolar(doc, manifest, problems) {
     if (parent && isObj(node.at) && "radius" in node.at && ["box", "shapes"].includes(parent.type) && !told.has(path)) {
       told.add(path);
       const [width, height] = box, radius = node.at.radius, literal = typeof radius === "number";
+      if (width !== null && height !== null && Math.abs(width - height) > 1 && !(literal && radius === 0)) {
+        const [w, h] = [Math.round(width), Math.round(height)];
+        problems.push(warn("polar-ellipse", here(path, { property: ["at", "radius"] }), `this child sits at a polar radius in a ${w} x ${h} px box`,
+          "the radius is per axis, so the ring is an ellipse", `Place it in a square holder box, such as ${Math.min(w, h)} x ${Math.min(w, h)} px`));
+      }
       const side = width !== null && height !== null ? Math.min(width, height) : null;
       const child = [sidePixels(doc, node, "width", null, manifest, false), sidePixels(doc, node, "height", null, manifest, false)];
       const reach = side !== null && child.every((x) => x !== null) ? Math.max(...child) : null;
@@ -3232,14 +3237,13 @@ function lengthPx(value, whole) {
   return percent !== null && whole !== null ? (percent / 10000) * whole : null;
 }
 
-/* A child's centre as percent of its `width` x `height` box's content: [x, y], or {radius, angle} with the radius a percent of the shorter
- * side; null for a bound one. */
-function centrePercent(at, width, height) {
+/* A child's centre as percent of its box's content: [x, y] or {radius, angle}; null for a bound one. */
+function centrePercent(at) {
   const coords = positionCoords(at);
   if ([coords.x, coords.y].every(Number.isFinite)) return [coords.x, coords.y];
   if (![coords.radius, coords.angle].every(Number.isFinite)) return null;
-  const turn = (coords.angle * Math.PI) / 180, shorter = Math.min(width, height), along = (side) => (side > 0 ? (coords.radius * shorter) / side : 0);
-  return [50 + along(width) * Math.cos(turn), 50 + along(height) * Math.sin(turn)];
+  const turn = (coords.angle * Math.PI) / 180;
+  return [50 + coords.radius * Math.cos(turn), 50 + coords.radius * Math.sin(turn)];
 }
 
 /* How far, in px, the shadow of `child` in `box` passes each edge of the box, for one device class set; null where it cannot tell. */
@@ -3249,7 +3253,7 @@ function shadowOvershoot(doc, child, box, set) {
   const padding = read(box, "padding") ?? 0, boxWidth = read(box, "width"), boxHeight = read(box, "height");
   if (![padding, boxWidth, boxHeight].every(Number.isFinite)) return null;
   const contentWidth = boxWidth - 2 * padding, contentHeight = boxHeight - 2 * padding;
-  const centre = centrePercent(read(child, "at"), contentWidth, contentHeight);
+  const centre = centrePercent(read(child, "at"));
   const width = lengthPx(read(child, "width"), contentWidth), height = lengthPx(read(child, "height"), contentHeight);
   if (!centre || width === null || height === null) return null;
   const number = (key) => (Number.isFinite(read(child, key)) ? read(child, key) : 0);

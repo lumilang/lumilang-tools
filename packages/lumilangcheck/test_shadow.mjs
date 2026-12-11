@@ -59,7 +59,6 @@ assert.match(hint("backdrop_filter"), /cannot blur what is behind/, "backdrop_fi
   const lamp = { type: "box", class: "lamp", at: [50, 10], width: "10%", height: "10%" };
   assert.match(clipped(placed(lamp)).join(), /reaches 16 px past its parent box's top edge on every panel/, "a glow 10 px under the top");
   assert.match(clipped(placed({ ...lamp, at: { radius: 40, angle: 180 } })).join(), /left edge/, "a polar place");
-  assert.deepEqual(clipped(placed({ ...lamp, at: { radius: 40, angle: 180 } }, { width: 300 })), [], "a polar radius in a 300 x 200 box reads its shorter side");
   assert.match(clipped(placed({ ...lamp, at: [50, 50] }, { when: { compact: { width: 30, height: 30 } } })).join(), /edge on compact and compact wide panels:/, "a size class that shrinks the box");
   assert.match(clipped(placed({ ...lamp, at: [50, 70], style: { "shadow-y": 60 } })).join(), /36 px past its parent box.s bottom edge/, "an offset");
   assert.deepEqual(clipped(placed({ ...lamp, at: [50, 50] })), [], "a glow inside");
