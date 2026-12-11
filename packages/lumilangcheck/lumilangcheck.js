@@ -17,7 +17,6 @@ import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf
 import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeContract } from "#data";
 import { explainTokens, schemaFor } from "./themecontract.js";
 import { unfence } from "./unfence.js";
-import { HOST_MEDIA, HOST_MEDIA_NAMES, WIDGET_TARGETS, activeMedia, boundPixels } from "./media.js";
 import { VALUE_LIMITS } from "./fvalue.js";
 import { lowerValues, oldValueForms } from "./valuesyntax.js";
 import { lowerKinds } from "./lower.js";
@@ -693,7 +692,7 @@ function capabilityNode(doc, man, path, n, features, problems) {
   capabilityRefs(doc, man, path, n, problems);
   if (n.type === "image") capabilityImage(doc, man, path, n, problems);
   const classes = new Set(man.classes || []);
-  for (const cls of Object.keys(n.when || {}).filter((c) => DEVICE_CLASSES.includes(c) && !classes.has(c))) {
+  for (const cls of Object.keys(n.when || {}).filter((c) => !classes.has(c))) {
     problems.push(info("capability", here(path), `the \`when.${cls}\` variant never applies on this panel`, "it costs nothing here", `Nothing to do; it applies on ${cls} panels`));
   }
   const eff = features && patched(doc, n, null);
@@ -4997,7 +4996,6 @@ function checkRaw(written, opts = {}) {
   checkRepeatRuns(written, problems);
   checkShapes(doc, problems);
   checkKindKeys(doc, problems);
-  checkMedia(doc, opts.manifest ?? null, problems);
   checkDeadValues(doc, problems);
   checkAt(doc, problems);
   checkPolar(doc, opts.manifest ?? null, problems);
@@ -5047,104 +5045,4 @@ function checkRaw(written, opts = {}) {
   checkIcons(doc, man, opts.icons ?? null, problems);
   checkWhile(doc, problems, man);
   return problems;
-}
-
-// --- media sizes (UI-209) ---------------------------------------------------
-
-/* Every word the schema defines as a property: a document's media name may not be one, or a later format word would shadow it. */
-const FORMAT_WORDS = (() => {
-  const words = new Set();
-  const visit = (o) => {
-    if (Array.isArray(o)) { o.forEach(visit); return; }
-    if (!isObj(o)) return;
-    if (isObj(o.properties)) for (const k of Object.keys(o.properties)) words.add(k);
-    Object.values(o).forEach(visit);
-  };
-  visit(lumilangSchema);
-  return words;
-})();
-
-/* Each `when` the document writes, on a node or a class, with where it is. */
-function* whenSites(doc) {
-  for (const [path, n] of walkDoc(doc)) if (isObj(n.when)) yield [(name) => here(path, { where: `${path}.when.${name}`, property: ["when", name] }), n.when, n];
-  for (const [name, body] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
-    if (isObj(body) && isObj(body.when)) yield [(key) => styleLoc(name)[0], body.when, null];
-  }
-}
-
-/* A surface's media names for a target: the host's (when the target is on that host), then the document's. */
-const targetMedia = (doc, target) => activeMedia(target.w, target.h, target.dpi, target.host ?? null, doc.media);
-
-/* Whether `node` is hidden with `active` media names on, later wins. Size classes are left to the capability checks. */
-function hiddenWith(node, active) {
-  let hidden = node.hidden === true;
-  for (const name of active) if (isObj(node.when?.[name]) && "hidden" in node.when[name]) hidden = node.when[name].hidden === true;
-  return hidden;
-}
-
-function checkMedia(doc, man, problems) {
-  const own = isObj(doc.media) ? doc.media : {};
-  for (const [name, size] of Object.entries(own)) {
-    const at = here("media", { where: `media.${name}`, property: ["media", name] });
-    if (DEVICE_CLASSES.includes(name) || HOST_MEDIA_NAMES.has(name) || FORMAT_WORDS.has(name)) {
-      problems.push(err("media", at, `the media size '${name}' takes a name the format or a host already defines`, "a `when` naming it would mean the other", "Rename it"));
-    }
-    for (const axis of ["width", "height"]) {
-      const low = size?.[`min-${axis}`], high = size?.[`max-${axis}`];
-      if (low !== undefined && high !== undefined && typeof low === typeof high && boundPixels(low, 160) > boundPixels(high, 160)) {
-        problems.push(err("media", at, `the media size '${name}' has min-${axis} ${low} above its max-${axis} ${high}`, "it applies at no size", `Swap the two, or drop one`));
-      }
-    }
-  }
-  const known = [...DEVICE_CLASSES, ...HOST_MEDIA_NAMES, ...Object.keys(own)];
-  const media = new Map([...Object.values(HOST_MEDIA).flat().map((size) => [size.name, size]), ...Object.entries(own)]);
-  const used = new Set();
-  for (const [at, when, node] of whenSites(doc)) {
-    for (const [name, patch] of Object.entries(when)) {
-      if (!known.includes(name)) {
-        const near = known.map((k) => [editDistance(name, k), k]).sort((a, b) => a[0] - b[0])[0];
-        problems.push(err("media", at(name), `\`when.${name}\` names no size class and no media size`, "the variant would never apply",
-          near && near[0] <= 2 ? `Did you mean '${near[1]}'? Or define '${name}' in the document's \`media\`` : `Define '${name}' in the document's \`media\`, or use one of: ${known.join(", ")}`));
-        continue;
-      }
-      if (!media.has(name)) continue;
-      used.add(name);
-      if (!node || !isObj(patch)) continue;
-      /* A variant fits the largest surface it is for: its fixed size stays within the media size's maximum. */
-      const variant = { ...node, ...patch }, size = media.get(name);
-      for (const axis of ["width", "height"]) {
-        const limit = size[`max-${axis}`];
-        if (typeof limit !== "number") continue;
-        for (const key of [axis, `min-${axis}`]) {
-          if (typeof variant[key] === "number" && variant[key] > limit) {
-            problems.push(err("media", at(name), `the \`when.${name}\` variant is ${variant[key]} px ${axis === "width" ? "wide" : "high"} (${key}), past ${name}'s max-${axis} of ${limit}`,
-              "it would be cut off on every surface the variant is for", `Make ${key} at most ${limit}, or "fill"`));
-          }
-        }
-      }
-    }
-  }
-  if (!used.size) return;
-  if (man && Array.isArray(man.features) && !man.features.includes("media")) {
-    problems.push(warn("media", here("root"), `this panel does not announce \`media\`, and the document has variants for ${[...used].join(", ")}`, "the panel shows the base layout", "Update the panel's firmware, or accept the base layout there"));
-  }
-  /* The surfaces this document may meet: the widget sizes when it names a widget's media size, and the manifest's panel. */
-  const widgetNames = new Set((HOST_MEDIA["android-widget"] ?? []).map((size) => size.name));
-  const targets = [...([...used].some((name) => widgetNames.has(name)) ? WIDGET_TARGETS : []),
-    ...(isObj(man?.panel) && man.panel.w && man.panel.h ? [{ label: "this panel", w: man.panel.w, h: man.panel.h, dpi: man.panel.dpi ?? 160, host: man.host_media ?? null }] : [])];
-  if (!targets.length) return;
-  for (const name of Object.keys(own).filter((n) => used.has(n))) {
-    if (!targets.some((t) => targetMedia(doc, t).includes(name))) {
-      problems.push(warn("media", here("media", { where: `media.${name}`, property: ["media", name] }), `the media size '${name}' applies at none of: ${targets.map((t) => t.label).join(", ")}`, "its variants never show there", "Widen its bounds, or drop it"));
-    }
-  }
-  /* A set of siblings that switch by media: some target shows none of them. */
-  for (const [path, n] of walkDoc(doc)) {
-    const kids = Array.isArray(n.children) ? n.children.filter(isObj) : [];
-    if (kids.length < 2 || !kids.some((k) => isObj(k.when) && Object.keys(k.when).some((name) => media.has(name) && "hidden" in (k.when[name] ?? {})))) continue;
-    const empty = targets.filter((t) => kids.every((k) => hiddenWith(k, targetMedia(doc, t))));
-    if (empty.length && empty.length < targets.length) {
-      problems.push(warn("media", here(path), `nothing in this ${n.type ?? "node"} shows at ${empty.map((t) => t.label).join(", ")}`, "every child is hidden at that size", "Give one variant no `hidden` there"));
-    }
-  }
 }
