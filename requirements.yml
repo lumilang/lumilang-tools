@@ -1,0 +1,313 @@
+# The LumiLang tools' own requirements: checker, language server, formats, icons, board matcher.
+# Code carries `@req <ID>` markers back to an entry here or in lumilang-interfaces, the shared
+# register pinned as a submodule; `python3 lumilang-interfaces/tools/reqtrace.py check` enforces both directions.
+# Fields and vocabulary: lumilang-interfaces/requirements/FIELDS.md.
+#
+# Entries follow `requirements:`, sorted by id, one key order, lists on one line,
+# a blank line apart: `python3 lumilang-interfaces/tools/register_format.py write` restores that and
+# `python3 lumilang-interfaces/tools/reqsplit.py apply` does it for a new entry (REG-1).
+
+meta:
+  project: lumilang-tools
+  stage: proof of concept
+
+requirements:
+
+  - id: AUT-1
+    title: The LumiLang Claude plugin starts offline from a checkout and lets the AI check a LumiLang document
+    status: obsolete
+    kind: capability
+    projects: [lumilang]
+    depends_on: [FMT-1]
+    text: requirements/AUT-1.md
+
+  - id: AUT-2
+    title: The LumiLang Claude plugin makes no outbound connection and holds no store, fleet, Home Assistant or enrolment code
+    status: obsolete
+    kind: constraint
+    projects: [lumilang]
+    text: requirements/AUT-2.md
+
+  - id: AUT-3
+    title: A file dropped into the LumiLang scratchpad is untrusted data, is refused for a named reason when unsafe, and cannot leave the pad
+    status: obsolete
+    kind: constraint
+    projects: [lumilang]
+    depends_on: [AUT-5]
+    text: requirements/AUT-3.md
+
+  - id: AUT-4
+    title: The user and the AI edit one LumiLang scratchpad and neither overwrites the other unseen
+    status: obsolete
+    kind: constraint
+    projects: [lumilang]
+    depends_on: [AUT-5, AUT-6]
+    text: requirements/AUT-4.md
+
+  - id: AUT-5
+    title: The LumiLang scratchpad is one plain directory under the project that the AI lists, reads and writes and a watcher reports
+    status: obsolete
+    kind: capability
+    projects: [lumilang]
+    text: requirements/AUT-5.md
+
+  - id: AUT-6
+    title: The LumiLang plugin serves a loopback HTTP API over the scratchpad that only a caller with the run's token can use
+    status: obsolete
+    kind: capability
+    projects: [lumilang]
+    depends_on: [AUT-2, AUT-5]
+    text: requirements/AUT-6.md
+
+  - id: DES-3
+    title: review reads the author's design note and advises when the backdrop is undecided, a drag shows nothing or a stepper has no end stop
+    status: next
+    kind: capability
+    projects: [lumilang]
+    depends_on: [DES-2]
+    text: requirements/DES-3.md
+
+  - id: FMT-10
+    title: "lumilangcheck and the language server load checks from a plugin on demand, and know nothing of what a plugin checks"
+    status: next
+    kind: capability
+    projects: [lumilang]
+    depends_on: [FMT-9, UI-58]
+    text: requirements/FMT-10.md
+
+  - id: FMT-11
+    title: lumilangcheck names the nodes a keypad cannot reach and the screens that cost many presses, for the input a target says it has
+    status: next
+    kind: capability
+    projects: [lumilang]
+    depends_on: [UI-100, FMT-4]
+    text: requirements/FMT-11.md
+
+  - id: HW-35
+    title: "A fingerprint is matched to a board by its pins, and the matcher says match, ambiguous, new or not enough evidence, cheapest step first"
+    status: next
+    kind: capability
+    projects: [probe, panel, ha, server]
+    depends_on: [HW-34, HW-36, HW-5]
+    provisional:
+      phase: "production"
+      when: "a second unit of a model in the library is scanned"
+      release: reconsider
+      revisit: "the thresholds, the margin and decay's role, against measured unit-to-unit distance instead of the simulated scenarios"
+    text: requirements/HW-35.md
+
+  - id: HW-36
+    title: "Known fingerprints are a versioned library of samples per board id, built from reviewed scans and holding no MAC"
+    status: next
+    kind: capability
+    projects: [probe, panel, ha, server]
+    depends_on: [HW-34, HW-1]
+    text: requirements/HW-36.md
+
+  - id: HW-38
+    title: "Setup asks at most three questions, chosen by information gain from one shared set, and each offers \"don't know\""
+    status: next
+    kind: capability
+    projects: [probe, ha, server]
+    depends_on: [HW-35, HW-26, HW-25]
+    text: requirements/HW-38.md
+
+  - id: SRV-35
+    title: "A setup session keeps the fingerprint, every configuration tried with its outcome, failed or kept, and typed observations of each attempt"
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-28, CLD-75, HW-34]
+    text: requirements/SRV-35.md
+
+  - id: SRV-36
+    title: "The next configuration to try comes from one interface over catalogue, learned, heuristic and AI sources; AI is budgeted and blocks setup at most for the step call's timeout"
+    status: gap
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-28, CLD-44]
+    text: requirements/SRV-36.md
+
+  - id: SRV-38
+    title: "One setup session serves known and unknown boards: evidence is added to it, a perfect fingerprint match answers without a model, and without a fingerprint only text matching suggests a board"
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-28, SRV-34, SRV-36]
+    text: requirements/SRV-38.md
+
+  - id: SRV-46
+    title: "A shared I2C address counts as evidence by address with a rarity weight, and a board is contradicted only by what its file states: a full device list, another touch pair or a part an identity read denies"
+    status: next
+    kind: constraint
+    projects: [server, probe]
+    depends_on: [SRV-38, HW-80, HW-84]
+    text: requirements/SRV-46.md
+
+  - id: SRV-47
+    title: "The shortlist puts a board whose stated I2C touch part is confirmed first, then a board whose stated pair answered, then the boards whose chip and memory agree, and compares only memory a file can state"
+    status: next
+    kind: capability
+    projects: [server, probe]
+    depends_on: [SRV-38, SRV-46]
+    text: requirements/SRV-47.md
+
+  - id: SRV-48
+    title: "Every exclusion is kept in a ledger with its rule id and class; soft ones can be re-opened and none is ever deleted"
+    status: next
+    kind: constraint
+    projects: [server, probe]
+    depends_on: [SRV-38, SRV-46, SRV-47]
+    text: requirements/SRV-48.md
+
+  - id: SRV-51
+    title: "Every matcher rule is one line in a registry file with a tagged vector, constants live in one place, and a mutated rule fails its vector"
+    status: next
+    kind: constraint
+    projects: [server, probe]
+    depends_on: [SRV-38, HW-35]
+    text: requirements/SRV-51.md
+
+  - id: SRV-63
+    title: "A shortlist the matcher returns says why it is in that order and what it ruled out, as bounded numbers and ids"
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-36, SRV-57]
+    text: requirements/SRV-63.md
+
+  - id: SRV-68
+    title: Every candidate and session states a coarse confidence that only discriminating evidence raises, and no percentage until a held-out backtest holds
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-38]
+    text: requirements/SRV-68.md
+
+  - id: SRV-74
+    title: The server judges the touch evidence a probe or panel reports, and no verdict a client states stands in for it
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-61, SRV-62, SRV-37, HW-121]
+    text: requirements/SRV-74.md
+
+  - id: SRV-75
+    title: A unit with touch is confirmed only by a judged pass or the owner's word that it has none, a unit shown to lack touch is never blocked, and untestable excuses nothing
+    status: next
+    kind: constraint
+    projects: [server]
+    depends_on: [SRV-61, SRV-62, SRV-74]
+    text: requirements/SRV-75.md
+
+  - id: SRV-78
+    title: A board file leads the offer ahead of corpus maps only when its pins agree, and a silent board file is still not ruled out
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-63]
+    text: requirements/SRV-78.md
+
+  - id: SRV-79
+    title: A reference-corpus board with a complete display map and wiring no candidate has is an unverified weak candidate the probe can drive
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-63]
+    text: requirements/SRV-79.md
+
+  - id: SRV-81
+    title: Pins every ESP32-S3 loads credit no board, and a board file's pins count as agreeing only with at least three credited pins
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-63]
+    text: requirements/SRV-81.md
+
+  - id: SRV-85
+    title: The owner's shape, technology, touch and size answers remove a board whose file contradicts them, and none is removed when that would leave no board
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-63, SRV-65]
+    text: requirements/SRV-85.md
+
+  - id: SRV-90
+    title: "A dense I2C bus the probe called implausible counts as weak evidence for a board whose file declares three or more of its parts there, and never rules a board out"
+    status: next
+    kind: capability
+    projects: [server, probe]
+    depends_on: [HW-80, SRV-46, SRV-89]
+    text: requirements/SRV-90.md
+
+  - id: SRV-91
+    title: "The ranker does not read external pull-ups on a board's declared I2C pins, because the unknown-board simulation shows no gain from them"
+    status: obsolete
+    kind: capability
+    projects: [server, probe]
+    depends_on: [SRV-46, SRV-87, SRV-90, HW-113]
+    text: requirements/SRV-91.md
+
+  - id: SRV-92
+    title: "Every number, gate and switch of the board ranker and of the offer layer is a bounded parameter whose default is production's behaviour"
+    status: next
+    kind: constraint
+    projects: [server, probe]
+    depends_on: [SRV-46, SRV-87, SRV-90]
+    text: requirements/SRV-92.md
+
+  - id: SRV-94
+    title: "The ranker's maps are not rebuilt to carry only the source-stated I2C parts of the reference corpus, because the unknown-board holdout shows no gain from it"
+    status: obsolete
+    kind: capability
+    projects: [server, probe]
+    depends_on: [SRV-90, SRV-92, SRV-93]
+    text: requirements/SRV-94.md
+
+  - id: SRV-96
+    title: "The ranker may score a board without asking whether the probe can draw on its bus, and a P4 board is still offered only on chip and I2C agreement"
+    status: next
+    kind: constraint
+    projects: [server]
+    depends_on: [SRV-89, SRV-92, SRV-93, SRV-95]
+    text: requirements/SRV-96.md
+
+  - id: UI-72
+    title: LumiLang's docs give a recipe for adding a theme and an icon set that a test follows and a build proves
+    status: next
+    kind: capability
+    projects: [lumilang]
+    depends_on: [UI-71, DOC-1, WEB-8]
+    text: requirements/UI-72.md
+
+  - id: UI-136
+    title: A 3D scene label may lie flat on a solid's face, refused where the face gives it no plane
+    status: done
+    kind: capability
+    projects: [lumilang]
+    depends_on: [UI-104]
+    text: requirements/UI-136.md
+
+  - id: UI-189
+    title: lumilangcheck warns when a node's shadow or glow reaches past a parent box that clips it
+    status: done
+    kind: constraint
+    projects: [lumilang]
+    depends_on: [UI-137]
+    text: requirements/UI-189.md
+
+  - id: WEB-71
+    title: A LumiLang document's interface is derived, key by key, so a person or an AI can bind it to Home Assistant without reading the document
+    status: done
+    kind: capability
+    projects: [lumilang]
+    depends_on: [WEB-12]
+    text: requirements/WEB-71.md
+
+  - id: WEB-72
+    title: A derived LumiLang interface prints a draft Home Assistant sidecar with placeholders only, so the draft binds nothing until a person fills it
+    status: done
+    kind: capability
+    projects: [lumilang]
+    depends_on: [WEB-71]
+    text: requirements/WEB-72.md

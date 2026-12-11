@@ -1,4 +1,4 @@
-# Each commit author of a pull request has signed CLA.md; signatures live in the cla-signatures branch. @req LIC-4
+# Each commit author of a pull request has signed CLA.md; signatures live in the cla-signatures branch.
 name: CLA
 
 on:
