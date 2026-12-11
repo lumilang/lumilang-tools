@@ -2,9 +2,7 @@
 
 ## need
 
-a remark of the owner that is not kept, and
-"lumilangcheck should be able to validate the correct usage for device
-classes via a plugin." A domain's rules (Home Assistant's first) belong
+On 2026-10-07 the owner decided that LumiLang and Home Assistant should not overlap, and that lumilangcheck validates device-class usage through a plugin. A domain's rules (Home Assistant's first) belong
 to that domain's package; lumilangcheck needs one generic hook to run them.
 
 ## accepts
