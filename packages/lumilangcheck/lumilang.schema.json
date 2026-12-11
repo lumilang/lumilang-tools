@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/OWNER/display-fleet/lumilang.schema.json",
+  "$id": "https://github.com/lumilang/lumilang-tools/lumilang.schema.json",
   "title": "LumiLang panel document",
   "type": "object",
   "required": [
