@@ -38,7 +38,7 @@
     "shadow-x", "shadow-y", "shadow-blur", "shadow-spread", "shadow-color", "shadow-opacity",
     "margin", "margin-top", "margin-right", "margin-bottom", "margin-left",
     "throttle", "debounce", "fill-glow-at",
-    "d", "view", "fill-rule", "overscroll", "pull", "refreshing", "media"
+    "d", "view", "fill-rule", "overscroll", "pull", "refreshing"
   ],
   "values": [
     "top", "bottom", "center", "fill", "tap-outside", "button", "none", "hug",

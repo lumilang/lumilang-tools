@@ -7,10 +7,9 @@ import routeData from "./route.json";
 import writtenWords from "./written-words.json";
 import kindKeys from "./kind-keys.json";
 import globalsData from "./globals.json";
-import mediaData from "./media.json";
 import oldFormExceptions from "./old-form-exceptions.json";
 import themeContract from "./theme-contract.json";
 import contractShape from "./contract.schema.json";
 import themeContractShape from "./theme-contract.schema.json";
 
-export { contractShape, lumilangSchema, globalsData, kindKeys, mediaData, libSchema, motionData, oldFormExceptions, routeData, themeContract, themeContractShape, touchData, writtenWords };
+export { contractShape, lumilangSchema, globalsData, kindKeys, libSchema, motionData, oldFormExceptions, routeData, themeContract, themeContractShape, touchData, writtenWords };

@@ -29,13 +29,6 @@
         "$ref": "#/$defs/name"
       }
     },
-    "media": {
-      "description": "Media sizes this document defines (UI-209): at most 8 named size ranges a `when` may name beside the six size classes and the host media sizes of media.json. Later wins: size classes, then host media sizes, then these, as written.",
-      "type": "object",
-      "maxProperties": 8,
-      "propertyNames": { "$ref": "#/$defs/when_name" },
-      "additionalProperties": { "$ref": "#/$defs/media_size" }
-    },
     "components": {
       "description": "Node trees defined once and used as nodes by name (SPEC 6, Components; UI-58). Expanded when parsed: every instance is written out with its state keys, verbs and ids scoped `<id>.`, and the renderer never sees a component.",
       "type": "object",
@@ -156,34 +149,6 @@
     }
   },
   "$defs": {
-    "size_class": {
-      "description": "The six size classes the engine computes from the glass in millimetres (SPEC 4); a `when_name` that is one of them needs no definition.",
-      "enum": ["round", "compact", "regular", "wide", "portrait", "landscape"]
-    },
-    "when_name": {
-      "description": "A size class, a media size a host defines (media.json) or one the document defines in its top-level `media` (UI-209); lumilangcheck refuses a name that is none of these.",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]{0,15}$"
-    },
-    "media_size": {
-      "description": "A size range: the surface is in it when it is inside every bound stated; at least one bound.",
-      "type": "object",
-      "additionalProperties": false,
-      "minProperties": 1,
-      "properties": {
-        "min-width": { "$ref": "#/$defs/media_bound" },
-        "max-width": { "$ref": "#/$defs/media_bound" },
-        "min-height": { "$ref": "#/$defs/media_bound" },
-        "max-height": { "$ref": "#/$defs/media_bound" }
-      }
-    },
-    "media_bound": {
-      "description": "Document pixels (a number: device pixels on a panel, dp on the Android app) or millimetres (\"Nmm\"), inclusive.",
-      "oneOf": [
-        { "type": "number", "minimum": 1, "maximum": 65535 },
-        { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?mm$" }
-      ]
-    },
     "name": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_.]{0,31}$"
@@ -909,12 +874,7 @@
         "when": {
           "description": "Breakpoints for this class: the same keys the class itself takes, minus `when`, applied when the device is in that size class. A class carries its own responsive behaviour so the nodes referencing it do not each have to. SPEC.md section 5, “Which value wins”.",
           "type": "object",
-          "additionalProperties": {
-            "$ref": "#/$defs/style_patch"
-          },
-          "propertyNames": {
-            "$ref": "#/$defs/when_name"
-          },
+          "additionalProperties": false,
           "properties": {
             "round": {
               "$ref": "#/$defs/style_patch"
@@ -1823,7 +1783,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -2092,7 +2059,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -2367,7 +2341,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -2605,7 +2586,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -2737,7 +2725,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -2976,7 +2971,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -3166,7 +3168,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -3391,7 +3400,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -3567,7 +3583,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -3736,7 +3759,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -3894,7 +3924,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -4049,7 +4086,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -4248,7 +4292,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -4553,7 +4604,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -4717,7 +4775,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
@@ -6066,7 +6131,14 @@
             "$ref": "#/$defs/patch"
           },
           "propertyNames": {
-            "$ref": "#/$defs/when_name"
+            "enum": [
+              "round",
+              "compact",
+              "regular",
+              "wide",
+              "portrait",
+              "landscape"
+            ]
           }
         },
         "note": {
