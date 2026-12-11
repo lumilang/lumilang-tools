@@ -1,0 +1,2 @@
+repository: lumilang-tools
+scan: [packages, scripts, .github, test_pack.sh]
