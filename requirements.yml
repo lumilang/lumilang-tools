@@ -88,7 +88,7 @@ requirements:
     status: next
     kind: capability
     projects: [probe, panel, ha, server]
-    depends_on: [HW-34, HW-36, HW-5]
+    depends_on: [HW-34, HW-36, SRV-36]
     provisional:
       phase: "production"
       when: "a second unit of a model in the library is scanned"
@@ -111,30 +111,6 @@ requirements:
     projects: [probe, ha, server]
     depends_on: [HW-35, HW-26, HW-25]
     text: requirements/HW-38.md
-
-  - id: SRV-35
-    title: "A setup session keeps the fingerprint, every configuration tried with its outcome, failed or kept, and typed observations of each attempt"
-    status: next
-    kind: capability
-    projects: [server]
-    depends_on: [SRV-28, CLD-75, HW-34]
-    text: requirements/SRV-35.md
-
-  - id: SRV-36
-    title: "The next configuration to try comes from one interface over catalogue, learned, heuristic and AI sources; AI is budgeted and blocks setup at most for the step call's timeout"
-    status: gap
-    kind: capability
-    projects: [server]
-    depends_on: [SRV-28, CLD-44]
-    text: requirements/SRV-36.md
-
-  - id: SRV-38
-    title: "One setup session serves known and unknown boards: evidence is added to it, a perfect fingerprint match answers without a model, and without a fingerprint only text matching suggests a board"
-    status: next
-    kind: capability
-    projects: [server]
-    depends_on: [SRV-28, SRV-34, SRV-36]
-    text: requirements/SRV-38.md
 
   - id: SRV-46
     title: "A shared I2C address counts as evidence by address with a rarity weight, and a board is contradicted only by what its file states: a full device list, another touch pair or a part an identity read denies"
@@ -167,14 +143,6 @@ requirements:
     projects: [server, probe]
     depends_on: [SRV-38, HW-35]
     text: requirements/SRV-51.md
-
-  - id: SRV-63
-    title: "A shortlist the matcher returns says why it is in that order and what it ruled out, as bounded numbers and ids"
-    status: next
-    kind: capability
-    projects: [server]
-    depends_on: [SRV-36, SRV-57]
-    text: requirements/SRV-63.md
 
   - id: SRV-68
     title: Every candidate and session states a coarse confidence that only discriminating evidence raises, and no percentage until a held-out backtest holds
@@ -223,46 +191,6 @@ requirements:
     projects: [server]
     depends_on: [SRV-63]
     text: requirements/SRV-81.md
-
-  - id: SRV-85
-    title: The owner's shape, technology, touch and size answers remove a board whose file contradicts them, and none is removed when that would leave no board
-    status: next
-    kind: capability
-    projects: [server]
-    depends_on: [SRV-63, SRV-65]
-    text: requirements/SRV-85.md
-
-  - id: SRV-90
-    title: "A dense I2C bus the probe called implausible counts as weak evidence for a board whose file declares three or more of its parts there, and never rules a board out"
-    status: next
-    kind: capability
-    projects: [server, probe]
-    depends_on: [HW-80, SRV-46, SRV-89]
-    text: requirements/SRV-90.md
-
-  - id: SRV-91
-    title: "The ranker does not read external pull-ups on a board's declared I2C pins, because the unknown-board simulation shows no gain from them"
-    status: obsolete
-    kind: capability
-    projects: [server, probe]
-    depends_on: [SRV-46, SRV-87, SRV-90, HW-113]
-    text: requirements/SRV-91.md
-
-  - id: SRV-92
-    title: "Every number, gate and switch of the board ranker and of the offer layer is a bounded parameter whose default is production's behaviour"
-    status: next
-    kind: constraint
-    projects: [server, probe]
-    depends_on: [SRV-46, SRV-87, SRV-90]
-    text: requirements/SRV-92.md
-
-  - id: SRV-94
-    title: "The ranker's maps are not rebuilt to carry only the source-stated I2C parts of the reference corpus, because the unknown-board holdout shows no gain from it"
-    status: obsolete
-    kind: capability
-    projects: [server, probe]
-    depends_on: [SRV-90, SRV-92, SRV-93]
-    text: requirements/SRV-94.md
 
   - id: SRV-96
     title: "The ranker may score a board without asking whether the probe can draw on its bus, and a P4 board is still offered only on chip and I2C agreement"

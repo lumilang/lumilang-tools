@@ -10,4 +10,4 @@
 - a `drag` whose key nothing reads gets `design_drag_feedback`; a stepper's `clamp` bound with no `disabled` reading that key gets `design_end_stop`
 - on a key-only or mono display class, a stop with no `focused` look gets `design_focus`
 - none of these changes `ok`, a stage's pass, or the findings count of an error; each carries the guide topic that fixes it
-- `review` still answers on the public instance, where the layout judgements are unavailable (private #114): the advice needs no renderer
+- `review` still answers on the public instance, where the layout judgements are unavailable : the advice needs no renderer
