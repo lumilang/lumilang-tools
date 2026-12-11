@@ -5242,7 +5242,7 @@
       "description": "A coordinate in 0-100 of the box: a number with at most two decimals (lumilangcheck refuses a third), or an `expr`."
     },
     "position": {
-      "description": "A position in a box, SPEC.md's Coordinates section - a shape's own box for `points`, the parent box for `at`: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner (decimals allowed, two at most), or `{radius, angle}` from the centre of the box - radius in percent of the box's shorter side (50 reaches its edge, so a ring is a circle in any box), angle in degrees clockwise from three o'clock, `from`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `g.uptime`, unit suffixes, named state).",
+      "description": "A position in a box, SPEC.md's Coordinates section - a shape's own box for `points`, the parent box for `at`: `[x, y]` or `{x, y}`, each 0-100 of the box from its top-left corner (decimals allowed, two at most), or `{radius, angle}` from the centre of the box - radius in the same 0-100 units (50 reaches the edge), angle in degrees clockwise from three o'clock, `from`'s and `needle`'s zero. The forms are interchangeable wherever a position is given. A coordinate may be `{\"expr\": ...}`, evaluated as a points expression (`i`/`total` the point's index and count, `g.uptime`, unit suffixes, named state).",
       "anyOf": [
         {
           "type": "array",
@@ -5364,7 +5364,7 @@
       ]
     },
     "at": {
-      "description": "Places this widget's centre at a position of its parent box (UI-51): `[x, y]`/`{x, y}` from the box's top-left, each 0-100 of the box (decimals allowed, two at most), or `{radius, angle}` from its centre - radius in percent of the box's shorter side (50 reaches its edge), angle in degrees clockwise from three o'clock. Always upright and out of flow: it never changes its box's size, and moves when that size changes. Read inside a `box` of any size; refused inside a row or col. A coordinate may read state through `$defs/at_coord`, and is placed again when it moves (UI-55).",
+      "description": "Places this widget's centre at a position of its parent box (UI-51): `[x, y]`/`{x, y}` from the box's top-left, each 0-100 of the box (decimals allowed, two at most), or `{radius, angle}` from its centre - radius in the same units (50 reaches the edge), angle in degrees clockwise from three o'clock. Always upright and out of flow: it never changes its box's size, and moves when that size changes. Read inside a `box` of any size; refused inside a row or col. A coordinate may read state through `$defs/at_coord`, and is placed again when it moves (UI-55).",
       "anyOf": [
         {
           "type": "array",
