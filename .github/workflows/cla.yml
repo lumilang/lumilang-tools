@@ -22,7 +22,7 @@ jobs:
       (github.event.issue.pull_request &&
        (github.event.comment.body == 'recheck' ||
         contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')))
-    runs-on: [self-hosted, lumilang-tools]
+    runs-on: [self-hosted, lumilang]
     timeout-minutes: 5
     steps:
       - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
@@ -32,4 +32,4 @@ jobs:
           path-to-document: https://github.com/OWNER/display-fleet/blob/main/CLA.md
           path-to-signatures: signatures/version1/cla.json
           branch: cla-signatures
-          allowlist: OWNER,dependabot[bot],github-actions[bot]
+          allowlist: thomasnordquist,dependabot[bot],github-actions[bot]
