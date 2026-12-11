@@ -17,7 +17,7 @@ concurrency:
 jobs:
   js:
     if: github.event_name != 'schedule'
-    runs-on: [self-hosted, lumilang-tools]
+    runs-on: [self-hosted, lumilang]
     timeout-minutes: 4
     strategy:
       fail-fast: false
@@ -34,7 +34,7 @@ jobs:
 
   matrix:
     if: github.event_name != 'schedule'
-    runs-on: [self-hosted, lumilang-tools]
+    runs-on: [self-hosted, lumilang]
     timeout-minutes: 4
     outputs:
       include: ${{ steps.m.outputs.include }}
@@ -45,7 +45,7 @@ jobs:
 
   python:
     needs: matrix
-    runs-on: [self-hosted, lumilang-tools]
+    runs-on: [self-hosted, lumilang]
     timeout-minutes: 4
     strategy:
       fail-fast: false
@@ -80,7 +80,7 @@ jobs:
 
   pillow-nightly:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted, lumilang-tools]
+    runs-on: [self-hosted, lumilang]
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4

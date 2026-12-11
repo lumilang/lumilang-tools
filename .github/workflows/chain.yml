@@ -1,6 +1,6 @@
-# display-fleet's probe side against this pull request's board-fingerprint package. It runs only when board-fingerprint or board-import changed
-# (no run, no check, otherwise) and is not a required check: `pack` is. A red run names the display-fleet commit it tested.
-name: chain with display-fleet
+# lumilang-firmware's probe side against this pull request's board-fingerprint package. It runs only when board-fingerprint or board-import changed
+# (no run, no check, otherwise) and is not a required check: `pack` is. A red run names the lumilang-firmware commit it tested.
+name: chain with lumilang-firmware
 on:
   pull_request:
     paths:
@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   chain:
-    name: chain with display-fleet
-    runs-on: [self-hosted, lumilang-tools]
+    name: chain with lumilang-firmware
+    runs-on: [self-hosted, lumilang]
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
@@ -22,31 +22,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      # The runner's GH_PAT reads the private repositories; the pin of lumilang-fleet-api is display-fleet's own.
-      - name: Check out display-fleet main with this package in place of its pin
+      # LUMILANG_READ_TOKEN reads lumilang-firmware; the tools submodule's path is read from its .gitmodules, never typed here.
+      - name: Check out lumilang-firmware main with this package in place of its pin
+        env:
+          READ_TOKEN: ${{ secrets.LUMILANG_READ_TOKEN }}
         run: |
-          auth='!f() { echo username=x-access-token; echo "password=$GH_PAT"; }; f'
-          git -c credential.helper="$auth" clone --depth 1 https://github.com/OWNER/display-fleet.git "$RUNNER_TEMP/display-fleet"
-          cd "$RUNNER_TEMP/display-fleet"
-          git -c credential.helper="$auth" submodule update --init --depth 1 lumilang-fleet-api
-          echo "DISPLAY_FLEET_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-          rm -rf lumilang-tools
-          cp -a "$GITHUB_WORKSPACE/pull-request" lumilang-tools
+          [ -n "$READ_TOKEN" ] || { echo "::error::LUMILANG_READ_TOKEN is not set: this job cannot read lumilang-firmware"; exit 1; }
+          auth='!f() { echo username=x-access-token; echo "password=$READ_TOKEN"; }; f'
+          git -c credential.helper="$auth" clone --depth 1 https://github.com/lumilang/lumilang-firmware.git "$RUNNER_TEMP/firmware"
+          cd "$RUNNER_TEMP/firmware"
+          tools=$(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '$2 ~ /-tools$/ {print $2; exit}')
+          [ -n "$tools" ] || { echo "::error::lumilang-firmware's .gitmodules names no tools submodule"; exit 1; }
+          echo "FIRMWARE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "BOARD_FINGERPRINT_DIR=$tools/packages/board-fingerprint" >> "$GITHUB_ENV"
+          rm -rf "$tools"
+          cp -a "$GITHUB_WORKSPACE/pull-request" "$tools"
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet -r .github/ci-requirements.txt
           . "$RUNNER_TEMP/venv/bin/activate"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"   # later steps' python3, make's included, is the venv's: the probe's headers need PyYAML
-          bash lumilang-tools/scripts/generate-board-data.sh .   # the package's generated files, from display-fleet main's boards (HW-146)
-      # The same three commands as display-fleet's build.yml steps of these names (HW-34, WEB-34).
+          bash "$tools/scripts/generate-board-data.sh" .   # the package's generated files, from lumilang-firmware main's boards (HW-146)
+      # The same commands as lumilang-firmware's build.yml steps of these names (HW-34). The end-to-end identify step needs the
+      # fleet API service, which has no lumilang repository yet, so it is not run here.
       - name: Probe records against the golden records
-        run: make -C "$RUNNER_TEMP/display-fleet/probe/test/host" golden
+        run: make -C "$RUNNER_TEMP/firmware/probe/test/host" golden
       - name: Fingerprint console against the firmware
-        working-directory: ${{ runner.temp }}/display-fleet
-        env:
-          BOARD_FINGERPRINT_DIR: lumilang-tools/packages/board-fingerprint
+        working-directory: ${{ runner.temp }}/firmware
         run: python3 probe/test/test_fp_console.py
-      - name: Detect my board end to end on the host probe
-        working-directory: ${{ runner.temp }}/display-fleet
-        run: python3 tools/e2e_identify.py --host fp_esp32_classic,fp_gt911_s3
       - if: failure()
-        run: echo "::error::chain broke against display-fleet main at ${DISPLAY_FLEET_SHA:-an unresolved commit}; fix the package, or land the matching display-fleet change first"
+        run: echo "::error::chain broke against lumilang-firmware main at ${FIRMWARE_SHA:-an unresolved commit}; fix the package, or land the matching lumilang-firmware change first"

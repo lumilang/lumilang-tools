@@ -15,8 +15,11 @@ fetch_pinned() {   # the display-fleet commit upstream.json pins, as much of it 
   if [ -n "${GH_PAT:-}" ]; then auth=(-c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_PAT"; }; f'); fi
   git init -q "$TMP/df.git" && git -C "$TMP/df.git" remote add origin https://github.com/OWNER/display-fleet.git
   GIT_LFS_SKIP_SMUDGE=1 git -C "$TMP/df.git" "${auth[@]}" fetch -q --depth 1 origin "$sha"
-  mkdir -p "$1" && git -C "$TMP/df.git" archive "$sha" boards tools components plugin/targets.json panel/main ":(glob)panel/sdkconfig.*" probe .github/workflows-src/020-probe .github/workflows-src/030-panel | tar -x -C "$1"
-  ln -s "$ROOT" "$1/lumilang-tools"   # the generators read the submodule path
+  mkdir -p "$1" && git -C "$TMP/df.git" archive "$sha" .gitmodules boards tools components plugin/targets.json panel/main ":(glob)panel/sdkconfig.*" probe .github/workflows-src/020-probe .github/workflows-src/030-panel | tar -x -C "$1"
+  # The generators read this package at display-fleet's path for its tools submodule, named in its .gitmodules.
+  local tools; tools=$(git config -f "$1/.gitmodules" --get-regexp '^submodule\..*\.path$' | awk '$2 ~ /-tools$/ {print $2; exit}')
+  [ -n "$tools" ] || { echo "display-fleet $sha names no tools submodule in .gitmodules" >&2; exit 1; }
+  ln -s "$ROOT" "$1/$tools"
   SHA=$sha
 }
 if [ "$1" = --fetch ]; then fetch_pinned "${2:?--fetch DIR}"; exit 0; fi
