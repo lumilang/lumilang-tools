@@ -24,7 +24,7 @@ export { checkDiagnostics } from "./locate.js";
 export { xmlDiagnose } from "./xml.js";
 
 const pointer = (path) => "#" + path.map((s) => "/" + s).join("");
-const LUMILANG = /\.lumilang\.(json|xml)$/;
+const LUMILANG = /\.lumi\.(json|xml)$/;
 /* A server diagnostic yields to lumilangcheck's only for the same problem on the same token: another rule there
  * (stable-text on a `$` key) leaves the server's warning and its fix standing. */
 const sameProblem = (a, b) => a.range && a.code === b.code && JSON.stringify(a.range) === JSON.stringify(b.range);
