@@ -1,4 +1,4 @@
-# Each commit author of a pull request has signed CLA.md; signatures live in the cla-signatures branch.
+# Each commit author of a pull request has signed the LumiLang contributor agreement; signatures live in the cla-signatures branch.
 name: CLA
 
 on:
@@ -15,21 +15,4 @@ permissions:
 
 jobs:
   cla:
-    name: Every author has signed the CLA
-    # pull_request_target holds a write token: never check out or run pull request code here.
-    if: >-
-      github.event_name == 'pull_request_target' ||
-      (github.event.issue.pull_request &&
-       (github.event.comment.body == 'recheck' ||
-        contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')))
-    runs-on: [self-hosted, lumilang]
-    timeout-minutes: 5
-    steps:
-      - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          path-to-document: https://github.com/OWNER/display-fleet/blob/main/CLA.md
-          path-to-signatures: signatures/version1/cla.json
-          branch: cla-signatures
-          allowlist: thomasnordquist,dependabot[bot],github-actions[bot]
+    uses: lumilang/.github/.github/workflows/cla.yml@v1.0.0

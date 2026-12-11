@@ -15,10 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/ci_hosted.py check  # every job on a self-hosted pool (display-fleet CI-28)
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci
+      - uses: lumilang/.github/actions/node@v1.0.0
+        with: {node-version: '22', install: .}
       # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the display-fleet commit upstream.json pins (HW-146); the runner's GH_PAT reads the private repository.
       - name: Generate the board data
         run: |
