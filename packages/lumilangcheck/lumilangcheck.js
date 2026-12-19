@@ -10,7 +10,7 @@ import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonno
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, segmentsOf } from "./fixops.js";
-import { FLAG_KEYS, editDistance } from "./lumilangwords.js";
+import { FLAG_KEYS, editDistance, nearest } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
@@ -486,7 +486,7 @@ export function checkSchema(doc, problems, manifest = null) {
     if (data?.code === "required" && data.name === "$" && isObj(v) && "expr" in v) {
       const text = /\/text$/.test(p);   /* a label's own value string computes: what is refused here is a parameter's or an object's */
       problems.push(err("schema", { path: ptr, where }, text ? "this text cannot be calculated this way" : "a calculation cannot go here", "the document is refused",
-        text ? "Write one string with braces in the label's own `text`" : "Write one key in braces, such as `\"{level}\"`", { data: { code: "bare-expr" }, ref: "#1142" }));
+        text ? "Write one string with braces in the label's own `text`" : `Write one key in braces, such as \`"{${/[a-z][\w.]*/i.exec(String(v.expr))?.[0] ?? "level"}}"\``, { data: { code: "bare-expr" }, ref: "#1142" }));
     } else problems.push(err("schema", { path: ptr, where }, what, why, fix, { ...(data ? { data } : {}), ...(fixOps ? { fix_ops: fixOps, fix_safe: fixSafe } : {}) }));
   }
 }
@@ -1123,6 +1123,7 @@ function checkBindingArray(loc, what, key, count, declared, state, problems) {
 /* `shape`: the node is placed in a shapes group, whose `at` reads the group's size as `w` and `h`. */
 function* walkNames(node, path, repeatNames, declared, state, problems, shape = false) {
   const active = new Map([...repeatNames, ...repeatBindingNames(path, node, declared, state, problems)]);
+  if (node.type === "repeat") for (const name of ["i", "total"]) active.set(name, null);   /* the rule names every repeat binds */
   yield [path, node, active, shape];
   if (node.type === "shapes") for (const name of Object.keys(node.binding || {})) active.set(name, null);
   const inside = node.type === "shapes" || (shape && node.type === "repeat");
@@ -1168,6 +1169,8 @@ function checkExprNumbers(path, n, repeatNames, problems) {
 }
 
 /** The declared key a misspelt `name` is one or two letters from, as the fix, else the plain one. */
+const REPEAT_INDEX = "Read a repeat's index as `i`, 0 first, and its count as `total`";
+
 function undeclaredFix(name, declared) {
   const reach = name.length <= 3 ? 1 : 2;
   const near = [...declared].map((key) => [editDistance(name, key), key]).filter(([distance]) => distance > 0 && distance <= reach).sort((a, b) => a[0] - b[0])[0];
@@ -1219,7 +1222,7 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
     const { prop, key, property, token } = binding;
     const at = here(path, token ? { property, token } : { property });
     if (typeof key === "string" && key.startsWith(".")) {
-      if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", "Move the node into the list's template"));
+      if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", repeatNames.has("i") ? REPEAT_INDEX : "Move the node into the list's template"));
       continue;
     }
     const sized = (shape && prop.startsWith("at.")) || (n.type === "shapes" && prop.startsWith("binding."));   // the group's size (UI-31)
@@ -1228,7 +1231,10 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
       if (inside && itemFields(state, eachKey).has(key)) {
         problems.push(err("binding", at, `'${prop}' reads '${key}', which is a field of each list item`, "without the dot it names a state key, and there is none", `Write '.${key}'`,
           { data: { code: "each-field", name: key }, fixLater: { op: "replace", property: [...property, "$"], value: `.${key}`, safe: true } }));
-      } else problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", undeclaredFix(key, declared)));
+      } else {
+        const fix = undeclaredFix(key, declared);
+        problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", repeatNames.has("i") && !fix.startsWith("Did") ? `${REPEAT_INDEX}, or declare '${key}' in the state` : fix));
+      }
     } else if (state != null && Object.hasOwn(state, key)) checkStateKind(at, n, binding, state[key], problems);
   }
 }
@@ -4432,7 +4438,9 @@ function checkInstance(doc, path, n, scope, problems) {
     if (k === "type" || k === "id" || PLACEMENT.has(k)) continue;
     const at = here(path, { property: [k] });
     if (!(k in declared)) {
-      problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, "the document is refused", "Remove it, or correct its spelling", { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
+      const near = nearest(k, Object.keys(declared).filter((name) => !(name in n)));
+      const takes = Object.keys(declared).length ? `; '${n.type}' takes ${Object.keys(declared).map((name) => `\`${name}\``).join(", ")}` : `; '${n.type}' takes no parameters`;
+      problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, "the document is refused", near ? `Did you mean \`${near}\`?` : `Remove it${takes}`, { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
     } else if (declared[k] !== null && !bindingLike(v) && kindOf(v) !== kindOf(declared[k])) {
       problems.push(warn("component", at, `\`${k}\` is a ${kindOf(v)} here and a ${kindOf(declared[k])} by default`, "the component may read it wrongly", `Pass a ${kindOf(declared[k])}`, { data: { code: "param-default-kind" } }));
     }
@@ -4840,7 +4848,8 @@ export function check(notes, opts = {}) {
   if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
     "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
   const snake = snakeCount(written);
-  if (snake.nodes) found.push(info("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
+  /* a warning, so an editor shows it: the panel ignores a snake_case key (its log: "not read here") until --fix renames it */
+  if (snake.nodes) found.push(warn("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
     "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Run `lumilangcheck --fix`"));
   return found;
 }

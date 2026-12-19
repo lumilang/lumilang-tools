@@ -85,7 +85,7 @@ const CASES = [
   ["a number in quotes is a number", (d) => { d.root.gap = "3"; }, { fix: "Write 3 without quotes", safe: true }],
   ["a radius takes no percent", (d) => { d.classes.btn["border-radius"] = "50%"; }, { fix: "For a circle write half the side in px" }],
   ["a two-value padding is refused with the reason", (d) => { d.root.padding = "2mm 4mm"; }, { fix: "Write one length" }],
-  ["a computed size is an expr", (d) => { kid(d, 1, 0).height = "level > 5 ? 10 : 20"; }, { fix: "Write {\"expr\":" }],
+  ["a computed size is an expr", (d) => { kid(d, 1, 0).height = "level > 5 ? 10 : 20"; }, { fix: "Write \"{level > 5 ? 10 : 20}\"" }],
   ["a duration in seconds names milliseconds", (d) => { kid(d, 0)["transition-property"] = "opacity"; kid(d, 0)["transition-duration"] = 0.3; }, { text: "milliseconds", fix: "Write 300: milliseconds" }],
   ["a duration past the cap names milliseconds", (d) => { kid(d, 0)["transition-property"] = "opacity"; kid(d, 0)["transition-duration"] = 3000; }, { text: "above the greatest", fix: "in milliseconds" }],
   ["an arc angle below zero wraps", (d) => { d.classes.ring = { from: -90, to: 45 }; kid(d, 0).type = "arc"; kid(d, 0).class = "ring"; delete kid(d, 0).text; }, { fix: "Write 270: degrees run clockwise from three o'clock" }],
@@ -112,8 +112,8 @@ const CASES = [
   ["reserve inside a text binding moves onto the label", (d) => { kid(d, 0).text = { $: "level", min: 0, reserve: "100" }; }, { fix: "Set `reserve` on the label itself", ops: [{ op: "move", from: "/root/children/0/text/reserve", path: "/root/children/0/reserve" }], safe: true }],
   ["reserve inside a binding of a label that has one is not moved", (d) => { Object.assign(kid(d, 0), { reserve: "88", text: { $: "level", min: 0, reserve: "100" } }); }, { fix: "Remove it, since `reserve` is already set", noOps: true }],
   ["arithmetic keys in a value are one state key", (d) => { kid(d, 1, 0).value = { mul: ["{level}", 2] }; }, { fix: "Bind one state key" }],
-  ["a colour that follows state is two classes", (d) => { kid(d, 0).style = { color: "{level}" }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
-  ["a multi-word colour key that follows state is two classes", (d) => { kid(d, 0).style = { "background-color": "{level}" }; }, { text: "cannot follow state", fix: "Make two classes and pick one" }],
+  ["a colour that follows state is two classes", (d) => { kid(d, 0).style = { color: "{level}" }; }, { text: "cannot follow state", fix: "Pick a class by state" }],
+  ["a multi-word colour key that follows state is two classes", (d) => { kid(d, 0).style = { "background-color": "{level}" }; }, { text: "cannot follow state", fix: "Pick a class by state" }],
   ["a repeat count that reads state is a fixed number", (d) => { d.root.children.push({ type: "repeat", count: "{level}", children: [{ type: "box", width: 3, height: 3 }] }); }, { text: "state value where a fixed number goes", fix: "hide the extra copies" }],
   ["a radial direction is a gradient shape", (d) => { Object.assign(d.classes.btn, { "gradient-to": "accent", "gradient-direction": "radial" }); }, { fix: "Write `gradient-shape`", ops: [{ op: "move", from: "/classes/btn/gradient-direction", path: "/classes/btn/gradient-shape" }], safe: true }],
   ["a radial direction beside a shape is a repeat", (d) => { Object.assign(d.classes.btn, { "gradient-to": "accent", "gradient-shape": "conic", "gradient-direction": "radial" }); }, { fix: "Remove it, since `gradient-shape` is already set" }],
@@ -203,6 +203,20 @@ assert.equal(kebabCase("text-align"), "text-align");
 
 for (const word of ["red", "gray", "primary"]) assert.ok(!themeContract.tokens[word], `${word} is not a token`);
 
+{
+  /* an unknown type is checked as the kind it names, so its other slips show in the same run */
+  const doc = { lumilang: 1, id: "u", root: { type: "column", padding: "10px", children: [{ type: "div", fontSize: 3, onClick: "a" }] } };
+  const where = errorsOf(doc).map((f) => f.where);
+  for (const at of ["root/type", "root/padding", "root/0/type", "root/0/fontSize", "root/0/onClick"]) assert.ok(where.includes(at), `${at} is reported beside the unknown type: ${where}`);
+  const onClick = errorsOf(doc).find((f) => f.where === "root/0/onClick");
+  assert.ok(!/already set/.test(onClick.fix), `a stand-in names no key as set twice: ${onClick.fix}`);
+}
+{
+  /* a repeat's child that reads its index by another name is told the name */
+  const dots = (cls, extra = {}) => ({ lumilang: 1, id: "r", classes: { dot: {}, lit: {} }, root: { type: "row", children: [{ type: "repeat", count: 5, ...extra, children: [{ type: "box", width: 5, height: 5, class: ["dot", cls] }] }] } });
+  const told = (doc) => check(doc, { state: { page: 1 } }).filter((f) => f.severity === "error").map((f) => f.fix).join(" | ");
+  for (const doc of [dots("{index == page ? 'lit' : ''}"), dots("{.index == page ? 'lit' : ''}"), dots("{i == page ? 'lit' : ''}", { as: "i" })]) assert.ok(/index as `i`, 0 first/.test(told(doc)), `the repeat index is named: ${told(doc)}`);
+}
 console.log(`test_words: ok, ${held} refusals held`);
 
 // --- planted slips ------------------------------------------------------------------------------
@@ -224,6 +238,8 @@ const SLIPS = [
   ["lumilangwords.js", "if (entry?.renameKey) {", "if (false) {", "a radial direction is not renamed to a shape"],
   ["lumilangwords.js", "has(parent, entry.renameKey) ?", "false ?", "a shape already set is overwritten"],
   ["schemacheck.js", "...(meta ?? data ? { meta: meta ?? data } : {})", "", "no error is explained"],
+  ["schemacheck.js", ": standIn(node, components);", ": null;", "an unknown type hides every other slip in its node"],
+  ["lumilangcheck.js", "if (node.type === \"repeat\") for (const name of [\"i\", \"total\"]) active.set(name, null);", "", "a repeat's child is not told its index"],
   ["lumilangcheck.js", "...(fixOps ? { fix_ops: fixOps, fix_safe: fixSafe } : {})", "", "a schema refusal carries no ready fix"],
   ["lumilangwords.js", "return key === \"value\"\n      ?", "return false\n      ?", "a value is told to be an expression"],
   ["data.browser.js", "import writtenWords from \"./written-words.json\";\n", "", "the bundler lacks the words table"],

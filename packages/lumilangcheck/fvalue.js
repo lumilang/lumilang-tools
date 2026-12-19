@@ -93,6 +93,10 @@ class Compiler {
     const c = this.p < this.e ? this.b[this.p] : 0, two = this.p + 1 < this.e && this.b[this.p + 1] === 0x3f && c === 0x3f;
     if (two) this.fail("value-logic", "`??` is not an operator", "Write a || b: it is b when a is 0 or absent", this.p, this.p + 2);
     if (c === 0x26 || c === 0x7c) this.fail("value-logic", `\`${String.fromCharCode(c)}\` is not an operator`, "Write && for and, || for or", this.p, this.p + 1);
+    let at = this.p;
+    while (at < this.e && this.b[at] === 0x20) at++;
+    const word = /^(and|or|not)\b/i.exec(this.text(at, Math.min(this.e, at + 4)));
+    if (word) this.fail("value-logic", `\`${word[1]}\` is not an operator`, "Write && for and, || for or, ! for not", at, at + word[1].length);
   }
 
   number() {
@@ -136,7 +140,11 @@ class Compiler {
     const op = FUNCTION_OPS[k], ar = VALUE_FUNCTIONS[name], args = [];
     this.p++;
     for (let i = 0; i < ar; i++) {
-      if (i && this.peek() !== 0x2c) this.fail("value-arity", `\`${name}\` takes ${ar} ${ar === 1 ? "argument" : "arguments"}, not ${i}`, `Give \`${name}\` ${ar}`, a, this.p, { name });
+      if (i && this.peek() !== 0x2c) {
+        this.logic();
+        const spaced = ![0, 0x29, 0x7d].includes(this.peek());   /* a second value with no comma before it, not a missing `)` */
+        this.fail("value-arity", `\`${name}\` takes ${ar} ${ar === 1 ? "argument" : "arguments"}, not ${i}`, spaced ? `Separate the arguments with a comma: ${name}(${Array.from({ length: ar }, (_, n) => String.fromCharCode(97 + n)).join(", ")})` : `Give \`${name}\` ${ar}`, a, this.p, { name });
+      }
       if (i) this.p++;
       args.push(this.ternary());
     }
@@ -204,7 +212,8 @@ class Compiler {
     if (digit(c)) return this.number();
     if (!alpha(c) && c !== 0x2f && c !== 0x2e) {
       this.logic();
-      if (!c || c === 0x7d) this.fail("value-end", "the expression ends too early", "Finish it after the last operator", this.p, this.p);
+      if (!c && this.p >= this.e) this.fail("value-unclosed", "this `{` is never closed", "Add the closing `}`; text after it, as the % in `{level} %`, is shown as written", this.open ?? this.p, (this.open ?? this.p) + 1);
+      if (c === 0x7d) this.fail("value-end", "the expression ends too early", "Finish it after the last operator", this.p, this.p);
       this.fail("value-char", `\`${this.text(this.p, this.p + 1 + (this.b[this.p] >= 0xc0 ? 1 : 0))}\` cannot stand here`, "Remove it, or put a value before it", a, a + 1);
     }
     const name = this.keyName(), len = this.p - a, end = this.p;
@@ -294,6 +303,7 @@ class Compiler {
       let a = this.p;
       if (this.b[a] === 0x7b) {
         const open = this.p;
+        this.open = open;   // an expression that runs off the end points back at its brace
         this.p++;
         if (this.peek() === 0x7d) this.fail("value-empty", "these braces hold nothing", "Put a key or expression between them, or write `\\{` for a brace", open, this.p + 1);
         const x = this.ternary();

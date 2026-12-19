@@ -221,6 +221,14 @@ same(oldValueForms({ root: { type: "label", text: ["a", "b"], children: [] } }).
 same(errors(wrap({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" })), [], "a slider read by a brace reads and writes no key");
 same(oldValueForms({ id: "x", title: { $: "k" } }), [], "what is no node or look is not a value");
 
+// --- a refusal says what the author wrote wrong, wherever in the expression it stands --------------------------------------
+const refusal = (v) => compileValue(v, {}).error ?? null;
+same(refusal("{fixed(temp 1)}").fix, "Separate the arguments with a comma: fixed(a, b)", "two values side by side in a call want a comma");
+same(refusal("{map(a b c d e)}").fix, "Separate the arguments with a comma: map(a, b, c, d, e)", "named for every argument");
+for (const v of ["{fixed(temp}", "{fixed(temp"]) ok(!/comma/.test(refusal(v).fix), `a call cut short is no missing comma: ${v}`);
+for (const v of ["{a and b}", "{max(a and b, 1)}", "{(a and b)}", "{a or b ? 1 : 2}"]) same(refusal(v).code, "value-logic", `\`and\`, \`or\`, \`not\` are named wherever they stand: ${v}`);
+same([refusal("{level %").code, refusal("{level %").at], ["value-unclosed", 0], "a brace never closed is marked on the brace");
+
 // --- how a string is lowered ---------------------------------------------------------------------------------
 const lowered = (node, st = state) => lowerValues(wrap(node), st).doc.root.children[0];
 same(lowered({ type: "label", id: "a", text: "{temp}" }).text, { $: "temp" }, "a lone key is a key");
@@ -228,7 +236,8 @@ same(lowered({ type: "label", id: "a", text: "Temp {temp} {mode}" }).text.at(-1)
 same(lowered({ type: "box", id: "a", width: "{level * 2 + on}", height: 10 }).width, { expr: "level + on" }, "an expression is its names");
 same(lowered({ type: "box", id: "a", width: 10, height: 10, class: "{level > 3 ? 'lit' : 'dim'}" }).class, { expr: "level", then: "lit", else: "dim" }, "a pick is its condition and its branches");
 same(lowered({ type: "box", id: "a", width: 10, height: 10, hidden: "{mode == 'heat'}" }).hidden, { expr: "0" }, "a text key compared is read as text");
-same(lowered({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" }).value, { expr: "level" }, "a value beside a slider is no key it writes");
+same(lowered({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" }).value, { $: "level" }, "a lone key beside a slider is that key, as the engine's binding_key() reads it");
+same(errors(wrap({ type: "toggle", id: "t", value: "{on}" })), [], "and a toggle's value of one key is accepted");
 
 // --- a text lowers to the size the panel holds it at: its bytes, 64 a key, 20 any other expression, at most 129, one brace alone 64 ------------------
 for (const [text, bytes] of [["{temp}", 64], ["Temp {temp} \u00b0C", 1 + 5 + 64 + 6 + 1], ["Temp {fixed(temp, 1)} C", 28], ["{temp + 1}", 64], ["Batt {level * 10}%", 1 + 5 + 20 + 1], ["{temp}{mode}", 129], ["{mode == 'heat' ? 'On' : 'Off'}", 64], ["a {mode == 'heat' ? 'On' : 'Off'} b", 1 + 2 + 20 + 2],
