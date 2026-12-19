@@ -31,4 +31,13 @@ const strip = { lumilang: 1, id: "c", components: { strip: { root: { type: "slid
 assert.deepEqual(errors(strip), [], "a repeated instance scopes its key");
 const keys = deriveInterface(doc({ type: "slider", bind: BIND })).keys;
 assert.deepEqual(keys.map((k) => k.key), ["sp"], "the interface names the bound key");
+/* A slider that shows a key with `value` and reports nothing is a finger-set key written the wrong way: `bind` is offered as a move. */
+const hint = (node) => check(doc(node)).filter((f) => f.rule === "bind" && f.severity === "warning");
+const shown = hint({ type: "slider", value: { $: "level", min: 0, max: 100 } });
+assert.equal(shown.length, 1, "a slider showing a key with no on.change is pointed at bind");
+assert.deepEqual(shown[0].fix_ops, [{ op: "move", from: "/root/children/0/value", path: "/root/children/0/bind" }], "the fix renames value to bind, keeping the range");
+assert.equal(shown[0].fix_safe, false, "and is offered, never applied by --fix: it stops the report to the server");
+assert.deepEqual(hint({ type: "slider", value: { $: "level" }, on: { change: "light.dim" } }), [], "a slider that reports its change is left as it is");
+assert.deepEqual(hint({ type: "slider", value: 40 }), [], "a fixed position is no key");
+assert.deepEqual(hint({ type: "arc", width: 120, height: 120, value: { $: "level" } }), [], "an arc showing a key is a gauge");
 console.log("test_bind: ok");
