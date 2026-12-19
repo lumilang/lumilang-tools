@@ -2,7 +2,8 @@
  * did-you-mean for a function; the class names a class value string picks are styles, each marked where it stands inside the string. `node packages/lumilang-lsp/test_locate.mjs` */
 import assert from "node:assert/strict";
 import { TextDocument } from "vscode-languageserver-textdocument";
-import { diagnose } from "./lsp.js";
+import { diagnose, fixesOf } from "./lsp.js";
+import { diagnostic } from "./locate.js";
 
 let n = 0;
 const ok = (cond, what) => { assert.ok(cond, what); n++; };
@@ -57,6 +58,48 @@ const names = (opened, state) => diagnose(opened.doc, state ? { state } : {}).fi
   same(names(body).map((d) => d.message), ["style 'spare' is never used: it is sent for nothing. Remove it."], "in a component body, its own styles count");
 }
 
+
+// --- a fix the checker states becomes a quick fix -----------------------------------------------------------------------
+const apply = (text, edits) => { const d = TextDocument.create("file:///x", "json", 1, text); return TextDocument.applyEdits(d, edits); };
+const careless = open({ lumilang: 1, id: "t", root: { type: "col", children: [{ type: "div", width: 10, height: 10 }, { type: "label", text: "a", color: "white" }] } });
+const quick = diagnose(careless.doc, {});
+const typeFix = fixesOf(careless.doc, quick.find((d) => /"div" is not a node type/.test(d.message)))[0];
+ok(typeFix, "the checker's operations are a quick fix");
+same(JSON.parse(apply(careless.text, typeFix.edits)).root.children[0].type, "box", "which writes what the fix says");
+ok(apply(careless.text, typeFix.edits).split("\n").length === careless.text.split("\n").length, "and leaves the rest of the text as it was");
+const colourFixes = fixesOf(careless.doc, quick.find((d) => /'white' is not a colour/.test(d.message)));
+same(colourFixes.map((f) => f.title), ['Change to "fg"', 'Change to "on-accent"', 'Change to "#ffffff"'], "each word a fix names is a quick fix");
+same(JSON.parse(apply(careless.text, colourFixes[0].edits)).root.children[1].color, "fg", "on the word the diagnostic covers");
+{
+  const twice = open({ lumilang: 1, id: "t", root: { type: "col", children: [{ type: "label", id: "val", text: "a" }, { type: "label", id: "val", text: "b" }] } });
+  const idFix = fixesOf(twice.doc, diagnose(twice.doc, {}).find((d) => /already used|also used/.test(d.message)))[0];
+  same(idFix?.edits.map((e) => twice.doc.getText(e.range)), ['"val"'], "a changed word is replaced whole, quotes and all");
+  same(JSON.parse(apply(twice.text, idFix.edits)).root.children[1].id, "val_2", "with the new id");
+  const unnamed = open({ lumilang: 1, id: "t", root: { type: "col", children: [{ type: "box", width: 10, height: 10, on: { tap: "go" } }] } });
+  const added = fixesOf(unnamed.doc, diagnose(unnamed.doc, {}).find((d) => /no `id`/.test(d.message)))[0];
+  ok(added && JSON.parse(apply(unnamed.text, added.edits)).root.children[0].id, "an operation that adds a key is a quick fix too");
+}
+{
+  const { parseTree } = await import("jsonc-parser");
+  const typed = open({ lumilang: 1, id: "t", root: { type: "col", children: [{ type: "h1", text: "a" }, { type: "a", text: "b" }] } });
+  for (const d of diagnose(typed.doc, {}).filter((d) => /is not a node type/.test(d.message))) ok(fixesOf(typed.doc, d).every((f) => !/font|style|on"/.test(f.title)), `a node type is offered no key as its type: ${fixesOf(typed.doc, d).map((f) => f.title)}`);
+  same(colourFixes.map((f) => f.safe), [false, false, false], "a choice of words is offered, never applied by --fix");
+  const { parseTree: parsed } = await import("jsonc-parser");
+  const role = diagnostic(typed.doc, parsed(typed.text), JSON.parse(typed.text), { severity: "error", rule: "x", path: "root/0", property: ["type"], message: '"h1" is not a node type', fix: 'Use a "label" with `font` "title"' });
+  same(role.data, undefined, "words a fix quotes beside the replacement are not offered as one");
+  const stray = diagnostic(careless.doc, parseTree(careless.text), JSON.parse(careless.text), { severity: "error", rule: "x", path: "root", message: "`radius` is wrong", fix: "Did you mean `border-radius`?" });
+  same(stray.data, undefined, "a word fix is offered only on the word the message names");
+}
+{
+  /* the same operation, on LumiLang XML: one token edited in place */
+  const { xmlDiagnose } = await import("./xml.js");
+  const xml = '<lumilang version="1" id="t">\n  <col>\n    <label id="val">a</label>\n    <label id="val">b</label>\n  </col>\n</lumilang>\n';
+  const doc = TextDocument.create("file:///t.lumi.xml", "xml", 1, xml);
+  const twiceXml = xmlDiagnose(doc, {}, diagnose).find((d) => /already used|also used/.test(d.message));
+  const [renamed] = fixesOf(doc, twiceXml);
+  same(renamed?.edits.map((e) => doc.getText(e.range)), ["val"], "an XML attribute value is replaced whole");
+  ok(TextDocument.applyEdits(doc, renamed.edits).includes('<label id="val_2">b</label>'), "with the new id");
+}
 console.log(`test_locate: ok, ${n} checks`);
 
 // --- planted slips ------------------------------------------------------------------------------------------------------
@@ -64,6 +107,10 @@ console.log(`test_locate: ok, ${n} checks`);
 const SLIPS = [
   ["locate.js", "if (f.data.detail === undefined) return valueToken(c, f, str, at);", "if (false) return valueToken(c, f, str, at);", "a value refusal is worded from the scanner's detail"],
   ["locate.js", "const best = f.data.code === \"value-function\" && closest(name, Object.keys(VALUE_FUNCTIONS));", "const best = false;", "an unknown function is offered no fix"],
+  ["locate.js", "found.fixes = f.fix_ops?.length ? [", "found.fixes = false ? [", "the checker's operations are no quick fix"],
+  ["locate.js", "if (!quoted(f.message).includes(bare)) return [];", "", "a word fix lands on whatever the diagnostic covers"],
+  ["locate.js", "const colours = /is not a colour/.test(f.message) ?", "const colours = true ?", "any quoted word of a fix is offered as a replacement"],
+  ["locate.js", "while (start > 0 && /[\\w.#-]/.test(old[start - 1])) start--;", "", "a changed id is a stray stretch, no token XML can carry"],
   ["tree.js", "if (s?.type === \"string\") out.push(...(valueRefs(s) ?? [s]));", "if (s?.type === \"string\") out.push(s);", "a class value string is one style name"],
   ["tree.js", "export const refRange = (doc, ref) => (ref.within ? strRange(doc, ref.within.str, ref.within.at, ref.within.end) : inner(doc, ref));", "export const refRange = (doc, ref) => inner(doc, ref.within?.str ?? ref);", "an unknown class is marked on the whole string"],
 ];

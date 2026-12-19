@@ -5,6 +5,7 @@ import { lumilangSchema } from "@lumilang/check";
 import { describe, propertiesAt } from "@lumilang/check/schemacheck";
 import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "@lumilang/xml";
 import { componentDoc } from "./components.js";
+import { opsEdits } from "./locate.js";
 import { exprComplete, exprIn } from "./expr.js";
 import { isValue, pointerSegs } from "./value.js";
 import { PLACEMENT } from "@lumilang/check/lumilangexpand";
@@ -51,9 +52,18 @@ export function xmlDiagnose(doc, c, diagnose) {
   return diagnose(x.json, c).map((d) => ({
     ...d, message: d.message, range: d.range && back(d.range),
     relatedInformation: d.relatedInformation?.map((r) => ({ ...r, location: { ...r.location, range: back(r.location.range) } })),
-    data: d.data?.fixes ? { fixes: d.data.fixes.filter((f) => tokenFix(x.json, f))
-      .map((f) => ({ ...f, edits: f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) })) })) } : d.data,
+    data: d.data?.fixes ? { ...d.data, fixes: d.data.fixes.filter((f) => !f.edits || tokenFix(x.json, f))
+      .map((f) => (f.edits ? { ...f, edits: f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) })) } : f)) } : d.data,
   }));
+}
+
+/** A fix given as the checker's operations, as XML edits: built on the converted JSON, kept only when each edit is one token. */
+export function xmlResolveFix(doc, fix) {
+  if (fix.edits) return fix;
+  const x = convert(doc);
+  const edits = x.error ? null : opsEdits(x.json, fix.ops);
+  if (!edits || !tokenFix(x.json, { edits })) return null;
+  return { ...fix, edits: edits.map((e) => ({ range: backRange(doc, x, e.range), newText: unquote(e.newText) })) };
 }
 
 /* Hover and ranges ask the JSON server at the mapped offset; `fn(json, position)` is its answer. */

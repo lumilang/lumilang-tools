@@ -100,11 +100,17 @@ function main(argv) {
   const text = (p) => (p ? readFileSync(p, "utf8") : undefined);
   const opts = { manifest: json(args.manifest), stateText: text(args.state), still: args.still, libs: loadLibs(args.libs), icons,
     ...(themeContract ? { themeContract } : {}) };
+  let source;
+  try { source = text(args.document); } catch { /* a missing file is reported where it is read */ }
+  if (/\.xml$/.test(args.document) || source?.trimStart().startsWith("<")) {
+    console.error(`lumilangcheck: ${args.document} is LumiLang XML: check it with \`lumilang-lsp --check ${args.document}\`, which reads both forms and gives XML lines`);
+    return 2;
+  }
   if (args.fix && args.emit) { console.error("lumilangcheck: --fix and --emit are two jobs"); return 2; }
   if (args.emit) return emit(args.document);
   if (args.dryRun && !args.fix) { console.error("lumilangcheck: --dry-run goes with --fix"); return 2; }
-  if (args.fix) fixFile(args, opts, text(args.document));
-  return report(groupUnknownNames(checkText(text(args.document), opts)));
+  if (args.fix) fixFile(args, opts, source ?? text(args.document));
+  return report(groupUnknownNames(checkText(args.fix || source === undefined ? text(args.document) : source, opts)));
 }
 
 process.exitCode = main(process.argv.slice(2));
