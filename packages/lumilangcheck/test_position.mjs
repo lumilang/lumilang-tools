@@ -91,12 +91,12 @@ const says = (f) => `${f.message}. ${f.fix}`;
   ok(both[0].fix === "Place it with `at`: {radius, angle}, radius 0 to 50, 50 the edge", says(both[0]));
   same(fixDocument(box([label({ radius: 40, angle: 90 })])).doc.root.children[0].style, undefined, "--fix does not move it into style");
   const alone = one(box([label({ radius: "2mm" })]));
-  ok(alone.fix === "Move it to `style.border-radius`" && alone.fix_safe === true, "a radius alone is still a corner");
+  ok(alone.fix === "Write `border-radius`" && alone.fix_safe === true, "a radius alone is still a corner, written on the node");
   const placed = one(box([label({ at: [50, 50], radius: 4 })]));
-  ok(placed.fix === "Move it to `style.border-radius`" && placed.fix_safe === false, "a radius beside `at` is offered, never applied");
+  ok(placed.fix === "Write `border-radius`" && placed.fix_safe === false, "a radius beside `at` is offered, never applied");
   same(fixDocument(box([label({ at: [50, 50], radius: 4 })])).doc.root.children[0].style, undefined, "--fix leaves it");
   const shape = one(box([line({ radius: 40 })]));
-  ok(shape.fix === "Move it to `style.border-radius`" && shape.fix_safe === false, "a radius beside `points` is offered, never applied");
+  ok(shape.fix === "Write `border-radius`" && shape.fix_safe === false, "a radius beside `points` is offered, never applied");
 }
 
 // --- the other words models write for a position --------------------------------------------------------------------

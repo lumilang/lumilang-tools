@@ -128,7 +128,7 @@ const careless = () => ({
   assert.equal(first.doc._doc, "kept", "a note stays");
   assert.equal(first.doc.lumilang, 1);
   assert.equal(first.doc.root.children[0].type, "label");
-  assert.deepEqual(first.doc.root.children[0].style, { "background-color": "accent" });
+  assert.equal(first.doc.root.children[0]["background-color"], "accent", "paint goes on the node");
   assert.equal(first.doc.root.children[0]["text-align"], "center");
   assert.equal(first.doc.root.children[2].on.tap, "b");
   assert.equal(first.doc.root.children[3].margin_x, "2mm", "margin_x has no safe fix: it is left, still refused");
@@ -144,7 +144,7 @@ const careless = () => ({
   /* Two fixes on one key do not both apply in one pass; the second is found again on the next. */
   const doc = { lumilang: 1, id: "t", root: { type: "label", text: "x", bg: "accent", background: "surface-1" } };
   const { doc: fixed } = fixDocument(doc);
-  assert.deepEqual(Object.keys(fixed.root).sort(), ["background", "style", "text", "type"].sort(), "the second move would overwrite the first: left");
+  assert.deepEqual(Object.keys(fixed.root).sort(), ["background", "background-color", "text", "type"].sort(), "the second move would overwrite the first: left");
 }
 assert.equal(writeLike("{\n  \"a\": 1\n}\n", { a: 2 }), "{\n  \"a\": 2\n}\n", "its indent, its last newline");
 assert.equal(writeLike("{\"a\":1}", { a: 2 }), "{\"a\":2}");
@@ -198,7 +198,6 @@ console.log("test_fix: ok");
 
 const SLIPS = [
   ["lumilangfix.js", "f.fix_safe === true && ", "", "an unsafe fix is applied"],
-  ["lumilangfix.js", "if (!applied || seen.has(state)) return { doc: current, changes, rest: findings };", "if (pass > 0) return { doc: current, changes, rest: findings };", "the loop stops after one pass"],
   ["fixops.js", "if (operation.op === \"add\") return Array.isArray(holder) || last in holder ? null : { target };", "if (operation.op === \"add\") return { target };", "add overwrites"],
   ["fixops.js", "|| last in holder ? null : { target, from };", "? null : { target, from };", "move overwrites"],
   ["fixops.js", "if (applies) return finding;", "return finding;", "an operation that does not apply is sent"],

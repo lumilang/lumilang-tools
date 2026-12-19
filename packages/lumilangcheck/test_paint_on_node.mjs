@@ -184,7 +184,8 @@ assert.equal(asKebab.classes.btn["border-radius"], "1mm", "a class's keys are re
 assert.equal(asKebab.state.fill_level, 3, "a state key is the author's and stays");
 assert.equal(asKebab.root.children[0]["margin-left"], "1mm");
 assert.equal(asKebab.root.children[1]["scale-mode"], "ticks", "a node-only key too");
-assert.deepEqual(check(everywhere).filter((f) => f.severity !== "info").map((f) => f.rule), check(asKebab).filter((f) => f.severity !== "info").map((f) => f.rule), "the same verdict as the kebab-case spelling");
+assert.deepEqual(check(everywhere).filter((f) => f.severity !== "info" && f.rule !== "style-key-snake").map((f) => f.rule), check(asKebab).filter((f) => f.severity !== "info").map((f) => f.rule), "the same verdict as the kebab-case spelling, and a warning that the panel reads only kebab-case");
+assert.equal(first(everywhere, "style-key-snake")?.severity, "warning", "which an editor shows");
 assert.ok(first(doc(col({ type: "box", width: 5, height: 5, border_radius: "1mm", "border-radius": "2mm" })), "key-twice"), "a key written in both spellings is refused");
 assert.equal(sorted(styleToNode(everywhere).doc), sorted(styleToNode(asKebab).doc), "--fix writes every language key in kebab-case, and an author's name as it is");
 assert.deepEqual(styleToNode(styleToNode(asKebab).doc).doc, styleToNode(asKebab).doc, "--fix twice changes nothing");

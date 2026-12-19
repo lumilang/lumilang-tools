@@ -21,8 +21,6 @@ const NODE_TYPES = new Set(lumilangSchema.$defs.node.properties.type.enum);
 const PICK_KEYS = new Set(["class", "tint", "src"]);
 const FREE_TEXT_KEYS = new Set(["alt", "placeholder", "title", "label", "description"]);
 const INTERACTION = new Set(["pressed", "checked", "disabled", "focused", "dragging", "edited"]);
-/** Node types whose `value` the panel writes back. */
-const WRITERS = new Set(["slider", "toggle", "arc", "input"]);
 
 /** The names an expression reads and how: `num` as a number, `any` as text or a number; the rules it reads (`i`, `total`, `g.uptime`); its units. */
 export function readsOf(ast) {
@@ -133,7 +131,7 @@ function wireOf(c, key, owner, state, holder, scope) {
     }
     return lone ? { $: lone.name } : reads.any.size + reads.num.size ? { $: [...reads.any, ...reads.num][0] } : undefined;
   }
-  if (lone && !(key === "value" && WRITERS.has(owner)) && holder !== "set" && !scope.points && !param) return { $: lone.name };
+  if (lone && holder !== "set" && !scope.points && !param) return { $: lone.name };   /* one key, as the engine reads it (binding_key()), a control's value included */
   if (param && FLAG_KEYS.has(key)) return { param: lone.name };   // the parameter's value goes into the flag as it is, and the engine reads a number there as not true: the checks see that value
   if (lone && (param || scope.points)) return { expr: lone.name };
   /* a key against a whole number is said as the compare it is: a `hidden` of it is how a page is told */
