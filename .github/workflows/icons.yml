@@ -17,7 +17,8 @@ concurrency:
 jobs:
   js:
     if: github.event_name != 'schedule'
-    runs-on: [self-hosted, lumilang]
+    # Our runners for trusted code, GitHub's for a fork's pull request (lumilang/.github README, Runner choice).
+    runs-on: &runner ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","lumilang"]') || 'ubuntu-latest' }}
     timeout-minutes: 4
     strategy:
       fail-fast: false
@@ -34,7 +35,7 @@ jobs:
 
   matrix:
     if: github.event_name != 'schedule'
-    runs-on: [self-hosted, lumilang]
+    runs-on: *runner
     timeout-minutes: 4
     outputs:
       include: ${{ steps.m.outputs.include }}
@@ -45,7 +46,7 @@ jobs:
 
   python:
     needs: matrix
-    runs-on: [self-hosted, lumilang]
+    runs-on: *runner
     timeout-minutes: 4
     strategy:
       fail-fast: false
@@ -80,7 +81,7 @@ jobs:
 
   pillow-nightly:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted, lumilang]
+    runs-on: *runner
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4

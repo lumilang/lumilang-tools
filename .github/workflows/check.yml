@@ -10,20 +10,25 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pack:
-    runs-on: [self-hosted, lumilang]
+    # Our runners for trusted code, GitHub's for a fork's pull request (lumilang/.github README, Runner choice).
+    runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","lumilang"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/ci_hosted.py check  # every job on a self-hosted pool (display-fleet CI-28)
-      - uses: lumilang/.github/actions/node@v1.0.0
+      - uses: lumilang/.github/actions/node@v1.1.0
         with: {node-version: '22', install: .}
-      # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the display-fleet commit upstream.json pins (HW-146); the runner's GH_PAT reads the private repository.
+      # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the display-fleet commit upstream.json pins (HW-146);
+      # our runners' GH_PAT reads the private repository. GitHub's runners (a fork's pull request) have none: the steps that read the data wait for it.
       - name: Generate the board data
+        id: board-data
         run: |
+          [ -n "${GH_PAT:-}" ] || { echo "no GH_PAT on this runner: the board data and the steps that read it are left out"; exit 0; }
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet 'PyYAML>=6,<7'
           PATH="$RUNNER_TEMP/venv/bin:$PATH" npm run generate
-      - run: npm run pack:check
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - if: steps.board-data.outputs.ready == 'true'
+        run: npm run pack:check
       - run: node packages/lumilangcheck/test_lumilanglib.mjs
       - run: node packages/lumilangcheck/test_specialise.mjs
       - run: node packages/lumilangcheck/test_interface.mjs
@@ -87,5 +92,10 @@ jobs:
       - run: node packages/lumilangcheck/test_scaling.mjs
       - run: node packages/lumilangcheck/test_unfence.mjs --mutants
       - run: node packages/lumilangcheck/test_unfence_cli.mjs
-      - run: npm test
-      - run: bash test_pack.sh
+      - if: steps.board-data.outputs.ready == 'true'
+        run: npm test
+      - if: steps.board-data.outputs.ready == 'true'
+        run: bash test_pack.sh
+      - if: steps.board-data.outputs.ready != 'true'
+        uses: lumilang/.github/actions/needs-secret@v1.1.0
+        with: {name: "GH_PAT, which reads the pinned display-fleet", value: ''}

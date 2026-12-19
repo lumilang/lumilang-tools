@@ -13,7 +13,8 @@ concurrency:
 jobs:
   chain:
     name: chain with lumilang-firmware
-    runs-on: [self-hosted, lumilang]
+    # Our runners for trusted code, GitHub's for a fork's pull request (lumilang/.github README, Runner choice).
+    runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","lumilang"]') || 'ubuntu-latest' }}
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
@@ -22,12 +23,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: lumilang/.github/actions/needs-secret@v1.1.0
+        with: {name: LUMILANG_READ_TOKEN, value: "${{ secrets.LUMILANG_READ_TOKEN }}"}
       # LUMILANG_READ_TOKEN reads lumilang-firmware; the tools submodule's path is read from its .gitmodules, never typed here.
       - name: Check out lumilang-firmware main with this package in place of its pin
         env:
           READ_TOKEN: ${{ secrets.LUMILANG_READ_TOKEN }}
         run: |
-          [ -n "$READ_TOKEN" ] || { echo "::error::LUMILANG_READ_TOKEN is not set: this job cannot read lumilang-firmware"; exit 1; }
           auth='!f() { echo username=x-access-token; echo "password=$READ_TOKEN"; }; f'
           git -c credential.helper="$auth" clone --depth 1 https://github.com/lumilang/lumilang-firmware.git "$RUNNER_TEMP/firmware"
           cd "$RUNNER_TEMP/firmware"
