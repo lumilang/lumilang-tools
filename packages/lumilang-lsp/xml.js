@@ -3,12 +3,24 @@ import { CompletionItemKind, DiagnosticSeverity, MarkupKind } from "vscode-langu
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { lumilangSchema } from "@lumilang/check";
 import { describe, propertiesAt } from "@lumilang/check/schemacheck";
-import { parseXml, toJsonOffset, toXmlOffset, xmlToJson, XmlError } from "@lumilang/xml";
+import { fenced, parseXml, toJsonOffset, toXmlOffset, xmlSpelling, xmlToJson, XmlError } from "@lumilang/xml";
 import { componentDoc } from "./components.js";
 import { opsEdits } from "./locate.js";
 import { exprComplete, exprIn } from "./expr.js";
 import { isValue, pointerSegs } from "./value.js";
 import { PLACEMENT } from "@lumilang/check/lumilangexpand";
+
+/** A slider's or an arc's `bind` first and saying what it does, `value` saying where a finger's move goes: authors reach for
+ * `value` when the finger should set the key on the panel. */
+export function controlKeyHint(type, name) {
+  if (type !== "slider" && type !== "arc") return {};
+  if (name === "bind") return { sortText: "0", preselect: true, detail: "a finger sets the key on the panel: {$, min, max, step}" };
+  if (name === "value") return { sortText: "1", detail: "shows a number or key; a finger's move goes to the server, not the key" };
+  return {};
+}
+
+/** Completion items in their hinted order (controlKeyHint), the rest after them as they came. */
+export const hintedFirst = (items) => items.sort((a, b) => (a.sortText ?? "2").localeCompare(b.sortText ?? "2"));
 
 export const isXml = (doc) => doc.languageId === "xml" || doc.uri.endsWith(".lumi.xml");
 const NODE_TYPES = lumilangSchema.$defs.node.properties.type.enum;
@@ -20,12 +32,14 @@ export function convert(doc) {
   const hit = cache.get(doc);
   if (hit && hit.version === doc.version) return hit;
   let out;
+  // A document an author pasted with its Markdown fence: the inside is read, fence lines blanked so offsets stay put.
+  const fence = fenced(doc.getText());
   try {
-    const conv = xmlToJson(doc.getText());
-    out = { conv, json: TextDocument.create(doc.uri, "json", doc.version, conv.text) };
+    const conv = xmlToJson(fence ? fence.text : doc.getText());
+    out = { conv, json: TextDocument.create(doc.uri, "json", doc.version, conv.text), fence };
   } catch (e) {
     if (!(e instanceof XmlError)) throw e;
-    out = { error: e };
+    out = { error: e, fence };
   }
   cache.set(doc, { ...out, version: doc.version });
   return out;
@@ -42,28 +56,82 @@ const TOKEN = new RegExp('^("[^"\\\\]*"|[\\w.-]+)$');
 // Only a fix that swaps one token carries over: a JSON-structure edit (add or remove a member) would corrupt the XML.
 const tokenFix = (json, f) => f.edits.every((e) => TOKEN.test(json.getText(e.range)) && TOKEN.test(e.newText));
 
-export function xmlDiagnose(doc, c, diagnose) {
-  const x = convert(doc);
-  if (x.error) {
-    const at = doc.positionAt(x.error.offset);
-    return [{ range: { start: at, end: doc.positionAt(x.error.offset + 1) }, severity: DiagnosticSeverity.Error, source: "xml", message: x.error.reason }];
-  }
-  const back = (r) => backRange(doc, x, r);
-  return diagnose(x.json, c).map((d) => ({
-    ...d, message: d.message, range: d.range && back(d.range),
-    relatedInformation: d.relatedInformation?.map((r) => ({ ...r, location: { ...r.location, range: back(r.location.range) } })),
-    data: d.data?.fixes ? { ...d.data, fixes: d.data.fixes.filter((f) => !f.edits || tokenFix(x.json, f))
-      .map((f) => (f.edits ? { ...f, edits: f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) })) } : f)) } : d.data,
-  }));
+/* The fence around a pasted document, as an error whose safe fix deletes the fence lines. */
+function fenceFinding(doc, fence) {
+  const range = { start: doc.positionAt(fence.lines[0][0]), end: doc.positionAt(fence.lines[0][1]) };
+  const edits = fence.lines.map(([a, b]) => ({ range: { start: doc.positionAt(a), end: doc.positionAt(b) }, newText: "" }));
+  return { range, severity: DiagnosticSeverity.Error, source: "xml", message: "the document is wrapped in a Markdown fence (```): the panel reads only <lumilang>…</lumilang>; delete the fence lines",
+    data: { fixes: [{ title: "Delete the fence lines", safe: true, edits }] } };
 }
 
-/** A fix given as the checker's operations, as XML edits: built on the converted JSON, kept only when each edit is one token. */
+/* The elements with an end tag, by where their start tag's name begins; built once per document version. */
+const endTagCache = new WeakMap();
+function endTagged(doc) {
+  const hit = endTagCache.get(doc);
+  if (hit && hit.version === doc.version) return hit.byName;
+  const byName = new Map();
+  const walk = (el) => { if (el.endNameSpan) byName.set(el.nameSpan[0], el); el.kids.forEach(walk); };
+  try { const { root } = parseXml(doc.getText()); if (root) walk(root); } catch { /* an unreadable document has no tags to pair */ }
+  endTagCache.set(doc, { version: doc.version, byName });
+  return byName;
+}
+
+/* Edits that rename an element's start tag rename its end tag too, so the fix leaves well-formed XML. */
+function withEndTags(doc, edits) {
+  const byName = endTagged(doc);
+  return edits.flatMap((e) => {
+    const el = byName.get(doc.offsetAt(e.range.start));
+    if (!el || doc.offsetAt(e.range.end) !== el.nameSpan[1]) return [e];
+    return [e, { range: { start: doc.positionAt(el.endNameSpan[0]), end: doc.positionAt(el.endNameSpan[1]) }, newText: e.newText }];
+  });
+}
+
+export function xmlDiagnose(doc, c, diagnose) {
+  const x = convert(doc);
+  const fence = x.fence ? [fenceFinding(doc, x.fence)] : [];
+  if (x.error) {
+    const at = doc.positionAt(x.error.offset);
+    return [...fence, { range: { start: at, end: doc.positionAt(x.error.offset + 1) }, severity: DiagnosticSeverity.Error, source: "xml", message: x.error.reason }];
+  }
+  const back = (r) => backRange(doc, x, r);
+  return [...fence, ...diagnose(x.json, c).map((d) => ({
+    ...d, message: xmlSpelling(d.message), range: d.range && back(d.range),
+    relatedInformation: d.relatedInformation?.map((r) => ({ ...r, location: { ...r.location, range: back(r.location.range) } })),
+    data: d.data?.fixes ? { ...d.data, fixes: d.data.fixes.filter((f) => !f.edits || tokenFix(x.json, f))
+      .map((f) => ({ ...f, title: xmlSpelling(f.title) }))
+      .map((f) => (f.edits ? { ...f, edits: withEndTags(doc, f.edits.map((e) => ({ range: back(e.range), newText: unquote(e.newText) }))) } : f)) } : d.data,
+  }))];
+}
+
+/* Operations that only rename in place, as XML edits: a key moved within its object is its attribute's name, a word
+ * replaced by a word is the value's text; null when any operation is something else. */
+function renameEdits(doc, x, ops) {
+  const parent = (p) => p.slice(0, p.lastIndexOf("/"));
+  const moved = [];   // a later operation's path names a key by its new word: read it back to the written one
+  const written = (p) => moved.reduce((at, [from, to]) => (at === to || at.startsWith(`${to}/`) ? from + at.slice(to.length) : at), p);
+  const edits = ops.map((op) => {
+    if (op.op === "move" && parent(op.from) === parent(op.path)) {
+      const at = x.conv.map.get(written(op.from))?.key;
+      moved.unshift([written(op.from), op.path]);
+      return { at, text: pointerSegs(op.path).at(-1) };
+    }
+    if (op.op === "replace" && typeof op.value === "string" && TOKEN.test(op.value)) return { at: x.conv.map.get(written(op.path))?.value, text: op.value };
+    return {};
+  });
+  if (!edits.every((e) => e.at)) return null;
+  return edits.map(({ at, text }) => ({ range: { start: doc.positionAt(at[0]), end: doc.positionAt(at[1]) }, newText: text }));
+}
+
+/** A fix given as the checker's operations, as XML edits: renames of keys as the attribute names, else built on the converted
+ * JSON and kept only when each edit is one token. */
 export function xmlResolveFix(doc, fix) {
   if (fix.edits) return fix;
   const x = convert(doc);
+  const renamed = !x.error && renameEdits(doc, x, fix.ops);
+  if (renamed) return { ...fix, edits: withEndTags(doc, renamed) };
   const edits = x.error ? null : opsEdits(x.json, fix.ops);
   if (!edits || !tokenFix(x.json, { edits })) return null;
-  return { ...fix, edits: edits.map((e) => ({ range: backRange(doc, x, e.range), newText: unquote(e.newText) })) };
+  return { ...fix, edits: withEndTags(doc, edits.map((e) => ({ range: backRange(doc, x, e.range), newText: unquote(e.newText) }))) };
 }
 
 /* Hover and ranges ask the JSON server at the mapped offset; `fn(json, position)` is its answer. */
@@ -273,9 +341,9 @@ export function xmlComplete(doc, position, c = {}) {
   const typed = text.slice(t.from, off).split(".");
   const { data, base } = schemaSpot(t.tag, typed.slice(0, -1));
   const prefix = typed.slice(0, -1).map((s) => `${s}.`).join("");
-  return propertiesAt(data, ptr(base, typed.slice(0, -1)))
+  return hintedFirst(propertiesAt(data, ptr(base, typed.slice(0, -1)))
     .filter((p) => p.name !== "type" && p.name !== "children")
     .map((p) => edit(`${prefix}${p.name}`, CompletionItemKind.Property, {
-      detail: p.type || undefined, documentation: p.description || undefined,
-    }));
+      detail: p.type || undefined, documentation: p.description || undefined, ...(prefix ? {} : controlKeyHint(t.tag, p.name)),
+    })));
 }

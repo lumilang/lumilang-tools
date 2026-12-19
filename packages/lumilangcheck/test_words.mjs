@@ -26,7 +26,8 @@ for (const [where, word, entry] of entries()) {
     assert.match(entry.use, /^[A-Z`]/, `${named}: use starts with a capital`);
     assert.doesNotMatch(entry.use, /[.;]$/, `${named}: use ends with a mark the printer adds`);
   }
-  for (const text of [...Object.values(entry.by_type ?? {}), entry.polar?.use].filter(Boolean)) {
+  for (const target of Object.values(entry.on_ground ?? {})) assert.ok(FORMAT_WORDS.has(target) || /^on-/.test(target), `${named}: '${target}' is not a colour of the theme`);
+  for (const text of [...Object.values(entry.by_type ?? {}), ...Object.values(entry.by_role ?? {}), entry.polar?.use].filter(Boolean)) {
     assert.ok(words(text) <= FIX_WORDS && /^[A-Z`]/.test(text) && !/[.;]$/.test(text), `${named}: '${text}' is not a fix`);
   }
   assert.ok(entry.use !== undefined || entry.rename || entry.moveTo || entry.moveInto || entry.moveOut || entry.renameKey || "replace" in entry, `${named}: says nothing`);
@@ -90,7 +91,10 @@ const CASES = [
   ["a duration past the cap names milliseconds", (d) => { kid(d, 0)["transition-property"] = "opacity"; kid(d, 0)["transition-duration"] = 3000; }, { text: "above the greatest", fix: "in milliseconds" }],
   ["an arc angle below zero wraps", (d) => { d.classes.ring = { from: -90, to: 45 }; kid(d, 0).type = "arc"; kid(d, 0).class = "ring"; delete kid(d, 0).text; }, { fix: "Write 270: degrees run clockwise from three o'clock" }],
   ["a colour name is a token", (d) => { d.classes.btn.color = "red"; }, { fix: "Use \"danger\" for red" }],
-  ["gray is muted or outline, not grass", (d) => { d.classes.btn.color = "gray"; }, { fix: "Use \"muted\" for secondary text" }],
+  ["gray text is muted, not grass", (d) => { d.classes.btn.color = "gray"; }, { fix: "Write \"muted\" for secondary text" }],
+  ["a white ground is a surface, not the text colour", (d) => { d.classes.btn["background-color"] = "white"; }, { fix: "Use \"surface-2\" for a card" }],
+  ["black text is fg, not the page colour", (d) => { kid(d, 0).color = "black"; }, { fix: "Write \"fg\": text that reads on bg" }],
+  ["white text on an accent ground is on-accent", (d) => { d.classes.btn["background-color"] = "accent"; kid(d, 0)["background-color"] = "accent"; kid(d, 0).color = "white"; }, { fix: "Write \"on-accent\"" }],
   ["a near token is still guessed", (d) => { d.classes.btn["background-color"] = "acent"; }, { fix: "Did you mean 'accent'?" }],
   ["a far token is not guessed from spelling", (d) => { d.classes.btn["background-color"] = "zzzzzzzz"; }, { fix: "Use a #rrggbb value or one of" }],
   ["h2 is title", (d) => { kid(d, 0).style = { font: "h2" }; }, { fix: "Write 'title'", safe: false }],

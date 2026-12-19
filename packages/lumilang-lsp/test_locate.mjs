@@ -68,7 +68,7 @@ ok(typeFix, "the checker's operations are a quick fix");
 same(JSON.parse(apply(careless.text, typeFix.edits)).root.children[0].type, "box", "which writes what the fix says");
 ok(apply(careless.text, typeFix.edits).split("\n").length === careless.text.split("\n").length, "and leaves the rest of the text as it was");
 const colourFixes = fixesOf(careless.doc, quick.find((d) => /'white' is not a colour/.test(d.message)));
-same(colourFixes.map((f) => f.title), ['Change to "fg"', 'Change to "on-accent"', 'Change to "#ffffff"'], "each word a fix names is a quick fix");
+same(colourFixes.map((f) => f.title), ['Change to "fg"'], "each word a fix names is a quick fix, the one for text on the page");
 same(JSON.parse(apply(careless.text, colourFixes[0].edits)).root.children[1].color, "fg", "on the word the diagnostic covers");
 {
   const twice = open({ lumilang: 1, id: "t", root: { type: "col", children: [{ type: "label", id: "val", text: "a" }, { type: "label", id: "val", text: "b" }] } });
@@ -83,7 +83,7 @@ same(JSON.parse(apply(careless.text, colourFixes[0].edits)).root.children[1].col
   const { parseTree } = await import("jsonc-parser");
   const typed = open({ lumilang: 1, id: "t", root: { type: "col", children: [{ type: "h1", text: "a" }, { type: "a", text: "b" }] } });
   for (const d of diagnose(typed.doc, {}).filter((d) => /is not a node type/.test(d.message))) ok(fixesOf(typed.doc, d).every((f) => !/font|style|on"/.test(f.title)), `a node type is offered no key as its type: ${fixesOf(typed.doc, d).map((f) => f.title)}`);
-  same(colourFixes.map((f) => f.safe), [false, false, false], "a choice of words is offered, never applied by --fix");
+  same(colourFixes.map((f) => f.safe), [false], "a colour word is offered, never applied by --fix: it changes what the author meant");
   const { parseTree: parsed } = await import("jsonc-parser");
   const role = diagnostic(typed.doc, parsed(typed.text), JSON.parse(typed.text), { severity: "error", rule: "x", path: "root/0", property: ["type"], message: '"h1" is not a node type', fix: 'Use a "label" with `font` "title"' });
   same(role.data, undefined, "words a fix quotes beside the replacement are not offered as one");
@@ -100,9 +100,36 @@ same(JSON.parse(apply(careless.text, colourFixes[0].edits)).root.children[1].col
   same(renamed?.edits.map((e) => doc.getText(e.range)), ["val"], "an XML attribute value is replaced whole");
   ok(TextDocument.applyEdits(doc, renamed.edits).includes('<label id="val_2">b</label>'), "with the new id");
 }
-console.log(`test_locate: ok, ${n} checks`);
 
 // --- planted slips ------------------------------------------------------------------------------------------------------
+
+// --- XML: a fence, an end tag and a slider's bind -----------------------------------------------------------------------------
+{
+  const { xmlDiagnose, xmlComplete } = await import("./xml.js");
+  const xml = (text) => TextDocument.create("file:///t.lumi.xml", "xml", 1, text);
+  const applyXml = (d, edits) => TextDocument.applyEdits(d, edits);
+  const body = '<lumilang version="1" id="t">\n  <column width="fill">\n    <label text="a"/>\n  </column>\n</lumilang>\n';
+  const fencedDoc = xml("```xml\n" + body + "```\n");
+  const found = xmlDiagnose(fencedDoc, {}, diagnose);
+  ok(/Markdown fence/.test(found[0].message) && found.some((d) => /"column" is not a node type/.test(d.message)), "a fence is named and the document inside it is still checked");
+  same(applyXml(fencedDoc, fixesOf(fencedDoc, found[0])[0].edits), body, "its safe fix deletes the fence lines");
+  ok(fixesOf(fencedDoc, found[0])[0].safe, "and --fix applies it");
+  const plain = xml(body);
+  const renamed = applyXml(plain, fixesOf(plain, xmlDiagnose(plain, {}, diagnose).find((d) => /not a node type/.test(d.message)))[0].edits);
+  ok(renamed.includes("<col ") && renamed.includes("</col>"), "a type fix renames the end tag with the start tag");
+  const slider = xml('<lumilang version="1" id="t"><col><slider id="s" width="fill" height="7mm" value="{$=level min=0 max=100}"/></col></lumilang>');
+  const hint = xmlDiagnose(slider, { state: { level: 4 } }, diagnose).find((d) => /a finger's move changes nothing/.test(d.message));
+  ok(applyXml(slider, fixesOf(slider, hint)[0].edits).includes('bind="{$=level min=0 max=100}"'), "a slider showing a key is offered bind, its range kept");
+  const snake = xml('<lumilang version="1" id="t"><col><box background_color="accent" transition_property="background_color" transition_duration="200"/></col></lumilang>');
+  const renames = fixesOf(snake, xmlDiagnose(snake, {}, diagnose).find((d) => /snake_case/.test(d.message)))[0];
+  ok(renames?.safe && applyXml(snake, renames.edits).includes('<box background-color="accent" transition-property="background-color" transition-duration="200"/>'), "snake_case keys and a word under one are renamed in the XML, safely");
+  ok(/lumilang-lsp --check --fix/.test(renames.title), "and the fix speaks of the XML tool");
+  const typed = '<lumilang version="1" id="t"><slider /></lumilang>', typing = xml(typed);
+  same(xmlComplete(typing, typing.positionAt(typed.indexOf("<slider ") + 8)).slice(0, 2).map((i) => i.label), ["bind", "value"], "a slider's keys offer bind first");
+  ok(!xmlDiagnose(xml('<lumilang version="1" id="t"><col><label text="a"/></col>\n</lumilang>'), {}, diagnose).some((d) => d.source === "xml"), "an unfenced document has no fence finding");
+}
+
+console.log(`test_locate: ok, ${n} checks`);
 
 const SLIPS = [
   ["locate.js", "if (f.data.detail === undefined) return valueToken(c, f, str, at);", "if (false) return valueToken(c, f, str, at);", "a value refusal is worded from the scanner's detail"],

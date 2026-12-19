@@ -14,7 +14,7 @@ import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
-import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt, xmlResolveFix } from "./xml.js";
+import { controlKeyHint, convert, hintedFirst, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt, xmlResolveFix } from "./xml.js";
 import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, libDefinition, paramNames, styleNames } from "./components.js";
 import { visible } from "@lumilang/check/lumilanglib";
 import { formatJson, formatXml } from "@lumilang/format";
@@ -78,10 +78,11 @@ export function complete(doc, position, c = {}) {
   const inst = instanceAt(data, loc.path.slice(0, -1), c.libs);
   if (loc.isAtPropertyKey && inst) return instanceKeys(inst[1], Object.keys(inst[2]), item);
   if (loc.isAtPropertyKey) {
-    return propertiesAt(data, parent).map((p) => ({
+    const type = loc.path.slice(0, -1).reduce((v, seg) => v?.[seg], data)?.type;
+    return hintedFirst(propertiesAt(data, parent).map((p) => ({
       label: p.name, kind: CompletionItemKind.Property, detail: p.type || undefined,
-      documentation: p.description || undefined, textEdit: edit(JSON.stringify(p.name)),
-    }));
+      documentation: p.description || undefined, textEdit: edit(JSON.stringify(p.name)), ...controlKeyHint(type, p.name),
+    })));
   }
   const key = loc.path[loc.path.length - 1];
   if (key === "param" && bodyOf(loc.path)) return paramNames(data, bodyOf(loc.path), item);

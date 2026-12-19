@@ -6049,10 +6049,10 @@
           "$ref": "#/$defs/inline_style"
         },
         "width": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "height": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "min-width": {
           "$ref": "#/$defs/limit"

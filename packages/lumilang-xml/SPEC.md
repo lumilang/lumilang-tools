@@ -77,9 +77,10 @@ The same document in both forms:
   - `<point x="…" y="…"/>` or `<point radius="…" angle="…"/>`: one point, its
     attributes the position's keys; a value may be a number or a value string
     (`y="{50 + 25 * progress}"`).
-  - `<points>0,100 0,40 100,40</points>`: literal-number points as SVG writes
-    them, `x,y` pairs split by whitespace; `kind="polar"` makes each pair
-    `radius,angle`. Numbers only: a value string is a `<point>`.
+  - `<points>0,100 0,40 100,{lvl}</points>`: points as SVG writes them, `x,y`
+    pairs split by whitespace outside braces, each coordinate a number or one
+    `{…}` value string (`{max(0, k)},{50 + r}`); `kind="polar"` makes each pair
+    `radius,angle`.
   - `<repeat count="16" period="2000"><point x="{i * 100 / 15}" y="…"/></repeat>`:
     `{"repeat": {…}}`, `count` points with `i`, `total` and `progress`.
   A `points` attribute on a shape is refused.
@@ -135,18 +136,19 @@ one line, in the JSON's key order. A node's `style` object becomes one
 `style` attribute of declarations, `; `-separated; any other object without
 `$` or `expr` becomes dotted attributes; a label's or button's text becomes content
 unless it is empty or starts or ends with whitespace. A shape's `points`
-become elements: each run of number pairs one `<points>` (`kind="polar"` for
-`{radius, angle}`), a generated run a `<repeat>`, anything else a `<point>`;
-an `[x, y]` holding a binding or expression becomes `<point x y>` and reads
-back as `{x, y}`, the same position (`lumilang/SPEC.md`'s Coordinates). A
-`points` value with no such form is a `TypeError`. `children` whose
-entries are not all nodes with XML-name keys (no `class`) stay one attribute
-in the value syntax.
+become elements: each run of `[x, y]` pairs (numbers or value strings) one
+`<points>`, of number `{radius, angle}` pairs one `<points kind="polar">`, a
+generated run a `<repeat>`, anything else a `<point>`; only an `[x, y]` whose
+coordinate is neither (`"50%"`, which the checker refuses) becomes `<point x y>` and reads back as `{x, y}`,
+the same position (`lumilang/SPEC.md`'s Coordinates). A `points` value with no such form is a `TypeError`.
+`children` whose entries are not all nodes with XML-name keys (no `class`) stay one attribute in the value syntax.
 
-JSON to XML to JSON gives the same value, that pair aside. Elements follow attributes, so
-`points`, `children`, `classes`, `components`, `root` and `layers` may move within their object;
-JSON member order carries no meaning. XML to JSON to XML is stable after
-one pass.
+JSON to XML to JSON gives the same values in the same forms, and every key written as an attribute keeps its place.
+The keys an element spells by itself cannot keep theirs: its name is a node's `type`, so `type` comes first, and its
+content and child elements follow every attribute (XML has no attribute after content), so `text`, `points`,
+`children`, `classes`, `components`, `root`, `layers` and a points `<repeat>`'s coordinates come last. JSON member
+order carries no meaning: a document whose keys move draws the same pixels. XML to JSON to
+XML is stable after one pass. `node packages/lumilang-xml/roundtrip.mjs PATH...` holds a set of documents to this.
 
 ## Formatting
 

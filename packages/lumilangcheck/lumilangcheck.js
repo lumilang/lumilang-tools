@@ -3706,6 +3706,13 @@ export function checkDrag(doc, man, problems) {
       checkBind(path, n, scope, problems);
       continue;
     }
+    if (n.type === "slider" && isObj(n.value) && typeof n.value.$ === "string" && !("change" in on) && !("drag" in n) && n.disabled !== true
+        && !scope.inEach && !scope.inRepeat && !path.startsWith("layers/")) {
+      const key = n.value.$;
+      problems.push({ ...warn("bind", here(path, { property: ["value"] }), `this slider shows \`${key}\`, and a finger's move changes nothing on the panel`,
+        `\`${key}\` and every node reading it wait for the server to send it back`, `Write \`bind\` in place of \`value\` to let the finger set \`${key}\` here`),
+      fixLater: { op: "move", from: ["value"], property: ["bind"] } });
+    }
     if (!("drag" in n)) {
       for (const e of [...DRAG_EVENTS, "threshold"].filter((k) => k in on)) {
         problems.push(err("drag", here(path, { property: ["on", e] }), `this node has on.${e} and no drag`, "nothing would ever send it", `Add a drag, or remove on.${e}`));
@@ -4224,7 +4231,7 @@ function checkPressLook(node, at, classes, problems) {
   }
   if (!tappable(node) || OWN_PRESS_LOOK.has(node.type) || pressLookWithin(node, classes)) return;
   problems.push(warn("while", here(at), "this tap target has no `pressed` look", "nothing shows the press, and on e-paper that is the only feedback",
-    "Add a while entry {\"state\": \"pressed\", ...} to it or a child", { ref: "TOUCH.md 6" }));
+    "Give it or a child a pressed look: \"while\": [{\"state\": \"pressed\", \"background-color\": \"surface-3\"}]", { ref: "TOUCH.md 6" }));
 }
 
 /** `states` and `animate` are gone: say where their looks went. */
@@ -4849,8 +4856,15 @@ export function check(notes, opts = {}) {
     "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
   const snake = snakeCount(written);
   /* a warning, so an editor shows it: the panel ignores a snake_case key (its log: "not read here") until --fix renames it */
-  if (snake.nodes) found.push(warn("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
-    "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Run `lumilangcheck --fix`"));
+  if (snake.nodes) {
+    /* in liftPaint's order: a parent's rename first, since a child's path already uses the parent's new word */
+    const ops = liftPaint(written).renames.map(({ from, to, ptr, value }) => {
+      const parent = ptr.slice(0, ptr.lastIndexOf("/"));
+      return value ? { op: "replace", path: ptr, value: to } : { op: "move", from: `${parent}/${pointerOf([from]).slice(1)}`, path: `${parent}/${pointerOf([to]).slice(1)}` };
+    });
+    found.push({ ...warn("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
+      "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Rename each in kebab-case: `lumilangcheck --fix` does all of them"), ...(ops.length ? { fix_ops: ops, fix_safe: true } : {}) });
+  }
   return found;
 }
 
@@ -4961,10 +4975,12 @@ function withFixOps(doc, findings) {
     if (!finding.fixLater) return finding;
     const { fixLater, ...rest } = finding;
     const ops = [];
-    for (const { op, property, value } of [fixLater].flat()) {
-      const place = op === "add" ? pointerOfPath(doc, finding.path, property.slice(0, -1)) : pointerOfPath(doc, finding.path, property);
-      if (place === null) return rest;
-      ops.push({ op, path: op === "add" ? `${place}${pointerOf([property.at(-1)])}` : place, value });
+    for (const { op, property, value, from } of [fixLater].flat()) {
+      const place = op === "add" || op === "move" ? pointerOfPath(doc, finding.path, property.slice(0, -1)) : pointerOfPath(doc, finding.path, property);
+      const source = from && pointerOfPath(doc, finding.path, from);
+      if (place === null || source === null) return rest;
+      if (op === "move") ops.push({ op, from: source, path: `${place}${pointerOf([property.at(-1)])}` });
+      else ops.push({ op, path: op === "add" ? `${place}${pointerOf([property.at(-1)])}` : place, value });
     }
     return { ...rest, fix_ops: ops, fix_safe: [fixLater].flat().every((later) => later.safe === true) };
   });

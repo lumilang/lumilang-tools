@@ -8,6 +8,7 @@ import { check } from "./lumilangcheck.js";
 import { resolve } from "./lumilanglib.js";
 import { loadLibs } from "./libload.js";
 import { liftPaint, styleToNode } from "./paintonnode.js";
+import { applyOperations } from "./fixops.js";
 
 const doc = (root, extra = {}) => ({ lumilang: 1, id: "p", root, ...extra });
 const col = (...children) => ({ type: "col", width: "fill", height: "fill", children });
@@ -203,4 +204,13 @@ assert.ok(first(vals, "style-key-snake"), "snake_case values are read, with a no
 const placed = doc(col({ type: "knob", id: "k", min_width: "9mm", fill_level: 3 }), { components: { knob: { params: { fill_level: 1 }, root: { type: "box", width: 5, height: 5 } } } });
 assert.deepEqual(Object.keys(liftPaint(placed).doc.root.children[0]), ["type", "id", "min-width", "fill_level"], "an instance's placement is the language's, its parameters the author's");
 assert.equal(lifted(doc(col({ type: "label", text: "a", background_color: "accent" }))).root.children[0].style["background-color"], "accent", "paint in snake_case is lifted under its kebab-case word");
+{
+  /* the snake_case finding's renames apply as written, a word under a renamed key included */
+  const snake = doc(col({ type: "box", background_color: "accent", transition_property: ["background_color"], transition_duration: 200 }));
+  const found = check(snake).find((f) => f.rule === "style-key-snake");
+  const mended = applyOperations(snake, found.fix_ops);
+  assert.ok(found.fix_safe && mended, "the renames are one safe fix that applies");
+  assert.deepEqual(Object.keys(mended.root.children[0]).sort(), ["background-color", "transition-duration", "transition-property", "type"], "every key is renamed");
+  assert.deepEqual(mended.root.children[0]["transition-property"], ["background-color"], "and the word under a renamed key");
+}
 console.log("test_paint_on_node: ok");
