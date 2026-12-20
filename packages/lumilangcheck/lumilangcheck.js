@@ -412,9 +412,17 @@ const styleConditions = (node) => classConditions(node.class);
 /* A label among a 2D group's children, in a repeat too: a 3D scene draws its own. */
 const groupText = (children) => (children || []).some((child) => child?.type === "label" || (child?.type === "repeat" && groupText(child.children)));
 
+/* A drag's parts by name, and whether one of them states `key`. */
+const objectOr = (value) => (value && typeof value === "object" ? value : {});
+const dragParts = (n) => ["x", "y", "angle", "radius"].map((axis) => objectOr(n.drag)[axis]).filter((part) => part && typeof part === "object");
+const dragPartStates = (n, key) => dragParts(n).some((part) => key in part);
+const boundControl = (n, ...types) => types.includes(n.type) && "bind" in n;
+
 /* A feature a panel lacks refuses the node that uses it; `scroll`, `each`, `routes`, `flows`, `paths` and `shape_text` are
  * the engine's parts of those names (lumilang-engine UI-208): a line's `route` (its `points` win), a `motion` flow, a
- * group's `path` and a 2D group's `label`. */
+ * group's `path` and a 2D group's `label`; `drag` takes a bound slider or arc too, and `drag_polar`, `drag_fling`,
+ * `drag_spring`, `drag_threshold` and `drag_ease` are a drag's own parts: an `angle` or `radius` part (or a bound arc),
+ * `release: fling`, `release: spring`, a `threshold` (`past`, `on.threshold`) and a part's `ease`. */
 export const FEATURES = {
   scroll: (n) => ["x", "y", "both"].includes(n.scroll),
   wrap: (n) => "wrap" in n,
@@ -427,7 +435,12 @@ export const FEATURES = {
   transition: (n) => "transition-property" in n || "transition-duration" in n,
   grid: (n) => "columns" in n || "span" in n,
   checked: (n) => "checked" in n,
-  drag: (n) => "drag" in n,
+  drag: (n) => "drag" in n || boundControl(n, "slider", "arc"),
+  drag_polar: (n) => "angle" in objectOr(n.drag) || "radius" in objectOr(n.drag) || boundControl(n, "arc"),
+  drag_fling: (n) => objectOr(n.drag).release === "fling",
+  drag_spring: (n) => objectOr(n.drag).release === "spring",
+  drag_threshold: (n) => "drag" in n && ("past" in objectOr(n.drag) || "threshold" in objectOr(n.on) || dragPartStates(n, "threshold")),
+  drag_ease: (n) => dragPartStates(n, "ease"),
   scene3d: (n) => "camera" in n || "hit-items" in n,
   routes: (n) => n.type === "line" && "route" in n && !("points" in n),
   flows: (n) => n.motion?.kind === "flow",

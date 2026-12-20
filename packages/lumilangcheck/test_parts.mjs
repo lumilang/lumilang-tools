@@ -1,10 +1,10 @@
-/* A panel built without the engine's scroll, lists, routes, flows, paths or shape_text part (lumilang-engine UI-208) refuses
+/* A panel built without the engine's scroll, lists, routes, flows, paths, shape_text, drag or a drag's own part (lumilang-engine UI-208) refuses
  * a document that uses it. `node packages/lumilangcheck/test_parts.mjs` */
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
 const doc = (node) => ({ lumilang: 1, id: "p", root: { type: "col", id: "r", width: "fill", height: "fill", children: [node] } });
-const lacking = (node, features) => check(doc(node), { manifest: { types: ["col", "label", "line", "shapes", "box", "path", "repeat"], features: features && [...features, "inline_values"] } })
+const lacking = (node, features) => check(doc(node), { manifest: { types: ["col", "label", "line", "shapes", "box", "path", "repeat", "arc", "slider"], features: features && [...features, "inline_values"] } })
   .filter((f) => f.severity === "error" && f.rule === "capability").map((f) => f.message);
 const pane = { type: "col", id: "pane", height: 40, scroll: "y", children: [{ type: "label", text: "a" }, { type: "label", text: "b" }] };
 const rows = { type: "col", id: "rows", each: { $: "rows" }, children: [{ type: "label", text: "row" }] };
@@ -35,4 +35,25 @@ const plain = group([{ type: "box", at: [0, 0], width: 10, height: 10 }, { type:
 assert.deepEqual(lacking(plain, []), [], "boxes and a line need none of the four");
 assert.deepEqual(lacking({ ...uses.routes, points: [[0, 0], [10, 0]] }, []), [], "points win over `route`");
 assert.deepEqual(lacking(group([{ type: "label", text: "a" }], { camera: { angle: 0 } }), ["scene3d"]), [], "a 3D scene draws its own labels");
+const DRAG = ["drag", "drag_polar", "drag_fling", "drag_spring", "drag_threshold", "drag_ease"];
+const box = (drag, extra = {}) => ({ type: "box", id: "d", width: 100, height: 40, drag, ...extra });
+const x = { set: "v", min: 0, max: 10 };
+const dragUses = {
+  drag_polar: [box({ angle: x }), box({ radius: x }), { type: "arc", id: "ring", bind: { $: "v", min: 0, max: 10 } }],
+  drag_fling: [box({ x, release: "fling" })],
+  drag_spring: [box({ x: { ...x, rest: 0 }, release: "spring" })],
+  drag_threshold: [box({ x: { ...x, threshold: 9 } }), box({ x, past: "near" }), box({ x }, { on: { threshold: { set: { done: 1 } } } })],
+  drag_ease: [box({ y: { ...x, ease: { duration: 200 } } })],
+};
+for (const [part, nodes] of Object.entries(dragUses)) {
+  for (const node of nodes) {
+    assert.ok(lacking(node, DRAG.filter((name) => name !== part)).some((m) => m.includes(`uses ${part}`)), `${part} without its part: ${JSON.stringify(node)}`);
+    assert.ok(!lacking(node, DRAG).some((m) => m.includes("uses drag")), `${part} with it`);
+  }
+}
+const linear = box({ x, mode: "relative", pressed: "held", release: "restore", start: "press" });
+assert.deepEqual(lacking(linear, ["drag"]), [], "a linear drag needs none of a drag's own parts");
+assert.ok(lacking({ type: "slider", id: "s", bind: { $: "v", min: 0, max: 10 } }, []).some((m) => m.includes("uses drag")), "a bound slider needs drag");
+assert.deepEqual(lacking({ type: "arc", id: "gauge", value: 4 }, []), [], "an arc that shows a value needs no drag");
+for (const odd of [true, "x", 3]) assert.doesNotThrow(() => lacking(box(odd, { on: "tap" }), []), `a drag of ${JSON.stringify(odd)} is judged, not thrown on`);
 console.log("test_parts: ok");
