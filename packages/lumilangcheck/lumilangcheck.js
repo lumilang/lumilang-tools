@@ -418,13 +418,22 @@ const dragParts = (n) => ["x", "y", "angle", "radius"].map((axis) => objectOr(n.
 const dragPartStates = (n, key) => dragParts(n).some((part) => key in part);
 const boundControl = (n, ...types) => types.includes(n.type) && "bind" in n;
 
+/* An image's sources (both of a `then`/`else` pick), and the keys that size its box: its picture lies there at its own
+ * size only where the box hugs it, or a fit of none places it. */
+const imageSources = (n) => (n.src && typeof n.src === "object" && ("then" in n.src || "else" in n.src) ? [n.src.then, n.src.else] : [n.src]);
+const isPicture = (source) => (source && typeof source === "object" && "data" in source) || (typeof source === "string" && /^https?:\/\/./.test(source));
+const IMAGE_BOX = ["width", "height", "min-width", "min-height", "max-width", "max-height", "grow"];
+const turnsOrScales = (n) => [n.while || []].flat().some((entry) => entry && typeof entry === "object" && ("rotate" in entry || "scale" in entry));
+
 /* A feature a panel lacks refuses the node that uses it; `scroll`, `each`, `routes`, `flows`, `paths`, `shape_text` and the
  * `scene_*` and `input_*` ones are the engine's parts of those names (lumilang-engine UI-208): a line's `route` (its
  * `points` win), a `motion` flow, a group's `path`, a 2D group's `label`, in a 3D scene a label lying on a face, a
  * solid's `cast`, a polyline's `lead`, a press on 3D items and a camera `angle` that is no number, which turns, and a
  * field of that kind and a text field's `pattern`; `drag` takes a bound slider or arc too, and `drag_polar`,
  * `drag_fling`, `drag_spring`, `drag_threshold` and `drag_ease` are a drag's own parts: an `angle` or `radius` part
- * (or a bound arc), `release: fling`, `release: spring`, a `threshold` (`past`, `on.threshold`) and a part's `ease`. */
+ * (or a bound arc), `release: fling`, `release: spring`, a `threshold` (`past`, `on.threshold`) and a part's `ease`;
+ * `pictures` and `image_transform` are an image's: a `src` of inline `data` or a link (or a picture not in A8,
+ * capabilityImage()), and a box it may be scaled to or a look that turns or scales it. */
 export const FEATURES = {
   scroll: (n) => ["x", "y", "both"].includes(n.scroll),
   wrap: (n) => "wrap" in n,
@@ -453,6 +462,8 @@ export const FEATURES = {
   flows: (n) => n.motion?.kind === "flow",
   paths: (n) => n.type === "path",
   shape_text: (n) => n.type === "shapes" && !("camera" in n) && groupText(n.children),
+  pictures: (n) => n.type === "image" && imageSources(n).some(isPicture),
+  image_transform: (n) => n.type === "image" && ((n.fit !== "none" && IMAGE_BOX.some((key) => key in n)) || turnsOrScales(n)),
   input_select: (n) => n.type === "input" && n.kind === "select",
   input_multiselect: (n) => n.type === "input" && n.kind === "multiselect",
   input_segmented: (n) => n.type === "input" && n.kind === "segmented",
@@ -709,13 +720,17 @@ function imageFormat(man, at, src, problems, icons) {
   return IMAGE_CF[cf] || `0x${cf.toString(16)}`;
 }
 
-function capabilityImage(doc, man, path, n, problems) {
+function capabilityImage(doc, man, path, n, features, problems) {
   const at = here(path);
   const picked = n.src && typeof n.src === "object" && ("then" in n.src || "else" in n.src);   // UI-66
   const cfs = (picked ? [n.src.then, n.src.else].filter((s) => s !== undefined) : [n.src])
     .map((s) => imageFormat(man, at, s, problems, doc.icons));
   const cf = cfs.find(Boolean) ?? null;
   if (cf && !(man.image_formats || []).includes(cf)) problems.push(err("capability", at, `this is a ${cf} image, which this panel cannot draw`, "the document is refused", "Convert it to a format the panel lists"));
+  else if (cf && cf !== "A8" && features && !features.has("pictures")) problems.push(err("capability", at, `this ${cf} icon uses pictures, which this panel lacks`, "the document is refused", "Convert the icon to A8, or target a panel that has pictures"));
+  if (features && !features.has("image_transform") && !turnsOrScales(n) && classBodies(doc, n, null).some(turnsOrScales)) {
+    problems.push(err("capability", at, "a class's look turns or scales this image, which uses image_transform, which this panel lacks", "the document is refused", "Drop the look's rotate and scale, or target a panel that has image_transform"));
+  }
   if ("tint" in n && cf && cf !== "A8") problems.push(err("image", at, `\`tint\` is set on a ${cf} image`, "only an A8 (alpha-only) image takes a tint", "Convert the image to A8, or drop the tint"));
   // A bound tint is checked when the state is; a condition names its tokens here. @req UI-60
   const tints = typeof n.tint === "string" ? [n.tint] : [n.tint?.then, n.tint?.else].filter((t) => typeof t === "string");
@@ -726,7 +741,7 @@ function capabilityImage(doc, man, path, n, problems) {
 
 function capabilityNode(doc, man, path, n, features, problems) {
   capabilityRefs(doc, man, path, n, problems);
-  if (n.type === "image") capabilityImage(doc, man, path, n, problems);
+  if (n.type === "image") capabilityImage(doc, man, path, n, features, problems);
   const classes = new Set(man.classes || []);
   for (const cls of Object.keys(n.when || {}).filter((c) => !classes.has(c))) {
     problems.push(info("capability", here(path), `the \`when.${cls}\` variant never applies on this panel`, "it costs nothing here", `Nothing to do; it applies on ${cls} panels`));
