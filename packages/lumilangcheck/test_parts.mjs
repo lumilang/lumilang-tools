@@ -82,6 +82,12 @@ for (const [part, body] of Object.entries(bodies)) {
   assert.deepEqual(filled(body, FILLS), [], `${part} with it`);
 }
 assert.deepEqual(filled({ "gradient-to": "surface-2", "fill-grain": 0, "fill-dither": true }, ["fill_ramp"]), [], "a ramp with no grain needs none of the three");
+const lit = (root) => check({ lumilang: 1, id: "t", classes: { lit: { "background-color": "accent", "fill-glow": 100 } }, root },
+  { manifest: { types: ["box", "shapes", "col"], features: ["fill_ramp", "inline_values"] } }).filter((f) => f.severity === "error" && f.message.includes("(fill_glow)"));
+const light = { type: "box", class: "{i > 1 ? 'lit' : 'dim'}", width: 4, height: 4 };
+assert.deepEqual(lit({ type: "shapes", id: "s", width: 100, height: 100, children: [light] }), [], "a shapes light keeps its glow without the part");
+assert.equal(lit({ type: "col", id: "c", children: [{ type: "shapes", id: "s", width: 100, height: 100, children: [light] }, { ...light, id: "b" }] }).length, 1,
+  "a node outside the group picking the class still needs it");
 
 // the parts of a 3D scene: each refuses what uses it, and a scene of fixed solids, faces and boxes needs none of them
 const SCENE = ["scene_text", "scene_shadows", "scene_leads", "scene_press", "scene_turn"];
