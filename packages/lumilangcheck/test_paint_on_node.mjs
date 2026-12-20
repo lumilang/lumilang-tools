@@ -144,6 +144,10 @@ assert.equal(run.status, 0, "and the result is checked");
 const emit = cli(file, "--emit");
 assert.equal(sorted(JSON.parse(emit.stdout)), sorted(inStyle), "--emit prints what the panel reads");
 assert.equal(cli(file, "--fix", "--emit").status, 2, "the two are exclusive");
+// A shell pipe, as python's subprocess gives: node's own `input` is a socket, which /dev/stdin cannot open.
+const piped = spawnSync("sh", ["-c", 'cat "$1" | node "$2" /dev/stdin --emit', "sh", file, new URL("./cli.js", import.meta.url).pathname], { encoding: "utf8" });
+assert.equal(piped.status, 0, `--emit reads a pipe once: ${piped.stderr}`);
+assert.equal(piped.stdout, emit.stdout, "and prints what it prints for the file");
 const wrong = join(dir, "wrong.lumi.json");
 {
   writeFileSync(wrong, JSON.stringify(doc(col({ type: "box", width: 5, height: 5, class: "c" }), { classes: { c: { min_width: 5 } } })));
