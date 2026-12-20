@@ -110,7 +110,7 @@ assert.deepEqual(sceneLacking(scene([block, { type: "face", points: [[0, 0, 0], 
 assert.deepEqual(sceneLacking(scene([{ type: "label", text: "A" }]), []), [], "a label that does not lie is no lying label");
 const IMAGE = ["pictures", "image_transform"];
 const imageLacking = (node, features, classes) => check({ ...doc(node), ...(classes && { classes }) },
-  { manifest: { types: ["col", "image"], image_formats: ["A8", "RGB565"], images: { "mdi:home": { cf: "A8" }, logo: { cf: "RGB565" } },
+  { manifest: { types: ["col", "row", "image"], image_formats: ["A8", "RGB565"], images: { "mdi:home": { cf: "A8" }, logo: { cf: "RGB565" } },
     features: [...features, "inline_values"] } })
   .filter((f) => f.severity === "error" && f.rule === "capability").map((f) => f.message);
 const icon = { type: "image", id: "i", src: "mdi:home", alt: "Home" };
@@ -128,4 +128,9 @@ assert.deepEqual(imageLacking(icon, []), [], "an icon at its own size needs neit
 assert.deepEqual(imageLacking({ ...icon, width: 40, height: 40, fit: "none" }, []), [], "a fit of none only places the icon");
 assert.ok(imageLacking({ ...icon, class: "spin" }, ["pictures"], { spin: { while: [{ state: "{n > 1}", scale: 120 }] } })
   .some((m) => m.includes("image_transform")), "a class's look that scales an image without image_transform");
+const grid = (child) => ({ type: "row", id: "g", columns: 2, children: [child] });
+assert.ok(imageLacking(grid(icon), ["pictures", "grid"]).some((m) => m.includes("stretches this image")), "a grid stretches an image with no size over its cell");
+assert.deepEqual(imageLacking(grid(icon), [...IMAGE, "grid"]), [], "a grid's image with image_transform");
+assert.deepEqual(imageLacking(grid({ ...icon, fit: "none" }), ["grid"]), [], "a fit of none only places the icon in its cell");
+assert.deepEqual(imageLacking(grid({ ...icon, width: 40, height: 40, fit: "none" }), ["grid"]), [], "a sized icon a fit of none places");
 console.log("test_parts: ok");
