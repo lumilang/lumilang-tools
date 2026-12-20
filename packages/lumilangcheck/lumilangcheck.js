@@ -419,10 +419,12 @@ const dragPartStates = (n, key) => dragParts(n).some((part) => key in part);
 const boundControl = (n, ...types) => types.includes(n.type) && "bind" in n;
 
 /* A feature a panel lacks refuses the node that uses it; `scroll`, `each`, `routes`, `flows`, `paths`, `shape_text` and the
- * `input_*` ones are the engine's parts of those names (lumilang-engine UI-208): a line's `route` (its `points` win), a
- * `motion` flow, a group's `path`, a 2D group's `label`, a field of that kind and a text field's `pattern`; `drag` takes a bound slider or arc too, and `drag_polar`, `drag_fling`,
- * `drag_spring`, `drag_threshold` and `drag_ease` are a drag's own parts: an `angle` or `radius` part (or a bound arc),
- * `release: fling`, `release: spring`, a `threshold` (`past`, `on.threshold`) and a part's `ease`. */
+ * `scene_*` and `input_*` ones are the engine's parts of those names (lumilang-engine UI-208): a line's `route` (its
+ * `points` win), a `motion` flow, a group's `path`, a 2D group's `label`, in a 3D scene a label lying on a face, a
+ * solid's `cast`, a polyline's `lead`, a press on 3D items and a camera `angle` that is no number, which turns, and a
+ * field of that kind and a text field's `pattern`; `drag` takes a bound slider or arc too, and `drag_polar`,
+ * `drag_fling`, `drag_spring`, `drag_threshold` and `drag_ease` are a drag's own parts: an `angle` or `radius` part
+ * (or a bound arc), `release: fling`, `release: spring`, a `threshold` (`past`, `on.threshold`) and a part's `ease`. */
 export const FEATURES = {
   scroll: (n) => ["x", "y", "both"].includes(n.scroll),
   wrap: (n) => "wrap" in n,
@@ -441,7 +443,12 @@ export const FEATURES = {
   drag_spring: (n) => objectOr(n.drag).release === "spring",
   drag_threshold: (n) => "drag" in n && ("past" in objectOr(n.drag) || "threshold" in objectOr(n.on) || dragPartStates(n, "threshold")),
   drag_ease: (n) => dragPartStates(n, "ease"),
-  scene3d: (n) => "camera" in n || "hit-items" in n,
+  scene3d: (n) => "camera" in n,
+  scene_text: (n) => n.type === "label" && n.lie === true,
+  scene_shadows: (n) => ["cuboid", "prism", "extrusion"].includes(n.type) && "cast" in n,
+  scene_leads: (n) => n.type === "polyline" && "lead" in n,
+  scene_press: (n) => "hit-items" in n,
+  scene_turn: (n) => "camera" in n && n.camera?.angle !== undefined && typeof n.camera.angle !== "number",
   routes: (n) => n.type === "line" && "route" in n && !("points" in n),
   flows: (n) => n.motion?.kind === "flow",
   paths: (n) => n.type === "path",

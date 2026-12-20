@@ -9,6 +9,7 @@ const scene = (children, extra = {}) => ({ type: "shapes", width: "fill", height
   children, ...extra });
 const doc = (kids, more = []) => ({ lumilang: 1, id: "s3", classes,
   root: { type: "box", id: "r", width: "fill", height: "fill", children: [scene(kids), ...more] } });
+const SCENE = ["scene3d", "flows", "scene_text", "scene_shadows", "scene_leads", "scene_press", "scene_turn"];
 const errors = (d, opts) => check(d, opts).filter((f) => f.severity === "error").map((f) => f.message);
 const house = [
   { type: "cuboid", id: "walls", class: "wall", position: [0, 0, 0], size: [8, 6, 4], open: [4], children: [
@@ -23,13 +24,13 @@ const man = { types: ["box", "shapes", "cuboid", "prism", "extrusion", "face", "
   style_keys: ["fill-color", "stroke-color", "stroke-width"] };
 const target = (extra, on = { tap: "t.tap" }) => ({ type: "box", id: "t", at: [50, 50], width: "100%", height: "100%", "hit-items": ["walls", "roof"], ...(on && { on }), ...extra });
 
-assert.deepEqual(errors(doc(house, [target()]), { manifest: { ...man, features: ["scene3d", "flows", "inline_values"] } }), [], "a house, its decal, shadow, roof, lead, flow and boxes");
+assert.deepEqual(errors(doc(house, [target()]), { manifest: { ...man, features: [...SCENE, "inline_values"] } }), [], "a house, its decal, shadow, roof, lead, flow and boxes");
 assert.ok(errors(doc([...house, { type: "polygon", points: [[0, 0], [1, 0], [0, 1]] }])).some((m) => m.includes("not polygon")), "a 2D shape in a scene");
 assert.ok(errors({ lumilang: 1, id: "s", root: { type: "shapes", width: "fill", height: "fill", children: [house[0]] } })
   .some((m) => m.includes("only in a shapes group with a `camera`")), "a solid outside a scene");
 assert.ok(errors(doc(house, [target({ "hit-items": "door" })])).some((m) => m.includes("'door' is no 3D item's id")), "a target names an item");
 assert.ok(errors(doc(house, [target({}, null)])).some((m) => m.includes("takes no press")), "a target takes a press");
-assert.ok(errors(doc([{ ...house[0], class: "brick" }]), { manifest: { ...man, features: ["scene3d", "flows", "inline_values"] } }).some((m) => m.includes("'brick' is not defined")), "a ramp needs its first colour");
+assert.ok(errors(doc([{ ...house[0], class: "brick" }]), { manifest: { ...man, features: [...SCENE, "inline_values"] } }).some((m) => m.includes("'brick' is not defined")), "a ramp needs its first colour");
 const decal = { type: "face", "on-face": 0, points: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] };
 const many = Array.from({ length: 70 }, (_, i) => ({ type: "cuboid", position: [i, 0, 0], size: [1, 1, 1], children: Array(60).fill(decal) }));
 assert.ok(errors(doc(many)).some((m) => m.includes("4270 items, past the panel's 4096")), "the panel's item limit");
@@ -40,7 +41,7 @@ assert.ok(errors(doc([{ type: "polyline", class: "path", points: [[0, 0, 0]] }])
 assert.deepEqual(errors(doc([{ type: "polyline", class: "path", points: [[0, 0, 0]], lead: [[5, 5], [95, 5]] }])), [], "an anchored lead");
 assert.ok(errors(doc([Object.fromEntries(Object.entries(house[4]).filter(([k]) => k !== "lead"))])).some((m) => m.includes("no `lead`")), "a side needs a lead");
 assert.ok(errors(doc(house), { manifest: man }).some((m) => m.includes("uses scene3d")), "a panel without the scene3d feature");
-assert.deepEqual(errors(doc(house), { manifest: { ...man, features: ["scene3d", "flows", "inline_values"] } }).filter((m) => m.includes("scene3d")), []);
+assert.deepEqual(errors(doc(house), { manifest: { ...man, features: [...SCENE, "inline_values"] } }).filter((m) => m.includes("scene3d")), []);
 // a flow's value is worked out of state too, in a scene and on a 2D line (UI-36)
 const flowing = (value) => ({ ...house[4], motion: { kind: "flow", value } });
 assert.deepEqual(errors(doc([flowing("{abs(kw)}")])), [], "a scene flow from a value string");
