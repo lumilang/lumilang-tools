@@ -409,7 +409,9 @@ function inlineAsClasses(doc) {
 
 const styleConditions = (node) => classConditions(node.class);
 
+/* A feature a panel lacks refuses the node that uses it; `scroll` and `each` are the engine's scroll and lists parts (lumilang-engine UI-208). */
 export const FEATURES = {
+  scroll: (n) => ["x", "y", "both"].includes(n.scroll),
   wrap: (n) => "wrap" in n,
   snap: (n) => "scroll-snap" in n,
   overflow: (n) => ["text-overflow", "max-lines", "text-align"].some((k) => k in n),
