@@ -1,4 +1,4 @@
-/* A panel built without the engine's scroll, lists, routes, flows, paths, shape_text, drag or a drag's own part, a kind of field, a pattern or a part of a fill (lumilang-engine UI-208) refuses
+/* A panel built without the engine's scroll, lists, routes, flows, paths, shape_text, drag or a drag's own part, a kind of field, a pattern, a part of a fill, pictures or image_transform (lumilang-engine UI-208) refuses
  * a document that uses it. `node packages/lumilangcheck/test_parts.mjs` */
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
@@ -102,4 +102,24 @@ for (const [part, node] of Object.entries(sceneUses)) {
 assert.deepEqual(sceneLacking(scene([block, { type: "face", points: [[0, 0, 0], [1, 0, 0], [0, 1, 0]] }, { type: "box", position: [0, 0, 3], width: 4, height: 4 }]), []), [],
   "fixed solids, faces and boxes need none of the scene's parts");
 assert.deepEqual(sceneLacking(scene([{ type: "label", text: "A" }]), []), [], "a label that does not lie is no lying label");
+const IMAGE = ["pictures", "image_transform"];
+const imageLacking = (node, features, classes) => check({ ...doc(node), ...(classes && { classes }) },
+  { manifest: { types: ["col", "image"], image_formats: ["A8", "RGB565"], images: { "mdi:home": { cf: "A8" }, logo: { cf: "RGB565" } },
+    features: [...features, "inline_values"] } })
+  .filter((f) => f.severity === "error" && f.rule === "capability").map((f) => f.message);
+const icon = { type: "image", id: "i", src: "mdi:home", alt: "Home" };
+const imageUses = {
+  pictures: [{ ...icon, src: "https://example.com/cover.png" }, { ...icon, src: { data: "GQ4AAAEAAQABAAAA/w==" } }, { ...icon, src: "logo" }],
+  image_transform: [{ ...icon, width: 40, height: 40 }, { ...icon, grow: 1 }, { ...icon, while: [{ state: "{n > 1}", rotate: 90 }] }],
+};
+for (const [part, nodes] of Object.entries(imageUses)) {
+  for (const node of nodes) {
+    assert.ok(imageLacking(node, IMAGE.filter((name) => name !== part)).some((m) => m.includes(`uses ${part}`)), `${part} without its part: ${JSON.stringify(node)}`);
+    assert.deepEqual(imageLacking(node, IMAGE), [], `${part} with it`);
+  }
+}
+assert.deepEqual(imageLacking(icon, []), [], "an icon at its own size needs neither part");
+assert.deepEqual(imageLacking({ ...icon, width: 40, height: 40, fit: "none" }, []), [], "a fit of none only places the icon");
+assert.ok(imageLacking({ ...icon, class: "spin" }, ["pictures"], { spin: { while: [{ state: "{n > 1}", scale: 120 }] } })
+  .some((m) => m.includes("image_transform")), "a class's look that scales an image without image_transform");
 console.log("test_parts: ok");
