@@ -409,7 +409,12 @@ function inlineAsClasses(doc) {
 
 const styleConditions = (node) => classConditions(node.class);
 
-/* A feature a panel lacks refuses the node that uses it; `scroll` and `each` are the engine's scroll and lists parts (lumilang-engine UI-208). */
+/* A label among a 2D group's children, in a repeat too: a 3D scene draws its own. */
+const groupText = (children) => (children || []).some((child) => child?.type === "label" || (child?.type === "repeat" && groupText(child.children)));
+
+/* A feature a panel lacks refuses the node that uses it; `scroll`, `each`, `routes`, `flows`, `paths` and `shape_text` are
+ * the engine's parts of those names (lumilang-engine UI-208): a line's `route` (its `points` win), a `motion` flow, a
+ * group's `path` and a 2D group's `label`. */
 export const FEATURES = {
   scroll: (n) => ["x", "y", "both"].includes(n.scroll),
   wrap: (n) => "wrap" in n,
@@ -424,6 +429,10 @@ export const FEATURES = {
   checked: (n) => "checked" in n,
   drag: (n) => "drag" in n,
   scene3d: (n) => "camera" in n || "hit-items" in n,
+  routes: (n) => n.type === "line" && "route" in n && !("points" in n),
+  flows: (n) => n.motion?.kind === "flow",
+  paths: (n) => n.type === "path",
+  shape_text: (n) => n.type === "shapes" && !("camera" in n) && groupText(n.children),
 };
 
 // --- schema ------------------------------------------------------------
