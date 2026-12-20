@@ -1,10 +1,10 @@
-/* A panel built without the engine's scroll, lists, routes, flows, paths, shape_text, drag or a drag's own part (lumilang-engine UI-208) refuses
+/* A panel built without the engine's scroll, lists, routes, flows, paths, shape_text, drag or a drag's own part, a kind of field, a pattern or a part of a fill (lumilang-engine UI-208) refuses
  * a document that uses it. `node packages/lumilangcheck/test_parts.mjs` */
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 
 const doc = (node) => ({ lumilang: 1, id: "p", root: { type: "col", id: "r", width: "fill", height: "fill", children: [node] } });
-const lacking = (node, features) => check(doc(node), { manifest: { types: ["col", "label", "line", "shapes", "box", "path", "repeat", "arc", "slider"], features: features && [...features, "inline_values"] } })
+const lacking = (node, features) => check(doc(node), { manifest: { types: ["col", "label", "line", "shapes", "box", "path", "repeat", "arc", "slider", "input"], features: features && [...features, "inline_values"] } })
   .filter((f) => f.severity === "error" && f.rule === "capability").map((f) => f.message);
 const pane = { type: "col", id: "pane", height: 40, scroll: "y", children: [{ type: "label", text: "a" }, { type: "label", text: "b" }] };
 const rows = { type: "col", id: "rows", each: { $: "rows" }, children: [{ type: "label", text: "row" }] };
@@ -56,4 +56,30 @@ assert.deepEqual(lacking(linear, ["drag"]), [], "a linear drag needs none of a d
 assert.ok(lacking({ type: "slider", id: "s", bind: { $: "v", min: 0, max: 10 } }, []).some((m) => m.includes("uses drag")), "a bound slider needs drag");
 assert.deepEqual(lacking({ type: "arc", id: "gauge", value: 4 }, []), [], "an arc that shows a value needs no drag");
 for (const odd of [true, "x", 3]) assert.doesNotThrow(() => lacking(box(odd, { on: "tap" }), []), `a drag of ${JSON.stringify(odd)} is judged, not thrown on`);
+
+const INPUTS = ["input_select", "input_multiselect", "input_segmented", "input_number", "input_patterns"];
+const fields = {
+  input_select: { type: "input", id: "pick", kind: "select", options: ["a", "b"] },
+  input_multiselect: { type: "input", id: "picks", kind: "multiselect", options: ["a", "b"] },
+  input_segmented: { type: "input", id: "side", kind: "segmented", options: ["a", "b"] },
+  input_number: { type: "input", id: "amount", kind: "number" },
+  input_patterns: { type: "input", id: "mail", pattern: "email" },
+};
+for (const [part, node] of Object.entries(fields)) {
+  assert.ok(lacking(node, INPUTS.filter((name) => name !== part)).some((m) => m.includes(`uses ${part}`)), `${part} without its part`);
+  assert.deepEqual(lacking(node, INPUTS), [], `${part} with it`);
+}
+assert.deepEqual(lacking({ type: "input", id: "name", kind: "pin" }, []), [], "a text or pin field needs none of the five");
+assert.deepEqual(lacking({ type: "input", id: "code", kind: "pin", pattern: "digits" }, []), [], "a pattern only a text field reads");
+
+const FILLS = ["fill_ramp", "fill_radial", "fill_grain", "fill_glow"];
+const filled = (body, features) => check({ lumilang: 1, id: "t", classes: { lit: { "background-color": "accent", ...body } }, root: { type: "box", id: "b", class: "lit" } },
+  { manifest: { types: ["box"], features: [...features, "inline_values"] } }).filter((f) => f.severity === "error" && f.rule === "capability").map((f) => f.message)
+  .filter((m) => m.includes("image lacks"));   /* the fill's features alone: this manifest states no style keys or colours */
+const bodies = { fill_radial: { "gradient-to": "surface-2", "gradient-shape": "radial" }, fill_grain: { "gradient-to": "surface-2", "fill-grain": 8 }, fill_glow: { "fill-glow": 60 } };
+for (const [part, body] of Object.entries(bodies)) {
+  assert.ok(filled(body, FILLS.filter((name) => name !== part)).some((m) => m.includes(`(${part})`)), `${part} without its part`);
+  assert.deepEqual(filled(body, FILLS), [], `${part} with it`);
+}
+assert.deepEqual(filled({ "gradient-to": "surface-2", "fill-grain": 0, "fill-dither": true }, ["fill_ramp"]), [], "a ramp with no grain needs none of the three");
 console.log("test_parts: ok");
