@@ -418,9 +418,9 @@ const dragParts = (n) => ["x", "y", "angle", "radius"].map((axis) => objectOr(n.
 const dragPartStates = (n, key) => dragParts(n).some((part) => key in part);
 const boundControl = (n, ...types) => types.includes(n.type) && "bind" in n;
 
-/* A feature a panel lacks refuses the node that uses it; `scroll`, `each`, `routes`, `flows`, `paths` and `shape_text` are
- * the engine's parts of those names (lumilang-engine UI-208): a line's `route` (its `points` win), a `motion` flow, a
- * group's `path` and a 2D group's `label`; `drag` takes a bound slider or arc too, and `drag_polar`, `drag_fling`,
+/* A feature a panel lacks refuses the node that uses it; `scroll`, `each`, `routes`, `flows`, `paths`, `shape_text` and the
+ * `input_*` ones are the engine's parts of those names (lumilang-engine UI-208): a line's `route` (its `points` win), a
+ * `motion` flow, a group's `path`, a 2D group's `label`, a field of that kind and a text field's `pattern`; `drag` takes a bound slider or arc too, and `drag_polar`, `drag_fling`,
  * `drag_spring`, `drag_threshold` and `drag_ease` are a drag's own parts: an `angle` or `radius` part (or a bound arc),
  * `release: fling`, `release: spring`, a `threshold` (`past`, `on.threshold`) and a part's `ease`. */
 export const FEATURES = {
@@ -446,6 +446,11 @@ export const FEATURES = {
   flows: (n) => n.motion?.kind === "flow",
   paths: (n) => n.type === "path",
   shape_text: (n) => n.type === "shapes" && !("camera" in n) && groupText(n.children),
+  input_select: (n) => n.type === "input" && n.kind === "select",
+  input_multiselect: (n) => n.type === "input" && n.kind === "multiselect",
+  input_segmented: (n) => n.type === "input" && n.kind === "segmented",
+  input_number: (n) => n.type === "input" && n.kind === "number",
+  input_patterns: (n) => n.type === "input" && (n.kind ?? "text") === "text" && n.pattern in INPUT_PATTERNS,
 };
 
 // --- schema ------------------------------------------------------------
@@ -740,9 +745,21 @@ function capabilityFill(doc, features, problems) {
           wants === "fill_pattern" ? "Use a linear or radial ramp, or target a panel with patterns" : "Use a plain `gradient-to`, or target a panel with fills"));
         break;
       }
+      const part = Object.entries(FILL_PARTS).find(([feature, [uses]]) => wants && uses(view) && !features.has(feature));
+      if (part) {
+        problems.push(styleFinding(err, "capability", name, `states ${part[1][1]}, which this panel's image lacks (${part[0]})`, "the document is refused", `Drop ${part[1][1]}, or target a panel with it`));
+        break;
+      }
     }
   }
 }
+
+/* The parts of a fill an image may leave out (lumilang-engine UI-208): what states each, and its key. */
+const FILL_PARTS = {
+  fill_radial: [(view) => view["gradient-shape"] === "radial", "`gradient-shape: radial`"],
+  fill_grain: [(view) => view["fill-grain"] > 0, "`fill-grain`"],
+  fill_glow: [(view) => view["fill-glow"] > 0, "`fill-glow`"],
+};
 
 /* A shadow the panel's image was built without: the panel refuses the whole document, so lumilangcheck does too. @req UI-137 */
 function capabilityShadow(doc, features, problems) {
