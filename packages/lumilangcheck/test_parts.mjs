@@ -82,4 +82,24 @@ for (const [part, body] of Object.entries(bodies)) {
   assert.deepEqual(filled(body, FILLS), [], `${part} with it`);
 }
 assert.deepEqual(filled({ "gradient-to": "surface-2", "fill-grain": 0, "fill-dither": true }, ["fill_ramp"]), [], "a ramp with no grain needs none of the three");
+
+// the parts of a 3D scene: each refuses what uses it, and a scene of fixed solids, faces and boxes needs none of them
+const SCENE = ["scene_text", "scene_shadows", "scene_leads", "scene_press", "scene_turn"];
+const scene = (children, camera = {}) => ({ type: "shapes", id: "s", width: 100, height: 100, camera: { angle: 30, pitch: 30, scale: [3, 4], at: [50, 60], ...camera }, children });
+const block = { type: "cuboid", id: "block", position: [0, 0, 0], size: [2, 2, 2] };
+const sceneUses = {
+  scene_text: scene([{ ...block, children: [{ type: "label", text: "A", lie: true, "on-face": 0 }] }]),
+  scene_shadows: scene([{ ...block, cast: true }]),
+  scene_leads: scene([{ type: "polyline", points: [[0, 0, 0], [0, 0, 2]], lead: [[10, 10], [90, 10]] }]),
+  scene_press: { type: "box", id: "tap", width: 50, height: 50, "hit-items": "block", on: { tap: "t.tap" } },
+  scene_turn: scene([block], { angle: "{yaw}" }),
+};
+const sceneLacking = (node, features) => lacking(node, [...features, "scene3d"]).filter((m) => m.includes("uses scene_"));
+for (const [part, node] of Object.entries(sceneUses)) {
+  assert.ok(sceneLacking(node, SCENE.filter((name) => name !== part)).some((m) => m.includes(`uses ${part}`)), `${part} without its part`);
+  assert.deepEqual(sceneLacking(node, SCENE), [], `${part} with it`);
+}
+assert.deepEqual(sceneLacking(scene([block, { type: "face", points: [[0, 0, 0], [1, 0, 0], [0, 1, 0]] }, { type: "box", position: [0, 0, 3], width: 4, height: 4 }]), []), [],
+  "fixed solids, faces and boxes need none of the scene's parts");
+assert.deepEqual(sceneLacking(scene([{ type: "label", text: "A" }]), []), [], "a label that does not lie is no lying label");
 console.log("test_parts: ok");
