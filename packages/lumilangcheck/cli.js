@@ -58,9 +58,9 @@ function fixFile(args, opts, raw) {
 }
 
 /* The document as the panel reads it; a paint key that cannot be moved (spelt wrongly, said twice) is named and nothing is printed. */
-function emit(file) {
+function emit(file, source) {
   let read, lift;
-  try { read = documentText(readFileSync(file, "utf8")); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
+  try { read = documentText(source ?? readFileSync(file, "utf8")); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
   for (const f of read.findings) console.error(`lumilangcheck: ${line(f)}`);   // on stderr: standard output stays the bare document
   if (read.findings.some((f) => f.severity === "error")) return 1;
   try { lift = liftPaint(JSON.parse(read.text)); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
@@ -107,7 +107,7 @@ function main(argv) {
     return 2;
   }
   if (args.fix && args.emit) { console.error("lumilangcheck: --fix and --emit are two jobs"); return 2; }
-  if (args.emit) return emit(args.document);
+  if (args.emit) return emit(args.document, source);   // a pipe reads once
   if (args.dryRun && !args.fix) { console.error("lumilangcheck: --dry-run goes with --fix"); return 2; }
   if (args.fix) fixFile(args, opts, source ?? text(args.document));
   return report(groupUnknownNames(checkText(args.fix || source === undefined ? text(args.document) : source, opts)));
