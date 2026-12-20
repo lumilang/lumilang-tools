@@ -750,8 +750,20 @@ function capabilityNode(doc, man, path, n, features, problems) {
   for (const [name, uses] of features ? Object.entries(FEATURES) : []) {
     if (uses(eff) && !features.has(name)) problems.push(err("capability", here(path), `this node uses ${name}, which this panel lacks`, "the document is refused", `Drop the ${name} properties, or target a panel that has them`));
   }
+  if (features && !features.has("image_transform") && n.type === "row" && "columns" in eff) gridImages(doc, path, n, problems);
   if ("each" in n && (n.each.limit ?? 16) > (man.each_max ?? 64)) {
     problems.push(err("capability", here(path), `each.limit ${n.each.limit} is past this panel's ${man.each_max ?? 64} items`, "the document is refused", `Set each.limit to ${man.each_max ?? 64} or less`));
+  }
+}
+
+/* An image child of grid `n` that states no width or no height: the grid stretches it over its cell, so its fit scales
+ * its picture unless the fit is none (lumilang-engine UI-208); a stated `fill` is FEATURES.image_transform's. */
+function gridImages(doc, path, n, problems) {
+  for (const [index, child] of (Array.isArray(n.children) ? n.children : []).entries()) {
+    const eff = isObj(child) ? patched(doc, child, null) : null;
+    if (eff?.type !== "image" || eff.fit === "none" || FEATURES.image_transform(eff) || !["width", "height"].some((key) => eff[key] === undefined)) continue;
+    problems.push(err("capability", here(`${path}/${index}`), "the grid stretches this image over its cell, which uses image_transform, which this panel lacks",
+      "the document is refused", "Size the image, set its fit to none, or target a panel with image_transform"));
   }
 }
 
