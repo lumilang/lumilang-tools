@@ -4,7 +4,7 @@
 import { EXPR_BUILTINS, EXPR_CONTEXTS, isExprFunc, isRuleName, lexExpr, scanExpr } from "./lumiexpr.js";
 import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangnames.js";
 import { hitFaults } from "./hitshape.js";
-import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkBodies, walkDoc } from "./lumilangwalk.js";
+import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, WRITTEN_MAX, componentOf, expand, isParamRef, valueNames } from "./lumilangexpand.js";
 import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
@@ -773,7 +773,6 @@ function gridImages(doc, path, n, problems) {
 /* A fill the panel's image was built without: `fill_ramp` for the keys, `fill_pattern` for the conic ramp and every pattern. @req UI-134 */
 function capabilityFill(doc, features, problems) {
   if (!features) return;
-  const unshaped = classWordsOutsideShapes(doc);
   for (const [name, body] of Object.entries(doc.classes || {})) {
     for (const [, view] of paintViews(body)) {
       const wants = !FILL_KEYS.some((k) => k in view) ? null : view["gradient-shape"] === "conic" || "fill-pattern" in view ? "fill_pattern" : "fill_ramp";
@@ -783,27 +782,13 @@ function capabilityFill(doc, features, problems) {
           wants === "fill_pattern" ? "Use a linear or radial ramp, or target a panel with patterns" : "Use a plain `gradient-to`, or target a panel with fills"));
         break;
       }
-      const part = Object.entries(FILL_PARTS).find(([feature, [uses]]) => wants && uses(view) && !features.has(feature)
-        && (feature !== "fill_glow" || unshaped.has(name)));
+      const part = Object.entries(FILL_PARTS).find(([feature, [uses]]) => wants && uses(view) && !features.has(feature));
       if (part) {
         problems.push(styleFinding(err, "capability", name, `states ${part[1][1]}, which this panel's image lacks (${part[0]})`, "the document is refused", `Drop ${part[1][1]}, or target a panel with it`));
         break;
       }
     }
   }
-}
-
-/* Every word a `class` (or a `when` patch's) names on a node outside a shapes group, a component body's included: a shapes
- * light keeps its `fill-glow` without the part (lumilang-engine UI-208). A word of an expression counts, so a picked class does. */
-function classWordsOutsideShapes(doc) {
-  const words = new Set();
-  for (const [, n, scope] of [...walkDoc(doc), ...walkBodies(doc)]) {
-    if (scope.inShapes) continue;
-    for (const ref of [n.class, ...Object.values(isObj(n.when) ? n.when : {}).map((patch) => patch?.class)]) {
-      for (const word of JSON.stringify(ref ?? "").match(/[\w-]+/g) ?? []) words.add(word);
-    }
-  }
-  return words;
 }
 
 /* The parts of a fill an image may leave out (lumilang-engine UI-208): what states each, and its key. */
