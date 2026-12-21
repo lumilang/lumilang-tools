@@ -281,9 +281,10 @@ def _config_problems(fields, problems):
     if bus == "rgb":
         if "sig" in fields and not (_wired(sig, 1) and _wired(sig, 2) and _wired(sig, 3)):
             problems.append("line.sig:unwired")
-        expander_bus = "exp" in fields and _wired(expio, 4) and _wired(expio, 5) and _wired(expio, 6)
-        init_bus = _list_of(fields, "ispi")
-        if fields.get("ctrl", "").lower().startswith("st7701") and not expander_bus and not all(_wired(init_bus, at) for at in range(3)):
+        init_bus = _list_of(fields, "ispi")   # @req HW-201: each init line on a GPIO or on its expander pin
+        on_expander = ["exp" in fields and _wired(expio, 4 + at) for at in range(3)]
+        if fields.get("ctrl", "").lower().startswith("st7701") and not all(
+                on_expander[at] or _wired(init_bus, at) for at in range(3)):
             problems.append("line.ispi:required")
     if "exp" in fields and not (_wired(expander_pins, 0) and _wired(expander_pins, 1)):
         problems.append("line.expbus:required")
