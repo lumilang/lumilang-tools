@@ -91,7 +91,7 @@ assert.deepEqual(filled({ "gradient-to": "surface-2", "fill-grain": 0, "fill-dit
 const lit = (root) => check({ lumilang: 1, id: "t", classes: { lit: { "background-color": "accent", "fill-glow": 100 } }, root },
   { manifest: { types: ["box", "shapes", "col"], features: ["fill_ramp", "inline_values"] } }).filter((f) => f.severity === "error" && f.message.includes("(fill_glow)"));
 const light = { type: "box", class: "{i > 1 ? 'lit' : 'dim'}", width: 4, height: 4 };
-assert.deepEqual(lit({ type: "shapes", id: "s", width: 100, height: 100, children: [light] }), [], "a shapes light keeps its glow without the part");
+assert.equal(lit({ type: "shapes", id: "s", width: 100, height: 100, children: [light] }).length, 1, "a shapes light needs the part too");
 assert.equal(lit({ type: "col", id: "c", children: [{ type: "shapes", id: "s", width: 100, height: 100, children: [light] }, { ...light, id: "b" }] }).length, 1,
   "a node outside the group picking the class still needs it");
 
