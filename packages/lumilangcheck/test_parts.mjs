@@ -1,4 +1,4 @@
-/* A panel built without the engine's scroll, lists, routes, flows, paths, shape_text, drag or a drag's own part, a kind of field, a pattern, a part of a fill, pictures or image_transform (lumilang-engine UI-208) refuses
+/* A panel built without the engine's scroll, lists, lines, routes, flows, paths, shape_text, drag or a drag's own part, a kind of field, a pattern, a part of a fill, pictures or image_transform (lumilang-engine UI-208) refuses
  * a document that uses it. `node packages/lumilangcheck/test_parts.mjs` */
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
@@ -32,7 +32,13 @@ for (const [part, node] of Object.entries(uses)) {
   assert.deepEqual(lacking(node, SHAPES), [], `${part} with it`);
 }
 const plain = group([{ type: "box", at: [0, 0], width: 10, height: 10 }, { type: "line", points: [[0, 0], [10, 10]] }]);
-assert.deepEqual(lacking(plain, []), [], "boxes and a line need none of the four");
+assert.deepEqual(lacking(plain, ["lines"]), [], "boxes and a line need none of the four");
+const boxes = group([{ type: "box", at: [0, 0], width: 10, height: 10 }, { type: "repeat", count: 3, children: [{ type: "box", at: ["{i * 12}", 0], width: 10, height: 10 }] }]);
+assert.deepEqual(lacking(boxes, []), [], "a group of boxes and their repeat needs no lines");
+for (const lined of [plain, group([{ type: "repeat", count: 2, children: [{ type: "polygon", points: [[0, 0], [10, 0], [0, 10]] }] }])]) {
+  assert.ok(lacking(lined, SHAPES).some((m) => m.includes("uses lines")), `a group's line or polygon without the part: ${JSON.stringify(lined.children)}`);
+}
+assert.deepEqual(lacking(group([{ type: "polygon", points: [[0, 0], [1, 0], [0, 1]] }], { camera: { angle: 0 } }), ["scene3d"]), [], "a 3D scene is judged by scene3d");
 assert.deepEqual(lacking({ ...uses.routes, points: [[0, 0], [10, 0]] }, []), [], "points win over `route`");
 assert.deepEqual(lacking(group([{ type: "label", text: "a" }], { camera: { angle: 0 } }), ["scene3d"]), [], "a 3D scene draws its own labels");
 const DRAG = ["drag", "drag_polar", "drag_fling", "drag_spring", "drag_threshold", "drag_ease"];
