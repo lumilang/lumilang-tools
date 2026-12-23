@@ -294,6 +294,8 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("a number an expression reads", strip({ x: 0 }, [boxOf("hidden", "{x * 1}")], { x: 3 }));
   accepted("a state number an expression reads through a parameter", read({ s: 1 }), { state: { s: 1 } });
   accepted("a size word for a size", strip({ w: 40 }, width, { w: "fill" }));
+  const global = { lumilang: 1, id: "m", components: { c: { params: {}, root: { type: "label", text: "Not for {/name}" } } }, root: { type: "c", id: "a" } };
+  accepted("a component's text that reads a global string, as a text outside a component does", global, { state: { name: "Wool" } });
   expect("a size word beside a number default is still said", findings(strip({ w: 40 }, width, { w: "fill" })).some((finding) => finding.data?.code === "param-default-kind"));
   expect("an error naming the parameter replaces the default's warning", !findings(strip({ w: 40 }, width, { w: "abc" })).some((finding) => finding.data?.code === "param-default-kind"));
 }
