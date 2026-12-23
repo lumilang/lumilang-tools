@@ -431,9 +431,11 @@ export function uptimePeriods(ast, key) {
 
 /* ------------------------------------------------------------------ a class value */
 
-/** The places a class value string takes its name from: the quoted literal texts and the key reads in the positions its result comes from (a pick's branches, either side of `||` and `&&`, brackets). `{literals: [{at, end, text}], names: [var node]}`; `ast` is a compiled value's. */
+/** The places a class value string takes its name from: the quoted literal texts, the quoted templates (`'k{n}'`: `parts`, a
+ * text or null for a brace, which may print any text) and the key reads in the positions its result comes from (a pick's branches,
+ * either side of `||` and `&&`, brackets). `{literals: [{at, end, text}], templates: [{at, end, parts}], names: [var node]}`; `ast` is a compiled value's. */
 export function classResults(ast) {
-  const literals = [], names = [];
+  const literals = [], templates = [], names = [];
   (function walk(n) {
     if (!n || typeof n !== "object") return;
     if (n.t === "group") walk(n.x);
@@ -441,9 +443,13 @@ export function classResults(ast) {
     else if (n.t === "bin" && (n.op === "||" || n.op === "&&")) { walk(n.a); walk(n.b); }
     else if (n.t === "var") names.push(n);
     else if (n.t === "tpl" && n.quoted && n.parts.length === 1 && n.parts[0].lit !== undefined && n.parts[0].lit !== "" && !n.parts[0].lit.includes("\\")) literals.push({ at: n.parts[0].at, end: n.parts[0].end, text: n.parts[0].lit });
+    else if (n.t === "tpl" && n.quoted && n.parts.some((part) => part.expr)) templates.push({ at: n.at, end: n.end, parts: n.parts.map((part) => (part.expr ? null : part.lit)) });
   })(ast);
-  return { literals, names };
+  return { literals, templates, names };
 }
+
+/** The class names a template's `parts` (classResults) can print, as one pattern: its texts in order, a brace any text between them. */
+export const templatePattern = (parts) => new RegExp(`^${parts.map((part) => (part === null ? ".*" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("")}$`, "s");
 
 /* ------------------------------------------------------------------ budget */
 

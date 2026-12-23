@@ -57,6 +57,16 @@ const names = (opened, state) => diagnose(opened.doc, state ? { state } : {}).fi
   same(names(body).map((d) => d.message), ["style 'spare' is never used: it is sent for nothing. Remove it."], "in a component body, its own styles count");
 }
 
+// --- a class a quoted template builds (`'k{n}'`): the engine names it at render, so every style the template can print is used
+{
+  const ramp = styled({ k: {}, k0: {}, k1: {}, k12: {}, kx: {}, spare: {} }, { class: "{s < 6 ? 'k' : 'k{min(floor((s-6)*2),12)}'}" });
+  same(names(ramp).map((d) => d.message), ["style 'spare' is never used: it is sent for nothing. Remove it."], "a template counts every style its prefix can name; a style beside it is still unused");
+  same(names(styled({ s1: {}, s20: {}, t1: {} }, { class: "{'s{clamp(round(n*40),1,20)}'}" })).map((d) => d.message), ["style 't1' is never used: it is sent for nothing. Remove it."], "a whole-string template, and a style another prefix names");
+  same(names(styled({ top3: {}, top3_on: {}, top_on: {} }, { class: ["{'top{m}_on'}"] })).map((d) => d.message), ["style 'top3' is never used: it is sent for nothing. Remove it."], "the text after the brace must end the name too");
+  const body = open({ lumilang: 1, id: "t", components: { m: { root: { type: "box", width: 10, height: 10, class: "{'h{v}'}" }, classes: { h0: {}, h9: {} } } }, root: { type: "col", children: [{ type: "m", id: "x" }] } });
+  same(names(body), [], "in a component body, its own styles a template names count");
+}
+
 console.log(`test_locate: ok, ${n} checks`);
 
 // --- planted slips ------------------------------------------------------------------------------------------------------
