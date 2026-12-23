@@ -3600,6 +3600,8 @@ function checkDragEvents(path, n, problems) {
     const act = on[e];
     if (typeof act === "object" && !("emit" in act)) {
       problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} has ${Object.keys(act)[0]} and no emit`, "a drag event only reports its value", "Use `emit`"));
+    } else if (typeof act === "object" && "set" in act) {
+      problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} has a set beside its emit`, "a drag event only reports its value, so the set writes nothing", "Remove `set`; the drag's `pressed` key tells whether a finger is on it"));
     }
   }
 }
