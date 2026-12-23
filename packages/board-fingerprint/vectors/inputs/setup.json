@@ -597,6 +597,37 @@
    }
   },
   {
+   "name": "part= takes a light sensor on a bus of its own pins, sda.scl, at an address the touch pair also has (HW-172)",
+   "in": {
+    "line": "id=t part=ina226:touch:0x41:-:5000:1:2,veml7700:5.6:0x41:-"
+   }
+  },
+  {
+   "name": "part= takes a BMI270 as the motion sensor (DEV-44)",
+   "in": {
+    "line": "id=t part=bmi270:touch:0x68:-"
+   }
+  },
+  {
+   "name": "part= refuses one pin for both lines of its own bus",
+   "in": {
+    "line": "id=t part=veml7700:5.5:0x10:-"
+   }
+  },
+  {
+   "name": "part= refuses one address twice on its own bus",
+   "in": {
+    "line": "id=t part=veml7700:5.6:0x10:-,rx8130:5.6:0x10:-"
+   }
+  },
+  {
+   "name": "part= refuses a bus pin the chip reserves",
+   "in": {
+    "line": "id=t part=veml7700:5.12:0x10:-",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=R-- 13=R-- 14=R-- 15=R-- 16=R-- 17=R-- 18=R-- 19=R-- 20=R-- 21=R--"
+   }
+  },
+  {
    "name": "part= refuses an address outside 0x08-0x77",
    "in": {
     "line": "id=t part=ina226:touch:0x78:-:5000:1:2"
