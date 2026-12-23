@@ -7,7 +7,7 @@ import { compileValue } from "@lumilang/check/fvalue";
 import { docExprs, dropNotes, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
 import { GROUP_SIZE, pointerSegs, readsGroupSize } from "./value.js";
-import { before, closest, nodeStyleRefs, nodes, ownObjects, refRange, removeStyle, setAt, span, strRange, val } from "./tree.js";
+import { before, closest, nodeStyleRefs, nodeStyleTemplates, nodes, ownObjects, refRange, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
 // `code` names the problem as lumilangcheck's `rule` does; "binding" is lumilangcheck's rule for a name the state lacks.
 const warn = (code, range, message, fixes = []) => ({
@@ -135,6 +135,10 @@ export function references(c) {
         ? c.styles.filter((s) => s.startsWith(str.value) && /^\d$/.test(s.slice(str.value.length))) : [];
       ramp.forEach((s) => used.add(s));
       if (!mine && !ramp.length && !c.styles.includes(str.value) && !owned.has(str.value)) out.push(unknownStyle(c, str, comp, own));
+    }
+    for (const pattern of nodeStyleTemplates(node)) {
+      own.filter((s) => pattern.test(s)).forEach((s) => used.add(`${comp}.${s}`));
+      c.styles.filter((s) => pattern.test(s)).forEach((s) => used.add(s));
     }
     if (!scope.body) out.push(...bindingRefs(c, node, scope));   // a body's keys are its instance's
     const low = contrast(c, node, scope);
