@@ -129,6 +129,17 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   }
 }
 
+// --- a drag event only reports: a set beside its emit is never written ----------------------------------
+{
+  const reporting = (event, action) => mutant((doc) => {
+    doc.root.children.push({ type: "box", id: "knob", width: "20mm", height: "10mm", drag: { x: { set: "level", min: 0, max: 100 } }, on: { [event]: action } });
+  });
+  for (const event of ["drag", "drag-end", "drag-cancel"]) {
+    accepted(`on.${event} with an emit`, reporting(event, { emit: "lamp.level" }));
+    refusedWith(`on.${event} with a set beside its emit is refused`, reporting(event, { emit: "lamp.level", set: { done: 1 } }), "drag", [`on.${event}`, "writes nothing"]);
+  }
+}
+
 // --- repeat counts: schema, checker and panel agree on 0 to 255 -----------------------------------
 {
   const repeating = (count) => mutant((doc) => { doc.root.children.push({ type: "repeat", count, children: [{ type: "box", width: 3, height: 3 }] }); });
