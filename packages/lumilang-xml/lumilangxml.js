@@ -507,8 +507,8 @@ function readPointRepeat(ctx, r, ptr) {
   return item;
 }
 
-/* A `<points>` run's entries, `x,y` each, split by whitespace outside braces: `{index, text}` per entry. */
-function pairTokens(s) {
+/** A `<points>` run's entries, `x,y` each, split by whitespace outside braces: `{index, text}` per entry. */
+export function pairTokens(s) {
   const out = [];
   for (let i = 0; i < s.length;) {
     if (SPACE.includes(s[i])) { i++; continue; }
@@ -691,7 +691,7 @@ function topValue(v) {
 export const valueText = (v) => topValue(v);
 const classValue = (v) => (Array.isArray(v) && v.length > 1 ? v.map(item).join(" ") : item(v));
 export const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
-const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
+export const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
 // An object with a `$` or an `expr` (a key a control writes, a range or an ease), and a component's `{param=…}`, keep the value syntax; any other object is dotted.
 const flat = (v) => isObj(v) && Object.keys(v).length > 0 && !("$" in v) && !("expr" in v)
   && !(Object.keys(v).length === 1 && "param" in v) && Object.keys(v).every((k) => NAME.test(k));
