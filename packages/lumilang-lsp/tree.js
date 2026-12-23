@@ -1,7 +1,7 @@
 /* The document's JSON tree, read the way LumiLang nests it. @req WEB-12 */
 import { findNodeAtLocation, getNodeValue, modify } from "jsonc-parser";
 import { nodeSegs, walkBodies, walkDoc } from "@lumilang/check/lumilangwalk";
-import { classResults, compileValue } from "@lumilang/check/fvalue";
+import { classResults, compileValue, templatePattern } from "@lumilang/check/fvalue";
 
 export const prop = (obj, name) => (obj?.type === "object"
   ? obj.children.find((p) => p.children[0].value === name) : undefined);
@@ -67,6 +67,12 @@ export function styleRefs(s, out = []) {
   else if (s?.type === "object") ["then", "else"].forEach((k) => styleRefs(val(s, k), out));
   return out;
 }
+
+/** The patterns of the class names a node's quoted templates (`'k{n}'`) print: the engine builds the name at render, so every style one matches is used. */
+export const nodeStyleTemplates = (n) => [val(n, "class"), ...(val(n, "when")?.children || []).map((p) => val(p.children[1], "class"))]
+  .flatMap(function strings(s) { return s?.type === "string" ? [s] : s?.type === "array" ? s.children.flatMap(strings) : s?.type === "object" ? ["then", "else"].flatMap((k) => strings(val(s, k))) : []; })
+  .filter((s) => s.value.includes("{")).map((s) => compileValue(s.value))
+  .flatMap((c) => (c.kind === "ok" ? classResults(c.ast).templates.map((t) => templatePattern(t.parts)) : []));
 
 export const nodeStyleRefs = (n) => [val(n, "class"), ...(val(n, "when")?.children || []).map((p) => val(p.children[1], "class"))]
   .flatMap((s) => styleRefs(s));
