@@ -53,8 +53,8 @@ ADDRESS = r"0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7])"
 # bus touch (the line's tsda/tscl) or `sda.scl` (two different GPIOs 0-48 of another I2C bus), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms,
 # orientation 1|-1|0, cells 1-8; the clocks, the light sensor and the motion sensor take none.
 PART_HEAD = rf"(?:touch|{PIN}\.{PIN}):{ADDRESS}:(?:{PIN}|-)"
-PART = re.compile(rf"ina226:{PART_HEAD}:[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700|bmi270):{PART_HEAD}")
-PART_PURPOSE = {"ina226": "power monitor", "rx8130": "clock", "pcf85063": "clock", "pcf8563": "clock", "veml7700": "light sensor", "bmi270": "motion sensor"}
+PART = re.compile(rf"ina226:{PART_HEAD}:[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700|bmi270|icm42670):{PART_HEAD}")
+PART_PURPOSE = {"ina226": "power monitor", "rx8130": "clock", "pcf85063": "clock", "pcf8563": "clock", "veml7700": "light sensor", "bmi270": "motion sensor", "icm42670": "motion sensor"}
 
 
 def _part_bus(item):

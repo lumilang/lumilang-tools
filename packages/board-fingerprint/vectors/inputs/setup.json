@@ -567,6 +567,18 @@
    }
   },
   {
+   "name": "part= takes the ESP-BOX's ICM-42607-P motion sensor: touch bus, 0x68, polled, no values (DEV-44)",
+   "in": {
+    "line": "id=t part=icm42670:touch:0x68:-"
+   }
+  },
+  {
+   "name": "part= refuses a second motion sensor",
+   "in": {
+    "line": "id=t part=icm42670:touch:0x68:-,icm42670:touch:0x69:-"
+   }
+  },
+  {
    "name": "part= refuses an INA226 with no shunt",
    "in": {
     "line": "id=t part=ina226:touch:0x41:-"
