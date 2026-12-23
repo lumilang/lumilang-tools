@@ -369,6 +369,12 @@
    }
   },
   {
+   "name": "a light sensor on an ADC pin comes after bsense and before the touch-only keys (DEV-69)",
+   "in": {
+    "line": "tswap_xy=1 light=3,1,10000,-1,21,0 id=a"
+   }
+  },
+  {
    "name": "the touch-only keys come after every other field, in schema order (HW-191)",
    "in": {
     "line": "tmirror_y=1 id=a tswap_xy=1"
