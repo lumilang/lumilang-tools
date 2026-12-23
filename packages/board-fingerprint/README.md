@@ -112,7 +112,7 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 
 - **The line.** `setup_fields.json` is the schema of every key (HW-149): kind, length or words, unit, absent default, the panel's `panel_config_t` member, NVS keys, confirm class, capability and need per bus. `SETUP_FIELDS` is its rows by key, in the panel's table order. `parseLine(line, pins?)` refuses an unknown, repeated or
   ill-typed key, `mac`/`ssid`/`pass` and secret-like keys, and with a record's parsed pins a GPIO the chip lacks
-  (`pin_absent`) or one the record marks `R` (`pin_reserved`), except the pins of `sdio`, the coprocessor's own lines. `normaliseLine` orders the fields as the table does, one
+  (`pin_absent`) or one the record marks `R` (`pin_reserved`), except the pins of `sdio` and `colink`, a coprocessor's own lines. `normaliseLine` orders the fields as the table does, one
   space apart: a configuration's content address is the sha256 of that string.
 - **The composer.** `composeLine(fields, {caps?})` (`compose_line` in Python) is the one way to write a line: the schema's order, `dmm` derived whenever a size is stated (a stated one more than 2 mm off is refused), every field the bus requires, the panel's own whole-line refusals, a body of at most `BODY_MAX` bytes. It answers `{ok, errors, line, lacks, dropped}`: `lacks` are fields a board should state (size; `sdio` on dsi), `dropped` those the image's `setup_<key>` capabilities do not read. `sealLine(line)` puts `len=N` in front for the sender; add `mac=`, `fp=` and `share=` before sealing, within `LINE_MAX`.
 - **Pin roles.** `lineRoles(fields)` names what each GPIO of a line does by panel.h's slot order per bus (`sck mosi miso cs dc rst bl busy`,

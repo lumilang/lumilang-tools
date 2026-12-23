@@ -109,7 +109,15 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
 
 test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa, out, wake and part", () => {
   for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore", "id=a wake=act.g.5.l.u.od.c", "id=a part=ina226:touch:0x41:-:5000:1:2"]) assert.equal(bs.parseLine(line).ok, true, line);
-  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense"]);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense", "colink"]);
+});
+
+test("colink is a coprocessor's UART, tx then rx, whose own pins may be reserved ones (HW-215)", () => {
+  const record = { 19: { c: "R" }, 20: { c: "R" }, 21: { c: "" } };
+  assert.equal(bs.parseLine("id=a colink=19,20", record).ok, true);
+  assert.deepEqual(bs.parseLine("id=a tsda=19 colink=21,20", record).errors, ["line.tsda:pin_reserved"]);
+  assert.deepEqual(bs.parseLine("id=a colink=19,20,21").errors, ["line.colink:value"]);
+  assert.deepEqual(bs.lineRoles({ colink: "19,20" }), [{ field: "colink", role: "colink_tx", gpio: 19, out: true }, { field: "colink", role: "colink_rx", gpio: 20, out: false }]);
 });
 
 test("light= is a light sensor on an ADC pin: six whole numbers, stored free, announced by setup_light (DEV-69)", () => {
