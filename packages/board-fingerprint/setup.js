@@ -229,9 +229,9 @@ function configProblems(/** @type {Record<string, string>} */ fields, /** @type 
   }
   if (bus === "rgb") {
     if (Object.hasOwn(fields, "sig") && !(wired(sig, 1) && wired(sig, 2) && wired(sig, 3))) problems.push("line.sig:unwired");
-    const expanderBus = Object.hasOwn(fields, "exp") && wired(expio, 4) && wired(expio, 5) && wired(expio, 6);
-    const initBus = listOf(fields, "ispi");
-    if (/^st7701/i.test(fields.ctrl ?? "") && !expanderBus && !(wired(initBus, 0) && wired(initBus, 1) && wired(initBus, 2))) problems.push("line.ispi:required");
+    const initBus = listOf(fields, "ispi");   // @req HW-201: each init line on a GPIO or on its expander pin
+    const lineWired = (/** @type {number} */ at) => (Object.hasOwn(fields, "exp") && wired(expio, 4 + at)) || wired(initBus, at);
+    if (/^st7701/i.test(fields.ctrl ?? "") && ![0, 1, 2].every(lineWired)) problems.push("line.ispi:required");
   }
   const expanderPins = listOf(fields, "expbus");
   if (Object.hasOwn(fields, "exp") && !(wired(expanderPins, 0) && wired(expanderPins, 1))) problems.push("line.expbus:required");
