@@ -441,9 +441,11 @@ export function uptimePeriods(ast, key) {
 
 /* ------------------------------------------------------------------ a class value */
 
-/** The places a class value string takes its name from: the quoted literal texts and the key reads in the positions its result comes from (a pick's branches, either side of `||` and `&&`, brackets). `{literals: [{at, end, text}], names: [var node]}`; `ast` is a compiled value's. */
+/** The places a class value string takes its name from: the quoted literal texts, the quoted templates (`'k{n}'`: `parts`, a
+ * text or null for a brace, which may print any text) and the key reads in the positions its result comes from (a pick's branches,
+ * either side of `||` and `&&`, brackets). `{literals: [{at, end, text}], templates: [{at, end, parts}], names: [var node]}`; `ast` is a compiled value's. */
 export function classResults(ast) {
-  const literals = [], names = [];
+  const literals = [], templates = [], names = [];
   (function walk(n) {
     if (!n || typeof n !== "object") return;
     if (n.t === "group") walk(n.x);
@@ -451,9 +453,24 @@ export function classResults(ast) {
     else if (n.t === "bin" && (n.op === "||" || n.op === "&&")) { walk(n.a); walk(n.b); }
     else if (n.t === "var") names.push(n);
     else if (n.t === "tpl" && n.quoted && n.parts.length === 1 && n.parts[0].lit !== undefined && n.parts[0].lit !== "" && !n.parts[0].lit.includes("\\")) literals.push({ at: n.parts[0].at, end: n.parts[0].end, text: n.parts[0].lit });
+    else if (n.t === "tpl" && (n.quoted || n === ast) && n.parts.some((part) => part.expr)) templates.push({ at: n.at, end: n.end, parts: n.parts.map((part) => (part.expr ? picks(part.expr) : part.lit)) });
   })(ast);
-  return { literals, names };
+  return { literals, templates, names };
 }
+
+/** The texts a brace of a class template prints when it is a pick of quoted texts (`{on ? 'b' : 'off'}`), else null: it may print any text. */
+function picks(n) {
+  if (n.t === "group") return picks(n.x);
+  if (n.t === "tern") { const yes = picks(n.yes), no = picks(n.no); return yes && no ? [...yes, ...no] : null; }
+  if (n.t === "tpl" && n.quoted && n.parts.length === 1 && n.parts[0].lit !== undefined && !n.parts[0].lit.includes("\\")) return [n.parts[0].lit];
+  if (n.t === "tpl" && n.quoted && n.parts.length === 0) return [""];
+  return null;
+}
+
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The class names a template's `parts` (classResults) can print, as one pattern: its texts in order, a pick one of its texts, any other brace any text. */
+export const templatePattern = (parts) =>
+  new RegExp(`^${parts.map((part) => (part === null ? ".*" : Array.isArray(part) ? `(?:${part.map(escaped).join("|")})` : escaped(part))).join("")}$`, "s");
 
 /* ------------------------------------------------------------------ budget */
 
