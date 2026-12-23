@@ -15,15 +15,15 @@ const OP = {
   NUM0: 0, VAR: 5, I: 6, TOTAL: 7, TICK: 8, MM: 9, PCT: 10, TERN: 11, OR: 12, AND: 13, EQ: 14, NE: 15, LT: 16, GT: 17, LE: 18, GE: 19,
   ADD: 20, SUB: 21, MUL: 22, DIV: 23, MOD: 24, MIN: 25, MAX: 26, POW: 27, ATAN2: 28, HYPOT: 29, WRAP: 30, FIXED: 31, PAD: 32,
   NEG: 33, COS: 34, SIN: 35, TAN: 36, ASIN: 37, ACOS: 38, FLOOR: 39, CEIL: 40, ROUND: 41, ABS: 42, SQRT: 43, SIGN: 44, LOG10: 45, RAND: 46,
-  CLAMP: 47, MAP: 48, LIT: 49, OUT: 50, BEG: 51, END: 52, NOT: 53, HAS: 54,
+  CLAMP: 47, MAP: 48, MIX: 49, RAMP: 50, LIT: 51, OUT: 52, BEG: 53, END: 54, NOT: 55, HAS: 56,
 };
 /** The names a unit reads in a line's point: N% is N x `pct`, as lumilang_value.inc's VALUE_UNITS has them (`px` and `deg` read none). */
 const LINE_UNITS = { mm: "mm", "%": "pct", vw: "vw", vh: "vh" };
-const FUNCTIONS = "cos sin tan asin acos floor ceil round abs sqrt sign log10 rand min max pow atan2 hypot wrap clamp map fixed pad".split(" ");
+const FUNCTIONS = "cos sin tan asin acos floor ceil round abs sqrt sign log10 rand min max pow atan2 hypot wrap clamp map fixed pad mix ramp".split(" ");
 const FUNCTION_OPS = [OP.COS, OP.SIN, OP.TAN, OP.ASIN, OP.ACOS, OP.FLOOR, OP.CEIL, OP.ROUND, OP.ABS, OP.SQRT, OP.SIGN, OP.LOG10, OP.RAND,
-  OP.MIN, OP.MAX, OP.POW, OP.ATAN2, OP.HYPOT, OP.WRAP, OP.CLAMP, OP.MAP, OP.FIXED, OP.PAD];
-/** The names a value may call, each with its arity (`has` takes a key). */
-export const VALUE_FUNCTIONS = Object.fromEntries([...FUNCTIONS.map((name, k) => [name, FUNCTION_OPS[k] === OP.MAP ? 5 : FUNCTION_OPS[k] === OP.CLAMP ? 3 : FUNCTION_OPS[k] >= OP.NEG ? 1 : 2]), ["has", 1]]);
+  OP.MIN, OP.MAX, OP.POW, OP.ATAN2, OP.HYPOT, OP.WRAP, OP.CLAMP, OP.MAP, OP.FIXED, OP.PAD, OP.MIX, OP.RAMP];
+/** The names a value may call, each with its arity (`has` takes a key; `ramp` takes two more for each stop past its first). */
+export const VALUE_FUNCTIONS = Object.fromEntries([...FUNCTIONS.map((name, k) => [name, FUNCTION_OPS[k] === OP.MAP ? 5 : [OP.CLAMP, OP.MIX, OP.RAMP].includes(FUNCTION_OPS[k]) ? 3 : FUNCTION_OPS[k] >= OP.NEG ? 1 : 2]), ["has", 1]]);
 /** Binary operators by the characters they are written with, tried in this order. */
 const INFIX = [["<=", OP.LE], [">=", OP.GE], ["==", OP.EQ], ["!=", OP.NE], ["||", OP.OR], ["&&", OP.AND], ["*", OP.MUL], ["/", OP.DIV], ["%", OP.MOD], ["+", OP.ADD], ["-", OP.SUB], ["<", OP.LT], [">", OP.GT]];
 const PRECEDENCE = [1, 2, 3, 3, 4, 4, 4, 4, 5, 5, 6, 6, 6];   // by op - OP.OR
@@ -99,6 +99,24 @@ class Compiler {
     if (word) this.fail("value-logic", `\`${word[1]}\` is not an operator`, "Write && for and, || for or, ! for not", at, at + word[1].length);
   }
 
+  /** The literal `bits`: its opcode and the bytes it keeps; the float's zero low bytes are not kept. */
+  literal(bits) {
+    const kept = bits ? 4 - ((31 - Math.clz32(bits & -bits)) >> 3) : 0;
+    this.emit(OP.NUM0 + kept, 1);
+    for (let byte = 0; byte < kept; byte++) this.emit((bits >>> (24 - 8 * byte)) & 0xff);
+  }
+
+  /** `#rrggbb`: the number 0xRRGGBB, which a float holds exactly. */
+  color() {
+    const start = this.p;
+    for (this.p++; this.p < this.e && (alpha(this.b[this.p]) || digit(this.b[this.p]));) this.p++;
+    const raw = this.text(start, this.p);
+    if (!/^#[0-9a-f]{6}$/i.test(raw)) this.fail("value-color", `\`${raw}\` is not a colour`, "Write six hex digits after the `#`, as in #6fb4e8, or a token in quotes, as in 'accent'", start, this.p);
+    this.colors = true;
+    this.literal(floatBits(parseInt(raw.slice(1), 16)));
+    return { t: "color", value: raw, at: start, end: this.p };
+  }
+
   number() {
     const a = this.p;
     while (this.p < this.e && digit(this.b[this.p])) this.p++;
@@ -107,11 +125,7 @@ class Compiler {
       while (this.p < this.e && digit(this.b[this.p])) this.p++;
     }
     const raw = this.text(a, this.p);
-    const bits = floatBits(numberOfDigits(raw));
-    let n = 0;
-    if (bits) n = 4 - ((31 - Math.clz32(bits & -bits)) >> 3);   // the float's zero low bytes are not kept
-    this.emit(OP.NUM0 + n, 1);
-    for (let k = 0; k < n; k++) this.emit((bits >>> (24 - 8 * k)) & 0xff);
+    this.literal(floatBits(numberOfDigits(raw)));
     let unit = "";
     for (const word of this.line ? ["mm", "%", "px", "deg", "vw", "vh"] : ["mm", "%", "px", "deg"]) if (this.suffix(word)) { unit = word; break; }
     if (unit && this.line && LINE_UNITS[unit]) {   // N x the name the line resolves: one key of the program, read and multiplied
@@ -137,7 +151,8 @@ class Compiler {
     if (name === "has") return this.has(a, len);
     const k = FUNCTIONS.indexOf(name);
     if (k < 0) this.fail("value-function", `\`${name}\` is not a function`, "Correct the name to one of the value functions", a, a + len, { name });
-    const op = FUNCTION_OPS[k], ar = VALUE_FUNCTIONS[name], args = [];
+    const op = FUNCTION_OPS[k], args = [];
+    let ar = VALUE_FUNCTIONS[name];
     this.p++;
     for (let i = 0; i < ar; i++) {
       if (i && this.peek() !== 0x2c) {
@@ -146,7 +161,10 @@ class Compiler {
         this.fail("value-arity", `\`${name}\` takes ${ar} ${ar === 1 ? "argument" : "arguments"}, not ${i}`, spaced ? `Separate the arguments with a comma: ${name}(${Array.from({ length: ar }, (_, n) => String.fromCharCode(97 + n)).join(", ")})` : `Give \`${name}\` ${ar}`, a, this.p, { name });
       }
       if (i) this.p++;
+      const from = this.p;
       args.push(this.ternary());
+      if (op === OP.RAMP && i % 2 === 1) this.rampStop(args, from);
+      if (op === OP.RAMP && args.length === ar && this.peek() === 0x2c) ar += 2;   // one more stop: where it is, its colour
     }
     if (this.peek() !== 0x29) {
       this.logic();
@@ -156,7 +174,16 @@ class Compiler {
     }
     this.p++;
     this.emit(op, 1 - ar);
+    if (op === OP.RAMP) this.emit(ar >> 1);
+    if (op === OP.MIX || op === OP.RAMP) this.colors = true;
     return { t: "call", name, args, at: a, end: this.p };
+  }
+
+  /** A ramp's stop written as a number lies at or past the stop before it when that one is written as a number too, as the engine's ramp_stop_rises() asks. */
+  rampStop(args, from) {
+    const plain = (n) => n.t === "num" && !n.unit, at = args.length - 1, here = args[at], before = at > 2 ? args[at - 2] : null;
+    if (plain(here) && before && plain(before) && Math.fround(Number(here.value)) < Math.fround(Number(before.value)))
+      this.fail("value-ramp", `the stop at ${here.value} comes after one at ${before.value}`, "Write a ramp's stops in rising order", from, this.p);
   }
 
   /** `has(key)`: whether the key is there. As the engine reads it, a primary whose last op reads a key: a key, or a key in brackets. (The engine checks it by the program's second-last byte, so `has(total)` after a sixth key's id, 5, slips through there; here it is refused.) */
@@ -210,6 +237,7 @@ class Compiler {
       return t;
     }
     if (digit(c)) return this.number();
+    if (c === 0x23) return this.color();
     if (!alpha(c) && c !== 0x2f && c !== 0x2e) {
       this.logic();
       if (!c && this.p >= this.e) this.fail("value-unclosed", "this `{` is never closed", "Add the closing `}`; text after it, as the % in `{level} %`, is shown as written", this.open ?? this.p, (this.open ?? this.p) + 1);
@@ -518,7 +546,27 @@ const UNARY_BY_OP = {
   [OP.LOG10]: UNARY.log10, [OP.RAND]: UNARY.rand,
 };
 
-/** Runs a compiled value. `ctx`: `i`, `total`, `tick` (ms), `lookup(key)` giving a number, a string or undefined for an absent key, `pxPerMm` (4 as the engine's host tests have it).
+/** A result as a colour 0xRRGGBB: a number, or the `#rrggbb` or token (`token(name)`) a text names; black for an absent key. */
+const colorOf = (v, token) => (isText(v) ? (/^#[0-9a-f]{6}$/i.test(v) ? parseInt(v.slice(1), 16) : token?.(unbin(v)) ?? 0) : Math.trunc(clamp(num(v), 0, 0xffffff)));
+/** The colour `share` of the way between two, as lv_color_mix() mixes a channel. */
+function mixColors(from, to, share, token) {
+  const near = colorOf(from, token), far = colorOf(to, token), weight = Math.trunc(Math.fround(Math.fround(clamp(share, 0, 1) * 255) + 0.5));
+  const channel = (shift) => Math.floor((((far >> shift) & 255) * weight + ((near >> shift) & 255) * (255 - weight)) / 255) << shift;
+  return channel(16) | channel(8) | channel(0);
+}
+/** The colour at `at` on pairs of where a stop is and its colour: the first's before it, the last's past it. */
+function rampColor(at, given, token) {
+  for (let stop = 0; stop < given.length; stop += 2) {
+    const here = num(given[stop]);
+    if (at > here) continue;
+    if (!stop) return mixColors(given[1], given[1], 1, token);
+    const before = num(given[stop - 2]);
+    return mixColors(given[stop - 1], given[stop + 1], Math.fround(Math.fround(at - before) / Math.fround(here - before)), token);
+  }
+  return mixColors(given.at(-1), given.at(-1), 1, token);
+}
+
+/** Runs a compiled value. `ctx`: `i`, `total`, `tick` (ms), `lookup(key)` giving a number, a string or undefined for an absent key, `token(name)` a named colour as 0xRRGGBB, `pxPerMm` (4 as the engine's host tests have it).
  * `{text, nil, num, s, missing, cut, dec, pad}`: a text result in `s`, or a number as a float32 in `num`; `show()` is what a label draws. */
 export function evalValue(compiled, ctx = {}) {
   const prog = compiled.program, nn = prog[0] & 15, n = prog.length - 2 * nn;
@@ -572,6 +620,8 @@ export function evalValue(compiled, ctx = {}) {
     else if (op === OP.TERN) { const no = st.pop(), yes = st.pop(), c = st.pop(); st.push(truthy(c) ? yes : no); }
     else if (op === OP.CLAMP) { const hi = num(st.pop()), lo = num(st.pop()); st.push(clamp(num(st.pop()), lo, hi)); }
     else if (op === OP.MAP) st.push(map(...st.splice(st.length - 5).map(num)));
+    else if (op === OP.MIX) { const share = num(st.pop()), to = st.pop(), from = st.pop(); st.push(mixColors(from, to, share, ctx.token)); }
+    else if (op === OP.RAMP) { const stops = prog[pc++], given = st.splice(st.length - 2 * stops); st.push(rampColor(num(st.pop()), given, ctx.token)); }
     else {
       const b = st.pop(), a = st.pop();
       let r;

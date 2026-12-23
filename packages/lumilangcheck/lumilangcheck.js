@@ -2971,7 +2971,7 @@ function checkTrendValueRange(doc, problems) {
 function checkLineStyleRefs(doc, problems) {
   const lineClasses = new Set();
   for (const [, n] of walkDoc(doc)) {
-    if (!SHAPES.includes(n.type)) continue;
+    if (![...SHAPES, "path", "arc", "cuboid", "prism", "extrusion", "face", "polyline"].includes(n.type)) continue;   // what paints `fill-color` or `stroke-color`
     styleNames(n.class).forEach((x) => lineClasses.add(x));
     for (const patch of Object.values(n.when || {})) {
       if (patch && typeof patch === "object") styleNames(patch.class).forEach((x) => lineClasses.add(x));
@@ -3425,7 +3425,9 @@ export function checkEase(doc, problems) {
   for (const [keys, parent, mult, binding] of found) {
     const at = here(keys.join("/"));
     const key = keys[keys.length - 1];
-    const n = easeSlots(keys, parent, mult);
+    const patched = keys.indexOf("when");        // a size class's ease stands in place of the node's own: one slot either way
+    const own = patched > 0 && found.some(([other]) => other.join("/") === [...keys.slice(0, patched), ...keys.slice(patched + 2)].join("/"));
+    const n = own ? 0 : easeSlots(keys, parent, mult);
     if (!easeShapeOk(binding.ease)) {
       problems.push(err("schema", at, "this `ease` is neither \"follow\" nor {timing-function, duration}", "the document is refused",
         `Write "follow", or a duration up to ${EASE_PROPS.duration.maximum} ms and a timing-function`));
@@ -4791,6 +4793,7 @@ function checkWithComponents(written, opts) {
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
   for (const f of checkRaw(ex.doc, { ...opts, expanded: true })) {
+    if (f.data?.code === "names") continue;   // each parameter is a program of its own on the panel, held to its eight keys where it is written (compileValue)
     const placed = blameParameter(retoken(relocateOwn(relocate(f, ex.origin), written, owned), f, written, ex.doc), f, ex);
     const key = JSON.stringify([placed.rule, placed.path, placed.property, placed.style, placed.message]);
     if (!seen.has(key)) problems.push(placed);

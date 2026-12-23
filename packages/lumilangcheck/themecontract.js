@@ -21,7 +21,7 @@ function slotKeys(schema) {
     if (!n || typeof n !== "object") return;
     for (const [k, v] of Object.entries(n.properties || {})) {
       for (const r of refs(v)) {
-        if (r === "#/$defs/colour") keys.color.add(k);
+        if (r === "#/$defs/colour" || r === "#/$defs/fixed_colour") keys.color.add(k);
         if (r === "#/$defs/font") keys.font.add(k);
       }
     }
@@ -46,7 +46,7 @@ export function schemaFor(schema, contract) {
   if (same(colour.enum, names(contract, "color")) && same(schema.$defs.font.enum, names(contract, "font"))) return schema;
   if (!swapped.has(contract)) {
     const s = structuredClone(schema);
-    s.$defs.colour.oneOf.find((a) => a.enum).enum = names(contract, "color");
+    for (const kind of ["colour", "fixed_colour"]) s.$defs[kind].oneOf.find((a) => a.enum).enum = names(contract, "color");
     s.$defs.font.enum = names(contract, "font");
     swapped.set(contract, s);
   }

@@ -99,7 +99,8 @@ const bad = first(doc(col({ type: "box", width: 5, height: 5, "border-radius": "
 assert.ok(bad && bad.path.endsWith("border-radius") && !bad.path.includes("style") && !bad.where.includes("style"), `a bad value is placed on the node's key: ${bad && bad.where}`);
 const inline = first(doc(col({ type: "box", width: 5, height: 5, "fill-level": 20, "background-color": "surface-1" })), "fill");
 assert.ok(inline && inline.where === "root/0" && inline.message.startsWith("this node "), `a style-wide finding speaks of the node: ${inline && inline.message}`);
-assert.ok(first(doc(col({ type: "box", width: 5, height: 5, "background-color": "{c}" })), "schema"), "a colour is still never bound");
+assert.ok(!first(doc(col({ type: "box", width: 5, height: 5, "background-color": "{mix(#081021, 'accent', c)}" })), "schema"), "a colour follows the state");
+assert.ok(first(doc(col({ type: "box", width: 5, height: 5, while: [{ state: "pressed", "background-color": "{c}" }] })), "schema"), "a look's colour does not");
 
 /* the note: written once, with the count, and only for a `style` the author wrote */
 const note = check(inStyle).filter((f) => f.rule === "style-object");

@@ -16,11 +16,13 @@ export const readsGroupSize = (type, property, scope) => (type === "shapes" && p
 /** The JSON segments of a JSON pointer: `/root/children/0` is `["root", "children", 0]`. */
 export const pointerSegs = (p) => p.slice(1).split("/").map((s) => s.replaceAll("~1", "/").replaceAll("~0", "~")).map((s) => (/^\d+$/.test(s) ? Number(s) : s));
 
-/** What a function a value may call is, in words: the checker's table for the shared ones, ours for the three it adds. */
+/** What a function a value may call is, in words: the checker's table for the shared ones, ours for those it adds. */
 export const VALUE_FUNC_DOCS = {
   ...Object.fromEntries(Object.keys(VALUE_FUNCTIONS).filter((n) => EXPR_FUNC_DOCS[n]).map((n) => [n, EXPR_FUNC_DOCS[n]])),
   fixed: { params: ["x", "digits"], doc: "`x` written with `digits` decimals, 0 to 6, in a text" },
   pad: { params: ["x", "digits"], doc: "`x` written with at least `digits` digits, filled with zeros, up to 16, in a text" },
+  mix: { params: ["a", "b", "t"], doc: "the colour `t` (0 to 1) of the way from colour `a` to colour `b`; a colour is #rrggbb, a token in quotes ('accent') or a key that holds one" },
+  ramp: { params: ["x", "at", "color", "..."], doc: "the colour at `x` on two or more stops, each where it is and its colour, rising: `ramp(hour, 6, #0a1428, 12, #6fb4e8)`; the end colours hold past the ends" },
   has: { params: ["key"], doc: "1 when `key` has a value, 0 while it is absent" },
 };
 
