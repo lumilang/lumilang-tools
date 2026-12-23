@@ -110,11 +110,14 @@ function valueOk(row, value) {
   }
 }
 
+/** A coprocessor's declared lines: its own pins are never `pin_reserved`. */
+const COPROCESSOR_FIELDS = new Set(["sdio", "colink"]);
+
 /**
  * A setup line -> {ok, errors, fields, board}: only the panel's own keys, each once, each value of its kind; `mac`,
  * `ssid`, `pass` and secret-like keys are `forbidden`. `pins` (a record's parsed pins) adds the chip's check: a
  * GPIO the chip lacks is `pin_absent`, one the record marks `R` (flash, PSRAM, console, native USB) `pin_reserved`;
- * `sdio` is the coprocessor's declared lines, so its own pins are never `pin_reserved` (another field using one still is).
+ * `sdio` and `colink` are a coprocessor's declared lines, so their own pins are never `pin_reserved` (another field using one still is).
  * @param {unknown} line
  * @param {Record<string, {c: string}> | null} [pins]
  */
@@ -137,7 +140,7 @@ export function parseLine(line, pins = null) {
       if (!Object.hasOwn(fields, key)) continue;
       const gpios = (PIN_TEXTS.get(key) ?? firstPins)(fields[key]).map(toInt).filter((g) => g >= 0);
       if (gpios.some((g) => !Object.hasOwn(pins, String(g)))) errors.push(`line.${key}:pin_absent`);
-      else if (key !== "sdio" && gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
+      else if (!COPROCESSOR_FIELDS.has(key) && gpios.some((g) => pins[String(g)].c === "R")) errors.push(`line.${key}:pin_reserved`);
     }
   }
   const unique = [...new Set(errors)];
@@ -155,7 +158,7 @@ const SIG_ROLES = Object.freeze({ spi: ["sck", "mosi", "miso", "cs", "dc", "rst"
   rgb: ["de", "vsync", "hsync", "pclk", "bl"], dsi: ["rst", "bl"] });
 const ONE_ROLE = Object.freeze({ tsda: "touch_sda", tscl: "touch_scl", trst: "touch_rst", tirq: "touch_int", tcs: "touch_cs", tmiso: "touch_miso" });
 const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], expbus: ["exp_sda", "exp_scl"],
-  sdio: ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"] });
+  sdio: ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], colink: ["colink_tx", "colink_rx"] });
 const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
 /** The roles of the four `out` entries: a relay has one pin, an RGB LED three. */
 const OUTPUT_ROLES = range("output", 4).flatMap((name) => [name, `${name}_red`, `${name}_green`, `${name}_blue`]);
@@ -164,7 +167,7 @@ const WAKE_ROLES = range("wake", 8);
 /** part= interrupt pins are read, never driven. */
 const PART_ROLES = range("part", 4);
 /** Roles the panel only reads; every other role is driven by the chip. */
-const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES]);
+const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", "colink_rx", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
   ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES])]);

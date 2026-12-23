@@ -170,7 +170,7 @@ def parse_line(line, pins=None):
             gpios = [g for g in (_to_int(x) for x in texts) if g >= 0]
             if any(str(g) not in pins for g in gpios):
                 errors.append(f"line.{key}:pin_absent")
-            elif key != "sdio" and any(pins[str(g)]["c"] == "R" for g in gpios):
+            elif key not in COPROCESSOR_FIELDS and any(pins[str(g)]["c"] == "R" for g in gpios):
                 errors.append(f"line.{key}:pin_reserved")
     unique = list(dict.fromkeys(errors))
     return {"ok": not unique, "errors": unique, "fields": fields, "board": fields.get("id")}
@@ -180,8 +180,9 @@ SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i
              "rgb": ["de", "vsync", "hsync", "pclk", "bl"], "dsi": ["rst", "bl"]}
 ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso"}
 LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
-              "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"]}
-READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4)), *SENSE_ROLES}
+              "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], "colink": ["colink_tx", "colink_rx"]}
+COPROCESSOR_FIELDS = ("sdio", "colink")   # a coprocessor's declared lines are never pin_reserved
+READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", "colink_rx", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4)), *SENSE_ROLES}
 OUTPUT_ROLES = [role for i in range(4) for role in (f"output{i}", f"output{i}_red", f"output{i}_green", f"output{i}_blue")]
 WAKE_ROLES = [f"wake{i}" for i in range(8)]
 PART_ROLES = [f"part{i}" for i in range(4)]
