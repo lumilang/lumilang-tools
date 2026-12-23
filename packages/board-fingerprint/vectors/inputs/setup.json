@@ -146,6 +146,13 @@
    }
   },
   {
+   "name": "pins: a reserved GPIO in colink passes and the same one in a touch field is refused",
+   "in": {
+    "line": "id=s3 tsda=20 colink=19,20",
+    "pins": "0=L00 1=L00 2=L00 3=L00 4=L00 5=L00 6=L00 7=L00 8=L00 9=L00 10=L00 11=L00 12=L00 13=L00 14=L00 15=L00 16=L00 17=L00 18=L00 19=R-- 20=R-- 21=L00 22=L00 23=L00 24=L00 25=L00 26=L00 27=L00 28=L00 29=L00 30=L00 31=L00 32=L00 33=L00 34=L00 35=L00 36=L00 37=L00 38=L00 39=L00 40=L00 41=L00 42=L00 43=L00 44=L00 45=L00 46=L00 47=L00 48=L00"
+   }
+  },
+  {
    "name": "pins: expander pins are the expander's, not the chip's",
    "in": {
     "line": "id=a expio=30,31,-1,-1",
