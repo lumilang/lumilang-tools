@@ -65,6 +65,9 @@ function identEnd(s, i) {
   return i;
 }
 
+/** A sum of names, what a checked value string became (valuesyntax.js), with each name once: a parameter read twice brings its names twice, and the schema measures the length. */
+const namesOnce = (sum) => (sum.length > 200 && /^[\w./ +()]+$/.test(sum) ? [...new Set(sum.match(/[\w./]+/g))].join(" + ") : sum);
+
 class Expander {
   constructor(doc, core) {
     this.doc = doc;
@@ -249,7 +252,7 @@ class Expander {
   }
 
   string(sc, s, key, pk) {
-    if (key === "expr") return this.expr(sc, s);
+    if (key === "expr") return namesOnce(this.expr(sc, s));
     const verb = key === "emit" || (pk === "on" && key !== "nav");
     if (key === "$" || key === "set" || verb) return this.name(sc, s, verb);
     if (key === "id") return sc.prefix + s + (sc.sub >= 0 ? `_${sc.sub}` : "");

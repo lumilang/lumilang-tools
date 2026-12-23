@@ -337,6 +337,25 @@ const keyOnly = errors(wrap({ type: "toggle", id: "t", value: "{on == 1}" }));
 same(keyOnly.map((f) => f.data?.code), ["bare-expr"], "a toggle takes a key, not a calculation");
 ok(!/then|else|`\$`|expr/.test(`${keyOnly[0].message} ${keyOnly[0].fix}`), `and the refusal names no object form: ${keyOnly[0].message}. ${keyOnly[0].fix}`);
 
+// --- a colour computed from the state ---------------------------------------------------------------------------
+same(compileValue("{ramp(hour, 6, 'fg', 12, #6fb4e8)}").names, ["hour"], "a ramp reads its place");
+same(evalValue(compileValue("{mix('fg', #ffffff, 0)}"), { token: (name) => (name === "fg" ? 0x102030 : 0) }).num, 0x102030, "a quoted token is its colour");
+same(refused("{mix(#fff, #000000, 1)}").code, "value-color", "three digits are no colour");
+same(refused("{ramp(hour, 6, #000000, 12)}").code, "value-arity", "a stop has a place and a colour");
+same(refused("{ramp(hour, 12, #000000, 6, #ffffff)}").code, "value-ramp", "stops written as numbers rise");
+same(compileValue("{ramp(hour, 6, #000000, 6, #ffffff, hour, #102030, 0, #ffffff)}").names, ["hour"], "equal stops, and a stop that reads the state, pass");
+const errorsIn = (doc, more = {}) => check(doc, { state: { ...state, ...more } }).filter((f) => f.severity === "error").map((f) => f.message);
+same(errorsIn({ ...wrap({ type: "box", id: "a", class: "sky", width: 10, height: 10 }), classes: { sky: { "background-color": "{ramp(level, 0, #081021, 12, #6fb4e8)}", "gradient-to": "{mix('accent', #ffffff, level)}" } } }), [], "a class's colours follow the state");
+
+// --- a parameter is a value of its own, and a size class's ease stands in place of the node's ------------------------
+const many = Array.from({ length: 6 }, (_, index) => `/k${index}`).join("+"), more = many.replaceAll("k", "j");
+const passed = { meter: { params: { v: 0 }, root: { type: "shapes", width: 20, height: 20, binding: { level: "{v}" }, children: [{ type: "box", width: 2, height: 2, hidden: "{level}" }] } },
+  sum: { params: { a: `{${many}}`, b: `{${more}}` }, root: { type: "box", children: [{ type: "meter", id: "m", v: "{a*a+b*b+a*b+a*2+b*3+a*4+b*5}" }] } } };
+same(errorsIn({ ...wrap({ type: "sum", id: "s" }), components: passed }, Object.fromEntries([..."kj"].flatMap((letter) => Array.from({ length: 6 }, (_, index) => [`${letter}${index}`, 1])))), [], "a parameter's keys and length are its own, not those of the value that reads it");
+const glide = (value) => [50, { expr: value, ease: { duration: 200 } }];
+const eased = Array.from({ length: 10 }, (_, index) => ({ type: "box", id: `e${index}`, width: 5, height: 5, at: glide("level"), when: { wide: { at: glide("level + 1") } } }));
+same(errorsIn(wrap({ type: "box", id: "a", width: "fill", height: "fill", children: eased })), [], "ten eased places with one more for a wide panel are ten eased values");
+
 // --- a document with a script ----------------------------------------------------------------------------------
 const scripted = check({ ...wrap({ type: "box", id: "a", width: 10, height: 10 }), script: "x = 1" }, { state });
 same(scripted.filter((f) => f.severity === "error").map((f) => [f.rule, f.message]),
