@@ -112,6 +112,15 @@ test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=p
   assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense"]);
 });
 
+test("light= is a light sensor on an ADC pin: six whole numbers, stored free, announced by setup_light (DEV-69)", () => {
+  const row = bs.SETUP_FIELDS.light;
+  assert.deepEqual([row.kind, row.count, row.confirm, row.cap, row.default], ["list", 6, "free", "setup_light", "-1,-1,-1,-1,-1,-1"]);
+  for (const value of ["34,2,1000000,1000000,-1,-1", "3,1,10000,-1,21,0", "18,1,10000"]) assert.equal(bs.parseLine(`id=a light=${value}`).ok, true, value);
+  for (const value of ["34,2,1000000,1000000,-1,-1,0", "34,photoresistor", "34,,2"])
+    assert.deepEqual(bs.parseLine(`id=a light=${value}`).errors, ["line.light:value"], value);
+  assert.equal(bs.normaliseLine("light=3,1,10000,-1,21,0 bsense=12:1 id=a"), "id=a bsense=12:1 light=3,1,10000,-1,21,0");
+});
+
 test("tswap_xy, tmirror_x and tmirror_y are touch-only bools the panel asks about, last in the line (HW-191)", () => {
   const keys = ["tswap_xy", "tmirror_x", "tmirror_y"];
   assert.deepEqual(Object.keys(bs.SETUP_FIELDS).slice(-3), keys);
