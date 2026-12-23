@@ -145,6 +145,18 @@ test("part= takes an INA226 with its shunt, orientation and cells, a clock and a
     [{ field: "part", role: "part0", gpio: 7, out: false }, { field: "part", role: "part1", gpio: 9, out: false }]);
 });
 
+test("part= names a bus of the part's own pins as sda.scl and a BMI270 as the motion sensor, refusing one pin for both lines (HW-172, DEV-44)", () => {
+  for (const value of ["veml7700:19.20:0x10:-", "bmi270:touch:0x68:-", "rx8130:touch:0x32:-,veml7700:0.48:0x32:-,bmi270:48.0:0x32:7",
+    "ina226:19.20:0x41:-:5000:1:2,pcf8563:19.20:0x51:-"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
+  for (const value of ["veml7700:19:0x10:-", "veml7700:19.:0x10:-", "veml7700:19.19:0x10:-", "veml7700:19.49:0x10:-", "veml7700:019.20:0x10:-",
+    "veml7700:19.20.21:0x10:-", "veml7700:19.20:0x10:-,rx8130:19.20:0x10:-", "bmi270:touch:0x68:-:1", "bmi270:touch:0x68:-,bmi270:touch:0x69:-"])
+    assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
+  assert.deepEqual(bs.lineRoles(bs.parseLine("id=a part=veml7700:19.20:0x10:7").fields),
+    [{ field: "part", role: "part0", gpio: 7, out: false }, { field: "part", role: "part0_sda", gpio: 19, out: true }, { field: "part", role: "part0_scl", gpio: 20, out: true }]);
+  const pins = Object.fromEntries([...Array(49).keys()].map((gpio) => [String(gpio), { c: gpio === 20 ? "R" : "" }]));
+  assert.deepEqual(bs.parseLine("id=a part=veml7700:19.20:0x10:-", pins).errors, ["line.part:pin_reserved"]);
+});
+
 test("a composed line parses, is its own normal form, and its seal counts its bytes (HW-147)", () => {
   const cases = JSON.parse(readFileSync(new URL("../vectors/compose_line.json", import.meta.url), "utf8")).cases.filter((c) => c.out.compose.ok);
   assert.ok(cases.length > 10);
