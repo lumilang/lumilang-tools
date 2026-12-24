@@ -136,7 +136,7 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   });
   for (const event of ["drag", "drag-end", "drag-cancel"]) {
     accepted(`on.${event} with an emit`, reporting(event, { emit: "lamp.level" }));
-    refusedWith(`on.${event} with a set beside its emit is refused`, reporting(event, { emit: "lamp.level", set: { done: 1 } }), "drag", [`on.${event}`, "writes nothing"]);
+    refusedWith(`on.${event} with a set beside its emit is refused`, reporting(event, { emit: "lamp.level", set: { done: 1 } }), "drag", [`on.${event}`, "writes nothing", "`pressed`", "`release`", "`step`"]);
   }
 }
 
