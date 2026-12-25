@@ -96,15 +96,32 @@ function squareLength(node, key, classes, dpi) {
   return length >= unit(TOUCH.min_target_mm) && length < unit(TOUCH.clear_square_mm) ? length : null;
 }
 
-/** The finding for `small` (its length along the axis) whose clear square `other` reaches into by `short` (px with a dpi, else mm). */
-function spacingFault(at, small, length, other, short, dpi, axis) {
+/* A remainder of the arithmetic, not a reach into the square. */
+const REMAINDER = 1e-6;
+/* A stated `zone` or `hit` makes the hit area something else than the drawn box: the renderer's check measures it. */
+const boxIsHitArea = (node, classes) => !["zone", "hit"].some((key) => stated(node, key, classes)) && !(isObj(node.drag) && "zone" in node.drag);
+
+/** The finding for `small` (its length along the first of `axes`) whose clear square `other` reaches into by `short` (px with a dpi, else mm); `more` others in its row or col do the same. */
+function spacingFault(at, small, length, other, short, dpi, axes, more = 0) {
   const square = TOUCH.clear_square_mm, mm = (value) => (dpi ? millimetresOf(value, dpi) : value);
   const by = dpi ? `${hundredthsUp((short * 25.4) / dpi)} mm (${short} px)` : `${hundredthsUp(short)} mm`;
-  const side = axis === "width" ? "wide" : "high";
-  return { rule: "touch-spacing", ...at, data: { code: "touch-spacing", id: small.id ?? null, neighbour: other.id ?? null, millimetres: mm(length), short_millimetres: hundredthsUp(dpi ? (short * 25.4) / dpi : short), ...(dpi ? { short_px: short } : {}), required_millimetres: square },
-    what: `${name(other, "a neighbour")} reaches ${by} into the ${square} mm square around ${name(small, "a target")} (${mm(length)} mm ${side})`,
+  const words = axes.map((axis) => (axis === "width" ? "wide" : "high")), side = words[0], sides = words.join(" and ");
+  return { rule: "touch-spacing", ...at, data: { code: "touch-spacing", id: small.id ?? null, neighbour: other.id ?? null, millimetres: mm(length), short_millimetres: hundredthsUp(dpi ? (short * 25.4) / dpi : short), ...(dpi ? { short_px: short } : {}), required_millimetres: square, more },
+    what: `${name(other, "a neighbour")} reaches ${by} into the ${square} mm square around ${name(small, "a target")} (${mm(length)} mm ${side})${more ? `, the worst of ${more + 1} here` : ""}`,
     why: `a target under ${square} mm keeps that square clear`,
-    fix: `Move ${name(other, "the neighbour")} ${by} further away, or make ${name(small, "the target")} ${square} mm ${side}`, ref: "TOUCH.md 1" };
+    fix: `Move ${name(other, "the neighbour")} ${by} further away, or make ${name(small, "the target")} ${square} mm ${sides}`, ref: "TOUCH.md 1" };
+}
+
+/* Whether `other` stands across the line inside `small`'s square, or may: centred on the line it does; at its start or end
+ * both lengths across decide, and one stated alone leaves it to the renderer. */
+function facesAcross(small, other, align, key, square, classes, dpi) {
+  if (align === UNKNOWN) return false;
+  if (!align || align.value === "center") return true;
+  const found = [small, other].map((node) => stated(node, key, classes));
+  if (!found[0] && !found[1]) return true;
+  if (found.some((entry) => !entry || entry === UNKNOWN)) return false;
+  const [own, theirs] = found.map((entry) => extent(entry.value, dpi));
+  return own !== null && theirs !== null && theirs > (own - square) / 2 + REMAINDER;
 }
 
 /* A target under the clear square along a row or a col: the stated gap and facing margins must hold half its shortfall on each side. */
@@ -117,20 +134,24 @@ function spacingFaults(path, node, classes, dpi, out) {
   const gap = extent(found.value, dpi);
   if (gap === null) return;
   const axis = node.type === "row" ? "width" : "height", [after, before] = FACING[node.type];
-  const square = dpi ? pixelsOf(TOUCH.clear_square_mm, dpi) : TOUCH.clear_square_mm;
+  const square = dpi ? pixelsOf(TOUCH.clear_square_mm, dpi) : TOUCH.clear_square_mm, align = stated(node, "align", classes);
+  const reached = [];
   for (let index = 1; index < kids.length; index++) {
     const pair = [kids[index - 1], kids[index]];
-    if (!pair.every((kid) => counted(kid) && !("at" in kid))) continue;
+    if (!pair.every((kid) => counted(kid) && !("at" in kid) && boxIsHitArea(kid, classes))) continue;
     const room = [marginBeside(pair[0], after, classes, dpi), marginBeside(pair[1], before, classes, dpi)];
     if (room.includes(null)) continue;
     const apart = gap + room[0] + room[1];
     for (const [small, other] of [pair, [pair[1], pair[0]]]) {
       const length = squareLength(small, axis, classes, dpi);
-      if (length === null) continue;
+      if (length === null || !facesAcross(small, other, align, axis === "width" ? "height" : "width", square, classes, dpi)) continue;
       const short = (square - length) / 2 - apart;   // half the shortfall falls on each side of the target
-      if (short > 0) out.push(spacingFault({ path: `${path}/${kids.indexOf(small)}`, property: [axis] }, small, length, other, dpi ? Math.ceil(short) : short, dpi, axis));
+      if (short > REMAINDER) reached.push({ small, length, other, short });
     }
   }
+  if (!reached.length) return;
+  const { small, length, other, short } = reached.reduce((worst, entry) => (entry.short > worst.short ? entry : worst));   // one finding a line, so a dense one hides no other
+  out.push(spacingFault({ path: `${path}/${kids.indexOf(small)}`, property: [axis] }, small, length, other, dpi ? Math.ceil(short) : short, dpi, [axis], reached.length - 1));
 }
 
 /* The gap between two siblings is the stated `gap` unless free space is spread (`space-between`) or wrapped (`columns`, `wrap`). */
@@ -205,11 +226,12 @@ function hotspotFaults(path, node, classes, dpi, out) {
       if (contains(first, second) || contains(second, first)) continue;
       for (const [small, other] of [[first, second], [second, first]]) {
         const length = Math.min(small.width, small.height);
-        if (length < floor || length >= square) continue;
+        if (length < floor || length >= square || !boxIsHitArea(small.kid, classes) || !boxIsHitArea(other.kid, classes)) continue;
         const left = small.left + small.width / 2 - square / 2, top = small.top + small.height / 2 - square / 2;
         const across = Math.min(left + square, other.left + other.width) - Math.max(left, other.left);
         const down = Math.min(top + square, other.top + other.height) - Math.max(top, other.top);
-        if (across > 0 && down > 0) out.push(spacingFault({ path, property: ["children"] }, small.kid, length, other.kid, Math.ceil(Math.min(across, down)), dpi, small.width <= small.height ? "width" : "height"));
+        const axes = (small.width <= small.height ? ["width", "height"] : ["height", "width"]).filter((key) => small[key] < square);
+        if (across > REMAINDER && down > REMAINDER) out.push(spacingFault({ path, property: ["children"] }, small.kid, length, other.kid, Math.ceil(Math.min(across, down) - REMAINDER), dpi, axes));
       }
       const across = Math.max(0, first.left - (second.left + second.width), second.left - (first.left + first.width));
       const down = Math.max(0, first.top - (second.top + second.height), second.top - (first.top + first.height));
