@@ -1,5 +1,5 @@
 {
- "_note": "The 8-board GT911 family of the next-step design (section 2 baseline table: photo 0.89, draw 0.66, ask_diagonal 0.53, touch 0.40, ask_resolution 0.01 bits; lamp 0): facts as the baseline script reads them from the corpus (diag_name is the inch the model number names); map, touch and backlight signatures are relabelled in order of first appearance.",
+ "_note": "The GT911 family of the next-step design (section 2 baseline table) less one board whose only source was a third-party add-on's board file, so 7 boards: photo 0.78, draw 0.59, ask_diagonal 0.54, touch 0.27, ask_resolution 0.01 bits; lamp 0 (the design's 8 boards gave 0.89, 0.66, 0.53, 0.40, 0.01): facts as the baseline script reads them from the corpus (diag_name is the inch the model number names); map, touch and backlight signatures are relabelled in order of first appearance.",
  "candidates": [
   {
    "id": "esp32_4827s043c",
@@ -485,18 +485,6 @@
    "dont_know": 0.02
   },
   {
-   "id": "draw_through_map[disp_d]",
-   "drive": "panel",
-   "consent": "candidate",
-   "cost_s": 25,
-   "reveals": [
-    "display_sig"
-   ],
-   "test": "disp_d",
-   "reliability": 0.95,
-   "dont_know": 0.02
-  },
-  {
    "id": "lamp_trial[bl_s_a]",
    "drive": "pins",
    "consent": "candidate",
@@ -529,18 +517,6 @@
     "touch_sig"
    ],
    "test": "touc_b",
-   "reliability": 0.9,
-   "dont_know": 0.02
-  },
-  {
-   "id": "touch_trial[touc_c]",
-   "drive": "panel",
-   "consent": "candidate",
-   "cost_s": 40,
-   "reveals": [
-    "touch_sig"
-   ],
-   "test": "touc_c",
    "reliability": 0.9,
    "dont_know": 0.02
   }
