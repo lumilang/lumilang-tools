@@ -4,7 +4,7 @@ import { findNodeAtLocation } from "jsonc-parser";
 import { lowerValues } from "@lumilang/check";
 import { isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
 import { compileValue } from "@lumilang/check/fvalue";
-import { docExprs, dropNotes, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
+import { bindingsIn, docExprs, dropNotes, nodeSegs, ownClasses } from "@lumilang/check/lumilangwalk";
 import { contrast } from "./colour.js";
 import { GROUP_SIZE, pointerSegs, readsGroupSize } from "./value.js";
 import { before, closest, nodeStyleRefs, nodeStyleTemplates, nodes, ownObjects, refRange, removeStyle, setAt, span, strRange, val } from "./tree.js";
@@ -99,8 +99,9 @@ function valueRefs(c) {
     if (!owner || str?.type !== "string") continue;
     const entry = key === "state" ? segs.slice(0, -1) : segs;   // a `while` entry's condition is the entry's own wire
     const names = new Set(wireNames(entry.reduce((x, k) => x?.[k], low.doc)));
-    const { bindings } = owner[1];
-    const sized = readsGroupSize(owner[0].reduce((x, k) => x?.[k], c.data)?.type, segs.slice(owner[0].length), owner[1]);
+    const ownerNode = owner[0].reduce((x, k) => x?.[k], c.data), property = segs.slice(owner[0].length);
+    const bindings = bindingsIn(owner[1], ownerNode, property);
+    const sized = readsGroupSize(ownerNode?.type, property, owner[1]);
     for (const name of names) {
       if (/^[./]/.test(name) || known(c, name, bindings, sized)) continue;
       for (const at of readsAt(str.value, name)) out.push(unknownName(c, str, { name, ...at }, bindings));
@@ -116,8 +117,9 @@ function exprRefs(c) {
     const str = site.state && findNodeAtLocation(c.tree, [...nodeSegs(site.path), ...site.property, "expr"]);
     if (str?.type !== "string") continue;
     const sized = readsGroupSize(site.node.type, site.property, site.scope);
+    const bindings = bindingsIn(site.scope, site.node, site.property);
     for (const ref of scanExpr(site.src, site.points).refs) {
-      if (!ref.call && !isRuleName(ref.name) && !known(c, ref.name, site.scope.bindings, sized)) out.push(unknownName(c, str, ref, site.scope.bindings));
+      if (!ref.call && !isRuleName(ref.name) && !known(c, ref.name, bindings, sized)) out.push(unknownName(c, str, ref, bindings));
     }
   }
   return out;
