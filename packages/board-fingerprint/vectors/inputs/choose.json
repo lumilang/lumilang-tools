@@ -308,57 +308,6 @@
    }
   },
   {
-   "id": "guition_jc8048w550c_i",
-   "config": "disp_d|touc_c|bl_s_a",
-   "aspects": {},
-   "facts": {
-    "res": {
-     "value": "800x480",
-     "source": "declared"
-    },
-    "diag_name": {
-     "value": 5.5,
-     "source": "declared"
-    },
-    "touch": {
-     "value": "yes",
-     "source": "declared"
-    },
-    "tech": {
-     "value": null,
-     "source": "declared"
-    },
-    "sd": {
-     "value": null,
-     "source": "declared"
-    },
-    "audio": {
-     "value": null,
-     "source": "declared"
-    },
-    "battery": {
-     "value": null,
-     "source": "declared"
-    },
-    "name": {
-     "value": "guition_jc8048w550c_i",
-     "source": "declared"
-    },
-    "display_sig": {
-     "value": "disp_d",
-     "source": "declared"
-    },
-    "bl_sig": {
-     "value": "bl_s_a",
-     "source": "declared"
-    },
-    "touch_sig": {
-     "value": "touc_c",
-     "source": "declared"
-    }
-   }
-  },
-  {
    "id": "jc8048w550c",
    "config": "disp_a|touc_a|bl_s_a",
    "aspects": {},
