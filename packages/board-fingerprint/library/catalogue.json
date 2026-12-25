@@ -510,6 +510,20 @@
   }
  },
  {
+  "id": "corpus:elecrow_crowpanel_101_p4",
+  "chip": "ESP32-P4",
+  "vendor": "Elecrow",
+  "name": "Elecrow CrowPanel Advanced 10.1 ESP32-P4",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "1024x600"
+  }
+ },
+ {
   "id": "corpus:elecrow_crowpanel_128_rotary",
   "chip": "ESP32-S3",
   "vendor": "Elecrow",
@@ -715,20 +729,6 @@
    "diag_in": null,
    "touch": true,
    "res": "800x480"
-  }
- },
- {
-  "id": "corpus:elecrow_crowpanel_101_p4",
-  "chip": "ESP32-P4",
-  "vendor": "Elecrow",
-  "name": "Elecrow CrowPanel Advanced 10.1 ESP32-P4",
-  "sku": null,
-  "attrs": {
-   "shape": "rect",
-   "tech": "colour",
-   "diag_in": null,
-   "touch": true,
-   "res": "1024x600"
   }
  },
  {
