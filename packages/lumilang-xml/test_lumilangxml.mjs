@@ -6,7 +6,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { oldValueForms } from "../lumilangcheck/valuesyntax.js";
-import { isObject, jsonToXml, toJsonOffset, toXmlOffset, xmlToJson } from "./lumilangxml.js";
+import { fenced, isObject, jsonToXml, parseXml, toJsonOffset, toXmlOffset, xmlSpelling, xmlToJson } from "./lumilangxml.js";
+import { roundTrip } from "./roundtrip.mjs";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log("usage: node packages/lumilang-xml/test_lumilangxml.mjs\nValue strings and objects in attribute values, round trips of every LumiLang JSON fixture of lumilangcheck, the source map. Exit 1 on a failure.");
@@ -70,9 +71,8 @@ const doc = { lumilang: 1, id: "t", root: { type: "col", class: ["card", "{on ? 
   { type: "label", id: "c", text: "{}" }, { type: "label", id: "d", text: "{a=1}" }, { type: "label", id: "e", text: "'{q}'" }, { type: "label", id: "f", text: "[{q}]" },
   { type: "label", id: "g", text: " {x} " }, { type: "label", id: "h", text: "{" }, { type: "label", id: "i", text: "{x}\n{y}" },
 ] } };
-// An `[x, y]` point holding a string reads back as `{x, y}`, the same position (SPEC, Canonical form); member order carries no meaning.
-const point = (p) => (Array.isArray(p) && p.length === 2 && p.some((x) => typeof x !== "number") ? { x: p[0], y: p[1] } : p);
-const sorted = (v, key) => (Array.isArray(v) ? v.map((x) => sorted(key === "points" ? point(x) : x)) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k], k)])) : v);
+// Member order carries no meaning; roundtrip.mjs holds that only the keys the element itself spells change place.
+const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 same(sorted(xmlToJson(jsonToXml(doc)).json), sorted(doc), "value strings and objects come back as they went");
 const xml = jsonToXml(doc);
 ok(xml.includes('hidden="{a == b}"') && xml.includes('<label id="a" hidden="{a == b}">{temp}</label>') && xml.includes('value="{$=level min=0 max=10}"'), "value strings are written as they are, an object in the value syntax");
@@ -91,12 +91,28 @@ for (const file of files(FIXTURES)) {
 let walked = 0;
 for (const [name, d] of corpus) {
   if (!d || d.lumilang !== 1 || typeof d.root !== "object") continue;
-  let back;
-  try { back = xmlToJson(jsonToXml(d)).json; } catch (e) { if (e instanceof TypeError) continue; throw new Error(`${name}: ${e.message}`); }
-  assert.deepEqual(sorted(back), sorted(d), `${name} does not come back`);
+  const r = roundTrip(d);
+  if (r.noForm) continue;
+  assert.ok(!r.problem, `${name} does not come back: ${r.problem}`);
   walked++;
 }
 ok(walked >= 60, `${walked} fixture documents came back from XML`);
+
+// --- a points run holds value strings as well as numbers -----------------------------------------------------------------------------
+{
+  const shape = (points) => ({ lumilang: 1, id: "t", root: { type: "line", points } });
+  const pts = [[0, "{100 - lvl}"], ["{max(0, k * 6.25 - 100)}", "{50 + 25 * sin(a)}"], [10, 20], { x: 1, y: "{y}" }];
+  const xml = jsonToXml(shape(pts));
+  ok(xml.includes("<points>0,{100 - lvl} {max(0, k * 6.25 - 100)},{50 + 25 * sin(a)} 10,20</points>"), "a run of pairs holds value strings, spaces and commas inside braces");
+  same(xmlToJson(xml).json.root.points, pts, "and reads back as the same pairs, an {x, y} point as itself");
+  same(xmlToJson('<lumilang version="1" id="t"><line><points>0,{a &lt; 3 ? 1 : 0}</points></line></lumilang>').json.root.points, [[0, "{a < 3 ? 1 : 0}"]], "entities decode inside a pair");
+  assert.throws(() => xmlToJson('<lumilang version="1" id="t"><line><points>0,50%</points></line></lumilang>'), /0,50% is not a pair/, "a coordinate that is no number and no value string is refused");
+  n++;
+  const text = '<lumilang version="1" id="t"><line><points>0,{lvl + 1}</points></line></lumilang>';
+  const conv = xmlToJson(text);
+  const back = toXmlOffset(conv, conv.text.indexOf("+ 1"));
+  ok(text.slice(back, back + 3) === "+ 1", "an offset inside a pair's value string maps into the run");
+}
 
 // --- the source map reaches into a value string -------------------------------------------------------------------------------------
 {
@@ -115,6 +131,29 @@ ok(walked >= 60, `${walked} fixture documents came back from XML`);
   same(xmlToJson(specXml).json, specJson, "SPEC.md's XML example reads as its JSON example");
   same(jsonToXml(specJson), specXml, "and its JSON example prints as its XML example");
   same(specXml.includes("<label>{temp_txt}</label>"), true, "a label's text, a value string too, is its content");
+}
+
+// --- a parser error in words, with its position ---------------------------------------------------------------------------------
+{
+  const said = (xml) => parseXml(xml).errors.map((e) => e.message);
+  const D = (inner) => `<lumilang version="1" id="a">${inner}</lumilang>`;
+  ok(said('{"lumilang": 1}')[0].includes("this is LumiLang JSON, not XML"), "a JSON file read as XML is named");
+  ok(said(D('<col width=fill/>'))[0].startsWith("line 1, column 41: an attribute's value is quoted"), "an unquoted value names the quotes, at its column");
+  ok(said(D('<label hidden="{a && b}"/>'))[0].includes("&amp;&amp;"), "a bare && names its entity");
+  ok(said(D('<label hidden="{a < b}"/>'))[0].includes("&lt;"), "a < in a value names its entity");
+  ok(said(D('<label text="say "hi""/>'))[0].includes("&quot;"), "a quote inside a value names &quot;");
+  ok(said(D('<col width="fill" </lumilang>'))[0].includes("this start tag is not closed"), "an open start tag is named");
+  ok(said('<lumilang version="1" id="a"><col/>')[0].includes("ends before every element is closed"), "a missing end tag is named");
+  ok(said(D("<col/>") + "<x/>")[0].includes("text after </lumilang>"), "text after the document is named");
+  ok(parseXml(D("<col width=fill/>")).errors.every((e) => !/Expecting|-->/.test(e.message) && e.raw), "no parser token reaches the author; the parser's text stays in raw");
+  const wrapped = "```xml\n" + D("<col/>") + "\n```\n";
+  const fence = fenced(wrapped);
+  same(fence && [fence.text.length, xmlToJson(fence.text).json.root.type], [wrapped.length, "col"], "a fenced document reads with its offsets kept");
+  same(fence.lines.map(([a, b]) => wrapped.slice(a, b)), ["```xml\n", "```\n"], "and names the fence lines");
+  same(fenced(D("<col/>")), null, "an unfenced document has no fence");
+  same(xmlSpelling('Write the verb alone: "emit": "lamp.off"'), 'Write the verb alone: emit="lamp.off"', "a message's JSON member reads as an attribute");
+  same(xmlSpelling('Add {"state": "pressed", ...} to it'), "Add {state=pressed …} to it", "an object reads in the value syntax");
+  same(xmlSpelling("Write && for and"), "Write &amp;&amp; for and", "and && as an attribute holds it");
 }
 
 console.log(`test_lumilangxml: ok (${n} checks)`);

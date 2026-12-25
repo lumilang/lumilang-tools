@@ -21,8 +21,6 @@ const NODE_TYPES = new Set(lumilangSchema.$defs.node.properties.type.enum);
 const PICK_KEYS = new Set(["class", "tint", "src"]);
 const FREE_TEXT_KEYS = new Set(["alt", "placeholder", "title", "label", "description"]);
 const INTERACTION = new Set(["pressed", "checked", "disabled", "focused", "dragging", "edited"]);
-/** Node types whose `value` the panel writes back. */
-const WRITERS = new Set(["slider", "toggle", "arc", "input"]);
 
 /** The names an expression reads and how: `num` as a number, `any` as text or a number; the rules it reads (`i`, `total`, `g.uptime`); its units. */
 export function readsOf(ast) {
@@ -49,11 +47,14 @@ export function readsOf(ast) {
   return { num, any, rules, units, at };
 }
 
+/** Whether the state holds `name` as text; `/name` is the document's own key, read from inside a component. */
+const stateText = (state, name) => Boolean(state) && typeof state[name.replace(/^\//, "")] === "string";
+
 /** `expr` over the names `reads` hands the other checks: numbers, rules and units, and the text-or-number keys unless the state says they are text. */
 function synthetic(reads, state, scope = { params: new Set() }) {
   const names = [...reads.num];
   /* a key read as text or a number, unless the state says it is text; a parameter read so is the component's to say, not a number read */
-  for (const k of reads.any) if (!reads.num.has(k) && !scope.params.has(k) && !(state && typeof state[k] === "string")) names.push(k);
+  for (const k of reads.any) if (!reads.num.has(k) && !scope.params.has(k) && !stateText(state, k)) names.push(k);
   return [...names, ...reads.rules, ...reads.units].join(" + ") || "0";
 }
 
@@ -117,7 +118,7 @@ function wireOf(c, key, owner, state, holder, scope) {
     if (lone) return { $: lone.name };
     if (c.collapsed && c.ast.t === "tern") { const p = pickWire(c.ast, state, 0, scope); if (twoWay(p)) return p; }   /* a whole text that is a pick of two stays one */
     /* A template is its size as the panel holds it (valueTextBytes): one expression part over every name it reads, which costs 20, and a literal to make up the rest. */
-    const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !(state && typeof state[k] === "string")), ...reads.rules])];
+    const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !stateText(state, k)), ...reads.rules])];
     const bytes = textBytesOf(c.source);
     if (!names.length) return "x".repeat(bytes - 1);
     const part = { expr: names.join(" + ") }, filler = bytes - 21;
@@ -133,7 +134,7 @@ function wireOf(c, key, owner, state, holder, scope) {
     }
     return lone ? { $: lone.name } : reads.any.size + reads.num.size ? { $: [...reads.any, ...reads.num][0] } : undefined;
   }
-  if (lone && !(key === "value" && WRITERS.has(owner)) && holder !== "set" && !scope.points && !param) return { $: lone.name };
+  if (lone && holder !== "set" && !scope.points && !param) return { $: lone.name };   /* one key, as the engine reads it (binding_key()), a control's value included */
   if (param && FLAG_KEYS.has(key)) return { param: lone.name };   // the parameter's value goes into the flag as it is, and the engine reads a number there as not true: the checks see that value
   if (lone && (param || scope.points)) return { expr: lone.name };
   /* a key against a whole number is said as the compare it is: a `hidden` of it is how a page is told */

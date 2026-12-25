@@ -50,14 +50,21 @@ def _wake_pins(v):
 # An I2C address 0x08-0x77, as part= and exhold= write it.
 ADDRESS = r"0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7])"
 # panel_setup.c's part= (board_io_part_parse): `chip:bus:address:interrupt` then the chip's values, one chip of each purpose and each bus address once;
-# bus touch (the line's tsda/tscl), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms, orientation 1|-1|0, cells 1-8; the clocks and the light sensor take none.
-PART_HEAD = rf"touch:{ADDRESS}:(?:{PIN}|-)"
-PART = re.compile(rf"ina226:{PART_HEAD}:[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700):{PART_HEAD}")
-PART_PURPOSE = {"ina226": "power monitor", "rx8130": "clock", "pcf85063": "clock", "pcf8563": "clock", "veml7700": "light sensor"}
+# bus touch (the line's tsda/tscl) or `sda.scl` (two different GPIOs 0-48 of another I2C bus), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms,
+# orientation 1|-1|0, cells 1-8; the clocks, the light sensor and the motion sensor take none.
+PART_HEAD = rf"(?:touch|{PIN}\.{PIN}):{ADDRESS}:(?:{PIN}|-)"
+PART = re.compile(rf"ina226:{PART_HEAD}:[1-9][0-9]{{0,6}}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700|bmi270|icm42670):{PART_HEAD}")
+PART_PURPOSE = {"ina226": "power monitor", "rx8130": "clock", "pcf85063": "clock", "pcf8563": "clock", "veml7700": "light sensor", "bmi270": "motion sensor", "icm42670": "motion sensor"}
+
+
+def _part_bus(item):
+    """An item's own bus pins, [] on the touch pair."""
+    bus = item.split(":")[1]
+    return [] if bus == "touch" else bus.split(".")
 
 
 def _part_pins(v):
-    return [pin for pin in (item.split(":")[3] for item in v.split(",")) if pin != "-"]
+    return [pin for item in v.split(",") for pin in [item.split(":")[3], *_part_bus(item)] if pin != "-"]
 
 
 # panel_setup.c's bsense= (board_io_sense_parse): charging, external power and a fitted cell in that order, 1-3 items, each `G:L` (GPIO 0-48 read at
@@ -121,7 +128,7 @@ def _value_ok(row, v):
         return len({t.split(".")[0] for t in tokens}) == len(tokens) and len(set(pins)) == len(pins)
     if kind == "parts":
         items = v.split(",")
-        if not all(PART.fullmatch(item) for item in items):
+        if not all(PART.fullmatch(item) and len(set(_part_bus(item))) == len(_part_bus(item)) for item in items):
             return False
         return len({PART_PURPOSE[item.split(":")[0]] for item in items}) == len({":".join(item.lower().split(":")[1:3]) for item in items}) == len(items)
     if kind == "outputs":
@@ -170,7 +177,7 @@ def parse_line(line, pins=None):
             gpios = [g for g in (_to_int(x) for x in texts) if g >= 0]
             if any(str(g) not in pins for g in gpios):
                 errors.append(f"line.{key}:pin_absent")
-            elif key != "sdio" and any(pins[str(g)]["c"] == "R" for g in gpios):
+            elif key not in COPROCESSOR_FIELDS and any(pins[str(g)]["c"] == "R" for g in gpios):
                 errors.append(f"line.{key}:pin_reserved")
     unique = list(dict.fromkeys(errors))
     return {"ok": not unique, "errors": unique, "fields": fields, "board": fields.get("id")}
@@ -180,13 +187,15 @@ SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i
              "rgb": ["de", "vsync", "hsync", "pclk", "bl"], "dsi": ["rst", "bl"]}
 ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso"}
 LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
-              "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"]}
-READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4)), *SENSE_ROLES}
+              "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], "colink": ["colink_tx", "colink_rx"]}
+COPROCESSOR_FIELDS = ("sdio", "colink")   # a coprocessor's declared lines are never pin_reserved
+READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", "colink_rx", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4)), *SENSE_ROLES}
 OUTPUT_ROLES = [role for i in range(4) for role in (f"output{i}", f"output{i}_red", f"output{i}_green", f"output{i}_blue")]
 WAKE_ROLES = [f"wake{i}" for i in range(8)]
 PART_ROLES = [f"part{i}" for i in range(4)]
+PART_BUS_ROLES = [f"part{i}_{line}" for i in range(4) for line in ("sda", "scl")]
 PIN_ROLES = list(dict.fromkeys([r for rs in SIG_ROLES.values() for r in rs] + [f"sig{i}" for i in range(8)] + [f"d{i}" for i in range(16)]
-                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES + PART_ROLES + SENSE_ROLES))
+                               + list(ONE_ROLE.values()) + [r for rs in LIST_ROLES.values() for r in rs] + [f"key{i}" for i in range(6)] + [f"power{i}" for i in range(4)] + OUTPUT_ROLES + WAKE_ROLES + PART_ROLES + PART_BUS_ROLES + SENSE_ROLES))
 
 
 def line_roles(fields):
@@ -222,6 +231,8 @@ def line_roles(fields):
     for i, item in enumerate(items("part")):
         if item.split(":")[3] != "-":
             add("part", f"part{i}", item.split(":")[3])
+        for at, pin in enumerate(_part_bus(item)):
+            add("part", f"part{i}_{'scl' if at else 'sda'}", pin)
     for i, item in enumerate(items("bsense")):
         if ":" in item:
             add("bsense", SENSE_ROLES[i], item.split(":")[0])

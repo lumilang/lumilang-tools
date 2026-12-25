@@ -12,7 +12,6 @@ export const TEXT_CONTENT = new Set(["label", "button"]);
 // Inside these, <point>, <points> and <repeat> are `points` entries: a shape holds no nodes.
 export const SHAPES = new Set(["line", "polygon"]);
 const POINT_TAGS = new Set(["point", "points", "repeat"]);
-const PAIR_TOKEN = new RegExp("[^ \\t\\r\\n]+", "g");
 /* A value that opens with `{` is an object when its first member is `name=value` (or it is `{}`; a name may open with `/`, a global key); any other is a value string (FMT-29), a string as it is written. */
 const OBJECT_START = new RegExp("^\\{\\s*(\\}|(?:'(?:[^']|'')*'|/?[A-Za-z_$][A-Za-z0-9_$.-]*)\\s*=(?!=))");
 export const isObject = (s) => OBJECT_START.test(s);
@@ -66,7 +65,7 @@ class Walker {
     const code = m ? parseInt(hex ? m[1].slice(1) : m[1], hex ? 16 : 10) : -1;
     const ch = own(ENTITIES, ref) ?? (code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : null);
     if (ch !== null) return { ch, next: semi + 1 };
-    this.error(ref ? `unknown entity &${ref};` : "a bare & (write &amp;)", at);
+    this.error(ref ? `unknown entity &${ref};` : SAY_AMPERSAND, at);
     return { ch: "&", next: at + 1 };
   }
 
@@ -122,16 +121,104 @@ class Walker {
     }
     el.inner = [startClose ? startClose.endOffset + 1 : el.nameSpan[1], slashOpen ? slashOpen.startOffset : this.text.length];
     el.end = end ? end.endOffset + 1 : el.inner[1];
+    if (endName) el.endNameSpan = [endName.startOffset, endName.endOffset + 1];
     return el;
   }
 }
 
-/* The element tree (or what recovery kept of it) and every error, earliest first. */
+/* ------------------------------------------------ errors in words --- */
+
+/* The parser's token names, as an author writes them. */
+const TOKEN_WORDS = { OPEN: "`<`", CLOSE: "`>`", SLASH_CLOSE: "`/>`", SLASH_OPEN: "`</`", EQUALS: "`=`", STRING: "a quoted value", Name: "a name", EOF: "the end of the document" };
+const TOKEN_EXPECTED = new RegExp("Expecting token of type --> (\\w+) <-- but found --> '([\\s\\S]*)' <--");
+const TOKEN_ONE_OF = new RegExp("Expecting: one of these possible Token sequences:([\\s\\S]*)but found: '([\\s\\S]*)'");
+const TOKEN_EXTRA = new RegExp("Redundant input, expecting EOF but found: ([\\s\\S]*)");
+const LEX_CHAR = new RegExp("unexpected character: ->([\\s\\S])<-");
+const SAY_AMPERSAND = "a bare &: XML writes it &amp; (an expression's && is &amp;&amp;)";
+const SAY_LESS = "a < inside a value: XML writes it &lt; ({a &lt; b})";
+const SAY_QUOTE = "a \" inside a quoted value ends it: write &quot;, or quote the text inside with ' (text=\"'say hi'\")";
+const sayAfterEnd = (found) => `text after </lumilang>, '${shown(found)}': a document is one <lumilang> element; remove what follows it`;
+const BARE_AMPERSAND = new RegExp("&(?![A-Za-z]+;|#)");
+const QUOTE = new RegExp('"', "g");
+const shown = (t) => (t.length > 24 ? `${t.slice(0, 23)}…` : t).replace(WS_RUN, " ").trim();
+
+/* Whether `at` lies inside a quoted attribute value: an odd count of `"` on its line so far (a value spanning lines misleads it). */
+function inQuotes(text, at) {
+  const line = text.slice(text.lastIndexOf("\n", at - 1) + 1, at);
+  return (line.match(QUOTE) || []).length % 2 === 1;
+}
+
+/** A parser error as a sentence an author can act on: what is wrong at `offset`, and the fix; the parser's own text
+ * when no rule knows it. */
+export function plainReason(raw, text, offset) {
+  const lex = LEX_CHAR.exec(raw);
+  if (lex) {
+    const ch = lex[1];
+    if (ch === "&") return SAY_AMPERSAND;
+    if (ch === "<") return SAY_LESS;
+    const value = ch === '"' ? text.slice(offset + 1, Math.max(offset + 1, text.indexOf('"', offset + 1))) : "";
+    if (value.includes("<")) return SAY_LESS;
+    if (BARE_AMPERSAND.test(value)) return SAY_AMPERSAND;
+    if (ch === '"' && inQuotes(text, offset)) return SAY_QUOTE;
+    return `${ch} cannot stand here: it belongs inside a quoted attribute value or an element's text`;
+  }
+  const extra = TOKEN_EXTRA.exec(raw);
+  if (extra) return sayAfterEnd(extra[1]);
+  const one = TOKEN_ONE_OF.exec(raw);
+  if (one) {
+    const found = one[2];
+    if (one[1].includes("SLASH_CLOSE")) return `this start tag is not closed: end it with > (or /> for an element with nothing inside), before '${shown(found)}'`;
+    return `unexpected '${shown(found)}' here`;
+  }
+  const m = TOKEN_EXPECTED.exec(raw);
+  if (!m) return raw;
+  const [, want, found] = m;
+  if (want === "OPEN" && !text.slice(0, offset).replace("\uFEFF", "").trim()) {
+    if (found.trimStart().startsWith("{")) return "this is LumiLang JSON, not XML: name the file .lumi.json, or write the document as <lumilang version=\"1\" id=\"…\">…</lumilang>";
+    return `a LumiLang XML document starts with <lumilang version="1" id="…">, not '${shown(found)}'`;
+  }
+  if (want === "STRING") return `an attribute's value is quoted: write ="${shown(found)}", not =${shown(found)}`;
+  if (want === "EQUALS" && found.startsWith('"')) return SAY_QUOTE;
+  if (want === "EQUALS") return `an attribute is name="value": '${shown(found)}' follows a name with no =`;
+  if (want === "SLASH_OPEN" && !found) return "the document ends before every element is closed: add the missing </…> end tags";
+  if (want === "EOF") return sayAfterEnd(found);
+  return `expected ${TOKEN_WORDS[want] ?? want} here, found '${shown(found)}'`;
+}
+
+/* A line that opens or closes a Markdown fence: three or more backticks or tildes, at most three spaces in; its tag. */
+const NOT_SPACE = new RegExp("\\S");
+const NOT_RETURN = new RegExp("[^\\r]", "g");
+const FENCE_LINE = new RegExp("^ {0,3}(`{3,}|~{3,})\\s*([A-Za-z0-9_+-]*)\\s*$");
+
+/** A Markdown fence wrapped around a document (```xml on the first line that holds anything, ``` on the last):
+ * `{text, lines}` with the fence lines blanked to spaces, so every offset of the document stays where it was, and the
+ * fence lines' `[start, end]` offsets, the line break after each included; null when the text has no such fence. */
+export function fenced(text) {
+  const lineAt = (at) => {
+    const start = text.lastIndexOf("\n", at - 1) + 1, end = text.indexOf("\n", at);
+    return { start, end: end < 0 ? text.length : end, next: end < 0 ? text.length : end + 1 };
+  };
+  const first = text.search(NOT_SPACE);
+  if (first < 0) return null;
+  let last = text.length - 1;
+  while (!text[last].trim()) last--;
+  const open = lineAt(first), close = lineAt(last);
+  if (open.start === close.start) return null;
+  const head = FENCE_LINE.exec(text.slice(open.start, open.end).replace("\r", ""));
+  const foot = FENCE_LINE.exec(text.slice(close.start, close.end).replace("\r", ""));
+  if (!head || !foot || foot[2] || foot[1][0] !== head[1][0] || foot[1].length < head[1].length || !["", "xml"].includes(head[2].toLowerCase())) return null;
+  const blank = (t, l) => t.slice(0, l.start) + t.slice(l.start, l.end).replace(NOT_RETURN, " ") + t.slice(l.end);
+  return { text: blank(blank(text, open), close), lines: [[open.start, open.next], [close.start, close.next]] };
+}
+
+/* The element tree (or what recovery kept of it) and every error, earliest first; each error's reason in words
+ * (plainReason), the parser's own text in `raw`. */
 export function parseXml(text) {
   const { cst, lexErrors, parseErrors } = parse(text);
+  const worded = (message, offset) => Object.assign(new XmlError(plainReason(message, text, offset), text, offset), { raw: message });
   const errors = [
-    ...lexErrors.map((e) => new XmlError(e.message, text, e.offset)),
-    ...parseErrors.map((e) => new XmlError(e.message.replace(WS_RUN, " "), text, Number.isFinite(e.token.startOffset) ? e.token.startOffset : text.length)),
+    ...lexErrors.map((e) => worded(e.message, e.offset)),
+    ...parseErrors.map((e) => worded(e.message.replace(WS_RUN, " "), Number.isFinite(e.token.startOffset) ? e.token.startOffset : text.length)),
   ];
   const top = cst.children.element?.[0];
   const root = top ? new Walker(text, errors).element(top) : null;
@@ -420,7 +507,31 @@ function readPointRepeat(ctx, r, ptr) {
   return item;
 }
 
-// `<points kind="polar">26,-9.5 40,-10.7</points>`: literal numbers only, SVG's `x,y` pairs.
+/** A `<points>` run's entries, `x,y` each, split by whitespace outside braces: `{index, text}` per entry. */
+export function pairTokens(s) {
+  const out = [];
+  for (let i = 0; i < s.length;) {
+    if (SPACE.includes(s[i])) { i++; continue; }
+    const start = i;
+    while (i < s.length && !SPACE.includes(s[i])) i = s[i] === "{" ? exprEnd(s, i + 1) : i + 1;
+    out.push({ index: start, text: s.slice(start, i) });
+  }
+  return out;
+}
+
+/* One coordinate of a pair: a number, or a value string that is one `{…}` group; else undefined. */
+const coordinate = (t) => (NUMBER.test(t) ? Number(t) : braceString(t) ? t : undefined);
+
+/* Where a pair's comma is: the first one outside braces, or -1. */
+function pairComma(t) {
+  for (let i = 0; i < t.length;) {
+    if (t[i] === ",") return i;
+    i = t[i] === "{" ? exprEnd(t, i + 1) : i + 1;
+  }
+  return -1;
+}
+
+// `<points kind="polar">26,-9.5 40,-10.7</points>`: SVG's `x,y` pairs, each a number or a `{…}` value string (`0,{100 - lvl}`).
 function readPointRun(ctx, el, pts, ptr) {
   if (el.kids.length) throw new XmlError("<points> holds no elements", ctx.xml, el.kids[0].start);
   const polar = el.attrs.find((a) => a.name === "kind");
@@ -429,19 +540,20 @@ function readPointRun(ctx, el, pts, ptr) {
   if (polar && polar.value !== "polar") throw new XmlError("kind is \"polar\" (radius,angle pairs) or absent (x,y)", ctx.xml, polar.span[0]);
   const keys = polar ? ["radius", "angle"] : [0, 1];
   for (const run of el.texts) {
-    for (const m of run.value.matchAll(PAIR_TOKEN)) {
+    for (const m of pairTokens(run.value)) {
       // One past the token's last character: a run holds no offset beyond its own text.
-      const at = (k) => (k < m[0].length ? run.chars[m.index + k] : run.chars[m.index + k - 1] + 1);
-      const comma = m[0].indexOf(",");
-      const nums = [m[0].slice(0, comma), m[0].slice(comma + 1)];
-      if (comma < 0 || !nums.every((x) => NUMBER.test(x))) {
-        throw new XmlError(`${m[0]} is not a number pair: <points> holds x,y numbers; a binding or an expression is a <point>`, ctx.xml, at(0));
+      const at = (k) => (k < m.text.length ? run.chars[m.index + k] : run.chars[m.index + k - 1] + 1);
+      const comma = pairComma(m.text);
+      const pair = comma < 0 ? [] : [coordinate(m.text.slice(0, comma)), coordinate(m.text.slice(comma + 1))];
+      if (pair.length !== 2 || pair.includes(undefined)) {
+        throw new XmlError(`${m.text} is not a pair: <points> holds x,y pairs, each a number or a {…} value string, such as 0,{100 - lvl}`, ctx.xml, at(0));
       }
       const p = `${ptr}/${pts.length}`;
-      pts.push(polar ? { radius: Number(nums[0]), angle: Number(nums[1]) } : nums.map(Number));
-      ctx.map.set(p, { key: null, value: [at(0), at(m[0].length)] });
-      ctx.map.set(`${p}/${keys[0]}`, { key: null, value: [at(0), at(comma)] });
-      ctx.map.set(`${p}/${keys[1]}`, { key: null, value: [at(comma + 1), at(m[0].length)] });
+      pts.push(polar ? { radius: pair[0], angle: pair[1] } : pair);
+      ctx.map.set(p, { key: null, value: [at(0), at(m.text.length)] });
+      const chars = (a, b) => run.chars.slice(m.index + a, m.index + b).concat(at(b));
+      ctx.map.set(`${p}/${keys[0]}`, { key: null, value: [at(0), at(comma)], ...(typeof pair[0] === "string" ? { chars: chars(0, comma) } : {}) });
+      ctx.map.set(`${p}/${keys[1]}`, { key: null, value: [at(comma + 1), at(m.text.length)], ...(typeof pair[1] === "string" ? { chars: chars(comma + 1, m.text.length) } : {}) });
     }
   }
 }
@@ -579,7 +691,7 @@ function topValue(v) {
 export const valueText = (v) => topValue(v);
 const classValue = (v) => (Array.isArray(v) && v.length > 1 ? v.map(item).join(" ") : item(v));
 export const escAttr = (s) => s.replace(new RegExp("[&<\"\\n\\r\\t]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", '"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;" })[c]);
-const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
+export const escText = (s) => s.replace(new RegExp("[&<>\\r]", "g"), (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#13;" })[c]);
 // An object with a `$` or an `expr` (a key a control writes, a range or an ease), and a component's `{param=…}`, keep the value syntax; any other object is dotted.
 const flat = (v) => isObj(v) && Object.keys(v).length > 0 && !("$" in v) && !("expr" in v)
   && !(Object.keys(v).length === 1 && "param" in v) && Object.keys(v).every((k) => NAME.test(k));
@@ -621,6 +733,8 @@ function element(tag, list, kids, depth, body) {
 }
 
 const COORDS = ["x", "y", "radius", "angle"];
+/* An `[x, y]` a <points> run spells: each a number, or one `{…}` value string a run's whitespace and comma cannot split. */
+const coordPair = (p) => Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === "number" || (typeof x === "string" && braceString(x)));
 const polarPair = (p) => isObj(p) && Object.keys(p).length === 2 && ["radius", "angle"].every((k) => typeof p[k] === "number");
 const pointObj = (p) => simpleKeys(p) && !("repeat" in p);
 const repeatItem = (p) => isObj(p) && Object.keys(p).length === 1 && simpleKeys(p.repeat);
@@ -632,8 +746,8 @@ function repeatXml(body, depth) {
   return element("repeat", attrs(rest, []), kid, depth);
 }
 
-/* A shape's `points` as elements: a run of number pairs is one <points>, anything else one <point>
- * (an `[x, y]` holding a binding reads back as `{x, y}`, the same position), a generated run a <repeat>. */
+/* A shape's `points` as elements: a run of `[x, y]` pairs (numbers or `{…}` value strings) and of number `{radius, angle}`
+ * pairs is one <points>, any other point one <point>, a generated run a <repeat>. */
 function pointsXml(pts, depth) {
   const out = [];
   let run = null;
@@ -643,17 +757,18 @@ function pointsXml(pts, depth) {
   };
   pts.forEach((p, k) => {
     const polar = polarPair(p);
-    if (numPair(p) || polar) {
+    if (coordPair(p) || polar) {
       if (run && run.polar !== polar) flush();
       run ??= { polar, pairs: [] };
       run.pairs.push(polar ? `${p.radius},${p.angle}` : p.join(","));
       return;
     }
     flush();
+    // A pair a run cannot spell (a coordinate no number and no one value string) reads back as `{x, y}`, the same position.
     if (Array.isArray(p) && p.length === 2) out.push(element("point", attrs({ x: p[0], y: p[1] }, []), [], depth));
     else if (pointObj(p)) out.push(element("point", attrs(p, []), [], depth));
     else if (repeatItem(p)) out.push(repeatXml(p.repeat, depth));
-    else throw new TypeError(`points[${k}] has no XML form: a point is [x, y], {x, y}, {radius, angle} or {"repeat": {…}}`);
+    else throw new TypeError(`points[${k}] has no XML form: a point is [x, y] (numbers or {…} value strings), {x, y}, {radius, angle} or {"repeat": {…}}`);
   });
   flush();
   return out;
@@ -699,6 +814,65 @@ export function jsonToXml(doc) {
     else own[k] = v;
   }
   return `${element("lumilang", attrs(own, [], { lumilang: "version" }), kids, 0)}\n`;
+}
+
+/* ------------------------------------------- a message in XML words --- */
+
+const JSON_WORD = new RegExp("^(-?[0-9]+(\\.[0-9]+)?|true|false|null)");
+const ELIDED_END = new RegExp(",\\s*(\\.\\.\\.|…)\\s*([}\\]])$");
+const JSON_MEMBER = new RegExp('^"([A-Za-z_$][A-Za-z0-9_.$-]*)":\\s*');
+const LAST_BRACE = new RegExp("}$");
+const BARE_AND = new RegExp("(^|\\s)&&(?=\\s|$)", "g");
+
+/* Where the JSON value that starts at `i` ends (a string, a number, a word, a list or an object); -1 when none starts there. */
+function jsonValueEnd(s, i) {
+  if (s[i] === '"') {
+    for (let k = i + 1; k < s.length; k++) if (s[k] === "\\") k++; else if (s[k] === '"') return k + 1;
+    return -1;
+  }
+  if (s[i] === "[" || s[i] === "{") {
+    let depth = 0;
+    for (let k = i; k < s.length; k++) {
+      if (s[k] === '"') { k = jsonValueEnd(s, k) - 1; if (k < 0) return -1; continue; }
+      if (s[k] === "[" || s[k] === "{") depth++;
+      else if ((s[k] === "]" || s[k] === "}") && --depth === 0) return k + 1;
+    }
+    return -1;
+  }
+  const m = JSON_WORD.exec(s.slice(i));
+  return m ? i + m[0].length : -1;
+}
+
+/* A JSON value as written in a message, `...` allowed as a list's or an object's last entry; undefined when it does not parse. */
+function messageValue(text) {
+  const elided = ELIDED_END.test(text);
+  try {
+    return { value: JSON.parse(elided ? text.replace(ELIDED_END, "$2") : text), elided };
+  } catch {
+    return undefined;
+  }
+}
+
+/** A checker message with its JSON spellings in XML's (SPEC.md, Values): `"emit": "lamp.off"` reads `emit="lamp.off"`,
+ * `{"state": "pressed", ...}` reads `{state=pressed …}`, a class list a class run, and `&&` the `&amp;&amp;` an attribute
+ * holds it as. Text that is no JSON is left as it is. */
+export function xmlSpelling(message) {
+  let out = "";
+  for (let i = 0; i < message.length;) {
+    const member = JSON_MEMBER.exec(message.slice(i));
+    const start = member ? i + member[0].length : message[i] === "{" && message[i + 1] === '"' ? i : -1;
+    const end = start < 0 ? -1 : jsonValueEnd(message, start);
+    const read = end < 0 ? undefined : messageValue(message.slice(start, end));
+    if (read === undefined) { out += message[i++]; continue; }
+    const more = read.elided ? " …" : "";
+    if (member) {
+      const key = member[1];
+      const text = key === "class" ? classValue(read.value) : topValue(read.value);
+      out += `${key}="${escAttr(text)}${more}"`;
+    } else out += item(read.value).replace(LAST_BRACE, `${more}}`);
+    i = end;
+  }
+  return out.replace(BARE_AND, "$1&amp;&amp;").replace("`lumilangcheck --fix`", "`lumilang-lsp --check --fix FILE`");
 }
 
 /* ------------------------------------------------- JSON text and map --- */

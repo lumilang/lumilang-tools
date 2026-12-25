@@ -7,6 +7,9 @@
   "type": "module",
   "main": "./lumilangxml.js",
   "types": "./types/lumilangxml.d.ts",
+  "bin": {
+    "lumilang-roundtrip": "roundtrip.mjs"
+  },
   "exports": {
     ".": {
       "types": "./types/lumilangxml.d.ts",
@@ -15,6 +18,7 @@
   },
   "files": [
     "lumilangxml.js",
+    "roundtrip.mjs",
     "SPEC.md",
     "types/"
   ],

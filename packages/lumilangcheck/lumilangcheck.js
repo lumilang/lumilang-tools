@@ -10,7 +10,7 @@ import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonno
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, segmentsOf } from "./fixops.js";
-import { FLAG_KEYS, editDistance } from "./lumilangwords.js";
+import { FLAG_KEYS, editDistance, nearest } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
@@ -409,7 +409,35 @@ function inlineAsClasses(doc) {
 
 const styleConditions = (node) => classConditions(node.class);
 
+/* A label among a 2D group's children, in a repeat too: a 3D scene draws its own. */
+const groupText = (children) => (children || []).some((child) => child?.type === "label" || (child?.type === "repeat" && groupText(child.children)));
+/* A line or polygon among a 2D group's children, in a repeat too: a group of boxes alone draws without the line code. */
+const groupLines = (children) => (children || []).some((child) => ["line", "polygon"].includes(child?.type) || (child?.type === "repeat" && groupLines(child.children)));
+
+/* A drag's parts by name, and whether one of them states `key`. */
+const objectOr = (value) => (value && typeof value === "object" ? value : {});
+const dragParts = (n) => ["x", "y", "angle", "radius"].map((axis) => objectOr(n.drag)[axis]).filter((part) => part && typeof part === "object");
+const dragPartStates = (n, key) => dragParts(n).some((part) => key in part);
+const boundControl = (n, ...types) => types.includes(n.type) && "bind" in n;
+
+/* An image's sources (both of a `then`/`else` pick), and the keys that size its box: its picture lies there at its own
+ * size only where the box hugs it, or a fit of none places it. */
+const imageSources = (n) => (n.src && typeof n.src === "object" && ("then" in n.src || "else" in n.src) ? [n.src.then, n.src.else] : [n.src]);
+const isPicture = (source) => (source && typeof source === "object" && "data" in source) || (typeof source === "string" && /^https?:\/\/./.test(source));
+const IMAGE_BOX = ["width", "height", "min-width", "min-height", "max-width", "max-height", "grow"];
+const turnsOrScales = (n) => [n.while || []].flat().some((entry) => entry && typeof entry === "object" && ("rotate" in entry || "scale" in entry));
+
+/* A feature a panel lacks refuses the node that uses it; `scroll`, `each`, `lines`, `routes`, `flows`, `paths`, `shape_text`
+ * and the `scene_*` and `input_*` ones are the engine's parts of those names (lumilang-engine UI-208): a 2D group's `line`
+ * or `polygon` (alone, each is a type), a line's `route` (its `points` win), a `motion` flow, a group's `path`, a 2D group's `label`, in a 3D scene a label lying on a face, a
+ * solid's `cast`, a polyline's `lead`, a press on 3D items and a camera `angle` that is no number, which turns, and a
+ * field of that kind and a text field's `pattern`; `drag` takes a bound slider or arc too, and `drag_polar`,
+ * `drag_fling`, `drag_spring`, `drag_threshold` and `drag_ease` are a drag's own parts: an `angle` or `radius` part
+ * (or a bound arc), `release: fling`, `release: spring`, a `threshold` (`past`, `on.threshold`) and a part's `ease`;
+ * `pictures` and `image_transform` are an image's: a `src` of inline `data` or a link (or a picture not in A8,
+ * capabilityImage()), and a box it may be scaled to or a look that turns or scales it. */
 export const FEATURES = {
+  scroll: (n) => ["x", "y", "both"].includes(n.scroll),
   wrap: (n) => "wrap" in n,
   snap: (n) => "scroll-snap" in n,
   overflow: (n) => ["text-overflow", "max-lines", "text-align"].some((k) => k in n),
@@ -420,8 +448,30 @@ export const FEATURES = {
   transition: (n) => "transition-property" in n || "transition-duration" in n,
   grid: (n) => "columns" in n || "span" in n,
   checked: (n) => "checked" in n,
-  drag: (n) => "drag" in n,
-  scene3d: (n) => "camera" in n || "hit-items" in n,
+  drag: (n) => "drag" in n || boundControl(n, "slider", "arc"),
+  drag_polar: (n) => "angle" in objectOr(n.drag) || "radius" in objectOr(n.drag) || boundControl(n, "arc"),
+  drag_fling: (n) => objectOr(n.drag).release === "fling",
+  drag_spring: (n) => objectOr(n.drag).release === "spring",
+  drag_threshold: (n) => "drag" in n && ("past" in objectOr(n.drag) || "threshold" in objectOr(n.on) || dragPartStates(n, "threshold")),
+  drag_ease: (n) => dragPartStates(n, "ease"),
+  scene3d: (n) => "camera" in n,
+  scene_text: (n) => n.type === "label" && n.lie === true,
+  scene_shadows: (n) => ["cuboid", "prism", "extrusion"].includes(n.type) && "cast" in n,
+  scene_leads: (n) => n.type === "polyline" && "lead" in n,
+  scene_press: (n) => "hit-items" in n,
+  scene_turn: (n) => "camera" in n && n.camera?.angle !== undefined && typeof n.camera.angle !== "number",
+  lines: (n) => n.type === "shapes" && !("camera" in n) && groupLines(n.children),
+  routes: (n) => n.type === "line" && "route" in n && !("points" in n),
+  flows: (n) => n.motion?.kind === "flow",
+  paths: (n) => n.type === "path",
+  shape_text: (n) => n.type === "shapes" && !("camera" in n) && groupText(n.children),
+  pictures: (n) => n.type === "image" && imageSources(n).some(isPicture),
+  image_transform: (n) => n.type === "image" && ((n.fit !== "none" && IMAGE_BOX.some((key) => key in n)) || turnsOrScales(n)),
+  input_select: (n) => n.type === "input" && n.kind === "select",
+  input_multiselect: (n) => n.type === "input" && n.kind === "multiselect",
+  input_segmented: (n) => n.type === "input" && n.kind === "segmented",
+  input_number: (n) => n.type === "input" && n.kind === "number",
+  input_patterns: (n) => n.type === "input" && (n.kind ?? "text") === "text" && n.pattern in INPUT_PATTERNS,
 };
 
 // --- schema ------------------------------------------------------------
@@ -486,7 +536,7 @@ export function checkSchema(doc, problems, manifest = null) {
     if (data?.code === "required" && data.name === "$" && isObj(v) && "expr" in v) {
       const text = /\/text$/.test(p);   /* a label's own value string computes: what is refused here is a parameter's or an object's */
       problems.push(err("schema", { path: ptr, where }, text ? "this text cannot be calculated this way" : "a calculation cannot go here", "the document is refused",
-        text ? "Write one string with braces in the label's own `text`" : "Write one key in braces, such as `\"{level}\"`", { data: { code: "bare-expr" }, ref: "#1142" }));
+        text ? "Write one string with braces in the label's own `text`" : `Write one key in braces, such as \`"{${/[a-z][\w.]*/i.exec(String(v.expr))?.[0] ?? "level"}}"\``, { data: { code: "bare-expr" }, ref: "#1142" }));
     } else problems.push(err("schema", { path: ptr, where }, what, why, fix, { ...(data ? { data } : {}), ...(fixOps ? { fix_ops: fixOps, fix_safe: fixSafe } : {}) }));
   }
 }
@@ -673,13 +723,17 @@ function imageFormat(man, at, src, problems, icons) {
   return IMAGE_CF[cf] || `0x${cf.toString(16)}`;
 }
 
-function capabilityImage(doc, man, path, n, problems) {
+function capabilityImage(doc, man, path, n, features, problems) {
   const at = here(path);
   const picked = n.src && typeof n.src === "object" && ("then" in n.src || "else" in n.src);   // UI-66
   const cfs = (picked ? [n.src.then, n.src.else].filter((s) => s !== undefined) : [n.src])
     .map((s) => imageFormat(man, at, s, problems, doc.icons));
   const cf = cfs.find(Boolean) ?? null;
   if (cf && !(man.image_formats || []).includes(cf)) problems.push(err("capability", at, `this is a ${cf} image, which this panel cannot draw`, "the document is refused", "Convert it to a format the panel lists"));
+  else if (cf && cf !== "A8" && features && !features.has("pictures")) problems.push(err("capability", at, `this ${cf} icon uses pictures, which this panel lacks`, "the document is refused", "Convert the icon to A8, or target a panel that has pictures"));
+  if (features && !features.has("image_transform") && !turnsOrScales(n) && classBodies(doc, n, null).some(turnsOrScales)) {
+    problems.push(err("capability", at, "a class's look turns or scales this image, which uses image_transform, which this panel lacks", "the document is refused", "Drop the look's rotate and scale, or target a panel that has image_transform"));
+  }
   if ("tint" in n && cf && cf !== "A8") problems.push(err("image", at, `\`tint\` is set on a ${cf} image`, "only an A8 (alpha-only) image takes a tint", "Convert the image to A8, or drop the tint"));
   // A bound tint is checked when the state is; a condition names its tokens here. @req UI-60
   const tints = typeof n.tint === "string" ? [n.tint] : [n.tint?.then, n.tint?.else].filter((t) => typeof t === "string");
@@ -690,7 +744,7 @@ function capabilityImage(doc, man, path, n, problems) {
 
 function capabilityNode(doc, man, path, n, features, problems) {
   capabilityRefs(doc, man, path, n, problems);
-  if (n.type === "image") capabilityImage(doc, man, path, n, problems);
+  if (n.type === "image") capabilityImage(doc, man, path, n, features, problems);
   const classes = new Set(man.classes || []);
   for (const cls of Object.keys(n.when || {}).filter((c) => !classes.has(c))) {
     problems.push(info("capability", here(path), `the \`when.${cls}\` variant never applies on this panel`, "it costs nothing here", `Nothing to do; it applies on ${cls} panels`));
@@ -699,8 +753,20 @@ function capabilityNode(doc, man, path, n, features, problems) {
   for (const [name, uses] of features ? Object.entries(FEATURES) : []) {
     if (uses(eff) && !features.has(name)) problems.push(err("capability", here(path), `this node uses ${name}, which this panel lacks`, "the document is refused", `Drop the ${name} properties, or target a panel that has them`));
   }
+  if (features && !features.has("image_transform") && n.type === "row" && "columns" in eff) gridImages(doc, path, n, problems);
   if ("each" in n && (n.each.limit ?? 16) > (man.each_max ?? 64)) {
     problems.push(err("capability", here(path), `each.limit ${n.each.limit} is past this panel's ${man.each_max ?? 64} items`, "the document is refused", `Set each.limit to ${man.each_max ?? 64} or less`));
+  }
+}
+
+/* An image child of grid `n` that states no width or no height: the grid stretches it over its cell, so its fit scales
+ * its picture unless the fit is none (lumilang-engine UI-208); a stated `fill` is FEATURES.image_transform's. */
+function gridImages(doc, path, n, problems) {
+  for (const [index, child] of (Array.isArray(n.children) ? n.children : []).entries()) {
+    const eff = isObj(child) ? patched(doc, child, null) : null;
+    if (eff?.type !== "image" || eff.fit === "none" || FEATURES.image_transform(eff) || !["width", "height"].some((key) => eff[key] === undefined)) continue;
+    problems.push(err("capability", here(`${path}/${index}`), "the grid stretches this image over its cell, which uses image_transform, which this panel lacks",
+      "the document is refused", "Size the image, set its fit to none, or target a panel with image_transform"));
   }
 }
 
@@ -716,9 +782,21 @@ function capabilityFill(doc, features, problems) {
           wants === "fill_pattern" ? "Use a linear or radial ramp, or target a panel with patterns" : "Use a plain `gradient-to`, or target a panel with fills"));
         break;
       }
+      const part = Object.entries(FILL_PARTS).find(([feature, [uses]]) => wants && uses(view) && !features.has(feature));
+      if (part) {
+        problems.push(styleFinding(err, "capability", name, `states ${part[1][1]}, which this panel's image lacks (${part[0]})`, "the document is refused", `Drop ${part[1][1]}, or target a panel with it`));
+        break;
+      }
     }
   }
 }
+
+/* The parts of a fill an image may leave out (lumilang-engine UI-208): what states each, and its key. */
+const FILL_PARTS = {
+  fill_radial: [(view) => view["gradient-shape"] === "radial", "`gradient-shape: radial`"],
+  fill_grain: [(view) => view["fill-grain"] > 0, "`fill-grain`"],
+  fill_glow: [(view) => view["fill-glow"] > 0, "`fill-glow`"],
+};
 
 /* A shadow the panel's image was built without: the panel refuses the whole document, so lumilangcheck does too. @req UI-137 */
 function capabilityShadow(doc, features, problems) {
@@ -1123,6 +1201,7 @@ function checkBindingArray(loc, what, key, count, declared, state, problems) {
 /* `shape`: the node is placed in a shapes group, whose `at` reads the group's size as `w` and `h`. */
 function* walkNames(node, path, repeatNames, declared, state, problems, shape = false) {
   const active = new Map([...repeatNames, ...repeatBindingNames(path, node, declared, state, problems)]);
+  if (node.type === "repeat") for (const name of ["i", "total"]) active.set(name, null);   /* the rule names every repeat binds */
   yield [path, node, active, shape];
   if (node.type === "shapes") for (const name of Object.keys(node.binding || {})) active.set(name, null);
   const inside = node.type === "shapes" || (shape && node.type === "repeat");
@@ -1168,6 +1247,8 @@ function checkExprNumbers(path, n, repeatNames, problems) {
 }
 
 /** The declared key a misspelt `name` is one or two letters from, as the fix, else the plain one. */
+const REPEAT_INDEX = "Read a repeat's index as `i`, 0 first, and its count as `total`";
+
 function undeclaredFix(name, declared) {
   const reach = name.length <= 3 ? 1 : 2;
   const near = [...declared].map((key) => [editDistance(name, key), key]).filter(([distance]) => distance > 0 && distance <= reach).sort((a, b) => a[0] - b[0])[0];
@@ -1219,7 +1300,7 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
     const { prop, key, property, token } = binding;
     const at = here(path, token ? { property, token } : { property });
     if (typeof key === "string" && key.startsWith(".")) {
-      if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", "Move the node into the list's template"));
+      if (!inside) problems.push(err("binding", at, `'${prop}' reads the list item field '${key}' outside an \`each\``, "there is no item here to read", repeatNames.has("i") ? REPEAT_INDEX : "Move the node into the list's template"));
       continue;
     }
     const sized = (shape && prop.startsWith("at.")) || (n.type === "shapes" && prop.startsWith("binding."));   // the group's size (UI-31)
@@ -1228,7 +1309,10 @@ function checkNodeBindings(path, n, eachKey, repeatNames, declared, state, probl
       if (inside && itemFields(state, eachKey).has(key)) {
         problems.push(err("binding", at, `'${prop}' reads '${key}', which is a field of each list item`, "without the dot it names a state key, and there is none", `Write '.${key}'`,
           { data: { code: "each-field", name: key }, fixLater: { op: "replace", property: [...property, "$"], value: `.${key}`, safe: true } }));
-      } else problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", undeclaredFix(key, declared)));
+      } else {
+        const fix = undeclaredFix(key, declared);
+        problems.push(err("binding", at, `'${prop}' reads '${key}', which the state does not declare`, "the document is refused", repeatNames.has("i") && !fix.startsWith("Did") ? `${REPEAT_INDEX}, or declare '${key}' in the state` : fix));
+      }
     } else if (state != null && Object.hasOwn(state, key)) checkStateKind(at, n, binding, state[key], problems);
   }
 }
@@ -2803,13 +2887,13 @@ function checkPointsExpr(site, problems) {
   }
 }
 
-/* A `set` value, read once at the tap: nothing but state is bound there. */
+/* A `set` value, read once at the tap: state, and in a repeat its instance's `i`, `total` and `binding` names. */
 function checkSetExpr(site, problems) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems);
   for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
     problems.push(err("schema", { ...loc, token }, `this \`set\` reads '${name}', which has no value at the ${site.path === "on" ? "swipe" : "tap"}`,
-      "a `set` is computed once from the state alone", `Remove '${name}' from the expression`));
+      "it reads state, and a repeat's `i`, `total` and `binding` names", `Remove '${name}' from the expression`));
   }
 }
 
@@ -2887,7 +2971,7 @@ function checkTrendValueRange(doc, problems) {
 function checkLineStyleRefs(doc, problems) {
   const lineClasses = new Set();
   for (const [, n] of walkDoc(doc)) {
-    if (!SHAPES.includes(n.type)) continue;
+    if (![...SHAPES, "path", "arc", "cuboid", "prism", "extrusion", "face", "polyline"].includes(n.type)) continue;   // what paints `fill-color` or `stroke-color`
     styleNames(n.class).forEach((x) => lineClasses.add(x));
     for (const patch of Object.values(n.when || {})) {
       if (patch && typeof patch === "object") styleNames(patch.class).forEach((x) => lineClasses.add(x));
@@ -3341,7 +3425,9 @@ export function checkEase(doc, problems) {
   for (const [keys, parent, mult, binding] of found) {
     const at = here(keys.join("/"));
     const key = keys[keys.length - 1];
-    const n = easeSlots(keys, parent, mult);
+    const patched = keys.indexOf("when");        // a size class's ease stands in place of the node's own: one slot either way
+    const own = patched > 0 && found.some(([other]) => other.join("/") === [...keys.slice(0, patched), ...keys.slice(patched + 2)].join("/"));
+    const n = own ? 0 : easeSlots(keys, parent, mult);
     if (!easeShapeOk(binding.ease)) {
       problems.push(err("schema", at, "this `ease` is neither \"follow\" nor {timing-function, duration}", "the document is refused",
         `Write "follow", or a duration up to ${EASE_PROPS.duration.maximum} ms and a timing-function`));
@@ -3514,6 +3600,8 @@ function checkDragEvents(path, n, problems) {
     const act = on[e];
     if (typeof act === "object" && !("emit" in act)) {
       problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} has ${Object.keys(act)[0]} and no emit`, "a drag event only reports its value", "Use `emit`"));
+    } else if (typeof act === "object" && "set" in act) {
+      problems.push(err("drag", here(path, { property: ["on", e] }), `on.${e} has a set beside its emit`, "a drag event only reports its value, so the set writes nothing", "Remove `set`; the drag's `pressed` key tells whether a finger is on it, its `release` what the value does at the lift, an axis's `step` what it rounds to"));
     }
   }
 }
@@ -3699,6 +3787,13 @@ export function checkDrag(doc, man, problems) {
     if (isObj(n.bind)) {
       checkBind(path, n, scope, problems);
       continue;
+    }
+    if (n.type === "slider" && isObj(n.value) && typeof n.value.$ === "string" && !("change" in on) && !("drag" in n) && n.disabled !== true
+        && !scope.inEach && !scope.inRepeat && !path.startsWith("layers/")) {
+      const key = n.value.$;
+      problems.push({ ...warn("bind", here(path, { property: ["value"] }), `this slider shows \`${key}\`, and a finger's move changes nothing on the panel`,
+        `\`${key}\` and every node reading it wait for the server to send it back`, `Write \`bind\` in place of \`value\` to let the finger set \`${key}\` here`),
+      fixLater: { op: "move", from: ["value"], property: ["bind"] } });
     }
     if (!("drag" in n)) {
       for (const e of [...DRAG_EVENTS, "threshold"].filter((k) => k in on)) {
@@ -4218,7 +4313,7 @@ function checkPressLook(node, at, classes, problems) {
   }
   if (!tappable(node) || OWN_PRESS_LOOK.has(node.type) || pressLookWithin(node, classes)) return;
   problems.push(warn("while", here(at), "this tap target has no `pressed` look", "nothing shows the press, and on e-paper that is the only feedback",
-    "Add a while entry {\"state\": \"pressed\", ...} to it or a child", { ref: "TOUCH.md 6" }));
+    "Give it or a child a pressed look: \"while\": [{\"state\": \"pressed\", \"background-color\": \"surface-3\"}]", { ref: "TOUCH.md 6" }));
 }
 
 /** `states` and `animate` are gone: say where their looks went. */
@@ -4432,7 +4527,9 @@ function checkInstance(doc, path, n, scope, problems) {
     if (k === "type" || k === "id" || PLACEMENT.has(k)) continue;
     const at = here(path, { property: [k] });
     if (!(k in declared)) {
-      problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, "the document is refused", "Remove it, or correct its spelling", { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
+      const near = nearest(k, Object.keys(declared).filter((name) => !(name in n)));
+      const takes = Object.keys(declared).length ? `; '${n.type}' takes ${Object.keys(declared).map((name) => `\`${name}\``).join(", ")}` : `; '${n.type}' takes no parameters`;
+      problems.push(err("component", at, `\`${k}\` is not a parameter of '${n.type}'`, "the document is refused", near ? `Did you mean \`${near}\`?` : `Remove it${takes}`, { data: { code: "unknown-param", name: k, options: Object.keys(declared) } }));
     } else if (declared[k] !== null && !bindingLike(v) && kindOf(v) !== kindOf(declared[k])) {
       problems.push(warn("component", at, `\`${k}\` is a ${kindOf(v)} here and a ${kindOf(declared[k])} by default`, "the component may read it wrongly", `Pass a ${kindOf(declared[k])}`, { data: { code: "param-default-kind" } }));
     }
@@ -4698,6 +4795,7 @@ function checkWithComponents(written, opts) {
   const owned = Object.entries(written.components).flatMap(([c, def]) => Object.keys(ownClasses(def)).map((cls) => [c, cls]));
   const seen = new Set();
   for (const f of checkRaw(ex.doc, { ...opts, expanded: true })) {
+    if (f.data?.code === "names") continue;   // each parameter is a program of its own on the panel, held to its eight keys where it is written (compileValue)
     const placed = blameParameter(retoken(relocateOwn(relocate(f, ex.origin), written, owned), f, written, ex.doc), f, ex);
     const key = JSON.stringify([placed.rule, placed.path, placed.property, placed.style, placed.message]);
     if (!seen.has(key)) problems.push(placed);
@@ -4840,8 +4938,16 @@ export function check(notes, opts = {}) {
   if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
     "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
   const snake = snakeCount(written);
-  if (snake.nodes) found.push(info("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
-    "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Run `lumilangcheck --fix`"));
+  /* a warning, so an editor shows it: the panel ignores a snake_case key (its log: "not read here") until --fix renames it */
+  if (snake.nodes) {
+    /* in liftPaint's order: a parent's rename first, since a child's path already uses the parent's new word */
+    const ops = liftPaint(written).renames.map(({ from, to, ptr, value }) => {
+      const parent = ptr.slice(0, ptr.lastIndexOf("/"));
+      return value ? { op: "replace", path: ptr, value: to } : { op: "move", from: `${parent}/${pointerOf([from]).slice(1)}`, path: `${parent}/${pointerOf([to]).slice(1)}` };
+    });
+    found.push({ ...warn("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
+      "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Rename each in kebab-case: `lumilangcheck --fix` does all of them"), ...(ops.length ? { fix_ops: ops, fix_safe: true } : {}) });
+  }
   return found;
 }
 
@@ -4952,10 +5058,12 @@ function withFixOps(doc, findings) {
     if (!finding.fixLater) return finding;
     const { fixLater, ...rest } = finding;
     const ops = [];
-    for (const { op, property, value } of [fixLater].flat()) {
-      const place = op === "add" ? pointerOfPath(doc, finding.path, property.slice(0, -1)) : pointerOfPath(doc, finding.path, property);
-      if (place === null) return rest;
-      ops.push({ op, path: op === "add" ? `${place}${pointerOf([property.at(-1)])}` : place, value });
+    for (const { op, property, value, from } of [fixLater].flat()) {
+      const place = op === "add" || op === "move" ? pointerOfPath(doc, finding.path, property.slice(0, -1)) : pointerOfPath(doc, finding.path, property);
+      const source = from && pointerOfPath(doc, finding.path, from);
+      if (place === null || source === null) return rest;
+      if (op === "move") ops.push({ op, from: source, path: `${place}${pointerOf([property.at(-1)])}` });
+      else ops.push({ op, path: op === "add" ? `${place}${pointerOf([property.at(-1)])}` : place, value });
     }
     return { ...rest, fix_ops: ops, fix_safe: [fixLater].flat().every((later) => later.safe === true) };
   });

@@ -4268,6 +4268,208 @@
     "y"
    ],
    "refused": false
+  },
+  {
+   "src": "{mix(#081021, #6fb4e8, 0)}x",
+   "i": 0,
+   "want": "=528417x",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{mix(#081021, #6fb4e8, 1)}x",
+   "i": 0,
+   "want": "=7320808x",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{mix(#081021, #6FB4E8, level / 10)}x",
+   "i": 0,
+   "want": "=5276588x",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{mix(#081021, #6fb4e8, vol)}x",
+   "i": 0,
+   "want": "=7320808x",
+   "keys": [
+    "vol"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{mix(#081021, #6fb4e8, xn)}x",
+   "i": 0,
+   "want": "=528417x",
+   "keys": [
+    "xn"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{mix('#081021', '#6fb4e8', 0.5)}x",
+   "i": 0,
+   "want": "=3891844x",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{ramp(level, 0, #081021, 6, #e8a05a, 12, #6fb4e8)}x",
+   "i": 0,
+   "want": "=13869937x",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{ramp(xn, 0, #081021, 6, #e8a05a)}x",
+   "i": 0,
+   "want": "=528417x",
+   "keys": [
+    "xn"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{ramp(vol, 0, #081021, 6, #e8a05a)}x",
+   "i": 0,
+   "want": "=15245402x",
+   "keys": [
+    "vol"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{ramp(level, 7, #081021, 7, #e8a05a)}x",
+   "i": 0,
+   "want": "=528417x",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{ramp(t, 1, #081021)}x",
+   "i": 0,
+   "want": "=528417x",
+   "keys": [
+    "t"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{ramp(home, 0, mix(#000000, #ffffff, b), 6, #000000)}x",
+   "i": 0,
+   "want": "=8355711x",
+   "keys": [
+    "b",
+    "home"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{#0a0b0c}x",
+   "i": 0,
+   "want": "=658188x",
+   "keys": [],
+   "refused": false
+  },
+  {
+   "src": "{level > 5 ? #000102 : #000000}",
+   "i": 0,
+   "want": "#258",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{#12345}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{#1234567}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{#12345g}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{mix(#000000, #ffffff)}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{ramp(1, 2)}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{ramp(1, 2, #000000, 3)}",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{ramp(level, 6, #081021, 0, #e8a05a)}x",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{ramp(level, 0, #081021, 6, #e8a05a, 3, #6fb4e8)}x",
+   "i": 0,
+   "want": "!",
+   "keys": [],
+   "refused": "syntax"
+  },
+  {
+   "src": "{ramp(level, 0, #081021, 0, #e8a05a, 6, #6fb4e8)}x",
+   "i": 0,
+   "want": "=7320808x",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{ramp(level, 6, #081021, level, #e8a05a, 0, #6fb4e8)}x",
+   "i": 0,
+   "want": "=15245402x",
+   "keys": [
+    "level"
+   ],
+   "refused": false
+  },
+  {
+   "src": "{ramp(level, 6, #081021, 0mm, #e8a05a)}x",
+   "i": 0,
+   "want": "=15245402x",
+   "keys": [
+    "level"
+   ],
+   "refused": false
   }
  ]
 }

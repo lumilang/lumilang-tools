@@ -31,6 +31,9 @@ const digit = (c) => c >= "0" && c <= "9";
 const POINT_NAMES = new Set(["vw", "vh", "mm", "px", "pct", "w", "h", "progress"]);
 const SIZE_NAMES = new Set(["w", "h"]);
 
+/** A value string that is one braced expression, as "{room}" or "{a ? b : c}": inside an `expr` it reads as that expression. */
+const isWholeExpression = (value) => value.includes("{") && ((compiled) => compiled.kind === "ok" && compiled.collapsed)(compileAny(value));
+
 /** Values and params read writing a document out, the panel's LUMIS_WRITTEN_MAX: params can write one out without end. */
 export const WRITTEN_MAX = 1 << 18;
 
@@ -64,6 +67,9 @@ function identEnd(s, i) {
   while (i < s.length && (alpha(s[i]) || digit(s[i]) || (s[i] === "." && alpha(s[i + 1] || "")))) i++;
   return i;
 }
+
+/** A sum of names, what a checked value string became (valuesyntax.js), with each name once: a parameter read twice brings its names twice, and the schema measures the length. */
+const namesOnce = (sum) => (sum.length > 200 && /^[\w./ +()]+$/.test(sum) ? [...new Set(sum.match(/[\w./]+/g))].join(" + ") : sum);
 
 class Expander {
   constructor(doc, core) {
@@ -154,6 +160,7 @@ class Expander {
   parameterExpression(scope, value, from, text = false) {
     if (typeof value === "number") return `(${value})`;
     if (text && typeof value === "string") return this.parameterString(scope, value);
+    if (typeof value === "string" && isWholeExpression(value)) return this.parameterString(scope, value);   // "{room}" read in an `expr`
     if (isObj(value) && scope.inst && isParamRef(value)) {
       const found = typeof value.param === "string" ? this.paramAt(scope, value.param) : null;
       return found ? this.parameterExpression(found[1], found[0], found[2], text) : "0";
@@ -249,7 +256,7 @@ class Expander {
   }
 
   string(sc, s, key, pk) {
-    if (key === "expr") return this.expr(sc, s);
+    if (key === "expr") return namesOnce(this.expr(sc, s));
     const verb = key === "emit" || (pk === "on" && key !== "nav");
     if (key === "$" || key === "set" || verb) return this.name(sc, s, verb);
     if (key === "id") return sc.prefix + s + (sc.sub >= 0 ? `_${sc.sub}` : "");
