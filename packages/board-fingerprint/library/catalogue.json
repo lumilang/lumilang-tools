@@ -34,11 +34,11 @@
   "name": "Adafruit pyCamera S3",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": null,
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -49,7 +49,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "colour",
    "diag_in": 1.14,
    "touch": null,
    "res": "240x135"
@@ -77,7 +77,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "colour",
    "diag_in": 1.14,
    "touch": null,
    "res": "240x135"
@@ -191,11 +191,11 @@
   "name": "Arduino Nesso N1",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "240x135"
   }
  },
  {
@@ -1152,6 +1152,20 @@
   }
  },
  {
+  "id": "corpus:eradionica_inkplate_10",
+  "chip": "ESP32",
+  "vendor": "e-radionica",
+  "name": "e-radionica Inkplate 10 (v1.0)",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": null,
+   "diag_in": null,
+   "touch": null,
+   "res": "1200x825"
+  }
+ },
+ {
   "id": "corpus:es_developer_es32lab",
   "chip": "ESP32",
   "vendor": null,
@@ -1363,7 +1377,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.2,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   },
   "aliases": [
@@ -2463,6 +2477,23 @@
   }
  },
  {
+  "id": "corpus:freenove_fnk0104s",
+  "chip": "ESP32-S3",
+  "vendor": "Freenove",
+  "name": "Freenove FNK0104S 4.0 inch ESP32-S3 Display",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "480x320"
+  },
+  "aliases": [
+   "FNK0104S"
+  ]
+ },
+ {
   "id": "corpus:fri3d_2024_esp32s3",
   "chip": "ESP32-S3",
   "vendor": "Fri3d Camp",
@@ -2898,7 +2929,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
-   "touch": null,
+   "touch": true,
    "res": "480x320"
   }
  },
@@ -2960,7 +2991,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 4.3,
-   "touch": null,
+   "touch": true,
    "res": "800x480"
   }
  },
@@ -3052,6 +3083,40 @@
   }
  },
  {
+  "id": "corpus:lilygo_t5s3_epd47",
+  "chip": "ESP32-S3",
+  "vendor": "LILYGO",
+  "name": "LILYGO T5 4.7 inch E-Paper S3 V2.4 (H578)",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "960x540"
+  },
+  "aliases": [
+   "H578"
+  ]
+ },
+ {
+  "id": "corpus:lilygo_t5s3_pro",
+  "chip": "ESP32-S3",
+  "vendor": "LILYGO",
+  "name": "LILYGO T5 E-Paper S3 Pro / Pro Lite (H752-01)",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "960x540"
+  },
+  "aliases": [
+   "H752-01"
+  ]
+ },
+ {
   "id": "corpus:lilygo_t_deck",
   "chip": "ESP32-S3",
   "vendor": "LilyGO",
@@ -3089,7 +3154,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.14,
-   "touch": null,
+   "touch": false,
    "res": "240x135"
   }
  },
@@ -3260,7 +3325,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.1,
-   "touch": null,
+   "touch": false,
    "res": "294x126"
   }
  },
@@ -3285,11 +3350,11 @@
   "name": "LilyGo-T-LoRa-Pager",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
-   "touch": null,
-   "res": null
+   "touch": false,
+   "res": "480x222"
   },
   "aliases": [
    "LilyGo-T-LoRa-Pager"
@@ -3526,6 +3591,23 @@
    "touch": true,
    "res": "320x240"
   }
+ },
+ {
+  "id": "corpus:m5stack_paperdiy",
+  "chip": "ESP32-S3",
+  "vendor": "M5Stack",
+  "name": "M5Stack PaperDIY (K159-B Complete Kit / Assembly Kit)",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": false,
+   "res": "960x540"
+  },
+  "aliases": [
+   "K159-B"
+  ]
  },
  {
   "id": "corpus:m5stack_papermono",
@@ -3859,6 +3941,25 @@
   }
  },
  {
+  "id": "corpus:qdtech_e32r28t",
+  "chip": "ESP32",
+  "vendor": "QDtech (LCDwiki)",
+  "name": "2.8inch ESP32-32E Display E32R28T-1 / E32N28T-1",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "320x240"
+  },
+  "aliases": [
+   "DHO26028B",
+   "E32N28T",
+   "E32R28T"
+  ]
+ },
+ {
   "id": "corpus:rootmaker",
   "chip": null,
   "vendor": null,
@@ -3943,6 +4044,20 @@
   }
  },
  {
+  "id": "corpus:seeed_ee05_426",
+  "chip": "ESP32-S3",
+  "vendor": "Seeed Studio",
+  "name": "Seeed XIAO ePaper EE05 (4.26\" mono)",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": false,
+   "res": "800x480"
+  }
+ },
+ {
   "id": "corpus:seeed_reterminal_d1001",
   "chip": "ESP32-P4",
   "vendor": "Seeed Studio",
@@ -3966,7 +4081,7 @@
    "shape": "rect",
    "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -3980,7 +4095,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -4008,7 +4123,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "1600x1200"
   }
  },
@@ -4027,6 +4142,34 @@
   }
  },
  {
+  "id": "corpus:seeed_sensecap_indicator_d1",
+  "chip": "ESP32-S3",
+  "vendor": "Seeed",
+  "name": "SenseCAP Indicator D1",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "480x480"
+  }
+ },
+ {
+  "id": "corpus:soldered_inkplate_10",
+  "chip": "ESP32",
+  "vendor": "Soldered",
+  "name": "Soldered Inkplate 10 (V1.1.1 to V1.3.1)",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": false,
+   "res": "1200x825"
+  }
+ },
+ {
   "id": "corpus:soldered_inkplate_13spectra",
   "chip": "ESP32-S3",
   "vendor": "Soldered Electronics",
@@ -4038,6 +4181,20 @@
    "diag_in": null,
    "touch": null,
    "res": "1600x1200"
+  }
+ },
+ {
+  "id": "corpus:soldered_inkplate_6color",
+  "chip": "ESP32",
+  "vendor": "Soldered",
+  "name": "Soldered Inkplate 6COLOR",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": false,
+   "res": "600x448"
   }
  },
  {
@@ -4310,7 +4467,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 0.96,
-   "touch": null,
+   "touch": false,
    "res": "160x80"
   }
  },
@@ -4324,7 +4481,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 1.9,
-   "touch": null,
+   "touch": false,
    "res": "320x170"
   }
  },
@@ -4338,7 +4495,7 @@
    "shape": "round",
    "tech": "colour",
    "diag_in": 0.85,
-   "touch": null,
+   "touch": false,
    "res": "128x128"
   }
  },
@@ -4408,7 +4565,7 @@
    "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
-   "touch": null,
+   "touch": false,
    "res": "320x240"
   }
  },
@@ -4735,6 +4892,20 @@
   }
  },
  {
+  "id": "corpus:trmnl_x",
+  "chip": "ESP32-S3",
+  "vendor": "TRMNL",
+  "name": "TRMNL X (10.3 inch, 16 grey)",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "1872x1404"
+  }
+ },
+ {
   "id": "corpus:ttgo_camera_plus",
   "chip": "ESP32",
   "vendor": "LilyGO/TTGO",
@@ -4772,7 +4943,7 @@
    "shape": null,
    "tech": "mono",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": null
   }
  },
@@ -4937,9 +5108,9 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "epaper",
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "1360x480"
   }
  },
@@ -5084,6 +5255,20 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_c6_lcd_1_28",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-LCD-1.28",
+  "sku": null,
+  "attrs": {
+   "shape": "round",
+   "tech": "colour",
+   "diag_in": 1.28,
+   "touch": null,
+   "res": "240x240"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_c6_lcd_1_47",
   "chip": "ESP32-C6",
   "vendor": "Waveshare",
@@ -5095,6 +5280,20 @@
    "diag_in": 1.47,
    "touch": false,
    "res": "320x172"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_lcd_1_69",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-LCD-1.69",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.69,
+   "touch": false,
+   "res": "280x240"
   }
  },
  {
@@ -5221,6 +5420,20 @@
    "diag_in": 1.28,
    "touch": true,
    "res": "240x240"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_c6_touch_lcd_1_47",
+  "chip": "ESP32-C6",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-C6-Touch-LCD-1.47",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 1.47,
+   "touch": true,
+   "res": "320x172"
   }
  },
  {
@@ -5398,6 +5611,23 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_p4_wifi6_touch_lcd_7",
+  "chip": "ESP32-P4",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-7",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 7.0,
+   "touch": true,
+   "res": "1280x720"
+  },
+  "aliases": [
+   "ESP32-P4-WIFI6-Touch-LCD-7"
+  ]
+ },
+ {
   "id": "corpus:waveshare_esp32_s3_epaper_1_54g",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
@@ -5437,6 +5667,20 @@
    "diag_in": null,
    "touch": false,
    "res": "240x135"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_lcd_0_85",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-LCD-0.85",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 0.85,
+   "touch": null,
+   "res": "128x128"
   }
  },
  {
@@ -5863,6 +6107,34 @@
   }
  },
  {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_3_5b",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-3.5B",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 3.5,
+   "touch": true,
+   "res": "480x320"
+  }
+ },
+ {
+  "id": "corpus:waveshare_esp32_s3_touch_lcd_4",
+  "chip": "ESP32-S3",
+  "vendor": "Waveshare",
+  "name": "Waveshare ESP32-S3-Touch-LCD-4 (V4.0)",
+  "sku": null,
+  "attrs": {
+   "shape": "square",
+   "tech": "colour",
+   "diag_in": 4.0,
+   "touch": true,
+   "res": "480x480"
+  }
+ },
+ {
   "id": "corpus:waveshare_esp32_s3_touch_lcd_43_family",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
@@ -5973,11 +6245,11 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-7C-BOX",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 7.0,
    "touch": true,
-   "res": null
+   "res": "800x480"
   }
  },
  {
@@ -6015,8 +6287,8 @@
   "name": "Waveshare ESP32S3 Touch LCD 128",
   "sku": null,
   "attrs": {
-   "shape": "square",
-   "tech": null,
+   "shape": "round",
+   "tech": "colour",
    "diag_in": 1.28,
    "touch": true,
    "res": "240x240"
@@ -6032,7 +6304,7 @@
    "shape": "rect",
    "tech": null,
    "diag_in": null,
-   "touch": null,
+   "touch": false,
    "res": "800x480"
   }
  },
@@ -6135,11 +6407,11 @@
   "name": "WT32-SC01 PLUS",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
-   "touch": null,
-   "res": null
+   "touch": true,
+   "res": "480x320"
   }
  },
  {
