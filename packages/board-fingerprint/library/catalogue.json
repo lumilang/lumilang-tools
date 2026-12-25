@@ -718,7 +718,7 @@
   }
  },
  {
-  "id": "corpus:elecrow_crowpanel_advanced_101_p4",
+  "id": "corpus:elecrow_crowpanel_101_p4",
   "chip": "ESP32-P4",
   "vendor": "Elecrow",
   "name": "Elecrow CrowPanel Advanced 10.1 ESP32-P4",
