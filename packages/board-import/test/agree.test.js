@@ -1,5 +1,5 @@
-// @req HW-40. One board described by several projects imports to one wiring; where sources disagree, the
-// disagreement is a fact of the sources (asserted here), not of an importer.
+// @req HW-40. One board's wiring written in each format imports to one wiring. Timing values the fixtures state
+// differently (asserted here) are carried as written, never reconciled by an importer.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { imp } from "./helpers.js";
@@ -14,7 +14,7 @@ test("ESP32-4848S040: ESPHome, openHASP, PlatformIO and Tasmota agree on every p
   for (const [k, r] of Object.entries(all)) assert.deepEqual(r.errors, [], k);
   const pins = (r) => { const { de, vsync, hsync, pclk, backlight, data, init_spi } = r.board.panel.pins; return { de, vsync, hsync, pclk, backlight, data, init_spi }; };
   for (const k of ["openhasp", "platformio", "tasmota"]) assert.deepEqual(pins(all[k]), pins(all.esphome), k);
-  // Porches: openHASP, PlatformIO and Tasmota say 50/20 back porches, the ESPHome device page 20/10.
+  // Porches: the openHASP, PlatformIO and Tasmota fixtures state 50/20 back porches, the ESPHome one 20/10.
   for (const k of ["openhasp", "platformio", "tasmota"]) assert.equal(all[k].board.panel.timing.hsync_back, 50, k);
   assert.equal(all.esphome.board.panel.timing.hsync_back, 20);
   // Pixel clock: 12, 12, 12.5 and 6 MHz.

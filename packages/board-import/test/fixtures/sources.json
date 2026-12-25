@@ -1,20 +1,20 @@
 {
-  "_comment": "Where each fixture came from, its licence and what was changed. Fetched 2026-10-08.",
+  "_comment": "Where each fixture came from, its licence and what was changed. Third-party copies fetched 2026-10-08; the ones written here carry only pin facts of the board they name.",
   "fixtures": {
     "esphome/guition-4848s040.yaml": {
-      "source": "https://github.com/esphome/esphome-devices/blob/751dffa5cfa5155862306e5209e94f4e0dea7f83/src/docs/devices/Guition-ESP32-S3-4848S040/index.md",
-      "license": "GPL-3.0",
-      "changes": "the page's yaml block, unchanged"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "an ESPHome config for an ST7701S RGB panel, pins as the ESP32-4848S040's; names, relay and init bytes made up"
     },
     "esphome/guition-4848s040-secrets.yaml": {
-      "source": "https://github.com/esphome/esphome-devices/blob/751dffa5cfa5155862306e5209e94f4e0dea7f83/src/docs/devices/Guition-ESP32-S3-4848S040/index.md",
-      "license": "GPL-3.0",
-      "changes": "synthetic: the same block with fake literal credentials, an mqtt URL and addresses (RFC 5737) added"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "guition-4848s040.yaml with fake literal credentials, an mqtt URL and addresses (RFC 5737)"
     },
     "esphome/m5stack-dial.yaml": {
-      "source": "https://github.com/esphome/esphome-devices/blob/751dffa5cfa5155862306e5209e94f4e0dea7f83/src/docs/devices/M5Stack-Dial/index.md",
-      "license": "GPL-3.0",
-      "changes": "the page's yaml block, unchanged"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "an ESPHome config for a round GC9A01A on SPI, pins as the M5Stack Dial's; names and extra parts made up"
     },
     "esphome/cyd-2432s028r.yaml": {
       "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/0564a140c76de76ef34a8b7115044e7c6c852695/Examples/ESPHome/4-TouchDemo/yellowtft1.yaml",
@@ -47,34 +47,34 @@
       "changes": "unchanged"
     },
     "platformio/esp32-4848S040CIY1.json": {
-      "source": "https://github.com/rzeldent/platformio-espressif32-sunton/blob/e49cbfed45800d22e3d38c3dfd7b4a1e5a3b3e47/esp32-4848S040CIY1.json",
-      "license": "GPL-3.0",
-      "changes": "unchanged"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "an esp32-smartdisplay style board JSON, pins as the ESP32-4848S040's; the rest made up"
     },
     "platformio/esp32-2424S012C.json": {
-      "source": "https://github.com/rzeldent/platformio-espressif32-sunton/blob/e49cbfed45800d22e3d38c3dfd7b4a1e5a3b3e47/esp32-2424S012C.json",
-      "license": "GPL-3.0",
-      "changes": "unchanged"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "an esp32-smartdisplay style board JSON, pins as the ESP32-2424S012C's; the rest made up"
     },
     "platformio/esp32-2432S028R.json": {
-      "source": "https://github.com/rzeldent/platformio-espressif32-sunton/blob/e49cbfed45800d22e3d38c3dfd7b4a1e5a3b3e47/esp32-2432S028R.json",
-      "license": "GPL-3.0",
-      "changes": "unchanged"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "an esp32-smartdisplay style board JSON, pins as the ESP32-2432S028R's; the rest made up"
     },
     "tasmota/ESP32S3-4848S040_display.ini": {
-      "source": "https://github.com/arendst/Tasmota/blob/0427a73d083fb4a151f9aac4ad9a94e50b619e6c/tasmota/displaydesc/ESP32S3-4848S040_display.ini",
-      "license": "GPL-3.0",
-      "changes": "init sequence cut to its first six commands"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "a uDisplay descriptor for an ST7701 RGB panel, pins as the ESP32-4848S040's; init and touch script are placeholders"
     },
     "tasmota/M5Stack_Dial_display.ini": {
-      "source": "https://github.com/arendst/Tasmota/blob/0427a73d083fb4a151f9aac4ad9a94e50b619e6c/tasmota/displaydesc/M5Stack_Dial_display.ini",
-      "license": "GPL-3.0",
-      "changes": "init sequence cut to its first six commands"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "a uDisplay descriptor for a round GC9A01 on SPI, pins as the M5Stack Dial's; init and touch script are placeholders"
     },
     "tasmota/Elecrow_Terminal_ILI9488_p16_display.ini": {
-      "source": "https://github.com/arendst/Tasmota/blob/0427a73d083fb4a151f9aac4ad9a94e50b619e6c/tasmota/displaydesc/Elecrow_Terminal_ILI9488_p16_display.ini",
-      "license": "GPL-3.0",
-      "changes": "unchanged"
+      "source": "written for these tests",
+      "license": "AGPL-3.0-only",
+      "changes": "a uDisplay descriptor for an ILI9488 on a 16-bit bus, pins as the Elecrow ESP32 Terminal's; init is a placeholder"
     }
   }
 }
