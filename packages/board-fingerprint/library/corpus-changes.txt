@@ -211,6 +211,7 @@ map xiao_esp32c3_round_display: sig changed: [8,10,9,3,5,-1,-1,-1] -> [8,10,9,3,
 map xiao_esp32s3_round_display: sig changed: [7,9,8,2,4,-1,-1,-1] -> [7,9,8,2,4,-2,-1,-1]
 ref added: dis08070h GT911 on 19/20
 ref added: dlc35010r FT6236/FT5x06 on 38/39
+ref added: elecrow_crowpanel_101_p4 GT911 on 45/46
 ref added: elecrow_crowpanel_128_rotary CST816D on 6/7
 ref added: elecrow_crowpanel_128_round_c3 CST816D on 4/5
 ref added: elecrow_crowpanel_146_rotary CST816 on 6/7
@@ -225,7 +226,6 @@ ref added: elecrow_crowpanel_advance_50 GT911 on 15/16
 ref added: elecrow_crowpanel_advance_50_v11 GT911 on 15/16
 ref added: elecrow_crowpanel_advance_70 GT911 on 15/16
 ref added: elecrow_crowpanel_advance_70_v12 GT911 on 15/16
-ref added: elecrow_crowpanel_101_p4 GT911 on 45/46
 ref added: elecrow_crowpanel_advanced_5_p4 GT911 on 45/46
 ref added: elecrow_crowpanel_advanced_7_p4 GT911 on 45/46
 ref added: elecrow_crowpanel_advanced_9_p4 GT911 on 45/46
