@@ -2887,13 +2887,13 @@ function checkPointsExpr(site, problems) {
   }
 }
 
-/* A `set` value, read once at the tap: nothing but state is bound there. */
+/* A `set` value, read once at the tap: state, and in a repeat its instance's `i`, `total` and `binding` names. */
 function checkSetExpr(site, problems) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems);
   for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
     problems.push(err("schema", { ...loc, token }, `this \`set\` reads '${name}', which has no value at the ${site.path === "on" ? "swipe" : "tap"}`,
-      "a `set` is computed once from the state alone", `Remove '${name}' from the expression`));
+      "it reads state, and a repeat's `i`, `total` and `binding` names", `Remove '${name}' from the expression`));
   }
 }
 
