@@ -1,102 +1,70 @@
----
+# Written for lumilang-tools' importer tests: a round 240x240 GC9A01A knob on an ESP32-S3, wired as the
+# M5Stack Dial (its pin facts). Names and the extra parts are made up.
 esphome:
-  name: m5stack-dial
-  friendly_name: M5Stack Dial
-  on_boot:
-    then:
-      - pcf8563.read_time:
-  platformio_options:
-    board_build.flash_mode: dio
+  name: desk-knob
+  friendly_name: Desk knob
 
 esp32:
   variant: esp32s3
   framework:
     type: esp-idf
 
-wifi:
-  ap:
-
-captive_portal:
+logger:
 
 api:
 
 ota:
+  - platform: esphome
 
-logger:
+wifi:
+  ap:
 
 i2c:
-  - id: internal_i2c
+  - id: board_i2c
     sda: GPIO11
     scl: GPIO12
 
-rc522_i2c:
-  - id: nfc_reader
-    i2c_id: internal_i2c
-    address: 0x28
-
-output:
-  - platform: ledc
-    pin: GPIO3
-    id: buzzer
-  - platform: ledc
-    pin: GPIO9
-    id: backlight_output
-
-rtttl:
-  output: buzzer
-
-sensor:
-  - platform: rotary_encoder
-    id: encoder
-    pin_a: GPIO40
-    pin_b: GPIO41
-
-time:
-  # RTC
-  - platform: pcf8563
-    id: rtctime
-    i2c_id: internal_i2c
-    address: 0x51
-    update_interval: never
-  - platform: homeassistant
-    id: esptime
-    on_time_sync:
-      then:
-        - pcf8563.write_time:
-
-binary_sensor:
-  - platform: gpio
-    name: Button
-    id: front_button
-    pin: GPIO42
-
-  - platform: gpio
-    name: Hold Button
-    pin: GPIO46
-
 spi:
-  id: spi_bus
-  mosi_pin: GPIO5
+  id: lcd_bus
   clk_pin: GPIO6
+  mosi_pin: GPIO5
 
+# No dimensions: the model's own size applies.
 display:
   - platform: ili9xxx
-    id: round_display
+    id: knob_face
     model: GC9A01A
+    dc_pin: GPIO4
     cs_pin: GPIO7
     reset_pin: GPIO8
-    dc_pin: GPIO4
 
 touchscreen:
   - platform: ft5x06
-    id: touch
-    i2c_id: internal_i2c
+    id: knob_touch
+    i2c_id: board_i2c
     address: 0x38
-    # interrupt_pin: GPIO14  # not supported by this component
+
+output:
+  - platform: ledc
+    id: beeper
+    pin: GPIO3
+  - platform: ledc
+    id: face_light_pwm
+    pin: GPIO9
 
 light:
   - platform: monochromatic
-    name: "Backlight"
-    output: backlight_output
-    id: display_backlight
-    default_transition_length: 0s
+    id: face_light
+    name: "Face backlight"
+    output: face_light_pwm
+
+sensor:
+  - platform: rotary_encoder
+    name: Knob turns
+    pin_a: GPIO40
+    pin_b: GPIO41
+
+binary_sensor:
+  - platform: gpio
+    name: Knob press
+    pin: GPIO42

@@ -1,6 +1,8 @@
+# Written for lumilang-tools' importer tests: a 480x480 ST7701S RGB panel on an ESP32-S3, wired as the
+# ESP32-4848S040 (its pin facts). Names, relays and the init bytes are made up.
 esphome:
-  name: "guition-esp32-s3-4848s040"
-  friendly_name: "4848s040"
+  name: "hall-panel-4848"
+  friendly_name: "Hall panel"
 
 esp32:
   variant: esp32s3
@@ -11,81 +13,59 @@ psram:
   mode: octal
   speed: 80MHz
 
-logger:
-
-api:
-  encryption:
-    key: !secret encryption_key
-
-ota:
-  - platform: esphome
-    password: !secret ota_password
-    on_begin: # prevent screen flickering during OTA
-      - light.turn_off:
-          id: display_backlight
-          transition_length: 0s
-      - lambda: "id(display_backlight).loop();"
-
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 
-switch:
-  - platform: gpio
-    name: Relay 1
-    pin:
-      number: GPIO40
-      inverted: true
-  - platform: gpio
-    name: Relay 2
-    pin:
-      number: GPIO2
-      inverted: true
-  - platform: gpio
-    name: Relay 3
-    pin:
-      number: GPIO1
-      inverted: true
+api:
+  encryption:
+    key: !secret api_key
 
-output:
-  - platform: ledc
-    id: backlight_output
-    pin: GPIO38
-    frequency: 150Hz
-    min_power: 0.01
-    zero_means_zero: true
+ota:
+  - platform: esphome
+    password: !secret ota_password
 
-light:
-  - platform: monochromatic
-    name: Backlight
-    id: display_backlight
-    output: backlight_output
-    restore_mode: ALWAYS_ON
-    default_transition_length: 1s
+logger:
+  level: INFO
 
+# The panel's 3-wire setup bus: clock and data only, its CS is on the display.
 spi:
-  - id: lcd_spi
+  - id: setup_bus
     clk_pin: GPIO48
     mosi_pin: GPIO47
 
 i2c:
-  id: touchscreen_bus
+  id: touch_bus
   sda: GPIO19
   scl:
     number: 45
     ignore_strapping_warning: true
 
+output:
+  - platform: ledc
+    id: lcd_backlight_pwm
+    pin: GPIO38
+    frequency: 200Hz
+
+light:
+  - platform: monochromatic
+    id: screen_light
+    name: Screen light
+    output: lcd_backlight_pwm
+    restore_mode: ALWAYS_ON
+
 display:
   - platform: st7701s
-    id: tft_display
+    id: main_screen
+    update_interval: never
+    auto_clear_enabled: false
     dimensions:
       width: 480
       height: 480
-    #    rotation: 270    #uncomment for placement with down-facing USB socket
-    spi_mode: MODE3
-    data_rate: 2MHz
     color_order: RGB
     invert_colors: False
+    spi_mode: MODE3
+    data_rate: 2MHz
     cs_pin: 39
     de_pin: 18
     hsync_pin: 16
@@ -94,28 +74,32 @@ display:
     pclk_frequency: 12MHz
     pclk_inverted: False
     hsync_pulse_width: 8
-    hsync_front_porch: 10
     hsync_back_porch: 20
+    hsync_front_porch: 10
     vsync_pulse_width: 8
-    vsync_front_porch: 10
     vsync_back_porch: 10
-    update_interval: never
-    auto_clear_enabled: False
+    vsync_front_porch: 10
+    # rotation: 90
     init_sequence:
       - 1
-      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10] # CMD2_BKSEL_BK0
-      - [0xCD, 0x00] # disable MDT flag
+      - [0x11]
+      - [0x3A, 0x55]
+      - [0x29]
     data_pins:
-      red: [11, 12, 13, 14, 0]
-      green: [8, 20, 3, 46, 9, 10]
       blue: [4, 5, 6, 7, 15]
+      green: [8, 20, 3, 46, 9, 10]
+      red: [11, 12, 13, 14, 0]
 
 touchscreen:
   - platform: gt911
-    id: tft_touch
-    display: tft_display
-#    transform:     #uncomment for placement with down-facing USB socket
-#      swap_xy: true
-#      mirror_x: true
+    id: main_touch
+    display: main_screen
+
+switch:
+  - platform: gpio
+    name: Fan relay
+    pin:
+      number: GPIO40
+      inverted: true
 
 lvgl:
