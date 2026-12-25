@@ -76,6 +76,8 @@ jobs:
       - run: node packages/lumilangcheck/test_nested_repeat.mjs
       - run: node packages/lumilangcheck/test_shapes_in_repeat.mjs
       - run: node packages/lumilangcheck/test_point_index.mjs
+      - run: node packages/lumilangcheck/test_writer_fixes.mjs
+      - run: node packages/lumilangcheck/test_shapes_size_names.mjs
       - run: node packages/lumilangcheck/test_checker_holes.mjs --mutants
       - run: node packages/lumilangcheck/test_touch.mjs
       - run: node packages/lumilangcheck/test_touch.mjs --mutants
