@@ -12,7 +12,7 @@ on a P4, not about drawing, and dropping it costs the Tab5 offer.
 - `RANK_PARAM_SPEC.bus_gate` (default true) switches the exclusion of maps on buses the probe cannot draw on; with the default every ranking is as before (the hash of `scripts/eval/dumprank.ts`) and with it false such a map is scored like any other and carries `probe_draws: false` and `drivable: false` where they hold (`test/rank_params.test.js`)
 - `p4_needs_chip_i2c` tests for a P4 chip, not for the probe's reach, so the only remaining readers of `probeDraws` in a ranking decision are the default-on `bus_gate` and the refusal of a board file on an unreachable bus
 - on the seeded holdout of the unknown-board simulation (`scripts/eval/tune.ts --sets`, seed 20261018, ideal and calibrated scans), `bus_gate: false` leaves first-correct and in-shortlist where the default has them and does not raise wrong lists beyond the 95 % Wilson interval, and the baseline's data-present view changes no board
-- `p4_needs_chip_i2c` stays true: false loses the Tab5's offer on its seven I2C parts in the simulation's Tab5 replay and turns one P4 board (elecrow_crowpanel_101_p4) from not offered to wrong in the baseline
+- `p4_needs_chip_i2c` stays true: false loses the Tab5's offer on its seven I2C parts in the simulation's Tab5 replay and turns one P4 board (elecrow_crowpanel_advanced_101_p4) from not offered to wrong in the baseline
 
 ## note
 
