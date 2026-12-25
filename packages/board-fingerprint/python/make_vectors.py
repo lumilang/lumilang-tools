@@ -1237,9 +1237,9 @@ def choose_cases():
     same = [{"id": f"twin_{x}", "config": "one", "aspects": {}, "facts": {"diag": fact(x)}} for x in (1, 2)]
     pair = [{"id": f"pair_{x}", "config": f"c{x}", "aspects": {}, "facts": {"a": fact("x" if x else "y"), "b": fact("x" if x else "y")}} for x in (0, 1)]
     cases = [
-        ("the 7-inch family: the free question with the most bits per second goes first, a photo (0.89 bits) costs 45 s and a map trial is a drive", state(family), actions),
+        ("the 7-inch family: the free question with the most bits per second goes first, a photo (0.78 bits) costs 45 s and a map trial is a drive", state(family), actions),
         ("seven inches answered: no free action reaches 0.2 bits, a map trial is the only step left", state(by_inch(7.0), taken=["diag_name"]), actions),
-        ("5.5 inches answered: the photo reading splits the three", state(by_inch(5.5), taken=["diag_name"]), actions),
+        ("5.5 inches answered: the photo reading splits the two", state(by_inch(5.5), taken=["diag_name"]), actions),
         ("a lamp trial where every backlight is the same gains nothing: no step", state(family), [a for a in actions if a["id"].startswith("lamp")]),
         ("an e-paper family has no backlight to find: the lamp is scored 0 and the diagonal is asked", state(paper), [lamp, ask("diag", 15)]),
         ("one config class left: nothing to choose", state(same), actions[:1]),
