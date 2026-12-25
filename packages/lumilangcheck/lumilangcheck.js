@@ -9,7 +9,7 @@ import { MAX_DEPTH, PLACEMENT, WRITTEN_MAX, componentOf, expand, isParamRef, val
 import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
-import { keepApplicable, pointerOfPath, pointerOf, segmentsOf } from "./fixops.js";
+import { keepApplicable, pointerOfPath, pointerOf, propertyOf, segmentsOf } from "./fixops.js";
 import { FLAG_KEYS, editDistance, nearest } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
@@ -17,8 +17,9 @@ import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf
 import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeContract } from "#data";
 import { explainTokens, schemaFor } from "./themecontract.js";
 import { unfence } from "./unfence.js";
-import { VALUE_LIMITS } from "./fvalue.js";
-import { lowerValues, oldValueForms } from "./valuesyntax.js";
+import { VALUE_LIMITS, compileValue } from "./fvalue.js";
+import { writtenFixes } from "./writtenfixes.js";
+import { lowerValues, oldValueForms, readsOf } from "./valuesyntax.js";
 import { lowerKinds } from "./lower.js";
 /** A document with every value string written in the wire form the checks read (`{doc, problems, warnings, changed, spans, alias, textReads}`: `doc` is the same object when nothing changed), for a caller that runs one check on a document's values as written. `lowerValues(doc, state = null)`: `state` tells a text key from a number. check() calls it itself. */
 export { lowerValues };
@@ -1462,7 +1463,7 @@ export function checkIds(doc, problems) {
   const fresh = (base) => freshId(base, taken ??= new Set([...(doc.layers || []).map((layer) => layer.id), ...[...walkDoc(doc)].map(([, n]) => n.id)].filter((id) => typeof id === "string")));
   for (const [path, n] of walkDoc(doc)) {
     if (!("id" in n)) {
-      if (n.on) {
+      if (isObj(n.on) ? Object.keys(n.on).length : n.on) {
         const id = fresh(typeof n.type === "string" ? n.type : "node");
         problems.push(err("schema", here(path), "this node has `on` actions and no `id`", "the panel cannot say which node sent an event", `Give it an \`id\`, such as "${id}"`,
           { fixLater: { op: "add", property: ["id"], value: id } }));
@@ -2150,7 +2151,7 @@ function pointIndexReads(shape, path, repeat, problems) {
           : `Step the copies with \`at\` or \`rotate\`, where '${name}' is the repeat's`;
       problems.push(warn("point-index", here(path, { where: path + site.suffix, property: site.property, token }),
         `this point reads '${name}', ${index ? "its own index" : "the number of points"}, not the repeat's`,
-        `every copy gets ${value} here`, fix, { ref: "UI-43" }));
+        `every copy gets ${value} here`, fix, { ref: "UI-43", ...(repeat.outer ? { data: { code: "point-index", name, repeat: repeat.path } } : {}) }));
     }
   }
 }
@@ -2160,7 +2161,7 @@ export function checkPointIndex(doc, problems) {
   const visit = (node, path, repeat, inGroup) => {
     if (!isObj(node)) return;
     if (repeat && SHAPES.includes(node.type) && Array.isArray(node.points)) pointIndexReads(node, path, repeat, problems);
-    const inner = node.type === "repeat" ? { node, outer: inGroup && !repeat } : node.type === "shapes" ? null : repeat;
+    const inner = node.type === "repeat" ? { node, path, outer: inGroup && !repeat } : node.type === "shapes" ? null : repeat;
     (Array.isArray(node.children) ? node.children : [])
       .forEach((child, position) => visit(child, `${path}/${position}`, inner, inGroup || node.type === "shapes"));
   };
@@ -2272,8 +2273,8 @@ function checkShapeClasses(doc, path, n, problems) {
   }
 }
 
-/* What a box in a shapes group that states `fill-glow`, a light, does not draw. */
-const LIGHT_DROPS = ["gradient-to", "border-width", "border-radius", ...SHADOW_KEYS];
+/* What a box in a shapes group that states `fill-glow`, a light, does not draw. A corner is not said: the light is the ellipse in its box either way. */
+const LIGHT_DROPS = ["gradient-to", "border-width", ...SHADOW_KEYS];
 
 /** A node's children that are widgets: a group draws its own. @req UI-59 */
 function widgetChildren(node) {
@@ -2338,14 +2339,101 @@ const GROUP_SIZE = { w: "width", h: "height" };
 
 /* Written group `group` with its binding `from` named `to`, and every `$`, `expr` and "{...}" under it that reads it so,
  * down to a repeat that binds `from` itself; null when a text template mixes it in (no safe rename). */
+/* A written-out point in a group's outer repeat that reads `i` or `total` means the repeat's: it reads the repeat's `as` instead,
+ * and a repeat without one is given one. The written value string is changed, token by token. @req UI-43 */
+function pointIndexFixes(written, found, state) {
+  const taken = new Set([...Object.keys(isObj(state) ? state : {}), ...exprNamesOf(written)]);
+  for (const finding of found.filter((each) => each.data?.code === "point-index")) {
+    const repeatAt = pointerOfPath(written, finding.data.repeat, []), at = pointerOfPath(written, finding.path, finding.property);
+    const repeat = repeatAt === null ? null : valueAtPointer(written, repeatAt), source = at === null ? null : valueAtPointer(written, at);
+    if (!isObj(repeat) || typeof source !== "string" || !/^\{[^{}]*\}$/.test(source)) continue;
+    let as = typeof repeat.as === "string" ? repeat.as : null;
+    if (!as) for (let number = 1; !as; number++) { const name = number === 1 ? "copy" : `copy_${number}`; if (!taken.has(name) && !taken.has(`${name}_total`)) as = name; }
+    const to = finding.data.name === "i" ? as : `${as}_total`, inner = source.slice(1, -1);
+    const renamed = scanExpr(inner, true).refs.filter((ref) => ref.name === finding.data.name && !ref.call).reduceRight((text, ref) => text.slice(0, ref.at) + to + text.slice(ref.end), inner);
+    finding.fix_ops = [...(typeof repeat.as === "string" ? [] : [{ op: "add", path: `${repeatAt}/as`, value: as }]), { op: "replace", path: at, value: `{${renamed}}` }];
+    finding.fix_safe = true;
+  }
+}
+
+/* A drag's `emit` means the value it reports, which `on.drag-end` sends on release: it moves there, where nothing else is said. @req UI-57 */
+function dragEmitFixes(written, found) {
+  for (const finding of found.filter((each) => each.data?.code === "unknown-property" && each.data.name === "emit" && /\/drag\/emit$/.test(each.path ?? ""))) {
+    const at = `/${finding.path}`, nodeAt = at.slice(0, -"/drag/emit".length), node = valueAtPointer(written, nodeAt), emit = valueAtPointer(written, at);
+    if (!isObj(node) || emit === undefined) continue;
+    const ending = isObj(node.on) ? node.on["drag-end"] : undefined;
+    if (ending !== undefined && JSON.stringify(ending) !== JSON.stringify(emit) && !(isObj(ending) && JSON.stringify(ending.emit) === JSON.stringify(emit))) continue;
+    finding.fix_ops = [...(ending !== undefined ? [] : isObj(node.on) ? [{ op: "add", path: `${nodeAt}/on/drag-end`, value: { emit } }] : [{ op: "add", path: `${nodeAt}/on`, value: { "drag-end": { emit } } }]), { op: "remove", path: at }];
+    finding.fix_safe = true;
+  }
+}
+
+/* A value written without its braces, where a plain word or number is refused anyway: a size, a position, a flag, a group's named value. It is the
+ * expression it spells when it reads only names the document declares. */
+const BARE_KEYS = new Set(["width", "height", "rotate", "hidden", "disabled", "opacity"]);
+function bareValueFixes(written, found, state) {
+  const stateNames = Object.keys(isObj(state) ? state : {});
+  /* The names a place may read: the state's, and those the groups and repeats it stands in bind. */
+  const declaredAt = (steps) => {
+    const declared = new Set(stateNames);
+    let value = written;
+    for (const step of steps) {
+      if (isObj(value) && typeof value.type === "string") {
+        if (value.type === "shapes") { declared.add("w"); declared.add("h"); }
+        if (value.type === "repeat") { declared.add("i"); declared.add("total"); if (typeof value.as === "string") { declared.add(value.as); declared.add(`${value.as}_total`); } }
+        if ((value.type === "shapes" || value.type === "repeat") && isObj(value.binding)) Object.keys(value.binding).forEach((name) => declared.add(name));
+      }
+      value = isObj(value) || Array.isArray(value) ? value[step] : undefined;
+    }
+    return declared;
+  };
+  for (const finding of found.filter((each) => each.severity === "error" && each.rule === "schema" && typeof each.path === "string")) {
+    let steps = finding.path.split("/");
+    if (steps.at(-1) === "$" && steps.at(-3) === "binding") steps = steps.slice(0, -1);   // {"$": "a + b"} reads one name; an expression is a plain binding
+    const at = `/${steps.join("/")}`, entry = valueAtPointer(written, at), value = isObj(entry) && Object.keys(entry).join() === "$" ? entry.$ : entry;
+    const place = BARE_KEYS.has(steps.at(-1)) || steps.at(-2) === "binding" || steps.at(-2) === "at" || steps.at(-3) === "points";
+    if (!place || typeof value !== "string" || value.includes("{") || !/[A-Za-z_]/.test(value)) continue;
+    const compiled = compileValue(`{${value}}`);
+    if (compiled.kind === "refused" || !compiled.ast) continue;
+    const reads = readsOf(compiled.ast), read = [...reads.num, ...reads.any, ...reads.rules], declared = declaredAt(steps.slice(0, -1));
+    if (!read.length || !read.every((name) => declared.has(name) || name.startsWith("g."))) continue;
+    finding.fix_ops = [{ op: "replace", path: at, value: `{${value}}` }];
+    finding.fix_safe = true;
+  }
+}
+
+/* A box places its children by `at` and reads no `align` or `justify`: both `center` around one child mean it at the middle, which `at` says. Any other
+ * value leaves a child's edge where `at`, which places a centre, cannot say. */
+function centredBoxFixes(written, found) {
+  for (const finding of found.filter((each) => each.rule === "kind-key" && /^a box never reads `(align|justify)`/.test(each.message))) {
+    const at = pointerOfPath(written, finding.path, []), box = at === null ? null : valueAtPointer(written, at);
+    if (!isObj(box) || box.type !== "box" || box.align !== "center" || box.justify !== "center") continue;
+    const children = Array.isArray(box.children) ? box.children : [];
+    if (children.length !== 1 || !isObj(children[0]) || "at" in children[0] || children[0].type === "repeat" || isObj(children[0].each)) continue;   // several may have meant a centred column
+    finding.fix_ops = [{ op: "remove", path: `${at}/align` }, { op: "remove", path: `${at}/justify` }, ...children.map((_, position) => ({ op: "add", path: `${at}/children/${position}/at`, value: [50, 50] }))];
+    finding.fix_safe = true;
+  }
+}
+
+/* Every name an expression of the document reads or a group binds, so a new name takes none of them. */
+function exprNamesOf(written) {
+  const names = new Set();
+  (function walkValue(value) {
+    if (typeof value === "string") { for (const [, inner] of value.matchAll(/\{([^{}]*)\}/g)) for (const ref of scanExpr(inner, true).refs) names.add(ref.name); return; }
+    if (Array.isArray(value)) return value.forEach(walkValue);
+    if (!isObj(value)) return;
+    for (const [key, each] of Object.entries(value)) { if ((key === "binding" || key === "state") && isObj(each)) Object.keys(each).forEach((name) => names.add(name)); if (key === "as" && typeof each === "string") names.add(each); walkValue(each); }
+  })(written);
+  return names;
+}
+
 function groupRenamed(group, { from, to }) {   // @req UI-31
   let whole = true;
   const rename = (src, points) => scanExpr(src, points).refs.filter((r) => r.name === from && !r.call)
     .reduceRight((text, r) => text.slice(0, r.at) + to + text.slice(r.end), src);
   const value = (v, points) => {
     if (typeof v === "string") {
-      const template = /^\{([^{}]*)\}$/.exec(v);
-      if (template) return `{${rename(template[1], points)}}`;
+      if (/^[^{}]*(\{[^{}]*\}[^{}]*)*$/.test(v)) return v.replace(/\{([^{}]*)\}/g, (_, src) => `{${rename(src, points)}}`);   // each {…} of a text is an expression
       if (v.includes("{") && v.includes(from)) whole = false;
       return v;
     }
@@ -2385,8 +2473,10 @@ export function checkShapes(doc, problems) {
           "the panel draws none of it", "Use fewer repeats, or split the group", { ref: "UI-59" }));
       }
       for (const name of Object.keys(n.binding || {}).filter((k) => isRuleName(k))) {
+        let to = `${name}_value`;
+        while (Object.hasOwn(n.binding, to)) to += "_";
         problems.push(err("shapes", here(path, { property: ["binding", name] }), `the binding '${name}' has a name expressions already use`,
-          `an expression reads the built-in '${name}', never this binding`, "Rename the binding"));
+          `an expression reads the built-in '${name}', never this binding`, `Rename the binding and what reads it, to '${to}'`, { data: { code: "rule-name-binding", from: name, to } }));
       }
       for (const name of Object.keys(isObj(n.binding) ? n.binding : {}).filter((k) => Object.hasOwn(GROUP_SIZE, k))) {   // @req UI-31
         let to = `${GROUP_SIZE[name]}_value`;
@@ -2693,7 +2783,7 @@ export function checkAt(doc, problems) {
     if (empty.length) {
       problems.push(err("shapes", here(path), `this shapes group has no ${empty.join(" and no ")}`,
         "shapes take no space, so the group is 0 px and draws nothing", empty.length > 1 ? 'Give the group width "fill" and height "fill", or millimetres' : `Give the group ${empty[0]} "fill", or millimetres`,
-        { fixLater: empty.map((axis) => ({ op: "add", property: [axis], value: "fill" })) }));
+        { fixLater: empty.map((axis) => ({ op: "add", property: [axis], value: "fill", safe: empty.length === 2 })) }));   // a group with no size at all means its parent's
     } else if (box.type === "box" && flags.every(Boolean) && hugging) {
       problems.push(warn("at", here(path), "this box sizes to its children, and they all use `at`, which takes no space",
         "the box shrinks and stacks them at its centre", "Give the box a width and a height"));
@@ -2887,13 +2977,13 @@ function checkPointsExpr(site, problems) {
   }
 }
 
-/* A `set` value, read once at the tap: nothing but state is bound there. */
+/* A `set` value, read once at the tap: state, and in a repeat its instance's `i`, `total` and `binding` names. */
 function checkSetExpr(site, problems) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems);
   for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
     problems.push(err("schema", { ...loc, token }, `this \`set\` reads '${name}', which has no value at the ${site.path === "on" ? "swipe" : "tap"}`,
-      "a `set` is computed once from the state alone", `Remove '${name}' from the expression`));
+      "it reads state, and a repeat's `i`, `total` and `binding` names", `Remove '${name}' from the expression`));
   }
 }
 
@@ -3760,14 +3850,13 @@ export function checkSetLimits(doc, problems) {
   }
 }
 
-/** A document that emits `home`, `exit` or `quit` (in any dotted part but a `nav.` one) draws the way out the system already draws; a system document may. */
+/** A document that emits the system's way out (`home`, `exit` or `quit` alone or under a system prefix) draws the way out the system already draws; a system document may. */
 export function checkSystemVerbs(doc, man, problems) {
   if (man?.kind != null && man.kind !== "app") return;
   for (const [at, trigger, action] of actionsOf(doc)) {
     if (trigger.startsWith("swipe.")) continue;   // a swipe's own rule says it
     const verb = typeof action === "string" ? action : typeof action?.emit === "string" ? action.emit : null;
-    const parts = verb?.split(".") ?? [];
-    if (parts[0] !== "nav" && parts.some((part) => SYSTEM_VERBS.has(part))) {
+    if (verb !== null && leavesTheApp(verb)) {
       problems.push(err("system-verb", at, `this ${trigger} emits \`${verb}\``, "the way out is the system's, and an app never draws one", "Remove the control, or use `nav` between your own documents"));
     }
   }
@@ -3945,6 +4034,15 @@ function paintsGround(doc, root, depth = 0) {
 
 const SWIPE_SHADOWS = { left: "back", right: "back", up: "home" };
 const SYSTEM_VERBS = new Set(["home", "exit", "quit"]);
+/* The prefixes under which a way-out verb is the system's; any other prefix names the app's own thing (`alarm.home` arms at home). */
+const SYSTEM_PREFIXES = new Set(["sys", "system", "app", "os", "panel", "screen"]);
+
+/** Whether `verb` is the system's way out: `home`, `exit` or `quit` alone, or under a system prefix (`app.exit`); never a `nav.` verb or a domain's own (`alarm.home`, `mode.home`). */
+export function leavesTheApp(verb) {
+  const parts = verb.split(".");
+  if (parts.length === 1) return SYSTEM_VERBS.has(parts[0]);
+  return SYSTEM_PREFIXES.has(parts[0]) && parts.slice(1).some((part) => SYSTEM_VERBS.has(part));
+}
 
 /** UI-53: a swipe verb is the app's, never the runtime's `sys.` nor an exit
  * (TOUCH.md 18); the schema already refuses `down` and a bound verb. A
@@ -3955,7 +4053,7 @@ export function checkSwipe(doc, problems) {
     const verb = typeof act?.emit === "string" ? act.emit : "";
     if (verb.startsWith("sys.")) {
       problems.push(err("swipe", at, `the swipe sends '${verb}', a name the panel keeps for itself`, "the document is refused", "Drop the `sys.` prefix", { ref: "UI-53" }));
-    } else if (verb.split(".").some((p) => SYSTEM_VERBS.has(p))) {
+    } else if (leavesTheApp(verb)) {
       problems.push(err("swipe", at, `the swipe sends '${verb}', which leaves the app`, "leaving is the panel's own gesture", "Use another action name", { ref: "UI-53" }));
     }
     problems.push(info("swipe", at, `this swipe replaces the panel's own ${SWIPE_SHADOWS[dir]} gesture`, "users leave through the settings sheet's Home instead", "Nothing to do if that is intended", { ref: "UI-53" }));
@@ -4926,10 +5024,20 @@ export function check(notes, opts = {}) {
   })),
     ...intoWritten(onlyWrittenOps(withFixOps(lift.doc, checkRaw(lift.doc, { ...read, textReads: low.textReads })).map((f) => unrename(unlift(f, lift.lifted), lift.renames)), low), low)
       .filter((f) => !(isObj(written) && "script" in written && f.rule === "schema" && f.where === "script"))];
-  for (const finding of found.filter((each) => each.data?.code === "group-size-name")) {   /* renamed in the forms the document is written in */
-    const at = pointerOfPath(written, finding.path, []), renamed = at === null ? null : groupRenamed(valueAtPointer(written, at), finding.data);
+  const taken = new Set([...Object.keys(isObj(state.state) ? state.state : {}), ...exprNamesOf(written)]);
+  for (const finding of found.filter((each) => each.data?.code === "group-size-name" || each.data?.code === "rule-name-binding")) {   /* renamed in the forms the document is written in */
+    while (taken.has(finding.data.to)) finding.data.to += "_";   // the new name takes no state key and nothing an expression reads
+    finding.fix = `Rename the binding and what reads it, to '${finding.data.to}'`;
+    /* a repeat's own `i` and `total` inside the group are the built-ins, which a rename would turn into the binding */
+    const at = pointerOfPath(written, finding.path, []), renamed = at === null || ["i", "total"].includes(finding.data.from) ? null : groupRenamed(valueAtPointer(written, at), finding.data);
     if (renamed) Object.assign(finding, { fix_ops: [{ op: "replace", path: at, value: renamed }], fix_safe: true });
+    taken.add(finding.data.to);
   }
+  writtenFixes(written, found);
+  pointIndexFixes(written, found, state.state);
+  dragEmitFixes(written, found);
+  bareValueFixes(written, found, state.state);
+  centredBoxFixes(written, found);
   found.push(...uptimeWarnings(low.warnings));
   /* On `written`: lowering reads a default's own params as state keys, the panel reads them as the params. */
   for (const [name, def] of Object.entries(isObj(written?.components) ? written.components : {})) if (isObj(def)) checkParamCycles(name, def, found);
@@ -4974,9 +5082,19 @@ function placeOf(pointer) {
 }
 
 /** What the panel would show as written, as findings: where the brace stops compiling, or the limit it passes. */
-const valueRefusals = (problems, lib = null) => problems.map(({ rule, pointer, what, why, fix, at, end, number }) =>
-  err(rule, lib ? here(lib, { where: `${lib} ${pointer.slice(1).replaceAll("/", ".")}` }) : { ...placeOf(pointer), ...(at === undefined ? {} : { token: { at, end: Math.max(end, at + 1) } }) }, what, why, fix,
-    { pointer, ref: "FMT-29", data: { code: rule, ...(number === undefined ? {} : { number }) } }));
+/* A value past one of the engine's sizes (fvalue.js VALUE_LIMITS) names its property and the two ways to make it smaller. */
+const OVER_SIZE = new Set(["value-length", "value-texts", "value-program"]);
+const SPLIT_VALUE = "Split it into labels shown by `hidden`, or keep the words in a state value";
+const sized = (rule, pointer, what, fix) => {
+  if (!OVER_SIZE.has(rule)) return [what, fix];
+  const key = pointer ? propertyOf(pointer) : "";
+  return [key ? what.replace(/^this value /, `\`${key}\` `) : what, SPLIT_VALUE];
+};
+const valueRefusals = (problems, lib = null) => problems.map(({ rule, pointer, what: said, why, fix: offered, at, end, number }) => {
+  const [what, fix] = sized(rule, pointer, said, offered);
+  return err(rule, lib ? here(lib, { where: `${lib} ${pointer.slice(1).replaceAll("/", ".")}` }) : { ...placeOf(pointer), ...(at === undefined ? {} : { token: { at, end: Math.max(end, at + 1) } }) }, what, why, fix,
+    { pointer, ref: "FMT-29", data: { code: rule, ...(number === undefined ? {} : { number }) } });
+});
 
 /** The names of the libraries a document's `use` takes: only those are its to refuse. */
 /** The held libraries a document can read: those its `use` names once its kinds are lowered (a `scale` takes std),

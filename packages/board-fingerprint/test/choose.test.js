@@ -11,14 +11,14 @@ const here = new URL("../", import.meta.url);
 const cases = (name) => JSON.parse(readFileSync(new URL(`vectors/${name}.json`, here), "utf8")).cases;
 const byName = (name, prefix) => cases(name).find((c) => c.name.startsWith(prefix));
 
-test("the 7-inch family reproduces the design's baseline table (section 2) and starts with the diagonal", () => {
+test("the 7-inch family less the add-on's board scores as its input note says and starts with the diagonal", () => {
   const { out } = byName("choose", "the 7-inch family");
   assert.equal(out.action, "ask_diagonal");
   const row = (id) => out.scores.find((score) => score.id.startsWith(id));
-  const table = { photo_or_silkscreen: [0.89, 2.0, 2], "draw_through_map[disp_a]": [0.66, 4.25, 5], ask_diagonal: [0.53, 2.25, 3], "touch_trial[touc_a]": [0.4, 5.0, 6], ask_resolution: [0.01, 6.25, 7] };
+  const table = { photo_or_silkscreen: [0.78, 2, 2], "draw_through_map[disp_a]": [0.59, 29 / 7, 5], ask_diagonal: [0.54, 13 / 7, 2], "touch_trial[touc_a]": [0.27, 37 / 7, 6], ask_resolution: [0.01, 37 / 7, 6] };
   for (const [id, [bits, left, worst]] of Object.entries(table)) {
     assert.equal(row(id).bits.toFixed(2), bits.toFixed(2), id);
-    assert.equal(row(id).expected_left, left, id);
+    assert.ok(Math.abs(row(id).expected_left - left) < 1e-6, id);
     assert.equal(row(id).worst, worst, id);
   }
   for (const id of ["lamp_trial", "ask_touch", "ask_tech", "ask_card_slot"]) assert.equal(row(id).bits, 0, id);

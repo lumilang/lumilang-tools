@@ -1,4 +1,4 @@
-// @req HW-40. Each importer on real public configs (test/fixtures/sources.json): what it reads, what it says it could not.
+// @req HW-40. Each importer on configs in each format's real shape (test/fixtures/sources.json): what it reads, what it says it could not.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { imp, fixture } from "./helpers.js";
@@ -49,7 +49,7 @@ test("ESPHome 4848S040: RGB pins in esp_lcd order, the 3-wire bus from spi:, tim
   assert.deepEqual(p.timing, { pclk_hz: 12000000, hsync_pulse: 8, hsync_back: 20, hsync_front: 10, vsync_pulse: 8, vsync_back: 10, vsync_front: 10, hsync_active_low: true, vsync_active_low: true, pclk_active_neg: false });
   assert.deepEqual(r.board.touch.pins, { sda: 19, scl: 45 });
   assert.equal(r.board.mcu.chip, "ESP32-S3");
-  assert.equal(r.hint.friendly_name, "4848s040");
+  assert.equal(r.hint.friendly_name, "Hall panel");
   assert.ok(r.unmapped.some((u) => u.path === "display[0].init_sequence"));
   assert.ok(r.provenance.ignored.includes("wifi") && r.provenance.ignored.includes("switch"));
 });
@@ -104,7 +104,7 @@ test("PlatformIO smartdisplay: BGR colour space with R listed first is the same 
   assert.equal(r.hint.vendor, "Sunton");
   assert.equal(r.board.mcu.flash_mb, 16);
   assert.ok(r.unmapped.some((u) => u.path.endsWith("RELAY_1")));
-  assert.ok(!JSON.stringify(r).includes("aliexpress"), "the url is never kept");
+  assert.ok(!JSON.stringify(r).includes("shop.example"), "the url is never kept");
 });
 
 test("LovyanGFX: member types give the parts, config blocks the pins", () => {
