@@ -36,7 +36,7 @@
     "controller": "GT911",
     "sda": 19,
     "scl": 20,
-    "confidence": "stated by a vendor (board file); rst/int not stated there, esp32_8048s070c gives 38/18"
+    "confidence": "stated by a third-party board file; rst/int not stated there, esp32_8048s070c gives 38/18"
    },
    "i2c": [
     {
@@ -440,7 +440,7 @@
     "controller": "FT63x6",
     "sda": 8,
     "scl": 7,
-    "confidence": "stated by a vendor (board file, platform ft63x6); the source gives the family name, FT6336 is our reading"
+    "confidence": "stated by a third-party board file (platform ft63x6); the source gives the family name, FT6336 is our reading"
    },
    "i2c": [
     {
