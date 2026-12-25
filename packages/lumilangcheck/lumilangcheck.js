@@ -9,7 +9,7 @@ import { MAX_DEPTH, PLACEMENT, WRITTEN_MAX, componentOf, expand, isParamRef, val
 import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
-import { keepApplicable, pointerOfPath, pointerOf, segmentsOf } from "./fixops.js";
+import { keepApplicable, pointerOfPath, pointerOf, propertyOf, segmentsOf } from "./fixops.js";
 import { FLAG_KEYS, editDistance, nearest } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
@@ -18,6 +18,7 @@ import { lumilangSchema, globalsData, kindKeys, motionData, routeData, themeCont
 import { explainTokens, schemaFor } from "./themecontract.js";
 import { unfence } from "./unfence.js";
 import { VALUE_LIMITS, compileValue } from "./fvalue.js";
+import { writtenFixes } from "./writtenfixes.js";
 import { lowerValues, oldValueForms, readsOf } from "./valuesyntax.js";
 import { lowerKinds } from "./lower.js";
 /** A document with every value string written in the wire form the checks read (`{doc, problems, warnings, changed, spans, alias, textReads}`: `doc` is the same object when nothing changed), for a caller that runs one check on a document's values as written. `lowerValues(doc, state = null)`: `state` tells a text key from a number. check() calls it itself. */
@@ -1462,7 +1463,7 @@ export function checkIds(doc, problems) {
   const fresh = (base) => freshId(base, taken ??= new Set([...(doc.layers || []).map((layer) => layer.id), ...[...walkDoc(doc)].map(([, n]) => n.id)].filter((id) => typeof id === "string")));
   for (const [path, n] of walkDoc(doc)) {
     if (!("id" in n)) {
-      if (n.on) {
+      if (isObj(n.on) ? Object.keys(n.on).length : n.on) {
         const id = fresh(typeof n.type === "string" ? n.type : "node");
         problems.push(err("schema", here(path), "this node has `on` actions and no `id`", "the panel cannot say which node sent an event", `Give it an \`id\`, such as "${id}"`,
           { fixLater: { op: "add", property: ["id"], value: id } }));
@@ -3849,14 +3850,13 @@ export function checkSetLimits(doc, problems) {
   }
 }
 
-/** A document that emits `home`, `exit` or `quit` (in any dotted part but a `nav.` one) draws the way out the system already draws; a system document may. */
+/** A document that emits the system's way out (`home`, `exit` or `quit` alone or under a system prefix) draws the way out the system already draws; a system document may. */
 export function checkSystemVerbs(doc, man, problems) {
   if (man?.kind != null && man.kind !== "app") return;
   for (const [at, trigger, action] of actionsOf(doc)) {
     if (trigger.startsWith("swipe.")) continue;   // a swipe's own rule says it
     const verb = typeof action === "string" ? action : typeof action?.emit === "string" ? action.emit : null;
-    const parts = verb?.split(".") ?? [];
-    if (parts[0] !== "nav" && parts.some((part) => SYSTEM_VERBS.has(part))) {
+    if (verb !== null && leavesTheApp(verb)) {
       problems.push(err("system-verb", at, `this ${trigger} emits \`${verb}\``, "the way out is the system's, and an app never draws one", "Remove the control, or use `nav` between your own documents"));
     }
   }
@@ -4034,6 +4034,15 @@ function paintsGround(doc, root, depth = 0) {
 
 const SWIPE_SHADOWS = { left: "back", right: "back", up: "home" };
 const SYSTEM_VERBS = new Set(["home", "exit", "quit"]);
+/* The prefixes under which a way-out verb is the system's; any other prefix names the app's own thing (`alarm.home` arms at home). */
+const SYSTEM_PREFIXES = new Set(["sys", "system", "app", "os", "panel", "screen"]);
+
+/** Whether `verb` is the system's way out: `home`, `exit` or `quit` alone, or under a system prefix (`app.exit`); never a `nav.` verb or a domain's own (`alarm.home`, `mode.home`). */
+export function leavesTheApp(verb) {
+  const parts = verb.split(".");
+  if (parts.length === 1) return SYSTEM_VERBS.has(parts[0]);
+  return SYSTEM_PREFIXES.has(parts[0]) && parts.slice(1).some((part) => SYSTEM_VERBS.has(part));
+}
 
 /** UI-53: a swipe verb is the app's, never the runtime's `sys.` nor an exit
  * (TOUCH.md 18); the schema already refuses `down` and a bound verb. A
@@ -4044,7 +4053,7 @@ export function checkSwipe(doc, problems) {
     const verb = typeof act?.emit === "string" ? act.emit : "";
     if (verb.startsWith("sys.")) {
       problems.push(err("swipe", at, `the swipe sends '${verb}', a name the panel keeps for itself`, "the document is refused", "Drop the `sys.` prefix", { ref: "UI-53" }));
-    } else if (verb.split(".").some((p) => SYSTEM_VERBS.has(p))) {
+    } else if (leavesTheApp(verb)) {
       problems.push(err("swipe", at, `the swipe sends '${verb}', which leaves the app`, "leaving is the panel's own gesture", "Use another action name", { ref: "UI-53" }));
     }
     problems.push(info("swipe", at, `this swipe replaces the panel's own ${SWIPE_SHADOWS[dir]} gesture`, "users leave through the settings sheet's Home instead", "Nothing to do if that is intended", { ref: "UI-53" }));
@@ -5024,6 +5033,7 @@ export function check(notes, opts = {}) {
     if (renamed) Object.assign(finding, { fix_ops: [{ op: "replace", path: at, value: renamed }], fix_safe: true });
     taken.add(finding.data.to);
   }
+  writtenFixes(written, found);
   pointIndexFixes(written, found, state.state);
   dragEmitFixes(written, found);
   bareValueFixes(written, found, state.state);
@@ -5072,9 +5082,19 @@ function placeOf(pointer) {
 }
 
 /** What the panel would show as written, as findings: where the brace stops compiling, or the limit it passes. */
-const valueRefusals = (problems, lib = null) => problems.map(({ rule, pointer, what, why, fix, at, end, number }) =>
-  err(rule, lib ? here(lib, { where: `${lib} ${pointer.slice(1).replaceAll("/", ".")}` }) : { ...placeOf(pointer), ...(at === undefined ? {} : { token: { at, end: Math.max(end, at + 1) } }) }, what, why, fix,
-    { pointer, ref: "FMT-29", data: { code: rule, ...(number === undefined ? {} : { number }) } }));
+/* A value past one of the engine's sizes (fvalue.js VALUE_LIMITS) names its property and the two ways to make it smaller. */
+const OVER_SIZE = new Set(["value-length", "value-texts", "value-program"]);
+const SPLIT_VALUE = "Split it into labels shown by `hidden`, or keep the words in a state value";
+const sized = (rule, pointer, what, fix) => {
+  if (!OVER_SIZE.has(rule)) return [what, fix];
+  const key = pointer ? propertyOf(pointer) : "";
+  return [key ? what.replace(/^this value /, `\`${key}\` `) : what, SPLIT_VALUE];
+};
+const valueRefusals = (problems, lib = null) => problems.map(({ rule, pointer, what: said, why, fix: offered, at, end, number }) => {
+  const [what, fix] = sized(rule, pointer, said, offered);
+  return err(rule, lib ? here(lib, { where: `${lib} ${pointer.slice(1).replaceAll("/", ".")}` }) : { ...placeOf(pointer), ...(at === undefined ? {} : { token: { at, end: Math.max(end, at + 1) } }) }, what, why, fix,
+    { pointer, ref: "FMT-29", data: { code: rule, ...(number === undefined ? {} : { number }) } });
+});
 
 /** The names of the libraries a document's `use` takes: only those are its to refuse. */
 /** The held libraries a document can read: those its `use` names once its kinds are lowered (a `scale` takes std),

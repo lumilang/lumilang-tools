@@ -383,7 +383,9 @@ function objectError(val, p) {
   const keys = Object.keys(val);
   const req = (p.required || []).find((k) => !(k in val));
   if (req) return ["", `\`${req}\` is missing`, `Add \`${req}\``, { code: "required", name: req }];
-  if (p.minProperties !== undefined && keys.length < p.minProperties) return ["", `this has fewer than ${p.minProperties} keys`, `Give it at least ${p.minProperties} keys`];
+  if (p.minProperties !== undefined && keys.length < p.minProperties) {
+    return keys.length ? ["", `this has fewer than ${p.minProperties} keys`, `Give it at least ${p.minProperties} keys`] : ["", "this is empty", "Remove it, or write what it holds", { code: "empty" }];
+  }
   if (p.maxProperties !== undefined && keys.length > p.maxProperties) return ["", `this has more than ${p.maxProperties} keys`, `Cut it to ${p.maxProperties} keys`];
   for (const key of keys) {
     const e = propertyError(key, val[key], p);
@@ -447,6 +449,8 @@ function walkNodes(data) {
   return out;
 }
 
+const standingIn = (error) => ({ ...error, data: { ...error.data, standIn: true } });
+
 let libDraft = null;
 
 /** A built library's schema errors, [{pointer, message}], against library.schema.json's `library`
@@ -467,7 +471,8 @@ export function schemaErrors(data, manifest = null) {
     const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesAt(data, pointer).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey, box: (pointer) => parentBox(pointer, (at) => valueAt(data, at), manifest) };
     for (const { pointer, node, schema: s, standIn: stood } of walkNodes(data)) {
       if (stood) validAt.set(pointer, Object.keys(s.properties));   /* an unknown type's keys are the stand-in kind's */
-      out.push(...nodeErrors(pointer, node, s).map((error) => explainError(error, context)));
+      /* A stand-in's keys wait for its own `type` fix: moved now, a key the real kind takes (a label's `font`) would land in `style`. */
+      out.push(...nodeErrors(pointer, node, s).map((error) => (stood ? standingIn(error) : explainError(error, context))));
     }
   } catch (e) {
     out.push(schemaError("#", ["", `the schema check stopped: ${String((e && e.message) || e)}`, "Report this document to the lumilang-tools maintainers"]));

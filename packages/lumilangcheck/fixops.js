@@ -31,6 +31,12 @@ export function pointerOfPath(doc, path, property = []) {
 /** The decoded segments of a JSON pointer, with or without the leading `#` a schema error's pointer has. */
 export const segmentsOf = (pointer) => pointer.replace(/^#/, "").split("/").slice(1).map(unescapeSegment);
 
+/** The value at a JSON pointer in `doc`, or undefined. */
+export const valueAtPointer = (doc, pointer) => segmentsOf(pointer).reduce((value, segment) => (value == null ? undefined : value[segment]), doc);
+
+/** The property a pointer ends in: its last segment that is not a list index. */
+export const propertyOf = (pointer) => segmentsOf(pointer).filter((segment) => !/^\d+$/.test(segment)).at(-1) ?? "";
+
 /** The JSON pointer of decoded segments. */
 export const pointerOf = (segments) => segments.map((segment) => `/${escapeSegment(segment)}`).join("");
 
@@ -49,9 +55,10 @@ function placesOf(doc, operation) {
   const target = holderOf(doc, segmentsOf(operation.path));
   if (!target) return null;
   const { holder, last } = target;
-  if (operation.op === "replace") return last in holder ? { target } : null;
+  const present = Array.isArray(holder) ? /^\d+$/.test(last) && Number(last) < holder.length : last in holder;
+  if (operation.op === "replace") return present ? { target } : null;
   if (operation.op === "add") return Array.isArray(holder) || last in holder ? null : { target };
-  if (operation.op === "remove") return Array.isArray(holder) || !(last in holder) ? null : { target };
+  if (operation.op === "remove") return present ? { target } : null;
   if (operation.op !== "move") return null;
   const from = holderOf(doc, segmentsOf(operation.from));
   return !from || Array.isArray(from.holder) || Array.isArray(holder) || !(from.last in from.holder) || last in holder ? null : { target, from };
@@ -66,7 +73,7 @@ export function applyOperation(doc, operation) {
   const places = placesOf(copy, operation);
   if (!places) return null;
   const { target: { holder, last }, from } = places;
-  if (operation.op === "remove") delete holder[last];
+  if (operation.op === "remove") { if (Array.isArray(holder)) holder.splice(Number(last), 1); else delete holder[last]; }
   else if (operation.op === "move") {
     const moved = from.holder[from.last];
     delete from.holder[from.last];

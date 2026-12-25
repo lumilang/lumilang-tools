@@ -89,6 +89,7 @@ jobs:
       - run: node packages/lumilangcheck/test_text_charge.mjs --mutants
       - run: node packages/lumilangcheck/test_places.mjs --mutants
       - run: node packages/lumilangcheck/test_fix.mjs --mutants
+      - run: node packages/lumilangcheck/test_written_fixes.mjs
       - run: node packages/lumilangcheck/test_margin.mjs
       - run: node packages/lumilangcheck/test_accuracy.mjs
       - run: node packages/lumilangcheck/test_scene3d.mjs
