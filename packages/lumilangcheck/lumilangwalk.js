@@ -34,6 +34,18 @@ export const indexNames = (node) => (node.type === "repeat" && typeof node.as ==
 
 const TOP = { inRepeat: false, inEach: false, inShapes: false, bindings: new Map(), shapes: new Set(), parents: [] };
 
+/** A `binding` map as scope entries: each name against the state key it reads, or null where it reads an expression. */
+const boundNames = (binding) => Object.entries(binding).map(([name, value]) => [name, isObj(value) && typeof value.$ === "string" ? value.$ : null]);
+
+/** The `binding` names an expression in `property` of `node` reads. A shapes group's own names are in scope for its
+ * `camera` and, through `walk`, for its children (UI-104: "its camera and children"); nowhere else on the group, since
+ * lumilangcheck refuses a name a group's other properties read, nor in the `binding` map that declares them. */
+export function bindingsIn(scope, node, property) {
+  const own = isObj(node) && node.type === "shapes" && property[0] === "camera" ? node.binding : null;
+  if (!isObj(own)) return scope.bindings;
+  return new Map([...scope.bindings, ...boundNames(own)]);
+}
+
 /** `[path, node, scope]` for `node` and every descendant, `path` like `root/0/2`.
  * `scope`: inside a repeat or an `each`, the repeat `binding` and `as` names in scope
  * (name -> the state key it reads, or null) and the ancestors' paths;
@@ -49,8 +61,7 @@ export function* walk(node, path = "root", scope = TOP) {
     // A repeat's own binding of a name hides the group's value by that name.
     shapes: !b ? scope.shapes : node.type === "shapes" ? new Set([...scope.shapes, ...Object.keys(b)])
       : new Set([...scope.shapes].filter((n) => !Object.hasOwn(b, n))),
-    bindings: b || idx.length ? new Map([...scope.bindings, ...idx.map((n) => [n, null]),
-      ...Object.entries(b || {}).map(([k, v]) => [k, isObj(v) && typeof v.$ === "string" ? v.$ : null])]) : scope.bindings,
+    bindings: b || idx.length ? new Map([...scope.bindings, ...idx.map((n) => [n, null]), ...boundNames(b || {})]) : scope.bindings,
     parents: [...scope.parents, path],
   };
   const kids = Array.isArray(node.children) ? node.children : [];
