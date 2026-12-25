@@ -28,9 +28,14 @@ export const MUTATIONS = [
   ["touch.js", '["hit", "rotate", "min-width", "min-height"]', "[]", "a hotspot with its own shape is a plain rectangle"],
   ["touch.json", '"min_target_mm": 6', '"min_target_mm": 5', "the floor is under 6 mm"],
   ["touch.json", '"clear_square_mm": 7', '"clear_square_mm": 6', "the clear square is under 7 mm"],
-  ["touch.js", "if (short > 0) out.push", "if (short > 1) out.push", "a neighbour a little inside the square passes"],
+  ["touch.js", "if (short > REMAINDER) reached.push", "if (short > 1) reached.push", "a neighbour a little inside the square passes"],
   ["touch.js", "length >= unit(TOUCH.min_target_mm) && ", "", "a target under the floor gets a spacing finding beside its size finding"],
-  ["touch.js", "if (across > 0 && down > 0) out.push(spacingFault", "if (false) out.push(spacingFault", "a hotspot's clear square is not checked"],
+  ["touch.js", "if (across > REMAINDER && down > REMAINDER) out.push(spacingFault", "if (false) out.push(spacingFault", "a hotspot's clear square is not checked"],
+  ["touch.js", "const REMAINDER = 1e-6;", "const REMAINDER = 0;", "a remainder of the arithmetic reads as a reach"],
+  ["touch.js", '["zone", "hit"].some(', "[].some(", "a stated grab area is judged as the drawn box"],
+  ["touch.js", "if (!align || align.value ===", "if (true || align.value ===", "a neighbour beside the square across the row counts"],
+  ["touch.js", "reached.length - 1));", "0));", "the finding hides how many more there are"],
+  ["touch.js", ".filter((key) => small[key] < square)", ".slice(0, 1)", "the fix names one of two short sides"],
   ["touch.js", "    spacingFaults(path, node, classes, dpi, out);\n", "", "touchFaults never checks the clear square"],
   ["touch.json", '"min_gap_mm": 2', '"min_gap_mm": 1', "the gap floor is under 2 mm"],
   ["lumilangcheck.js", "  checkTouch(doc, opts.manifest ?? null, problems);\n", "", "check() never asks for touch findings"],
@@ -112,7 +117,15 @@ async function suite(dir) {
   expect("6.5 mm with 0.5 mm clear on each side", spacing(touch(row("0.5mm", {}, [button("l", { width: "9mm" }), button("a", { width: "6.5mm" }), button("r", { width: "9mm" })]))), []);
   expect("7 mm touching", spacing(touch(pair(0, "7mm", "7mm"))), []);
   expect("under the floor, the size finding alone", spacing(touch(row("0.2mm", {}, [button("a", { width: "5mm" }), button("b", { width: "9mm" })]))), []);
-  expect("two 6.5 mm targets 0.2 mm apart", spacing(touch(pair("0.2mm", "6.5mm", "6.5mm"))), ["touch-spacing", "touch-spacing"]);
+  expect("two 6.5 mm targets 0.2 mm apart", spacing(touch(pair("0.2mm", "6.5mm", "6.5mm"))), ["touch-spacing"], "the worst of 2 here");
+  for (const [side, gap] of [["6.6mm", "0.2mm"], ["6.8mm", "0.1mm"]]) expect(`${side} with exactly the room it needs`, spacing(touch(pair(gap, side))), []);
+  const ten = { type: "row", gap: "0.2mm", children: Array.from({ length: 10 }, (_, index) => button(`k${index}`, { width: "6.5mm" })) };
+  expect("ten 6.5 mm keys give one finding and hide no other", touch(column([ten, button("last", { height: "3mm" })])), ["touch-gap", "touch-spacing", "touch-size"]);
+  expect("a stated grab area is the renderer's", spacing(touch(row("0.2mm", {}, [button("a", { width: "6.5mm", zone: { pad: "0.25mm" } }), button("b", { width: "9mm" })]))), []);
+  const tall = (align, height) => row("0.2mm", align ? { align } : {}, [button("a", { width: "6.5mm", height: "20mm" }), button("b", { width: "9mm", height })]);
+  expect("a short neighbour at the row's start stands beside the square", spacing(touch(tall("start", "6mm"))), []);
+  expect("a taller one at the row's start reaches it", spacing(touch(tall("start", "7mm"))), ["touch-spacing"]);
+  expect("a short neighbour centred on the row reaches it", spacing(touch(tall(null, "6mm"))), ["touch-spacing"]);
   expect("a facing margin widens the room", spacing(touch(row("0.2mm", {}, [button("a", { width: "6.5mm" }), button("b", { width: "9mm", "margin-left": "0.1mm" })]))), []);
   expect("a col measures heights", spacing(touch(column([button("a", { height: "6.5mm" }), button("b", { height: "9mm" })], { gap: "0.2mm" }))), ["touch-spacing"], "6.5 mm high");
   expect("in pixels at 167 dpi", spacing(touch(pair(1, 43, 60), MANIFEST)), ["touch-spacing"], "'b' reaches 0.16 mm (1 px)");
@@ -121,6 +134,9 @@ async function suite(dir) {
   expect("a note excuses the square", spacing(touch(row("0.2mm", {}, [button("a", { width: "6.5mm", note: "a keypad of 16 on a 1.28 inch face" }), button("b", { width: "9mm" })]))), []);
   const squared = (second) => ({ lumilang: 1, id: "t", root: { type: "box", width: 300, height: 200, children: [button("a", { at: [50, 50], width: 43, height: 43 }), button("b", { at: second, width: 50, height: 50 })] } });
   expect("a 43 px hotspot whose square a neighbour enters", spacing(touch(squared([65.5, 50]), MANIFEST)), ["touch-spacing"], "'b' reaches 0.31 mm (2 px)");
+  expect("a 43 px hotspot names both short sides", spacing(touch(squared([65.5, 50]), MANIFEST)), ["touch-spacing"], "make 'a' 7 mm wide and high");
+  const edge = { lumilang: 1, id: "t", root: { type: "box", width: 300, height: 200, children: [button("a", { at: [50, 50], width: 43, height: 43 }), button("b", { at: [69, 50], width: 68, height: 50 })] } };
+  expect("a neighbour at the square's edge", spacing(touch(edge, MANIFEST)), []);
   expect("a 43 px hotspot clear of its neighbour", spacing(touch(squared([70, 50]), MANIFEST)), []);
 
   // hotspots placed with `at`
