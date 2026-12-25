@@ -21,17 +21,17 @@ assert.deepEqual(found({ lumilang: 1, id: "n", classes: { g: { ...light, "backgr
 for (const bad of [0, 100, 0.88, 88.5, "88%"]) assert.ok(found(doc({ ...light, "fill-glow-at": bad })).includes("error schema"), `refused fill-glow-at ${JSON.stringify(bad)}`);
 
 /* what a light leaves out is named, once; a light with no colour has no near colour, as any fill */
-assert.deepEqual(found(doc({ ...light, "border-radius": 4 })), ["warning light"], "a light draws no corner");
+assert.deepEqual(found(doc({ ...light, "border-radius": 4 })), [], "a light's corner is not said: the light is the ellipse in its box either way");
 assert.deepEqual(found(doc({ ...light, "gradient-to": "accent", "border-width": 1 })), ["warning light"], "a light draws no ramp and no border, said once");
 assert.deepEqual(found(doc({ "fill-glow": 100, "fill-glow-at": 88 })), ["warning fill"], "a light with no background-color");
 assert.deepEqual(found(doc({ "background-color": "ok", "border-radius": 4 })), [], "a box with no glow keeps its corner");
 assert.deepEqual(found(doc({ "background-color": "ok", "fill-glow": 0, "border-radius": 4 })), [], "a box at fill-glow 0 is no light and keeps its corner");
-assert.deepEqual(found(doc({ "background-color": "ok", "fill-glow": 100 }, { ...ray, class: ["ray", "round"] }, { round: { "border-radius": 4 } })), ["warning light"],
-  "a corner in a second class of the light's is named too");
+assert.deepEqual(found(doc({ "background-color": "ok", "fill-glow": 100 }, { ...ray, class: ["ray", "round"] }, { round: { "border-width": 1 } })), ["warning light"],
+  "a border in a second class of the light's is named too");
 /* each dropped key is named by itself; a shadow is one: a light is soft by itself, a box's shadow would frame it */
 {
   const said = (more) => check(doc({ ...light, ...more })).filter((f) => f.rule === "light").map((f) => f.message).join(" ");
-  for (const [key, value] of [["gradient-to", "accent"], ["border-width", 1], ["border-radius", 4], ["shadow-blur", 12], ["shadow-color", "accent"], ["shadow-opacity", 80], ["shadow-x", 2], ["shadow-y", 2], ["shadow-spread", 3]]) {
+  for (const [key, value] of [["gradient-to", "accent"], ["border-width", 1], ["shadow-blur", 12], ["shadow-color", "accent"], ["shadow-opacity", 80], ["shadow-x", 2], ["shadow-y", 2], ["shadow-spread", 3]]) {
     assert.ok(said({ [key]: value }).includes(`\`${key}\``), `a light's ${key} is named`);
   }
   assert.deepEqual(found(doc({ ...light, "shadow-blur": 12, "shadow-color": "accent", "shadow-opacity": 80 })), ["warning light"], "a light's shadow is named, once");

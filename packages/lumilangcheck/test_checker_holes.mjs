@@ -82,7 +82,8 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
 // --- the way out is the system's -------------------------------------------------------------------
 {
   const emits = (verb) => mutant((doc) => { OFF_BUTTON(doc).on = { tap: verb }; });
-  for (const verb of ["home", "exit", "quit", "lamp.home"]) refusedWith(`emit '${verb}' is refused`, emits(verb), "system-verb", [`\`${verb}\``, "nav"]);
+  for (const verb of ["home", "exit", "quit", "sys.home", "app.exit"]) refusedWith(`emit '${verb}' is refused`, emits(verb), "system-verb", [`\`${verb}\``, "nav"]);
+  for (const verb of ["alarm.home", "mode.home", "lamp.home", "door.exit"]) accepted(`a domain's own verb '${verb}'`, emits(verb));
   refusedWith("emit written as an object is refused", emits({ emit: "home" }), "system-verb", ["`home`"]);
   refusedWith("a hold's emit is refused", mutant((doc) => { OFF_BUTTON(doc).on = { hold: "quit" }; }), "system-verb", ["`quit`"]);
   accepted("a verb that only contains the word", emits("homepage.open"));

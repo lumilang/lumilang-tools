@@ -14,4 +14,10 @@ assert.ok(findings(doc({ type: "button", id: "up", text: "+", on: { tap: step, r
 for (const type of ["box", "row", "col"]) {   // only a button runs the held run
   assert.ok(findings(doc({ type, id: "up", on: { tap: step, repeat: step } })).some((e) => e.includes(`on.repeat on a ${type}`)), `a ${type} runs no repeat`);
 }
+// A tap's set inside a repeat node reads the tapped instance's i, total and binding names (display-fleet UI-51); outside one it is refused.
+const keys = (set) => ({ lumilang: 1, id: "k", root: { type: "col", children: [{ type: "repeat", count: 3, binding: { v: { $: "vals" } }, children: [
+  { type: "box", id: "key", on: { tap: { set } } }] }] } });
+assert.deepEqual(findings(keys({ bin: "{i}", far: "{total - i + v}" })), [], "a repeated key's set reads its i, total and binding name");
+assert.ok(findings(doc({ type: "box", id: "key", on: { tap: { set: { bin: "{i}" } } } })).some((e) => e.includes("reads 'i', which has no value at the tap")),
+  "outside a repeat a set has no i");
 console.log("test_repeat: ok");

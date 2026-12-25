@@ -76,13 +76,13 @@ const POINTS_NAMES = ["i", "total", "g.uptime", "tick", "vw", "vh", "mm", "pct"]
  * whether `vw`/`vh` unit suffixes are desugared (`points`), and `units: false`
  * where a `%` or `mm` suffix is refused (`at` is percent of its box as a bare
  * number); a row without it is not yet decided per key (#3821). A `set` value is
- * read once, at the tap. */
+ * read once, at the tap, in the tapped repeat instance. */
 export const EXPR_CONTEXTS = {
   bound: { names: [], repeat: ["i", "total"], state: true, points: false },
   at: { names: [], repeat: ["i", "total"], state: true, points: false, units: false },
   points: { names: POINTS_NAMES, repeat: [], state: true, points: true },
   point_repeat: { names: [...POINTS_NAMES, "progress"], repeat: [], state: true, points: true },
-  set: { names: [], repeat: [], state: true, points: false },
+  set: { names: [], repeat: ["i", "total"], state: true, points: false },
 };
 
 // Own keys only: `toString` is not a function nor a rule name.

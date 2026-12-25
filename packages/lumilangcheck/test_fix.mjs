@@ -26,7 +26,8 @@ assert.equal(applyOperation(small, { op: "add", path: "/d", value: 5 }), null, "
 assert.equal(applyOperation(small, { op: "move", from: "/a/b", path: "/d" }), null, "move does not overwrite");
 assert.deepEqual(applyOperation(small, { op: "move", from: "/a/b", path: "/e" }), { a: { c: [1, 2] }, d: 2, e: 1 });
 assert.equal(applyOperation(small, { op: "replace", path: "/a/c/0", value: 9 }).a.c[0], 9);
-assert.equal(applyOperation(small, { op: "remove", path: "/a/c/0" }), null, "an array element is not removed: its neighbours would move");
+assert.deepEqual(applyOperation(small, { op: "remove", path: "/a/c/0" }).a.c, [2], "an array element is taken out");
+assert.equal(applyOperation(small, { op: "remove", path: "/a/c/2" }), null, "only an element that is there");
 assert.equal(applyOperation(small, { op: "frobnicate", path: "/d" }), null);
 assert.equal(applyOperation(small, { op: "replace", path: "/q/r", value: 1 }), null);
 assert.equal(applyOperations(small, [{ op: "replace", path: "/d", value: 1 }, { op: "replace", path: "/zzz", value: 1 }]), null, "one that fails fails the set");
