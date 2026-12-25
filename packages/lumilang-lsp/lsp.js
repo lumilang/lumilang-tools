@@ -7,14 +7,14 @@ import { TextDocument } from "vscode-languageserver-textdocument";
 import { getLocation, parse, parseTree } from "jsonc-parser";
 import { describe, propertiesAt } from "@lumilang/check/schemacheck";
 import { COLOUR_KEYS, resolve, rgb, themeOf } from "./colour.js";
-import { checkDiagnostics } from "./locate.js";
+import { checkDiagnostics, resolveFix } from "./locate.js";
 import { exprComplete, exprSignature, jsonExprAt } from "./expr.js";
 import { LEGEND, encode, jsonTokens, xmlTokens } from "./semantic.js";
 import { CURVES, curveDoc, richHover } from "./hover.js";
 import { references } from "./refs.js";
 import { isStyleRef, nodes, prop, range, span, val } from "./tree.js";
 import { jsonStyleActions, xmlStyleActions } from "./inline.js";
-import { convert, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt } from "./xml.js";
+import { controlKeyHint, convert, hintedFirst, elementHover, isXml, viaJson, xmlComplete, xmlDiagnose, xmlExprAt, xmlResolveFix } from "./xml.js";
 import { bodyOf, componentHover, componentNames, definitionNode, instanceAt, instanceKeys, libDefinition, paramNames, styleNames } from "./components.js";
 import { visible } from "@lumilang/check/lumilanglib";
 import { formatJson, formatXml } from "@lumilang/format";
@@ -78,10 +78,11 @@ export function complete(doc, position, c = {}) {
   const inst = instanceAt(data, loc.path.slice(0, -1), c.libs);
   if (loc.isAtPropertyKey && inst) return instanceKeys(inst[1], Object.keys(inst[2]), item);
   if (loc.isAtPropertyKey) {
-    return propertiesAt(data, parent).map((p) => ({
+    const type = loc.path.slice(0, -1).reduce((v, seg) => v?.[seg], data)?.type;
+    return hintedFirst(propertiesAt(data, parent).map((p) => ({
       label: p.name, kind: CompletionItemKind.Property, detail: p.type || undefined,
-      documentation: p.description || undefined, textEdit: edit(JSON.stringify(p.name)),
-    }));
+      documentation: p.description || undefined, textEdit: edit(JSON.stringify(p.name)), ...controlKeyHint(type, p.name),
+    })));
   }
   const key = loc.path[loc.path.length - 1];
   if (key === "param" && bodyOf(loc.path)) return paramNames(data, bodyOf(loc.path), item);
@@ -142,8 +143,11 @@ export function definition(doc, position, c = {}) {
   return node ? { uri: doc.uri, range: span(doc, node) } : null;
 }
 
+/** A diagnostic's fixes with their edits; one whose edits cannot be built here is left out. */
+export const fixesOf = (doc, d) => (d.data?.fixes || []).map((f) => (isXml(doc) ? xmlResolveFix(doc, f) : resolveFix(doc, f))).filter((f) => f?.edits.length);
+
 export function codeActions(doc, diagnostics, at) {
-  const fixes = diagnostics.flatMap((d) => (d.data?.fixes || []).map((f) => ({
+  const fixes = diagnostics.flatMap((d) => fixesOf(doc, d).map((f) => ({
     title: f.title, kind: CodeActionKind.QuickFix, diagnostics: [d], edit: { changes: { [doc.uri]: f.edits } },
   })));
   if (!at) return fixes;

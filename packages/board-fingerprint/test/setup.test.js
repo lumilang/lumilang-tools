@@ -109,7 +109,24 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
 
 test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa, out, wake and part", () => {
   for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore", "id=a wake=act.g.5.l.u.od.c", "id=a part=ina226:touch:0x41:-:5000:1:2"]) assert.equal(bs.parseLine(line).ok, true, line);
-  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense"]);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense", "colink"]);
+});
+
+test("colink is a coprocessor's UART, tx then rx, whose own pins may be reserved ones (HW-215)", () => {
+  const record = { 19: { c: "R" }, 20: { c: "R" }, 21: { c: "" } };
+  assert.equal(bs.parseLine("id=a colink=19,20", record).ok, true);
+  assert.deepEqual(bs.parseLine("id=a tsda=19 colink=21,20", record).errors, ["line.tsda:pin_reserved"]);
+  assert.deepEqual(bs.parseLine("id=a colink=19,20,21").errors, ["line.colink:value"]);
+  assert.deepEqual(bs.lineRoles({ colink: "19,20" }), [{ field: "colink", role: "colink_tx", gpio: 19, out: true }, { field: "colink", role: "colink_rx", gpio: 20, out: false }]);
+});
+
+test("light= is a light sensor on an ADC pin: six whole numbers, stored free, announced by setup_light (DEV-69)", () => {
+  const row = bs.SETUP_FIELDS.light;
+  assert.deepEqual([row.kind, row.count, row.confirm, row.cap, row.default], ["list", 6, "free", "setup_light", "-1,-1,-1,-1,-1,-1"]);
+  for (const value of ["34,2,1000000,1000000,-1,-1", "3,1,10000,-1,21,0", "18,1,10000"]) assert.equal(bs.parseLine(`id=a light=${value}`).ok, true, value);
+  for (const value of ["34,2,1000000,1000000,-1,-1,0", "34,photoresistor", "34,,2"])
+    assert.deepEqual(bs.parseLine(`id=a light=${value}`).errors, ["line.light:value"], value);
+  assert.equal(bs.normaliseLine("light=3,1,10000,-1,21,0 bsense=12:1 id=a"), "id=a bsense=12:1 light=3,1,10000,-1,21,0");
 });
 
 test("tswap_xy, tmirror_x and tmirror_y are touch-only bools the panel asks about, last in the line (HW-191)", () => {
@@ -131,18 +148,31 @@ test("bsense= takes charging, external power and a fitted cell as a GPIO read at
   assert.deepEqual(bs.lineRoles(bs.parseLine("id=a bsense=current_sign,current_sign,12:0").fields), [{ field: "bsense", role: "present", gpio: 12, out: false }]);
 });
 
-test("part= takes an INA226 with its shunt, orientation and cells, a clock and a VEML7700 with no values, one of each, and refuses the value whole on any fault (HW-172, PWR-8, DEV-43, DEV-51)", () => {
+test("part= takes an INA226 with its shunt, orientation and cells, a clock, a VEML7700 and an ICM-42607-P with no values, one of each, and refuses the value whole on any fault (HW-172, PWR-8, DEV-43, DEV-51, DEV-44)", () => {
   for (const value of ["ina226:touch:0x41:-:5000:1:2", "ina226:touch:0x40:7:100000:0:1", "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-", "pcf85063:touch:0x51:-",
     "pcf8563:touch:0x51:8", "pcf85063:touch:0x51:48,ina226:touch:0x41:48:9999999:-1:8", "veml7700:touch:0x10:-",
-    "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-,veml7700:touch:0x10:-"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
+    "ina226:touch:0x41:-:5000:1:2,rx8130:touch:0x32:-,veml7700:touch:0x10:-", "icm42670:touch:0x68:-", "veml7700:touch:0x10:-,icm42670:touch:0x69:3"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
   for (const value of ["", "ina226:touch:0x41:-", "ina226:touch:0x41:-:0:1:2", "ina226:touch:0x41:-:5000:2:2", "ina226:touch:0x41:-:5000:1:9",
     "ina219:touch:0x41:-:5000:1:2", "ina226:spi:0x41:-:5000:1:2", "ina226:touch:0x78:-:5000:1:2", "ina226:touch:0x41:49:5000:1:2",
     "ina226:touch:0x40:-:5000:1:2,ina226:touch:0x41:-:5000:1:2", "rx8130:touch:0x32:-:1", "rx8130:touch:0x32", "rx8130x:touch:0x32:-", "rx8130:touch:0x78:-",
     "rx8130:touch:0x32:-,pcf85063:touch:0x51:-", "rx8130:touch:0x32:-,rx8130:touch:0x33:-", "rx8130:touch:0x41:-,ina226:touch:0x41:-:5000:1:2",
     "ina226:touch:0x51:-:5000:1:2,pcf8563:touch:0X51:-", "veml7700:touch:0x10:-:1", "veml7700:touch:0x10", "veml7700:touch:0x10:-,veml7700:touch:0x11:-",
-    "veml7700:touch:0x32:-,rx8130:touch:0x32:-"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
+    "veml7700:touch:0x32:-,rx8130:touch:0x32:-", "icm42670:touch:0x68:-:1", "icm42670:touch:0x68:-,icm42670:touch:0x69:-",
+    "icm42670:touch:0x10:-,veml7700:touch:0x10:-"]) assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
   assert.deepEqual(bs.lineRoles(bs.parseLine("id=a part=ina226:touch:0x41:7:5000:1:2,pcf85063:touch:0x51:9").fields),
     [{ field: "part", role: "part0", gpio: 7, out: false }, { field: "part", role: "part1", gpio: 9, out: false }]);
+});
+
+test("part= names a bus of the part's own pins as sda.scl and a BMI270 as the motion sensor, refusing one pin for both lines (HW-172, DEV-44)", () => {
+  for (const value of ["veml7700:19.20:0x10:-", "bmi270:touch:0x68:-", "rx8130:touch:0x32:-,veml7700:0.48:0x32:-,bmi270:48.0:0x32:7",
+    "ina226:19.20:0x41:-:5000:1:2,pcf8563:19.20:0x51:-"]) assert.equal(bs.parseLine(`id=a part=${value}`).ok, true, value);
+  for (const value of ["veml7700:19:0x10:-", "veml7700:19.:0x10:-", "veml7700:19.19:0x10:-", "veml7700:19.49:0x10:-", "veml7700:019.20:0x10:-",
+    "veml7700:19.20.21:0x10:-", "veml7700:19.20:0x10:-,rx8130:19.20:0x10:-", "bmi270:touch:0x68:-:1", "bmi270:touch:0x68:-,bmi270:touch:0x69:-"])
+    assert.deepEqual(bs.parseLine(`id=a part=${value}`).errors, ["line.part:value"], value);
+  assert.deepEqual(bs.lineRoles(bs.parseLine("id=a part=veml7700:19.20:0x10:7").fields),
+    [{ field: "part", role: "part0", gpio: 7, out: false }, { field: "part", role: "part0_sda", gpio: 19, out: true }, { field: "part", role: "part0_scl", gpio: 20, out: true }]);
+  const pins = Object.fromEntries([...Array(49).keys()].map((gpio) => [String(gpio), { c: gpio === 20 ? "R" : "" }]));
+  assert.deepEqual(bs.parseLine("id=a part=veml7700:19.20:0x10:-", pins).errors, ["line.part:pin_reserved"]);
 });
 
 test("a composed line parses, is its own normal form, and its seal counts its bytes (HW-147)", () => {

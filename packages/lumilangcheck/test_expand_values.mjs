@@ -64,6 +64,9 @@ same(out({ flat: { root: { type: "box", id: "b", at: ["{w}", "{h}"] } } }, [{ ty
 const meter = { params: { r: 2 }, root: { type: "col", id: "m", children: [{ type: "shapes", width: 40, height: 20, binding: { mid: "{w / 2 + v}", top: { expr: "h - r" } }, children: [] }] } };
 same(out({ meter }, [{ type: "meter", id: "n" }])[0].children[0].binding, { mid: "{w / 2 + n.v}", top: { expr: "h - (2)" } }, "a group's binding reads its own w and h, a key beside them is the instance's");
 same(out({ dial: { ...dial, root: { ...dial.root, binding: { half: "{h / 2}" } } } }, [{ type: "dial", id: "d" }])[0].binding, { half: "{h / 2}" }, "and so does a group that is the root");
+const drum = { params: { shows: null }, root: { type: "shapes", id: "s", binding: { v: { expr: "shows * 2" } }, children: [] } };
+same(out({ drum }, [{ type: "drum", id: "r", shows: "{room}" }, { type: "drum", id: "q", shows: "{a ? b : c}" }]).map((s) => s.binding.v.expr), ["room * 2", "(a ? b : c) * 2"],
+  "a value string passed in is read in a binding's expression, as the panel reads it");
 
 // a param that is "" leaves its key unstated: the default, or what the caller passed
 const tinted = { params: { tint: "" }, root: { type: "box", id: "t", "border-color": { param: "tint" }, children: [{ type: "label", text: "x", style: { color: { param: "tint" } } }] } };

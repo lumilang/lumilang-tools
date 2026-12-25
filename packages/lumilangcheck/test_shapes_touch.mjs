@@ -17,4 +17,5 @@ assert.deepEqual(errors(doc({ width: 120, height: 120, drag: { angle: { set: "v"
 assert.ok(errors(doc({ children: [{ type: "box", width: 24, height: 24, on: { tap: { emit: "x" } } }] })).length > 0,
   "a child of the group still takes no action");
 assert.ok(errors(doc({ padding: "wide" })).length > 0, "a padding that is not a length is refused");
+assert.deepEqual(errors(doc({ width: "{v}%", height: "{v * 1mm}" })), [], "the group's size follows state, as the panel draws it");
 console.log("test_shapes_touch: ok");

@@ -2,11 +2,12 @@
  * token name the place, so no message is read. Also the one entry point that
  * checks a JSON document, which lumilang-mcp's `verify` shares. @req WEB-12 */
 import { DiagnosticSeverity } from "vscode-languageserver";
-import { parseTree, printParseErrorCode } from "jsonc-parser";
+import { applyEdits, modify, parseTree, printParseErrorCode } from "jsonc-parser";
 import { check, line } from "@lumilang/check";
 import { EXPR_FUNCS } from "@lumilang/check/lumiexpr";
 import { VALUE_FUNCTIONS } from "@lumilang/check/fvalue";
 import { propertiesAt } from "@lumilang/check/schemacheck";
+import { pointerSegs } from "./value.js";
 import { before, closest, inner, plain, prop, range, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
 const STRICT = { disallowComments: true, allowTrailingComma: false };
@@ -148,9 +149,67 @@ function located(c, f) {
   return f.property?.length ? inProperty(c, f, target) : { range: home(c.doc, target) };
 }
 
+const valueAt = (root, segs) => segs.reduce((v, seg) => v?.[seg], root);
+
+/** The checker's RFC 6902 operations as edits: applied in turn to the text, then the changed stretch replaces the old one.
+ * Built when an action is asked for, not with the diagnostic: it parses the whole text. */
+export function opsEdits(doc, ops) {
+  const old = doc.getText();
+  let text = old, json;
+  try { json = JSON.parse(old); } catch { return null; }
+  const set = (segs, value, insert = false) => {
+    const parent = valueAt(json, segs.slice(0, -1));
+    const last = segs.at(-1) === "-" ? -1 : segs.at(-1);
+    const intoList = insert && Array.isArray(parent);
+    text = applyEdits(text, modify(text, segs.slice(0, -1).concat([last]), value, { formattingOptions: { insertSpaces: true, tabSize: 2 }, isArrayInsertion: intoList }));
+    if (value === undefined) Array.isArray(parent) ? parent.splice(last, 1) : delete parent[last];
+    else if (intoList) parent.splice(last === -1 ? parent.length : last, 0, value);
+    else parent[last] = value;
+  };
+  try {
+    for (const operation of ops) {
+      const segs = pointerSegs(operation.path);
+      if (operation.op === "replace" || operation.op === "add") set(segs, operation.value, operation.op === "add");
+      else if (operation.op === "remove") set(segs, undefined);
+      else if (operation.op === "move") { const from = pointerSegs(operation.from); const value = valueAt(json, from); set(from, undefined); set(segs, value, true); }
+      else return null;
+    }
+  } catch { return null; }
+  let start = 0, endOld = old.length, endNew = text.length;
+  while (start < endOld && start < endNew && old[start] === text[start]) start++;
+  while (endOld > start && endNew > start && old[endOld - 1] === text[endNew - 1]) { endOld--; endNew--; }
+  if (start === endOld && start === endNew) return null;
+  /* widened to whole words and their quotes, so a changed name is one token an XML document can carry over */
+  while (start > 0 && /[\w.#-]/.test(old[start - 1])) start--;
+  while (endOld < old.length && /[\w.#-]/.test(old[endOld])) { endOld++; endNew++; }
+  if (old[start - 1] === '"' && old[endOld] === '"' && !old.slice(start, endOld).includes('"')) { start--; endOld++; endNew++; }
+  return [{ range: range(doc, start, endOld), newText: text.slice(start, endNew) }];
+}
+
+/** A fix with its edits: one the checker gave as operations gets them now. */
+export const resolveFix = (doc, fix) => (fix.edits ? fix : { ...fix, edits: opsEdits(doc, fix.ops) ?? [] });
+
+const QUOTED = /`([^`]+)`|"([^"]+)"|'([^']+)'/g;
+const quoted = (text) => [...text.matchAll(QUOTED)].map((m) => m[1] ?? m[2] ?? m[3]);
+/* The words a fix offers in place of the one the diagnostic covers: the one of "Did you mean 'humidity'?", or each colour a
+ * colour refusal names ("Use "fg" ... or "#ffffff""). Other fixes quote keys and roles beside the word, never a replacement. */
+function wordFixes(doc, f, at) {
+  const meant = /^Did you mean [`'"]([#\w.-]+)[`'"]\?$/.exec(f.fix ?? "");
+  const colours = /is not a colour/.test(f.message) ? [...(f.fix ?? "").matchAll(/"([#\w-]+)"/g)].map((m) => m[1]) : [];
+  if (!at || (!meant && !colours.length)) return [];
+  const covered = doc.getText(at);
+  const bare = covered.replace(/^"(.*)"$/, "$1");
+  if (!quoted(f.message).includes(bare)) return [];
+  const words = [...new Set(meant ? [meant[1]] : colours)].filter((word) => word !== bare);
+  return words.map((word) => ({ title: `Change to "${word}"`, safe: words.length === 1 && f.fix_safe === true, edits: [{ range: at, newText: covered.startsWith('"') ? JSON.stringify(word) : word }] }));
+}
+
 /** One finding as an LSP diagnostic; one that names nothing has no range, and lsp.js sends it as `lumilang/unlocated`. */
 export function diagnostic(doc, tree, data, f) {
   const found = located({ doc, tree, data }, f);
+  if (!found.fixes?.length) {
+    found.fixes = f.fix_ops?.length ? [{ title: f.fix || "Apply the checker's fix", safe: f.fix_safe === true, ops: f.fix_ops }] : wordFixes(doc, f, found.range);
+  }
   return {
     range: found.range, message: found.message ?? (found.range ? said(f.message, f.fix) : line(f)), relatedInformation: found.related,
     severity: f.severity === "warning" ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,

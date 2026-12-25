@@ -221,6 +221,14 @@ same(oldValueForms({ root: { type: "label", text: ["a", "b"], children: [] } }).
 same(errors(wrap({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" })), [], "a slider read by a brace reads and writes no key");
 same(oldValueForms({ id: "x", title: { $: "k" } }), [], "what is no node or look is not a value");
 
+// --- a refusal says what the author wrote wrong, wherever in the expression it stands --------------------------------------
+const refusal = (v) => compileValue(v, {}).error ?? null;
+same(refusal("{fixed(temp 1)}").fix, "Separate the arguments with a comma: fixed(a, b)", "two values side by side in a call want a comma");
+same(refusal("{map(a b c d e)}").fix, "Separate the arguments with a comma: map(a, b, c, d, e)", "named for every argument");
+for (const v of ["{fixed(temp}", "{fixed(temp"]) ok(!/comma/.test(refusal(v).fix), `a call cut short is no missing comma: ${v}`);
+for (const v of ["{a and b}", "{max(a and b, 1)}", "{(a and b)}", "{a or b ? 1 : 2}"]) same(refusal(v).code, "value-logic", `\`and\`, \`or\`, \`not\` are named wherever they stand: ${v}`);
+same([refusal("{level %").code, refusal("{level %").at], ["value-unclosed", 0], "a brace never closed is marked on the brace");
+
 // --- how a string is lowered ---------------------------------------------------------------------------------
 const lowered = (node, st = state) => lowerValues(wrap(node), st).doc.root.children[0];
 same(lowered({ type: "label", id: "a", text: "{temp}" }).text, { $: "temp" }, "a lone key is a key");
@@ -228,7 +236,8 @@ same(lowered({ type: "label", id: "a", text: "Temp {temp} {mode}" }).text.at(-1)
 same(lowered({ type: "box", id: "a", width: "{level * 2 + on}", height: 10 }).width, { expr: "level + on" }, "an expression is its names");
 same(lowered({ type: "box", id: "a", width: 10, height: 10, class: "{level > 3 ? 'lit' : 'dim'}" }).class, { expr: "level", then: "lit", else: "dim" }, "a pick is its condition and its branches");
 same(lowered({ type: "box", id: "a", width: 10, height: 10, hidden: "{mode == 'heat'}" }).hidden, { expr: "0" }, "a text key compared is read as text");
-same(lowered({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" }).value, { expr: "level" }, "a value beside a slider is no key it writes");
+same(lowered({ type: "slider", id: "s", width: 60, height: 8, value: "{level}" }).value, { $: "level" }, "a lone key beside a slider is that key, as the engine's binding_key() reads it");
+same(errors(wrap({ type: "toggle", id: "t", value: "{on}" })), [], "and a toggle's value of one key is accepted");
 
 // --- a text lowers to the size the panel holds it at: its bytes, 64 a key, 20 any other expression, at most 129, one brace alone 64 ------------------
 for (const [text, bytes] of [["{temp}", 64], ["Temp {temp} \u00b0C", 1 + 5 + 64 + 6 + 1], ["Temp {fixed(temp, 1)} C", 28], ["{temp + 1}", 64], ["Batt {level * 10}%", 1 + 5 + 20 + 1], ["{temp}{mode}", 129], ["{mode == 'heat' ? 'On' : 'Off'}", 64], ["a {mode == 'heat' ? 'On' : 'Off'} b", 1 + 2 + 20 + 2],
@@ -327,6 +336,25 @@ same(lowerValues(label("{on ? 'A' : 'B'}"), state).doc.root.children[0].text, { 
 const keyOnly = errors(wrap({ type: "toggle", id: "t", value: "{on == 1}" }));
 same(keyOnly.map((f) => f.data?.code), ["bare-expr"], "a toggle takes a key, not a calculation");
 ok(!/then|else|`\$`|expr/.test(`${keyOnly[0].message} ${keyOnly[0].fix}`), `and the refusal names no object form: ${keyOnly[0].message}. ${keyOnly[0].fix}`);
+
+// --- a colour computed from the state ---------------------------------------------------------------------------
+same(compileValue("{ramp(hour, 6, 'fg', 12, #6fb4e8)}").names, ["hour"], "a ramp reads its place");
+same(evalValue(compileValue("{mix('fg', #ffffff, 0)}"), { token: (name) => (name === "fg" ? 0x102030 : 0) }).num, 0x102030, "a quoted token is its colour");
+same(refused("{mix(#fff, #000000, 1)}").code, "value-color", "three digits are no colour");
+same(refused("{ramp(hour, 6, #000000, 12)}").code, "value-arity", "a stop has a place and a colour");
+same(refused("{ramp(hour, 12, #000000, 6, #ffffff)}").code, "value-ramp", "stops written as numbers rise");
+same(compileValue("{ramp(hour, 6, #000000, 6, #ffffff, hour, #102030, 0, #ffffff)}").names, ["hour"], "equal stops, and a stop that reads the state, pass");
+const errorsIn = (doc, more = {}) => check(doc, { state: { ...state, ...more } }).filter((f) => f.severity === "error").map((f) => f.message);
+same(errorsIn({ ...wrap({ type: "box", id: "a", class: "sky", width: 10, height: 10 }), classes: { sky: { "background-color": "{ramp(level, 0, #081021, 12, #6fb4e8)}", "gradient-to": "{mix('accent', #ffffff, level)}" } } }), [], "a class's colours follow the state");
+
+// --- a parameter is a value of its own, and a size class's ease stands in place of the node's ------------------------
+const many = Array.from({ length: 6 }, (_, index) => `/k${index}`).join("+"), more = many.replaceAll("k", "j");
+const passed = { meter: { params: { v: 0 }, root: { type: "shapes", width: 20, height: 20, binding: { level: "{v}" }, children: [{ type: "box", width: 2, height: 2, hidden: "{level}" }] } },
+  sum: { params: { a: `{${many}}`, b: `{${more}}` }, root: { type: "box", children: [{ type: "meter", id: "m", v: "{a*a+b*b+a*b+a*2+b*3+a*4+b*5}" }] } } };
+same(errorsIn({ ...wrap({ type: "sum", id: "s" }), components: passed }, Object.fromEntries([..."kj"].flatMap((letter) => Array.from({ length: 6 }, (_, index) => [`${letter}${index}`, 1])))), [], "a parameter's keys and length are its own, not those of the value that reads it");
+const glide = (value) => [50, { expr: value, ease: { duration: 200 } }];
+const eased = Array.from({ length: 10 }, (_, index) => ({ type: "box", id: `e${index}`, width: 5, height: 5, at: glide("level"), when: { wide: { at: glide("level + 1") } } }));
+same(errorsIn(wrap({ type: "box", id: "a", width: "fill", height: "fill", children: eased })), [], "ten eased places with one more for a wide panel are ten eased values");
 
 // --- a document with a script ----------------------------------------------------------------------------------
 const scripted = check({ ...wrap({ type: "box", id: "a", width: 10, height: 10 }), script: "x = 1" }, { state });

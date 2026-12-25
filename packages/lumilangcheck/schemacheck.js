@@ -16,7 +16,7 @@
 // on which of `Draft07`/`default.Draft07` exists. A namespace import
 // captures whichever shape is real either way; the fallback below picks it.
 import * as jsonSchemaLibrary from "json-schema-library";
-import { explainError, parentBox } from "./lumilangwords.js";
+import { entryFor, explainError, nearest, parentBox } from "./lumilangwords.js";
 
 const Draft07 = jsonSchemaLibrary.Draft07 || jsonSchemaLibrary.default.Draft07;
 
@@ -330,7 +330,28 @@ function altError(val, alts, anyOf) {
   if (ok === 1 || (anyOf && ok > 1)) return null;
   if (ok > 1) return ["", `this reads as ${ok} different forms at once`, "Drop the keys that belong to the other forms"];
   const typed = errs.find((e, i) => e[0] || !valueError(val, alts[i], false));
-  return typed || ["", "this matches none of the forms this property takes", "Rewrite it in a form the schema lists here", undefined, { code: "form" }];
+  return typed || ["", "this matches none of the forms this property takes", `Write one of: ${formsText(alts)}`, undefined, { code: "form" }];
+}
+
+/* The shapes a property's alternatives take, as an author writes them: a list such as [0, 50], {x, y}, a number. An
+ * old read form (an object with `$` or `expr`) is never offered. */
+function formsText(alts) {
+  const shape = (b) => {
+    const r = b?.$ref ? draft.resolveRef(b) : b;
+    if (!r) return null;
+    if (r.type === "object" && r.properties) {
+      const keys = Object.keys(r.properties);
+      if (keys.includes("$") || keys.includes("expr")) return null;
+      const groups = (r.oneOf || r.anyOf || []).map((g) => g.required).filter((g) => g?.length);
+      return groups.length ? groups.map((g) => `{${g.join(", ")}}`).join(", ") : `{${keys.slice(0, 4).join(", ")}}`;
+    }
+    if (r.anyOf || r.oneOf) return (r.anyOf || r.oneOf).map(shape).filter(Boolean).join(", ");
+    if ("const" in r) return JSON.stringify(r.const);
+    if (r.enum) return r.enum.slice(0, 6).map((e) => JSON.stringify(e)).join(", ");
+    if (r.type === "array") return `a list of ${r.minItems === r.maxItems && r.minItems ? r.minItems : "several"}, such as [${Array.from({ length: Math.min(r.minItems || 1, 3) }, (_, n) => n * 50).join(", ")}]`;
+    return r.type ? a([].concat(r.type)[0]) : null;
+  };
+  return [...new Set(alts.map(shape).filter(Boolean))].join("; ") || "the form its description gives";
 }
 
 function scalarError(val, p) {
@@ -386,10 +407,27 @@ function propertyError(key, v, p) {
  * (see the comment above `step()`). Walked rather than recursed through the
  * schema, so a half-typed document (a node with no `t` yet) still gets
  * everything above it checked instead of aborting the whole pass. */
+/* The kind a node of unknown `type` is checked as, so its keys and its children are still checked in the same run: the
+ * one written-words.json or a near word names, else a box. Its own `type` is refused as before. */
+function standIn(node, components) {
+  if (typeOf(node) !== "object" || typeof node.type !== "string" || Object.hasOwn(components, node.type)) return null;
+  const defs = draft.rootSchema.$defs;
+  if (defs[`node_${node.type}`]) return null;
+  const named = entryFor("type", node.type)?.replace ?? nearest(node.type, Object.keys(defs).filter((k) => k.startsWith("node_")).map((k) => k.slice(5)));
+  return typeof named === "string" && defs[`node_${named}`] ? named : "box";
+}
+
 function walkNodes(data) {
   const out = [];
+  const components = data?.components && typeof data.components === "object" ? data.components : {};
   const visit = (node, pointer, s) => {
     out.push({ pointer, node, schema: s });
+    /* the schema an unknown type resolves to names only `type`; a shape's kind (`path`, `circle`) resolves to its own */
+    const named = Object.keys(s?.properties ?? {}).some((key) => key !== "type") ? null : standIn(node, components);
+    if (named) {
+      s = draft.rootSchema.$defs[`node_${named}`];
+      out.push({ pointer, node: { ...node, type: named }, schema: { ...s, required: [] }, standIn: true });   /* its keys checked, and named, as that kind's */
+    }
     if (typeOf(node) !== "object") return;
     if (Array.isArray(node.children)) {
       node.children.forEach((c, i) => visit(c, `${pointer}/children/${i}`, step(s, node, `children/${i}`, c)));
@@ -427,7 +465,10 @@ export function schemaErrors(data, manifest = null) {
   try {
     const validAt = new Map();   // a node refused for several keys is asked once
     const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesAt(data, pointer).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey, box: (pointer) => parentBox(pointer, (at) => valueAt(data, at), manifest) };
-    for (const { pointer, node, schema: s } of walkNodes(data)) out.push(...nodeErrors(pointer, node, s).map((error) => explainError(error, context)));
+    for (const { pointer, node, schema: s, standIn: stood } of walkNodes(data)) {
+      if (stood) validAt.set(pointer, Object.keys(s.properties));   /* an unknown type's keys are the stand-in kind's */
+      out.push(...nodeErrors(pointer, node, s).map((error) => explainError(error, context)));
+    }
   } catch (e) {
     out.push(schemaError("#", ["", `the schema check stopped: ${String((e && e.message) || e)}`, "Report this document to the lumilang-tools maintainers"]));
   }

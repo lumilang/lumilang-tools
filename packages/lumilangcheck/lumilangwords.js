@@ -254,6 +254,9 @@ function patchFromEntry(entry, { key, valid, styleKeys, kinds, parent, inNode, o
   }
   const fallback = say ? { fix: say, safe: false } : renameFallback(entry.rename, { kinds, parent }) ?? setFallback(entry.moveTo, parent);
   if (entry.rename) return valid.has(entry.rename) && !has(parent, entry.rename) ? { fix: `Write ${code(entry.rename)}`, safe, rename: entry.rename } : fallback;
+  if (entry.moveTo?.[0] === "style" && inNode && styleKeys.has(entry.moveTo[1]) && !has(parent, entry.moveTo[1]) && !(isObject(parent.style) && has(parent.style, entry.moveTo[1]))) {   /* paint goes on the node (paintonnode) */
+    return { fix: `Write ${code(entry.moveTo[1])}`, safe, rename: entry.moveTo[1] };
+  }
   if (entry.moveTo) {
     const [container, name] = entry.moveTo, holder = parent[container];
     const roomIn = holder === undefined || (isObject(holder) && !has(holder, name));
@@ -324,13 +327,13 @@ function formPatch({ key, value, segments, box }) {
     if (SIZE_KEYS.has(key)) {
       const word = entryFor("size", value.replace(/\(.*$/, ""));
       if (word) return { what: `${quoted(value)} is not a size`, fix: word.replace === undefined ? word.use : `Write ${quoted(word.replace)}`, replace: word.replace, safe: word.safe === true };
-      if (/[?<>*+()]/.test(value)) return { what: `${quoted(value)} is not a size`, fix: `Write {"expr": ${quoted(value)}} for a size that follows state`, replace: { expr: value } };
+      if (/[?<>*+()]/.test(value)) return { what: `${quoted(value)} is not a size`, fix: `Write ${quoted(`{${value}}`)} for a size that follows state`, replace: `{${value}}` };
     }
     if (/\s/.test(value.trim()) && !/[?<>*+()]/.test(value)) return { what: `${quoted(value)} is not one length`, fix: key === "padding" ? "Write one length: padding is the same on every side" : "Write one length, such as \"2mm\"" };
   }
   if (typeof value === "number" && FLAG_KEYS.has(key)) return { what: `${value} is a number, and ${FLAG_WHY}`, fix: "Write true or false, or a value string such as {x == 1}" };
   if (isObject(value) && ("$" in value || "expr" in value)) {
-    if (COLOUR_KEY.test(key)) return { what: "a colour cannot follow state here", fix: "Make two classes and pick one: \"class\": [\"a\", {\"$\": \"on\", \"then\": \"b\"}]" };
+    if (COLOUR_KEY.test(key)) return { what: "a colour cannot follow state here", fix: "Pick a class by state: \"class\": [\"dot\", \"{on ? 'lit' : ''}\"]" };
     return { what: `\`${key}\` takes a fixed value, not state`, fix: "Write the value itself: this key does not read state" };
   }
   return null;
@@ -436,13 +439,13 @@ function requiredPatch({ key, value, name, segments }) {
   const parent = segments.at(-2);
   if (name === "$" && key === "emit") return { what: "`emit` takes a verb string, not an object", fix: "Write the verb alone: \"emit\": \"lamp.off\"; values travel as state" };
   if (name === "expr" && parent === "set" && typeof value.$ === "string" && Object.keys(value).length === 1) {
-    return { what: "`set` cannot copy a state key with `$`", fix: `Write {"expr": ${quoted(value.$)}} to copy a state key`, replace: { expr: value.$ }, safe: true };
+    return { what: "`set` cannot copy a state key with `$`", fix: `Write ${quoted(`{${value.$}}`)} to copy a state key`, replace: `{${value.$}}`, safe: true };
   }
   if (name === "id" && segments.length === 0) return { what: "the document has no `id`", fix: "Add \"id\": \"my_screen\" beside \"lumilang\"", ops: [{ op: "add", path: "/id", value: "my_screen" }] };
   if (name === "$" && Object.keys(value).some((word) => ARITHMETIC.has(word))) {
     return key === "value"
-      ? { what: "a value is not computed with `mul`, `add` and the like", fix: "Bind one state key: {\"$\": \"level\"}; the server sends the computed one" }
-      : { what: "a value is not computed with `mul`, `add` and the like", fix: "Write an expression: {\"expr\": \"level * 2\"}" };
+      ? { what: "a value is not computed with `mul`, `add` and the like", fix: "Bind one state key: \"{level}\"; the server sends the computed one" }
+      : { what: "a value is not computed with `mul`, `add` and the like", fix: "Write an expression: \"{level * 2}\"" };
   }
   return null;
 }
@@ -492,6 +495,8 @@ export function explainError(error, context) {
         const outer = () => ({ node: context.valueAt(outerPointer), valid: new Set(context.valid(outerPointer)) });
         patch = keyPatch({ key: meta.name, section, valid: new Set(context.valid(parentPointer)), styleKeys: context.styleKeys, kinds: context.kinds, parent, outer, box: () => context.box?.(`${parentPointer}/at`) ?? null });
         if (patch?.moveTo && parent[patch.moveTo[0]] === undefined) patch.makeContainer = true;
+        const takes = context.valid(parentPointer).filter((name) => name !== "type");
+        if (!patch && section === "key" && takes.length && takes.length <= 16) patch = { fix: `Remove it; ${typeof parent.type === "string" ? withArticle(parent.type) : "this"} takes ${takes.map(code).join(", ")}${parent.type === "repeat" ? "; its children read the index as `i`, 0 first, and the count as `total`" : ""}` };
       }
       break;
     }

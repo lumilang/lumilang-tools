@@ -192,6 +192,66 @@
       ]
     },
     "colour": {
+      "description": "A paint colour: fixed, or computed from the state by a value such as `{mix(#081021, #6fb4e8, day)}` or `{ramp(hour, 6, #0a1428, 12, #6fb4e8)}`, and painted again when that moves. SPEC.md section 5.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        {
+          "enum": [
+            "bg",
+            "surface-1",
+            "surface-2",
+            "surface-3",
+            "outline",
+            "muted",
+            "fg",
+            "accent",
+            "on-accent",
+            "accent-container",
+            "on-accent-container",
+            "ok",
+            "warn",
+            "danger",
+            "heat",
+            "cool",
+            "water",
+            "grass",
+            "light",
+            "shade"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "expr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$": {
+              "$ref": "#/$defs/scoped_name"
+            }
+          }
+        }
+      ]
+    },
+    "fixed_colour": {
+      "description": "A colour that does not follow the state.",
       "oneOf": [
         {
           "type": "string",
@@ -397,7 +457,7 @@
       ]
     },
     "text": {
-      "description": "A string; a `$` binding (a reading - it changes in place, at once); a list of parts joined into one line (`text_list`); or a pick, `{\"$\": \"on\", \"then\": \"On\", \"else\": \"Off\"}` or with `expr` in place of `$`, as an image's `tint` is written. A label's pick fades through when the condition flips: out, the other word, back in, on the one label, over the state role (UI-66).",
+      "description": "A string; a value in braces reads the state and changes in place: \"{temp}\", \"Temp {fixed(temp, 1)} °C\", or a pick, \"{on ? 'On' : 'Off'}\". A label's pick fades through when the condition flips: out, the other word, back in, on the one label, over the state role (UI-66).",
       "oneOf": [
         {
           "type": "string",
@@ -3451,6 +3511,7 @@
           "$ref": "#/$defs/text"
         },
         "value": {
+          "description": "The position it shows: a number, or a key in braces, \"{level}\". A finger's move is reported to the server, which writes the key; for the panel to write it as the finger moves, write `bind` in place of `value`: {\"$\": \"level\", \"min\": 0, \"max\": 100}.",
           "oneOf": [
             {
               "$ref": "#/$defs/number"
@@ -3800,6 +3861,7 @@
           "$ref": "#/$defs/while"
         },
         "value": {
+          "description": "The position it shows: a number, or a key in braces, \"{level}\". A finger's move is reported to the server, which writes the key; for the panel to write it as the finger moves, write `bind` in place of `value`: {\"$\": \"level\", \"min\": 0, \"max\": 100}.",
           "oneOf": [
             {
               "$ref": "#/$defs/number"
@@ -4913,6 +4975,9 @@
         "class": {
           "$ref": "#/$defs/style_ref"
         },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
         "width": {
           "$ref": "#/$defs/size"
         },
@@ -5067,7 +5132,7 @@
       ]
     },
     "style_ref": {
-      "description": "A style by name; a list applied in order; or a condition on the state - `{\"$\": key, \"eq\": 1, \"then\": \"lit\", \"else\": \"dim\"}` - so a control can change its look when a value changes without a second node hidden behind it. The comparators are the binding's (eq/ne/gt/lt/ge/le); without one the key is tested for truth. `expr` in place of `$` tests an expression, `{\"expr\": \"level > i\", \"then\": \"lit\", \"else\": \"dim\"}` (UI-59). Either branch may be omitted, and a branch or a list entry may itself be a list or a condition, so `[\"key\", {\"$\": \"on\", \"then\": \"lit\"}]` keeps the base look and swaps one part of it.",
+      "description": "A class by name; a list applied in order; or a value string that picks one by state, \"{on ? 'lit' : 'dim'}\", so a control can change its look when a value changes without a second node hidden behind it. A list keeps the base look and swaps one part: [\"dot\", \"{on ? 'lit' : ''}\"] (an empty pick adds nothing).",
       "anyOf": [
         {
           "$ref": "#/$defs/name"
@@ -6047,10 +6112,10 @@
           "$ref": "#/$defs/inline_style"
         },
         "width": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "height": {
-          "$ref": "#/$defs/size"
+          "$ref": "#/$defs/bound_size"
         },
         "min-width": {
           "$ref": "#/$defs/limit"
@@ -7212,7 +7277,7 @@
           "const": "label"
         },
         "text": {
-          "description": "A string, a `$` binding read in place when the state changes, or a list of parts joined into one line.",
+          "description": "A string, or a value in braces read in place when the state changes: \"{temp}\", \"{fixed(temp, 1)} °C\".",
           "oneOf": [
             {
               "type": "string",
@@ -7348,7 +7413,7 @@
       "description": "An image's `tint`: a colour; a `$` binding to a state key holding one; or a condition, `{\"$\": \"on\", \"eq\": 1, \"then\": \"light\", \"else\": \"muted\"}` or with `expr` in place of `$`, as a class condition is written. A bound or conditional tint repaints in place when the state changes (UI-60).",
       "oneOf": [
         {
-          "$ref": "#/$defs/colour"
+          "$ref": "#/$defs/fixed_colour"
         },
         {
           "type": "object",
@@ -7379,10 +7444,10 @@
               "type": "number"
             },
             "then": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "else": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             }
           }
         },
@@ -7418,10 +7483,10 @@
               "type": "number"
             },
             "then": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "else": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             }
           }
         }
@@ -7615,7 +7680,7 @@
     "look_background-color": {
       "anyOf": [
         {
-          "$ref": "#/$defs/colour"
+          "$ref": "#/$defs/fixed_colour"
         },
         {
           "type": "object",
@@ -7625,10 +7690,10 @@
           ],
           "properties": {
             "to": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "from": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "duration": {
               "$ref": "#/$defs/look_duration"
@@ -7680,7 +7745,7 @@
     "look_color": {
       "anyOf": [
         {
-          "$ref": "#/$defs/colour"
+          "$ref": "#/$defs/fixed_colour"
         },
         {
           "type": "object",
@@ -7690,10 +7755,10 @@
           ],
           "properties": {
             "to": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "from": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "duration": {
               "$ref": "#/$defs/look_duration"
@@ -7709,7 +7774,7 @@
     "look_tint": {
       "anyOf": [
         {
-          "$ref": "#/$defs/colour"
+          "$ref": "#/$defs/fixed_colour"
         },
         {
           "type": "object",
@@ -7719,10 +7784,10 @@
           ],
           "properties": {
             "to": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "from": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "duration": {
               "$ref": "#/$defs/look_duration"
@@ -7738,7 +7803,7 @@
     "look_border-color": {
       "anyOf": [
         {
-          "$ref": "#/$defs/colour"
+          "$ref": "#/$defs/fixed_colour"
         },
         {
           "type": "object",
@@ -7748,10 +7813,10 @@
           ],
           "properties": {
             "to": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "from": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "duration": {
               "$ref": "#/$defs/look_duration"
@@ -7832,7 +7897,7 @@
     "look_arc-color": {
       "anyOf": [
         {
-          "$ref": "#/$defs/colour"
+          "$ref": "#/$defs/fixed_colour"
         },
         {
           "type": "object",
@@ -7842,10 +7907,10 @@
           ],
           "properties": {
             "to": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "from": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "duration": {
               "$ref": "#/$defs/look_duration"
@@ -7861,7 +7926,7 @@
     "look_track-color": {
       "anyOf": [
         {
-          "$ref": "#/$defs/colour"
+          "$ref": "#/$defs/fixed_colour"
         },
         {
           "type": "object",
@@ -7871,10 +7936,10 @@
           ],
           "properties": {
             "to": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "from": {
-              "$ref": "#/$defs/colour"
+              "$ref": "#/$defs/fixed_colour"
             },
             "duration": {
               "$ref": "#/$defs/look_duration"

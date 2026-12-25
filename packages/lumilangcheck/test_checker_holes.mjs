@@ -129,6 +129,17 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   }
 }
 
+// --- a drag event only reports: a set beside its emit is never written ----------------------------------
+{
+  const reporting = (event, action) => mutant((doc) => {
+    doc.root.children.push({ type: "box", id: "knob", width: "20mm", height: "10mm", drag: { x: { set: "level", min: 0, max: 100 } }, on: { [event]: action } });
+  });
+  for (const event of ["drag", "drag-end", "drag-cancel"]) {
+    accepted(`on.${event} with an emit`, reporting(event, { emit: "lamp.level" }));
+    refusedWith(`on.${event} with a set beside its emit is refused`, reporting(event, { emit: "lamp.level", set: { done: 1 } }), "drag", [`on.${event}`, "writes nothing", "`pressed`", "`release`", "`step`"]);
+  }
+}
+
 // --- repeat counts: schema, checker and panel agree on 0 to 255 -----------------------------------
 {
   const repeating = (count) => mutant((doc) => { doc.root.children.push({ type: "repeat", count, children: [{ type: "box", width: 3, height: 3 }] }); });
@@ -294,6 +305,8 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   accepted("a number an expression reads", strip({ x: 0 }, [boxOf("hidden", "{x * 1}")], { x: 3 }));
   accepted("a state number an expression reads through a parameter", read({ s: 1 }), { state: { s: 1 } });
   accepted("a size word for a size", strip({ w: 40 }, width, { w: "fill" }));
+  const global = { lumilang: 1, id: "m", components: { c: { params: {}, root: { type: "label", text: "Not for {/name}" } } }, root: { type: "c", id: "a" } };
+  accepted("a component's text that reads a global string, as a text outside a component does", global, { state: { name: "Wool" } });
   expect("a size word beside a number default is still said", findings(strip({ w: 40 }, width, { w: "fill" })).some((finding) => finding.data?.code === "param-default-kind"));
   expect("an error naming the parameter replaces the default's warning", !findings(strip({ w: 40 }, width, { w: "abc" })).some((finding) => finding.data?.code === "param-default-kind"));
 }

@@ -3,7 +3,7 @@
  * refuses (throws) rather than return text that parses to a different document. @req WEB-14 */
 import { lexExpr, scanExpr } from "@lumilang/check/lumiexpr";
 import { collapseWhile } from "@lumilang/check/looks";
-import { cssForm, declarations, escAttr, isObject, parseXml, SHAPES, TEXT_CONTENT, valueText, xmlToJson } from "@lumilang/xml";
+import { cssForm, declarations, escAttr, escText, isObject, pairTokens, parseXml, SHAPES, TEXT_CONTENT, valueText, xmlToJson } from "@lumilang/xml";
 
 // data, not lumilangcheck itself, which the docs page's main bundle does not carry.
 import { lumilangSchema } from "@lumilang/check/data";
@@ -198,7 +198,7 @@ function kindOf(el, parents) {
 }
 
 function pairsBody(xml, el, pad) {
-  const pairs = el.texts.flatMap((r) => r.value.split(new RegExp("[ \\t\\r\\n]+")).filter(Boolean));
+  const pairs = el.texts.flatMap((run) => pairTokens(run.value).map((pair) => escText(pair.text)));
   if (pairs.length <= PAIRS_PER_LINE) return `>${pairs.join(" ")}</${el.tag}>`;
   const rows = [];
   for (let k = 0; k < pairs.length; k += PAIRS_PER_LINE) rows.push(`${pad}  ${pairs.slice(k, k + PAIRS_PER_LINE).join(" ")}`);
