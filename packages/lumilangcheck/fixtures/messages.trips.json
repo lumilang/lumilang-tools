@@ -971,6 +971,40 @@
    }
   },
   {
+   "name": "touch spacing",
+   "rule": "touch-spacing",
+   "doc": {
+    "lumilang": 1,
+    "id": "t",
+    "root": {
+     "width": "fill",
+     "height": "fill",
+     "type": "row",
+     "gap": "0.1mm",
+     "children": [
+      {
+       "type": "button",
+       "id": "a",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "width": "6.5mm"
+      },
+      {
+       "type": "button",
+       "id": "b",
+       "text": "x",
+       "on": {
+        "tap": "t"
+       },
+       "width": "9mm"
+      }
+     ]
+    }
+   }
+  },
+  {
    "name": "touch hotspots",
    "rule": "touch-gap",
    "doc": {

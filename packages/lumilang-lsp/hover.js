@@ -224,8 +224,8 @@ function dragZoneDoc(node) {
   const drag = node.drag;
   const [w, h] = [mmOf(node.width), mmOf(node.height)];
   const side = w !== null && h !== null ? Math.min(w, h) : null;
-  const pad = drag.zone?.pad ?? (side === null ? "enough to make the shorter side 7mm (default)"
-    : `${Math.max(0, (7 - side) / 2).toFixed(1)}mm (default: the shorter side to 7mm)`);
+  const pad = drag.zone?.pad ?? (side === null ? "enough to make the shorter side 6mm (default)"
+    : `${Math.max(0, (6 - side) / 2).toFixed(1)}mm (default: the shorter side to 6mm)`);
   const out = [`**drag** slop ${drag.slop ?? "2mm (default)"}`, "", `grab area: the box plus ${pad}`];
   if ("angle" in drag || "radius" in drag) {
     const ring = drag.zone?.ring;
