@@ -225,7 +225,7 @@ ref added: elecrow_crowpanel_advance_50 GT911 on 15/16
 ref added: elecrow_crowpanel_advance_50_v11 GT911 on 15/16
 ref added: elecrow_crowpanel_advance_70 GT911 on 15/16
 ref added: elecrow_crowpanel_advance_70_v12 GT911 on 15/16
-ref added: elecrow_crowpanel_advanced_101_p4 GT911 on 45/46
+ref added: elecrow_crowpanel_101_p4 GT911 on 45/46
 ref added: elecrow_crowpanel_advanced_5_p4 GT911 on 45/46
 ref added: elecrow_crowpanel_advanced_7_p4 GT911 on 45/46
 ref added: elecrow_crowpanel_advanced_9_p4 GT911 on 45/46
