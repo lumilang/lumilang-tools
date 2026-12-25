@@ -17,12 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: lumilang/.github/actions/node@v1.1.0
         with: {node-version: '22', install: .}
-      # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the display-fleet commit upstream.json pins (HW-146);
-      # our runners' GH_PAT reads the private repository. GitHub's runners (a fork's pull request) have none: the steps that read the data wait for it.
+      # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the lumilang-firmware commit upstream.json pins (HW-146);
+      # LUMILANG_READ_TOKEN reads the private repository. A fork's pull request has none: the steps that read the data wait for it.
       - name: Generate the board data
         id: board-data
+        env: {LUMILANG_READ_TOKEN: "${{ secrets.LUMILANG_READ_TOKEN }}"}
         run: |
-          [ -n "${GH_PAT:-}" ] || { echo "no GH_PAT on this runner: the board data and the steps that read it are left out"; exit 0; }
+          [ -n "${LUMILANG_READ_TOKEN:-}" ] || { echo "no LUMILANG_READ_TOKEN: the board data and the steps that read it are left out"; exit 0; }
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet 'PyYAML>=6,<7'
           PATH="$RUNNER_TEMP/venv/bin:$PATH" npm run generate
@@ -102,4 +103,4 @@ jobs:
         run: bash test_pack.sh
       - if: steps.board-data.outputs.ready != 'true'
         uses: lumilang/.github/actions/needs-secret@v1.1.0
-        with: {name: "GH_PAT, which reads the pinned display-fleet", value: ''}
+        with: {name: "LUMILANG_READ_TOKEN, which reads the pinned lumilang-firmware", value: ''}

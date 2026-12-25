@@ -556,7 +556,7 @@
      "mosi": 32,
      "miso": 39,
      "cs": 33,
-     "confidence": "stated by a vendor (board file); the IRQ line is not used there",
+     "confidence": "pins and controller from rzeldent/platformio-espressif32-sunton esp32-2432S028R.json (e49cbfed); its interrupt line is 36, not recorded here",
      "separate_spi_bus": true
     }
    },
