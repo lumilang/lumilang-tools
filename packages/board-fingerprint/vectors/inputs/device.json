@@ -36,7 +36,7 @@
     "controller": "GT911",
     "sda": 19,
     "scl": 20,
-    "confidence": "stated by a third-party board file; rst/int not stated there, esp32_8048s070c gives 38/18"
+    "confidence": "controller and pins from rzeldent/platformio-espressif32-sunton esp32-8048S070C.json (e49cbfed), the touch variant of this module; its rst/int (38/18) are recorded by esp32_8048s070c"
    },
    "i2c": [
     {
@@ -437,10 +437,10 @@
    "mcu": "ESP32-S3",
    "touch": {
     "bus": "i2c",
-    "controller": "FT63x6",
+    "controller": "FT6336",
     "sda": 8,
     "scl": 7,
-    "confidence": "stated by a third-party board file (platform ft63x6); the source gives the family name, FT6336 is our reading"
+    "confidence": "Waveshare wiki ESP32-S3-Touch-LCD-3.5 (FT6336) and waveshareteam/ESP32-S3-Touch-LCD-3.5 283ec84c main.cpp (I2C 8/7), 08_gfx_helloworld.ino (TCA9554 0x20, LCD reset on its pin 1)"
    },
    "i2c": [
     {
@@ -449,11 +449,11 @@
      "scl": 7,
      "devices": [
       {
-       "chip": "FT63x6",
+       "chip": "FT6336",
        "role": "touch"
       },
       {
-       "chip": "PCA9554",
+       "chip": "TCA9554",
        "addr": "0x20",
        "role": "expander"
       }
@@ -465,14 +465,11 @@
    ],
    "expanders": [
     {
-     "name": "PCA9554",
-     "chip": "PCA9554",
+     "name": "TCA9554",
+     "chip": "TCA9554",
      "bus": "touch_bus",
      "addr": "0x20",
      "roles": {
-      "lcd_cs": {
-       "pin": 2
-      },
       "lcd_rst": {
        "pin": 1
       }
