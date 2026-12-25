@@ -718,6 +718,20 @@
   }
  },
  {
+  "id": "corpus:elecrow_crowpanel_advanced_101_p4",
+  "chip": "ESP32-P4",
+  "vendor": "Elecrow",
+  "name": "Elecrow CrowPanel Advanced 10.1 ESP32-P4",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "1024x600"
+  }
+ },
+ {
   "id": "corpus:elecrow_crowpanel_advanced_5_p4",
   "chip": "ESP32-P4",
   "vendor": "Elecrow",
@@ -2388,57 +2402,6 @@
   }
  },
  {
-  "id": "corpus:elecrow_crowpanel_101_p4",
-  "chip": "ESP32-P4",
-  "vendor": "Elecrow",
-  "name": "Elecrow CrowPanel Advanced 10.1 ESP32-P4",
-  "sku": null,
-  "attrs": {
-   "shape": "rect",
-   "tech": "colour",
-   "diag_in": null,
-   "touch": true,
-   "res": "1024x600"
-  },
-  "aliases": [
-   "crowpanel101"
-  ]
- },
- {
-  "id": "corpus:guition_jc4880p443",
-  "chip": "ESP32-P4",
-  "vendor": "Guition",
-  "name": "Guition JC4880P443",
-  "sku": null,
-  "attrs": {
-   "shape": "rect",
-   "tech": "colour",
-   "diag_in": null,
-   "touch": true,
-   "res": "800x480"
-  },
-  "aliases": [
-   "guition-jc4880p443"
-  ]
- },
- {
-  "id": "corpus:seeed_reterminal_d1001",
-  "chip": "ESP32-P4",
-  "vendor": "Seeed Studio",
-  "name": "Seeed reTerminal D1001",
-  "sku": null,
-  "attrs": {
-   "shape": "rect",
-   "tech": "colour",
-   "diag_in": null,
-   "touch": true,
-   "res": "1280x800"
-  },
-  "aliases": [
-   "reterminald1001"
-  ]
- },
- {
   "id": "corpus:esp_sensairshuttle",
   "chip": "ESP32-C5",
   "vendor": "Espressif",
@@ -2585,6 +2548,20 @@
   "aliases": [
    "ESP32-2432W328"
   ]
+ },
+ {
+  "id": "corpus:guition_jc4880p443",
+  "chip": "ESP32-P4",
+  "vendor": "Guition",
+  "name": "Guition JC4880P443",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "800x480"
+  }
  },
  {
   "id": "corpus:guition_jc8012p4a1_v2",
@@ -3963,6 +3940,20 @@
    "diag_in": null,
    "touch": false,
    "res": "250x128"
+  }
+ },
+ {
+  "id": "corpus:seeed_reterminal_d1001",
+  "chip": "ESP32-P4",
+  "vendor": "Seeed Studio",
+  "name": "Seeed reTerminal D1001",
+  "sku": null,
+  "attrs": {
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": null,
+   "touch": true,
+   "res": "1280x800"
   }
  },
  {

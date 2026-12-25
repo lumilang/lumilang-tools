@@ -556,7 +556,7 @@
      "mosi": 32,
      "miso": 39,
      "cs": 33,
-     "confidence": "stated by a vendor (board file); the IRQ line is not used there",
+     "confidence": "stated by a third-party board file; the IRQ line is not used there",
      "separate_spi_bus": true
     }
    },
