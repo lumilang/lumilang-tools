@@ -17,8 +17,9 @@ jobs:
       - run: python3 scripts/ci_hosted.py check  # every job on a self-hosted pool (display-fleet CI-28)
       - uses: lumilang/.github/actions/node@v1.0.0
         with: {node-version: '22', install: .}
-      # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the display-fleet commit upstream.json pins (HW-146); the runner's GH_PAT reads the private repository.
+      # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the lumilang-firmware commit upstream.json pins (HW-146); LUMILANG_READ_TOKEN reads the private repository.
       - name: Generate the board data
+        env: {LUMILANG_READ_TOKEN: "${{ secrets.LUMILANG_READ_TOKEN }}"}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet 'PyYAML>=6,<7'
