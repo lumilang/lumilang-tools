@@ -3,11 +3,22 @@
  * other fix is offered as `fix_ops` and left to a person or a tool. Deterministic: the same document gives
  * the same result, and a fixed document gives itself back. A fix whose place an earlier one moved fails to apply and is found again on the next pass. */
 import { check } from "./lumilangcheck.js";
-import { applyOperations } from "./fixops.js";
+import { applyOperations, segmentsOf } from "./fixops.js";
 
 const MAX_PASSES = 20;
 
-/** `{ doc, changes, rest }`: `doc` with every safe fix applied; `changes` each `{ rule, where, message, fix_ops }`; `rest` the findings left. */
+/* Findings by their first operation's place, deepest and furthest along a list first; list indexes compare as numbers. */
+function lastPlaceFirst(one, other) {
+  const [left, right] = [one, other].map((finding) => segmentsOf(finding.fix_ops[0].path));
+  for (let index = 0; index < Math.min(left.length, right.length); index++) {
+    if (left[index] === right[index]) continue;
+    const numeric = /^\d+$/.test(left[index]) && /^\d+$/.test(right[index]);
+    return numeric ? Number(right[index]) - Number(left[index]) : right[index] < left[index] ? -1 : 1;
+  }
+  return right.length - left.length;
+}
+
+/** `{ doc, changes, rest }`: `doc` with every safe fix applied; `changes` each `{ rule, code?, where, message, fix_ops }`; `rest` the findings left. */
 export function fixDocument(doc, opts = {}) {
   let current = doc;
   const changes = [];
@@ -15,12 +26,13 @@ export function fixDocument(doc, opts = {}) {
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     const findings = check(current, opts);
     let applied = 0;
-    for (const finding of findings.filter((f) => f.fix_safe === true && f.fix_ops?.length)) {
+    /* Last place first: a fix that takes an element out of a list then moves no pointer a later fix of the pass still needs. */
+    for (const finding of findings.filter((f) => f.fix_safe === true && f.fix_ops?.length).sort(lastPlaceFirst)) {
       const next = applyOperations(current, finding.fix_ops);
       if (next === null) continue;
       current = next;
       applied++;
-      changes.push({ rule: finding.rule, where: finding.where, message: finding.message, fix_ops: finding.fix_ops });
+      changes.push({ rule: finding.rule, ...(finding.data?.code ? { code: finding.data.code } : {}), where: finding.where, message: finding.message, fix_ops: finding.fix_ops });
     }
     const state = JSON.stringify(current);
     if (!applied || seen.has(state)) return { doc: current, changes, rest: findings };
