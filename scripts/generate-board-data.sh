@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Write the generated files of packages/board-fingerprint (display-fleet CI-42): corpus.json, library.json, firmware-drives.json, model/corpus-pins.json and vectors/*.json.
+# Write the generated files of packages/board-fingerprint (CI-42): corpus.json, library.json, firmware-drives.json, model/corpus-pins.json and vectors/*.json.
 #   scripts/generate-board-data.sh FIRMWARE_DIR   a lumilang-firmware checkout or archive holding boards/ and tools/ (its boards are the corpus)
 #   scripts/generate-board-data.sh --fetch DIR         only fetch the pinned lumilang-firmware into DIR (scripts/bump-upstream.sh)
 #   scripts/generate-board-data.sh --pinned            fetch the lumilang-firmware commit upstream.json pins (LUMILANG_READ_TOKEN reads the private repository), then as above
