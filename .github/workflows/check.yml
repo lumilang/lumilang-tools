@@ -16,6 +16,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: {fetch-depth: 0}  # the leak check reads every commit the change adds
+      # Without a secret, so a fork's pull request runs it too.
+      - name: No private host, link or wording is in a file or a commit this change adds
+        env: {BASE: "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}"}
+        run: |
+          git submodule update --init lumilang-interfaces
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --disable-pip-version-check --user 'PyYAML>=6,<7'
+          span=
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then span="--history $BASE..HEAD"; fi
+          python3 lumilang-interfaces/tools/leakcheck.py check --root . $span
       - uses: lumilang/.github/actions/node@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
         with: {node-version: '22', install: .}
       # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the lumilang-firmware commit upstream.json pins (HW-146);
