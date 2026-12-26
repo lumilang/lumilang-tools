@@ -930,7 +930,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "4mm"
+       "height": "4mm",
+       "zone": {
+        "pad": 0
+       }
       }
      ]
     }
@@ -939,40 +942,6 @@
   {
    "name": "touch gap",
    "rule": "touch-gap",
-   "doc": {
-    "lumilang": 1,
-    "id": "t",
-    "root": {
-     "width": "fill",
-     "height": "fill",
-     "type": "row",
-     "gap": "1mm",
-     "children": [
-      {
-       "type": "button",
-       "id": "a",
-       "text": "x",
-       "on": {
-        "tap": "t"
-       },
-       "width": "9mm"
-      },
-      {
-       "type": "button",
-       "id": "b",
-       "text": "x",
-       "on": {
-        "tap": "t"
-       },
-       "width": "9mm"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "name": "touch spacing",
-   "rule": "touch-spacing",
    "doc": {
     "lumilang": 1,
     "id": "t",
@@ -989,7 +958,7 @@
        "on": {
         "tap": "t"
        },
-       "width": "6.5mm"
+       "width": "9mm"
       },
       {
        "type": "button",
@@ -1065,7 +1034,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1074,7 +1046,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1083,7 +1058,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1092,7 +1070,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1101,7 +1082,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1110,7 +1094,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1119,7 +1106,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1128,7 +1118,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1137,7 +1130,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1146,7 +1142,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       },
       {
        "type": "button",
@@ -1155,7 +1154,10 @@
        "on": {
         "tap": "t"
        },
-       "height": "5mm"
+       "height": "5mm",
+       "zone": {
+        "pad": 0
+       }
       }
      ]
     }
