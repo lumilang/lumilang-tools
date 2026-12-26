@@ -16,7 +16,8 @@ open an issue to arrange it.
 - Branch from `main`, one change per pull request, titled as a full sentence.
 - CI (`check`) builds, tests and packs every pull request; `main` takes it once that passes.
 - Requirement ids in `@req <ID>` markers are entries of `requirements.yml` here
-  or in [lumilang-interfaces](https://github.com/lumilang/lumilang-interfaces).
+  or in [lumilang-interfaces](https://github.com/lumilang/lumilang-interfaces); a few
+  belong to the panel firmware's register.
 
 ## Agents
 
