@@ -14,8 +14,11 @@
 <p align="center"><a href="https://lumilang.ai">lumilang.ai</a> · <a href="https://lumilang.ai/docs/">Docs</a> · <a href="https://github.com/lumilang/lumilang-engine">Engine</a> · <strong>Tools</strong> · <a href="https://github.com/lumilang/lumilang-interfaces">Interfaces</a> · <a href="https://github.com/lumilang/lumilang-homeassistant">Home Assistant</a></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/tools-hello.png" width="320" alt="The hello document from the quick start as the engine draws it: the text Hello, panel above a wide key that says Wave back.">
+  <a href="https://lumilang.ai/gallery/#mixer"><img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/screens/mixer.webp" width="49%" alt="An audio mixer with faders and level meters for microphone, music, game and chat"></a>
+  <a href="https://lumilang.ai/gallery/#excavator"><img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/screens/excavator.webp" width="49%" alt="An excavator digging, with its reach, its depth and the load in its bucket"></a>
 </p>
+
+<p align="center">Tap a picture to try that screen in your browser.</p>
 
 > LumiLang is an early preview. The language and these tools may still change, and no package is published to npm yet.
 
@@ -96,7 +99,7 @@ refused — 1 problem(s); this document is not safe to send
 
 `npx lumilang-format --check hello.lumi.json` says whether a file is formatted, and `--write` formats it.
 `npx lumilangcheck --emit hello.lumi.json` prints the document as a panel reads it; the renderer of
-[lumilang-engine](https://github.com/lumilang/lumilang-engine) drew the picture above from that output.
+[lumilang-engine](https://github.com/lumilang/lumilang-engine) draws a picture from that output.
 
 ## Tests
 
