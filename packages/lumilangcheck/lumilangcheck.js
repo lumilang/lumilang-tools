@@ -3580,6 +3580,7 @@ function checkDragParts(path, drag, problems) {
   if (drag.pressed !== undefined && drag.pressed === drag.past) problems.push(err("drag", here(path, { property: ["drag", "past"] }), "drag.past and drag.pressed write the same key", "the two flags would overwrite each other", "Give each flag its own key"));
   checkDragRelease(path, drag, problems);
   checkDragZone(path, drag, problems);
+  checkDragGesture(path, drag, problems);
 }
 
 /* The least interval of `throttle` and `debounce`, the panel's DRAG_CLOCK_FLOOR_MS: SPEC "Change reports". @req UI-91 */
@@ -3622,7 +3623,22 @@ function checkDragRelease(path, drag, problems) {
 /* A length's millimetres, or null for device pixels: two lengths compare only in one unit. */
 const mmOf = (v) => (typeof v === "string" ? parseFloat(v) : null);
 
-/* The ring and `travel`: one spelling of the ring, on a polar drag, running outwards; travel only in relative mode, where the engine reads it. */
+/* The keys only a circled angle reads, as a knob's drag states them: none of them does anything there. */
+const ringKeys = (drag) => [["mode", drag.mode], ["zone.ring", drag.zone?.ring], ...["min-radius", "max-radius"].map((key) => [key, drag[key]]), ...["min-angle", "max-angle", "direction"].map((key) => [key, drag.angle[key]])].filter(([, value]) => value !== undefined).map(([key]) => `\`${key}\``);
+
+/* An angle part is a knob, moved by the finger's height, unless it circles or a radius part is beside it. @req UI-68 */
+function checkDragGesture(path, drag, problems) {
+  if (!isObj(drag.angle)) return;
+  const at = here(path, { property: ["drag", "angle"] });
+  const { gesture, travel } = drag.angle;
+  if (gesture === "vertical" && "radius" in drag) problems.push(err("drag", at, "drag.angle is `gesture: vertical` beside a radius part", "a vertical drag reads the finger's height alone", "Remove `gesture`, or the radius part", { ref: "UI-68" }));
+  const circles = gesture !== "vertical" && (gesture === "circle" || "radius" in drag);
+  if (circles && travel !== undefined) problems.push(err("drag", at, "drag.angle circles and has `travel`", "a circled value follows the finger's angle, so there is no distance to state", "Remove `travel`", { ref: "UI-68" }));
+  const unread = circles ? [] : ringKeys(drag);
+  if (unread.length) problems.push(warn("drag", at, `this knob states ${unread.join(", ")}`, "a knob is dragged up and down and reads none of them", "Set `gesture: circle` for an arc slider, or remove them", { ref: "UI-68" }));
+}
+
+/* The ring and `travel`: one spelling of the ring, on a polar drag, running outwards; travel of an x, y or radius part only in relative mode, where the engine reads it. */
 function checkDragZone(path, drag, problems) {
   const at = here(path, { property: ["drag"] });
   const ring = drag.zone?.ring;
@@ -3639,10 +3655,17 @@ function checkDragZone(path, drag, problems) {
       && (mmOf(inner) ?? inner) >= (mmOf(outer) ?? outer)) {
     problems.push(err("drag", at, `the ring's inner edge ${inner} is not inside its outer edge ${outer}`, "the ring is empty", "Make inner smaller than outer"));
   }
-  const absoluteMaps = { x: "the node's own width", y: "the node's own height", angle: "the finger's own angle: there is no distance to state", radius: "the finger's own distance from the centre" };
-  for (const part of DRAG_PARTS.filter((p) => drag[p]?.travel !== undefined && drag.mode !== "relative")) {
+  for (const part of DRAG_PARTS.filter((p) => drag[p]?.travel !== undefined)) checkTravel(here(path, { property: ["drag", part] }), `drag.${part}`, drag[part].travel, problems);
+  const absoluteMaps = { x: "the node's own width", y: "the node's own height", radius: "the finger's own distance from the centre" };
+  for (const part of DRAG_PARTS.filter((p) => p !== "angle" && drag[p]?.travel !== undefined && drag.mode !== "relative")) {
     problems.push(err("drag", here(path, { property: ["drag", part] }), `drag.${part} has \`travel\` and the drag is not relative`, `an absolute drag maps ${absoluteMaps[part]}`, "Set `mode: relative`, or remove `travel`"));
   }
+}
+
+/* A travel is read with no state and divides the finger's way, so it is a literal length above 0. @req UI-68 */
+function checkTravel(at, what, travel, problems) {
+  if (typeof travel === "object") problems.push(err("drag", at, `${what}'s \`travel\` is an expression`, "the panel reads a travel with no state, so it would use the default", "Write a length such as `40mm`", { ref: "UI-68" }));
+  else if (parseFloat(travel) === 0) problems.push(err("drag", at, `${what}'s \`travel\` is 0`, "no finger movement could set the value", "Write a length above 0, or remove `travel`", { ref: "UI-68" }));
 }
 
 /* `bind` is a one-part drag on the control's own axis, so a drag's limits hold it, and it replaces `value`. @req UI-57 */
@@ -3655,6 +3678,9 @@ function checkBind(path, n, scope, problems) {
   }
   if (scope.inEach || scope.inRepeat) problems.push(err("bind", at, `this \`bind\` is inside ${scope.inEach ? "an `each` list" : "a repeat"}`, "every copy would write the same key", "Use a component instance per control instead"));
   if (path.startsWith("layers/")) problems.push(err("bind", at, "this `bind` is in a layer", "the panel cannot redraw a layer as the finger moves", "Move the control to the main screen", { ref: "#715" }));
+  if ("travel" in n.bind) checkTravel(at, "`bind`", n.bind.travel, problems);
+  if (n.type !== "arc") for (const key of ["gesture", "travel"].filter((k) => k in n.bind)) problems.push(err("bind", at, `this slider's \`bind\` has \`${key}\``, "a slider is dragged along its own axis", `Remove \`${key}\``, { ref: "UI-68" }));
+  if (n.type === "arc" && "travel" in n.bind && n.bind.gesture !== "vertical") problems.push(err("bind", at, "this arc's `bind` circles and has `travel`", "a circled value follows the finger's angle, so there is no distance to state", "Set `gesture: vertical`, or remove `travel`", { ref: "UI-68" }));
   checkPartRange(at, "bind", { min: 0, max: 100, ...n.bind, set: String(n.bind.$) }, problems);
 }
 

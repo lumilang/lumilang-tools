@@ -5539,6 +5539,17 @@
           "description": "The value a release lands on; a fraction works, and a label bound to the key reads it snapped.",
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "gesture": {
+          "enum": [
+            "vertical",
+            "circle"
+          ],
+          "description": "On an `arc` only: `circle` (default), the arc's point follows the finger round it; `vertical`, the arc is a knob dragged up to raise and down to lower (UI-68)."
+        },
+        "travel": {
+          "$ref": "#/$defs/length",
+          "description": "`gesture: vertical` only: the finger height that moves the value from min to max. Default 40mm."
         }
       }
       },
@@ -5691,7 +5702,7 @@
             "clockwise",
             "counter-clockwise"
           ],
-          "description": "Where the value grows; default `clockwise`, the Coordinates' own direction."
+          "description": "`gesture: circle` only: where the value grows; default `clockwise`, the Coordinates' own direction. A knob always grows upwards."
         },
         "cyclic": {
           "type": "boolean",
@@ -5709,17 +5720,24 @@
           "$ref": "#/$defs/ease",
           "description": "The release snap and later server values sweep with it; never during the drag."
         },
+        "gesture": {
+          "enum": [
+            "vertical",
+            "circle"
+          ],
+          "description": "How a finger moves the value, from press to release. `vertical` (default): a knob, dragged up to raise and down to lower wherever the finger starts, its travel the same on every size; a press alone moves nothing. `circle`: an arc slider, whose point follows the finger round the arc. An angle beside a `radius` part always circles (UI-68)."
+        },
         "min-angle": {
           "type": "number",
-          "description": "Where the gesture range starts, in Coordinates degrees (0 at three o'clock, clockwise); it runs clockwise to max-angle. Both omitted, or equal: a full turn."
+          "description": "`gesture: circle` only: where the gesture range starts, in Coordinates degrees (0 at three o'clock, clockwise); it runs clockwise to max-angle. Both omitted, or equal: a full turn."
         },
         "max-angle": {
           "type": "number",
-          "description": "Where the gesture range ends."
+          "description": "`gesture: circle` only: where the gesture range ends."
         },
         "travel": {
           "$ref": "#/$defs/length",
-          "description": "`mode: relative` only: the arc the fingertip moves along round the centre to take the value from min to max, wherever on the knob it circles and whatever the node's size; it replaces the gesture range min-angle/max-angle state. Default: that gesture range, in degrees."
+          "description": "`gesture: vertical` only: the finger height that moves the value from min to max, on a knob of any size. Default 40mm."
         }
       }
     },
@@ -5789,7 +5807,7 @@
             "absolute",
             "relative"
           ],
-          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min, an angle part's 270 degrees unless min-angle/max-angle say otherwise, or any part's `travel`."
+          "description": "`absolute` (default): the value jumps to the finger. `relative`: it moves by the finger's travel, the whole gesture range being max - min, a circled angle's 270 degrees unless min-angle/max-angle say otherwise, or an x or y part's `travel`. A knob, an angle part that does not circle, always moves by the travel and reads no `mode`."
         },
         "min-radius": {
           "type": "number",
