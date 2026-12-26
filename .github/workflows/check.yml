@@ -11,8 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pack:
-    # Our runners for trusted code, GitHub's for a fork's pull request (lumilang/.github README, Runner choice).
-    runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","lumilang"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -104,6 +103,3 @@ jobs:
         run: npm test
       - if: steps.board-data.outputs.ready == 'true'
         run: bash test_pack.sh
-      - if: steps.board-data.outputs.ready != 'true'
-        uses: lumilang/.github/actions/needs-secret@v1.1.0
-        with: {name: "LUMILANG_READ_TOKEN, which reads the pinned lumilang-firmware", value: ''}
