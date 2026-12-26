@@ -440,7 +440,7 @@
     "controller": "FT6336",
     "sda": 8,
     "scl": 7,
-    "confidence": "Waveshare wiki ESP32-S3-Touch-LCD-3.5 (FT6336) and waveshareteam/ESP32-S3-Touch-LCD-3.5 283ec84c main.cpp (I2C 8/7), 08_gfx_helloworld.ino (TCA9554 0x20, LCD reset on its pin 1)"
+    "confidence": "Waveshare wiki ESP32-S3-Touch-LCD-3.5 (FT6336) and waveshareteam/ESP32-S3-Touch-LCD-3.5 283ec84c main.cpp (I2C 8/7), 08_gfx_helloworld.ino (TCA9554 0x20, LCD reset on its pin 1; LCD chip select on no pin, LCD_CS -1 at line 10, so no expander pin selects the LCD)"
    },
    "i2c": [
     {
