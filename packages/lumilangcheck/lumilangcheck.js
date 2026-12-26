@@ -25,6 +25,7 @@ import { lowerKinds } from "./lower.js";
 export { lowerValues };
 
 export { lumilangSchema, globalsData, motionData, themeContract, unfence };
+export { TOUCH } from "./touch.js";
 
 init(lumilangSchema);
 

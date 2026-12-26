@@ -1,6 +1,6 @@
-/* TOUCH.md rules 1 and 3 on what a document states without drawing it: a tap target whose own length is under
- * the floor, one under the clear square whose square a neighbour reaches into, and tap targets a stated gap puts too close. Percent, `fill`, hugging text and scrolling are laid out
- * by the renderer and left to it (its checks use touch.json's numbers too). @req UI-2 */
+/* TOUCH.md rules 1 and 3 on what a document states without drawing it: a touch area (the box grown by the engine's or
+ * the stated pad) under the floor, and tap targets a stated gap or `at` puts too close. Percent, `fill`, hugging text
+ * and scrolling are laid out by the renderer and left to it (its checks use touch.json's numbers too). @req UI-2 */
 import { classConditions, walkDoc } from "./lumilangwalk.js";
 import { touchData } from "#data";
 
@@ -14,20 +14,6 @@ const MILLIMETRES = /^([0-9]+(?:\.[0-9]+)?)mm$/;
 const pixelsOf = (millimetres, dpi) => Math.ceil((millimetres * dpi) / 25.4 - TOUCH.round_slack_px);
 /* Rounded down to a tenth, so a length under the floor never reads as the floor. */
 const millimetresOf = (pixels, dpi) => Math.floor(((pixels * 25.4) / dpi) * 10) / 10;
-
-/** A length in millimetres: `Nmm` always, a bare number (device pixels) where the dpi is known or the number is 0; else null. */
-function lengthMillimetres(value, dpi) {
-  if (value === 0) return 0;
-  if (typeof value === "string") return MILLIMETRES.test(value) ? Number(MILLIMETRES.exec(value)[1]) : null;
-  return Number.isFinite(value) && dpi ? millimetresOf(value, dpi) : null;
-}
-
-/** Whether a stated length is under `floor` millimetres: in whole pixels where the dpi is known, as the panel rounds. */
-function isUnder(value, floor, dpi) {
-  if (!dpi) return lengthMillimetres(value, null) < floor;
-  const pixels = typeof value === "string" ? pixelsOf(Number(MILLIMETRES.exec(value)[1]), dpi) : value;
-  return pixels < pixelsOf(floor, dpi);
-}
 
 /* The key's one stated value and where it was written: the node itself, else the one plain class naming it; null where
  * it is stated nowhere. A size-class patch, a conditional class, or two classes with different values make it unknown (`undefined`). */
@@ -52,9 +38,48 @@ const PRESSES = ["tap", "hold", "repeat", "change"];
 const isTarget = (node) => isObj(node) && ((isObj(node.on) && PRESSES.some((press) => press in node.on)) || isObj(node.drag));
 /* A target the document has not excused (a `note`, TOUCH.md 17) and nothing may take away: a bound `hidden` or `disabled` might. */
 const counted = (node) => isTarget(node) && (node.hidden ?? false) === false && (node.disabled ?? false) === false && !("note" in node);
-/* A track the finger drags: the panel grows its grab area to the floor (TOUCH.md 1), so its drawn length is no finding. */
-const TRACKS = new Set(["slider", "arc"]);
 const name = (node, fallback) => (typeof node.id === "string" ? `'${node.id}'` : fallback);
+/* Millimetres to two decimals, rounded up, so a shortfall never reads as none. */
+const hundredthsUp = (millimetres) => Math.ceil(millimetres * 100 - 1e-9) / 100;
+
+/* A node's stated `zone.pad` (`drag.zone.pad` on a drag): undefined where none is, null where it cannot be known here. */
+function statedPad(node, classes, dpi) {
+  const zone = stated(node, "zone", classes), own = isObj(node.drag) ? node.drag.zone : undefined;
+  if (zone === UNKNOWN) return null;
+  const pad = isObj(zone?.value) && "pad" in zone.value ? zone.value.pad : isObj(own) && "pad" in own ? own.pad : undefined;
+  return pad === undefined ? undefined : extent(pad, dpi);
+}
+
+/* A side's stated length, its minimum counted, in extent()'s unit; null where it is not stated or cannot be known. */
+function side(node, key, classes, dpi) {
+  const found = stated(node, key, classes), minimum = stated(node, `min-${key}`, classes);
+  if (!found || found === UNKNOWN || minimum === UNKNOWN) return null;
+  const own = extent(found.value, dpi), lower = minimum ? extent(minimum.value, dpi) : 0;
+  return own === null || lower === null || own === 0 ? null : Math.max(own, lower);
+}
+
+/* A slider's knob adds lv_dpx(6) to its area above and below (lumilang_tree_input_zone.inc tree_knob_reach()). */
+const knobOf = (node, dpi) => (node.type !== "slider" ? 0 : dpi ? Math.floor((6 * dpi + 80) / 160) : (6 * 25.4) / 160);
+/* The engine never grows a shape or 3D items. */
+const shaped = (node) => "hit" in node || "hit-items" in node;
+
+/* The least the touch area reaches past the drawn box, sideways (x) and up and down (y): the stated pad, else the engine's,
+ * which grows the shorter side to the floor (lumilang_zone_math.h zone_pad_auto(); a stated side is at least the shorter one). */
+function padOf(node, classes, dpi) {
+  if (shaped(node)) return { x: 0, y: 0 };
+  const knob = knobOf(node, dpi), grown = (pad) => ({ x: pad, y: pad + knob });
+  const pad = statedPad(node, classes, dpi);
+  if (pad !== undefined) return grown(pad ?? 0);
+  if (node.type === "polygon") return grown(0);
+  const sides = ["width", "height"].flatMap((key) => {
+    const length = side(node, key, classes, dpi);
+    return length === null ? [] : [key === "height" ? length + 2 * knob : length];
+  });
+  if (!sides.length) return grown(0);
+  const short = Math.min(...sides), floor = dpi ? pixelsOf(TOUCH.min_target_mm, dpi) : TOUCH.min_target_mm;
+  if (short >= floor) return grown(0);
+  return grown(dpi ? Math.floor((floor - short + 1) / 2) : (floor - short) / 2);
+}
 
 /* Where a finding sits: the node's own key, or the class that holds it. */
 function placed(path, key, found) {
@@ -62,96 +87,24 @@ function placed(path, key, found) {
   return found.from.endsWith("/style") ? { path: found.from.slice(0, -"/style".length), property: ["style", key] } : { style: found.from };
 }
 
+/* Only an area the engine does not grow can be under the floor: a polygon's, or one with a stated pad. */
 function sizeFaults(path, node, classes, dpi, out) {
-  if (!counted(node) || isObj(node.drag) || TRACKS.has(node.type) || "hit" in node) return;
-  const floor = TOUCH.min_target_mm;
+  if (!counted(node) || shaped(node)) return;
+  const pad = statedPad(node, classes, dpi);
+  if (pad === null || (pad === undefined && node.type !== "polygon")) return;
+  const floor = TOUCH.min_target_mm, knob = knobOf(node, dpi), need = dpi ? pixelsOf(floor, dpi) : floor;
   const under = [];
   for (const key of ["width", "height"]) {
-    const found = stated(node, key, classes);
-    const minimum = stated(node, `min-${key}`, classes);
-    if (!found) continue;
-    const own = lengthMillimetres(found.value, dpi);
-    const lower = minimum ? lengthMillimetres(minimum.value, dpi) : 0;
-    if (own === null || lower === null || !isUnder(found.value, floor, dpi) || lower >= floor) continue;
-    under.push({ key, found, millimetres: Math.max(own, lower) });
+    const length = side(node, key, classes, dpi);
+    const grown = 2 * ((pad ?? 0) + (key === "height" ? knob : 0));
+    if (length === null || length + grown >= need - 1e-9) continue;
+    under.push({ key, found: stated(node, key, classes), millimetres: dpi ? millimetresOf(length + grown, dpi) : length + grown });
   }
   if (!under.length) return;
   const sides = under.map(({ key, millimetres }) => `${millimetres} mm ${key === "width" ? "wide" : "high"}`).join(" and ");
   out.push({ rule: "touch-size", ...placed(path, under[0].key, under[0].found), data: { code: "touch-size", id: node.id ?? null, sides: under.map(({ key, millimetres }) => ({ side: key, millimetres })), required_millimetres: floor },
-    what: `${name(node, `this ${node.type}`)} is ${sides}`, why: `a finger misses a target under ${floor} mm`,
-    fix: `Write ${under.map(({ key }) => key).join(" and ")} as "${floor}mm" or more`, ref: "TOUCH.md 1" });
-}
-
-/* Millimetres to two decimals, rounded up, so a shortfall never reads as none. */
-const hundredthsUp = (millimetres) => Math.ceil(millimetres * 100 - 1e-9) / 100;
-
-/** A target between the floor and the clear square, from its stated length along `key`: that length (px where the dpi is known, else mm) or null. */
-function squareLength(node, key, classes, dpi) {
-  if (!counted(node) || isObj(node.drag) || TRACKS.has(node.type) || "hit" in node) return null;
-  const found = stated(node, key, classes), minimum = stated(node, `min-${key}`, classes);
-  if (!found || found === UNKNOWN || minimum === UNKNOWN) return null;
-  const own = extent(found.value, dpi), lower = minimum ? extent(minimum.value, dpi) : 0;
-  if (own === null || lower === null || own === 0) return null;
-  const length = Math.max(own, lower), unit = (millimetres) => (dpi ? pixelsOf(millimetres, dpi) : millimetres);
-  return length >= unit(TOUCH.min_target_mm) && length < unit(TOUCH.clear_square_mm) ? length : null;
-}
-
-/* A remainder of the arithmetic, not a reach into the square. */
-const REMAINDER = 1e-6;
-/* A stated `zone` or `hit` makes the hit area something else than the drawn box: the renderer's check measures it. */
-const boxIsHitArea = (node, classes) => !["zone", "hit"].some((key) => stated(node, key, classes)) && !(isObj(node.drag) && "zone" in node.drag);
-
-/** The finding for `small` (its length along the first of `axes`) whose clear square `other` reaches into by `short` (px with a dpi, else mm); `more` others in its row or col do the same. */
-function spacingFault(at, small, length, other, short, dpi, axes, more = 0) {
-  const square = TOUCH.clear_square_mm, mm = (value) => (dpi ? millimetresOf(value, dpi) : value);
-  const by = dpi ? `${hundredthsUp((short * 25.4) / dpi)} mm (${short} px)` : `${hundredthsUp(short)} mm`;
-  const words = axes.map((axis) => (axis === "width" ? "wide" : "high")), side = words[0], sides = words.join(" and ");
-  return { rule: "touch-spacing", ...at, data: { code: "touch-spacing", id: small.id ?? null, neighbour: other.id ?? null, millimetres: mm(length), short_millimetres: hundredthsUp(dpi ? (short * 25.4) / dpi : short), ...(dpi ? { short_px: short } : {}), required_millimetres: square, more },
-    what: `${name(other, "a neighbour")} reaches ${by} into the ${square} mm square around ${name(small, "a target")} (${mm(length)} mm ${side})${more ? `, the worst of ${more + 1} here` : ""}`,
-    why: `a target under ${square} mm keeps that square clear`,
-    fix: `Move ${name(other, "the neighbour")} ${by} further away, or make ${name(small, "the target")} ${square} mm ${sides}`, ref: "TOUCH.md 1" };
-}
-
-/* Whether `other` stands across the line inside `small`'s square, or may: centred on the line it does; at its start or end
- * both lengths across decide, and one stated alone leaves it to the renderer. */
-function facesAcross(small, other, align, key, square, classes, dpi) {
-  if (align === UNKNOWN) return false;
-  if (!align || align.value === "center") return true;
-  const found = [small, other].map((node) => stated(node, key, classes));
-  if (!found[0] && !found[1]) return true;
-  if (found.some((entry) => !entry || entry === UNKNOWN)) return false;
-  const [own, theirs] = found.map((entry) => extent(entry.value, dpi));
-  return own !== null && theirs !== null && theirs > (own - square) / 2 + REMAINDER;
-}
-
-/* A target under the clear square along a row or a col: the stated gap and facing margins must hold half its shortfall on each side. */
-function spacingFaults(path, node, classes, dpi, out) {
-  const kids = Array.isArray(node.children) ? node.children : [];
-  if ((node.type !== "row" && node.type !== "col") || kids.length < 2) return;
-  const found = stated(node, "gap", classes);
-  const spread = ["justify", "columns", "wrap"].map((key) => stated(node, key, classes));
-  if (!found || found === UNKNOWN || spread.some((entry) => entry && !KEEPS_GAP.has(entry.value))) return;
-  const gap = extent(found.value, dpi);
-  if (gap === null) return;
-  const axis = node.type === "row" ? "width" : "height", [after, before] = FACING[node.type];
-  const square = dpi ? pixelsOf(TOUCH.clear_square_mm, dpi) : TOUCH.clear_square_mm, align = stated(node, "align", classes);
-  const reached = [];
-  for (let index = 1; index < kids.length; index++) {
-    const pair = [kids[index - 1], kids[index]];
-    if (!pair.every((kid) => counted(kid) && !("at" in kid) && boxIsHitArea(kid, classes))) continue;
-    const room = [marginBeside(pair[0], after, classes, dpi), marginBeside(pair[1], before, classes, dpi)];
-    if (room.includes(null)) continue;
-    const apart = gap + room[0] + room[1];
-    for (const [small, other] of [pair, [pair[1], pair[0]]]) {
-      const length = squareLength(small, axis, classes, dpi);
-      if (length === null || !facesAcross(small, other, align, axis === "width" ? "height" : "width", square, classes, dpi)) continue;
-      const short = (square - length) / 2 - apart;   // half the shortfall falls on each side of the target
-      if (short > REMAINDER) reached.push({ small, length, other, short });
-    }
-  }
-  if (!reached.length) return;
-  const { small, length, other, short } = reached.reduce((worst, entry) => (entry.short > worst.short ? entry : worst));   // one finding a line, so a dense one hides no other
-  out.push(spacingFault({ path: `${path}/${kids.indexOf(small)}`, property: [axis] }, small, length, other, dpi ? Math.ceil(short) : short, dpi, [axis], reached.length - 1));
+    what: `${name(node, `this ${node.type}`)}'s touch area is ${sides}`, why: `a finger misses a target under ${floor} mm`,
+    fix: `Grow the box or its \`zone.pad\` to ${floor} mm`, ref: "TOUCH.md 1" });
 }
 
 /* The gap between two siblings is the stated `gap` unless free space is spread (`space-between`) or wrapped (`columns`, `wrap`). */
@@ -178,29 +131,32 @@ function gapFaults(path, node, classes, dpi, out) {
   if ((node.type !== "row" && node.type !== "col") || kids.length < 2) return;
   const found = stated(node, "gap", classes);
   const spread = ["justify", "columns", "wrap"].map((key) => stated(node, key, classes));
-  if (!found || spread.some((entry) => entry && !KEEPS_GAP.has(entry.value))) return;
-  const millimetres = lengthMillimetres(found.value, dpi);
-  if (millimetres === null || !isUnder(found.value, TOUCH.min_gap_mm, dpi)) return;
+  if (!found || found === UNKNOWN || spread.some((entry) => entry && !KEEPS_GAP.has(entry.value))) return;
+  const gap = extent(found.value, dpi);
+  if (gap === null) return;
   const [after, before] = FACING[node.type], floor = dpi ? pixelsOf(TOUCH.min_gap_mm, dpi) : TOUCH.min_gap_mm;
-  const gap = extent(found.value, dpi) ?? 0;
+  const inMillimetres = (length) => (dpi ? millimetresOf(length, dpi) : hundredthsUp(length));
   const close = [];
-  let nearest = Infinity;
   for (let index = 1; index < kids.length; index++) {
     const pair = [kids[index - 1], kids[index]];
     if (!pair.every((kid) => counted(kid) && !("at" in kid))) continue;
     // A margin between the two widens the gap a finger sees; one this check cannot size is left to the renderer's check.
     const room = [marginBeside(pair[0], after, classes, dpi), marginBeside(pair[1], before, classes, dpi)];
-    if (room.includes(null) || gap + room[0] + room[1] >= floor) continue;
-    close.push(pair);
-    nearest = Math.min(nearest, gap + room[0] + room[1]);
+    if (room.includes(null)) continue;
+    const axis = node.type === "row" ? "x" : "y", pads = padOf(pair[0], classes, dpi)[axis] + padOf(pair[1], classes, dpi)[axis], apart = gap + room[0] + room[1] - pads;
+    if (apart >= floor - 1e-9) continue;
+    close.push({ pair, apart, pads, wanted: floor + pads - room[0] - room[1] });
   }
   if (!close.length) return;
-  const apartMillimetres = nearest === gap ? millimetres : dpi ? millimetresOf(nearest, dpi) : nearest;
-  const apart = apartMillimetres === 0 ? "touching" : `${apartMillimetres} mm apart`;
-  const what = close.length === 1 ? `${name(close[0][0], "a target")} and ${name(close[0][1], "the next")} are ${apart}`
-    : `${close.length} pairs of targets in ${name(node, `this ${node.type}`)} are ${apart}`;
-  out.push({ rule: "touch-gap", ...placed(path, "gap", found), data: { code: "touch-gap", pairs: close.length, millimetres: apartMillimetres, required_millimetres: TOUCH.min_gap_mm },
-    what, why: `under ${TOUCH.min_gap_mm} mm a finger presses the wrong one`, fix: `Write gap as "${TOUCH.min_gap_mm}mm" or more`, ref: "TOUCH.md 3" });
+  const worst = close.reduce((least, entry) => (entry.apart < least.apart ? entry : least));
+  const millimetres = worst.apart > 0 ? inMillimetres(worst.apart) : 0;
+  const apart = worst.apart < 0 ? "overlapping" : millimetres === 0 ? "touching" : `${millimetres} mm apart`;
+  const who = close.length === 1 ? `the touch areas of ${name(worst.pair[0], "a target")} and ${name(worst.pair[1], "the next")} are`
+    : `${close.length} pairs of touch areas in ${name(node, `this ${node.type}`)} are`;
+  const wanted = hundredthsUp(dpi ? (worst.wanted * 25.4) / dpi : worst.wanted);
+  out.push({ rule: "touch-gap", ...placed(path, "gap", found), data: { code: "touch-gap", pairs: close.length, millimetres, required_millimetres: TOUCH.min_gap_mm },
+    what: `${who} ${apart}`, why: `under ${TOUCH.min_gap_mm} mm a finger presses the wrong one`,
+    fix: worst.pads ? `Write gap as "${wanted}mm" or more, or draw the targets ${TOUCH.min_target_mm} mm` : `Write gap as "${wanted}mm" or more`, ref: "TOUCH.md 3" });
 }
 
 const literalPixels = (node, key, classes) => {
@@ -217,29 +173,23 @@ function hotspotFaults(path, node, classes, dpi, out) {
   const spots = [];
   for (const kid of node.children.filter((child) => counted(child) && !["hit", "rotate", "min-width", "min-height"].some((key) => key in child) && Array.isArray(child.at) && child.at.length === 2 && child.at.every(Number.isFinite))) {
     const [width, height] = ["width", "height"].map((key) => literalPixels(kid, key, classes));
-    if (width !== null && height !== null) spots.push({ kid, left: (kid.at[0] / 100) * box[0] - width / 2, top: (kid.at[1] / 100) * box[1] - height / 2, width, height });
+    if (width === null || height === null) continue;
+    const pad = padOf(kid, classes, dpi);
+    spots.push({ kid, left: (kid.at[0] / 100) * box[0] - width / 2 - pad.x, top: (kid.at[1] / 100) * box[1] - height / 2 - pad.y, width: width + 2 * pad.x, height: height + 2 * pad.y, drawn: { width, height, at: kid.at } });
   }
-  const need = pixelsOf(TOUCH.min_gap_mm, dpi), square = pixelsOf(TOUCH.clear_square_mm, dpi), floor = pixelsOf(TOUCH.min_target_mm, dpi);
+  const need = pixelsOf(TOUCH.min_gap_mm, dpi);
+  const drawn = (spot) => ({ left: (spot.drawn.at[0] / 100) * box[0] - spot.drawn.width / 2, top: (spot.drawn.at[1] / 100) * box[1] - spot.drawn.height / 2, ...spot.drawn });
   const contains = (a, b) => a.left <= b.left && a.top <= b.top && a.left + a.width >= b.left + b.width && a.top + a.height >= b.top + b.height;
   for (const [index, first] of spots.entries()) {
     for (const second of spots.slice(index + 1)) {
-      if (contains(first, second) || contains(second, first)) continue;
-      for (const [small, other] of [[first, second], [second, first]]) {
-        const length = Math.min(small.width, small.height);
-        if (length < floor || length >= square || !boxIsHitArea(small.kid, classes) || !boxIsHitArea(other.kid, classes)) continue;
-        const left = small.left + small.width / 2 - square / 2, top = small.top + small.height / 2 - square / 2;
-        const across = Math.min(left + square, other.left + other.width) - Math.max(left, other.left);
-        const down = Math.min(top + square, other.top + other.height) - Math.max(top, other.top);
-        const axes = (small.width <= small.height ? ["width", "height"] : ["height", "width"]).filter((key) => small[key] < square);
-        if (across > REMAINDER && down > REMAINDER) out.push(spacingFault({ path, property: ["children"] }, small.kid, length, other.kid, Math.ceil(Math.min(across, down) - REMAINDER), dpi, axes));
-      }
+      if (contains(drawn(first), drawn(second)) || contains(drawn(second), drawn(first))) continue;
       const across = Math.max(0, first.left - (second.left + second.width), second.left - (first.left + first.width));
       const down = Math.max(0, first.top - (second.top + second.height), second.top - (first.top + first.height));
       const distance = across > 0 && down > 0 ? Math.hypot(across, down) : Math.max(across, down);
       if (distance >= need) continue;
       const millimetres = millimetresOf(distance, dpi);
       out.push({ rule: "touch-gap", path, property: ["children"], data: { code: "touch-gap", pairs: 1, millimetres, required_millimetres: TOUCH.min_gap_mm },
-        what: `${name(first.kid, "a hotspot")} and ${name(second.kid, "a hotspot")} are ${millimetres === 0 ? "touching or overlapping" : `${millimetres} mm apart`}`,
+        what: `the touch areas of ${name(first.kid, "a hotspot")} and ${name(second.kid, "a hotspot")} are ${millimetres === 0 ? "touching or overlapping" : `${millimetres} mm apart`}`,
         why: `under ${TOUCH.min_gap_mm} mm a finger presses the wrong one`, fix: `Move their \`at\` ${TOUCH.min_gap_mm} mm apart`, ref: "TOUCH.md 3" });
     }
   }
@@ -253,7 +203,6 @@ export function touchFaults(doc, dpi) {
     if (scope.inShapes) continue;
     sizeFaults(path, node, classes, dpi, out);
     gapFaults(path, node, classes, dpi, out);
-    spacingFaults(path, node, classes, dpi, out);
     hotspotFaults(path, node, classes, dpi, out);
   }
   return out;

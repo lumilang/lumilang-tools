@@ -68,10 +68,10 @@ assert.deepEqual(applyOperations(shorthand, css.fix_ops).root.children[0].childr
 // --- the touch gap counts the margins that face each other -----------------------------------------------
 
 const button = (id, extra = {}) => ({ type: "button", id, width: "9mm", height: "9mm", on: { tap: { emit: id } }, ...extra });
-const gaps = (kids) => touchFaults({ root: { type: "row", gap: "1mm", children: kids } }, null).filter((fault) => fault.rule === "touch-gap");
-assert.equal(gaps([button("a"), button("b")]).length, 1, "1 mm apart");
-assert.equal(gaps([button("a", { "margin-right": "1mm" }), button("b")]).length, 0, "2 mm apart with the margin");
-assert.equal(gaps([button("a", { "margin-left": "1mm" }), button("b")]).length, 1, "a margin on the far side spaces nothing");
-assert.equal(gaps([button("a", { margin: "0.5mm" }), button("b", { "margin-left": "0.5mm" })]).length, 0, "both facing margins add");
+const gaps = (kids) => touchFaults({ root: { type: "row", gap: "0.1mm", children: kids } }, null).filter((fault) => fault.rule === "touch-gap");
+assert.equal(gaps([button("a"), button("b")]).length, 1, "0.1 mm apart");
+assert.equal(gaps([button("a", { "margin-right": "0.1mm" }), button("b")]).length, 0, "0.2 mm apart with the margin");
+assert.equal(gaps([button("a", { "margin-left": "0.1mm" }), button("b")]).length, 1, "a margin on the far side spaces nothing");
+assert.equal(gaps([button("a", { margin: "0.05mm" }), button("b", { "margin-left": "0.05mm" })]).length, 0, "both facing margins add");
 
 console.log("test_margin: ok");
