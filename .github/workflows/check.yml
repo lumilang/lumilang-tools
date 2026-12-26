@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   merge_group:
+permissions: {contents: read}
 # A newer push to the same PR or to main cancels the older run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: lumilang/.github/actions/node@v1.1.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: lumilang/.github/actions/node@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
         with: {node-version: '22', install: .}
       # corpus.json, library.json, model/corpus-pins.json and the vectors are generated at the lumilang-firmware commit upstream.json pins (HW-146);
       # LUMILANG_READ_TOKEN reads the private repository. A fork's pull request has none: the steps that read the data wait for it.
