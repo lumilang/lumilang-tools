@@ -45,7 +45,7 @@ jobs:
 
   python:
     needs: matrix
-    runs-on: *runner
+    runs-on: ubuntu-22.04   # setup-python has no 3.9 for newer images
     timeout-minutes: 4
     strategy:
       fail-fast: false
