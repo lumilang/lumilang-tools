@@ -5873,7 +5873,7 @@
           "properties": {
             "pad": {
               "$ref": "#/$defs/length",
-              "description": "The grab area grows this far beyond the drawn box on every side; hit test only, the layout does not move. Default: enough to make the shorter side 6mm (TOUCH.md). 0: the box alone."
+              "description": "The grab area grows this far beyond the drawn box on every side; hit test only, the layout does not move. Default: enough to make the shorter side 6.5mm (TOUCH.md). 0: the box alone."
             },
             "ring": {
               "description": "Polar only: the ring the finger is read in, in lengths, the same physical size on every panel.",
@@ -7417,7 +7417,7 @@
       }
     },
     "zone": {
-      "description": "Where a tappable node takes a press (UI-64): `pad` grows the grab area beyond the drawn box on every side, hit test only; where grab areas overlap the press goes to the nearest centre. Default: enough to make the shorter side 6mm (TOUCH.md); 0: the box alone. A drag says it in `drag.zone`.",
+      "description": "Where a tappable node takes a press (UI-64): `pad` grows the grab area beyond the drawn box on every side, hit test only; where grab areas overlap the press goes to the nearest centre. Default: enough to make the shorter side 6.5mm (TOUCH.md); 0: the box alone. A drag says it in `drag.zone`.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
