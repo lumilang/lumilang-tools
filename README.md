@@ -127,8 +127,8 @@ not public yet.
 
 ## Contributing
 
-Pull requests are welcome. Each author signs the contributor licence agreement once; the CLA check on the pull request
-links it. See [CONTRIBUTING.md](https://github.com/lumilang/.github/blob/main/CONTRIBUTING.md). Report a security
+Pull requests are welcome. Each author signs the contributor licence agreement once per repository; the CLA check on the
+pull request links it. See [CONTRIBUTING.md](https://github.com/lumilang/.github/blob/main/CONTRIBUTING.md). Report a security
 problem as [SECURITY.md](https://github.com/lumilang/.github/blob/main/SECURITY.md) says.
 
 ## Licence
