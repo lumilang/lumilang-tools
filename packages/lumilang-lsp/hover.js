@@ -1,7 +1,7 @@
 /* Hovers past the schema's words; pictures are SVG data URIs, which lsp-client and VS Code render. @req WEB-12 */
 import { findNodeAtLocation, getLocation } from "jsonc-parser";
 import { EXPR_RULE_NAMES, isExprFunc, isRuleName, scanExpr } from "@lumilang/check/lumiexpr";
-import { lumilangSchema, motionData } from "@lumilang/check";
+import { TOUCH, lumilangSchema, motionData } from "@lumilang/check";
 import { exprSiteAt } from "@lumilang/check/lumilangwalk";
 import { CONDITION_KEYS, TIMING_KEYS, whileCondition } from "@lumilang/check/looks";
 import { COLOUR_KEYS, MODES, isColour, resolve, themeOf } from "./colour.js";
@@ -228,8 +228,8 @@ function dragZoneDoc(node) {
   const drag = node.drag;
   const [w, h] = [mmOf(node.width), mmOf(node.height)];
   const side = w !== null && h !== null ? Math.min(w, h) : null;
-  const pad = drag.zone?.pad ?? (side === null ? "enough to make the shorter side 6mm (default)"
-    : `${Math.max(0, (6 - side) / 2).toFixed(1)}mm (default: the shorter side to 6mm)`);
+  const pad = drag.zone?.pad ?? (side === null ? `enough to make the shorter side ${TOUCH.min_target_mm}mm (default)`
+    : `${Math.max(0, (TOUCH.min_target_mm - side) / 2).toFixed(1)}mm (default: the shorter side to ${TOUCH.min_target_mm}mm)`);
   const out = [`**drag** slop ${drag.slop ?? "2mm (default)"}`, "", `grab area: the box plus ${pad}`];
   if ("radius" in drag || ("angle" in drag && !isKnob("angle", drag.angle, drag))) {
     const ring = drag.zone?.ring;

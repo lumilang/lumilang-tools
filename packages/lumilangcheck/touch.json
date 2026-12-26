@@ -1,9 +1,9 @@
 {
-  "_": "The touch floors, one file for every reader: lumilangcheck reports a target or a gap under them from the document (touch.js), and the renderer-side checks, lumilang-mcp src/touch.ts and lumilang/uicheck.py, name the same numbers. TOUCH.md rules 1 and 3: a target is at least min_target_mm, and one under clear_square_mm keeps a square of that side, centred on it, clear of every other target's hit area. A millimetre length becomes device pixels rounded up, less a twentieth of a pixel of tolerance: px = ceil(mm * dpi / 25.4 - round_slack_px).",
+  "_": "TOUCH.md rules 1 and 3, the only place the numbers are written: a touch area (the hit area: the box grown by the engine's or the stated pad, or the hit shape) is at least min_target_mm on its short side and min_gap_mm from the next, and a press in a gap goes to the nearest hit-area edge within edge_reach_mm. A millimetre length becomes device pixels rounded up, less a twentieth of a pixel of tolerance: px = ceil(mm * dpi / 25.4 - round_slack_px).",
   "version": 1,
-  "min_target_mm": 6,
-  "clear_square_mm": 7,
-  "min_gap_mm": 2,
+  "min_target_mm": 6.5,
+  "min_gap_mm": 0.2,
+  "edge_reach_mm": 1,
   "round_slack_px": 0.05,
   "max_findings": 10
 }
