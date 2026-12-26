@@ -24,17 +24,17 @@
 LumiLang describes a screen in one small file (`.lumi.json`), and the engine draws it on microcontrollers like the
 ESP32. These tools read such a document before it reaches a panel. They are npm packages in one workspace:
 
-| Package | What it does |
-|---|---|
-| `packages/lumilangcheck` | The checker. It refuses a document the panel would refuse or draw wrong, and says how to fix it. Command: `lumilangcheck`. |
-| `packages/lumilang-format` | The formatter. It changes layout only, never meaning. Command: `lumilang-format`. |
-| `packages/lumilang-lsp` | The language server for editors: problems, fixes, completion, hover and colours. Command: `lumilang-lsp --stdio`; it also runs in a browser worker. |
-| `packages/lumilang-xml` | The XML form of a document, converted to and from JSON. |
-| `packages/lumilang-theme` | The colours of a theme, derived from one seed colour as the panel derives them. |
-| `packages/lumilang-scenes` | Generators for example documents. |
-| `packages/lumilang-icons` | Icons drawn at the exact pixel size a box needs. |
-| `packages/ha-catalog` | Home Assistant's kinds of entities as data. |
-| `packages/board-import`, `packages/board-fingerprint` | Reading and recognising display boards. Experimental. |
+- `packages/lumilangcheck` is the checker. It refuses a document the panel would refuse or draw wrong, and says how
+  to fix it. Command: `lumilangcheck`.
+- `packages/lumilang-format` is the formatter. It changes layout only, never meaning. Command: `lumilang-format`.
+- `packages/lumilang-lsp` is the language server for editors: problems, fixes, completion, hover and colours.
+  Command: `lumilang-lsp --stdio`; it also runs in a browser worker.
+- `packages/lumilang-xml` is the XML form of a document, converted to and from JSON.
+- `packages/lumilang-theme` derives the colours of a theme from one seed colour, as the panel derives them.
+- `packages/lumilang-scenes` holds generators for example documents.
+- `packages/lumilang-icons` draws icons at the exact pixel size a box needs.
+- `packages/ha-catalog` holds Home Assistant's kinds of entities as data.
+- `packages/board-import` and `packages/board-fingerprint` read and recognise display boards. They are experimental.
 
 Every message a person reads follows [MESSAGES.md](MESSAGES.md): what is wrong, why it matters on the panel, and one
 fix.
