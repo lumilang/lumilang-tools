@@ -42,6 +42,7 @@ jobs:
       - run: node packages/lumilangcheck/test_points_cap.mjs
       - run: node packages/lumilangcheck/test_swipe.mjs
       - run: node packages/lumilangcheck/test_bind.mjs
+      - run: node packages/lumilangcheck/test_gesture.mjs
       - run: node packages/lumilangcheck/test_reaction.mjs
       - run: node packages/lumilangcheck/test_input.mjs
       - run: node packages/lumilangcheck/test_repeat.mjs

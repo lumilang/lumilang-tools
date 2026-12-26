@@ -204,10 +204,14 @@ const DRAG_AXIS = {
   angle: ["the finger's angle round the box's centre", "clockwise"], radius: ["the finger's distance from the centre", "outward"],
 };
 
+/* An angle part is a knob, dragged up and down, unless it circles or a radius part is beside it. @req UI-68 */
+const isKnob = (part, p, drag) => part === "angle" && p?.gesture !== "circle" && !("radius" in drag);
+
 /* The gesture range a drag part reads over, in words. */
 function dragRange(part, p, drag) {
   const ring = drag.zone?.ring;
-  if (p.travel && drag.mode === "relative") return `${p.travel} of finger travel${part === "angle" ? " along the circle" : ""}`;
+  if (isKnob(part, p, drag)) return `${p.travel ?? "40mm (default)"}`;
+  if (p.travel && drag.mode === "relative") return `${p.travel} of finger travel`;
   if (part === "radius") return `radius ${ring?.inner ?? drag["min-radius"] ?? DEAD_ZONE} to ${ring?.outer ?? drag["max-radius"] ?? (ring ? "the box's edge" : 50)}`;
   if (part !== "angle") return "the box";
   const full = p["min-angle"] === undefined || p["min-angle"] === p["max-angle"];
@@ -227,7 +231,7 @@ function dragZoneDoc(node) {
   const pad = drag.zone?.pad ?? (side === null ? "enough to make the shorter side 6mm (default)"
     : `${Math.max(0, (6 - side) / 2).toFixed(1)}mm (default: the shorter side to 6mm)`);
   const out = [`**drag** slop ${drag.slop ?? "2mm (default)"}`, "", `grab area: the box plus ${pad}`];
-  if ("angle" in drag || "radius" in drag) {
+  if ("radius" in drag || ("angle" in drag && !isKnob("angle", drag.angle, drag))) {
     const ring = drag.zone?.ring;
     const outer = mmOf(ring?.outer) ?? (side === null ? null : side / 2);
     const dflt = outer === null ? DEAD_ZONE : `${Math.max(3, outer / 4).toFixed(1)}mm (default: ${DEAD_ZONE})`;
@@ -248,9 +252,9 @@ function dragValues(p, flip) {
 /* A drag part: what it reads, over what, and where its value lands. @req UI-57 */
 function dragDoc(part, p, drag) {
   if (typeof p?.min !== "number" || typeof p.max !== "number") return null;
-  const [reads, dflt] = DRAG_AXIS[part];
-  const head = `**drag.${part}** writes \`${p.set}\` from ${reads} (${drag.mode ?? "absolute"}), over ${dragRange(part, p, drag)}`;
-  return [head, "", dragValues(p, (p.direction ?? dflt) !== dflt)].join("\n");
+  const knob = isKnob(part, p, drag), [reads, dflt] = knob ? ["the finger's height, up to raise", undefined] : DRAG_AXIS[part];
+  const head = `**drag.${part}** writes \`${p.set}\` from ${reads} (${knob ? "relative" : drag.mode ?? "absolute"}), over ${dragRange(part, p, drag)}`;
+  return [head, "", dragValues(p, !knob && (p.direction ?? dflt) !== dflt)].join("\n");
 }
 
 const VALUE_HOVERS = [

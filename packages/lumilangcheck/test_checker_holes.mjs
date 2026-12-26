@@ -313,16 +313,14 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
 }
 
 // --- planted slips: each gate is red when its condition is gone -----------------------------------
-/* `travel` on every drag part, relative only: the engine reads it there and nowhere else (SPEC.md section 6). */
+/* `travel` on a knob, and on every other drag part in relative mode only: the engine reads it there and nowhere else (SPEC.md section 6). */
 const TRAVEL_KNOB = (mode, part, keys = {}) => mutant((doc) => {
   doc.root.children.push({ type: "box", id: "dial", width: "20mm", height: "20mm",
     drag: { ...(mode ? { mode } : {}), [part]: { set: "level", min: 0, max: 100, ...keys, travel: "40mm" } } });
 });
-accepted("travel on a relative angle part", TRAVEL_KNOB("relative", "angle"));
-accepted("travel on a relative angle part beside its gesture range", TRAVEL_KNOB("relative", "angle", { "min-angle": 135, "max-angle": 45 }));
+accepted("travel on a knob", TRAVEL_KNOB(undefined, "angle"));
 accepted("travel on a relative radius part", TRAVEL_KNOB("relative", "radius"));
-refusedWith("travel on an absolute angle part", TRAVEL_KNOB("absolute", "angle"), "drag", ["drag.angle has `travel`", "the finger's own angle"]);
-refusedWith("travel on an angle part with no mode", TRAVEL_KNOB(undefined, "angle"), "drag", ["drag.angle has `travel`", "Set `mode: relative`"]);
+refusedWith("travel on a circled angle part", TRAVEL_KNOB("relative", "angle", { gesture: "circle" }), "drag", ["drag.angle circles and has `travel`"]);
 refusedWith("travel on an absolute y part names the height", TRAVEL_KNOB("absolute", "y"), "drag", ["drag.y has `travel`", "the node's own height"]);
 refusedWith("travel on an absolute radius part", TRAVEL_KNOB("absolute", "radius"), "drag", ["drag.radius has `travel`", "distance from the centre"]);
 
@@ -371,7 +369,7 @@ refusedWith("travel on an absolute radius part", TRAVEL_KNOB("absolute", "radius
 }
 
 const SLIPS = [
-  ["travel on a polar part is held to relative", 'DRAG_PARTS.filter((p) => drag[p]?.travel !== undefined', '["x", "y"].filter((p) => drag[p]?.travel !== undefined'],
+  ["travel on a polar part is held to relative", 'DRAG_PARTS.filter((p) => p !== "angle" && drag[p]?.travel !== undefined', '["x", "y"].filter((p) => drag[p]?.travel !== undefined'],
   ["set expressions are read", '.filter((site) => site.kind === "set")', ".filter(() => false)"],
   ["swipe set expressions are read", ".concat([...swipeSetExprs(doc)])", ".concat([])"],
   ["the nearest declared key is named", "distance > 0 && distance <= reach", "false"],
