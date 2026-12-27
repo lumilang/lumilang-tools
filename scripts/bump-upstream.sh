@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Move upstream.json to a lumilang-firmware commit and say what that changes (display-fleet CI-42): the maps and catalogue boards gained and lost, then the committed files it rewrites.
+# Move upstream.json to a lumilang-firmware commit and say what that changes (CI-42): the maps and catalogue boards gained and lost, then the committed files it rewrites.
 #   scripts/bump-upstream.sh [FIRMWARE_SHA]   default: lumilang-firmware main's head; run in a clean tree, then fix what stops it, run the tests and commit
 # Rewrites upstream.json, library/catalogue.json and the matcher model (model.json and the blocks in index.js and board_fingerprint.py). Needs git, python3, PyYAML.
 set -euo pipefail

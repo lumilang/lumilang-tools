@@ -11,7 +11,6 @@ import io
 import json
 import os
 import re
-import subprocess
 import sys
 import tarfile
 import urllib.request
@@ -94,13 +93,6 @@ def fetch_sdist(version):
             sys.exit("sha256 mismatch against PyPI")
         path.write_bytes(data)
     return path, {"url": sdist["url"], "sha256": sdist["digests"]["sha256"]}
-
-
-def live_version():
-    out = subprocess.check_output(
-        ["kubectl", "-n", "home-assistant", "exec", "deploy/home-assistant", "-c", "home-assistant", "--",
-         "python3", "-c", "from homeassistant.const import __version__; print(__version__)"], text=True)
-    return out.strip().splitlines()[-1]
 
 
 # --------------------------------------------------------------------------- AST constant resolution
@@ -705,13 +697,11 @@ def extract(src, version, origin):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--version", default=None, help="HA version (e.g. 2026.9.3), or 'live' for the cluster's; default: the version in ha-catalog.json")
+    ap.add_argument("--version", default=None, help="HA version, e.g. 2026.9.3; default: the version in ha-catalog.json")
     ap.add_argument("--src", help="an unpacked HA source tree or sdist tarball instead of downloading from PyPI")
     ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
     version = a.version
-    if version == "live":
-        version = live_version()
     if version is None:
         version = json.loads(OUT.read_text())["ha_version"]
     if a.src and os.path.isdir(a.src):

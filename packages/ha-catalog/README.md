@@ -1,9 +1,9 @@
 # @lumilang/ha-catalog
 
-Home Assistant's entity domains as data, for the entity binding picker, lumilangcheck's store gate and the MCP guide. `ha-catalog.json` is generated from HA core's own source at the version our HA runs (`ha_version`, with the sdist's URL and sha256 in `source`); nothing in it is typed by hand except the safety policy.
+Home Assistant's entity domains as data, for the entity binding picker, lumilangcheck's store gate and the MCP guide. `ha-catalog.json` is generated from HA core's own source at one version (`ha_version`, with the sdist's URL and sha256 in `source`); nothing in it is typed by hand except the safety policy.
 
 ```sh
-uv run packages/ha-catalog/extract.py --version live   # the cluster's HA version (kubectl); or --version 2026.10.1
+uv run packages/ha-catalog/extract.py --version 2026.10.1   # HA's version to read
 uv run packages/ha-catalog/extract.py                  # regenerate the version already in ha-catalog.json
 git diff packages/ha-catalog/ha-catalog.json            # keys sorted, one value per line: the diff is the HA change
 ```
