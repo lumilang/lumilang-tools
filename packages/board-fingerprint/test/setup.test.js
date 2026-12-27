@@ -56,6 +56,21 @@ test("every rule flips bool fields the panel has, and applying its answer twice 
   }
 });
 
+// @req SRV-80 - the CrowPanel 1.28 rotary's case: blue seen green, red blue, green red is a byte swap the line mends, alone or with the other colour flags.
+test("colours named as a byte swap flip swap_bytes on spi, qspi and i80, with bgr and invert where those were named too, and nothing on rgb", () => {
+  const line = "id=elecrow_crowpanel_128_rotary ctrl=GC9A01 bus=spi w=240 h=240 sig=10,11,-1,9,3,14,46 mirror_x=1 bgr=1 invert=1";
+  const seen = (...kinds) => kinds.map((kind) => ({ kind, value: true, origin: "user" }));
+  for (const extra of [[], ["colour.swapped"], ["colour.inverted"], ["colour.swapped", "colour.inverted"]]) {
+    const next = bs.nextLine(line, seen("colour.byteswapped", ...extra));
+    assert.ok(next.ok && next.line, extra.join("+"));
+    assert.equal(bs.parseLine(next.line).fields.swap_bytes, "1", extra.join("+"));
+    assert.equal(bs.parseLine(next.line).fields.bgr, extra.includes("colour.swapped") ? "0" : "1");
+    assert.equal(bs.parseLine(next.line).fields.invert, extra.includes("colour.inverted") ? "0" : "1");
+  }
+  for (const bus of ["qspi", "i80"]) assert.ok(bs.nextLine(`id=a bus=${bus} w=240 h=240`, seen("colour.byteswapped")).flip.includes("swap_bytes"), bus);
+  assert.equal(bs.nextLine("id=a bus=rgb w=480 h=480", seen("colour.byteswapped")).line, null);
+});
+
 test("every symptom a person can report has a rule, is blocked with a reason, or is knowingly without a rule", () => {
   const known = new Set(["screen.white", "screen.black", "backlight.on", "image.shifted", "image.partial", "touch.none"]);
   for (const [kind, [, origins]] of Object.entries(bs.OBS_KINDS)) {

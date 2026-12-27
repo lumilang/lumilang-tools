@@ -1363,6 +1363,73 @@
    }
   },
   {
+   "name": "colours byte-swapped on spi: byte order",
+   "in": {
+    "line": "id=elecrow_crowpanel_128_rotary ctrl=GC9A01 bus=spi w=240 h=240 sig=10,11,-1,9,3,14,46 mirror_x=1 bgr=1 invert=1",
+    "observations": [
+     {
+      "kind": "colour.byteswapped",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "colours byte-swapped and red-blue swapped on spi: both flags",
+   "in": {
+    "line": "id=elecrow_crowpanel_128_rotary ctrl=GC9A01 bus=spi w=240 h=240 sig=10,11,-1,9,3,14,46 mirror_x=1 bgr=1 invert=1",
+    "observations": [
+     {
+      "kind": "colour.byteswapped",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "colour.swapped",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "colours byte-swapped, swapped and inverted on spi: three flags",
+   "in": {
+    "line": "id=elecrow_crowpanel_128_rotary ctrl=GC9A01 bus=spi w=240 h=240 sig=10,11,-1,9,3,14,46 mirror_x=1 bgr=1 invert=1",
+    "observations": [
+     {
+      "kind": "colour.byteswapped",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "colour.swapped",
+      "value": true,
+      "origin": "user"
+     },
+     {
+      "kind": "colour.inverted",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "colours byte-swapped on rgb: no rule",
+   "in": {
+    "line": "id=a bus=rgb w=480 h=480",
+    "observations": [
+     {
+      "kind": "colour.byteswapped",
+      "value": true,
+      "origin": "user"
+     }
+    ]
+   }
+  },
+  {
    "name": "touch alone is blocked: no touch-only field",
    "in": {
     "line": "id=esp32_2432s028r ctrl=ILI9341 bus=spi w=240 h=320 sig=14,13,12,2,15,-1,21 bl_low=0 swap_xy=0 mirror_x=1 mirror_y=0 bgr=1 swap_bytes=0 invert=0 tsda=-1 tscl=-1",
