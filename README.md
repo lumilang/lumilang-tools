@@ -9,38 +9,37 @@
 
 <h1 align="center">LumiLang tools</h1>
 
-<p align="center">The tools that check and format a LumiLang document before a panel draws it.</p>
+<p align="center">Find what is wrong with a screen before a panel has to.</p>
 
-<p align="center"><a href="https://lumilang.ai">lumilang.ai</a> · <a href="https://lumilang.ai/docs/">Docs</a> · <a href="https://github.com/lumilang/lumilang-engine">Engine</a> · <strong>Tools</strong> · <a href="https://github.com/lumilang/lumilang-interfaces">Interfaces</a> · <a href="https://github.com/lumilang/lumilang-homeassistant">Home Assistant</a></p>
+<p align="center"><a href="https://lumilang.ai">lumilang.ai</a> · <a href="https://lumilang.ai/docs/">Docs</a> · <a href="https://github.com/lumilang/lumilang-engine">Engine</a> · <strong>Tools</strong> · <a href="https://github.com/lumilang/lumilang-interfaces">Interfaces</a> · <a href="https://github.com/lumilang/lumilang-firmware">Firmware</a> · <a href="https://github.com/lumilang/lumilang-homeassistant">Home Assistant</a></p>
 
 <p align="center">
   <a href="https://lumilang.ai/gallery/#mixer"><img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/screens/mixer.webp" width="49%" alt="An audio mixer with faders and level meters for microphone, music, game and chat"></a>
   <a href="https://lumilang.ai/gallery/#excavator"><img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/screens/excavator.webp" width="49%" alt="An excavator digging, with its reach, its depth and the load in its bucket"></a>
 </p>
 
-<p align="center">Tap a picture to try that screen in your browser.</p>
+<p align="center"><sub>Real renders by the LumiLang engine. Tap one to try it in your browser.</sub></p>
 
 > LumiLang is an early preview. The language and these tools may still change, and no package is published to npm yet.
 
-## What this repository is
+## What it is
 
-LumiLang describes a screen in one small file (`.lumi.json`), and the engine draws it on microcontrollers like the
-ESP32. These tools read such a document before it reaches a panel. They are npm packages in one workspace:
+A LumiLang screen is one small file (`.lumi.json`). These npm packages read it before it reaches a panel: they refuse
+what the panel would refuse or draw wrong, and say what to fix.
 
-- `packages/lumilangcheck` is the checker. It refuses a document the panel would refuse or draw wrong, and says how
-  to fix it. Command: `lumilangcheck`.
-- `packages/lumilang-format` is the formatter. It changes layout only, never meaning. Command: `lumilang-format`.
-- `packages/lumilang-lsp` is the language server for editors: problems, fixes, completion, hover and colours.
-  Command: `lumilang-lsp --stdio`; it also runs in a browser worker.
-- `packages/lumilang-xml` is the XML form of a document, converted to and from JSON.
-- `packages/lumilang-theme` derives the colours of a theme from one seed colour, as the panel derives them.
-- `packages/lumilang-scenes` holds generators for example documents.
-- `packages/lumilang-icons` draws icons at the exact pixel size a box needs.
-- `packages/ha-catalog` holds Home Assistant's kinds of entities as data.
-- `packages/board-import` and `packages/board-fingerprint` read and recognise display boards. They are experimental.
+| Package | What it does |
+|---|---|
+| [`lumilangcheck`](packages/lumilangcheck) | The checker. Command `lumilangcheck`. |
+| [`lumilang-format`](packages/lumilang-format) | The formatter: layout only, never meaning. |
+| [`lumilang-lsp`](packages/lumilang-lsp) | Editor support: problems, fixes, completion, hover and colours. |
+| [`lumilang-xml`](packages/lumilang-xml) | The XML form of a document, to and from JSON. |
+| [`lumilang-theme`](packages/lumilang-theme) | A theme's colours from one seed colour. |
+| [`lumilang-scenes`](packages/lumilang-scenes) | Generators for example documents. |
+| [`lumilang-icons`](packages/lumilang-icons) | Icons at the exact pixel size a box needs. |
+| [`ha-catalog`](packages/ha-catalog) | Home Assistant's kinds of entities as data. |
+| [`board-import`](packages/board-import), [`board-fingerprint`](packages/board-fingerprint) | Read and recognise display boards. Experimental. |
 
-Every message a person reads follows [MESSAGES.md](MESSAGES.md): what is wrong, why it matters on the panel, and one
-fix.
+Every message a person reads follows [MESSAGES.md](MESSAGES.md): what is wrong, why it matters on the panel, one fix.
 
 ## Quick start
 
@@ -51,7 +50,7 @@ git clone https://github.com/lumilang/lumilang-tools.git && cd lumilang-tools
 npm ci
 ```
 
-Save this document as `hello.lumi.json`:
+Save this as `hello.lumi.json`, with its one deliberate typo:
 
 ```json
 {
@@ -61,34 +60,10 @@ Save this document as `hello.lumi.json`:
     "type": "col",
     "width": "fill",
     "height": "fill",
-    "gap": "3mm",
-    "align": "center",
-    "justify": "center",
-    "children": [
-      { "type": "label", "text": "Hello, panel" },
-      {
-        "type": "row",
-        "id": "wave",
-        "padding": "3mm",
-        "background-color": "surface-3",
-        "border-radius": "2mm",
-        "on": { "tap": { "emit": "hello.wave" } },
-        "while": [{ "state": "pressed", "background-color": "accent-container" }],
-        "children": [{ "type": "label", "text": "Wave back" }]
-      }
-    ]
+    "children": [{ "type": "lable", "text": "Hello, panel" }]
   }
 }
 ```
-
-Check it:
-
-```console
-$ npx lumilangcheck hello.lumi.json
-accepted — safe to send to this device
-```
-
-Now change `"label"` in the first child to `"lable"` and check again:
 
 ```console
 $ npx lumilangcheck hello.lumi.json
@@ -97,43 +72,39 @@ $ npx lumilangcheck hello.lumi.json
 refused — 1 problem(s); this document is not safe to send
 ```
 
-`npx lumilang-format --check hello.lumi.json` says whether a file is formatted, and `--write` formats it.
-`npx lumilangcheck --emit hello.lumi.json` prints the document as a panel reads it; the renderer of
-[lumilang-engine](https://github.com/lumilang/lumilang-engine) draws a picture from that output.
+Fix the typo and the answer is `accepted — safe to send to this device`. `npx lumilang-format --write hello.lumi.json`
+formats the file. To see it drawn, use the renderer of the [engine](https://github.com/lumilang/lumilang-engine#quick-start)
+on the output of `npx lumilangcheck --emit hello.lumi.json`.
 
-## Tests
+<details>
+<summary><strong>Running the tests</strong></summary>
 
 ```sh
 npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import
 npm run pack:check
 ```
 
-The tests of `packages/board-fingerprint`, and so a plain `npm test`, first need board data that `npm run generate`
-writes from the panel firmware's sources, so they run only in this repository's own CI for now.
+A plain `npm test` also runs `board-fingerprint`, which first needs board data generated from the panel firmware's
+sources (`npm run generate`). That step does not yet work from a fresh public checkout.
 
-## How the repositories fit together
+</details>
 
-A document says what a screen shows. The tools check it, the engine draws it, and a server such as the Home
-Assistant integration sends it to a panel together with the values it shows.
+## The LumiLang family
 
-| Repository | What it holds |
+**A document** says what a screen shows. The **tools** check it, the **engine** draws it, the **firmware** puts it on a
+board, and a server such as **Home Assistant** sends it there together with the values it shows.
+
+| Repository | Its part |
 |---|---|
-| [lumilang-engine](https://github.com/lumilang/lumilang-engine) | The LumiLang language and the engine that draws it. |
-| [lumilang-tools](https://github.com/lumilang/lumilang-tools) | The document checker, the formatter and the editor support. |
-| [lumilang-interfaces](https://github.com/lumilang/lumilang-interfaces) | The contracts the repositories share: requirements, ids and test vectors. |
-| [lumilang-homeassistant](https://github.com/lumilang/lumilang-homeassistant) | LumiLang for Home Assistant: your devices on LumiLang screens. |
-| [.github](https://github.com/lumilang/.github) | Shared workflows, the contributor agreement and the organisation profile. |
+| [lumilang-engine](https://github.com/lumilang/lumilang-engine) | The LumiLang language, and the engine that draws it. |
+| **lumilang-tools** (you are here) | Checks and formats a document before a panel gets it. |
+| [lumilang-firmware](https://github.com/lumilang/lumilang-firmware) | Turns an ESP32 board with a display into a panel. |
+| [lumilang-homeassistant](https://github.com/lumilang/lumilang-homeassistant) | Puts your Home Assistant devices on panels. |
+| [lumilang-interfaces](https://github.com/lumilang/lumilang-interfaces) | What the repositories agree on: requirements, ids, test vectors. |
+| [.github](https://github.com/lumilang/.github) | Shared workflows, the contributor agreement, the organisation page. |
 
-The engine, the tools and the Home Assistant integration each hold lumilang-interfaces as a submodule; the engine
-also holds lumilang-tools. The [organisation page](https://github.com/lumilang) says what is
-not public yet.
+## Contributing and licence
 
-## Contributing
-
-Pull requests are welcome. Each author signs the contributor licence agreement once per repository; the CLA check on the
-pull request links it. See [CONTRIBUTING.md](https://github.com/lumilang/.github/blob/main/CONTRIBUTING.md). Report a security
-problem as [SECURITY.md](https://github.com/lumilang/.github/blob/main/SECURITY.md) says.
-
-## Licence
+Pull requests are welcome, see [CONTRIBUTING.md](https://github.com/lumilang/.github/blob/main/CONTRIBUTING.md). Report a security problem as [SECURITY.md](https://github.com/lumilang/.github/blob/main/SECURITY.md) says.
 
 AGPL-3.0-only, see [LICENSE](LICENSE). The licence does not grant the LumiLang name or logo.
