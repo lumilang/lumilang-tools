@@ -1,10 +1,11 @@
 {
   "_doc": "The theme tokens a panel firmware provides: the published contract between a firmware and the documents it draws (display-fleet #1440, FMT-8, FMT-9), in contract.schema.json's envelope (version, changelog, contracts) with `tokens` for keys; theme-contract.schema.json is its shape. LumiLang names tokens; this file says which exist, their type and default, and lumilang.schema.json's colour and font enums are its names. Bump `version` and add a `changelog` entry for any change; a token is never repurposed or removed within lumilang 1, a rename keeps the old name in `aliases`.",
   "name": "display-fleet-panel",
-  "version": 2,
+  "version": 3,
   "changelog": [
     {"version": 1, "date": "2026-10-02", "change": "first contract: the 20 colour tokens and 8 font roles the panel drew before the extraction, defaults Hearth dark"},
-    {"version": 2, "date": "2026-10-02", "change": "contracts.theme.keys: dn/lumilang/theme's keys and modes, for a producer to read"}
+    {"version": 2, "date": "2026-10-02", "change": "contracts.theme.keys: dn/lumilang/theme's keys and modes, for a producer to read"},
+    {"version": 3, "date": "2026-12-26", "change": "defaults of surface-1, surface-2, surface-3 and outline: a card and a button stand out from the page (lumilang-engine UI-214)"}
   ],
   "contracts": {
     "theme": {
@@ -39,15 +40,15 @@
   "aliases": {},
   "tokens": {
     "bg": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#181008", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "surface-1": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#211c18", "settable": true, "since": 1, "stability": "stable"},
-    "surface-2": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#312821", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "surface-3": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#423831", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "outline": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#5a4942", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
+    "surface-1": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#292421", "settable": true, "since": 1, "stability": "stable"},
+    "surface-2": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#393029", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
+    "surface-3": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#5a4d4a", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
+    "outline": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#63554a", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "muted": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#ceb2a5", "text": true, "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "fg": {"contract": "theme", "type": "color", "kind": "neutral", "default": "#f7efef", "text": true, "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "accent": {"contract": "theme", "type": "color", "kind": "accent", "default": "#ffa66b", "settable": true, "firmware": true, "since": 1, "stability": "stable"},
     "on-accent": {"contract": "theme", "type": "color", "kind": "accent", "default": "#100800", "text": true, "settable": true, "firmware": true, "since": 1, "stability": "stable"},
-    "accent-container": {"contract": "theme", "type": "color", "kind": "accent", "default": "#522c10", "settable": true, "since": 1, "stability": "stable"},
+    "accent-container": {"contract": "theme", "type": "color", "kind": "accent", "default": "#633c21", "settable": true, "since": 1, "stability": "stable"},
     "on-accent-container": {"contract": "theme", "type": "color", "kind": "accent", "default": "#ffd7bd", "text": true, "settable": true, "since": 1, "stability": "stable"},
     "ok": {"contract": "theme", "type": "color", "kind": "condition", "default": "#6bcb84", "settable": true, "since": 1, "stability": "stable"},
     "warn": {"contract": "theme", "type": "color", "kind": "condition", "default": "#ffba42", "settable": true, "since": 1, "stability": "stable"},
