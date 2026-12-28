@@ -225,11 +225,11 @@ function nodeRepeatCount(node) {
 }
 
 // How many times a node's subtree is built: a repeat's count (0 is none), an
-// `each` its limit (the schema's default 16), else once. @req UI-49 @req UI-66
+// `each` its limit, without one the rows a scrolling list builds, else once. @req UI-49 @req UI-66
 function nodeCopies(node) {
   const c = nodeRepeatCount(node);
   if (c !== null) return c;
-  return node.each ? (node.each.limit ?? 16) : 1;
+  return node.each ? (node.each.limit || eachRoom(node.each)) : 1;
 }
 
 /* Every object under `v` with the copies it is built in; `visit` true stops the descent. */
@@ -756,8 +756,8 @@ function capabilityNode(doc, man, path, n, features, problems) {
     if (uses(eff) && !features.has(name)) problems.push(err("capability", here(path), `this node uses ${name}, which this panel lacks`, "the document is refused", `Drop the ${name} properties, or target a panel that has them`));
   }
   if (features && !features.has("image_transform") && n.type === "row" && "columns" in eff) gridImages(doc, path, n, problems);
-  if ("each" in n && (n.each.limit ?? 16) > (man.each_max ?? 64)) {
-    problems.push(err("capability", here(path), `each.limit ${n.each.limit} is past this panel's ${man.each_max ?? 64} items`, "the document is refused", `Set each.limit to ${man.each_max ?? 64} or less`));
+  if (man.each_max && n.each?.limit > man.each_max) {   // none, or 0: the panel states no limit
+    problems.push(err("capability", here(path), `each.limit ${n.each.limit} is past this panel's ${man.each_max} items`, "the document is refused", `Set each.limit to ${man.each_max} or less`));
   }
 }
 
@@ -993,14 +993,19 @@ export function checkMotion(doc, man, problems, strict = false) {
 
 const VIRT_VIEW_LINES = 14;
 
-/* An `each`'s charged items, as each_charge() counts them: a `limit` or `overscan` that is not a number falls
- * back as each_params() does, and a `wrap` anywhere keeps the whole limit. */
+/* The rows a scrolling `each` builds: its window, the lines in view and `overscan` either side. */
+function eachRoom(each) {
+  const margin = Number.isInteger(each.overscan) ? each.overscan : (each.overflow === "page" ? 0 : 1);
+  return VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0);
+}
+
+/* An `each`'s charged items: a `limit` or `overscan` that is not a number falls back as each_params() does, and a
+ * `wrap` anywhere keeps a stated limit whole. A list without one is charged its window: its length is the state's. */
 function eachWindow(node, classes = {}) {
   const each = node.each;
-  const maxItems = Number.isInteger(each.limit) ? each.limit : 16;
-  if (nodeOrClassStates(node, classes, (o) => states(o, "wrap", (v) => v === true))) return maxItems;
-  const margin = Number.isInteger(each.overscan) ? each.overscan : (each.overflow === "page" ? 0 : 1);
-  return Math.min(maxItems, VIRT_VIEW_LINES + 1 + 2 * Math.max(margin, 0));
+  const room = eachRoom(each), limit = each.limit > 0 ? each.limit : 0;
+  if (limit && nodeOrClassStates(node, classes, (o) => states(o, "wrap", (v) => v === true))) return limit;
+  return limit ? Math.min(limit, room) : room;
 }
 
 /* LVGL pool a records build holds for any document, by pointer width: no widget (a widget is a record in LumiLang's heap).

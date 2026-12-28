@@ -13,3 +13,10 @@ assert.deepEqual(errors(33), []);
 assert.deepEqual(errors(1024), []);
 assert.ok(errors(1025).some((m) => m.includes("past the panel's 1024")), "lumilangcheck's own count message stays the verdict");
 console.log("test_caps: ok");
+
+// A list's rows: no `limit`, or 0, is every item; `each_max` caps a stated limit only where the panel states one. UI-15
+const list = (limit) => ({ lumilang: 1, id: "t", root: { type: "col", id: "l", width: "fill", height: "fill", scroll: "y",
+  each: { $: "items", ...(limit === undefined ? {} : { limit }) }, children: [{ type: "label", id: "n", text: "{.n}" }] } });
+const refused = (limit) => check(list(limit)).filter((f) => f.severity === "error").length;
+for (const limit of [undefined, 0, 64, 200, 32767]) assert.equal(refused(limit), 0, `limit ${limit}`);
+assert.ok(refused(32768) > 0, "past what a panel's records index");
