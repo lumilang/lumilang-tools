@@ -234,6 +234,14 @@ requirements:
     depends_on: [UI-137]
     text: requirements/UI-189.md
 
+  - id: UI-210
+    title: An AI writes an icon by its Material Design name on an image, and the document that leaves the server carries it as a vector path
+    status: next
+    kind: capability
+    projects: [lumilang]
+    depends_on: [UI-63]
+    text: requirements/UI-210.md
+
   - id: WEB-71
     title: A LumiLang document's interface is derived, key by key, so a person or an AI can bind it to Home Assistant without reading the document
     status: done

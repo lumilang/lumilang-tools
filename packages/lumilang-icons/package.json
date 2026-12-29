@@ -11,10 +11,12 @@
   },
   "exports": {
     ".": "./index.js",
-    "./bundle": "./dist/lumilang-icons.mjs"
+    "./bundle": "./dist/lumilang-icons.mjs",
+    "./vector": "./vector.js"
   },
   "files": [
     "*.js",
+    "vector_cases.json",
     "build/",
     "deps/",
     "dist/lumilang-icons.mjs",
@@ -31,6 +33,6 @@
   },
   "scripts": {
     "build": "node build/bundle.mjs",
-    "test": "node test_icons.mjs && node test_golden.mjs && node test_bundle.mjs && node test_cli.mjs"
+    "test": "node test_icons.mjs && node test_vector.mjs && node test_golden.mjs && node test_bundle.mjs && node test_cli.mjs"
   }
 }
