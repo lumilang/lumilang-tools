@@ -65,6 +65,14 @@ const cases = [
   one("a while look only an image takes: the image stays", img("mdi:rocket", { while: { pressed: { opacity: 50 } }, ...mm(6) })),
   one("fit cover stays an image", img("mdi:rocket", { ...mm(6), fit: "cover" })),
   one("fit fill stays an image", img("mdi:rocket", { ...mm(6), fit: "fill" })),
+  one("a text condition is a pick: the `?` is read outside quotes", img("{s == 'home' ? 'mdi:rocket' : 'mdi:cat'}", mm(6))),
+  one("a text condition picks a built-in at its own size: stays", img("{s == 'home' ? 'mdi:lock' : 'mdi:fan'}")),
+  one("a text condition in the tint is a class pick", img("mdi:rocket", { ...mm(6), tint: "{s == 'home' ? 'ok' : 'muted'}" })),
+  one("opacity stays on the group, which dims its background, and goes to the path", img("mdi:rocket", { ...mm(6), opacity: 40, "background-color": "surface-1" })),
+  one("opacity in the style stays in the style and goes to the path", img("mdi:rocket", { ...mm(6), style: { opacity: 40, "background-color": "surface-1" } })),
+  one("a plain class then a picked one with '': the picked class comes last and wins, '' is no class", img("mdi:rocket", { ...mm(6), class: ["base", "{on == 1 ? 'lit' : ''}"] }), 170, { classes: { base: { tint: "muted" }, lit: { tint: "ok" } } }),
+  one("opacity in a picked class goes to the path with its tint", img("mdi:rocket", { ...mm(6), class: ["{on == 1 ? 'lit' : 'dim'}"] }), 170, { classes: { lit: { tint: "ok" }, dim: { tint: "muted", opacity: 40 } } }),
+  one("a picked class with an opacity only: the default colour", img("mdi:rocket", { ...mm(6), class: ["{on == 1 ? 'lit' : 'dim'}"] }), 170, { classes: { lit: { opacity: 90 }, dim: { opacity: 40 } } }),
   one("fit contain is the default and becomes a path", img("mdi:rocket", { ...mm(6), fit: "contain" })),
 ];
 const out = cases.map((c) => {

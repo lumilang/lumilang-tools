@@ -37,16 +37,24 @@ assert.equal(by("an upper-case built-in").doc_out.root[0].src, "mdi:fan");
 assert.equal(node("a class picked by the state: a path").children[0].class[0], "{on == 1 ? 'icon_c' : 'icon_c1'}");
 assert.deepEqual(by("a class picked by the state: a path").doc_out.classes.icon_c, { "fill-color": "ok" });
 assert.equal(by("a class picked by the state: a path").doc_out.classes.good.tint, "ok", "the author's class is untouched");
+assert.equal(node("a text condition is a pick: the `?`").children.length, 2);
+assert.deepEqual(node("a text condition is a pick: the `?`").binding, { icon: "{s == 'home' ? 1 : 2}" });
+assert.equal(node("opacity stays on the group").opacity, 40); assert.equal(node("opacity stays on the group").children[0].opacity, 40);
+assert.deepEqual(node("a plain class then a picked").children[0].class.length, 2);
+assert.equal(node("opacity in a picked class").children[0].class.length, 1);
+assert.ok(Object.values(by("opacity in a picked class").doc_out.classes).some((c) => c.opacity === 40 && c["fill-color"] === "muted"));
 // notes
 assert.equal(run({ root: [{ type: "image", src: "mdi:rocket", alt: "r", width: "6mm", height: "6mm" }] }, 170, { note: true }).doc.root[0]._icon, "mdi:rocket");
 // helpers
 assert.deepEqual(pick("{a ? 'x' : 'y'}"), { conds: ["a"], leaves: ["x", "y"] });
 assert.equal(pick("{a ? x : 'y'}"), null);
+assert.deepEqual(pick("{s == 'home' ? 'x' : 'y'}"), { conds: ["s == 'home'"], leaves: ["x", "y"] });
 assert.ok(Math.abs(sidePx("6mm", 25.4) - 6) < 1e-9); assert.equal(sidePx("6mm"), null); assert.equal(sidePx("100%", 170), null);
 assert.equal(isNativeSize({}, 170), true);
 assert.equal(isNativeSize({ width: "6mm" }, 170), true, "40 x 24 px: the icon is 24 px");
 assert.equal(isNativeSize({ width: "6mm", height: "6mm" }, 170), false);
 assert.equal(isNativeSize({ width: "3mm" }, 170), false, "20 x 24 px: the icon is 20 px");
+const time2 = (f) => { const t = performance.now(); f(); return performance.now() - t; };
 // no mutation, and a document with no icon comes back equal
 const d = { a: [{ type: "image", src: "mdi:rocket", alt: "r" }] }, copy = JSON.stringify(d);
 run(d);

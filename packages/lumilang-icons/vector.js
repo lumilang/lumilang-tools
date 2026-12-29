@@ -50,30 +50,35 @@ export function isNativeSize(node, dpi, width = node.width, height = node.height
 export const IMAGE_ONLY = ["checked", "disabled", "hit", "hit-items", "motion", "touch-action", "transition-duration", "transition-property", "while", "zone"];
 
 const MAX_PICK = 16;
-/** `{c1 ? 'a' : c2 ? 'b' : 'c'}` (picks of written literals, nested in the else branch) as { conds: [c1, c2], leaves: ['a', 'b', 'c'] }, or null.
- * Read by index, never by a pattern that backtracks on spaces; at most 255 characters, 16 leaves. */
+/** The index of the first `?` outside single quotes at or after `from`, or -1. One pass. */
+function questionMark(s, from) {
+  let quoted = false;
+  for (let i = from; i < s.length; i++) {
+    const c = s[i];
+    if (c === "'") quoted = !quoted;
+    else if (c === "?" && !quoted) return i;
+  }
+  return -1;
+}
+/** `{c1 ? 'a' : c2 ? 'b' : 'c'}` (picks of written literals, nested in the else branch; a condition may compare text, `s == 'home'`) as { conds: [c1, c2], leaves: ['a', 'b', 'c'] }, or null.
+ * Read in one pass, never by a pattern that backtracks on spaces; at most 255 characters, 16 leaves. */
 export function pick(s) {
   if (typeof s !== "string" || s.length > MAX_STRING || s[0] !== "{" || s.at(-1) !== "}") return null;
   let rest = s.slice(1, -1).trim();
   const conds = [], leaves = [];
   for (let depth = 0; depth < MAX_PICK; depth++) {
-    const q = rest.indexOf("?");
+    const q = questionMark(rest, 0);
     if (q < 1) return null;
     const cond = rest.slice(0, q).trim(), after = rest.slice(q + 1).trim();
-    if (!cond || /[{}?']/.test(cond) || after[0] !== "'") return null;
+    if (!cond || /[{}]/.test(cond) || after[0] !== "'") return null;
     const close = after.indexOf("'", 1);
     if (close < 0) return null;
     const colon = after.slice(close + 1).trim();
     if (colon[0] !== ":") return null;
     const next = colon.slice(1).trim();
     conds.push(cond); leaves.push(after.slice(1, close));
-    if (next[0] === "'") {
-      if (next.at(-1) !== "'" || next.length < 2) return null;
-      const last = next.slice(1, -1);
-      if (last.includes("'")) return null;
-      leaves.push(last);
-      return { conds, leaves };
-    }
+    const last = next.slice(1, -1);
+    if (next[0] === "'" && next.length >= 2 && next.at(-1) === "'" && !last.includes("'") && questionMark(next, 0) < 0) { leaves.push(last); return { conds, leaves }; }
     rest = next;
   }
   return null;
@@ -105,24 +110,39 @@ function freeClass(ctx, prefix) {
 /** The group a vector icon is, or { keep: reason } when the icon cannot be one. `shapes` the shape of each name (several for a pick, with `pickOfNames`). */
 export function iconNode(node, shapes, ctx) {
   const { classes, known = {}, dpi, names: picked, tints = new Map() } = ctx;
-  const { src: _s, alt: _a, tint: _t, fit: _f, radius: _r, width: _w, height: _h, opacity: _o, ...rest } = node;
+  const { src: _s, alt: _a, tint: _t, fit: _f, radius: _r, width: _w, height: _h, ...rest } = node;   // opacity stays on the group: it dims the group's own background
   const two = shapes.length > 1;
   if ("binding" in rest && two) return { keep: "it already has a binding" };
-  const stated = lookOf(node, "tint", known), look = {}, picks = classPicks(node);
+  const picks = classPicks(node), look = {};
   if (picks === null) return { keep: "its class is an expression the rule cannot read" };
-  const copy = (leaf) => {   // a picked class, written for the path: its tint as the path's fill-color, under a name no other node uses
+  const stated = picks.length ? (node.tint ?? (isObj(node.style) ? node.style.tint : undefined)) : lookOf(node, "tint", known);   // with a picked class the classes decide in order, below
+  /* A class of the image, written for the path: its tint as `fill-color` and its opacity, under a name no other node uses; "" when it paints nothing, null when it paints with an expression. */
+  const copy = (leaf) => {
+    if (leaf === "") return "";
     if (!tints.has(leaf)) {
-      const own = isObj(known[leaf]) ? known[leaf] : {}, tint = own["fill-color"] ?? own.tint;
-      if (typeof tint !== "string" || tint.includes("{")) tints.set(leaf, null);
-      else { const id = freeClass(ctx, "icon_c"); classes[id] = { "fill-color": tint }; tints.set(leaf, id); }
+      const own = isObj(known[leaf]) ? known[leaf] : {}, tint = own["fill-color"] ?? own.tint, paint = {};
+      if (tint !== undefined) paint["fill-color"] = tint;
+      if (own.opacity !== undefined) paint.opacity = own.opacity;
+      if (typeof tint === "string" && tint.includes("{")) tints.set(leaf, null);
+      else if (!Object.keys(paint).length) tints.set(leaf, "");
+      else { const id = freeClass(ctx, "icon_c"); classes[id] = paint; tints.set(leaf, id); }
     }
     return tints.get(leaf);
   };
-  if (stated === undefined) {
-    const made = picks.map((p) => p.leaves.map(copy));
-    if (picks.length && made.flat().every((id) => id !== null)) look.class = picks.map((p, i) => pickWith(p, made[i]));
-    else look["fill-color"] = "fg";
-  } else if (typeof stated !== "string" || stated.length > MAX_STRING) return { keep: "its tint is not a colour" };
+  const ownOpacity = node.opacity ?? (isObj(node.style) ? node.style.opacity : undefined);
+  if (stated === undefined && picks.length) {   // the classes in the order the node writes them, the picked one last wins as it does on the image
+    const entries = [node.class].flat().map((entry) => {
+      const p = typeof entry === "string" && entry.includes("{") ? pick(entry) : null;
+      return p ? { p, ids: p.leaves.map(copy) } : { id: copy(entry) };
+    });
+    if (entries.some((e) => (e.ids ?? [e.id]).includes(null))) return { keep: "a class of it paints with an expression" };
+    const list = entries.map((e) => (e.p ? pickWith(e.p, e.ids) : e.id)).filter((x) => x !== "");
+    if (list.length) look.class = list;
+    const paints = (id) => id !== "" && (classes[id]?.["fill-color"] !== undefined);
+    if (!entries.some((e) => (e.ids ?? [e.id]).some(paints))) look["fill-color"] = "fg";
+    if (ownOpacity !== undefined) look.opacity = ownOpacity;
+  } else if (stated === undefined) look["fill-color"] = "fg";
+  else if (typeof stated !== "string" || stated.length > MAX_STRING) return { keep: "its tint is not a colour" };
   else {
     const p = pick(stated);
     if (p) {   // every branch a written colour: a class pick (a shapes child is painted by its class, and `fill-color` takes no pick)
@@ -130,8 +150,7 @@ export function iconNode(node, shapes, ctx) {
       look.class = [pickWith(p, ids)];
     } else look["fill-color"] = stated;   // a colour, or any expression: the path reads it as the bitmap did
   }
-  const opacity = lookOf(node, "opacity", known);
-  if (opacity !== undefined) look.opacity = opacity;
+  if (!picks.length || stated !== undefined) { const opacity = lookOf(node, "opacity", known); if (opacity !== undefined) look.opacity = opacity; }
   if (two && picked.expr.length > 200) return { keep: "its pick is too long" };
   const wv = lookOf(node, "width", known), hv = lookOf(node, "height", known);
   let w = sidePx(wv ?? NATIVE_PX, dpi), h = sidePx(hv ?? NATIVE_PX, dpi), width = wv ?? NATIVE_PX, height = hv ?? NATIVE_PX;
@@ -147,7 +166,7 @@ export function iconNode(node, shapes, ctx) {
   const hide = (i) => (i < n - 1 ? `{icon != ${i + 1}}` : n === 2 ? "{icon == 1}" : `{icon >= 1 && icon < ${n}}`);
   const paths = shapes.map((g, i) => ({ ...g.children[0], ...look, view: view.map(round), ...(two ? { hidden: hide(i) } : {}) }));
   if (isObj(rest.style)) {   // what moved to the path leaves the group's style
-    const { tint: _x, opacity: _y, width: _z, height: _v, ...style } = rest.style;
+    const { tint: _x, width: _z, height: _v, ...style } = rest.style;   // opacity stays too
     if (Object.keys(style).length) rest.style = style; else delete rest.style;
   }
   return { node: { ...rest, type: "shapes", width, height, ...(two ? { binding: { icon: picked.expr } } : {}), children: paths } };
