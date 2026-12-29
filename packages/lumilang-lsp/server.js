@@ -5,18 +5,17 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { libsNear } from "@lumilang/check/libload";
+import { UsageError, readText as readNamed, runCli } from "@lumilang/check/cliutil";
 import { createConnection, ProposedFeatures } from "vscode-languageserver/node";
 import { diagnose, fixesOf, serve, xmlDiagnose } from "./lsp.js";
 import { isXml } from "./xml.js";
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log("usage: lumilang-lsp --stdio | --check FILE... [--fix]\n"
+const USAGE = "usage: lumilang-lsp --stdio | --check FILE... [--fix] | --version\n"
     + "LumiLang language server: lumilangcheck and reference diagnostics with quick fixes, completion,\n"
     + "hover, colours, node-tree symbols, semantic tokens, formatting, and completion and signature help inside expressions, for .lumi.json and LumiLang XML (.lumi.xml, languageId xml);\n"
     + "state from <name>.state.json beside the document; the component libraries a `use` names from the nearest lib/ above it.\n"
-    + "--check prints what an editor would show, as FILE:LINE:COL, for JSON and XML alike; --fix also applies each fix the checker marks safe.");
-  process.exit(0);
-}
+    + "--check prints what an editor would show, as FILE:LINE:COL, for JSON and XML alike; --fix also applies each fix the checker marks safe;\n"
+    + "exit 0 no error, 1 an error left, 2 usage. An editor starts the server with --stdio.";
 
 // Read on every diagnosis, so an edit saved elsewhere is seen; null when absent or unreadable.
 function readState(url) {
@@ -41,10 +40,10 @@ const SEVERITY = { 1: "error", 2: "warning", 3: "info", 4: "hint" };
 
 /* The editor's diagnostics without an editor; exits 1 when an error is left. */
 function checkFiles(files, fix) {
-  let errors = 0;
+  let errors = 0, found_n = 0;
   for (const file of files) {
     const uri = pathToFileURL(resolve(file)).href;
-    let doc = TextDocument.create(uri, file.endsWith(".xml") ? "xml" : "json", 1, readFileSync(file, "utf8"));
+    let doc = TextDocument.create(uri, file.endsWith(".xml") ? "xml" : "json", 1, readNamed(file));
     const named = /\.lumi\.(json|xml)$/.test(uri);   /* only a LumiLang file has a state file beside it */
     const c = { state: named ? readState(new URL(uri.replace(/\.lumi\.(json|xml)$/, ".state.json"))) : null, libs: findLibs(uri), readText };
     const run = () => (isXml(doc) ? xmlDiagnose(doc, c, diagnose) : diagnose(doc, c));
@@ -68,10 +67,33 @@ function checkFiles(files, fix) {
       console.log(`${file}:${at}: ${SEVERITY[d.severity] ?? "error"} ${d.code ?? d.source}: ${d.message}${offers.length ? `\n  quick fix: ${offers.join(" | ")}` : ""}`);
     }
     errors += found.filter((d) => d.severity === 1).length;
+    found_n += found.length;
   }
+  console.error(`lumilang-lsp: ${files.length} file(s) checked, ${found_n ? `${found_n} finding(s), ${errors} of them errors` : "no findings"}`);   // standard output stays the FILE:LINE:COL lines
   return errors ? 1 : 0;
 }
 
-const checkAt = process.argv.indexOf("--check");
-if (checkAt >= 0) process.exit(checkFiles(process.argv.slice(checkAt + 1).filter((a) => a !== "--fix"), process.argv.includes("--fix")));
-serve(createConnection(ProposedFeatures.all), { readState, findLibs, readText });
+const SERVE_FLAGS = /^--(stdio|node-ipc|socket=\d+|pipe=.+|clientProcessId=\d+)$/;
+
+async function main(argv) {
+  if (argv.includes("--help") || argv.includes("-h")) { console.log(USAGE); return 0; }
+  const checkAt = argv.indexOf("--check");
+  if (checkAt >= 0) {
+    const files = argv.slice(checkAt + 1).filter((a) => a !== "--fix");
+    if (!files.length) throw new UsageError("--check needs at least one file");
+    const unknown = files.find((a) => a.startsWith("--"));
+    if (unknown) throw new UsageError(`unrecognized option '${unknown}' (lumilang-lsp --help lists them)`);
+    return checkFiles(files, argv.includes("--fix"));
+  }
+  if (!argv.some((a) => SERVE_FLAGS.test(a))) {
+    console.error(USAGE);
+    return 2;
+  }
+  serve(createConnection(ProposedFeatures.all), { readState, findLibs, readText });
+  return undefined;   // the connection keeps the process; the exit code is the server's own
+}
+
+await runCli("lumilang-lsp", import.meta.url, async (argv) => {
+  const code = await main(argv);
+  return code ?? process.exitCode;
+});

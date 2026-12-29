@@ -1,39 +1,120 @@
 # @lumilang/check
 
-Refuses a LumiLang document the panel would refuse or draw wrong, before it is sent.
+Checks a LumiLang design before it goes to a panel. It refuses what the panel would refuse or draw wrong: an unknown key, a wrong value,
+a bad expression, a touch target that is too small, a node a given device cannot draw. One command, one JavaScript API, no network.
+
+LumiLang is the JSON format (also written as XML) that a panel draws; a file of it is a **design**. This package is its checker.
+
+## Install and run
 
 ```sh
-lumilangcheck doc.lumi.json [--manifest device.json] [--state state.json] [--lib dir]... [--icons index.json] [--still] [--fix [--dry-run] | --emit]   # exit 0 accepted, 1 refused, 2 usage
-lumilanginterface doc.lumi.json [state.json] [--sidecar] | lumilanginterface --survey doc...   # the state keys to bind to Home Assistant, or a draft sidecar (WEB-71, WEB-72)
-lumilanglib resolve doc.lumi.json --lib dir... [--lock]      # the document as a panel is sent it (`use` inlined, std instances specialised), or its lock (FMT-5)
-lumilanglib build lib-dir [--out dir] | lumilanglib check lib-dir [--lib dir]... [--against published.lib.json]
-lumilanglib fetch doc.lumi.json --cache dir [--store host]    # each `store:<item>@<seq>#<sha256>` fetched, checked, cached; then --lib dir (FMT-13)
+npm install --save-dev @lumilang/check        # Node 18.19 or newer
+npx lumilangcheck my-design.lumi.json
 ```
+
+```text
+$ npx lumilangcheck bad.lumi.json
+[ FAIL ] schema      root/colour: `colour` is not a property of a label: the document is refused. Remove it, or correct its spelling.
+
+refused — 1 problem(s); this document is not safe to send
+$ echo $?
+1
+```
+
+A design that passes ends with `accepted`. Give it a folder to check every `*.lumi.json` under it, several files, or `-` for standard input:
+
+```sh
+npx lumilangcheck designs/                 # a folder, searched recursively (node_modules and dot folders are skipped)
+npx lumilangcheck a.lumi.json b.lumi.json
+cat x.lumi.json | npx lumilangcheck -
+```
+
+### Check against one device
+
+Without `--manifest` a design is checked against the language only, and the last line says so. A device's capability manifest (the JSON a
+panel reports about itself: the node types, fonts, features and budgets it has) adds the capability and budget checks:
+
+```sh
+npx lumilangcheck my-design.lumi.json --manifest panel.json     # "accepted — safe to send to this device"
+```
+
+## Exit codes
+
+| code | meaning |
+|---|---|
+| 0 | every design accepted |
+| 1 | at least one design refused (also: a file that is not valid JSON) |
+| 2 | the command line is wrong: no such file, a folder with no design in it, an unknown option, a manifest that is not JSON |
+
+A fault of the second kind is one line on standard error, `lumilangcheck: nope.json: no such file`, never a stack trace.
+
+## In a CI job
+
+The exit code is enough: the job fails when a design is refused.
+
+```yaml
+# GitHub Actions
+- uses: actions/setup-node@v4
+  with: {node-version: 22}
+- run: npx --yes -p @lumilang/check lumilangcheck designs/ --manifest panel.json
+```
+
+`--json` prints one JSON object instead of the lines (same exit code), for a script, an annotation step or a report:
+
+```sh
+npx lumilangcheck designs/ --json | jq -r '.documents[] | select(.accepted | not) | .file as $f | .problems[] | "\($f): \(.rule): \(.message)"'
+```
+
+```json
+{
+  "tool": "lumilangcheck",
+  "version": "0.1.0",
+  "device_checked": false,
+  "accepted": false,
+  "documents": [
+    {
+      "file": "bad.lumi.json",
+      "accepted": false,
+      "problems": [
+        {"severity": "error", "rule": "schema", "where": "root/colour",
+         "message": "`colour` is not a property of a label: the document is refused", "fix": "Remove it, or correct its spelling"}
+      ]
+    }
+  ]
+}
+```
+
+`severity` is `error` (refuses), `warning` or `info`; `rule` is a stable code; `where` is the place in the design (or `null`); `fix` is one action.
+`device_checked` is `false` when no `--manifest` was given. Only an `error` makes `accepted` false.
+
+## Other options
+
+```text
+--state state.json   the state keys the design reads, with defaults, so a misspelt key is found
+--lib dir            a component library for `use` (repeatable)
+--still              hold the design to the `still` goal (no motion)
+--fix [--dry-run]    apply every safe fix in place and say what changed (--dry-run only says it)
+--emit               print the design as the panel reads it
+--version, --help
+```
+
+`lumilang-format` (package `@lumilang/format`) lays a design out; `lumilang-lsp` (`@lumilang/lsp`) checks LumiLang XML and runs the editor server.
+
+## From JavaScript
 
 ```js
 import { check, line } from "@lumilang/check";
-for (const f of check(doc, { manifest, state })) console.log(f.severity, f.rule, line(f));
+
+const findings = check({ lumilang: 1, id: "x", root: { type: "label", colour: 1 } }, { manifest });
+for (const f of findings) console.log(f.severity, f.rule, line(f));
 ```
 
-`check()` returns findings: `severity` (error, warning, info), `rule` (a stable code), `message` (`<what>: <why>`), `fix` (one action), `ref` (the requirement or issue, when there is one), and where it is - `path` and `property`, `token` inside an `expr`, or `style` / `state`. Messages follow [MESSAGES.md](../../MESSAGES.md); `node test_messages.mjs` holds them to it and `node test_accuracy.mjs` holds the warnings that were once wrong about the panel.
+`check(design, { manifest, state, libs, still })` returns findings: `severity`, `rule`, `message`, `fix`, `where`. The package is ESM with
+TypeScript declarations; the other entry points (`@lumilang/check/lumilangfix`, `/lumilanglib`, `/lumilanginterface` ...) are listed in its `package.json`.
+Other commands it installs: `lumilanglib` (resolve a design's `use`, build a component library) and `lumilanginterface` (the state keys of a design, for binding them).
 
-- `written-words.json` the words an author writes that LumiLang spells another way (`flex`, `margin_x`, `20px`, `onClick`, `gray`, `h2`, `hover` ...) and what to write instead, by place: a key, an `on` event, a document key, a node type, a size, a colour, a font, a look state, or the value of one key. `./lumilangwords` consults it before any spelling guess (a guess is made only within one edit of a short word, two of a long one), so a refusal says where a key lives or what to write; `test_words.mjs` holds each entry to the format and to MESSAGES.md and plants a slip per gate. A position is percent of a box, never pixels: `px` in `at` or `points` (a string, or a value string) is refused, with the percent to write when the board names its screen and every box down from the root is a plain `box` of a known size (`parentBox`), a `%` sign is refused with what is true (`at` is already percent) and never rewritten, and a polar `radius` beside `angle` is not moved into `border-radius`; `test_position.mjs`.
-- A finding that has a mechanical fix carries `fix_ops`, doc_patch's operations (RFC 6902: add, replace, remove, move) to send unchanged, and `fix_safe`: true when the change cannot alter what the author meant (a kebab-case key in snake_case, `20px` as `20`, `text` as `label`). `lumilangcheck --fix` applies the safe ones until none is left, prints each, keeps the file's indent, and is idempotent (`./lumilangfix`: `fixDocument`; `./fixops`: `applyOperations`); `--dry-run` only says. `groupUnknownNames(findings)` folds the unknown keys of one node into one refusal with every name and its replacement; check() itself marks each key. `node test_fix.mjs`.
-- A document is bare JSON, and a model asked for the document alone often wraps it in a Markdown code fence anyway. `unfence(text)` (`./unfence`) takes off exactly one wrapping fence (tagged `json` or untagged, with blank lines or one line of text outside it) and `documentText(text)` words what it did: `checkText`, `lumilangcheck` (`--fix` writes the bare document back, `--emit` prints it), `lumilanglib resolve|fetch` and `lumilanginterface` read a document through it, check the bare document and report an info finding `code-fence` (and `fence-text` for the line outside it). Anything else stays refused with a finding that names it: two fences (`code-fence-many`), a fence never closed (`code-fence-open`), a fence marked with another language (`code-fence-tag`), text beside the document (`document-text`). A bare document is never touched, so a fence inside a string value stays. A `--state` file is not a document and is not unfenced. `node test_unfence.mjs --mutants`, `node test_unfence_cli.mjs`.
-- A value is a string (FMT-29, V5.1): text outside braces, lumiexpr inside, such as `"Temp {fixed(temp, 1)} °C"`, `"{level > 5 ? 'lit' : 'dim'}"` or `"{i * 4px}"`; one brace and nothing else keeps its type. There is one dialect. `./fvalue` compiles a value as the engine does (`compileValue`: its bytes, its keys, or why not, with the number a limit passes: 255 bytes, 8 keys of up to 63 characters (a key a control writes, in `set`, a drag or `globals`, takes 15), 12 texts, a stack of 48, 4 quoted levels) and runs it (`evalValue`, in single precision: `./fnumber` is the engine's float32 arithmetic, kernels and number text bit for bit, a number shown at 7 significant digits and then half away from zero at its decimals; `g.uptime` wraps at 15,120,000 ms); `./valuecorpus` holds it to the engine's corpus (`fixtures/value_corpus.json`, copied from display-fleet's `lumilang/value_corpus.json`: verdict, keys and refusal of each case) and to `fixtures/value_probe.json`, cases at the limits and over the float range recorded from the engine's own compiler; `./valuesyntax` reads a document's strings for the checks that follow (`lowerValues`: the internal form of a value, never accepted from a document) and finds the old read forms (`oldValueForms`). A brace that does not compile is an error naming the place; `$`, `expr`, a compare, a then/else pick, a text list and an options object are errors with one message, except where `old-form-exceptions.json` says (the one table: a `$` where a control writes back, and a form that carries `min`, `max` or `ease`). A manifest whose `features` lack `inline_values` is refused: that panel would show every brace as written. `scripts/check-old-forms.mjs` (CI) fails with file and line on any old read form left in a document, generator output, library body or fixture. A value of `g.uptime` (milliseconds modulo 30000) whose period does not divide 30000 is a warning, `uptime-period`: `g.uptime % C`, `wrap(g.uptime, C)`, `floor(g.uptime / A) % B`, and a linear angle (`g.uptime * k` in a `rotate` or `angle`, or in sin, cos, tan), judged on the literals. A document with a top-level `script` is refused: LumiLang documents carry no script. `vw` and `vh` are units only in the points of a line or polygon, where `%`, `mm`, `vw` and `vh` each read their name times N (the engine's compile_unit(): `compileValue(source, true)`); anywhere else they are refused. A flag (`checked`, `hidden`, `disabled`) is true, false or a value string, never a number, and a number a component's parameter passes into one is refused too, the engine reading it as not true (`test_places.mjs`).
-- `./lumiexpr` the expression grammar and which names an expression may read where; `./lumilangwalk` the document walk; `./lumilangnames` the words grouped by role; `./schemacheck` schema lookups (`describe`, `propertiesAt`).
-- `./paintonnode` every word the language defines is kebab-case, and a snake_case word is read as it with a note (`enumValues()` lists the enum values by key). Paint written on a node (`background-color`, `color`, `border-radius` ...) is moved into the node's own `style`. `--emit` prints the result of moving paint, and refuses snake_case; `--fix` corrects it.
-- `./lumilanglib` component libraries (`resolve`, `visible`), browser-safe; `./libload` reads them off a disk (`loadLibs`, `libsNear`); `./libcheck` holds a library to its importers (`checkLibrary`, `compat`, `contract`). `node test_lumilanglib.mjs` tests them on `fixtures/`. `./storefetch` (node only) is the toolchain's one network step: a store reference fetched from an allow-listed https store, checked against its pin and cached as a library (`node test_storefetch.mjs`).
-- `./data` the parsed schema, motion, route and globals models; `./lumilang.schema.json`, `./names.json`, `./motion.json`, `./route.json`, `./globals.json` the files.
-- `./globals.json` the globals a panel provides, the published firmware/document contract (UI-89): `checkGlobals` holds a document's `globals` to it; bump `version` and add a `changelog` entry on any change. `./contract.schema.json` is the shape of such a contract file (keys, groups, versioning), for any firmware/document contract.
-- A document's top-level `shared` lists up to four state keys that more than one party writes (PRO-7); `checkShared` refuses a global or a repeat and notes a key nothing uses. Additive within `"lumilang": 1`.
-- `checkSetLimits` refuses a `set` past `SET_KEYS_MAX` (16) keys, `checkSystemVerbs` an app that emits `home`, `exit` or `quit` alone or under a system prefix (`sys.`, `app.`; `alarm.home` is the app's), `checkSetReads` a `set` expression naming a key the state lacks, and `checkMotion` a motion kind one or two letters from a real one; `node test_checker_holes.mjs --mutants` plants a slip per gate. A `repeat` count is `REPEAT_COUNT_MAX` (255).
-- `checkReaction` refuses an action on a watcher (rule `reaction`, display-fleet FMT-16): only an input runs one. `TRIGGERS` classes every `on` key; `node test_reaction.mjs` holds it to the schema.
-- `checkRepeatElements` notes (info, never a refusal) a `repeat` whose `children` hold several elements: each instance builds all of them, in order, instance 0 first (rule `repeat-elements`); `node test_repeat_elements.mjs --mutants`.
-- `checkTouch` warns of a touch area (the box grown by the engine's pad, or by a stated `zone.pad`) under the floor (`touch-size`: only a polygon or a stated pad can leave one) and of tap targets whose touch areas a stated `gap` or `at` puts closer than the minimum (`touch-gap`), TOUCH.md 1 and 3, from `./touch.json`, the one place the numbers are written. A bare number counts only where the manifest gives a dpi. A `note`, a node with `hit`, a bound `hidden`, `space-between`, a grid and any size a patch or conditional class may set are left alone. Left to the renderer (render, `uicheck`): percent and `fill` sizes, text-driven `hug`, default gaps, overlap through a scroll, glass shapes, targets inside a drag. `node test_touch.mjs [--mutants]`.
-- What a first draft expects and does not get, each a warning with the route that works (`node test_first_draft.mjs`): a button, or a tappable box of labels, that paints no background or border shows only its text (`text-only`); an arc with no `value` draws a default partial sweep (`arc-value`); a polar `at` in a box that is not square reads its radius per axis, an ellipse (`polar-ellipse`), and one that reaches past its box is cut by it (`polar-edge`). A coordinate or point below 0 or just past its top is refused with the route past an edge: a larger box, which its parent clips. A `line` with two of `points`, `needle` and `ticks` is refused: it draws only the first.
-- `checkKindKeys` refuses a key the node's kind never reads, on the node or in its size-class patch, and warns of one in a class no node naming it reads it from (rules `kind-key`, `patch-key`, display-fleet FMT-24), from `./kind-keys.json`, measured off the renderer; `checkDeadValues` flags a value its kind reads and does nothing with. `node test_kind_keys.mjs`.
-- `checkRepeatRuns` notes siblings that differ only by a constant step in `at`, `width`, `height` or `rotate` (never `points`, where `i` is the point index) with the heap a `repeat` would save, fitted to render.wasm (display-fleet UI-51); `node test_repeat_runs.mjs`.
-- `checkCache` warns when a cached surface (`cache`, display-fleet UI-94) holds a scrolling container, whose every step stales the copy; `node test_cache.mjs`.
-- `checkRepeat` takes a repeat nested one level in a `shapes` group, its outer index named by `as`, refuses a third level, a missing `as`, an outer `binding`, an `ease` under it and a group past 255 repeat entries (F113), and notes that flat repeats are cheaper per state change (display-fleet UI-59); `node test_nested_repeat.mjs`.
-- `./theme-contract.json` the theme tokens the panel's firmware provides (display-fleet #1440): the schema's colour and font enums are its names; `./themecontract` checks a contract (`contractProblems`) and swaps another firmware's names in (`schemaFor`, `check(doc, { themeContract })`, `--theme-contract`); `./theme-contract.schema.json` its shape, contract.schema.json's envelope with `tokens` for `keys`. Bump `version` and add a `changelog` entry on any change.
+## Release
+
+The language server (`@lumilang/lsp`), `@lumilang/format` and `@lumilang/xml` are released at the same version as this package; their versions are pinned to each other.
+
+AGPL-3.0-only; the licence text is in `LICENSE`.

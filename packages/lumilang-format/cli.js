@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* The lumilang-format command: format.js, the formatter the LSP and the docs editor use, on files. @req WEB-14 */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
+import { readText, runCli } from "@lumilang/check/cliutil";
 import { formatJson, formatXml } from "./format.js";
 
 const USAGE = `usage: lumilang-format [--check | --write] FILE...
        lumilang-format --stdin json|xml
+       lumilang-format --version
 Formats LumiLang documents: a .xml file as LumiLang XML, anything else as LumiLang JSON. Prints the
 formatted text of one FILE; --write rewrites each FILE in place; --check writes nothing and exits 1
 naming every FILE that is not formatted; --stdin formats standard input to standard output.
@@ -14,7 +16,7 @@ const format = (text, xml) => (xml ? formatXml(text) : formatJson(text));
 
 // One FILE: 0 formatted (or rewritten), 1 not formatted or refused.
 function one(file, mode) {
-  const text = readFileSync(file, "utf8");
+  const text = readText(file);
   let out;
   try {
     out = format(text, file.endsWith(".xml"));
@@ -39,7 +41,7 @@ function main(args) {
   }
   if (args[0] === "--stdin") {
     if (!["json", "xml"].includes(args[1])) { console.error(USAGE); return 2; }
-    process.stdout.write(format(readFileSync(0, "utf8"), args[1] === "xml"));
+    process.stdout.write(format(readText("-"), args[1] === "xml"));
     return 0;
   }
   const mode = ["--check", "--write"].includes(args[0]) ? args.shift() : null;
@@ -49,4 +51,4 @@ function main(args) {
   return bad ? 1 : 0;
 }
 
-process.exitCode = main(process.argv.slice(2));
+await runCli("lumilang-format", import.meta.url, main);
