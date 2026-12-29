@@ -20,6 +20,9 @@ assert.deepEqual(one("tint pick").classes, { icon_ok: { "fill-color": "ok" }, ic
 const pick = one("src pick of two names").root[0];
 assert.deepEqual(pick.children.map((p) => p.hidden), ["{icon != 1}", "{icon != 2}"]);
 assert.deepEqual(pick.binding, { icon: "{lock == 1 ? 1 : 2}" });
+const wide = one("two sides").root[0];
+assert.deepEqual([wide.width, wide.height], ["10mm", "6mm"]);
+assert.deepEqual(wide.children[0].view, [-8, 0, 40, 24]);
 assert.equal(one("tint function call").root[0].children[0]["fill-color"], "{mix(#fff0df, #23375b, night)}");
 // no mutation, and a document with no icon comes back equal
 const d = { a: [{ type: "image", src: "mdi:rocket", alt: "r" }] }, copy = JSON.stringify(d);
@@ -28,6 +31,9 @@ assert.equal(JSON.stringify(d), copy, "the input is not changed");
 assert.deepEqual(vectorIcons({ type: "label", text: "mdi:rocket" }, { icons }).doc, { type: "label", text: "mdi:rocket" });
 assert.ok(Math.abs(sidePx("6mm", 25.4) - 6) < 1e-9); assert.equal(sidePx("6mm"), null); assert.equal(sidePx("100%", 170), null); assert.equal(sidePx("{w}", 170), null);
 assert.equal(isNativeSize({}, 170), true);
+assert.equal(isNativeSize({ width: "6mm" }, 170), true, "40 x 24 px: the icon is 24 px");
+assert.equal(isNativeSize({ width: "6mm", height: "6mm" }, 170), false);
+assert.equal(isNativeSize({ width: "3mm" }, 170), false, "20 x 24 px: the icon is 20 px");
 // every one of the 7,447 names becomes one path of at most 255 commands (the panel's limit)
 let most = 0;
 for (const n of icons.names()) { const g = icons.iconShape(n).children[0]; most = Math.max(most, (g.d.match(/[MLCZ]/g) ?? []).length); }

@@ -2,11 +2,10 @@
  * (the MCP server, the website's "describe one", Home Assistant), so an AI writes `mdi:<any name>` on an `image` and the document that
  * leaves the server carries the paths.
  *
- *   native: a name the panel holds as a built-in bitmap (`builtins`), drawn at exactly 24 x 24 px (no width and height on the node, or
- *           both resolving to 24 px at `dpi`, or `fit: none`) stays an `image`;
+ *   native: a name the panel holds as a built-in bitmap (`builtins`), drawn at 24 px (`fit: none`, or the smaller side of its box is 24 px, a side not stated being 24 px) stays an `image`;
  *   path:   every other size, a size not known when compiling (a percentage), and every other name that exists becomes a `shapes`
- *           group of one `path` on `view` [0, 0, 24, 24]; the group's box is the image's box (its smaller side when both sides are
- *           stated, an image being letterboxed); `tint` becomes the path's `fill-color` (a token or a colour), a pick of two literals
+ *           group of one `path` on `view` [0, 0, 24, 24]; the group's box is the image's box (a side not stated is 24 px, as the engine takes it) and the path is the smaller
+ *           side of it, centred (the view is as much wider than the 24 grid as the box is), so neighbours do not move; `tint` becomes the path's `fill-color` (a token or a colour), a pick of two literals
  *           (`{on == 1 ? 'ok' : 'muted'}`) a class pick (the document gets `icon_ok` and `icon_muted` classes, the pick in a list as a class takes it), a function call (`{mix(...)}`)
  *           `fill-color` as written; a tint that is any other expression keeps the image, since a path cannot read it;
  *   pick:   a `src` that picks between two literal names (`{on == 1 ? 'mdi:lock' : 'mdi:lock-open'}`) becomes a group of two paths of which
@@ -31,11 +30,11 @@ export function sidePx(v, dpi) {
   return Number(m[1]);
 }
 
-/** true when the image is drawn at the built-in bitmap's own size: no side stated, both sides 24 px, or `fit: none`. */
+/** true when the icon is drawn at the built-in bitmap's own size: `fit: none`, or the smaller side of its box is 24 px (a side that is not stated is 24 px, as the engine takes it; an icon is letterboxed). */
 export function isNativeSize(node, dpi) {
   if (node.fit === "none") return true;
-  const sides = ["width", "height"].filter((k) => node[k] !== undefined);
-  return sides.every((k) => { const px = sidePx(node[k], dpi); return px !== null && Math.round(px) === NATIVE_PX; });
+  const a = sidePx(node.width ?? NATIVE_PX, dpi), b = sidePx(node.height ?? NATIVE_PX, dpi);
+  return a !== null && b !== null && Math.round(Math.min(a, b)) === NATIVE_PX;
 }
 
 const PICK = /^\{\s*([^?{}]+?)\s*\?\s*'([^']+)'\s*:\s*'([^']+)'\s*\}$/;
@@ -57,22 +56,24 @@ function paint(tint, classes) {
 
 /** The group a vector icon is: the image's keys but what only an image has (`src`, `alt`, `fit`, `radius`, `tint`: a shapes group takes no `alt`), a box the size of the image's, one path
  * (or, for a `src` that is a pick of two names, two paths of which the state shows one) painted by `tint`. Null when its paint cannot be a path's. `classes` gets the paint classes it needs. */
-export function iconNode(node, shapes, classes = {}) {
-  const { src: _s, alt: _a, tint, fit: _f, radius: _r, width, height, ...rest } = node;
+export function iconNode(node, shapes, classes = {}, dpi) {
+  const { src: _s, alt: _a, tint, fit: _f, radius: _r, width = NATIVE_PX, height = NATIVE_PX, ...rest } = node;
   const look = paint(tint, classes);
   if (look === null) return null;
-  const side = width ?? height ?? NATIVE_PX, other = width !== undefined && height !== undefined ? height : side;
   const pick = shapes.length > 1;
   if (pick && shapes.cond.length > 200) return null;   // the engine compiles at most 255 program bytes of an expression
-  const children = pick ? shapes.map((g, i) => ({ ...g.children[0], ...look, hidden: `{icon != ${i + 1}}` })) : [{ ...shapes[0].children[0], ...look }];
-  return { ...rest, type: "shapes", width: side, height: other, ...(pick ? { binding: { icon: `{${shapes.cond} ? 1 : 2}` } } : {}), children };
+  /* The box stays the image's, so neighbours do not move; the icon is the smaller side of it, centred, as `contain` draws it: the view is wider (or taller) than the 24 grid by the box's ratio. */
+  const w = sidePx(width, dpi), h = sidePx(height, dpi), r = w !== null && h !== null && h > 0 ? w / h : 1;
+  const view = Math.abs(r - 1) < 0.01 ? [0, 0, 24, 24] : r > 1 ? [-12 * (r - 1), 0, 24 * r, 24] : [0, -12 * (1 / r - 1), 24, 24 / r];
+  const round = (n) => Math.round(n * 1000) / 1000;
+  const children = (pick ? shapes.map((g, i) => ({ ...g.children[0], ...look, hidden: `{icon != ${i + 1}}` })) : [{ ...shapes[0].children[0], ...look }]).map((p) => ({ ...p, view: view.map(round) }));
+  return { ...rest, type: "shapes", width, height, ...(pick ? { binding: { icon: `{${shapes.cond} ? 1 : 2}` } } : {}), children };
 }
 
 /** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown }: the document with every vector icon written as its path, one line a
  * change in `fixes`, and `unknown` the names left for the checker, each { pointer, name, nearest }. opts: { icons, builtins (Set of full names, "mdi:play"), dpi }. */
 export function vectorIcons(doc, { icons, builtins = new Set(), dpi } = {}) {
   const fixes = [], unknown = [], classes = {};
-  const side = (n) => (typeof n === "number" ? n : sidePx(n, dpi));
   const walk = (v, ptr) => {
     if (Array.isArray(v)) return v.map((x, i) => walk(x, `${ptr}/${i}`));
     if (!isObj(v)) return v;
@@ -86,12 +87,8 @@ export function vectorIcons(doc, { icons, builtins = new Set(), dpi } = {}) {
         if (missing.length) { for (const n of missing) unknown.push({ pointer: ptr, name: n, nearest: icons.nearest(n.slice(4), 5) }); return v; }
         const shapes = names.map((n) => icons.iconShape(n.slice(4)));
         if (pick) shapes.cond = pick[1];
-        const out = iconNode(v, shapes, classes);
+        const out = iconNode(v, shapes, classes, dpi);
         if (out === null) return v;
-        if (out.width !== out.height) {
-          const a = side(out.width), b = side(out.height);
-          if (a !== null && b !== null) out.width = out.height = a <= b ? out.width : out.height;   // letterboxed: the smaller side, as `contain` draws it
-        }
         fixes.push(`${ptr}: '${names.join("' or '")}' written as a vector path, sharp at any size${names.some((n) => builtins.has(n)) ? " (a built-in bitmap is 24 px only)" : ""}.`);
         return out;
       }
