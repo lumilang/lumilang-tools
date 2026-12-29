@@ -42,6 +42,7 @@ jobs:
       - if: steps.board-data.outputs.ready == 'true'
         run: npm run pack:check
       - run: node packages/lumilangcheck/test_lumilanglib.mjs
+      - run: node packages/lumilangcheck/test_hostile.mjs
       - run: node packages/lumilangcheck/test_specialise.mjs
       - run: node packages/lumilangcheck/test_interface.mjs
       - run: node packages/lumilangcheck/test_storefetch.mjs

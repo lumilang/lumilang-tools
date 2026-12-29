@@ -71,6 +71,10 @@ function documents(path, out = []) {
 // Run as a command, also through the `lumilang-roundtrip` link npm makes.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const paths = process.argv.slice(2);
+  if (paths.includes("--version")) {
+    console.log(`lumilang-roundtrip ${JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version}`);
+    process.exit(0);
+  }
   if (!paths.length || paths.includes("--help")) {
     console.log("usage: lumilang-roundtrip PATH...\nEvery .lumi.json under the paths through XML and back: values and forms the same, attribute keys in place, XML stable. Exit 1 on a document that does not come back or has no XML form.");
     process.exit(paths.length ? 0 : 2);

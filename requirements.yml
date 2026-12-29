@@ -249,3 +249,11 @@ requirements:
     projects: [lumilang]
     depends_on: [WEB-71]
     text: requirements/WEB-72.md
+
+  - id: WEB-90
+    title: The checker, the XML form, the formatter and the language server are packed as one set at one version, and a stranger who installs only those four files can use all of it
+    status: done
+    kind: capability
+    projects: [lumilang]
+    depends_on: [WEB-12, WEB-14, WEB-15]
+    text: requirements/WEB-90.md
