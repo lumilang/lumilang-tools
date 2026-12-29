@@ -6,13 +6,12 @@
  *   stays an image:  a built-in bitmap (`builtins`) drawn at 24 px (`fit: none`, or the smaller side of its box is 24 px, a side not stated being 24 px);
  *                    inside an `each` list (a group is refused there) or a `shapes` group; with `fit` cover or fill; with a key only an image takes
  *                    (`while`, `hit`, `zone`, `disabled`, `checked`, `motion`, `touch-action`, `transition-*`), also in its class; with a class
- *                    chosen by the state; with a tint no path can read; with a side of 0 or a bound `binding`; with a size not known when compiling
- *                    (a percentage, `fill`) when every name is a built-in (the engine letterboxes the bitmap);
+ *                    chosen by the state; with a tint no path can read; with a side of 0 or a bound `binding`;
  *   becomes a path:  every other image whose names exist: a `shapes` group on the image's box (a side not stated is 24 px, as the engine takes it; a side
  *                    stated in the node, its style or its class) with one `path` on a `view` that centres the 24 grid in it, so the icon is the smaller side
  *                    and neighbours do not move. `tint` (node, style or class) is the path's `fill-color`; a pick of two literals is a class pick over two
  *                    classes the rule names freely; a function call (`{mix(...)}`) is `fill-color` as written. `opacity` (node, style or class) is the path's.
- *                    A size not known when compiling, with a name that is no built-in, is the side that is known (24 px when none is) on both sides.
+ *                    A side not known when compiling (`fill`, a percentage, mm without a dpi): the group keeps the sides as written and the path is `{side}` wide and high, `side` being `min(w, h)` of the box as the panel computes it, so the icon is as large as the box allows and sharp.
  *                    A `src` pick of two names is two paths, the group computes `icon` (1 or 2) once; the second path shows while `icon` has no value, as the
  *                    else branch of the pick did;
  *   unknown name:    left as it is, for the checker to refuse, and reported with the nearest names (at most 8 names, each looked up once, 40 characters).
@@ -164,22 +163,19 @@ export function iconNode(node, shapes, ctx) {
   if (two && picked.expr.length > 200) return { keep: "its pick is too long" };
   const wv = lookOf(node, "width", known), hv = lookOf(node, "height", known);
   let w = sidePx(wv ?? NATIVE_PX, dpi), h = sidePx(hv ?? NATIVE_PX, dpi), width = wv ?? NATIVE_PX, height = hv ?? NATIVE_PX;
-  if (w === null || h === null) {   // a size not known when compiling: the side that is known on both
-    const one = w !== null ? [wv ?? NATIVE_PX, w] : h !== null ? [hv ?? NATIVE_PX, h] : [NATIVE_PX, NATIVE_PX];
-    width = height = one[0]; w = h = one[1];
-  }
-  if (!(w > 0 && h > 0)) return { keep: "a side of it is 0" };
-  const r = w / h, round = (n) => Math.round(n * 1000) / 1000;
+  const unsized = w === null || h === null;   // `fill`, a percentage: only the panel knows the box, so the path takes the smaller side of it as the panel computes it
+  if (!unsized && !(w > 0 && h > 0)) return { keep: "a side of it is 0" };
+  const r = unsized ? 1 : w / h, round = (n) => Math.round(n * 1000) / 1000;
   const view = Math.abs(r - 1) < 0.01 ? [0, 0, 24, 24] : r > 1 ? [-12 * (r - 1), 0, 24 * r, 24] : [0, -12 * (1 / r - 1), 24, 24 / r];
   const n = shapes.length;
   /* The group computes which name once (`icon`, 1..n); every path but the last is hidden unless it is its number, the last one shows while `icon` has no value, as the else branch did. */
   const hide = (i) => (i < n - 1 ? `{icon != ${i + 1}}` : n === 2 ? "{icon == 1}" : `{icon >= 1 && icon < ${n}}`);
-  const paths = shapes.map((g, i) => ({ ...g.children[0], ...look, view: view.map(round), ...(two ? { hidden: hide(i) } : {}) }));
+  const paths = shapes.map((g, i) => ({ ...g.children[0], ...look, view: view.map(round), ...(unsized ? { width: "{side}", height: "{side}" } : {}), ...(two ? { hidden: hide(i) } : {}) }));
   if (isObj(rest.style)) {   // what moved to the path leaves the group's style
     const { tint: _x, width: _z, height: _v, ...style } = rest.style;   // opacity stays too
     if (Object.keys(style).length) rest.style = style; else delete rest.style;
   }
-  return { node: { ...rest, type: "shapes", width, height, ...(two ? { binding: { icon: picked.expr } } : {}), children: paths } };
+  return { node: { ...rest, type: "shapes", width, height, ...(two || unsized ? { binding: { ...(unsized ? { side: "{min(w, h)}" } : {}), ...(two ? { icon: picked.expr } : {}) } } : {}), children: paths } };
 }
 
 /** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown, kept, written }: the document with every vector icon written as its path;
@@ -215,8 +211,6 @@ export function vectorIcons(doc, { icons, builtins = new Set(), dpi, note = fals
         const wv = lookOf(v, "width", ctx.known), hv = lookOf(v, "height", ctx.known);
         const native = allBuiltin && isNativeSize(v, dpi, wv, hv);
         if (native) return lower(v);
-        const unsized = sidePx(wv ?? NATIVE_PX, dpi) === null || sidePx(hv ?? NATIVE_PX, dpi) === null;
-        if (allBuiltin && unsized) return stay("its size is not known when compiling, and the bitmap is letterboxed");
         const out = iconNode(v, bare.map((n) => icons.iconShape(n)), { classes, known: ctx.known, dpi, names: p ? { expr: pickNumber(p) } : undefined, tints });
         if (out.keep) return stay(out.keep);
         written.push(ptr);
