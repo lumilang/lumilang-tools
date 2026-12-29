@@ -1,5 +1,5 @@
 /* Writes vector_cases.json: the cases every surface's port of the vector-icon rule (vector.js) is tested against. `node make_vector_cases.mjs` needs the built bundle.
- * Each case: the image node, the board's dpi, the built-in set, and either { node } (the exact group, `d` included), { keep: true } (stays the image) or { unknown: [nearest names] }. @req UI-168 */
+ * Each case: the image node, the board's dpi, the built-in set, and either { node } (the exact group, `d` included), { keep: true } (stays the image) or { unknown: [nearest names] }. @req UI-210 */
 import { writeFileSync } from "node:fs";
 import icons from "./index.js";
 import { vectorIcons } from "./vector.js";

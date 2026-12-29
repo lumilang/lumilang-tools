@@ -14,7 +14,7 @@
  *   unknown: a name the Material Design set lacks is left as it is, for the checker to refuse, and reported with its nearest names.
  * An `image` whose `src` is not a literal `mdi:` name or such a pick (a key, a link, inline data) is not touched.
  *
- * No imports: `icons` is { has(name), iconShape(name, opts), nearest(name, n) } (the bundle's own exports). Cases: vector_cases.json. @req UI-168 */
+ * No imports: `icons` is { has(name), iconShape(name, opts), nearest(name, n) } (the bundle's own exports). Cases: vector_cases.json. @req UI-210 */
 
 export const NATIVE_PX = 24;
 const MM = 25.4;
