@@ -358,16 +358,18 @@
          24,
          24
         ],
-        "class": "{on == 1 ? 'icon-ok' : 'icon-muted'}"
+        "class": [
+         "{on == 1 ? 'icon_ok' : 'icon_muted'}"
+        ]
        }
       ]
      }
     ],
     "classes": {
-     "icon-ok": {
+     "icon_ok": {
       "fill-color": "ok"
      },
-     "icon-muted": {
+     "icon_muted": {
       "fill-color": "muted"
      }
     }
@@ -441,16 +443,18 @@
          24,
          24
         ],
-        "class": "{on == 1 ? 'icon-ok' : 'icon-muted'}"
+        "class": [
+         "{on == 1 ? 'icon_ok' : 'icon_muted'}"
+        ]
        }
       ]
      }
     ],
     "classes": {
-     "icon-ok": {
+     "icon_ok": {
       "fill-color": "ok"
      },
-     "icon-muted": {
+     "icon_muted": {
       "fill-color": "muted"
      }
     }

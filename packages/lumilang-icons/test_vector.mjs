@@ -15,8 +15,8 @@ for (const c of cases) {
 // the shapes the cases freeze, said without the golden
 const one = (name) => cases.find((c) => c.title.startsWith(name)).doc_out;
 const tinted = one("tint pick").root[0];
-assert.equal(tinted.children[0].class, "{on == 1 ? 'icon-ok' : 'icon-muted'}");
-assert.deepEqual(one("tint pick").classes, { "icon-ok": { "fill-color": "ok" }, "icon-muted": { "fill-color": "muted" } });
+assert.deepEqual(tinted.children[0].class, ["{on == 1 ? 'icon_ok' : 'icon_muted'}"]);
+assert.deepEqual(one("tint pick").classes, { icon_ok: { "fill-color": "ok" }, icon_muted: { "fill-color": "muted" } });
 const pick = one("src pick of two names").root[0];
 assert.deepEqual(pick.children.map((p) => p.hidden), ["{lock == 1 ? 0 : 1}", "{lock == 1 ? 1 : 0}"]);
 assert.equal(one("tint function call").root[0].children[0]["fill-color"], "{mix(#fff0df, #23375b, night)}");

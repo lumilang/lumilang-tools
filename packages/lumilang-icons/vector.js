@@ -7,7 +7,7 @@
  *   path:   every other size, a size not known when compiling (a percentage), and every other name that exists becomes a `shapes`
  *           group of one `path` on `view` [0, 0, 24, 24]; the group's box is the image's box (its smaller side when both sides are
  *           stated, an image being letterboxed); `tint` becomes the path's `fill-color` (a token or a colour), a pick of two literals
- *           (`{on == 1 ? 'ok' : 'muted'}`) a class pick (the document gets `icon-ok` and `icon-muted` classes), a function call (`{mix(...)}`)
+ *           (`{on == 1 ? 'ok' : 'muted'}`) a class pick (the document gets `icon_ok` and `icon_muted` classes, the pick in a list as a class takes it), a function call (`{mix(...)}`)
  *           `fill-color` as written; a tint that is any other expression keeps the image, since a path cannot read it;
  *   pick:   a `src` that picks between two literal names (`{on == 1 ? 'mdi:lock' : 'mdi:lock-open'}`) becomes a group of two paths of which
  *           the state shows one (`hidden`);
@@ -47,9 +47,9 @@ function paint(tint, classes) {
   if (typeof tint !== "string") return null;
   const pick = PICK.exec(tint);
   if (pick) {
-    const name = (t) => `icon-${t.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase()}`;
+    const name = (t) => `icon_${t.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "").toLowerCase()}`.slice(0, 32);   // a class name is [a-z][a-z0-9_.]{0,31}
     for (const t of [pick[2], pick[3]]) classes[name(t)] = { "fill-color": t };
-    return { class: `{${pick[1]} ? '${name(pick[2])}' : '${name(pick[3])}'}` };
+    return { class: [`{${pick[1]} ? '${name(pick[2])}' : '${name(pick[3])}'}`] };
   }
   if (!tint.includes("{")) return { "fill-color": tint };
   return /^\{\s*[a-z_]+\(.*\)\s*\}$/.test(tint) ? { "fill-color": tint } : null;
