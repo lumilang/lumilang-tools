@@ -12,8 +12,8 @@
  *                    and neighbours do not move. `tint` (node, style or class) is the path's `fill-color`; a pick of two literals is a class pick over two
  *                    classes the rule names freely; a function call (`{mix(...)}`) is `fill-color` as written. `opacity` (node, style or class) is the path's.
  *                    A side not known when compiling (`fill`, a percentage, mm without a dpi): the group keeps the sides as written and the path is `{side}` wide and high, `side` being `min(w, h)` of the box as the panel computes it, so the icon is as large as the box allows and sharp.
- *                    A `src` pick of two names is two paths, the group computes `icon` (1 or 2) once; the second path shows while `icon` has no value, as the
- *                    else branch of the pick did;
+ *                    A `src` pick of names is one path each, and each path carries the pick's own conditions in `hidden` (path i is shown when no earlier condition
+ *                    holds and its own does, the last one when none does), because a key that has no value yet reads as 0 or empty text there, as it did on the bitmap;
  *   unknown name:    left as it is, for the checker to refuse, and reported with the nearest names (at most 8 names, each looked up once, 40 characters).
  * Strings the rule reads are at most 255 characters (the engine's limit) and are read without backtracking. `note: true` writes the names
  * on the group as `_icon`, so a tool can say which icon a group was.
@@ -84,8 +84,6 @@ export function pick(s) {
 }
 /** The pick written again with `leaves` in place of its leaves, quoted: `{c1 ? 'a' : c2 ? 'b' : 'c'}`. */
 const pickWith = (p, leaves) => `{${p.conds.map((c, i) => `${c} ? '${leaves[i]}' : `).join("")}'${leaves.at(-1)}'}`;
-/** The number of the picked leaf as a number expression: `{c1 ? 1 : c2 ? 2 : 3}`. */
-const pickNumber = (p) => `{${p.conds.map((c, i) => `${c} ? ${i + 1} : `).join("")}${p.leaves.length}}`;
 
 /** The classes a node names plainly, [name...]; and `picks`, the ones chosen by the state as parsed picks (null when one is some other expression). */
 const classNames = (node) => [node.class ?? []].flat().filter((n) => typeof n === "string" && !n.includes("{"));
@@ -160,22 +158,25 @@ export function iconNode(node, shapes, ctx) {
     if (dims.length) look.class = [...(look.class ?? []), ...dims.map((e) => pickWith(e.p, e.ids))];
   }
   if (!picks.length || stated !== undefined) { const opacity = lookOf(node, "opacity", known); if (opacity !== undefined) look.opacity = opacity; }
-  if (two && picked.expr.length > 200) return { keep: "its pick is too long" };
+  
   const wv = lookOf(node, "width", known), hv = lookOf(node, "height", known);
   let w = sidePx(wv ?? NATIVE_PX, dpi), h = sidePx(hv ?? NATIVE_PX, dpi), width = wv ?? NATIVE_PX, height = hv ?? NATIVE_PX;
   const unsized = w === null || h === null;   // `fill`, a percentage: only the panel knows the box, so the path takes the smaller side of it as the panel computes it
   if (!unsized && !(w > 0 && h > 0)) return { keep: "a side of it is 0" };
   const r = unsized ? 1 : w / h, round = (n) => Math.round(n * 1000) / 1000;
   const view = Math.abs(r - 1) < 0.01 ? [0, 0, 24, 24] : r > 1 ? [-12 * (r - 1), 0, 24 * r, 24] : [0, -12 * (1 / r - 1), 24, 24 / r];
-  const n = shapes.length;
-  /* The group computes which name once (`icon`, 1..n); every path but the last is hidden unless it is its number, the last one shows while `icon` has no value, as the else branch did. */
-  const hide = (i) => (i < n - 1 ? `{icon != ${i + 1}}` : n === 2 ? "{icon == 1}" : `{icon >= 1 && icon < ${n}}`);
-  const paths = shapes.map((g, i) => ({ ...g.children[0], ...look, view: view.map(round), ...(unsized ? { width: "{side}", height: "{side}" } : {}), ...(two ? { hidden: hide(i) } : {}) }));
+  /* Each path reads the pick's own conditions, as the bitmap did: before a key has a value it reads as 0 or empty text, which a binding computed once does not (it stays unset).
+   * Path i shows when no earlier condition holds and its own does; the last one when none does. */
+  const n = shapes.length, conds = picked?.conds ?? [];
+  const hide = (i) => `{${[...conds.slice(0, i).map((c) => `(${c})`), ...(i < n - 1 ? [`!(${conds[i]})`] : [])].join(" || ")}}`;
+  const hidden = two ? shapes.map((_, i) => hide(i)) : [];
+  if (hidden.some((h) => h.length > MAX_STRING)) return { keep: "its pick is too long for a condition on each path" };
+  const paths = shapes.map((g, i) => ({ ...g.children[0], ...look, view: view.map(round), ...(unsized ? { width: "{side}", height: "{side}" } : {}), ...(two ? { hidden: hidden[i] } : {}) }));
   if (isObj(rest.style)) {   // what moved to the path leaves the group's style
     const { tint: _x, width: _z, height: _v, ...style } = rest.style;   // opacity stays too
     if (Object.keys(style).length) rest.style = style; else delete rest.style;
   }
-  return { node: { ...rest, type: "shapes", width, height, ...(two || unsized ? { binding: { ...(unsized ? { side: "{min(w, h)}" } : {}), ...(two ? { icon: picked.expr } : {}) } } : {}), children: paths } };
+  return { node: { ...rest, type: "shapes", width, height, ...(unsized ? { binding: { side: "{min(w, h)}" } } : {}), children: paths } };
 }
 
 /** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown, kept, written }: the document with every vector icon written as its path;
@@ -211,7 +212,7 @@ export function vectorIcons(doc, { icons, builtins = new Set(), dpi, note = fals
         const wv = lookOf(v, "width", ctx.known), hv = lookOf(v, "height", ctx.known);
         const native = allBuiltin && isNativeSize(v, dpi, wv, hv);
         if (native) return lower(v);
-        const out = iconNode(v, bare.map((n) => icons.iconShape(n)), { classes, known: ctx.known, dpi, names: p ? { expr: pickNumber(p) } : undefined, tints });
+        const out = iconNode(v, bare.map((n) => icons.iconShape(n)), { classes, known: ctx.known, dpi, names: p ? { conds: p.conds } : undefined, tints });
         if (out.keep) return stay(out.keep);
         written.push(ptr);
         return note ? { ...out.node, _icon: names.join(" or ") } : out.node;

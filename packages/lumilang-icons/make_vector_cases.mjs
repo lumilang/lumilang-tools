@@ -75,6 +75,13 @@ const cases = [
   one("a picked class with an opacity only: the default colour", img("mdi:rocket", { ...mm(6), class: ["{on == 1 ? 'lit' : 'dim'}"] }), 170, { classes: { lit: { opacity: 90 }, dim: { opacity: 40 } } }),
   one("the icon states its tint and a picked class has an opacity: the path is dimmed by the pick", img("mdi:rocket", { ...mm(6), tint: "warn", class: ["{on == 0 ? 'dim' : ''}"] }), 170, { classes: { dim: { opacity: 40 } } }),
   one("a src pick with a fill side: one group has both the side and the icon", img("{on == 1 ? 'mdi:lock' : 'mdi:rocket'}", { width: "fill", height: "10mm" })),
+  one("src pick, a condition that is true while the key has no value (`on == 0`): the path of the first name reads it itself", img("{on == 0 ? 'mdi:lock' : 'mdi:rocket'}", mm(6))),
+  one("src pick `on != 1`", img("{on != 1 ? 'mdi:lock' : 'mdi:rocket'}", mm(6))),
+  one("src pick `!on`", img("{!on ? 'mdi:lock' : 'mdi:rocket'}", mm(6))),
+  one("src pick `t < 5`", img("{t < 5 ? 'mdi:lock' : 'mdi:rocket'}", mm(6))),
+  one("src pick on text, `s != 'home'`", img("{s != 'home' ? 'mdi:lock' : 'mdi:rocket'}", mm(6))),
+  one("src pick of three names with conditions that hold while a key has no value", img("{a == 0 ? 'mdi:lock' : b != 1 ? 'mdi:rocket' : 'mdi:cat'}", mm(6))),
+  one("src pick with a tint picked the same way: both read the key alike", img("{on == 0 ? 'mdi:lock' : 'mdi:rocket'}", { ...mm(6), tint: "{on == 0 ? 'ok' : 'danger'}" })),
   one("fit contain is the default and becomes a path", img("mdi:rocket", { ...mm(6), fit: "contain" })),
 ];
 const out = cases.map((c) => {

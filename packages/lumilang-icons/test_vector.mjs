@@ -22,11 +22,10 @@ assert.deepEqual(by("a class of the document named icon_t").doc_out.classes.icon
 assert.equal(node("tint expression with a key").children[0]["fill-color"], "{tone}");
 assert.equal(node("tint pick with a key in a branch").children[0]["fill-color"], "{on ? 'ok' : tone}");
 const two = node("src pick of two names");
-assert.deepEqual(two.children.map((p) => p.hidden), ["{icon != 1}", "{icon == 1}"]);
-assert.deepEqual(two.binding, { icon: "{lock == 1 ? 1 : 2}" });
+assert.deepEqual(two.children.map((p) => p.hidden), ["{!(lock == 1)}", "{(lock == 1)}"]);
+assert.equal(two.binding, undefined, "no icon binding: a key without a value reads as 0 in each path's own condition");
 const three = node("src pick nested");
-assert.deepEqual(three.children.map((p) => p.hidden), ["{icon != 1}", "{icon != 2}", "{icon >= 1 && icon < 3}"]);
-assert.deepEqual(three.binding, { icon: "{a == 1 ? 1 : b == 1 ? 2 : 3}" });
+assert.deepEqual(three.children.map((p) => p.hidden), ["{!(a == 1)}", "{(a == 1) || !(b == 1)}", "{(a == 1) || (b == 1)}"]);
 assert.equal(node("opacity on the node").children[0].opacity, 40);
 assert.deepEqual([node("two sides").width, node("two sides").height], ["10mm", "6mm"]);
 assert.deepEqual(node("two sides").children[0].view, [-8, 0, 40, 24]);
@@ -34,7 +33,7 @@ const fillSide = node("not a built-in, fill on one side");
 assert.deepEqual([fillSide.width, fillSide.height], ["fill", "9mm"]);
 assert.deepEqual(fillSide.binding, { side: "{min(w, h)}" });
 assert.deepEqual([fillSide.children[0].width, fillSide.children[0].height, fillSide.children[0].view], ["{side}", "{side}", [0, 0, 24, 24]]);
-assert.deepEqual(node("a src pick with a fill side").binding, { side: "{min(w, h)}", icon: "{on == 1 ? 1 : 2}" });
+assert.deepEqual(node("a src pick with a fill side").binding, { side: "{min(w, h)}" });
 assert.equal(node("built-in, percentage").type, "shapes");
 assert.equal(node("a class's size").width, "14mm");
 assert.equal(node("an upper-case name").children[0].type, "path");
@@ -43,7 +42,7 @@ assert.equal(node("a class picked by the state: a path").children[0].class[0], "
 assert.deepEqual(by("a class picked by the state: a path").doc_out.classes.icon_c, { "fill-color": "ok" });
 assert.equal(by("a class picked by the state: a path").doc_out.classes.good.tint, "ok", "the author's class is untouched");
 assert.equal(node("a text condition is a pick: the `?`").children.length, 2);
-assert.deepEqual(node("a text condition is a pick: the `?`").binding, { icon: "{s == 'home' ? 1 : 2}" });
+assert.deepEqual(node("a text condition is a pick: the `?`").children.map((p) => p.hidden), ["{!(s == 'home')}", "{(s == 'home')}"]);
 assert.equal(node("opacity stays on the group").opacity, 40); assert.equal(node("opacity stays on the group").children[0].opacity, 40);
 assert.deepEqual(node("a plain class then a picked").children[0].class.length, 2);
 assert.equal(node("opacity in a picked class").children[0].class.length, 1);
@@ -52,6 +51,10 @@ const dimmed = node("the icon states its tint and a picked");
 assert.equal(dimmed.children[0]["fill-color"], "warn");
 assert.match(dimmed.children[0].class[0], /^\{on == 0 \? 'icon_o' : ''\}$/);
 assert.deepEqual(by("the icon states its tint and a picked").doc_out.classes.icon_o, { opacity: 40 });
+for (const [title, first] of [["src pick, a condition that is true while", "on == 0"], ["src pick `on != 1`", "on != 1"], ["src pick `!on`", "!on"], ["src pick `t < 5`", "t < 5"], ["src pick on text", "s != 'home'"]]) {
+  const hid = node(title).children.map((p) => p.hidden);
+  assert.deepEqual(hid, [`{!(${first})}`, `{(${first})}`], title);
+}
 // notes
 assert.equal(run({ root: [{ type: "image", src: "mdi:rocket", alt: "r", width: "6mm", height: "6mm" }] }, 170, { note: true }).doc.root[0]._icon, "mdi:rocket");
 // helpers
