@@ -38,6 +38,16 @@ panel reports about itself: the node types, fonts, features and budgets it has) 
 npx lumilangcheck my-design.lumi.json --manifest panel.json     # "accepted — safe to send to this device"
 ```
 
+A manifest is a JSON object; the checker reads `types` (the node types the panel draws), `features`, `fonts`, `panel` (`w`, `h` in pixels and
+`dpi`), and the budgets `max_nodes` and `pool_bytes`. The panel's own firmware is the source of the real one. To try the command, a small one
+written by hand does:
+
+```json
+{ "types": ["label", "col", "row"], "features": ["inline_values"], "panel": { "w": 240, "h": 240, "dpi": 150 } }
+```
+
+A file with none of those keys is refused as "not a panel manifest", so a wrong file cannot pass as a device.
+
 ## Exit codes
 
 | code | meaning |

@@ -27,7 +27,15 @@ function readState(url) {
 }
 
 // The nearest lib/ above a file: document, read on every request so a library edited elsewhere is seen. @req FMT-5
-const findLibs = (uri) => (uri.startsWith("file:") ? libsNear(fileURLToPath(uri)) : []);
+const findLibs = (uri) => {
+  if (!uri.startsWith("file:")) return [];
+  try {
+    return libsNear(fileURLToPath(uri));
+  } catch (e) {
+    console.error(`lumilang-lsp: the libraries near ${fileURLToPath(uri)} were not read (${e.message}); \`use\` is not checked against them`);   // a broken library must not silence the document's own findings
+    return [];
+  }
+};
 const readText = (file) => {
   try {
     return readFileSync(file, "utf8");

@@ -1,4 +1,4 @@
-/* Theme tokens are names a firmware's theme contract provides, not words of the format (display-fleet
+/* Theme tokens are names a firmware's theme contract provides, not words of the format (the engine
  * #1440, FMT-8, FMT-9). theme-contract.json is the panel's; lumilang.schema.json's colour and font enums are
  * its names, and schemaFor() swaps in another firmware's. */
 

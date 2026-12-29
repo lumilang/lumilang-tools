@@ -19,7 +19,7 @@ ls node_modules/@lumilang | tr '\n' ' '; echo
 for p in check xml format lsp; do
   [ -f "node_modules/@lumilang/$p/LICENSE" ] || { echo "FAIL: no LICENSE in @lumilang/$p"; exit 1; }
   cmp -s node_modules/@lumilang/$p/LICENSE "$here/../LICENSE" || { echo "FAIL: LICENSE of @lumilang/$p differs from the repository's"; exit 1; }
-  ! grep -rIl "display-fleet" node_modules/@lumilang/$p --include=README.md >/dev/null || { echo "FAIL: README of @lumilang/$p names display-fleet"; exit 1; }
+  ! grep -rIl "display-fleet" node_modules/@lumilang/$p --include=*.md --include=*.js --include=*.d.ts --include=*.json --exclude=theme-contract.json --exclude=package.json >/dev/null || { echo "FAIL: @lumilang/$p names the archived repository display-fleet:"; grep -rIl "display-fleet" node_modules/@lumilang/$p --include=*.md --include=*.js --include=*.d.ts --include=*.json --exclude=theme-contract.json --exclude=package.json; exit 1; }
 done
 cp "$here"/outsider/*.mjs .
 echo "--- commands"; node bins.mjs
@@ -37,9 +37,15 @@ export const worker = new Worker();
 JS
   printf '<!doctype html><script type="module" src="/main.js"></script>\n' > web/index.html
   npx --no-install vite build web --outDir ../dist --emptyOutDir 2>&1 | tee vite.log | tail -8
-  if grep -qi "warn\|will always be undefined" vite.log; then echo "FAIL: vite warned about the packages"; grep -i "warn\|undefined" vite.log; exit 1; fi
+  # "externalized for browser compatibility" is how Vite names a node:fs import in code a browser will run: the stand-in is empty and nothing else says so
+  if grep -qi "warn\|will always be undefined\|externalized" vite.log; then echo "FAIL: vite warned about the packages"; grep -i "warn\|undefined\|externalized" vite.log; exit 1; fi
   chunk=$(ls dist/assets/*.js | xargs ls -S | head -1)
   echo "worker chunk: $chunk ($(wc -c < "$chunk") B)"
+  # A browser has no node:fs. Vite turns such an import into an empty stand-in without a word, and the chunk still runs in Node: look for it.
+  if grep -qE "__vite-browser-external|[\"'\`]node:(fs|path|url|os|child_process|module|worker_threads)[\"'\`]" "$chunk"; then
+    echo "FAIL: the worker chunk reaches for a Node-only module:"; grep -oE "__vite-browser-external[^\"']{0,40}|[\"'\`]node:[a-z_]+[\"'\`]" "$chunk" | sort | uniq -c; exit 1
+  fi
+  echo "ok    the worker chunk names no Node-only module"
   node workerrun.mjs "$work/$chunk"
 fi
 echo "outsider proof: passed on node $(node -v)"

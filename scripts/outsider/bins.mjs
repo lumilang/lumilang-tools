@@ -1,5 +1,5 @@
 /* Every command of the installed packages, run as a person runs it, from the packed files only. Run in the folder that holds node_modules. */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { check, done, run, stack } from "./harness.mjs";
 
 const version = JSON.parse((await import("node:fs")).readFileSync("node_modules/@lumilang/check/package.json", "utf8")).version;
@@ -56,6 +56,48 @@ r = run("lumilangcheck", ["--version"]);
 check("lumilangcheck: --version", r.code === 0 && r.out.trim() === `lumilangcheck ${version}`, r.out + r.err);
 r = run("lumilangcheck", ["--help"]);
 check("lumilangcheck: --help (exit 0)", r.code === 0 && /^usage: lumilangcheck/.test(r.out), r.out + r.err);
+
+// --- lumilangcheck --fix and --emit: the writing commands the README shows ---
+const fixable = '{\n  "lumilang": 1,\n  "id": "fixme",\n  "root": {\n    "type": "col",\n    "children": [\n      { "type": "button", "id": "b", "text": "go", "onTap": { "set": { "x": 1 } } }\n    ]\n  }\n}\n';
+writeFileSync("docs/fixme.lumi.json", fixable);
+r = run("lumilangcheck", ["docs/fixme.lumi.json"]);
+check("lumilangcheck: a button with onTap is refused, the message says where it goes", r.code === 1 && /on\.tap/.test(r.out), r.out + r.err);
+r = run("lumilangcheck", ["docs/fixme.lumi.json", "--fix", "--dry-run"]);
+check("lumilangcheck --fix --dry-run: says what it would change and changes nothing", /would change 1 place/.test(r.out) && readFileSync("docs/fixme.lumi.json", "utf8") === fixable, r.out + r.err);
+r = run("lumilangcheck", ["docs/fixme.lumi.json", "--fix"]);
+const fixed = readFileSync("docs/fixme.lumi.json", "utf8");
+check("lumilangcheck --fix: writes on.tap into the file, keeps its layout, and the document is then accepted",
+  r.code === 0 && /changed 1 place/.test(r.out) && !fixed.includes("onTap") && JSON.parse(fixed).root.children[0].on.tap && fixed.includes('\n  "root"') && /^accepted/m.test(r.out), r.out + r.err + fixed);
+writeFileSync("docs/styled.lumi.json", '{"lumilang": 1, "id": "styled", "root": {"type": "box", "width": 20, "height": 20, "background-color": "#112233"}}');
+r = run("lumilangcheck", ["docs/styled.lumi.json", "--emit"]);
+let emitted; try { emitted = JSON.parse(r.out); } catch { /* reported below */ }
+check("lumilangcheck --emit: prints the document as the panel reads it, the paint moved into `style`", r.code === 0 && emitted?.root?.style?.["background-color"] === "#112233" && !("background-color" in emitted.root), r.out + r.err);
+r = run("lumilangcheck", ["docs/ok.lumi.json", "--fix", "--emit"]);
+check("lumilangcheck: --fix with --emit is one line, exit 2", r.code === 2 && !stack(r), r.err);
+
+// --- documents the checker must meet without a stack trace, a hang or a read outside the folder named ---
+writeFileSync("docs/null.lumi.json", "null");
+r = run("lumilangcheck", ["docs/null.lumi.json"]);
+check("lumilangcheck: a document that is null is refused in a sentence (exit 1)", r.code === 1 && /null/.test(r.out) && !stack(r), r.out + r.err);
+writeFileSync("docs/bom.lumi.json", `\uFEFF${ok}`);
+r = run("lumilangcheck", ["docs/bom.lumi.json"]);
+check("lumilangcheck: a file with a byte order mark is read (exit 0)", r.code === 0, r.out + r.err);
+r = run("lumilangcheck", ["docs/broken.json"]);
+check("lumilangcheck: a syntax error names its line and column", /at line 1, column \d+/.test(r.out) || /line 1, column \d+/.test(r.out), r.out + r.err);
+const nest = 5000;
+writeFileSync("docs/deep.lumi.json", `{"lumilang": 1, "id": "deep", "root": {"type": "box", "children": [${"[".repeat(nest)}${"]".repeat(nest)}]}}`);
+for (const [bin, args] of [["lumilangcheck", ["docs/deep.lumi.json"]], ["lumilang-lsp", ["--check", "docs/deep.lumi.json"]]]) {
+  r = run(bin, args);
+  check(`${bin}: a document nested ${nest} deep is refused as past the panel's limit (exit 1), no stack`, r.code === 1 && /nests \d+ levels deep/.test(r.out) && !stack(r), r.out + r.err);
+}
+const wide = 20000;
+writeFileSync("docs/wide.lumi.json", JSON.stringify({ lumilang: 1, id: "wide", root: { type: "col", id: "c", children: Array.from({ length: wide }, (_, i) => ({ type: "label", text: `a${i}` })) } }));
+const began = Date.now();
+r = run("lumilangcheck", ["docs/wide.lumi.json"]);
+check(`lumilangcheck: ${wide} labels in one column are checked in under 15 s (a quadratic walk took 11 s here once)`, r.code === 0 && Date.now() - began < 15000, `${Date.now() - began} ms\n${r.out}${r.err}`);
+try { symlinkSync("/etc/hostname", "docs/sub/link.lumi.json"); } catch { /* a system without /etc/hostname: the check below then has nothing to prove */ }
+r = run("lumilangcheck", ["docs/sub"]);
+check("lumilangcheck: a link inside the folder named is not followed", !/link\.lumi\.json/.test(r.out), r.out + r.err);
 
 // --- the other commands of @lumilang/check ---
 for (const bin of ["lumilanglib", "lumilanginterface", "lumilang-format", "lumilang-lsp", "lumilang-roundtrip"]) {

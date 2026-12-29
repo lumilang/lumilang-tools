@@ -12,7 +12,7 @@ const REASONS = { ENOENT: "no such file", EISDIR: "is a directory, not a file", 
 /** The text of a file, or of standard input for `-`; throws a UsageError that names the file and the reason. */
 export function readText(file) {
   try {
-    return readFileSync(file === "-" ? 0 : file, "utf8");
+    return readFileSync(file === "-" ? 0 : file, "utf8").replace(/^\uFEFF/, "");   // a byte order mark, which many editors write, is no part of the document
   } catch (e) {
     throw new UsageError(`${file}: ${REASONS[e.code] ?? e.message}`);
   }
@@ -53,4 +53,14 @@ export async function runCli(name, metaUrl, main, argv = process.argv.slice(2)) 
     console.error(`${name}: ${e.message}`);
     process.exitCode = 2;
   }
+}
+
+/** What a JSON syntax error says, with the line and column it is at (Node words the position differently by version). */
+export function syntaxMessage(error, text) {
+  const at = /position (\d+)/.exec(error.message);
+  const offset = at ? Number(at[1]) : /end of JSON input/.test(error.message) ? text.length : null;
+  const reason = /end of JSON input/.test(error.message) ? "the text ends before the document is complete" : error.message.replace(/ in JSON at position.*$| at position.*$/, "");
+  if (offset === null) return reason;
+  const before = text.slice(0, offset).split("\n");
+  return `${reason}, at line ${before.length}, column ${before[before.length - 1].length + 1}`;
 }

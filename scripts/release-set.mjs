@@ -2,7 +2,7 @@
 /* @req WEB-90 The four packages that go out together (check, xml, format, lsp), kept at one version and packed in the order they are published.
  *   node scripts/release-set.mjs check             the set is consistent: one version, exact pins, LICENSE, private:true
  *   node scripts/release-set.mjs pack [--out DIR]  check, then npm pack of the four in publishing order; DIR/SHA256SUMS lists them
- *   node scripts/release-set.mjs version X.Y.Z     one new version in every package of the workspace and every pin between them
+ *   node scripts/release-set.mjs version X.Y.Z     one new version in the four, and every pin on them in any package of the workspace
  * Nothing here publishes. `"private": true` stays in each package until the owner decides: npm refuses to publish a private package,
  * and `check` fails when it is gone, so removing it is a change to be seen. */
 import { execFileSync } from "node:child_process";
@@ -40,21 +40,25 @@ export function problems() {
       if (names.has(dep) && SET.findIndex((x) => pkgs[x].name === dep) > SET.indexOf(d)) out.push(`${p.name} depends on ${dep}, which comes later in the publishing order`);
     }
   }
+  /* package-lock.json names each workspace package's version: one left behind makes `npm ci` refuse. */
+  try {
+    const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")).packages ?? {};
+    for (const d of SET) if (lock[`packages/${d}`] && lock[`packages/${d}`].version !== pkgs[d].version) out.push(`${pkgs[d].name}: package-lock.json says ${lock[`packages/${d}`].version}, package.json ${pkgs[d].version} (run npm install --package-lock-only)`);
+  } catch { /* no lock file: nothing to compare */ }
   return out;
 }
 
 function bump(version) {
   if (!SEMVER.test(version)) throw new Error(`'${version}' is not a version such as 0.2.0`);
-  const names = new Set(all().map((d) => read(d).name));
+  const names = new Set(SET.map((d) => read(d).name));
   for (const d of all()) {
     const file = join(root, "packages", d, "package.json");
-    const text = readFileSync(file, "utf8");
-    const p = JSON.parse(text);
-    p.version = version;
+    const p = JSON.parse(readFileSync(file, "utf8"));
+    if (SET.includes(d)) p.version = version;   // the other packages keep their own versions
     for (const field of ["dependencies", "devDependencies", "peerDependencies"]) for (const dep of Object.keys(p[field] ?? {})) if (names.has(dep)) p[field][dep] = version;
     writeFileSync(file, `${JSON.stringify(p, null, 2)}\n`);
   }
-  console.log(`every package of the workspace is at ${version}; run \`npm install --package-lock-only\` to bring package-lock.json along`);
+  console.log(`the four are at ${version}, and every pin on them; run \`npm install --package-lock-only\` to bring package-lock.json along`);
 }
 
 function pack(out) {

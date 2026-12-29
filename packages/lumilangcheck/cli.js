@@ -8,7 +8,7 @@ import { iconIndex } from "./icons.js";
 import { loadLibs } from "./libload.js";
 import { liftPaint, styleToNode } from "./paintonnode.js";
 import { contractProblems } from "./themecontract.js";
-import { UsageError, packageVersion, readJson, readText, runCli } from "./cliutil.js";
+import { UsageError, packageVersion, readJson, readText, runCli, syntaxMessage } from "./cliutil.js";
 
 const USAGE = `usage: lumilangcheck <document|folder|->... [--json] [--manifest <path>] [--state <path>] [--lib <path>]... [--icons <path>] [--theme-contract <path>] [--still] [--fix [--dry-run] | --emit]
 
@@ -48,6 +48,7 @@ function documentsUnder(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((x, y) => (x.name < y.name ? -1 : 1))) {
     const path = join(dir, entry.name);
+    if (entry.isSymbolicLink()) continue;   // a link could lead anywhere on the disk, out of the folder named
     if (entry.isDirectory()) { if (entry.name !== "node_modules" && !entry.name.startsWith(".")) out.push(...documentsUnder(path)); }
     else if (entry.name.endsWith(".lumi.json")) out.push(path);
   }
@@ -118,6 +119,9 @@ function main(argv) {
   if (args.emit && args.documents.length > 1) throw new UsageError("--emit prints one document: name one file");
   const fromOption = (flag, make) => { try { return make(); } catch (e) { throw new UsageError(`${flag}: ${e.message}`); } };
   const manifest = args.manifest ? readJson(args.manifest, "--manifest") : null;
+  if (manifest && !["types", "features", "panel", "fonts", "max_nodes", "pool_bytes"].some((k) => manifest !== null && typeof manifest === "object" && k in manifest)) {
+    throw new UsageError(`--manifest ${args.manifest}: not a panel manifest (none of the keys \`types\`, \`features\`, \`panel\`, \`fonts\`, \`max_nodes\`, \`pool_bytes\` is in it)`);
+  }
   const icons = args.icons ? fromOption("--icons", () => iconIndex(readJson(args.icons, "icons"))) : null;
   const themeContract = args.themeContract ? readJson(args.themeContract, "--theme-contract") : null;
   const bad = themeContract ? contractProblems(themeContract) : [];
@@ -142,11 +146,12 @@ function main(argv) {
     if (args.emit) return emit(file, source);   // a pipe reads once
     if (args.fix) fixFile(file, args, opts, source);
     let problems;
+    const text = args.fix ? readText(file) : source;
     try {
-      problems = groupUnknownNames(checkText(args.fix ? readText(file) : source, opts));
+      problems = groupUnknownNames(checkText(text, opts));
     } catch (e) {
       if (!(e instanceof SyntaxError)) throw e;
-      problems = [{ severity: "error", rule: "json", message: `${file === "-" ? "standard input" : file} is not valid JSON: ${e.message}`, fix: "Correct the syntax (the position is named above); lumilang-format shows nothing for a text that does not parse" }];
+      problems = [{ severity: "error", rule: "json", message: `${file === "-" ? "standard input" : file} is not valid JSON: ${syntaxMessage(e, text)}`, fix: "Correct the syntax at that place and run the check again" }];
     }
     const multi = files.length > 1;
     if (!args.json) {
