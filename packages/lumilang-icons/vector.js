@@ -34,14 +34,14 @@ export function isNativeSize(node, dpi) {
   return sides.every((k) => { const px = sidePx(node[k], dpi); return px !== null && Math.round(px) === NATIVE_PX; });
 }
 
-/** The group a vector icon is: the image's keys but what only an image has, a box the size of the image's, one path painted by `tint`. */
+/** The group a vector icon is: the image's keys but what only an image has (`src`, `alt`, `fit`, `radius`: a shapes group takes no `alt`), a box the size of the image's, one path painted by `tint`. */
 export function iconNode(node, shape) {
-  const { src: _s, alt, tint, fit: _f, radius: _r, width, height, ...rest } = node;
+  const { src: _s, alt: _a, tint, fit: _f, radius: _r, width, height, ...rest } = node;
   const path = { ...shape.children[0] };
   path["fill-color"] = tint ?? "fg";
   let side = width ?? height ?? NATIVE_PX, other = side;
   if (width !== undefined && height !== undefined) { side = width; other = height; }
-  return { ...rest, type: "shapes", ...(alt !== undefined ? { alt } : {}), width: side, height: other, children: [path] };
+  return { ...rest, type: "shapes", width: side, height: other, children: [path] };
 }
 
 /** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown }: the document with every vector icon written as its path, one line a
