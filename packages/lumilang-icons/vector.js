@@ -150,6 +150,16 @@ export function iconNode(node, shapes, ctx) {
       look.class = [pickWith(p, ids)];
     } else look["fill-color"] = stated;   // a colour, or any expression: the path reads it as the bitmap did
   }
+  if (picks.length && stated !== undefined) {   // the icon states its own tint: a picked class still dims it
+    const only = (leaf) => {
+      const o = isObj(known[leaf]) ? known[leaf].opacity : undefined, key = `o:${leaf}`;
+      if (o === undefined) return "";
+      if (!tints.has(key)) { const id = freeClass(ctx, "icon_o"); classes[id] = { opacity: o }; tints.set(key, id); }
+      return tints.get(key);
+    };
+    const dims = picks.map((p) => ({ p, ids: p.leaves.map(only) })).filter((e) => e.ids.some((id) => id !== ""));
+    if (dims.length) look.class = [...(look.class ?? []), ...dims.map((e) => pickWith(e.p, e.ids))];
+  }
   if (!picks.length || stated !== undefined) { const opacity = lookOf(node, "opacity", known); if (opacity !== undefined) look.opacity = opacity; }
   if (two && picked.expr.length > 200) return { keep: "its pick is too long" };
   const wv = lookOf(node, "width", known), hv = lookOf(node, "height", known);

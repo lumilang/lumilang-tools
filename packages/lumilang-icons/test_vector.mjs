@@ -43,6 +43,10 @@ assert.equal(node("opacity stays on the group").opacity, 40); assert.equal(node(
 assert.deepEqual(node("a plain class then a picked").children[0].class.length, 2);
 assert.equal(node("opacity in a picked class").children[0].class.length, 1);
 assert.ok(Object.values(by("opacity in a picked class").doc_out.classes).some((c) => c.opacity === 40 && c["fill-color"] === "muted"));
+const dimmed = node("the icon states its tint and a picked");
+assert.equal(dimmed.children[0]["fill-color"], "warn");
+assert.match(dimmed.children[0].class[0], /^\{on == 0 \? 'icon_o' : ''\}$/);
+assert.deepEqual(by("the icon states its tint and a picked").doc_out.classes.icon_o, { opacity: 40 });
 // notes
 assert.equal(run({ root: [{ type: "image", src: "mdi:rocket", alt: "r", width: "6mm", height: "6mm" }] }, 170, { note: true }).doc.root[0]._icon, "mdi:rocket");
 // helpers

@@ -2688,6 +2688,69 @@
    "unknown_nearest_first": null
   },
   {
+   "title": "the icon states its tint and a picked class has an opacity: the path is dimmed by the pick",
+   "doc": {
+    "classes": {
+     "dim": {
+      "opacity": 40
+     }
+    },
+    "root": [
+     {
+      "type": "image",
+      "src": "mdi:rocket",
+      "alt": "x",
+      "width": "6mm",
+      "height": "6mm",
+      "tint": "warn",
+      "class": [
+       "{on == 0 ? 'dim' : ''}"
+      ]
+     }
+    ]
+   },
+   "dpi": 170,
+   "doc_out": {
+    "classes": {
+     "dim": {
+      "opacity": 40
+     },
+     "icon_o": {
+      "opacity": 40
+     }
+    },
+    "root": [
+     {
+      "type": "shapes",
+      "class": [
+       "{on == 0 ? 'dim' : ''}"
+      ],
+      "width": "6mm",
+      "height": "6mm",
+      "children": [
+       {
+        "type": "path",
+        "d": "M20 22L16.14 20.45C16.84 18.92 17.34 17.34 17.65 15.73L20 22M7.86 20.45L4 22 6.35 15.73C6.66 17.34 7.16 18.92 7.86 20.45M12 2C12 2 17 4 17 12 17 15.1 16.25 17.75 15.33 19.83 15 20.55 14.29 21 13.5 21L10.5 21C9.71 21 9 20.55 8.67 19.83 7.76 17.75 7 15.1 7 12 7 4 12 2 12 2M12 12C13.1 12 14 11.1 14 10 14 8.9 13.1 8 12 8 10.9 8 10 8.9 10 10 10 11.1 10.9 12 12 12Z",
+        "view": [
+         0,
+         0,
+         24,
+         24
+        ],
+        "fill-color": "warn",
+        "class": [
+         "{on == 0 ? 'icon_o' : ''}"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "fixes": 1,
+   "kept": [],
+   "unknown_nearest_first": null
+  },
+  {
    "title": "fit contain is the default and becomes a path",
    "doc": {
     "root": [

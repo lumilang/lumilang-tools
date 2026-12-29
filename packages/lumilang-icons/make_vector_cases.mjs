@@ -73,6 +73,7 @@ const cases = [
   one("a plain class then a picked one with '': the picked class comes last and wins, '' is no class", img("mdi:rocket", { ...mm(6), class: ["base", "{on == 1 ? 'lit' : ''}"] }), 170, { classes: { base: { tint: "muted" }, lit: { tint: "ok" } } }),
   one("opacity in a picked class goes to the path with its tint", img("mdi:rocket", { ...mm(6), class: ["{on == 1 ? 'lit' : 'dim'}"] }), 170, { classes: { lit: { tint: "ok" }, dim: { tint: "muted", opacity: 40 } } }),
   one("a picked class with an opacity only: the default colour", img("mdi:rocket", { ...mm(6), class: ["{on == 1 ? 'lit' : 'dim'}"] }), 170, { classes: { lit: { opacity: 90 }, dim: { opacity: 40 } } }),
+  one("the icon states its tint and a picked class has an opacity: the path is dimmed by the pick", img("mdi:rocket", { ...mm(6), tint: "warn", class: ["{on == 0 ? 'dim' : ''}"] }), 170, { classes: { dim: { opacity: 40 } } }),
   one("fit contain is the default and becomes a path", img("mdi:rocket", { ...mm(6), fit: "contain" })),
 ];
 const out = cases.map((c) => {
