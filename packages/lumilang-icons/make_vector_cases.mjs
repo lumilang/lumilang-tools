@@ -1,49 +1,75 @@
 /* Writes vector_cases.json: the cases every surface's port of the vector-icon rule (vector.js) is tested against. `node make_vector_cases.mjs` needs the built bundle.
- * Each case: the image node, the board's dpi, the built-in set, and either { node } (the exact group, `d` included), { keep: true } (stays the image) or { unknown: [nearest names] }. @req UI-210 */
+ * Each case: the document, the board's dpi and the built-in set; and what the rule makes of it: `doc_out` (the exact document, `d` included), `fixes` (how many lines),
+ * `kept` (the icons that stay images, with why) and `unknown` (names left for the checker, the nearest first). @req UI-210 */
 import { writeFileSync } from "node:fs";
 import icons from "./index.js";
 import { vectorIcons } from "./vector.js";
 
 const builtins = ["mdi:fan", "mdi:lightbulb", "mdi:lock", "mdi:play"];
 const img = (src, extra = {}) => ({ type: "image", src, alt: "x", ...extra });
-const rows = [
-  ["built-in, no size: its own 24 px bitmap", img("mdi:fan"), 170, "keep"],
-  ["built-in, 24 px", img("mdi:fan", { width: 24, height: 24 }), 170, "keep"],
-  ["built-in, 4 mm at 170 dpi is 26.8 px: not 24", img("mdi:fan", { width: "4mm", height: "4mm" }), 170, "path"],
-  ["built-in, 3.6 mm at 170 dpi is 24.1 px: native", img("mdi:fan", { width: "3.6mm", height: "3.6mm" }), 170, "keep"],
-  ["built-in, 6 mm: stretched, so a path", img("mdi:fan", { width: "6mm", height: "6mm" }), 170, "path"],
-  ["built-in, fit none keeps its own size", img("mdi:fan", { width: "6mm", height: "6mm", fit: "none" }), 170, "keep"],
-  ["built-in, one side only, 6 mm: the other side is 24 px, the icon 24 px", img("mdi:fan", { width: "6mm" }), 133, "keep"],
-  ["not a built-in, one side only: a box of that width and 24 px, the path the smaller side", img("mdi:rocket", { width: "10mm" }), 170, "path"],
-  ["built-in, percentage: not known when compiling", img("mdi:fan", { width: "100%", height: "100%" }), 170, "path"],
-  ["built-in in mm with no dpi: not known", img("mdi:fan", { width: "3.6mm", height: "3.6mm" }), undefined, "path"],
-  ["not a built-in, no size", img("mdi:rocket"), 170, "path"],
-  ["not a built-in, tint token and id kept", img("mdi:rocket", { id: "go", tint: "ok", width: "6mm", height: "6mm" }), 170, "path"],
-  ["not a built-in, tint condition kept", img("mdi:rocket", { tint: "{on == 1 ? 'ok' : 'muted'}", width: 40, height: 40 }), 170, "path"],
-  ["two sides: the box stays, the path is the smaller side, centred", img("mdi:lock-open-variant", { width: "10mm", height: "6mm" }), 170, "path"],
-  ["tint pick of two literals: a class pick and the two classes", img("mdi:rocket", { width: "6mm", height: "6mm", tint: "{on == 1 ? 'ok' : 'muted'}" }), 170, "path"],
-  ["tint function call stays fill-color", img("mdi:rocket", { width: "6mm", height: "6mm", tint: "{mix(#fff0df, #23375b, night)}" }), 170, "path"],
-  ["tint any other expression keeps the image", img("mdi:rocket", { width: "6mm", height: "6mm", tint: "{t0.tint}" }), 170, "keep"],
-  ["src pick of two names: two paths, the state shows one", img("{lock == 1 ? 'mdi:lock' : 'mdi:lock-open-variant'}", { width: "6mm", height: "6mm" }), 170, "path"],
-  ["src pick of two built-ins at their own size stays", img("{lock == 1 ? 'mdi:lock' : 'mdi:fan'}"), 170, "keep"],
-  ["src pick with a name that does not exist", img("{lock == 1 ? 'mdi:lock' : 'mdi:lokc'}", { width: "6mm", height: "6mm" }), 170, ["lock"]],
-  ["no tint stated: the class's tint paints the path", img("mdi:rocket", { class: "ic", width: "6mm", height: "6mm" }), 170, "path", { classes: { ic: { tint: "muted" } } }],
-  ["style tint moves to the path", img("mdi:rocket", { style: { tint: "ok", opacity: 80 }, width: "6mm", height: "6mm" }), 170, "path"],
-  ["a class picked by the state: its tint is not known, the image stays", img("mdi:rocket", { class: ["{on == 1 ? 'a' : 'b'}"], width: "6mm", height: "6mm" }), 170, "keep"],
-  ["a look (while) only an image takes: the image stays", img("mdi:rocket", { while: { pressed: { opacity: 50 } }, width: "6mm", height: "6mm" }), 170, "keep"],
-  ["inside an each list: the image stays (a group is refused there)", { type: "col", each: "{rows}", children: [img("mdi:rocket", { width: "6mm", height: "6mm" })] }, 170, "keep"],
-  ["a name that does not exist", img("mdi:rockt"), 170, ["rocket"]],
-  ["a bound name is not touched", img("{sky_icon}", { width: "8mm" }), 170, "keep"],
-  ["a link is not touched", img("https://example.org/a.png", { width: "8mm" }), 170, "keep"],
-  ["a bitmap name without mdi: is not touched", img("play", { width: "8mm" }), 170, "keep"],
+const mm = (n) => ({ width: `${n}mm`, height: `${n}mm` });
+const wrap = (nodes, extra = {}) => ({ ...extra, root: nodes });
+const row = (title, doc, dpi = 170) => ({ title, doc, dpi });
+const one = (title, node, dpi = 170, extra = {}) => row(title, wrap([node], extra), dpi);
+const cases = [
+  one("built-in, no size: its own 24 px bitmap", img("mdi:fan")),
+  one("built-in, 24 px", img("mdi:fan", { width: 24, height: 24 })),
+  one("built-in, 4 mm at 170 dpi is 26.8 px: not 24", img("mdi:fan", mm(4))),
+  one("built-in, 3.6 mm at 170 dpi is 24.1 px: native", img("mdi:fan", mm(3.6))),
+  one("built-in, 6 mm: stretched, so a path", img("mdi:fan", mm(6))),
+  one("built-in, fit none keeps its own size", img("mdi:fan", { ...mm(6), fit: "none" })),
+  one("built-in, one side only, 6 mm: the other side is 24 px, the icon 24 px", img("mdi:fan", { width: "6mm" }), 133),
+  one("not a built-in, one side only: a box of that width and 24 px, the path the smaller side", img("mdi:rocket", { width: "10mm" })),
+  one("built-in, percentage: not known when compiling, the bitmap is letterboxed", img("mdi:fan", { width: "100%", height: "100%" })),
+  one("built-in, fill on one side: the bitmap stays", img("mdi:lock", { width: "fill", height: "8mm" })),
+  one("built-in in mm with no dpi: not known, the bitmap stays", img("mdi:fan", mm(3.6)), undefined),
+  one("not a built-in, a percentage: the side that is known on both, no squashing", img("mdi:rocket", { width: "fill", height: "9mm" })),
+  one("not a built-in, percentage on both: 24 px", img("mdi:rocket", { width: "100%", height: "100%" })),
+  one("not a built-in, no size", img("mdi:rocket")),
+  one("not a built-in, tint token and id kept", img("mdi:rocket", { id: "go", tint: "ok", ...mm(6) })),
+  one("tint pick of two literals: a class pick over two classes the rule names", img("mdi:rocket", { ...mm(6), tint: "{on == 1 ? 'ok' : 'muted'}" })),
+  one("tint pick nested in the else branch: a class pick", img("mdi:rocket", { ...mm(6), tint: "{a == 1 ? 'ok' : b == 1 ? 'warn' : 'muted'}" })),
+  one("tint function call is fill-color as written", img("mdi:rocket", { ...mm(6), tint: "{mix(#fff0df, #23375b, night)}" })),
+  one("tint expression with a key: fill-color as written", img("mdi:rocket", { ...mm(6), tint: "{tone}" })),
+  one("tint pick with a key in a branch: fill-color as written", img("mdi:rocket", { ...mm(6), tint: "{on ? 'ok' : tone}" })),
+  one("tint binding of a record: fill-color as written", img("mdi:rocket", { ...mm(6), tint: "{t0.tint}" })),
+  one("two sides: the box stays, the path is the smaller side, centred", img("mdi:lock-open-variant", { width: "10mm", height: "6mm" })),
+  one("a side of 0 stays an image", img("mdi:rocket", { width: 0, height: "6mm" })),
+  one("src pick of two names: two paths, the state shows one, the second while `icon` has no value", img("{lock == 1 ? 'mdi:lock' : 'mdi:lock-open-variant'}", mm(6))),
+  one("src pick as the only icon of the document", img("{on == 1 ? 'mdi:lock' : 'mdi:rocket'}", mm(6))),
+  one("src pick nested: three names, three paths", img("{a == 1 ? 'mdi:lock' : b == 1 ? 'mdi:rocket' : 'mdi:cat'}", mm(6))),
+  one("src pick of two built-ins at their own size stays", img("{lock == 1 ? 'mdi:lock' : 'mdi:fan'}")),
+  one("src pick with a name that does not exist", img("{lock == 1 ? 'mdi:lock' : 'mdi:lokc'}", mm(6))),
+  one("a name that does not exist", img("mdi:rockt", mm(6))),
+  one("an upper-case name is written lower-case", img("mdi:Rocket", mm(6))),
+  one("an upper-case built-in at its own size is written lower-case", img("mdi:Fan")),
+  one("a bound name is not touched", img("{sky_icon}", { width: "8mm" })),
+  one("a link is not touched", img("https://example.org/a.png", { width: "8mm" })),
+  one("a bitmap name without mdi: is not touched", img("play", { width: "8mm" })),
+  one("opacity on the node moves to the path", img("mdi:rocket", { ...mm(6), opacity: 40 })),
+  one("opacity in the style moves to the path", img("mdi:rocket", { ...mm(6), style: { opacity: 40, margin: 2 } })),
+  one("opacity in the class moves to the path", img("mdi:rocket", { ...mm(6), class: "dim" }), 170, { classes: { dim: { opacity: 40 } } }),
+  one("no tint stated: the class's tint paints the path", img("mdi:rocket", { class: "ic", ...mm(6) }), 170, { classes: { ic: { tint: "muted" } } }),
+  one("style tint moves to the path", img("mdi:rocket", { style: { tint: "ok", opacity: 80 }, ...mm(6) })),
+  one("a class's size is the icon's size", img("mdi:rocket", { class: "big" }), 170, { classes: { big: { width: "14mm", height: "14mm" } } }),
+  one("a built-in with a class size of 24 px stays a bitmap", img("mdi:fan", { class: "sm" }), 170, { classes: { sm: { width: 24, height: 24 } } }),
+  one("a built-in with a class size of 14 mm is a path", img("mdi:fan", { class: "big" }), 170, { classes: { big: { width: "14mm", height: "14mm" } } }),
+  one("a class with a while look stays an image", img("mdi:rocket", { class: "press", ...mm(6) }), 170, { classes: { press: { tint: "ok", while: { pressed: { tint: "warn" } } } } }),
+  one("a class of the document named icon_t keeps its meaning: the rule names its classes freely", img("mdi:rocket", { ...mm(6), tint: "{on == 1 ? 'ok' : 'danger'}" }), 170, { classes: { icon_t: { "fill-color": "red" }, icon_ok: { "fill-color": "red" } } }),
+  row("a class of a component is read", wrap([{ type: "tile", id: "a" }], { components: { tile: { classes: { ic: { tint: "ok" } }, root: { type: "col", width: "30mm", height: "26mm", children: [img("mdi:lock", { class: "ic", ...mm(5) })] } } } })),
+  one("a class picked by the state: a path with the pick kept and the classes' tints as fill-color, under free names", img("mdi:rocket", { ...mm(6), class: ["{on == 1 ? 'good' : 'bad'}"] }), 170, { classes: { good: { tint: "ok" }, bad: { tint: "danger" } } }),
+  one("a class picked by the state without a tint: the default colour", img("mdi:rocket", { ...mm(6), class: ["{on == 1 ? 'good' : 'bad'}"] }), 170, { classes: { good: { opacity: 50 } } }),
+  one("a class that is some other expression stays an image", img("mdi:rocket", { ...mm(6), class: ["{c}"] })),
+  one("inside an each list: the image stays (a group is refused there)", { type: "col", each: "{rows}", children: [img("mdi:rocket", mm(6))] }),
+  one("inside a shapes group: untouched", { type: "shapes", width: "20mm", height: "20mm", children: [img("mdi:rocket", mm(6))] }),
+  one("a while look only an image takes: the image stays", img("mdi:rocket", { while: { pressed: { opacity: 50 } }, ...mm(6) })),
+  one("fit cover stays an image", img("mdi:rocket", { ...mm(6), fit: "cover" })),
+  one("fit fill stays an image", img("mdi:rocket", { ...mm(6), fit: "fill" })),
+  one("fit contain is the default and becomes a path", img("mdi:rocket", { ...mm(6), fit: "contain" })),
 ];
-const cases = rows.map(([title, node, dpi, want, extra = {}]) => {
-  const doc = { ...extra, root: [node] }, c = { title, doc, dpi };
-  const r = vectorIcons(doc, { icons, builtins: new Set(builtins), dpi });
-  if (want === "keep") c.keep = true;
-  else if (want === "path") c.doc_out = r.doc;
-  else c.unknown_nearest_first = want[0];
-  return c;
+const out = cases.map((c) => {
+  const r = vectorIcons(c.doc, { icons, builtins: new Set(builtins), dpi: c.dpi });
+  return { ...c, doc_out: r.doc, fixes: r.fixes.length, kept: r.kept.map(({ pointer, reason }) => ({ pointer, reason })), unknown_nearest_first: r.unknown[0]?.nearest[0] ?? null };
 });
-writeFileSync(new URL("./vector_cases.json", import.meta.url), JSON.stringify({ builtins, cases }, null, 1) + "\n");
-console.log(cases.length, "cases");
+writeFileSync(new URL("./vector_cases.json", import.meta.url), JSON.stringify({ builtins, cases: out }, null, 1) + "\n");
+console.log(out.length, "cases");

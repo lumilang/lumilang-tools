@@ -2,116 +2,207 @@
  * (the MCP server, the website's "describe one", Home Assistant), so an AI writes `mdi:<any name>` on an `image` and the document that
  * leaves the server carries the paths.
  *
- *   native: a name the panel holds as a built-in bitmap (`builtins`), drawn at 24 px (`fit: none`, or the smaller side of its box is 24 px, a side not stated being 24 px) stays an `image`;
- *   path:   every other size, a size not known when compiling (a percentage), and every other name that exists becomes a `shapes`
- *           group of one `path` on `view` [0, 0, 24, 24]; the group's box is the image's box (a side not stated is 24 px, as the engine takes it) and the path is the smaller
- *           side of it, centred (the view is as much wider than the 24 grid as the box is), so neighbours do not move; `tint` becomes the path's `fill-color` (a token or a colour), a pick of two literals
- *           (`{on == 1 ? 'ok' : 'muted'}`) a class pick (the document gets `icon_ok` and `icon_muted` classes, the pick in a list as a class takes it), a function call (`{mix(...)}`)
- *           `fill-color` as written; a tint that is any other expression keeps the image, since a path cannot read it;
- *   pick:   a `src` that picks between two literal names (`{on == 1 ? 'mdi:lock' : 'mdi:lock-open'}`) becomes a group of two paths of which
- *           the state shows one (the group computes `icon` once, 1 or 2; a path is `hidden` when it is not its number);
- *   unknown: a name the Material Design set lacks is left as it is, for the checker to refuse, and reported with its nearest names.
- * An icon inside an `each` list stays an image (a shapes group is refused there).
- * An icon that states a key only an image takes (`while`, `hit`, `zone`, `disabled`, `checked`, `motion`, `touch-action`, `transition-*`) stays an image, and so does one whose class is picked by the state.
- * With no `tint` stated the path takes the `tint` of the node's classes (`classes` of the document) or style, as its `fill-color`.
- * An `image` whose `src` is not a literal `mdi:` name or such a pick (a key, a link, inline data) is not touched.
+ * An `image` whose `src` is a literal `mdi:` name (any case; written lower-case) or a pick of two (`{on == 1 ? 'mdi:lock' : 'mdi:lock-open'}`):
+ *   stays an image:  a built-in bitmap (`builtins`) drawn at 24 px (`fit: none`, or the smaller side of its box is 24 px, a side not stated being 24 px);
+ *                    inside an `each` list (a group is refused there) or a `shapes` group; with `fit` cover or fill; with a key only an image takes
+ *                    (`while`, `hit`, `zone`, `disabled`, `checked`, `motion`, `touch-action`, `transition-*`), also in its class; with a class
+ *                    chosen by the state; with a tint no path can read; with a side of 0 or a bound `binding`; with a size not known when compiling
+ *                    (a percentage, `fill`) when every name is a built-in (the engine letterboxes the bitmap);
+ *   becomes a path:  every other image whose names exist: a `shapes` group on the image's box (a side not stated is 24 px, as the engine takes it; a side
+ *                    stated in the node, its style or its class) with one `path` on a `view` that centres the 24 grid in it, so the icon is the smaller side
+ *                    and neighbours do not move. `tint` (node, style or class) is the path's `fill-color`; a pick of two literals is a class pick over two
+ *                    classes the rule names freely; a function call (`{mix(...)}`) is `fill-color` as written. `opacity` (node, style or class) is the path's.
+ *                    A size not known when compiling, with a name that is no built-in, is the side that is known (24 px when none is) on both sides.
+ *                    A `src` pick of two names is two paths, the group computes `icon` (1 or 2) once; the second path shows while `icon` has no value, as the
+ *                    else branch of the pick did;
+ *   unknown name:    left as it is, for the checker to refuse, and reported with the nearest names (at most 8 names, each looked up once, 40 characters).
+ * Strings the rule reads are at most 255 characters (the engine's limit) and are read without backtracking. `note: true` writes the names
+ * on the group as `_icon`, so a tool can say which icon a group was.
  *
- * No imports: `icons` is { has(name), iconShape(name, opts), nearest(name, n) } (the bundle's own exports). Cases: vector_cases.json. @req UI-210 */
+ * No imports: `icons` is { has(name), iconShape(name), nearest(name, n) } (the bundle's own exports). Cases: vector_cases.json. @req UI-210 */
 
 export const NATIVE_PX = 24;
+export const MAX_STRING = 255;
 const MM = 25.4;
+const NEAREST_CHARS = 40, MAX_UNKNOWN = 8;
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 /** A side as pixels: a number is px, "12mm" is mm at `dpi`, "12px" px; null when it is not known when compiling (a percentage, a binding, mm without a dpi). */
 export function sidePx(v, dpi) {
   if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (typeof v !== "string") return null;
+  if (typeof v !== "string" || v.length > 24) return null;
   const m = /^(\d+(?:\.\d+)?)(mm|px)?$/.exec(v.trim());
   if (!m) return null;
   if (m[2] === "mm") return dpi ? Number(m[1]) * dpi / MM : null;
   return Number(m[1]);
 }
 
-/** true when the icon is drawn at the built-in bitmap's own size: `fit: none`, or the smaller side of its box is 24 px (a side that is not stated is 24 px, as the engine takes it; an icon is letterboxed). */
-export function isNativeSize(node, dpi) {
+/** true when the icon is drawn at the built-in bitmap's own size: `fit: none`, or the smaller side of its box is 24 px (a side not stated is 24 px; an icon is letterboxed).
+ * `width` and `height` are the sides as the node, its style or its class state them (undefined when none does). */
+export function isNativeSize(node, dpi, width = node.width, height = node.height) {
   if (node.fit === "none") return true;
-  const a = sidePx(node.width ?? NATIVE_PX, dpi), b = sidePx(node.height ?? NATIVE_PX, dpi);
+  const a = sidePx(width ?? NATIVE_PX, dpi), b = sidePx(height ?? NATIVE_PX, dpi);
   return a !== null && b !== null && Math.round(Math.min(a, b)) === NATIVE_PX;
 }
 
 /** Keys an `image` takes and a `shapes` group does not: an icon that has one stays an image (a look, a state, a hit area the group cannot hold). */
-const IMAGE_ONLY = ["checked", "disabled", "hit", "hit-items", "motion", "touch-action", "transition-duration", "transition-property", "while", "zone"];
-const PICK = /^\{\s*([^?{}]+?)\s*\?\s*'([^']+)'\s*:\s*'([^']+)'\s*\}$/;
+export const IMAGE_ONLY = ["checked", "disabled", "hit", "hit-items", "motion", "touch-action", "transition-duration", "transition-property", "while", "zone"];
 
-/** The paint of a `tint`: absent or a literal colour is the path's `fill-color`; a pick of two literals (`{on == 1 ? 'ok' : 'muted'}`) is a class pick (a shapes child is painted by its
- * class, and `fill-color` takes no pick); another expression is `fill-color` as written when it is a function call (`{mix(...)}`); anything else null: the image stays. */
-function paint(tint, classes) {
-  if (tint === undefined) return { "fill-color": "fg" };
-  if (typeof tint !== "string") return null;
-  const pick = PICK.exec(tint);
-  if (pick) {
-    const name = (t) => `icon_${t.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "").toLowerCase()}`.slice(0, 32);   // a class name is [a-z][a-z0-9_.]{0,31}
-    for (const t of [pick[2], pick[3]]) classes[name(t)] = { "fill-color": t };
-    return { class: [`{${pick[1]} ? '${name(pick[2])}' : '${name(pick[3])}'}`] };
+const MAX_PICK = 16;
+/** `{c1 ? 'a' : c2 ? 'b' : 'c'}` (picks of written literals, nested in the else branch) as { conds: [c1, c2], leaves: ['a', 'b', 'c'] }, or null.
+ * Read by index, never by a pattern that backtracks on spaces; at most 255 characters, 16 leaves. */
+export function pick(s) {
+  if (typeof s !== "string" || s.length > MAX_STRING || s[0] !== "{" || s.at(-1) !== "}") return null;
+  let rest = s.slice(1, -1).trim();
+  const conds = [], leaves = [];
+  for (let depth = 0; depth < MAX_PICK; depth++) {
+    const q = rest.indexOf("?");
+    if (q < 1) return null;
+    const cond = rest.slice(0, q).trim(), after = rest.slice(q + 1).trim();
+    if (!cond || /[{}?']/.test(cond) || after[0] !== "'") return null;
+    const close = after.indexOf("'", 1);
+    if (close < 0) return null;
+    const colon = after.slice(close + 1).trim();
+    if (colon[0] !== ":") return null;
+    const next = colon.slice(1).trim();
+    conds.push(cond); leaves.push(after.slice(1, close));
+    if (next[0] === "'") {
+      if (next.at(-1) !== "'" || next.length < 2) return null;
+      const last = next.slice(1, -1);
+      if (last.includes("'")) return null;
+      leaves.push(last);
+      return { conds, leaves };
+    }
+    rest = next;
   }
-  if (!tint.includes("{")) return { "fill-color": tint };
-  return /^\{\s*[a-z_]+\(.*\)\s*\}$/.test(tint) ? { "fill-color": tint } : null;
+  return null;
+}
+/** The pick written again with `leaves` in place of its leaves, quoted: `{c1 ? 'a' : c2 ? 'b' : 'c'}`. */
+const pickWith = (p, leaves) => `{${p.conds.map((c, i) => `${c} ? '${leaves[i]}' : `).join("")}'${leaves.at(-1)}'}`;
+/** The number of the picked leaf as a number expression: `{c1 ? 1 : c2 ? 2 : 3}`. */
+const pickNumber = (p) => `{${p.conds.map((c, i) => `${c} ? ${i + 1} : `).join("")}${p.leaves.length}}`;
+
+/** The classes a node names plainly, [name...]; and `picks`, the ones chosen by the state as parsed picks (null when one is some other expression). */
+const classNames = (node) => [node.class ?? []].flat().filter((n) => typeof n === "string" && !n.includes("{"));
+const classPicks = (node) => { const out = []; for (const n of [node.class ?? []].flat()) { if (typeof n === "string" && !n.includes("{")) continue; const p = pick(n); if (!p) return null; out.push(p); } return out; };
+
+/** The value of a look as the node states it: on the node, in its style, else in its last class that has it; undefined when none does. */
+function lookOf(node, key, known) {
+  if (node[key] !== undefined) return node[key];
+  if (isObj(node.style) && node.style[key] !== undefined) return node.style[key];
+  let value;
+  for (const n of classNames(node)) if (isObj(known[n]) && known[n][key] !== undefined) value = known[n][key];
+  return value;
 }
 
-/** The group a vector icon is: the image's keys but what only an image has (`src`, `alt`, `fit`, `radius`, `tint`: a shapes group takes no `alt`), a box the size of the image's, one path
- * (or, for a `src` that is a pick of two names, two paths of which the state shows one) painted by `tint`. Null when its paint cannot be a path's. `classes` gets the paint classes it needs. */
-export function iconNode(node, shapes, classes = {}, dpi, known = {}) {
-  const { src: _s, alt: _a, tint: stated, fit: _f, radius: _r, width = NATIVE_PX, height = NATIVE_PX, ...rest } = node;
-  /* A tint the node does not state is the one its classes or its style state (the last class wins): the path is painted by `fill-color`, which a class's `tint` does not reach. */
-  let tint = stated;
-  if (tint === undefined) {
-    const names = [node.class ?? []].flat();
-    if (names.some((n) => typeof n !== "string" || n.includes("{"))) return null;   // a class that is picked by the state: its tint is not known
-    for (const n of names) if (known[n]?.tint !== undefined) tint = known[n].tint;
-    if (isObj(node.style) && node.style.tint !== undefined) tint = node.style.tint;
+/** A free class name: not in the document's classes, not among those this rule made. */
+function freeClass(ctx, prefix) {
+  const { classes, known = {} } = ctx;
+  for (let n = 0; ; n++) { const id = `${prefix}${n || ""}`; if (!(id in classes) && !(id in known)) return id; }
+}
+
+/** The group a vector icon is, or { keep: reason } when the icon cannot be one. `shapes` the shape of each name (several for a pick, with `pickOfNames`). */
+export function iconNode(node, shapes, ctx) {
+  const { classes, known = {}, dpi, names: picked, tints = new Map() } = ctx;
+  const { src: _s, alt: _a, tint: _t, fit: _f, radius: _r, width: _w, height: _h, opacity: _o, ...rest } = node;
+  const two = shapes.length > 1;
+  if ("binding" in rest && two) return { keep: "it already has a binding" };
+  const stated = lookOf(node, "tint", known), look = {}, picks = classPicks(node);
+  if (picks === null) return { keep: "its class is an expression the rule cannot read" };
+  const copy = (leaf) => {   // a picked class, written for the path: its tint as the path's fill-color, under a name no other node uses
+    if (!tints.has(leaf)) {
+      const own = isObj(known[leaf]) ? known[leaf] : {}, tint = own["fill-color"] ?? own.tint;
+      if (typeof tint !== "string" || tint.includes("{")) tints.set(leaf, null);
+      else { const id = freeClass(ctx, "icon_c"); classes[id] = { "fill-color": tint }; tints.set(leaf, id); }
+    }
+    return tints.get(leaf);
+  };
+  if (stated === undefined) {
+    const made = picks.map((p) => p.leaves.map(copy));
+    if (picks.length && made.flat().every((id) => id !== null)) look.class = picks.map((p, i) => pickWith(p, made[i]));
+    else look["fill-color"] = "fg";
+  } else if (typeof stated !== "string" || stated.length > MAX_STRING) return { keep: "its tint is not a colour" };
+  else {
+    const p = pick(stated);
+    if (p) {   // every branch a written colour: a class pick (a shapes child is painted by its class, and `fill-color` takes no pick)
+      const ids = p.leaves.map((t) => { const key = `t:${t}`; if (!tints.has(key)) { const id = freeClass(ctx, "icon_t"); classes[id] = { "fill-color": t }; tints.set(key, id); } return tints.get(key); });
+      look.class = [pickWith(p, ids)];
+    } else look["fill-color"] = stated;   // a colour, or any expression: the path reads it as the bitmap did
   }
-  const look = paint(tint, classes);
-  if (look === null) return null;
-  const pick = shapes.length > 1;
-  if (pick && shapes.cond.length > 200) return null;   // the engine compiles at most 255 program bytes of an expression
-  /* The box stays the image's, so neighbours do not move; the icon is the smaller side of it, centred, as `contain` draws it: the view is wider (or taller) than the 24 grid by the box's ratio. */
-  const w = sidePx(width, dpi), h = sidePx(height, dpi), r = w !== null && h !== null && h > 0 ? w / h : 1;
+  const opacity = lookOf(node, "opacity", known);
+  if (opacity !== undefined) look.opacity = opacity;
+  if (two && picked.expr.length > 200) return { keep: "its pick is too long" };
+  const wv = lookOf(node, "width", known), hv = lookOf(node, "height", known);
+  let w = sidePx(wv ?? NATIVE_PX, dpi), h = sidePx(hv ?? NATIVE_PX, dpi), width = wv ?? NATIVE_PX, height = hv ?? NATIVE_PX;
+  if (w === null || h === null) {   // a size not known when compiling: the side that is known on both
+    const one = w !== null ? [wv ?? NATIVE_PX, w] : h !== null ? [hv ?? NATIVE_PX, h] : [NATIVE_PX, NATIVE_PX];
+    width = height = one[0]; w = h = one[1];
+  }
+  if (!(w > 0 && h > 0)) return { keep: "a side of it is 0" };
+  const r = w / h, round = (n) => Math.round(n * 1000) / 1000;
   const view = Math.abs(r - 1) < 0.01 ? [0, 0, 24, 24] : r > 1 ? [-12 * (r - 1), 0, 24 * r, 24] : [0, -12 * (1 / r - 1), 24, 24 / r];
-  const round = (n) => Math.round(n * 1000) / 1000;
-  const children = (pick ? shapes.map((g, i) => ({ ...g.children[0], ...look, hidden: `{icon != ${i + 1}}` })) : [{ ...shapes[0].children[0], ...look }]).map((p) => ({ ...p, view: view.map(round) }));
-  if (isObj(rest.style) && "tint" in rest.style) { const { tint: _t, ...style } = rest.style; rest.style = style; if (!Object.keys(style).length) delete rest.style; }
-  return { ...rest, type: "shapes", width, height, ...(pick ? { binding: { icon: `{${shapes.cond} ? 1 : 2}` } } : {}), children };
+  const n = shapes.length;
+  /* The group computes which name once (`icon`, 1..n); every path but the last is hidden unless it is its number, the last one shows while `icon` has no value, as the else branch did. */
+  const hide = (i) => (i < n - 1 ? `{icon != ${i + 1}}` : n === 2 ? "{icon == 1}" : `{icon >= 1 && icon < ${n}}`);
+  const paths = shapes.map((g, i) => ({ ...g.children[0], ...look, view: view.map(round), ...(two ? { hidden: hide(i) } : {}) }));
+  if (isObj(rest.style)) {   // what moved to the path leaves the group's style
+    const { tint: _x, opacity: _y, width: _z, height: _v, ...style } = rest.style;
+    if (Object.keys(style).length) rest.style = style; else delete rest.style;
+  }
+  return { node: { ...rest, type: "shapes", width, height, ...(two ? { binding: { icon: picked.expr } } : {}), children: paths } };
 }
 
-/** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown }: the document with every vector icon written as its path, one line a
- * change in `fixes`, and `unknown` the names left for the checker, each { pointer, name, nearest }. opts: { icons, builtins (Set of full names, "mdi:play"), dpi }. */
-export function vectorIcons(doc, { icons, builtins = new Set(), dpi } = {}) {
-  const fixes = [], unknown = [], classes = {};
-  const walk = (v, ptr, inEach = false) => {
-    if (Array.isArray(v)) return v.map((x, i) => walk(x, `${ptr}/${i}`, inEach));
+/** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown, kept, written }: the document with every vector icon written as its path;
+ * `fixes` one line for all of them; `unknown` the names left for the checker, each { pointer, name, nearest }; `kept` the icons that stay images and
+ * why, each { pointer, name, reason } (not those a built-in at 24 px); `written` the pointers of the groups.
+ * opts: { icons, builtins (Set of full names, "mdi:play"), dpi, note }. */
+export function vectorIcons(doc, { icons, builtins = new Set(), dpi, note = false } = {}) {
+  const unknown = [], kept = [], written = [], classes = {}, tints = new Map(), nearestOf = new Map();
+  let lowered = 0;
+  const base = isObj(doc) && isObj(doc.classes) ? doc.classes : {};
+  const nearest = (name) => { if (!nearestOf.has(name)) nearestOf.set(name, icons.nearest(name.slice(0, NEAREST_CHARS), 5)); return nearestOf.get(name); };
+  const walk = (v, ptr, ctx) => {
+    if (Array.isArray(v)) return v.map((x, i) => walk(x, `${ptr}/${i}`, ctx));
     if (!isObj(v)) return v;
-    if (v.type === "image" && typeof v.src === "string" && !inEach) {
-      const pick = PICK.exec(v.src);
-      const names = pick ? [pick[2], pick[3]] : [v.src];
-      if (names.every((n) => n.startsWith("mdi:"))) {
-        const native = names.every((n) => builtins.has(n)) && isNativeSize(v, dpi);
-        const missing = names.filter((n) => !icons.has(n.slice(4)));
-        if (native || IMAGE_ONLY.some((k) => k in v)) return v;
-        if (missing.length) { for (const n of missing) unknown.push({ pointer: ptr, name: n, nearest: icons.nearest(n.slice(4), 5) }); return v; }
-        const shapes = names.map((n) => icons.iconShape(n.slice(4)));
-        if (pick) shapes.cond = pick[1];
-        const out = iconNode(v, shapes, classes, dpi, isObj(doc) && isObj(doc.classes) ? doc.classes : {});
-        if (out === null) return v;
-        fixes.push(`${ptr}: '${names.join("' or '")}' written as a vector path, sharp at any size${names.some((n) => builtins.has(n)) ? " (a built-in bitmap is 24 px only)" : ""}.`);
-        return out;
+    if (/^\/components\/[^/]+$/.test(ptr) && isObj(v.classes)) ctx = { ...ctx, known: { ...ctx.known, ...v.classes } };
+    if (v.type === "image" && typeof v.src === "string" && v.src.length <= MAX_STRING && !ctx.inShapes) {
+      const p = pick(v.src), raw = p ? p.leaves : [v.src];
+      if (raw.every((n) => /^mdi:/i.test(n))) {
+        const names = raw.map((n) => n.toLowerCase()), bare = names.map((n) => n.slice(4));
+        const missing = [...new Set(names.filter((n) => !icons.has(n.slice(4))))];
+        if (missing.length) {
+          for (const n of missing) if (unknown.length < MAX_UNKNOWN) unknown.push({ pointer: ptr, name: n, nearest: nearest(n.slice(4)) });
+          return v;
+        }
+        const lower = (node) => { if (names.every((n, i) => n === raw[i])) return node; lowered++; return { ...node, src: p ? pickWith(p, names) : names[0] }; };
+        const stay = (reason) => { kept.push({ pointer: ptr, name: raw.join("' or '"), reason }); return lower(v); };
+        const allBuiltin = names.every((n) => builtins.has(n));
+        if (ctx.inEach) return stay("it stands in a list row (each), where a vector group is refused");
+        const picks = classPicks(v), classHere = [...classNames(v), ...(picks ?? []).flatMap((q) => q.leaves)];
+        const only = IMAGE_ONLY.find((k) => k in v) ?? classHere.flatMap((n) => IMAGE_ONLY.filter((k) => isObj(ctx.known[n]) && k in ctx.known[n]))[0];
+        if (only) return stay(`it has a \`${only}\` look, which a vector group cannot take`);
+        if (v.fit === "cover" || v.fit === "fill") return stay(`its \`fit\` is ${v.fit}`);
+        const wv = lookOf(v, "width", ctx.known), hv = lookOf(v, "height", ctx.known);
+        const native = allBuiltin && isNativeSize(v, dpi, wv, hv);
+        if (native) return lower(v);
+        const unsized = sidePx(wv ?? NATIVE_PX, dpi) === null || sidePx(hv ?? NATIVE_PX, dpi) === null;
+        if (allBuiltin && unsized) return stay("its size is not known when compiling, and the bitmap is letterboxed");
+        const out = iconNode(v, bare.map((n) => icons.iconShape(n)), { classes, known: ctx.known, dpi, names: p ? { expr: pickNumber(p) } : undefined, tints });
+        if (out.keep) return stay(out.keep);
+        written.push(ptr);
+        return note ? { ...out.node, _icon: names.join(" or ") } : out.node;
       }
     }
+    const inShapes = ctx.inShapes || v.type === "shapes";
     const out = {};
-    for (const [k, x] of Object.entries(v)) out[k] = walk(x, `${ptr}/${k.replace(/~/g, "~0").replace(/\//g, "~1")}`, inEach || "each" in v);
+    for (const [k, x] of Object.entries(v)) out[k] = walk(x, `${ptr}/${k.replace(/~/g, "~0").replace(/\//g, "~1")}`, { ...ctx, inShapes, inEach: ctx.inEach || "each" in v });
     return out;
   };
-  let out = walk(doc, "");
-  if (Object.keys(classes).length && isObj(out)) out = { ...out, classes: { ...classes, ...(isObj(out.classes) ? out.classes : {}) } };
-  return { doc: out, fixes, unknown };
+  let out = walk(doc, "", { inEach: false, inShapes: false, known: base });
+  if (Object.keys(classes).length && isObj(out)) out = { ...out, classes: { ...(isObj(out.classes) ? out.classes : {}), ...classes } };
+  const fixes = [];
+  if (written.length) fixes.push(`${written.length} icon${written.length > 1 ? "s" : ""} written as a vector path, sharp at any size (${written.slice(0, 3).join(", ")}${written.length > 3 ? ", ..." : ""}).`);
+  if (lowered) fixes.push(`${lowered} icon name${lowered > 1 ? "s" : ""} written in lower case.`);
+  return { doc: out, fixes, unknown, kept, written };
 }
