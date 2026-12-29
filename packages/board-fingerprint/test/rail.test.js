@@ -1,5 +1,5 @@
 // The power search on what a probe read on an elecrow_crowpanel_128_rotary with its supply off: GPIO 1 high powers the touch bus on 6/7,
-// whose chip then stays silent (it also wants its reset), so only the lines rising says the switch was found. @req SRV-36
+// whose chip then stays silent (it also wants its reset), so only the lines rising says the switch was found. @req SRV-36 @req SRV-128
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONSOLE_LINE_MAX, railStep } from "../rail.js";

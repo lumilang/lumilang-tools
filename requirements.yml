@@ -200,6 +200,16 @@ requirements:
     depends_on: [SRV-89, SRV-92, SRV-93, SRV-95]
     text: requirements/SRV-96.md
 
+  - id: SRV-128
+    title: The power search tries the pins of every silent pair and counts a pin that makes refused lines rise
+    status: next
+    kind: capability
+    projects: [server]
+    depends_on: [SRV-36]
+    hypothesis: |
+      A switch is found where no chip answers until reset; replayed against one record in host tests, not tried on a board.
+    text: requirements/SRV-128.md
+
   - id: UI-72
     title: LumiLang's docs give a recipe for adding a theme and an icon set that a test follows and a build proves
     status: next
