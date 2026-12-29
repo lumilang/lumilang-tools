@@ -27,13 +27,18 @@ const rows = [
   ["src pick of two names: two paths, the state shows one", img("{lock == 1 ? 'mdi:lock' : 'mdi:lock-open-variant'}", { width: "6mm", height: "6mm" }), 170, "path"],
   ["src pick of two built-ins at their own size stays", img("{lock == 1 ? 'mdi:lock' : 'mdi:fan'}"), 170, "keep"],
   ["src pick with a name that does not exist", img("{lock == 1 ? 'mdi:lock' : 'mdi:lokc'}", { width: "6mm", height: "6mm" }), 170, ["lock"]],
+  ["no tint stated: the class's tint paints the path", img("mdi:rocket", { class: "ic", width: "6mm", height: "6mm" }), 170, "path", { classes: { ic: { tint: "muted" } } }],
+  ["style tint moves to the path", img("mdi:rocket", { style: { tint: "ok", opacity: 80 }, width: "6mm", height: "6mm" }), 170, "path"],
+  ["a class picked by the state: its tint is not known, the image stays", img("mdi:rocket", { class: ["{on == 1 ? 'a' : 'b'}"], width: "6mm", height: "6mm" }), 170, "keep"],
+  ["a look (while) only an image takes: the image stays", img("mdi:rocket", { while: { pressed: { opacity: 50 } }, width: "6mm", height: "6mm" }), 170, "keep"],
+  ["inside an each list: the image stays (a group is refused there)", { type: "col", each: "{rows}", children: [img("mdi:rocket", { width: "6mm", height: "6mm" })] }, 170, "keep"],
   ["a name that does not exist", img("mdi:rockt"), 170, ["rocket"]],
   ["a bound name is not touched", img("{sky_icon}", { width: "8mm" }), 170, "keep"],
   ["a link is not touched", img("https://example.org/a.png", { width: "8mm" }), 170, "keep"],
   ["a bitmap name without mdi: is not touched", img("play", { width: "8mm" }), 170, "keep"],
 ];
-const cases = rows.map(([title, node, dpi, want]) => {
-  const doc = { root: [node] }, c = { title, doc, dpi };
+const cases = rows.map(([title, node, dpi, want, extra = {}]) => {
+  const doc = { ...extra, root: [node] }, c = { title, doc, dpi };
   const r = vectorIcons(doc, { icons, builtins: new Set(builtins), dpi });
   if (want === "keep") c.keep = true;
   else if (want === "path") c.doc_out = r.doc;

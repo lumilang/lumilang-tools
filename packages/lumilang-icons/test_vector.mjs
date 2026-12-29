@@ -20,6 +20,9 @@ assert.deepEqual(one("tint pick").classes, { icon_ok: { "fill-color": "ok" }, ic
 const pick = one("src pick of two names").root[0];
 assert.deepEqual(pick.children.map((p) => p.hidden), ["{icon != 1}", "{icon != 2}"]);
 assert.deepEqual(pick.binding, { icon: "{lock == 1 ? 1 : 2}" });
+assert.equal(one("no tint stated").root[0].children[0]["fill-color"], "muted");
+assert.deepEqual(one("style tint").root[0].children[0]["fill-color"], "ok");
+assert.deepEqual(one("style tint").root[0].style, { opacity: 80 });
 const wide = one("two sides").root[0];
 assert.deepEqual([wide.width, wide.height], ["10mm", "6mm"]);
 assert.deepEqual(wide.children[0].view, [-8, 0, 40, 24]);
