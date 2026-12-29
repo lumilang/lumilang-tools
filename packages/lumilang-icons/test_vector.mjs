@@ -18,7 +18,8 @@ const tinted = one("tint pick").root[0];
 assert.deepEqual(tinted.children[0].class, ["{on == 1 ? 'icon_ok' : 'icon_muted'}"]);
 assert.deepEqual(one("tint pick").classes, { icon_ok: { "fill-color": "ok" }, icon_muted: { "fill-color": "muted" } });
 const pick = one("src pick of two names").root[0];
-assert.deepEqual(pick.children.map((p) => p.hidden), ["{lock == 1 ? 0 : 1}", "{lock == 1 ? 1 : 0}"]);
+assert.deepEqual(pick.children.map((p) => p.hidden), ["{icon != 1}", "{icon != 2}"]);
+assert.deepEqual(pick.binding, { icon: "{lock == 1 ? 1 : 2}" });
 assert.equal(one("tint function call").root[0].children[0]["fill-color"], "{mix(#fff0df, #23375b, night)}");
 // no mutation, and a document with no icon comes back equal
 const d = { a: [{ type: "image", src: "mdi:rocket", alt: "r" }] }, copy = JSON.stringify(d);

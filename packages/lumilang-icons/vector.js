@@ -10,7 +10,7 @@
  *           (`{on == 1 ? 'ok' : 'muted'}`) a class pick (the document gets `icon_ok` and `icon_muted` classes, the pick in a list as a class takes it), a function call (`{mix(...)}`)
  *           `fill-color` as written; a tint that is any other expression keeps the image, since a path cannot read it;
  *   pick:   a `src` that picks between two literal names (`{on == 1 ? 'mdi:lock' : 'mdi:lock-open'}`) becomes a group of two paths of which
- *           the state shows one (`hidden`);
+ *           the state shows one (the group computes `icon` once, 1 or 2; a path is `hidden` when it is not its number);
  *   unknown: a name the Material Design set lacks is left as it is, for the checker to refuse, and reported with its nearest names.
  * An `image` whose `src` is not a literal `mdi:` name or such a pick (a key, a link, inline data) is not touched.
  *
@@ -62,9 +62,10 @@ export function iconNode(node, shapes, classes = {}) {
   const look = paint(tint, classes);
   if (look === null) return null;
   const side = width ?? height ?? NATIVE_PX, other = width !== undefined && height !== undefined ? height : side;
-  const children = shapes.length === 1 ? [{ ...shapes[0].children[0], ...look }]
-    : shapes.map((g, i) => ({ ...g.children[0], ...look, hidden: `{${shapes.cond} ? ${i === 0 ? "0 : 1" : "1 : 0"}}` }));
-  return { ...rest, type: "shapes", width: side, height: other, children };
+  const pick = shapes.length > 1;
+  if (pick && shapes.cond.length > 200) return null;   // the engine compiles at most 255 program bytes of an expression
+  const children = pick ? shapes.map((g, i) => ({ ...g.children[0], ...look, hidden: `{icon != ${i + 1}}` })) : [{ ...shapes[0].children[0], ...look }];
+  return { ...rest, type: "shapes", width: side, height: other, ...(pick ? { binding: { icon: `{${shapes.cond} ? 1 : 2}` } } : {}), children };
 }
 
 /** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown }: the document with every vector icon written as its path, one line a

@@ -535,6 +535,9 @@
       "type": "shapes",
       "width": "6mm",
       "height": "6mm",
+      "binding": {
+       "icon": "{lock == 1 ? 1 : 2}"
+      },
       "children": [
        {
         "type": "path",
@@ -546,7 +549,7 @@
          24
         ],
         "fill-color": "fg",
-        "hidden": "{lock == 1 ? 0 : 1}"
+        "hidden": "{icon != 1}"
        },
        {
         "type": "path",
@@ -558,7 +561,7 @@
          24
         ],
         "fill-color": "fg",
-        "hidden": "{lock == 1 ? 1 : 0}"
+        "hidden": "{icon != 2}"
        }
       ]
      }
