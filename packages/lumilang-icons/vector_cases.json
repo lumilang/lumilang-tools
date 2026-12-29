@@ -633,9 +633,7 @@
     "root": [
      {
       "type": "image",
-      "src": {
-       "$": "sky_icon"
-      },
+      "src": "{sky_icon}",
       "alt": "x",
       "width": "8mm"
      }

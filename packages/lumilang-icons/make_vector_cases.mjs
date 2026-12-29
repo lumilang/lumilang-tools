@@ -28,7 +28,7 @@ const rows = [
   ["src pick of two built-ins at their own size stays", img("{lock == 1 ? 'mdi:lock' : 'mdi:fan'}"), 170, "keep"],
   ["src pick with a name that does not exist", img("{lock == 1 ? 'mdi:lock' : 'mdi:lokc'}", { width: "6mm", height: "6mm" }), 170, ["lock"]],
   ["a name that does not exist", img("mdi:rockt"), 170, ["rocket"]],
-  ["a bound name is not touched", img({ $: "sky_icon" }, { width: "8mm" }), 170, "keep"],
+  ["a bound name is not touched", img("{sky_icon}", { width: "8mm" }), 170, "keep"],
   ["a link is not touched", img("https://example.org/a.png", { width: "8mm" }), 170, "keep"],
   ["a bitmap name without mdi: is not touched", img("play", { width: "8mm" }), 170, "keep"],
 ];
