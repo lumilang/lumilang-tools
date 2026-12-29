@@ -7,12 +7,19 @@ import { isNativeSize, sidePx, vectorIcons } from "./vector.js";
 const { builtins, cases } = JSON.parse(readFileSync(new URL("./vector_cases.json", import.meta.url), "utf8"));
 const set = new Set(builtins);
 for (const c of cases) {
-  const r = vectorIcons({ root: [c.node] }, { icons, builtins: set, dpi: c.dpi });
-  const out = r.doc.root[0];
-  if (c.keep) { assert.deepEqual(out, c.node, c.title); assert.equal(r.fixes.length, 0, c.title); }
-  else if (c.node_out) { assert.deepEqual(out, c.node_out, c.title); assert.equal(r.fixes.length, 1, c.title); assert.equal(r.unknown.length, 0); }
-  else { assert.deepEqual(out, c.node, c.title); assert.equal(r.unknown[0].nearest[0], c.unknown_nearest_first, c.title); assert.equal(r.unknown[0].pointer, "/root/0"); }
+  const r = vectorIcons(c.doc, { icons, builtins: set, dpi: c.dpi });
+  if (c.keep) { assert.deepEqual(r.doc, c.doc, c.title); assert.equal(r.fixes.length, 0, c.title); }
+  else if (c.doc_out) { assert.deepEqual(r.doc, c.doc_out, c.title); assert.equal(r.fixes.length, 1, c.title); assert.equal(r.unknown.length, 0); }
+  else { assert.deepEqual(r.doc, c.doc, c.title); assert.equal(r.unknown[0].nearest[0], c.unknown_nearest_first, c.title); assert.equal(r.unknown[0].pointer, "/root/0"); }
 }
+// the shapes the cases freeze, said without the golden
+const one = (name) => cases.find((c) => c.title.startsWith(name)).doc_out;
+const tinted = one("tint pick").root[0];
+assert.equal(tinted.children[0].class, "{on == 1 ? 'icon-ok' : 'icon-muted'}");
+assert.deepEqual(one("tint pick").classes, { "icon-ok": { "fill-color": "ok" }, "icon-muted": { "fill-color": "muted" } });
+const pick = one("src pick of two names").root[0];
+assert.deepEqual(pick.children.map((p) => p.hidden), ["{lock == 1 ? 0 : 1}", "{lock == 1 ? 1 : 0}"]);
+assert.equal(one("tint function call").root[0].children[0]["fill-color"], "{mix(#fff0df, #23375b, night)}");
 // no mutation, and a document with no icon comes back equal
 const d = { a: [{ type: "image", src: "mdi:rocket", alt: "r" }] }, copy = JSON.stringify(d);
 vectorIcons(d, { icons, builtins: set });

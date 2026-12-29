@@ -1,8 +1,8 @@
 /* Writes vector_cases.json: the cases every surface's port of the vector-icon rule (vector.js) is tested against. `node make_vector_cases.mjs` needs the built bundle.
  * Each case: the image node, the board's dpi, the built-in set, and either { node } (the exact group, `d` included), { keep: true } (stays the image) or { unknown: [nearest names] }. @req UI-168 */
 import { writeFileSync } from "node:fs";
-import { iconShape } from "./index.js";
-import { iconNode } from "./vector.js";
+import icons from "./index.js";
+import { vectorIcons } from "./vector.js";
 
 const builtins = ["mdi:fan", "mdi:lightbulb", "mdi:lock", "mdi:play"];
 const img = (src, extra = {}) => ({ type: "image", src, alt: "x", ...extra });
@@ -20,19 +20,23 @@ const rows = [
   ["not a built-in, tint token and id kept", img("mdi:rocket", { id: "go", tint: "ok", width: "6mm", height: "6mm" }), 170, "path"],
   ["not a built-in, tint condition kept", img("mdi:rocket", { tint: "{on == 1 ? 'ok' : 'muted'}", width: 40, height: 40 }), 170, "path"],
   ["two sides: the smaller (letterboxed)", img("mdi:lock-open-variant", { width: "10mm", height: "6mm" }), 170, "path"],
+  ["tint pick of two literals: a class pick and the two classes", img("mdi:rocket", { width: "6mm", height: "6mm", tint: "{on == 1 ? 'ok' : 'muted'}" }), 170, "path"],
+  ["tint function call stays fill-color", img("mdi:rocket", { width: "6mm", height: "6mm", tint: "{mix(#fff0df, #23375b, night)}" }), 170, "path"],
+  ["tint any other expression keeps the image", img("mdi:rocket", { width: "6mm", height: "6mm", tint: "{t0.tint}" }), 170, "keep"],
+  ["src pick of two names: two paths, the state shows one", img("{lock == 1 ? 'mdi:lock' : 'mdi:lock-open-variant'}", { width: "6mm", height: "6mm" }), 170, "path"],
+  ["src pick of two built-ins at their own size stays", img("{lock == 1 ? 'mdi:lock' : 'mdi:fan'}"), 170, "keep"],
+  ["src pick with a name that does not exist", img("{lock == 1 ? 'mdi:lock' : 'mdi:lokc'}", { width: "6mm", height: "6mm" }), 170, ["lock"]],
   ["a name that does not exist", img("mdi:rockt"), 170, ["rocket"]],
   ["a bound name is not touched", img({ $: "sky_icon" }, { width: "8mm" }), 170, "keep"],
   ["a link is not touched", img("https://example.org/a.png", { width: "8mm" }), 170, "keep"],
   ["a bitmap name without mdi: is not touched", img("play", { width: "8mm" }), 170, "keep"],
 ];
 const cases = rows.map(([title, node, dpi, want]) => {
-  const c = { title, node, dpi };
+  const doc = { root: [node] }, c = { title, doc, dpi };
+  const r = vectorIcons(doc, { icons, builtins: new Set(builtins), dpi });
   if (want === "keep") c.keep = true;
-  else if (want === "path") {
-    const o = iconNode(node, iconShape(node.src.slice(4)));
-    if (o.width !== o.height) { const sizes = { "10mm": 10, "6mm": 6 }; o.width = o.height = sizes[o.width] <= sizes[o.height] ? o.width : o.height; }
-    c.node_out = o;
-  } else c.unknown_nearest_first = want[0];
+  else if (want === "path") c.doc_out = r.doc;
+  else c.unknown_nearest_first = want[0];
   return c;
 });
 writeFileSync(new URL("./vector_cases.json", import.meta.url), JSON.stringify({ builtins, cases }, null, 1) + "\n");

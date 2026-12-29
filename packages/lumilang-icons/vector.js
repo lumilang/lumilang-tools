@@ -6,9 +6,13 @@
  *           both resolving to 24 px at `dpi`, or `fit: none`) stays an `image`;
  *   path:   every other size, a size not known when compiling (a percentage), and every other name that exists becomes a `shapes`
  *           group of one `path` on `view` [0, 0, 24, 24]; the group's box is the image's box (its smaller side when both sides are
- *           stated, an image being letterboxed), `tint` becomes the path's `fill-color` (a token, a binding or a condition alike);
+ *           stated, an image being letterboxed); `tint` becomes the path's `fill-color` (a token or a colour), a pick of two literals
+ *           (`{on == 1 ? 'ok' : 'muted'}`) a class pick (the document gets `icon-ok` and `icon-muted` classes), a function call (`{mix(...)}`)
+ *           `fill-color` as written; a tint that is any other expression keeps the image, since a path cannot read it;
+ *   pick:   a `src` that picks between two literal names (`{on == 1 ? 'mdi:lock' : 'mdi:lock-open'}`) becomes a group of two paths of which
+ *           the state shows one (`hidden`);
  *   unknown: a name the Material Design set lacks is left as it is, for the checker to refuse, and reported with its nearest names.
- * An `image` whose `src` is not a literal `mdi:` name (a key, a link, inline data, a pick) is not touched.
+ * An `image` whose `src` is not a literal `mdi:` name or such a pick (a key, a link, inline data) is not touched.
  *
  * No imports: `icons` is { has(name), iconShape(name, opts), nearest(name, n) } (the bundle's own exports). Cases: vector_cases.json. @req UI-168 */
 
@@ -34,40 +38,68 @@ export function isNativeSize(node, dpi) {
   return sides.every((k) => { const px = sidePx(node[k], dpi); return px !== null && Math.round(px) === NATIVE_PX; });
 }
 
-/** The group a vector icon is: the image's keys but what only an image has (`src`, `alt`, `fit`, `radius`: a shapes group takes no `alt`), a box the size of the image's, one path painted by `tint`. */
-export function iconNode(node, shape) {
+const PICK = /^\{\s*([^?{}]+?)\s*\?\s*'([^']+)'\s*:\s*'([^']+)'\s*\}$/;
+
+/** The paint of a `tint`: absent or a literal colour is the path's `fill-color`; a pick of two literals (`{on == 1 ? 'ok' : 'muted'}`) is a class pick (a shapes child is painted by its
+ * class, and `fill-color` takes no pick); another expression is `fill-color` as written when it is a function call (`{mix(...)}`); anything else null: the image stays. */
+function paint(tint, classes) {
+  if (tint === undefined) return { "fill-color": "fg" };
+  if (typeof tint !== "string") return null;
+  const pick = PICK.exec(tint);
+  if (pick) {
+    const name = (t) => `icon-${t.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase()}`;
+    for (const t of [pick[2], pick[3]]) classes[name(t)] = { "fill-color": t };
+    return { class: `{${pick[1]} ? '${name(pick[2])}' : '${name(pick[3])}'}` };
+  }
+  if (!tint.includes("{")) return { "fill-color": tint };
+  return /^\{\s*[a-z_]+\(.*\)\s*\}$/.test(tint) ? { "fill-color": tint } : null;
+}
+
+/** The group a vector icon is: the image's keys but what only an image has (`src`, `alt`, `fit`, `radius`, `tint`: a shapes group takes no `alt`), a box the size of the image's, one path
+ * (or, for a `src` that is a pick of two names, two paths of which the state shows one) painted by `tint`. Null when its paint cannot be a path's. `classes` gets the paint classes it needs. */
+export function iconNode(node, shapes, classes = {}) {
   const { src: _s, alt: _a, tint, fit: _f, radius: _r, width, height, ...rest } = node;
-  const path = { ...shape.children[0] };
-  path["fill-color"] = tint ?? "fg";
-  let side = width ?? height ?? NATIVE_PX, other = side;
-  if (width !== undefined && height !== undefined) { side = width; other = height; }
-  return { ...rest, type: "shapes", width: side, height: other, children: [path] };
+  const look = paint(tint, classes);
+  if (look === null) return null;
+  const side = width ?? height ?? NATIVE_PX, other = width !== undefined && height !== undefined ? height : side;
+  const children = shapes.length === 1 ? [{ ...shapes[0].children[0], ...look }]
+    : shapes.map((g, i) => ({ ...g.children[0], ...look, hidden: `{${shapes.cond} ? ${i === 0 ? "0 : 1" : "1 : 0"}}` }));
+  return { ...rest, type: "shapes", width: side, height: other, children };
 }
 
 /** Walks `doc` (mutating nothing) and returns { doc, fixes, unknown }: the document with every vector icon written as its path, one line a
  * change in `fixes`, and `unknown` the names left for the checker, each { pointer, name, nearest }. opts: { icons, builtins (Set of full names, "mdi:play"), dpi }. */
 export function vectorIcons(doc, { icons, builtins = new Set(), dpi } = {}) {
-  const fixes = [], unknown = [];
+  const fixes = [], unknown = [], classes = {};
   const side = (n) => (typeof n === "number" ? n : sidePx(n, dpi));
   const walk = (v, ptr) => {
     if (Array.isArray(v)) return v.map((x, i) => walk(x, `${ptr}/${i}`));
     if (!isObj(v)) return v;
-    const src = v.type === "image" && typeof v.src === "string" && v.src.startsWith("mdi:") ? v.src : null;
-    if (src !== null) {
-      const bare = src.slice(4), native = builtins.has(src) && isNativeSize(v, dpi);
-      if (native) return v;
-      if (!icons.has(bare)) { unknown.push({ pointer: ptr, name: src, nearest: icons.nearest(bare, 5) }); return v; }
-      const out = iconNode(v, icons.iconShape(bare));
-      if (out.width !== out.height) {
-        const a = side(out.width), b = side(out.height);
-        if (a !== null && b !== null) out.width = out.height = a <= b ? out.width : out.height;   // letterboxed: the smaller side, as `contain` draws it
+    if (v.type === "image" && typeof v.src === "string") {
+      const pick = PICK.exec(v.src);
+      const names = pick ? [pick[2], pick[3]] : [v.src];
+      if (names.every((n) => n.startsWith("mdi:"))) {
+        const native = names.every((n) => builtins.has(n)) && isNativeSize(v, dpi);
+        const missing = names.filter((n) => !icons.has(n.slice(4)));
+        if (native) return v;
+        if (missing.length) { for (const n of missing) unknown.push({ pointer: ptr, name: n, nearest: icons.nearest(n.slice(4), 5) }); return v; }
+        const shapes = names.map((n) => icons.iconShape(n.slice(4)));
+        if (pick) shapes.cond = pick[1];
+        const out = iconNode(v, shapes, classes);
+        if (out === null) return v;
+        if (out.width !== out.height) {
+          const a = side(out.width), b = side(out.height);
+          if (a !== null && b !== null) out.width = out.height = a <= b ? out.width : out.height;   // letterboxed: the smaller side, as `contain` draws it
+        }
+        fixes.push(`${ptr}: '${names.join("' or '")}' written as a vector path, sharp at any size${names.some((n) => builtins.has(n)) ? " (a built-in bitmap is 24 px only)" : ""}.`);
+        return out;
       }
-      fixes.push(`${ptr}: '${src}' written as a vector path, sharp at any size${builtins.has(src) ? " (its bitmap is 24 px only)" : ""}.`);
-      return out;
     }
     const out = {};
     for (const [k, x] of Object.entries(v)) out[k] = walk(x, `${ptr}/${k.replace(/~/g, "~0").replace(/\//g, "~1")}`);
     return out;
   };
-  return { doc: walk(doc, ""), fixes, unknown };
+  let out = walk(doc, "");
+  if (Object.keys(classes).length && isObj(out)) out = { ...out, classes: { ...classes, ...(isObj(out.classes) ? out.classes : {}) } };
+  return { doc: out, fixes, unknown };
 }
