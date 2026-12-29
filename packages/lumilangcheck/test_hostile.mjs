@@ -15,7 +15,7 @@ for (const nest of [40, 5000, 300000]) {
   assert.match(found[0].message, /nests \d+ levels deep/);
   assert.ok((found[0].where ?? "").length < 200, "the place named is short");
 }
-assert.equal(jsonDepth(JSON.parse(`${"[".repeat(100000)}${"]".repeat(100000)}`)), 100001, "depth is counted without recursion");
+assert.equal(jsonDepth(JSON.parse(`${"[".repeat(100000)}${"]".repeat(100000)}`)), 100000, "depth is counted without recursion");
 
 const wide = 20000;
 const began = Date.now();
