@@ -4886,6 +4886,15 @@
           "minLength": 1,
           "maxLength": 120
         },
+        "age": {
+          "$ref": "#/$defs/name",
+          "maxLength": 15,
+          "description": "The state key the panel writes the picture's age to, local as a drag's `set` key is: whole seconds since the link in `src` last brought a frame or an \"unchanged\" answer, -1 before the first. An image with an `age` keeps loading while it is hidden (PLG-95)."
+        },
+        "pause": {
+          "$ref": "#/$defs/flag",
+          "description": "While true the panel stops loading the picture `src` links and keeps the last one; its `age` counts on. Default false (PLG-95)."
+        },
         "fit": {
           "description": "How the picture meets its box: `contain` (the default) shows all of it, `cover` fills the box and crops, `fill` stretches, `none` draws it at its own size, centred.",
           "enum": [
