@@ -10,3 +10,4 @@ packages/board-fingerprint/vectors/*.json
 !packages/board-fingerprint/vectors/external_pull.json
 packages/.slip-*/
 .slip-*
+release/

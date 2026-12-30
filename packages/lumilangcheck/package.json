@@ -102,6 +102,10 @@
     "./contract.schema.json": "./contract.schema.json",
     "./theme-contract.json": "./theme-contract.json",
     "./theme-contract.schema.json": "./theme-contract.schema.json",
+    "./cliutil": {
+      "types": "./types/cliutil.d.ts",
+      "default": "./cliutil.js"
+    },
     "./themecontract": {
       "types": "./types/themecontract.d.ts",
       "default": "./themecontract.js"
@@ -116,6 +120,7 @@
   },
   "files": [
     "*.js",
+    "!valuecorpus.js",
     "lumilang.schema.json",
     "library.schema.json",
     "names.json",

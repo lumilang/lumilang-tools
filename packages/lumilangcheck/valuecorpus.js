@@ -1,4 +1,4 @@
-/* The engine's corpus of value strings (display-fleet's lumilang/value_corpus.json, copied to fixtures/value_corpus.json)
+/* The engine's corpus of value strings (the engine's lumilang/value_corpus.json, copied to fixtures/value_corpus.json)
  * run through fvalue.js: every case must give what the engine's own test gives (panel/test/test_lumilang_value_corpus.c). Its verdict is "-"
  * (a plain string, no program), "!" (refused), "?" (a key absent, nothing else read), "=text" (a text, a number shown as a label shows
  * it) or "#number" (C's %g of the float, to 1e-3); its keys are the state keys the program reads, sorted, each once (`/key` and `.key` as written; `i`, `total`

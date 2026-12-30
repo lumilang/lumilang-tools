@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { documentText, line as findingLine } from "./lumilangcheck.js";
 import { deriveInterface, sidecarOf } from "./lumilanginterface.js";
+import { packageVersion } from "./cliutil.js";
 
 const USAGE = `usage: lumilanginterface <document.lumi.json> [state.json] [--sidecar]
        lumilanginterface --survey <document.lumi.json>...
@@ -21,6 +22,7 @@ const readDocument = (file) => {
   return JSON.parse(text);
 };
 const args = process.argv.slice(2);
+if (args.includes("--version")) { console.log(`lumilanginterface ${packageVersion(import.meta.url)}`); process.exit(0); }
 if (args.includes("--help") || args.includes("-h") || args.length === 0) {
   console.log(USAGE);
   process.exit(args.length === 0 ? 2 : 0);

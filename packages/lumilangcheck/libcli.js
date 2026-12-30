@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* The lumilanglib command (FMT-5): resolve a document's `use`, build a library's artefact, check a library. @req FMT-5 */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { documentText, label as ruleOf, line } from "./lumilangcheck.js";
 import { canonical, resolve } from "./lumilanglib.js";
 import { checkLibrary, compat } from "./libcheck.js";
 import { loadLibrary, loadLibs } from "./libload.js";
 import { envHosts, fetchStore } from "./storefetch.js";
+import { readText, runCli } from "./cliutil.js";
 
 const USAGE = `usage: lumilanglib resolve <document> --lib <path>... [--lock]
        lumilanglib fetch <document> --cache <dir> [--store <host>] [--allow <host>]... [--offline]
@@ -29,7 +30,7 @@ function report(problems) {
 
 /* The JSON of a document file: a code fence round it is taken off, and said so on standard error; undefined when the text is refused. */
 function readDocument(file) {
-  const { text, findings } = documentText(readFileSync(file, "utf8"));
+  const { text, findings } = documentText(readText(file));
   for (const f of findings) console.error(`[${f.severity === "error" ? " FAIL " : "  ok  "}] ${ruleOf(f).padEnd(11)} ${line(f)}`);
   return findings.some((f) => f.severity === "error") ? undefined : JSON.parse(text);
 }
@@ -84,4 +85,4 @@ async function main(argv) {
   return 0;
 }
 
-process.exitCode = await main(process.argv.slice(2));
+await runCli("lumilanglib", import.meta.url, main);

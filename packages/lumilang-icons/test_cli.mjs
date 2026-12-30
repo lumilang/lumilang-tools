@@ -53,7 +53,7 @@ try {
   // A directory with a space in its name: the default bundle is found beside the script (a URL's pathname is percent-encoded).
   const spaced = join(dir, "with space");
   mkdirSync(join(spaced, "dist"), { recursive: true });
-  for (const file of ["cli.js", "index.js", "png.js"]) copyFileSync(new URL(`./${file}`, import.meta.url), join(spaced, file));
+  for (const file of ["cli.js", "index.js", "png.js", "vector.js"]) copyFileSync(new URL(`./${file}`, import.meta.url), join(spaced, file));
   copyFileSync(new URL("./dist/lumilang-icons.mjs", import.meta.url), join(spaced, "dist", "lumilang-icons.mjs"));
   const moved = spawnSync(process.execPath, [join(spaced, "cli.js"), "version"], { encoding: "utf8", env: { ...process.env, LUMILANG_ICONS_BUNDLE: "" } });
   assert.equal(moved.status, 0, moved.stderr);

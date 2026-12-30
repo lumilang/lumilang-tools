@@ -18,3 +18,7 @@ const { w, h, bytes, data } = iconA8("lock", 40);     // data: base64 of the ima
 Python (Home Assistant core already ships Pillow): `python -m lumilang_icons fetch`, then `from lumilang_icons import icon_a8`. It draws the font's glyph with Pillow's FreeType text rendering at the exact size, so edges differ a little from the JavaScript tool (FreeType hints them) and between FreeType versions.
 
 Tests: `npm test -w packages/lumilang-icons` (JavaScript), `python -m unittest discover -s packages/lumilang-icons -p 'test_*.py'` (Python, needs the font fetched and Pillow). The supported Pillow range is the one `.github/workflows/icons.yml` runs.
+
+## Vector icons for AI-written documents
+
+`vector.js` is the one rule every surface that lets an AI draw uses (the MCP server, the website, Home Assistant): the AI writes `{"type":"image","src":"mdi:<any name>"}`, and `vectorIcons(doc, { icons, builtins, dpi })` writes it as a `shapes` group of one `path` unless the name is a built-in bitmap drawn at exactly 24 px (no size, 24 px on the smaller side, or `fit: none`). A name that does not exist is left for the checker and reported with its nearest names; a bound `src`, a link and inline data are never touched. `vector_cases.json` holds the cases (with the exact node and `d`) that every port is tested against; `node test_vector.mjs` runs them, and `node make_vector_cases.mjs` writes them again.

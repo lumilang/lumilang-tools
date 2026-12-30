@@ -198,5 +198,5 @@ lodash. `saxes` reports an attribute only at its closing quote, so a value's
 start and per-character offsets would need a second scan. HTML parsers
 (parse5, htmlparser2) imply and auto-close tags a strict dialect must refuse.
 
-`node tools/lumilang-xml/test_lumilangxml.mjs` in display-fleet tests it (`--help`),
+`node packages/lumilang-xml/test_lumilangxml.mjs` in the lumilang-tools repository tests it (`--help`),
 after `npm ci` there.

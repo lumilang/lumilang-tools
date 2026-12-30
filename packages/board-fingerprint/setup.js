@@ -333,7 +333,7 @@ const U = ["user"], M = ["measured"], UD = ["user", "derived"];
 export const OBS_KINDS = Object.freeze({
   "screen.blank": [FLAG, U], "screen.white": [FLAG, U], "screen.black": [FLAG, U],
   "backlight.on": [FLAG, U], "backlight.off": [FLAG, U],
-  "colour.inverted": [FLAG, U], "colour.swapped": [FLAG, U],
+  "colour.inverted": [FLAG, U], "colour.swapped": [FLAG, U], "colour.byteswapped": [FLAG, U],
   "image.mirrored_x": [FLAG, U], "image.mirrored_y": [FLAG, U], "image.rotated": [DEG, U],
   "image.shifted": [FLAG, U], "image.garbled": [FLAG, U], "image.partial": [FLAG, U], "image.shape": [SHAPE, U],
   "touch.none": [FLAG, UD], "touch.offset": [OFFSET, UD], "touch.mirrored_x": [FLAG, UD], "touch.mirrored_y": [FLAG, UD],
@@ -402,6 +402,8 @@ export const RULES = Object.freeze([
   { id: "backlight-off", kind: "backlight.off", flip: ["bl_low"] },
   { id: "blank", kind: "screen.blank", flip: ["bl_low"] },
   { id: "swap-bytes", kind: "image.garbled", bus: ["spi", "qspi", "i80"], flip: ["swap_bytes"] },
+  // @req SRV-80 - the four fills named as a byte swap shows them (blue green, red blue, green red): a picture drew, its two bytes the other way.
+  { id: "swap-bytes-colour", kind: "colour.byteswapped", bus: ["spi", "qspi", "i80"], flip: ["swap_bytes"] },
 ]);
 /**
  * The shapes a letter F takes on the glass (the probe's `draw letter` answers), as [swap_xy, mirror_x, mirror_y]: the

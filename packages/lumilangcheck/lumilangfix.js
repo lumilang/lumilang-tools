@@ -43,7 +43,7 @@ export function fixDocument(doc, opts = {}) {
 
 /** `text` re-serialised with its indent, its line ending and its final newline; other layout (a short object written on one line) is not kept. */
 export function writeLike(text, doc) {
-  const indent = /\n([ \t]+)"/.exec(text);
+  const indent = /\n([ \t]+)["{\[\d\-tfn]/.exec(text);   // the first indented line, whatever it starts with
   const body = JSON.stringify(doc, null, indent ? indent[1] : undefined).replace(/\n/g, text.includes("\r\n") ? "\r\n" : "\n");
   return /\r?\n$/.test(text) ? `${body}${text.endsWith("\r\n") ? "\r\n" : "\n"}` : body;
 }
