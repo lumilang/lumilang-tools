@@ -113,6 +113,13 @@ function valueOk(row, value) {
   }
 }
 
+/** HW-40: `tsck` and `tmosi` give the touch chip an SPI bus of its own, which works only whole: both, its data line and its chip select. */
+const TOUCH_BUS = Object.freeze(["tsck", "tmosi", "tmiso", "tcs"]);
+/** What an image that cannot read TOUCH_BUS must not see either: it would look for the touch on the display's pins. */
+const TOUCH_BUS_ONLY = Object.freeze(["tctrl", "tcs", "tmiso", "tcal"]);
+const stated = (/** @type {Record<string, string>} */ fields, /** @type {string} */ key) => Object.hasOwn(fields, key) && toInt(fields[key]) >= 0;
+const ownTouchBus = (/** @type {Record<string, string>} */ fields) => stated(fields, "tsck") || stated(fields, "tmosi");
+
 /** A coprocessor's declared lines: its own pins are never `pin_reserved`. */
 const COPROCESSOR_FIELDS = new Set(["sdio", "colink"]);
 
@@ -138,6 +145,7 @@ export function parseLine(line, pins = null) {
     else fields[key] = value;
   }
   if (!fields.id || !BOARD.test(fields.id) || fields.id.length >= SETUP_FIELDS.id.size) errors.push("line.id:required");
+  if (ownTouchBus(fields)) for (const key of TOUCH_BUS) if (!stated(fields, key) && !errors.includes(`line.${key}:value`)) errors.push(`line.${key}:required`);
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
@@ -159,7 +167,7 @@ export function normaliseLine(line) {
 /** panel.h's `sig` slots per bus; a bus not listed names its slots `sig<n>`. */
 const SIG_ROLES = Object.freeze({ spi: ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], i80: ["wr", "rd", "dc", "cs", "rst", "bl"],
   rgb: ["de", "vsync", "hsync", "pclk", "bl"], dsi: ["rst", "bl"] });
-const ONE_ROLE = Object.freeze({ tsda: "touch_sda", tscl: "touch_scl", trst: "touch_rst", tirq: "touch_int", tcs: "touch_cs", tmiso: "touch_miso" });
+const ONE_ROLE = Object.freeze({ tsda: "touch_sda", tscl: "touch_scl", trst: "touch_rst", tirq: "touch_int", tcs: "touch_cs", tmiso: "touch_miso", tsck: "touch_sck", tmosi: "touch_mosi" });
 const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], expbus: ["exp_sda", "exp_scl"],
   sdio: ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], colink: ["colink_tx", "colink_rx"] });
 const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
@@ -291,11 +299,12 @@ export function composeLine(input, options = {}) {
     fields.dmm = String(derived);
   }
   if (options.caps) {
-    const have = new Set(options.caps);
+    const have = new Set(options.caps), own = ownTouchBus(fields);
     for (const key of Object.keys(fields)) {
       const row = SETUP_FIELDS[key], wordCap = row.word_caps?.[fields[key]];
       if ((row.cap !== "baseline" && !have.has(row.cap)) || (wordCap && !have.has(wordCap))) { dropped.push(key); delete fields[key]; }
     }
+    if (own && !ownTouchBus(fields)) for (const key of TOUCH_BUS_ONLY) if (Object.hasOwn(fields, key)) { dropped.push(key); delete fields[key]; }
   }
   for (const row of SCHEMA.fields) {
     if (needOf(row, fields.bus) === "required" && !Object.hasOwn(fields, row.key)) problems.push(`line.${row.key}:required`);
