@@ -103,7 +103,7 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
     assert.ok(KINDS.includes(row.kind), what);
     assert.ok(row.nvs.length > 0 && row.member && row.help, what);
     assert.ok(["confirm", "free"].includes(row.confirm), what);
-    assert.ok(row.cap === "baseline" || row.cap === `setup_${row.key}`, `${what}: a key's capability is baseline or setup_<key>`);
+    assert.ok(row.cap === "baseline" || row.cap === `setup_${row.key}` || (row.key === "tmosi" && row.cap === "setup_tsck"), `${what}: a key's capability is baseline or setup_<key>, and one name for the two that only work together`);
     for (const cap of Object.values(row.word_caps ?? {})) assert.match(cap, new RegExp(`^setup_${row.key}_[a-z]+$`), what);
     for (const word of Object.keys(row.word_caps ?? {})) assert.ok(row.words.includes(word), what);
     for (const need of typeof row.need === "string" ? [row.need] : Object.values(row.need)) assert.ok(["required", "expected", "optional"].includes(need), what);
@@ -124,7 +124,19 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
 
 test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa, out, wake and part", () => {
   for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore", "id=a wake=act.g.5.l.u.od.c", "id=a part=ina226:touch:0x41:-:5000:1:2"]) assert.equal(bs.parseLine(line).ok, true, line);
-  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense", "colink"]);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "tsck", "tmosi", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense", "colink"]);
+});
+
+test("tsck and tmosi are a touch chip's own SPI bus, whole or refused, on pins the chip has (HW-40)", () => {
+  const line = "id=a tctrl=XPT2046 tcs=38", record = { 11: { c: "" }, 12: { c: "" }, 13: { c: "" }, 38: { c: "" }, 30: { c: "R" } };
+  assert.equal(bs.parseLine(`${line} tmiso=13 tsck=12 tmosi=11`, record).ok, true);
+  assert.deepEqual(bs.parseLine(`${line} tmiso=13 tsck=12`, record).errors, ["line.tmosi:required"]);
+  assert.deepEqual(bs.parseLine(`${line} tmiso=13 tmosi=11`, record).errors, ["line.tsck:required"]);
+  assert.deepEqual(bs.parseLine("id=a tsck=12 tmosi=11", record).errors, ["line.tmiso:required", "line.tcs:required"]);
+  assert.deepEqual(bs.parseLine("tmosi=14").errors, ["line.id:required"], "a one-field correction names no more than its field");
+  assert.deepEqual(bs.parseLine(`${line} tmiso=13 tsck=45 tmosi=30`, record).errors, ["line.tsck:pin_absent", "line.tmosi:pin_reserved"]);
+  assert.deepEqual(bs.parseLine(`${line} tmiso=13 tsck=55 tmosi=11`).errors, ["line.tsck:value"]);
+  assert.deepEqual(bs.lineRoles({ tsck: "12", tmosi: "11", tmiso: "13" }).map(({ role, out }) => [role, out]), [["touch_miso", false], ["touch_sck", true], ["touch_mosi", true]]);
 });
 
 test("colink is a coprocessor's UART, tx then rx, whose own pins may be reserved ones (HW-215)", () => {

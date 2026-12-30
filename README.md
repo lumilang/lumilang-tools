@@ -72,7 +72,7 @@ $ npx lumilangcheck hello.lumi.json
 refused — 1 problem(s); this document is not safe to send
 ```
 
-Fix the typo and the answer is `accepted — safe to send to this device`. `npx lumilang-format --write hello.lumi.json`
+Fix the typo and the answer is `accepted`; add `--manifest panel.json` (what a device reports about itself) and it ends `accepted — safe to send to this device`. `npx lumilang-format --write hello.lumi.json`
 formats the file. To see it drawn, use the renderer of the [engine](https://github.com/lumilang/lumilang-engine#quick-start)
 on the output of `npx lumilangcheck --emit hello.lumi.json`.
 
@@ -83,6 +83,18 @@ on the output of `npx lumilangcheck --emit hello.lumi.json`.
 npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import
 npm run pack:check
 ```
+
+To pack and try the four packages that go out together (`@lumilang/check`, `xml`, `format`, `lsp`), at one version, as a stranger would get them:
+
+```sh
+npm run release:check                         # one version, exact pins, a LICENSE each, "private": true still set
+npm run release:pack -- --out /tmp/rel        # four tarballs, in publishing order, and SHA256SUMS
+bash scripts/outsider.sh /tmp/rel             # installs only those into an empty folder and uses everything (CI: npm-packages)
+bash scripts/outsider-nvim.sh /tmp/rel        # the Neovim setting of the language server's README, headless
+```
+
+Nothing publishes: every package stays `"private": true`, which npm refuses to publish, until the owner decides otherwise; `release:check` fails if it disappears.
+`npm run release:pack` is the only command to prepare a release; the order to publish in is check, xml, format, lsp.
 
 A plain `npm test` also runs `board-fingerprint`, which first needs board data generated from the panel firmware's
 sources (`npm run generate`). That step does not yet work from a fresh public checkout.

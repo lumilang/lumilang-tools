@@ -1,6 +1,6 @@
 /* Components (SPEC 6, Components): a document's `components` written out
  * once per instance, by the rules the panel reads each instance through its
- * scope by; display-fleet's template tests hold the two to the same drawing.
+ * scope by; the engine's template tests hold the two to the same drawing.
  * Each written node's source is kept, so a finding lands where it was
  * written. A component's own `classes` are written into the document's as
  * `<component>.<name>`, and a `class` inside its body names them first.

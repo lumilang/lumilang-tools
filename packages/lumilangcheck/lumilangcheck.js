@@ -543,20 +543,35 @@ export function checkSchema(doc, problems, manifest = null) {
   }
 }
 
+/* The children of a parsed JSON value, for the walks below that must not recurse: a document nests as deep as its author
+ * wrote it, and 5,000 levels are no reason for a stack trace. */
+const childrenOf = (value) => (Array.isArray(value) ? value : value && typeof value === "object" ? Object.values(value) : []);
+
+/** How deep `value` nests (a scalar is 1), counted without recursion. */
 export function jsonDepth(value) {
-  if (Array.isArray(value)) return 1 + value.reduce((m, v) => Math.max(m, jsonDepth(v)), 0);
-  if (value && typeof value === "object") {
-    return 1 + Object.values(value).reduce((m, v) => Math.max(m, jsonDepth(v)), 0);
+  let deepest = 0;
+  const stack = [[value, 1]];
+  while (stack.length) {
+    const [v, depth] = stack.pop();
+    if (depth > deepest) deepest = depth;
+    for (const kid of childrenOf(v)) stack.push([kid, depth + 1]);
   }
-  return 1;
+  return deepest;
 }
 
-// The keys down to one value at the deepest level.
+// The keys down to one value at the deepest level (the first of equals), found without recursion in one pass.
 function deepestPath(value) {
-  if (!value || typeof value !== "object") return [];
-  let best = null;
-  for (const [k, v] of Object.entries(value)) if (best === null || jsonDepth(v) > jsonDepth(value[best])) best = k;
-  return best === null ? [] : [best, ...deepestPath(value[best])];
+  let best = { depth: 0, at: null };
+  const stack = [{ v: value, depth: 1, key: null, up: null }];
+  while (stack.length) {
+    const here = stack.pop();
+    if (here.depth > best.depth) best = { depth: here.depth, at: here };
+    const kids = Array.isArray(here.v) ? here.v.map((v, i) => [String(i), v]) : here.v && typeof here.v === "object" ? Object.entries(here.v) : [];
+    for (let i = kids.length - 1; i >= 0; i--) stack.push({ v: kids[i][1], depth: here.depth + 1, key: kids[i][0], up: here });
+  }
+  const keys = [];
+  for (let at = best.at; at?.up; at = at.up) keys.unshift(at.key);
+  return keys;
 }
 
 /** The widget depth the build's tree_add() counts: a node is a level, an instance a level and its definition's root
@@ -593,7 +608,7 @@ function checkWidgetDepth(doc, problems) {
 export function checkDepth(doc, problems) {
   const depth = jsonDepth(doc);
   if (depth > LUMINODE_MAX_DEPTH) {
-    problems.push(err("depth", here(deepestPath(doc).join("/")), `the JSON nests ${depth} levels deep here, past the panel's ${LUMINODE_MAX_DEPTH}`,
+    problems.push(err("depth", here(deepestPath(doc).slice(0, LUMINODE_MAX_DEPTH).join("/")), `the JSON nests ${depth} levels deep here, past the panel's ${LUMINODE_MAX_DEPTH}`,
       "the document is refused", "Flatten the nesting here"));
   }
 }
@@ -1550,7 +1565,7 @@ export function checkInput(doc, problems) {
   }
 }
 
-/* A text field's pattern (display-fleet UI-112): only a text field reads it, and a literal value must already match. */
+/* A text field's pattern (UI-112): only a text field reads it, and a literal value must already match. */
 export const INPUT_PATTERNS = {
   email: /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/,
   digits: /^[0-9]*$/,
@@ -1569,7 +1584,7 @@ function checkPattern(n, at, problems) {
   }
 }
 
-/* A choice field (kind `select` or `segmented`, display-fleet UI-109): its options are distinct, a literal value is
+/* A choice field (kind `select` or `segmented`, UI-109): its options are distinct, a literal value is
  * one of them, a segmented row holds at most 5, and only these kinds read options. */
 export const SEGMENTED_MAX = 5;
 function checkChoiceField(n, at, problems) {
@@ -1616,7 +1631,7 @@ function checkNumberField(n, at, problems) {
   if ("min-length" in n) problems.push(warn("input", at("min-length"), "min-length on a number field", "a number field is held to min and max, not to a count of characters", "Remove min-length; min says the least value"));
 }
 
-/* A held stepper (on.repeat, display-fleet UI-108): only a button runs it, the run repeats a tap, so it needs
+/* A held stepper (on.repeat, UI-108): only a button runs it, the run repeats a tap, so it needs
  * one, and a drag that takes the press would never let the hold start. */
 export function checkHeldRepeat(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
@@ -2108,7 +2123,7 @@ export function checkArc(doc, problems) {
 const hasKey = (v, key) => (Array.isArray(v) ? v.some((x) => hasKey(x, key))
   : isObj(v) && (Object.hasOwn(v, key) || Object.values(v).some((x) => hasKey(x, key))));
 
-// render.wasm and callgrind on 32x32 cells (display-fleet ~/research/nested-repeat-measured-2026-10-05.md).
+// render.wasm and callgrind on 32x32 cells (measured on the engine).
 const NEST_NOTE = ["this repeat holds a repeat", "each state change redraws it about 10% slower than flat repeats, for about 4 KB less memory",
   "Keep it to save memory, or flatten it if the shapes change often"];
 
@@ -2540,7 +2555,7 @@ function checkBoundOpacity(doc, path, n, scope, problems) {
     "Write the number itself, or use a `while` look to fade a widget", { ref: "UI-50" }));
 }
 
-// --- what a kind reads (display-fleet FMT-24) ----------------------------------
+// --- what a kind reads (FMT-24) ----------------------------------
 
 /* kind-keys.json's cells, `kind.place.key`; a `*` is fnmatch's, as the table's writer and lumilanggen read it. */
 const cellPattern = (cell) => new RegExp(`^${cell.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
@@ -2799,7 +2814,7 @@ export function checkAt(doc, problems) {
         "`at` places a node only inside a box or a shapes group", "Move the node into a box, or drop `at`"));
     }
     const isRepeat = nodeRepeatCount(node) !== null;
-    if (parent && !isRepeat) kids.set(parent, [...(kids.get(parent) || []), "at" in node]);
+    if (parent && !isRepeat) { if (!kids.has(parent)) kids.set(parent, []); kids.get(parent).push("at" in node); }
     (node.children || []).forEach((child, i) => walkA(child, `${path}/${i}`, isRepeat ? parent : node, inRepeat || isRepeat));
   }
   for (const [path, root] of roots(doc)) walkA(root, path, null, false);
@@ -3961,7 +3976,7 @@ export function checkDrag(doc, man, problems) {
   checkFingerHidden(doc, problems);
 }
 
-/* What the panel builds or tears down in place when a `hidden` or a picked class flips (display-fleet #1639): the
+/* What the panel builds or tears down in place when a `hidden` or a picked class flips (#1639): the
  * innermost node, the flipping one or an ancestor, that is not the root, not inside a repeat, and sits in a box, row
  * or col whose own width and height do not follow its content (lumilang_virt.inc's gate_open, lumilang_build.inc's
  * apply_size). `gates` maps each node path to that node's path, or to null when no node can hold the flip. */
@@ -4114,7 +4129,7 @@ export function checkSwipe(doc, problems) {
   }
 }
 
-// --- layout resolution order (display-fleet SEC-22) --------------------------
+// --- layout resolution order (SEC-22) --------------------------
 
 const CONTAINERS = new Set(["box", "row", "col"]);
 
@@ -4368,7 +4383,7 @@ export function layerBytes(w, h, hres = LAYER.hres_px) {
 }
 
 /* Whether a transform layer the looks draw `node` through fits the pool: held or moving, it is allocated whole
- * when the node is drawn, and the panel draws the node untransformed when it doesn't (display-fleet#1173). */
+ * when the node is drawn, and the panel draws the node untransformed when it doesn't (#1173). */
 function checkLayerFits(node, box, at, ctx) {
   const limit = MOTION_BUDGET[ctx.display]?.layer_max_bytes;
   if (!limit) return;
@@ -4975,7 +4990,7 @@ function checkWithLibraries(written, opts) {
   return checkRaw(r.doc, opts).filter(own).map((f) => relocateLib(f, r.origin));
 }
 
-// --- a member name once (display-fleet SEC-7) --------------------------------
+// --- a member name once (SEC-7) --------------------------------
 
 const pointer = (path, name) => `${path}/${String(name).replace(/~/g, "~0").replace(/\//g, "~1")}`;
 
@@ -5060,6 +5075,14 @@ export function checkText(text, opts = {}) {
  * `libs` (the libraries a `use` resolves against, each with its sha256; libload.js reads them),
  * `icons` (a provider's icon list, `[{name, w, h}]`, so the names an `icons.provider` serves are checked). */
 export function check(notes, opts = {}) {
+  if (notes === null || typeof notes !== "object") {   // a list is for the schema to name
+    return [err("schema", here("root"), `the document is ${notes === null ? "null" : `the ${typeof notes} ${JSON.stringify(notes)}`}`,
+      "a document is one JSON object, so nothing was checked", "Write the document as one object, `{ \"lumilang\": 1, ... }`")];
+  }
+  /* A document nested past the panel's limit is refused first and alone: every check below walks the tree. */
+  const tooDeep = [];
+  checkDepth(notes, tooDeep);
+  if (tooDeep.length) return tooDeep;
   const written = dropNotes(notes);
   const state = opts.state ? { ...opts, state: dropNotes(opts.state) } : opts;
   const low = lowerValues(written, state.state ?? null);

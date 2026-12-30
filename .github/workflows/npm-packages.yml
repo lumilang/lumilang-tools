@@ -1,0 +1,34 @@
+# @req WEB-90. The four packages that go out together (check, xml, format, lsp), packed and installed from their tarballs into an empty folder:
+# every command, every export, the stdio session, strict TypeScript, the Vite worker, and the Neovim setting. No board data, no secret, nothing published.
+name: npm-packages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+permissions: {contents: read}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  outsider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18.19.0', '22', 'lts/*']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run release:check
+      - run: npm run release:pack -- --out "$RUNNER_TEMP/rel"
+      # The proof: only the four tarballs, in an empty folder outside the repository. Vite 8 needs Node 20.19, so Node 18 leaves the browser worker to the other two.
+      - name: Install the packed files in an empty folder and use them
+        run: bash scripts/outsider.sh "$RUNNER_TEMP/rel" $([ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ] && echo --skip-vite)
+      - if: matrix.node == '22'
+        name: The Neovim setting of the language server README
+        run: bash scripts/outsider-nvim.sh "$RUNNER_TEMP/rel"

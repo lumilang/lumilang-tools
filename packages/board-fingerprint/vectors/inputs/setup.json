@@ -346,6 +346,48 @@
    }
   },
   {
+   "name": "tsck= and tmosi= are the touch chip's own SPI bus, after tmiso in the panel's order (HW-40)",
+   "in": {
+    "line": "id=t ctrl=ST7262 bus=rgb w=480 h=272 tctrl=XPT2046 tcs=38 tmosi=11 tsck=12 tmiso=13 tcal=369,3862,3820,557,0"
+   }
+  },
+  {
+   "name": "tsck= without tmosi= is refused",
+   "in": {
+    "line": "id=t ctrl=ST7262 bus=rgb w=480 h=272 tctrl=XPT2046 tcs=38 tsck=12 tmiso=13"
+   }
+  },
+  {
+   "name": "tmosi= without tsck= is refused",
+   "in": {
+    "line": "id=t ctrl=ST7262 bus=rgb w=480 h=272 tctrl=XPT2046 tcs=38 tmosi=11 tmiso=13"
+   }
+  },
+  {
+   "name": "a touch bus of its own without its data line is refused",
+   "in": {
+    "line": "id=t ctrl=ST7262 bus=rgb w=480 h=272 tctrl=XPT2046 tcs=38 tsck=12 tmosi=11"
+   }
+  },
+  {
+   "name": "tmosi= alone without id= is a one-field correction: only the id is missing",
+   "in": {
+    "line": "tmosi=14"
+   }
+  },
+  {
+   "name": "tsck=-1 tmosi=-1 is the display's bus, as without them",
+   "in": {
+    "line": "id=t ctrl=ST7262 bus=rgb w=480 h=272 tctrl=XPT2046 tcs=38 tsck=-1 tmosi=-1 tmiso=13"
+   }
+  },
+  {
+   "name": "tsck= past the last GPIO of any chip is refused",
+   "in": {
+    "line": "id=t ctrl=ST7262 bus=rgb w=480 h=272 tctrl=XPT2046 tcs=38 tsck=55 tmosi=11 tmiso=13"
+   }
+  },
+  {
    "name": "tcal= with four numbers",
    "in": {
     "line": "id=dis03024h ctrl=ILI9341V bus=spi w=240 h=320 tctrl=XPT2046 tcs=33 tmiso=12 tcal=369,3862,3820,557"
@@ -2507,6 +2549,62 @@
      "exhold": "0x44:0:1",
      "sdio": "12,13,11,10,9,8,15",
      "rotm": "90"
+    }
+   }
+  },
+  {
+   "name": "an image without setup_tsck gets a line without the touch whose bus it cannot open",
+   "in": {
+    "caps": [],
+    "fields": {
+     "id": "t",
+     "ctrl": "ST7789",
+     "bus": "spi",
+     "w": 240,
+     "h": 320,
+     "sig": [
+      1,
+      2,
+      -1,
+      3,
+      4,
+      5,
+      -1
+     ],
+     "tctrl": "XPT2046",
+     "tcs": 33,
+     "tmiso": 13,
+     "tsck": 12,
+     "tmosi": 11
+    }
+   }
+  },
+  {
+   "name": "an image with setup_tsck keeps the touch chip's own bus",
+   "in": {
+    "caps": [
+     "setup_tsck"
+    ],
+    "fields": {
+     "id": "t",
+     "ctrl": "ST7789",
+     "bus": "spi",
+     "w": 240,
+     "h": 320,
+     "sig": [
+      1,
+      2,
+      -1,
+      3,
+      4,
+      5,
+      -1
+     ],
+     "tctrl": "XPT2046",
+     "tcs": 33,
+     "tmiso": 13,
+     "tsck": 12,
+     "tmosi": 11
     }
    }
   },

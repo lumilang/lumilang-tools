@@ -105,7 +105,10 @@ function* refsIn(use, at) {
 }
 
 /** Every `store:` reference `doc` reaches, its libraries' own included, fetched into `cache` (a directory) unless
- * held there already: `{libs, problems}`. `offline` reads the cache alone. `fetch` is injectable for tests. */
+ * held there already: `{libs, problems}`. `offline` reads the cache alone. `fetch` is injectable for tests.
+ * @param {any} doc
+ * @param {{cache?: string, hosts?: any, host?: any, offline?: boolean, fetch?: typeof fetch, limits?: typeof LIMITS}} [options]
+ */
 export async function fetchStore(doc, { cache, hosts = envHosts(), host = hosts[0], offline = false, fetch: fetcher = globalThis.fetch, limits = LIMITS } = {}) {
   const problems = [], libs = [], seen = new Set();
   const base = storeBase(host, hosts);

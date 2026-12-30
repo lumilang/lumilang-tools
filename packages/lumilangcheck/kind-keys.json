@@ -1,5 +1,5 @@
 {
- "_": "Which keys each node kind reads, in each place a key sits: `node` on the node, `class` in a class it names or its `style`, `when` in a size-class patch. `reads` is measured on the renderer (a key is read where adding it changes the drawing) by the renderer's own probe, which writes it; `inert` and `refused` are kept by hand, each cell pattern with its reason. lumilangcheck's rule kind-key refuses a key outside `reads` and `inert` in its place; `refused` names what the renderer would draw and the format keeps out. display-fleet FMT-24.",
+ "_": "Which keys each node kind reads, in each place a key sits: `node` on the node, `class` in a class it names or its `style`, `when` in a size-class patch. `reads` is measured on the renderer (a key is read where adding it changes the drawing) by the renderer's own probe, which writes it; `inert` and `refused` are kept by hand, each cell pattern with its reason. lumilangcheck's rule kind-key refuses a key outside `reads` and `inert` in its place; `refused` names what the renderer would draw and the format keeps out. FMT-24.",
  "structural": ["type", "id", "note", "class", "style", "when", "children", "camera"],
  "reads": {
   "arc": {

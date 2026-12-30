@@ -148,6 +148,21 @@ def _value_ok(row, v):
     return WORD.fullmatch(v) is not None and len(v) < row["size"] and '"' not in v and "\\" not in v
 
 
+# HW-40: tsck and tmosi give the touch chip an SPI bus of its own, which works only whole: both, its data line and its chip select.
+# A line without `id` changes only the fields it names, so the panel judges the whole of that one.
+TOUCH_BUS = ("tsck", "tmosi", "tmiso", "tcs")
+# The touch keys an image that cannot open TOUCH_BUS gets none of: it would look for the touch on the display's pins.
+TOUCH_KEYS = (*TOUCH_BUS, "tctrl", "tcal")
+
+
+def _stated(fields, key):
+    return key in fields and _to_int(fields[key]) >= 0
+
+
+def _own_touch_bus(fields):
+    return _stated(fields, "tsck") or _stated(fields, "tmosi")
+
+
 def parse_line(line, pins=None):
     """A setup line -> {ok, errors, fields, board}; `pins` (a record's parsed pins) adds pin_absent / pin_reserved."""
     if not isinstance(line, str) or len(line) > LINE_MAX or not re.fullmatch(r"[\x20-\x7e]*", line):
@@ -169,6 +184,8 @@ def parse_line(line, pins=None):
             fields[key] = value
     if not fields.get("id") or not BOARD.fullmatch(fields["id"]) or len(fields["id"]) >= SETUP_FIELDS["id"]["size"]:
         errors.append("line.id:required")
+    if fields.get("id") and _own_touch_bus(fields):
+        errors.extend(f"line.{key}:required" for key in TOUCH_BUS if not _stated(fields, key) and f"line.{key}:value" not in errors)
     if pins:
         for key in PIN_FIELDS:
             if key not in fields:
@@ -185,7 +202,7 @@ def parse_line(line, pins=None):
 
 SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i80": ["wr", "rd", "dc", "cs", "rst", "bl"],
              "rgb": ["de", "vsync", "hsync", "pclk", "bl"], "dsi": ["rst", "bl"]}
-ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso"}
+ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso", "tsck": "touch_sck", "tmosi": "touch_mosi"}
 LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
               "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], "colink": ["colink_tx", "colink_rx"]}
 COPROCESSOR_FIELDS = ("sdio", "colink")   # a coprocessor's declared lines are never pin_reserved
@@ -348,12 +365,16 @@ def compose_line(fields_in, caps=None):
             problems.append("line.dmm:size_disagrees")
         fields["dmm"] = str(derived)
     if caps is not None:
+        own = _own_touch_bus(fields)
         for key in list(fields):
             row = SETUP_FIELDS[key]
             word_cap = row.get("word_caps", {}).get(fields[key])
             if (row["cap"] != "baseline" and row["cap"] not in caps) or (word_cap and word_cap not in caps):
                 dropped.append(key)
                 del fields[key]
+        for key in [key for key in TOUCH_KEYS if key in fields] if own and not _own_touch_bus(fields) else []:
+            dropped.append(key)
+            del fields[key]
     for row in SCHEMA["fields"]:
         if _need(row, fields.get("bus")) == "required" and row["key"] not in fields:
             problems.append(f"line.{row['key']}:required")

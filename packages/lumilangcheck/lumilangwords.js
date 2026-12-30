@@ -323,6 +323,8 @@ function formPatch({ key, value, segments, box }) {
     if (unit) return unit;
     const number = quotedNumber(value);
     if (number) return number;
+    const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value);   // #fff is #ffffff: the same colour, written in full
+    if (short) { const full = `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase(); return { what: `${quoted(value)} is not a colour`, fix: `Write ${quoted(full)}`, replace: full, safe: true }; }
     if (/^#/.test(value)) return { what: `${quoted(value)} is not a colour`, fix: "Write # and six hex digits, such as \"#1a2b3c\"" };
     if (SIZE_KEYS.has(key)) {
       const word = entryFor("size", value.replace(/\(.*$/, ""));

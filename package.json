@@ -19,7 +19,9 @@
     "generate": "bash scripts/generate-board-data.sh \"${LUMILANG_FIRMWARE:---pinned}\"",
     "pack:check": "npm pack --dry-run --workspaces",
     "test": "npm test -w packages/lumilang-scenes -w packages/lumilang-theme -w packages/ha-catalog -w packages/board-import -w packages/board-fingerprint",
-    "check:old-forms": "node scripts/check-old-forms.mjs"
+    "check:old-forms": "node scripts/check-old-forms.mjs",
+    "release:check": "node scripts/release-set.mjs check",
+    "release:pack": "node scripts/release-set.mjs pack"
   },
   "devDependencies": {
     "typescript": "5.9.2"

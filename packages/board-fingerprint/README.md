@@ -112,9 +112,9 @@ nextLine("id=x bus=spi invert=0", [{ kind: "colour.inverted", value: true, origi
 
 - **The line.** `setup_fields.json` is the schema of every key (HW-149): kind, length or words, unit, absent default, the panel's `panel_config_t` member, NVS keys, confirm class, capability and need per bus. `SETUP_FIELDS` is its rows by key, in the panel's table order. `parseLine(line, pins?)` refuses an unknown, repeated or
   ill-typed key, `mac`/`ssid`/`pass` and secret-like keys, and with a record's parsed pins a GPIO the chip lacks
-  (`pin_absent`) or one the record marks `R` (`pin_reserved`), except the pins of `sdio` and `colink`, a coprocessor's own lines. `normaliseLine` orders the fields as the table does, one
+  (`pin_absent`) or one the record marks `R` (`pin_reserved`), except the pins of `sdio` and `colink`, a coprocessor's own lines. `tsck` and `tmosi`, a touch chip's own SPI bus (HW-40), are refused in a line with `id` unless `tmiso` and `tcs` are stated too. `normaliseLine` orders the fields as the table does, one
   space apart: a configuration's content address is the sha256 of that string.
-- **The composer.** `composeLine(fields, {caps?})` (`compose_line` in Python) is the one way to write a line: the schema's order, `dmm` derived whenever a size is stated (a stated one more than 2 mm off is refused), every field the bus requires, the panel's own whole-line refusals, a body of at most `BODY_MAX` bytes. It answers `{ok, errors, line, lacks, dropped}`: `lacks` are fields a board should state (size; `sdio` on dsi), `dropped` those the image's `setup_<key>` capabilities do not read. `sealLine(line)` puts `len=N` in front for the sender; add `mac=`, `fp=` and `share=` before sealing, within `LINE_MAX`.
+- **The composer.** `composeLine(fields, {caps?})` (`compose_line` in Python) is the one way to write a line: the schema's order, `dmm` derived whenever a size is stated (a stated one more than 2 mm off is refused), every field the bus requires, the panel's own whole-line refusals, a body of at most `BODY_MAX` bytes. It answers `{ok, errors, line, lacks, dropped}`: `lacks` are fields a board should state (size; `sdio` on dsi), `dropped` those the image's `setup_<key>` capabilities do not read; the touch keys go with a touch bus the image cannot open (`setup_tsck` announces both its keys). `sealLine(line)` puts `len=N` in front for the sender; add `mac=`, `fp=` and `share=` before sealing, within `LINE_MAX`.
 - **Pin roles.** `lineRoles(fields)` names what each GPIO of a line does by panel.h's slot order per bus (`sck mosi miso cs dc rst bl busy`,
   `wr rd dc cs rst bl`, `de vsync hsync pclk bl`, `rst bl`; `sig<n>` on another bus), `d<n>` up to `dw`, the touch, init-SPI, expander
   and key pins, and whether the chip drives it; `PIN_ROLES` lists every role.
@@ -229,18 +229,21 @@ record measured. Held to `vectors/repair_candidates.json` and `touch_controller_
 `railStep(ctx)` answers the one test the probe runs next, from its records so far (decided 2026-10-13: the API decides, the probe
 executes). `ctx`: `{chip, con, pins (an inventory), lines, display, learned, power_enable, touch, setup_lines}`. It reads the records
 as display-fleet's probe writes them (`probe/test/vectors/primitives.json`): `i2cscan` per pair, `step` (with `asked` and `pairs`),
-`touch_reset`, `expander_step`, and `expander` blacklists. `test.command` is the console line the probe runs (rail/3).
+`touch_reset`, `expander_step`, and `expander` blacklists. `test.command` is the console line the probe runs (rail/5).
 
-- A pair where something other than an expander answers: `done`. One test that brought the pair up: `found`.
+- A pair where something other than an expander answers: `done`. One test that brought a pair up: `found`; a pair the probe refused
+  before and scans while a pin is held counts, though no chip answers it (its lines rose).
 - An expander (PCA/TCA9554, TCA9555/XL95xx, AW9523, CH422G) on any read pair comes first: `expander_search` switches its pins one at a
   time, ordered by `expanderPrior(setup_lines)` (the pins catalogue lines' `expio=` give lcd power, then touch reset, lcd reset,
   backlight), skipping pins tried and pins a latch reset blacklisted.
 - A clamped pair, or one stuck low that no ADC read near ground (without an ADC an unpowered part's clamp reads 0): `power_search` (learned and
-  board-file enables, those whose `pairs` name this pair first, then halving the safe pins at one level, at most `GROUP_MAX` (8) at
-  once, then halving inside a group that raised it). High and silent, or such a low pair once its supplies are spent: `reset_search`
+  board-file enables, those whose `pairs` name a clamped pair first, then halving the safe pins at one level, at most `GROUP_MAX` (8) at
+  once, then halving inside a group that raised one). A step scans up to `PAIRS_MAX` (4) clamped pairs, one per two pins, none holding a
+  pin it drives, the pairs board files name first. `may_drive` lists every pin the search may still drive, for the question asked before
+  the first try. High and silent, or such a low pair once its supplies are spent: `reset_search`
   with `touchrst`, the resets board files give on this pair, then on any pair, then safe pins a pull-up holds high, INT from the board
   file held low (a GT911 then answers at 0x5D). Nothing safe left: `exhausted`.
-- Never driven (`unsafePins`): the pairs under test, reserved or unmeasured pins, native USB in
+- Never driven (`unsafePins`): the pairs under test (in a power search: those the step reads, and a bus where something answered), reserved or unmeasured pins, native USB in
   use, the display bus of the board the shortlist names, and pins the backlight tier calls `driven` or `never`.
 
 `statedTouchStep(ctx)` (DEC-170) tries the touch shortlisted boards state before a board is selected: an SPI set read at rest (`xpt2046 ... rest=1`), then a stated reset (`touchrst`, its enable held by `pwr=`) or enable alone (`step`); a pulsed pin only when measured free or held and no strap, and never for a board the record contradicts; `refused` names each pin left out.
