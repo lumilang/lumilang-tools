@@ -1,9 +1,10 @@
 // @req HW-40. The TFT_eSPI macro vocabulary (TFT_MOSI, TFT_DC, ILI9341_DRIVER...), which openHASP's build flags
 // and TFT_eSPI's User_Setup.h share. Input: name -> value, each with the source path it came from.
 import { hz, gpio, controllerName, touchByAddr } from "../board.js";
+import { tftEspiDefaults } from "../library-defaults.js";
 
 /** openHASP TOUCH_DRIVER codes (src/drv/touch/touch_driver.h). */
-const TOUCH_DRIVER = { "0x911": "GT911", "0x6336": "FT6336", "0x6206": "FT6206", "0x5206": "FT5206", "0x2046": "XPT2046", "0x816": "CST816", "0x3240": "CST3240", "0x1680": "GSL1680", "0x2007": "TSC2007", "0x21100": "TT21100" };
+const TOUCH_DRIVER = { "0x610": "STMPE610", "0x0610": "STMPE610", "0x911": "GT911", "0x6336": "FT6336", "0x6206": "FT6206", "0x5206": "FT5206", "0x2046": "XPT2046", "0x816": "CST816", "0x3240": "CST3240", "0x1680": "GSL1680", "0x2007": "TSC2007", "0x21100": "TT21100" };
 
 const SPI_PINS = { TFT_SCLK: "sck", TFT_MOSI: "mosi", TFT_MISO: "miso", TFT_CS: "cs", TFT_DC: "dc", TFT_RST: "rst", TFT_BUSY: "busy" };
 const I80_PINS = { TFT_WR: "wr", TFT_RD: "rd", TFT_DC: "dc", TFT_CS: "cs", TFT_RST: "rst" };
@@ -15,8 +16,11 @@ const RGB_TIMING = {
 /** Flags that change nothing about wiring; consumed without comment. */
 const NOISE = /^(LOAD_|SMOOTH_FONT|USER_SETUP_|SUPPORT_TRANSACTIONS|USE_HSPI_PORT|USE_FSPI_PORT|SPI_READ_FREQUENCY|SPI_TOUCH_FREQUENCY|TFT_DMA_CHANNEL|TFT_AUTO_FLUSH|LGFX_USE_V1|HASP_USE_|CORE_DEBUG|ARDUINO_|BOARD_HAS_PSRAM|USB_TXD|USB_RXD|BACKLIGHT_FREQUENCY|I2C_TOUCH_PORT)/;
 
-/** @param {import("../board.js").Builder} B @param {Map<string, {value: string, path: string}>} d */
-export function applyDefines(B, d) {
+/**
+ * @param {import("../board.js").Builder} B @param {Map<string, {value: string, path: string}>} d
+ * @param {{openhasp?: boolean}} [how]  openHASP turns by TFT_ROTATION and sets inversion itself
+ */
+export function applyDefines(B, d, { openhasp = false } = {}) {
   const get = (k) => d.get(k);
   const used = new Set();
   const take = (k) => { used.add(k); return d.get(k); };
@@ -68,12 +72,28 @@ export function applyDefines(B, d) {
     if (f) B.set("panel.timing.freq_write_hz", hz(f.value), f.path);
   }
 
-  const inv = take("INVERT_COLORS") || take("TFT_INVERSION_ON") || take("TFT_INVERSION_OFF");
+  // openHASP calls invertDisplay(INVERT_COLORS), 0 unless stated, over whatever the driver's init and TFT_INVERSION_* sent.
+  const inv = openhasp ? take("INVERT_COLORS") : take("INVERT_COLORS") || take("TFT_INVERSION_ON") || take("TFT_INVERSION_OFF");
+  if (openhasp) for (const k of ["TFT_INVERSION_ON", "TFT_INVERSION_OFF"]) if (take(k)) B.mapped(get(k).path);
   if (inv) B.set("panel.invert", inv === get("TFT_INVERSION_OFF") ? false : inv.value !== "0", inv.path);
   const order = take("TFT_RGB_ORDER");
-  if (order) B.set("panel.rgb_order", /^(1|TFT_BGR)$/.test(order.value) ? "bgr" : "rgb", order.path);
+  // TFT_eSPI: `#if TFT_RGB_ORDER == 1` is RGB (TFT_RGB), anything else BGR.
+  const stated = order ? (/^(1|TFT_RGB)$/.test(order.value) ? "rgb" : "bgr") : undefined;
   const rot = take("TFT_ROTATION");
-  if (rot) B.unmapped(rot.path, rot.value, "a software rotation; the orientation is chosen on the page");
+  const turn = openhasp && rot && /^[0-7]$/.test(rot.value) ? Number(rot.value) & 3 : 0;
+  if (rot && !openhasp) B.unmapped(rot.path, rot.value, "a software rotation; the orientation is chosen on the page");
+  if (bus === "spi" || bus === "i80" || !bus) {
+    const def = tftEspiDefaults(B.b.panel.controller, w, h, { rotation: turn, m5stack: d.has("M5STACK") });
+    if (def) {
+      if (stated && def.order) B.set("panel.rgb_order", stated, order.path);
+      const turned = !!(turn & 1) && def.mad !== undefined;
+      if (turned && w && h) { B.set("panel.width", h, get("TFT_HEIGHT").path); B.set("panel.height", w, get("TFT_WIDTH").path); }
+      // openHASP calls invertDisplay(INVERT_COLORS), 0 unless stated; a parallel ILI9486 is sent INVOFF.
+      const invert = openhasp ? false : bus === "i80" && B.b.panel.controller === "ILI9486" ? false : def.invert;
+      B.libraryDefaults({ mad: def.mad, bgr: def.bgr, invert, size: def.size }, openhasp ? "openHASP" : "TFT_eSPI", { turned });
+      if (rot && openhasp) B.mapped(rot.path);
+    } else if (stated) B.set("panel.rgb_order", stated, order.path);
+  } else if (stated) B.set("panel.rgb_order", stated, order.path);
   const model = take("HASP_MODEL");
   if (model) { B.hint.model = model.value.replace(/^"|"$/g, ""); B.mapped(model.path); }
 
@@ -93,6 +113,8 @@ export function applyDefines(B, d) {
     if (spiTouch ? ["sda", "scl"].includes(role) : ["cs", "sck", "mosi", "miso"].includes(role)) continue;
     B.pin(`touch.pins.${role}`, e.value, e.path);
   }
+  // TFT_eSPI's touch shares the display's SPI bus unless it names pins of its own.
+  if (spiTouch && !["TOUCH_MISO", "TOUCH_MOSI", "TOUCH_SCLK"].some((k) => get(k)) && get("TFT_MISO")) B.pin("touch.pins.miso", get("TFT_MISO").value, get("TFT_MISO").path);
   const tf = take("I2C_TOUCH_FREQUENCY");
   if (tf && !spiTouch) B.set("touch.freq_hz", hz(tf.value), tf.path);
 
