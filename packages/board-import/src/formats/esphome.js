@@ -2,6 +2,7 @@
 // touchscreen for touch, and the light whose output drives the backlight.
 import { parseDocument } from "yaml";
 import { Builder, controllerName, gpio, hz, touchByAddr } from "../board.js";
+import { BGR, ILI9XXX_MADCTL, MIPI_SPI } from "../library-defaults.js";
 
 export function detect(text) {
   return /^(esphome|esp32|display|touchscreen|substitutions):/m.test(text);
@@ -179,6 +180,7 @@ function mapDisplay(B, d, dp, spis) {
     } else B.warn("no-spi", "The display's SPI bus is not in this file: its clock and data pins are unknown.", "Paste the spi section too.");
     if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
     if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
+    modelDefaults(B, p, model, d);
     if (p === "waveshare_epaper") {
       B.set("panel.model", model, at("model"));
       B.uncertain("panel.controller", `waveshare_epaper model ${model}: the controller IC is not named in the config`);
@@ -187,6 +189,18 @@ function mapDisplay(B, d, dp, spis) {
     return;
   }
   B.unmapped(at("platform"), p, "a display platform this importer does not map");
+}
+
+/** What the platform and model drive where the YAML says nothing; a stated transform replaces the model's. */
+function modelDefaults(B, p, model, d) {
+  const name = String(model || "").toUpperCase().replace(/ /g, "_");
+  const found = p === "st7789v" ? [BGR, 1] : p === "ili9xxx" ? (name in ILI9XXX_MADCTL ? [ILI9XXX_MADCTL[name]] : null)
+    : p === "mipi_spi" ? MIPI_SPI[name] || (name === "CUSTOM" ? [BGR, 0] : null) : null;
+  if (!found) return;
+  const [mad, invert, w, h] = found;
+  const library = `ESPHome ${p === "st7789v" ? p : `${p} ${name}`}`;
+  B.libraryDefaults({ mad: d.transform && typeof d.transform === "object" ? undefined : mad, bgr: !!(mad & BGR),
+    invert: invert === undefined ? undefined : !!invert, size: w ? [w, h] : undefined }, library);
 }
 
 /** The backlight: a light whose output names a ledc/gpio output with a pin. */
