@@ -149,6 +149,7 @@ def _value_ok(row, v):
 
 
 # HW-40: tsck and tmosi give the touch chip an SPI bus of its own, which works only whole: both, its data line and its chip select.
+# A line without `id` changes only the fields it names, so the panel judges the whole of that one.
 TOUCH_BUS = ("tsck", "tmosi", "tmiso", "tcs")
 # The touch keys an image that cannot open TOUCH_BUS gets none of: it would look for the touch on the display's pins.
 TOUCH_KEYS = (*TOUCH_BUS, "tctrl", "tcal")
@@ -183,7 +184,7 @@ def parse_line(line, pins=None):
             fields[key] = value
     if not fields.get("id") or not BOARD.fullmatch(fields["id"]) or len(fields["id"]) >= SETUP_FIELDS["id"]["size"]:
         errors.append("line.id:required")
-    if _own_touch_bus(fields):
+    if fields.get("id") and _own_touch_bus(fields):
         errors.extend(f"line.{key}:required" for key in TOUCH_BUS if not _stated(fields, key) and f"line.{key}:value" not in errors)
     if pins:
         for key in PIN_FIELDS:

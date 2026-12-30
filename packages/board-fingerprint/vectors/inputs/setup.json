@@ -370,6 +370,12 @@
    }
   },
   {
+   "name": "tmosi= alone without id= is a one-field correction: only the id is missing",
+   "in": {
+    "line": "tmosi=14"
+   }
+  },
+  {
    "name": "tsck=-1 tmosi=-1 is the display's bus, as without them",
    "in": {
     "line": "id=t ctrl=ST7262 bus=rgb w=480 h=272 tctrl=XPT2046 tcs=38 tsck=-1 tmosi=-1 tmiso=13"

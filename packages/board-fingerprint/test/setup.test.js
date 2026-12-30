@@ -118,6 +118,7 @@ test("tsck and tmosi are a touch chip's own SPI bus, whole or refused, on pins t
   assert.deepEqual(bs.parseLine(`${line} tmiso=13 tsck=12`, record).errors, ["line.tmosi:required"]);
   assert.deepEqual(bs.parseLine(`${line} tmiso=13 tmosi=11`, record).errors, ["line.tsck:required"]);
   assert.deepEqual(bs.parseLine("id=a tsck=12 tmosi=11", record).errors, ["line.tmiso:required", "line.tcs:required"]);
+  assert.deepEqual(bs.parseLine("tmosi=14").errors, ["line.id:required"], "a one-field correction names no more than its field");
   assert.deepEqual(bs.parseLine(`${line} tmiso=13 tsck=45 tmosi=30`, record).errors, ["line.tsck:pin_absent", "line.tmosi:pin_reserved"]);
   assert.deepEqual(bs.parseLine(`${line} tmiso=13 tsck=55 tmosi=11`).errors, ["line.tsck:value"]);
   assert.deepEqual(bs.lineRoles({ tsck: "12", tmosi: "11", tmiso: "13" }).map(({ role, out }) => [role, out]), [["touch_miso", false], ["touch_sck", true], ["touch_mosi", true]]);
