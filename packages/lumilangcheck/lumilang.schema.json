@@ -5159,7 +5159,7 @@
     "scoped_name": {
       "description": "A state key, or - inside an `each` template - `.field` of the current item.",
       "type": "string",
-      "pattern": "^\\.?[a-z][a-z0-9_.]{0,31}$"
+      "pattern": "^\\.?[a-z][a-z0-9_.]{0,31}(\\.secondsSinceUpdate)?$"
     },
     "style_if": {
       "type": "object",
