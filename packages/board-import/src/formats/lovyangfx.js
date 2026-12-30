@@ -1,6 +1,7 @@
 // @req HW-40. A LovyanGFX LGFX_Device class: member types say the panel, bus, light and touch; each
 // `auto cfg = <member>.config(); cfg.x = v; ...` block says their settings. Code, read as a subset.
 import { Builder, controllerName, gpio, hz } from "../board.js";
+import { lovyanDefaults } from "../library-defaults.js";
 
 export function detect(text) {
   return /lgfx::(Panel_|Bus_|LGFX_Device)/.test(text);
@@ -50,6 +51,12 @@ export function importLovyanGfx(text, opts = {}) {
   }
   // VSPI exists on the classic ESP32 only; S2/S3 name their hosts SPI2/SPI3 (FSPI).
   if (/\bVSPI_HOST\b/.test(text) && !opts.chip) { B.setChip("ESP32", "spi_host"); B.uncertain("mcu.chip", "VSPI_HOST exists only on the classic ESP32"); }
+  // Panel_LCD on an SPI or parallel bus: the class's size and MADCTL, BGR unless cfg.rgb_order.
+  const def = panelType && busType !== "Bus_RGB" && lovyanDefaults(panelType.replace(/^Panel_/, ""));
+  if (def) {
+    const turned = blocks.some((b) => b.type.startsWith("Panel_") && b.sets.offset_rotation !== undefined && b.sets.offset_rotation !== "0");
+    B.libraryDefaults({ mad: turned ? undefined : def.mad, bgr: true, invert: def.invert, size: def.size }, "LovyanGFX");
+  }
   return B.finish(text);
 }
 
@@ -85,7 +92,7 @@ function mapOne(B, kind, k, v, path, isRgb) {
     if (k === "panel_width") return (B.set("panel.width", Number(v), path), true);
     if (k === "panel_height") return (B.set("panel.height", Number(v), path), true);
     if (k === "invert") return (B.set("panel.invert", bool(v), path), true);
-    if (k === "rgb_order") return (B.set("panel.rgb_order", bool(v) ? "bgr" : "rgb", path), true); // true: R and B swapped
+    if (k === "rgb_order") return (B.set("panel.rgb_order", bool(v) ? "rgb" : "bgr", path), true); // Panel_LCD: rgb_order ? MAD_RGB : MAD_BGR
     if (k === "readable") return (B.set("panel.readback", bool(v), path), true);
     if (k === "offset_rotation") { if (v !== "0") B.unmapped(path, v, "a rotation offset; the orientation is chosen on the page"); else B.mapped(path); return true; }
     if (["dummy_read_pixel", "dummy_read_bits", "dlen_16bit", "bus_shared", "memory_width", "memory_height", "offset_x", "offset_y"].includes(k)) {

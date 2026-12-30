@@ -3,6 +3,7 @@
 import { judgePin } from "./safety.js";
 import { redact } from "./redact.js";
 import { sha256 } from "./sha256.js";
+import { MX, MY, MV, BGR } from "./library-defaults.js";
 
 export const VERSION = "0.1.0";
 export const IMPORTER = `@lumilang/board-import@${VERSION}`;
@@ -123,6 +124,24 @@ export class Builder {
     o[keys.at(-1)] = value;
     this.from[where] = path;
     this.mapped(path);
+  }
+
+  /** What the library drives where the source says nothing: rotation and colour order from a MADCTL byte, inversion, size. */
+  /** @param {{mad?: number, bgr?: boolean|null, invert?: boolean, size?: number[]}} drives @param {string} library @param {{turned?: boolean}} [how] */
+  libraryDefaults({ mad, bgr = mad === undefined ? undefined : !!(mad & BGR), invert, size }, library, { turned = false } = {}) {
+    const p = this.b.panel;
+    const put = (key, value, what) => {
+      if (value === undefined || p[key] !== undefined) return;
+      p[key] = value;
+      this.uncertain(`panel.${key}`, `not stated; ${library} ${what}`);
+    };
+    if (size) { put("width", size[turned ? 1 : 0] || undefined, "default size"); put("height", size[turned ? 0 : 1] || undefined, "default size"); }
+    put("invert", invert, "default");
+    put("rgb_order", bgr === undefined || bgr === null ? undefined : bgr ? "bgr" : "rgb", "default");
+    if (mad !== undefined) {
+      const rot = { ...(mad & MV ? { swap_xy: true } : {}), ...(mad & MX ? { mirror_x: true } : {}), ...(mad & MY ? { mirror_y: true } : {}) };
+      put("rotation", Object.keys(rot).length ? rot : undefined, "rotation 0");
+    }
   }
 
   /** A pin of the panel ("panel.pins.cs"), the init bus ("panel.pins.init_spi.cs") or the touch ("touch.pins.sda"). */
@@ -260,7 +279,7 @@ export class Builder {
   finishTouch() {
     const t = this.b.touch;
     if (!t.controller && !Object.keys(t.pins).length) return;
-    t.type ??= /XPT2046|NS2009|TSC2007/i.test(t.controller || "") ? "resistive" : "capacitive";
+    t.type ??= /XPT2046|STMPE610|NS2009|TSC2007/i.test(t.controller || "") ? "resistive" : "capacitive";
     t.bus ??= t.pins.cs !== undefined ? "spi" : "i2c";
     if (t.controller && !FIRMWARE.touch.test(t.controller)) this.warn("touch-unsupported", `The panel firmware has no ${t.controller} driver: touch will not respond.`, "Use the panel without touch.");
     else if (t.bus !== "i2c") this.warn("touch-unsupported", "The panel firmware reads I2C touch only: this touch will not respond.", "Use the panel without touch.");

@@ -11,7 +11,7 @@ export function defines(text) {
   const out = new Map();
   const src = text.replace(/\/\*[\s\S]*?\*\//g, "");
   let depth = 0, off = 0; // inside #if 0 ... #endif nothing counts
-  for (const raw of src.split("\n")) {
+  for (const raw of src.split(/\r?\n/)) {
     const line = raw.replace(/\/\/.*$/, "").trim();
     if (/^#\s*if/.test(line)) { depth++; if (/^#\s*if\s+0\b/.test(line) && !off) off = depth; continue; }
     if (/^#\s*endif/.test(line)) { if (off === depth) off = 0; depth--; continue; }

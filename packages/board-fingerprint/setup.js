@@ -61,8 +61,8 @@ const ADDRESS = "0[xX](?:0[89a-fA-F]|[1-6][0-9a-fA-F]|7[0-7])";
  * bus touch (the line's tsda/tscl) or `sda.scl` (two different GPIOs 0-48 of another I2C bus), interrupt GPIO 0-48 or `-`; ina226 values: shunt micro-ohms,
  * orientation 1|-1|0, cells 1-8; the clocks, the light sensor and the motion sensor take none. */
 const PART_HEAD = `(?:touch|${PIN}\\.${PIN}):${ADDRESS}:(?:${PIN}|-)`;
-const PART = new RegExp(`^(?:ina226:${PART_HEAD}:[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700|bmi270|icm42670):${PART_HEAD})$`);
-const PART_PURPOSE = { ina226: "power monitor", rx8130: "clock", pcf85063: "clock", pcf8563: "clock", veml7700: "light sensor", bmi270: "motion sensor", icm42670: "motion sensor" };
+const PART = new RegExp(`^(?:ina226:${PART_HEAD}:[1-9][0-9]{0,6}:(?:1|-1|0):[1-8]|(?:rx8130|pcf85063|pcf8563|veml7700|bmi270|icm42670|cores3bl|ws206pwr):${PART_HEAD})$`);
+const PART_PURPOSE = { ina226: "power monitor", rx8130: "clock", pcf85063: "clock", pcf8563: "clock", veml7700: "light sensor", bmi270: "motion sensor", icm42670: "motion sensor", cores3bl: "panel rail", ws206pwr: "panel rail" };
 /** An item's own bus pins, [] on the touch pair. */
 const partBus = (/** @type {string} */ item) => { const bus = item.split(":")[1]; return bus === "touch" ? [] : bus.split("."); };
 const partPins = (/** @type {string} */ value) => value.split(",").flatMap((item) => [item.split(":")[3], ...partBus(item)]).filter((pin) => pin !== "-");

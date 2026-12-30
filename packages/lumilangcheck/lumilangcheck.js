@@ -1481,6 +1481,28 @@ function freshId(base, taken) {
   return id;
 }
 
+/* CSS `object-position` in words and percentages, as the panel reads it: two words may come `y x`. */
+function objectPosition(text) {
+  const words = text.trim().split(/ +/);
+  const axis = (w) => w === "left" || w === "right" ? "x" : w === "top" || w === "bottom" ? "y" : w === "center" || /^(-?\d+(\.\d*)?%|0)$/.test(w) ? "" : null;
+  const axes = words.map(axis);
+  if (words.length > 2 || axes.includes(null)) return false;
+  if (words.length === 1) return true;
+  const word = (w) => /^[a-z]+$/.test(w), [a, b] = axes;
+  if (a === "y" || b === "x") return word(words[0]) && word(words[1]) && a !== "x" && b !== "y";
+  return true;
+}
+
+/* A written `object-position` the panel cannot read; a value string has been lowered to "…" by now. */
+function checkObjectPositions(doc, problems) {
+  for (const [path, n] of walkDoc(doc)) {
+    const place = n["object-position"];
+    if (typeof place === "string" && place !== "…" && !objectPosition(place)) {
+      problems.push(err("image", here(path), `\`object-position\` '${place}' is not a position`, "the picture stays centred", "Write one or two of left, center, right, top, bottom or percentages"));
+    }
+  }
+}
+
 export function checkIds(doc, problems) {
   const seen = new Map();
   (doc.layers || []).forEach((layer, i) => seen.set(layer.id, `layers/${i}`));
@@ -5276,6 +5298,7 @@ function checkRaw(written, opts = {}) {
   checkDepth(doc, problems);
   if (!opts.expanded) checkWidgetDepth(doc, problems);
   checkIds(doc, problems);
+  checkObjectPositions(doc, problems);
   checkAbsolute(doc, problems);
   checkArc(doc, problems);
   checkLine(doc, problems);

@@ -4895,6 +4895,12 @@
             "none"
           ]
         },
+        "object-position": {
+          "description": "Which part of the picture `fit` keeps, as CSS `object-position`: one or two of `left`, `center`, `right`, `top`, `bottom` or a percentage (`x y`; one alone centres the other axis; default `50% 50%`). May be a binding or a value string (`\"{panx}% 50%\"`), so a drag pans the picture under its box. Nothing under `fill`.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
         "tint": {
           "description": "The colour an A8 picture (a mask) is drawn in, `fg` when unstated; a token follows the theme. Beats a class's `tint`; may be bound or conditional (`tint_value`). lumilangcheck refuses it on any other format.",
           "$ref": "#/$defs/tint_value"

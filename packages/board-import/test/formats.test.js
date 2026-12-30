@@ -110,7 +110,7 @@ test("PlatformIO smartdisplay: BGR colour space with R listed first is the same 
 test("LovyanGFX: member types give the parts, config blocks the pins", () => {
   const r = imp("lovyangfx/cyd-LovyanGFX_CYD_Settings.h");
   assert.equal(r.board.panel.controller, "ILI9341");
-  assert.equal(r.board.panel.rgb_order, "bgr");
+  assert.equal(r.board.panel.rgb_order, "rgb");   // rgb_order true: Panel_LCD sends MAD_RGB
   assert.equal(r.board.mcu.chip, "ESP32");
   assert.deepEqual(r.board.touch.pins, { int: "none", cs: 33, sck: 25, mosi: 32, miso: 39 });
 });
