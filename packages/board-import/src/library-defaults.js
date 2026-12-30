@@ -4,15 +4,19 @@
 export const MY = 0x80, MX = 0x40, MV = 0x20, BGR = 0x08;
 
 const ILI = [MX, MV, MY, MX | MY | MV];
+/** The drivers that take rotations 4-7, the mirrored ones (`m % 8` in their Rotation.h). */
+const ILI8 = [...ILI, MX | MY, MV | MX, 0, MY | MV];
+/** ILI9341_Rotation.h under M5STACK. */
+const M5STACK = [MY | MV, 0, MV | MX, MX | MY, MX | MY | MV, MY, MV, MX];
 const ST77 = [0, MX | MV, MX | MY, MV | MY];
 /** TFT_eSPI TFT_Drivers: size, MADCTL per rotation (without colour), BGR, whether TFT_RGB_ORDER moves it, inversion after init. */
 const TFT_ESPI = {
-  ILI9341: { size: [240, 320], rot: ILI, bgr: true, order: true, invert: false },
-  ILI9342: { size: [320, 240], rot: ILI, bgr: true, order: true, invert: false },
-  ILI9486: { size: [320, 480], rot: ILI, bgr: true, invert: true },
-  ILI9488: { size: [320, 480], rot: ILI, bgr: true, invert: false },
+  ILI9341: { size: [240, 320], rot: ILI8, bgr: true, order: true, invert: false },
+  ILI9342: { size: [320, 240], rot: ILI8, bgr: true, order: true, invert: false },
+  ILI9486: { size: [320, 480], rot: ILI8, bgr: true, invert: true },
+  ILI9488: { size: [320, 480], rot: ILI8, bgr: true, invert: false },
   ILI9481: { size: [320, 480], bgr: true },
-  ST7796: { size: [320, 480], rot: ILI, bgr: true, order: true, invert: false },
+  ST7796: { size: [320, 480], rot: ILI8, bgr: true, order: true, invert: false },
   ST7789: { size: [240, 320], rot: ST77, order: true, invert: true },
   GC9A01: { size: [240, 240], rot: ST77, bgr: true, invert: true },
   ST7735: { size: [128, 160], rot: [MX | MY, MY | MV, 0, MX | MV], order: true },
@@ -25,15 +29,16 @@ const ST7789_BGR = new Set(["240x240", "135x240", "240x280", "172x320", "170x320
 
 /**
  * TFT_eSPI, and openHASP on it. `rotation` is openHASP's TFT_ROTATION.
- * @returns {{size?: number[], mad?: number, bgr?: boolean, invert?: boolean, order?: boolean} | null}
+ * @returns {{size?: number[], mad?: number, bgr?: boolean|null, invert?: boolean, order?: boolean} | null}
  */
 export function tftEspiDefaults(controller, width, height, { rotation = 0, m5stack = false } = {}) {
   const t = TFT_ESPI[controller];
   if (!t) return null;
   const w = width || t.size[0], h = height || t.size[1];
-  let mad = t.rot?.[rotation & 3];
-  if (m5stack && controller === "ILI9341" && !(rotation & 3)) mad = MY | MV;
-  const bgr = controller === "ST7789" ? ST7789_BGR.has(`${w}x${h}`) : t.bgr;
+  const table = m5stack && controller === "ILI9341" ? M5STACK : t.rot;
+  const mad = table?.[rotation % table.length];
+  // null: the glass variant decides, so there is no default.
+  const bgr = controller === "ST7789" ? ST7789_BGR.has(`${w}x${h}`) : t.bgr ?? null;
   return { size: t.size, mad, bgr, invert: t.invert, order: t.order };
 }
 

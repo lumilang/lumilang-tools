@@ -80,20 +80,23 @@ export function applyDefines(B, d, { openhasp = false } = {}) {
   // TFT_eSPI: `#if TFT_RGB_ORDER == 1` is RGB (TFT_RGB), anything else BGR.
   const stated = order ? (/^(1|TFT_RGB)$/.test(order.value) ? "rgb" : "bgr") : undefined;
   const rot = take("TFT_ROTATION");
-  const turn = openhasp && rot && /^[0-7]$/.test(rot.value) ? Number(rot.value) & 3 : 0;
-  if (rot && !openhasp) B.unmapped(rot.path, rot.value, "a software rotation; the orientation is chosen on the page");
+  const turn = openhasp && rot && /^[0-7]$/.test(rot.value) ? Number(rot.value) : 0;
+  let turnApplied = false;
   if (bus === "spi" || bus === "i80" || !bus) {
     const def = tftEspiDefaults(B.b.panel.controller, w, h, { rotation: turn, m5stack: d.has("M5STACK") });
     if (def) {
       if (stated && def.order) B.set("panel.rgb_order", stated, order.path);
+      else if (stated) B.unmapped(order.path, order.value, "this driver sends a fixed colour order");
       const turned = !!(turn & 1) && def.mad !== undefined;
-      if (turned && w && h) { B.set("panel.width", h, get("TFT_HEIGHT").path); B.set("panel.height", w, get("TFT_WIDTH").path); }
+      if (turned && (w || h)) { B.set("panel.width", h || def.size[1], get("TFT_HEIGHT")?.path); B.set("panel.height", w || def.size[0], get("TFT_WIDTH")?.path); }
       // openHASP calls invertDisplay(INVERT_COLORS), 0 unless stated; a parallel ILI9486 is sent INVOFF.
       const invert = openhasp ? false : bus === "i80" && B.b.panel.controller === "ILI9486" ? false : def.invert;
       B.libraryDefaults({ mad: def.mad, bgr: def.bgr, invert, size: def.size }, openhasp ? "openHASP" : "TFT_eSPI", { turned });
-      if (rot && openhasp) B.mapped(rot.path);
+      turnApplied = !!rot && openhasp && def.mad !== undefined && /^[0-7]$/.test(rot.value);
+      if (turnApplied) B.mapped(rot.path);
     } else if (stated) B.set("panel.rgb_order", stated, order.path);
   } else if (stated) B.set("panel.rgb_order", stated, order.path);
+  if (rot && !turnApplied) B.unmapped(rot.path, rot.value, openhasp ? "a turn this importer does not apply; the orientation is chosen on the page" : "a software rotation; the orientation is chosen on the page");
   const model = take("HASP_MODEL");
   if (model) { B.hint.model = model.value.replace(/^"|"$/g, ""); B.mapped(model.path); }
 

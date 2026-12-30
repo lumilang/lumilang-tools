@@ -54,7 +54,7 @@ export function importLovyanGfx(text, opts = {}) {
   // Panel_LCD on an SPI or parallel bus: the class's size and MADCTL, BGR unless cfg.rgb_order.
   const def = panelType && busType !== "Bus_RGB" && lovyanDefaults(panelType.replace(/^Panel_/, ""));
   if (def) {
-    const turned = blocks.some((b) => b.sets.offset_rotation !== undefined && b.sets.offset_rotation !== "0");
+    const turned = blocks.some((b) => b.type.startsWith("Panel_") && b.sets.offset_rotation !== undefined && b.sets.offset_rotation !== "0");
     B.libraryDefaults({ mad: turned ? undefined : def.mad, bgr: true, invert: def.invert, size: def.size }, "LovyanGFX");
   }
   return B.finish(text);

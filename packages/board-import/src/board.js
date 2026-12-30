@@ -127,7 +127,7 @@ export class Builder {
   }
 
   /** What the library drives where the source says nothing: rotation and colour order from a MADCTL byte, inversion, size. */
-  /** @param {{mad?: number, bgr?: boolean, invert?: boolean, size?: number[]}} drives @param {string} library @param {{turned?: boolean}} [how] */
+  /** @param {{mad?: number, bgr?: boolean|null, invert?: boolean, size?: number[]}} drives @param {string} library @param {{turned?: boolean}} [how] */
   libraryDefaults({ mad, bgr = mad === undefined ? undefined : !!(mad & BGR), invert, size }, library, { turned = false } = {}) {
     const p = this.b.panel;
     const put = (key, value, what) => {
@@ -137,7 +137,7 @@ export class Builder {
     };
     if (size) { put("width", size[turned ? 1 : 0] || undefined, "default size"); put("height", size[turned ? 0 : 1] || undefined, "default size"); }
     put("invert", invert, "default");
-    put("rgb_order", bgr === undefined ? undefined : bgr ? "bgr" : "rgb", "default");
+    put("rgb_order", bgr === undefined || bgr === null ? undefined : bgr ? "bgr" : "rgb", "default");
     if (mad !== undefined) {
       const rot = { ...(mad & MV ? { swap_xy: true } : {}), ...(mad & MX ? { mirror_x: true } : {}), ...(mad & MY ? { mirror_y: true } : {}) };
       put("rotation", Object.keys(rot).length ? rot : undefined, "rotation 0");
@@ -279,7 +279,7 @@ export class Builder {
   finishTouch() {
     const t = this.b.touch;
     if (!t.controller && !Object.keys(t.pins).length) return;
-    t.type ??= /XPT2046|NS2009|TSC2007/i.test(t.controller || "") ? "resistive" : "capacitive";
+    t.type ??= /XPT2046|STMPE610|NS2009|TSC2007/i.test(t.controller || "") ? "resistive" : "capacitive";
     t.bus ??= t.pins.cs !== undefined ? "spi" : "i2c";
     if (t.controller && !FIRMWARE.touch.test(t.controller)) this.warn("touch-unsupported", `The panel firmware has no ${t.controller} driver: touch will not respond.`, "Use the panel without touch.");
     else if (t.bus !== "i2c") this.warn("touch-unsupported", "The panel firmware reads I2C touch only: this touch will not respond.", "Use the panel without touch.");

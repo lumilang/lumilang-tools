@@ -75,3 +75,43 @@ test("ESPHome: the model's colour order and mirroring unless the file states the
   assert.deepEqual(look(esp("platform: mipi_spi\n    model: M5CORE2")), { w: 320, h: 240, bgr: "bgr", invert: true, rot: undefined });
   assert.deepEqual(look(esp("platform: st7789v\n    model: TTGO TDisplay 135x240\n    width: 135\n    height: 240")), { w: 135, h: 240, bgr: "bgr", invert: true, rot: undefined });
 });
+
+const hasp = (...more) => ini("[env:a]\nboard = esp32dev\nbuild_flags =\n  -D HASP_MODEL=x\n  -D TFT_MOSI=13\n  -D TFT_SCLK=14\n  -D TFT_DC=2\n" + more.map((m) => `  -D ${m}\n`).join(""));
+const unmapped = (r) => r.unmapped.some((u) => /TFT_ROTATION|TFT_RGB_ORDER/.test(u.path));
+
+test("openHASP: TFT_ROTATION 4-7 is the driver's mirrored table, with M5STACK's own", () => {
+  assert.equal(hasp("ILI9341_DRIVER", "TFT_ROTATION=6").board.panel.rotation, undefined);
+  assert.deepEqual(hasp("ILI9341_DRIVER", "TFT_ROTATION=4").board.panel.rotation, { mirror_x: true, mirror_y: true });
+  assert.deepEqual(hasp("ILI9341_DRIVER", "M5STACK", "TFT_ROTATION=1").board.panel.rotation, undefined);
+  assert.deepEqual(hasp("ILI9341_DRIVER", "M5STACK", "TFT_ROTATION=3").board.panel.rotation, { mirror_x: true, mirror_y: true });
+});
+
+test("openHASP: a turn that is not applied is reported", () => {
+  assert.equal(unmapped(hasp("ILI9481_DRIVER", "TFT_ROTATION=1")), true);
+  assert.equal(unmapped(hasp("ILI9341_DRIVER", "TFT_ROTATION=9")), true);
+  assert.equal(unmapped(hasp("ILI9341_DRIVER", "TFT_ROTATION=1")), false);
+});
+
+test("openHASP: a turn swaps the size when only one side is stated", () => {
+  const p = hasp("ILI9341_DRIVER", "TFT_WIDTH=240", "TFT_ROTATION=1").board.panel;
+  assert.deepEqual([p.width, p.height], [320, 240]);
+});
+
+test("TFT_eSPI: no colour order is invented where the glass variant decides it, and an ignored one is reported", () => {
+  assert.equal(tft("#define ST7735_DRIVER").rgb_order, undefined);
+  const r = importBoard(["#define ILI9488_DRIVER", "#define TFT_RGB_ORDER 1", ...PINS].join("\n"), { chip: "ESP32" });
+  assert.equal(r.board.panel.rgb_order, "bgr");
+  assert.equal(unmapped(r), true);
+});
+
+test("an STMPE610 is a resistive touch", () => {
+  assert.equal(hasp("ILI9341_DRIVER", "TOUCH_DRIVER=0x610", "TOUCH_CS=33").board.touch.type, "resistive");
+});
+
+test("LovyanGFX: a touch's offset_rotation does not turn the panel", () => {
+  const r = importBoard(`lgfx::Panel_GC9D01 _p; lgfx::Bus_SPI _b; lgfx::Touch_XPT2046 _t;
+{ auto cfg = _b.config(); cfg.pin_sclk = 14; cfg.pin_mosi = 13; cfg.pin_dc = 2; _b.config(cfg); }
+{ auto cfg = _p.config(); cfg.pin_cs = 15; _p.config(cfg); }
+{ auto cfg = _t.config(); cfg.pin_cs = 33; cfg.offset_rotation = 2; _t.config(cfg); }`, { chip: "ESP32" });
+  assert.deepEqual(r.board.panel.rotation, { mirror_x: true });
+});
