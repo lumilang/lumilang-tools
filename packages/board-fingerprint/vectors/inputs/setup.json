@@ -2486,7 +2486,7 @@
    }
   },
   {
-   "name": "an image without setup_tsck and setup_tmosi gets a line without the touch whose bus it cannot open",
+   "name": "an image without setup_tsck gets a line without the touch whose bus it cannot open",
    "in": {
     "caps": [],
     "fields": {
@@ -2513,37 +2513,7 @@
    }
   },
   {
-   "name": "an image with setup_tsck and setup_tmosi keeps the touch chip's own bus",
-   "in": {
-    "caps": [
-     "setup_tsck",
-     "setup_tmosi"
-    ],
-    "fields": {
-     "id": "t",
-     "ctrl": "ST7789",
-     "bus": "spi",
-     "w": 240,
-     "h": 320,
-     "sig": [
-      1,
-      2,
-      -1,
-      3,
-      4,
-      5,
-      -1
-     ],
-     "tctrl": "XPT2046",
-     "tcs": 33,
-     "tmiso": 13,
-     "tsck": 12,
-     "tmosi": 11
-    }
-   }
-  },
-  {
-   "name": "half a touch bus is no bus: an image with setup_tsck alone gets neither key",
+   "name": "an image with setup_tsck keeps the touch chip's own bus",
    "in": {
     "caps": [
      "setup_tsck"
