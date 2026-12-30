@@ -115,8 +115,8 @@ function valueOk(row, value) {
 
 /** HW-40: `tsck` and `tmosi` give the touch chip an SPI bus of its own, which works only whole: both, its data line and its chip select. */
 const TOUCH_BUS = Object.freeze(["tsck", "tmosi", "tmiso", "tcs"]);
-/** What an image that cannot read TOUCH_BUS must not see either: it would look for the touch on the display's pins. */
-const TOUCH_BUS_ONLY = Object.freeze(["tctrl", "tcs", "tmiso", "tcal"]);
+/** The touch keys an image that cannot open TOUCH_BUS gets none of: it would look for the touch on the display's pins. */
+const TOUCH_KEYS = Object.freeze([...TOUCH_BUS, "tctrl", "tcal"]);
 const stated = (/** @type {Record<string, string>} */ fields, /** @type {string} */ key) => Object.hasOwn(fields, key) && toInt(fields[key]) >= 0;
 const ownTouchBus = (/** @type {Record<string, string>} */ fields) => stated(fields, "tsck") || stated(fields, "tmosi");
 
@@ -304,7 +304,7 @@ export function composeLine(input, options = {}) {
       const row = SETUP_FIELDS[key], wordCap = row.word_caps?.[fields[key]];
       if ((row.cap !== "baseline" && !have.has(row.cap)) || (wordCap && !have.has(wordCap))) { dropped.push(key); delete fields[key]; }
     }
-    if (own && !ownTouchBus(fields)) for (const key of TOUCH_BUS_ONLY) if (Object.hasOwn(fields, key)) { dropped.push(key); delete fields[key]; }
+    if (own && !TOUCH_BUS.every((key) => stated(fields, key))) for (const key of TOUCH_KEYS) if (Object.hasOwn(fields, key)) { dropped.push(key); delete fields[key]; }
   }
   for (const row of SCHEMA.fields) {
     if (needOf(row, fields.bus) === "required" && !Object.hasOwn(fields, row.key)) problems.push(`line.${row.key}:required`);

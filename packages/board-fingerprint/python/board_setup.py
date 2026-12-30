@@ -150,8 +150,8 @@ def _value_ok(row, v):
 
 # HW-40: tsck and tmosi give the touch chip an SPI bus of its own, which works only whole: both, its data line and its chip select.
 TOUCH_BUS = ("tsck", "tmosi", "tmiso", "tcs")
-# What an image that cannot read TOUCH_BUS must not see either: it would look for the touch on the display's pins.
-TOUCH_BUS_ONLY = ("tctrl", "tcs", "tmiso", "tcal")
+# The touch keys an image that cannot open TOUCH_BUS gets none of: it would look for the touch on the display's pins.
+TOUCH_KEYS = (*TOUCH_BUS, "tctrl", "tcal")
 
 
 def _stated(fields, key):
@@ -371,7 +371,7 @@ def compose_line(fields_in, caps=None):
             if (row["cap"] != "baseline" and row["cap"] not in caps) or (word_cap and word_cap not in caps):
                 dropped.append(key)
                 del fields[key]
-        for key in [key for key in TOUCH_BUS_ONLY if key in fields] if own and not _own_touch_bus(fields) else []:
+        for key in [key for key in TOUCH_KEYS if key in fields] if own and not all(_stated(fields, key) for key in TOUCH_BUS) else []:
             dropped.append(key)
             del fields[key]
     for row in SCHEMA["fields"]:
