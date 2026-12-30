@@ -68,7 +68,7 @@ export function* entries() {
 }
 
 /** The keys that take a flag: true or false or a value string, never a number (the engine reads a number there as not true). */
-export const FLAG_KEYS = new Set(["checked", "hidden", "disabled"]);
+export const FLAG_KEYS = new Set(["checked", "hidden", "disabled", "pause"]);
 const FLAG_WHY = "a flag is true or false or a value string";
 
 /** What a slot says about its own unit and range, or null. */

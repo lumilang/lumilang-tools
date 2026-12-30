@@ -105,7 +105,7 @@ const SLIPS = [
   ["valuesyntax.js", "const c = compileValue(s, scope.points && (owner === \"line\" || owner === \"polygon\"));", "const c = compileValue(s, scope.points);", "vw is a unit in every points"],
   ["valuesyntax.js", "n.unit === \"mm\" || n.unit === \"%\" || n.unit === \"vw\" || n.unit === \"vh\"", "n.unit === \"mm\" || n.unit === \"%\"", "a point's vw is dropped from what the points rules read"],
   ["valuesyntax.js", "if (param && FLAG_KEYS.has(key)) return { param: lone.name };", "if (false) return { param: lone.name };", "a parameter in a flag is read as a number expression"],
-  ["lumilangwords.js", "export const FLAG_KEYS = new Set([\"checked\", \"hidden\", \"disabled\"]);", "export const FLAG_KEYS = new Set([\"checked\", \"hidden\"]);", "disabled takes a number"],
+  ["lumilangwords.js", "export const FLAG_KEYS = new Set([\"checked\", \"hidden\", \"disabled\", \"pause\"]);", "export const FLAG_KEYS = new Set([\"checked\", \"hidden\", \"pause\"]);", "disabled takes a number"],
   ["lumilangwords.js", "if (typeof value === \"number\" && FLAG_KEYS.has(key)) return", "if (false) return", "a number in a flag has the schema's own words"],
   ["lumilangcheck.js", "flag ? \"Pass true, false or a value string such as {x == 1}\"", "false ? \"Pass true, false or a value string such as {x == 1}\"", "a parameter's number is told to pass a value the slot takes"],
 ];
