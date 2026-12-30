@@ -1169,10 +1169,7 @@ function boundKeys(doc, textReads = []) {
 
 /* A key globals.json lists is the host's, never the state's (UI-89). */
 const isGlobal = (k) => Object.hasOwn(globalsData.keys, k);
-/* `<key>.secondsSinceUpdate` is the panel's: the age of the live picture whose link `<key>` holds (PLG-95). */
-const PANEL_SUFFIX = ".secondsSinceUpdate";
-const pictureKey = (k) => k.endsWith(PANEL_SUFFIX) ? k.slice(0, -PANEL_SUFFIX.length) : null;
-class StateKeys extends Set { has(k) { return isGlobal(k) || super.has(k) || super.has(pictureKey(k)); } }
+class StateKeys extends Set { has(k) { return isGlobal(k) || super.has(k); } }
 
 /* A state key named like a name a line's point expression binds (vw, vh, mm, pct, progress) is shadowed only
  * where such an expression reads that name: elsewhere the state key reads as written. */
@@ -1380,7 +1377,6 @@ export function checkBindings(doc, state, problems, textReads) {
   if (state != null) checkSetReads(doc, declared, problems);
   if (state != null) {
     const bound = boundKeys(doc, textReads);
-    for (const key of [...bound]) bound.add(pictureKey(key));   // reading the age reads the key
     for (const unused of [...declared].filter((k) => !bound.has(k)).sort()) {
       problems.push(info("binding", { state: unused }, `state '${unused}' is declared and nothing reads it`, "it is sent for nothing", `Remove '${unused}' from the state`));
     }
