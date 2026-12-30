@@ -103,7 +103,7 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
     assert.ok(KINDS.includes(row.kind), what);
     assert.ok(row.nvs.length > 0 && row.member && row.help, what);
     assert.ok(["confirm", "free"].includes(row.confirm), what);
-    assert.ok(row.cap === "baseline" || row.cap === `setup_${row.key}`, `${what}: a key's capability is baseline or setup_<key>`);
+    assert.ok(row.cap === "baseline" || row.cap === `setup_${row.key}` || (row.key === "tmosi" && row.cap === "setup_tsck"), `${what}: a key's capability is baseline or setup_<key>, and one name for the two that only work together`);
     for (const cap of Object.values(row.word_caps ?? {})) assert.match(cap, new RegExp(`^setup_${row.key}_[a-z]+$`), what);
     for (const word of Object.keys(row.word_caps ?? {})) assert.ok(row.words.includes(word), what);
     for (const need of typeof row.need === "string" ? [row.need] : Object.values(row.need)) assert.ok(["required", "expected", "optional"].includes(need), what);

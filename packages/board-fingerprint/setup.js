@@ -305,7 +305,7 @@ export function composeLine(input, options = {}) {
       const row = SETUP_FIELDS[key], wordCap = row.word_caps?.[fields[key]];
       if ((row.cap !== "baseline" && !have.has(row.cap)) || (wordCap && !have.has(wordCap))) { dropped.push(key); delete fields[key]; }
     }
-    if (own && !TOUCH_BUS.every((key) => stated(fields, key))) for (const key of TOUCH_KEYS) if (Object.hasOwn(fields, key)) { dropped.push(key); delete fields[key]; }
+    if (own && !ownTouchBus(fields)) for (const key of TOUCH_KEYS) if (Object.hasOwn(fields, key)) { dropped.push(key); delete fields[key]; }
   }
   for (const row of SCHEMA.fields) {
     if (needOf(row, fields.bus) === "required" && !Object.hasOwn(fields, row.key)) problems.push(`line.${row.key}:required`);

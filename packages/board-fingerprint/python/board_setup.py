@@ -372,7 +372,7 @@ def compose_line(fields_in, caps=None):
             if (row["cap"] != "baseline" and row["cap"] not in caps) or (word_cap and word_cap not in caps):
                 dropped.append(key)
                 del fields[key]
-        for key in [key for key in TOUCH_KEYS if key in fields] if own and not all(_stated(fields, key) for key in TOUCH_BUS) else []:
+        for key in [key for key in TOUCH_KEYS if key in fields] if own and not _own_touch_bus(fields) else []:
             dropped.append(key)
             del fields[key]
     for row in SCHEMA["fields"]:
