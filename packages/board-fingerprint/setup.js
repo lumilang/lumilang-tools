@@ -113,7 +113,8 @@ function valueOk(row, value) {
   }
 }
 
-/** HW-40: `tsck` and `tmosi` give the touch chip an SPI bus of its own, which works only whole: both, its data line and its chip select. */
+/** HW-40: `tsck` and `tmosi` give the touch chip an SPI bus of its own, which works only whole: both, its data line and its chip select.
+ * A line without `id` changes only the fields it names, so the panel judges the whole of that one. */
 const TOUCH_BUS = Object.freeze(["tsck", "tmosi", "tmiso", "tcs"]);
 /** The touch keys an image that cannot open TOUCH_BUS gets none of: it would look for the touch on the display's pins. */
 const TOUCH_KEYS = Object.freeze([...TOUCH_BUS, "tctrl", "tcal"]);
@@ -145,7 +146,7 @@ export function parseLine(line, pins = null) {
     else fields[key] = value;
   }
   if (!fields.id || !BOARD.test(fields.id) || fields.id.length >= SETUP_FIELDS.id.size) errors.push("line.id:required");
-  if (ownTouchBus(fields)) for (const key of TOUCH_BUS) if (!stated(fields, key) && !errors.includes(`line.${key}:value`)) errors.push(`line.${key}:required`);
+  if (fields.id && ownTouchBus(fields)) for (const key of TOUCH_BUS) if (!stated(fields, key) && !errors.includes(`line.${key}:value`)) errors.push(`line.${key}:required`);
   if (pins) {
     for (const key of PIN_FIELDS) {
       if (!Object.hasOwn(fields, key)) continue;
