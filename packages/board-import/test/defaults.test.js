@@ -155,7 +155,7 @@ test("ESPHome: a preset's bus decides where the file states none, and the preset
   for (const [model, bus] of [["JC3248W535", "qspi"], ["T-DISPLAY-S3", "i80"]]) {
     const r = preset(model);
     assert.equal(r.board.panel.interface, bus);
-    assert.ok(!r.errors.some((e) => e.code === "pin-missing" && /spi display/.test(e.message)), JSON.stringify(r.errors));
+    assert.ok(!r.errors.some((e) => e.code === "pin-missing" && /: a spi display/.test(e.message)), JSON.stringify(r.errors));
   }
   for (const model of ["M5CORE2", "JC3248W535", "ESP32-2432S028-9342"]) assert.equal(preset(model).hint.model, model);
 });

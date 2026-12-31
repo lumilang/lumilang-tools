@@ -25,8 +25,11 @@ function* inputs() {
   yield ["own default", "#ifndef B\n#define B 1\n#endif\n#define ILI9341_DRIVER\n#define TFT_MOSI 13\n#if B == 1\n#define TFT_CS 5\n#else\n#define TFT_CS 15\n#endif\n", {}];
   yield ["one display", "#ifdef A\n#define ILI9341_DRIVER\n#define TFT_MOSI 13\n#endif\n", {}];
   yield ["qspi", "esp32:\n  variant: esp32s3\ndisplay:\n  - platform: qspi_dbi\n    model: RM67162\n", {}];
+  yield ["octal", "display:\n  - platform: mipi_spi\n    model: ST7789V\n    bus_mode: octal\n", {}];
+  yield ["enable pin", "display:\n  - platform: mipi_spi\n    model: T4-S3\n", {}];
   yield ["no drivers", "esp32:\n  board: esp32dev\ndisplay:\n  - platform: ili9xxx\n    model: ILI9488\ntouchscreen:\n  - platform: ektf2232\n", {}];
   yield ["touch bus", "esp32:\n  variant: esp32c3\ntouchscreen:\n  - platform: xpt2046\n", {}];
+  yield ["two lines", "esp32:\n  variant: esp32s3\ndisplay:\n  - platform: mipi_spi\n    model: ST7789V\n    bus_mode: dual\n", {}];
   yield ["power chip", "display:\n  - platform: mipi_spi\n    model: M5CORE2\n", {}];
   yield ["enable pin", "display:\n  - platform: mipi_spi\n    model: T4-S3\n", {}];
 }

@@ -14,10 +14,11 @@ export const BUS_ROLES = {
   spi: ["sck", "mosi", "miso", "cs", "dc", "rst", "backlight", "busy"],
   i80: ["wr", "rd", "dc", "cs", "rst", "backlight"],
   rgb: ["de", "vsync", "hsync", "pclk", "backlight", "rst"],
+  qspi: ["sck", "d0", "d1", "d2", "d3", "cs", "rst", "backlight"],
   mipi_dsi: ["rst", "backlight"],
 };
 /** The roles a bus cannot work without. */
-const REQUIRED = { spi: ["sck", "mosi", "dc"], i80: ["wr", "dc"], rgb: ["de", "vsync", "hsync", "pclk"], mipi_dsi: [] };
+const REQUIRED = { spi: ["sck", "mosi", "dc"], i80: ["wr", "dc"], rgb: ["de", "vsync", "hsync", "pclk"], qspi: ["sck", "d0", "d1", "d2", "d3", "cs"], mipi_dsi: [] };
 /** Roles the chip only reads: an input-only pad may serve them. */
 const INPUT_ROLES = new Set(["miso", "busy", "int"]);
 
@@ -30,10 +31,11 @@ export function driverFor(controller, bus) {
   if (bus === "rgb" || bus === "mipi_dsi") return { how: "own" };
   const name = String(controller || "").toLowerCase();
   const kinds = [...new Set(CONTROLLERS.filter(([part]) => name.includes(part.toLowerCase())).map(([, kind]) => kind))];
-  if (kinds.length > 1 || !name) return { how: "ili9341" };
+  const lent = DRIVERS.ILI9341.includes(bus) ? "ili9341" : "refused";
+  if (kinds.length > 1 || !name) return { how: lent };
   const buses = DRIVERS[kinds[0]];
   if (buses) return { how: buses.includes(bus) || (bus === "spi" && buses.includes("epd")) ? "own" : "refused", buses };
-  return { how: AS_ILI9341.some((part) => name.includes(part.toLowerCase())) ? "ili9341" : "refused" };
+  return { how: AS_ILI9341.some((part) => name.includes(part.toLowerCase())) ? lent : "refused" };
 }
 const touchFamily = (controller) => TOUCH.find((t) => t.tokens.some((token) => String(controller).toLowerCase().includes(token)));
 
