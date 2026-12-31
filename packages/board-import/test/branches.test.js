@@ -53,6 +53,8 @@ test("a branch no reading reaches refuses the file, whatever the condition looks
     boards("#if BOARD > 3", "#elif BOARD == 1"),
     `${PINS}#define TFT_CS 5\n#if defined(A) && defined(B)\n#undef TFT_CS\n#define TFT_CS 15\n#endif\n`,
     `${PINS}#define TFT_CS 5\n#if (BOARD % 2) == 1\n#undef TFT_CS\n#define TFT_CS 15\n#endif\n`,
+    "#if defined(A) && defined(B)\n#define MODE 2\n#else\n#define MODE 1\n#endif\n" + boards("#if MODE == 2", "#else"),
+    "#if __has_include(<x.h>)\n#define MODE 2\n#else\n#define MODE 1\n#endif\n#define KIND MODE\n" + boards("#if KIND == 2", "#else"),
     PINS + Array.from({ length: 80 }, (_, i) => `#ifdef B${i}\n#define SPEED ${i}\n#endif\n`).join(""),
   ]) assert.ok(codes(imp(text)).includes("several-boards"), text);
 });

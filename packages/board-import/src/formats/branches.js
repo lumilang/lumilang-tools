@@ -73,9 +73,12 @@ const WIRING = /^\s*#\s*define\s+((TFT|TOUCH)_\w+|\w+_DRIVER)\b|lgfx::(Panel|Bus
  */
 function read(lines, known, given) {
   const own = new Map(), out = [], asked = new Map(), stack = [], defaults = new Set(), taken = new Set(), left = new Map();
+  /** names set or unset in a branch that rests on an open name: a later condition on them rests on it too */
+  const carried = new Map();
   /** @type {any} */
   let rests = null; // what the condition being tested rests on
   const look = (name, literal) => {
+    if (carried.has(name)) rests = carried.get(name);
     if (own.has(name)) { if (defaults.has(name)) rests ??= { name, own: true }; return own.get(name); }
     if (!known.has(name)) rests = { name };
     if (given.has(name)) return given.get(name);
@@ -108,7 +111,10 @@ function read(lines, known, given) {
       s.rests = rests && !rests.own ? rests : s.rests || rests;
       s.done ||= s.on;
     } else if (word === "endif") stack.pop();
-    else if (live()) {
+    else {
+      const off = stack.find((s) => !s.on), by = off ? off.rests : stack.find((s) => s.rests)?.rests;
+      if (by && !by.own) carried.set(name, by);
+      if (!live()) continue;
       if (word === "define") own.set(name, /^\w+\(/.test(rest) ? "" : rest.slice(name.length).trim());
       else if (word === "undef") own.delete(name);
       out.push(line);
