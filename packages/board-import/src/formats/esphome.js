@@ -88,7 +88,7 @@ function mapDisplay(B, d, dp, spis) {
   const at = (k) => `${dp}.${k}`;
   const model = d.model ? String(d.model) : null;
   const preset = p === "mipi_spi" && model ? PRESETS[model.toUpperCase()] : null;
-  const ctrl = p === "ili9xxx" ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? model : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
+  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? model : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
   if (ctrl) B.set("panel.controller", controllerName(ctrl), at(p === "ili9xxx" || p === "mipi_rgb" ? "model" : "platform"));
   if (model && POWER_CHIP.has(model.toUpperCase())) B.supply = model;
   if (model && !preset?.chip && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
