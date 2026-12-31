@@ -82,6 +82,7 @@ export function importEsphome(text, opts = {}) {
     B.warn("no-display", displays.length ? `No display platform here can be imported (${displays.map((x) => x.platform).join(", ")}).` : "The config has no display section: there is no panel to import.", "Import the config that drives the screen.");
   } else {
     mapDisplay(B, d, dp, spis);
+    if (d.platform === "mipi_spi") turnMipi(B, y, subs, d, dp);
   }
 
   mapBacklight(B, y, d, dp);
@@ -139,8 +140,7 @@ function mapDisplay(B, stated, dp, spis) {
     const rot = Object.fromEntries(["swap_xy", "mirror_x", "mirror_y"].filter((k) => tr[k]).map((k) => [k, true]));
     if (Object.keys(rot).length) B.set("panel.rotation", rot, at("transform")); else { B.from["panel.rotation"] = at("transform"); B.mapped(at("transform")); }
   }
-  if (d.rotation !== undefined && p === "mipi_spi") { if (String(d.rotation) !== "0") B.uncertain("panel.rotation", "ESPHome turns this screen by `rotation`"); }   // turnMipi
-  else if (d.rotation !== undefined) B.unmapped(at("rotation"), d.rotation, "a software rotation; the orientation is chosen on the page");
+  if (d.rotation !== undefined && p !== "mipi_spi") B.unmapped(at("rotation"), d.rotation, "a software rotation; the orientation is chosen on the page");
   if (d.init_sequence) B.unmapped(at("init_sequence"), `${list(d.init_sequence).length} entries`, "an init sequence; board files carry none");
   for (const k of ["lambda", "pages", "update_interval", "auto_clear_enabled", "id", "show_test_card", "color_palette", "draw_rounding", "byte_order", "pixel_mode", "buffer_size"]) if (d[k] !== undefined) B.ignore(at(k));
 
@@ -199,7 +199,6 @@ function mapDisplay(B, stated, dp, spis) {
     if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
     if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
     modelDefaults(B, p, model, d);
-    if (p === "mipi_spi" && d.rotation !== undefined) turnMipi(B, d, model, at);
     if (d.spi_mode !== undefined) B.ignore(at("spi_mode"));
     return;
   }
@@ -227,7 +226,6 @@ function mapDisplay(B, stated, dp, spis) {
     if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
     if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
     modelDefaults(B, p, model, d);
-    if (p === "mipi_spi" && d.rotation !== undefined) turnMipi(B, d, model, at);
     if (p === "waveshare_epaper") {
       B.set("panel.model", model, at("model"));
       B.uncertain("panel.controller", `waveshare_epaper model ${model}: the controller IC is not named in the config`);
@@ -267,16 +265,26 @@ function modelDefaults(B, p, model, d) {
  * mipi_spi turns in the controller where the model has all three transforms (mipi_spi.h, reset_params_): 90 flips MX and MV, 180 MX and MY, 270 MY and MV.
  * The dimensions are those before the turn.
  */
-function turnMipi(B, d, model, at) {
-  const angle = /^(0|90|180|270)\s*(?:\u00b0|deg)?$/.exec(String(d.rotation).trim())?.[1], p = B.b.panel;
-  if (angle === "0") { B.mapped(at("rotation")); return; }
-  if (!angle || d.transform === "disabled" || MIPI_SPI_PARTIAL.has(modelKey(model)) || !(modelKey(model) in MIPI_SPI || modelKey(model) === "CUSTOM")) {
-    B.unmapped(at("rotation"), d.rotation, "a turn this importer does not apply; the orientation is chosen on the page");
+function turnMipi(B, y, subs, d, dp) {
+  const model = d.model;
+  // LVGL hands its own rotation to such a screen; it refuses a display that states one too, so the display's word goes first.
+  const lvgl = list(y.lvgl).filter((l) => l && typeof l === "object"), mine = lvgl.find((l) => list(l.displays).includes(d.id)) || (lvgl.length === 1 ? lvgl[0] : undefined);
+  const own = d.rotation !== undefined, path = own ? `${dp}.rotation` : "lvgl.rotation", said = own ? d.rotation : mine?.rotation, p = B.b.panel;
+  if (said === undefined) return;
+  // `${name | default("90")}`: the name's value, else the default.
+  const open = /^\$\{\s*(\w+)\s*\|\s*default\(\s*["']?([^"')]*)["']?\s*\)\s*\}$/.exec(String(said).trim());
+  const angle = /^(0|90|180|270)\s*(?:\u00b0|deg)?$/.exec(String(open ? subs[open[1]] ?? open[2] : said).trim())?.[1];
+  if (angle === "0") { B.mapped(path); return; }
+  const chip = d.transform !== "disabled" && !MIPI_SPI_PARTIAL.has(modelKey(model)) && (modelKey(model) in MIPI_SPI || modelKey(model) === "CUSTOM");
+  B.uncertain("panel.rotation", "the file turns this screen by `rotation`");
+  if (chip && angle !== "180") for (const k of ["width", "height"]) B.uncertain(`panel.${k}`, "the file turns this screen on its side, and ESPHome's versions differ on which side is then the width");
+  if (!angle || !chip) {
+    B.unmapped(path, said, "a turn this importer does not apply; the orientation is chosen on the page");
     return;
   }
   const r = p.rotation || {}, flip = { 90: ["swap_xy", "mirror_x"], 180: ["mirror_x", "mirror_y"], 270: ["swap_xy", "mirror_y"] }[angle];
   const now = Object.fromEntries(["swap_xy", "mirror_x", "mirror_y"].filter((k) => !!r[k] !== flip.includes(k)).map((k) => [k, true]));
-  B.set("panel.rotation", now, at("rotation"));
+  B.set("panel.rotation", now, path);
   if (!Object.keys(now).length) delete p.rotation;
   if (angle !== "180" && p.width && p.height) { const [w, h] = [p.width, p.height]; B.set("panel.width", h, B.from["panel.height"]); B.set("panel.height", w, B.from["panel.width"]); }
 }

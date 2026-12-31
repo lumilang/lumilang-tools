@@ -312,3 +312,27 @@ test("PlatformIO: the last inversion command of the file's own init list counts"
   assert.equal(board("{.cmd=0x21},{.cmd=0x20}").board.panel.invert, false);
   assert.equal(board("{.cmd=0xF7,.data={0x21}}").board.panel.invert, false);
 });
+
+test("ESPHome: LVGL's rotation turns a mipi_spi screen in the controller like the display's own", () => {
+  const at = (model, lvgl, top = "", more = "") => importBoard(`${top}esp32: {variant: esp32s3}\nspi: {clk_pin: 4, mosi_pin: 5}\ndisplay: [{id: main, platform: mipi_spi, model: ${model}, bus_mode: single, cs_pin: 12, dc_pin: 6, invert_colors: true, dimensions: {width: 320, height: 480}, transform: {swap_xy: true, mirror_x: false, mirror_y: true}${more}}]\nlvgl: ${lvgl}`);
+  const got = (r) => [r.board.panel.width, r.board.panel.height, r.board.panel.rotation], turned = [480, 320, { mirror_x: true, mirror_y: true }], still = [320, 480, { swap_xy: true, mirror_y: true }];
+  const template = '{rotation: "${rotation | default(\\"90\\")}"}';
+  for (const r of [at("ST7796", "{rotation: 90}"), at("ST7796", template), at("ST7796", "[{displays: other, rotation: 0}, {displays: main, rotation: 90}]")]) {
+    assert.deepEqual(got(r), turned);
+    for (const key of ["width", "height", "rotation"]) assert.ok(unsure(r, `panel.${key}`), key);
+  }
+  assert.deepEqual(got(at("ST7796", template, "substitutions: {rotation: 0}\n")), still);
+  assert.deepEqual(got(at("ST7796", "{rotation: 90}", "", ", rotation: 0")), still);   // the display's own word goes first
+  // Turned in software: the AXS15231 cannot swap its axes, so the controller stays as it is.
+  assert.deepEqual(got(at("AXS15231", "{rotation: 90}")), still);
+  // A value nobody can read: nothing is turned, and size and orientation are both marked.
+  const open = at("ST7796", '{rotation: "${turn}"}');
+  assert.deepEqual(got(open), still);
+  for (const key of ["width", "height", "rotation"]) assert.ok(unsure(open, `panel.${key}`), key);
+});
+
+test("ESPHome: a size after a turn onto its side is marked, one after a half turn is not", () => {
+  const at = (rotation) => preset("ST7789V", "cs_pin: 12", "dc_pin: 6", "dimensions: {width: 280, height: 240}", `rotation: ${rotation}`);
+  assert.deepEqual([at(270).board.panel.width, unsure(at(270), "panel.width"), unsure(at(270), "panel.height")], [240, true, true]);
+  assert.deepEqual([at(180).board.panel.width, unsure(at(180), "panel.width")], [280, false]);
+});
