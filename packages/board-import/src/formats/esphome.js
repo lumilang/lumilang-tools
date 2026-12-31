@@ -3,7 +3,7 @@
 import { parseDocument } from "yaml";
 import { Builder, controllerName, gpio, hz, touchByAddr } from "../board.js";
 import { PRESETS } from "../esphome-presets.js";
-import { BGR, ILI9XXX_MADCTL, MIPI_RGB, MIPI_SPI, MX, MY, ST7789V } from "../library-defaults.js";
+import { BGR, ILI9341_OLD, ILI9XXX_INVERTED, ILI9XXX_MADCTL, MIPI_RGB, MIPI_SPI, MIPI_SPI_PARTIAL, MX, MY, ST7789V } from "../library-defaults.js";
 
 export function detect(text) {
   return /^(esphome|esp32|display|touchscreen|substitutions):/m.test(text);
@@ -82,6 +82,7 @@ export function importEsphome(text, opts = {}) {
     B.warn("no-display", displays.length ? `No display platform here can be imported (${displays.map((x) => x.platform).join(", ")}).` : "The config has no display section: there is no panel to import.", "Import the config that drives the screen.");
   } else {
     mapDisplay(B, d, dp, spis);
+    if (d.platform === "mipi_spi") turnMipi(B, y, subs, d, dp);
   }
 
   mapBacklight(B, y, d, dp);
@@ -130,14 +131,16 @@ function mapDisplay(B, stated, dp, spis) {
     B.uncertain("panel.width", `${model}'s native size; the config states none`);
   }
 
-  if (d.invert_colors !== undefined) B.set("panel.invert", !!d.invert_colors, at("invert_colors"));
+  // rpi_dpi_rgb takes invert_colors and does nothing with it: it has no controller to tell.
+  if (d.invert_colors !== undefined && p === "rpi_dpi_rgb") B.unmapped(at("invert_colors"), d.invert_colors, "ESPHome's rpi_dpi_rgb does not use it");
+  else if (d.invert_colors !== undefined) B.set("panel.invert", !!d.invert_colors, at("invert_colors"));
   const order = d.color_order ? String(d.color_order).toUpperCase() : null;
   const tr = d.transform;
   if (tr && typeof tr === "object") {
     const rot = Object.fromEntries(["swap_xy", "mirror_x", "mirror_y"].filter((k) => tr[k]).map((k) => [k, true]));
-    if (Object.keys(rot).length) B.set("panel.rotation", rot, at("transform")); else B.mapped(at("transform"));
+    if (Object.keys(rot).length) B.set("panel.rotation", rot, at("transform")); else { B.from["panel.rotation"] = at("transform"); B.mapped(at("transform")); }
   }
-  if (d.rotation !== undefined) B.unmapped(at("rotation"), d.rotation, "a software rotation; the orientation is chosen on the page");
+  if (d.rotation !== undefined && p !== "mipi_spi") B.unmapped(at("rotation"), d.rotation, "a software rotation; the orientation is chosen on the page");
   if (d.init_sequence) B.unmapped(at("init_sequence"), `${list(d.init_sequence).length} entries`, "an init sequence; board files carry none");
   for (const k of ["lambda", "pages", "update_interval", "auto_clear_enabled", "id", "show_test_card", "color_palette", "draw_rounding", "byte_order", "pixel_mode", "buffer_size"]) if (d[k] !== undefined) B.ignore(at(k));
 
@@ -247,7 +250,8 @@ function spiPin(B, d, key, role, preset, model, at) {
 /** What the platform and model drive where the YAML says nothing; a stated transform replaces the model's. */
 function modelDefaults(B, p, model, d) {
   const name = modelKey(model);
-  const found = p === "st7789v" ? [BGR, 1] : p === "st7735" ? [MX | MY | (d.use_bgr ? BGR : 0), d.invert_colors ? 1 : 0] : p === "qspi_dbi" ? [0, name === "JC3636W518" ? 1 : 0] : p === "ili9xxx" ? (name in ILI9XXX_MADCTL ? [ILI9XXX_MADCTL[name]] : null)
+  const found = p === "st7789v" ? [BGR, 1] : p === "st7735" ? [MX | MY | (d.use_bgr ? BGR : 0), d.invert_colors ? 1 : 0] : p === "qspi_dbi" ? [0, name === "JC3636W518" ? 1 : 0] : p === "ili9xxx" ? (name in ILI9XXX_MADCTL ? [ILI9XXX_MADCTL[name], ILI9XXX_INVERTED[name]] : null)
+    : p === "ili9341" ? ILI9341_OLD[name] || null
     : p === "mipi_spi" ? MIPI_SPI[name] || (name === "CUSTOM" ? [BGR, 0] : null) : null;
   if (!found) return;
   const size = p === "st7789v" ? ST7789V[name]?.size : null;
@@ -255,6 +259,34 @@ function modelDefaults(B, p, model, d) {
   const library = `ESPHome ${p === "st7789v" ? p : `${p} ${name}`}`;
   B.libraryDefaults({ mad: d.transform && typeof d.transform === "object" ? undefined : mad, bgr: !!(mad & BGR),
     invert: invert === undefined ? undefined : !!invert, size: w ? [w, h] : undefined }, library);
+}
+
+/**
+ * mipi_spi turns in the controller where the model has all three transforms (mipi_spi.h, reset_params_): 90 flips MX and MV, 180 MX and MY, 270 MY and MV.
+ * The dimensions are those before the turn.
+ */
+function turnMipi(B, y, subs, d, dp) {
+  const model = d.model;
+  // LVGL hands its own rotation to such a screen; it refuses a display that states one too, so the display's word goes first.
+  const lvgl = list(y.lvgl).filter((l) => l && typeof l === "object"), mine = lvgl.find((l) => list(l.displays).includes(d.id)) || (lvgl.length === 1 ? lvgl[0] : undefined);
+  const own = d.rotation !== undefined, path = own ? `${dp}.rotation` : "lvgl.rotation", said = own ? d.rotation : mine?.rotation, p = B.b.panel;
+  if (said === undefined) return;
+  // `${name | default("90")}`: the name's value, else the default.
+  const open = /^\$\{\s*(\w+)\s*\|\s*default\(\s*["']?([^"')]*)["']?\s*\)\s*\}$/.exec(String(said).trim());
+  const angle = /^(0|90|180|270)\s*(?:\u00b0|deg)?$/.exec(String(open ? subs[open[1]] ?? open[2] : said).trim())?.[1];
+  if (angle === "0") { B.mapped(path); return; }
+  const chip = d.transform !== "disabled" && !MIPI_SPI_PARTIAL.has(modelKey(model)) && (modelKey(model) in MIPI_SPI || modelKey(model) === "CUSTOM");
+  B.uncertain("panel.rotation", "the file turns this screen by `rotation`");
+  if (chip && angle !== "180") for (const k of ["width", "height"]) B.uncertain(`panel.${k}`, "the file turns this screen on its side, and ESPHome's versions differ on which side is then the width");
+  if (!angle || !chip) {
+    B.unmapped(path, said, "a turn this importer does not apply; the orientation is chosen on the page");
+    return;
+  }
+  const r = p.rotation || {}, flip = { 90: ["swap_xy", "mirror_x"], 180: ["mirror_x", "mirror_y"], 270: ["swap_xy", "mirror_y"] }[angle];
+  const now = Object.fromEntries(["swap_xy", "mirror_x", "mirror_y"].filter((k) => !!r[k] !== flip.includes(k)).map((k) => [k, true]));
+  B.set("panel.rotation", now, path);
+  if (!Object.keys(now).length) delete p.rotation;
+  if (angle !== "180" && p.width && p.height) { const [w, h] = [p.width, p.height]; B.set("panel.width", h, B.from["panel.height"]); B.set("panel.height", w, B.from["panel.width"]); }
 }
 
 /** The backlight: a light whose output names a ledc/gpio output with a pin. */

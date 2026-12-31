@@ -1,7 +1,7 @@
 // @req HW-40. A LovyanGFX LGFX_Device class: member types say the panel, bus, light and touch; each
 // `auto cfg = <member>.config(); cfg.x = v; ...` block says their settings. Code, read as a subset.
 import { Builder, chipName, controllerName, gpio, hz } from "../board.js";
-import { lovyanDefaults } from "../library-defaults.js";
+import { lovyanDefaults, MV } from "../library-defaults.js";
 import { importBranches, stripComments } from "./branches.js";
 import { constants, resolve } from "./constants.js";
 
@@ -75,10 +75,16 @@ function importOne(text, branch, opts) {
   // VSPI exists on the classic ESP32 only; S2/S3 name their hosts SPI2/SPI3 (FSPI).
   if (/\bVSPI_HOST\b/.test(text) && !opts.chip) { B.setChip("ESP32", "spi_host"); B.uncertain("mcu.chip", "VSPI_HOST exists only on the classic ESP32"); }
   // Panel_LCD on an SPI or parallel bus: the class's size and MADCTL, BGR unless cfg.rgb_order.
-  const def = panelType && busType !== "Bus_RGB" && lovyanDefaults(panelType.replace(/^Panel_/, ""));
+  const offsets = blocks.filter((b) => b.type.startsWith("Panel_") && b.sets.offset_rotation !== undefined);
+  const offset = offsets.length ? offsets.at(-1).sets.offset_rotation : "0";
+  const def = panelType && busType !== "Bus_RGB" && lovyanDefaults(panelType.replace(/^Panel_/, ""), /^[0-7]$/.test(offset) ? Number(offset) : 0);
   if (def) {
-    const turned = blocks.some((b) => b.type.startsWith("Panel_") && b.sets.offset_rotation !== undefined && b.sets.offset_rotation !== "0");
-    B.libraryDefaults({ mad: turned ? undefined : def.mad, bgr: true, invert: def.invert, size: def.size }, "LovyanGFX");
+    const mad = /^[0-7]$/.test(offset) ? def.mad : undefined, p = B.b.panel;
+    const turned = mad !== undefined && !!(mad & MV);
+    // panel_width and panel_height are the glass's own; a board file names the size as it is drawn.
+    if (turned && (p.width || p.height)) { const [w, h] = [p.width || def.size[0], p.height || def.size[1]]; B.set("panel.width", h, B.from["panel.height"]); B.set("panel.height", w, B.from["panel.width"]); }
+    B.libraryDefaults({ mad, bgr: true, invert: def.invert, size: def.size }, "LovyanGFX", { turned });
+    if (mad === undefined && offset !== "0") for (const b of offsets) B.unmapped(`${b.member}.offset_rotation`, offset, "a rotation offset this importer does not apply; the orientation is chosen on the page");
   }
   return B.finish(text);
 }
@@ -118,7 +124,7 @@ function mapOne(B, kind, k, v, path, isRgb) {
     if (k === "invert") return (B.set("panel.invert", bool(v), path), true);
     if (k === "rgb_order") return (B.set("panel.rgb_order", bool(v) ? "rgb" : "bgr", path), true); // Panel_LCD: rgb_order ? MAD_RGB : MAD_BGR
     if (k === "readable") return (B.set("panel.readback", bool(v), path), true);
-    if (k === "offset_rotation") { if (v !== "0") B.unmapped(path, v, "a rotation offset; the orientation is chosen on the page"); else B.mapped(path); return true; }
+    if (k === "offset_rotation") return (B.mapped(path), true);   // applied with the class's own table, in importOne
     if (["dummy_read_pixel", "dummy_read_bits", "dlen_16bit", "bus_shared", "memory_width", "memory_height", "offset_x", "offset_y"].includes(k)) {
       if (/^memory_/.test(k)) B.uncertain("panel.width", "memory_width/height differ from the panel size in some configs; panel_width/height used");
       B.ignore(path);

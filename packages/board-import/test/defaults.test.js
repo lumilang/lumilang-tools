@@ -69,7 +69,7 @@ test("openHASP: it inverts only on INVERT_COLORS, and turns by TFT_ROTATION", ()
 const esp = (display) => importBoard(`esp32:\n  board: esp32dev\nspi:\n  clk_pin: 14\n  mosi_pin: 13\ndisplay:\n  - ${display}\n    cs_pin: 15\n    dc_pin: 2\n`).board.panel;
 
 test("ESPHome: the model's colour order and mirroring unless the file states them", () => {
-  assert.deepEqual(look(esp("platform: ili9xxx\n    model: ILI9341")), { w: 240, h: 320, bgr: "bgr", invert: undefined, rot: { mirror_x: true } });
+  assert.deepEqual(look(esp("platform: ili9xxx\n    model: ILI9341")), { w: 240, h: 320, bgr: "bgr", invert: false, rot: { mirror_x: true } });
   assert.equal(esp("platform: ili9xxx\n    model: ILI9341\n    transform: {mirror_x: false}").rotation, undefined);
   assert.equal(esp("platform: ili9xxx\n    model: ILI9341\n    color_order: rgb").rgb_order, "rgb");
   assert.deepEqual(look(esp("platform: mipi_spi\n    model: M5CORE2")), { w: 320, h: 240, bgr: "bgr", invert: true, rot: undefined });
@@ -220,4 +220,119 @@ light:
   assert.deepEqual(said(file("{ch422g: hub, number: 3}", 38)), ["rst"]);
   assert.deepEqual(said(file(5, "{pcf8574: hub, number: 1}")), ["backlight"]);
   assert.deepEqual(said(file("{number: 5, inverted: true}", 38)), []);
+});
+
+const lgfx = (panel, offset, extra = "") => importBoard(`lgfx::Panel_${panel} _p; lgfx::Bus_SPI _b;
+{ auto cfg = _b.config(); cfg.pin_sclk = 14; cfg.pin_mosi = 13; cfg.pin_dc = 2; _b.config(cfg); }
+{ auto cfg = _p.config(); cfg.pin_cs = 15; cfg.offset_rotation = ${offset}; ${extra} _p.config(cfg); }`, { chip: "ESP32" });
+const unsure = (r, path) => r.uncertain.some((u) => u.path === path);
+
+test("LovyanGFX: the panel's offset_rotation turns it by Panel_LCD's table, and an odd one draws across the glass", () => {
+  const r = lgfx("ST7789", 1, "cfg.panel_width = 240; cfg.panel_height = 320;"), p = r.board.panel;
+  assert.deepEqual([p.rotation, p.width, p.height], [{ swap_xy: true, mirror_x: true }, 320, 240]);
+  assert.ok(unsure(r, "panel.rotation"));   // the sketch may turn it further
+  assert.deepEqual(lgfx("ST7789", 2).board.panel.rotation, { mirror_x: true, mirror_y: true });
+  assert.deepEqual([lgfx("ILI9341", 3).board.panel.width, lgfx("ILI9341", 3).board.panel.height], [320, 240]);
+  // Classes with turning bits of their own, and an offset that is no number: reported, never guessed.
+  for (const [panel, offset] of [["ILI9481", 1], ["GC9D01", 1], ["ST7789", "TURN"]]) {
+    const own = lgfx(panel, offset);
+    assert.equal(own.board.panel.rotation, undefined);
+    assert.ok(own.unmapped.some((u) => /offset_rotation$/.test(u.path)), panel);
+  }
+});
+
+test("a picture value nobody states is marked, whatever the format; a stated one is not", () => {
+  const r = lgfx("ILI9481", 0, "cfg.invert = false; cfg.rgb_order = false;");   // Panel_ILI9481 turns by bits of its own
+  assert.deepEqual([unsure(r, "panel.rotation"), unsure(r, "panel.invert"), unsure(r, "panel.rgb_order")], [true, false, false]);
+  const st = importBoard("#define ST7735_DRIVER\n#define TFT_MOSI 13\n#define TFT_SCLK 14\n#define TFT_CS 15\n#define TFT_DC 2\n#define TFT_WIDTH 128\n#define TFT_HEIGHT 160", { chip: "ESP32" });
+  assert.deepEqual([st.board.panel.rgb_order, unsure(st, "panel.rgb_order"), unsure(st, "panel.invert")], [undefined, true, true]);
+  const y = importBoard("esp32: {board: esp32dev}\nspi: {clk_pin: 18, mosi_pin: 23}\ndisplay: [{platform: ili9xxx, model: ILI9341, cs_pin: 14, dc_pin: 27, invert_colors: false, color_order: rgb, transform: {swap_xy: false, mirror_x: false, mirror_y: false}}]");
+  assert.deepEqual(y.uncertain.filter((u) => /invert|rgb_order|rotation/.test(u.path)), []);
+});
+
+test("a library's rotation 0 that turns nothing is marked like one that does", () => {
+  assert.ok(unsure(lgfx("ST7789", 0), "panel.rotation"));
+});
+
+const uni = (...lines) => importBoard([":H,ST7789,170,320,16,SPI,3,10,12,13,11,14,1,*,40", ...lines, "#"].join("\n"), { chip: "ESP32-S3" });
+test("Tasmota: :r picks the rotation the screen starts with, and the first command of :i is sent last", () => {
+  const at = [":0,C0,23,00,00", ":1,A0,00,23,01", ":2,08,23,00,02"], on = [":I", "01,A0", "21,80"];
+  const turned = uni(...on, ...at, ":i,20,21", ":r,1"), p = turned.board.panel;
+  assert.deepEqual([p.rotation, p.width, p.height, p.rgb_order, p.invert], [{ swap_xy: true, mirror_y: true }, 320, 170, "rgb", false]);
+  assert.ok(unsure(turned, "panel.invert") && unsure(turned, "panel.rotation"));
+  assert.equal(uni(...on, ...at, ":i,21,20").board.panel.invert, true);
+  assert.equal(uni(...on, ...at).board.panel.invert, true);
+  assert.equal(uni(":I", "01,A0", ...at).board.panel.invert, false);
+  assert.deepEqual(uni(...on, ...at, ":r,2").board.panel.rgb_order, "bgr");
+  assert.ok(uni(...on, ":r,1").unmapped.some((u) => u.path === ":r"));
+});
+
+test("ESPHome: rpi_dpi_rgb does nothing with invert_colors, so it is reported and not taken", () => {
+  const pins = (n, from) => `[${Array.from({ length: n }, (_, i) => from + i).join(", ")}]`;
+  const r = importBoard(`esp32: {variant: esp32s3}\ndisplay: [{platform: rpi_dpi_rgb, invert_colors: true, dimensions: {width: 800, height: 480}, de_pin: 40, hsync_pin: 39, vsync_pin: 41, pclk_pin: 42, data_pins: {red: ${pins(5, 1)}, green: ${pins(6, 6)}, blue: ${pins(5, 12)}}}]`);
+  assert.equal(r.board.panel.invert, undefined);
+  assert.ok(r.unmapped.some((u) => /invert_colors$/.test(u.path)));
+});
+
+test("ESPHome: a file from before invert_colors was required gets what its model did by itself, marked", () => {
+  const old = (platform, model) => importBoard(`esp32: {board: esp32dev}\nspi: {clk_pin: 18, mosi_pin: 23}\ndisplay: [{platform: ${platform}, model: ${model}, cs_pin: 14, dc_pin: 27}]`);
+  const got = (r) => [r.board.panel.rgb_order, r.board.panel.invert, unsure(r, "panel.invert")];
+  assert.deepEqual(got(old("ili9341", "M5Stack")), ["bgr", true, true]);
+  assert.deepEqual(got(old("ili9341", "TFT 2.4")), ["bgr", false, true]);
+  assert.deepEqual(got(old("ili9xxx", "M5CORE")), ["bgr", true, true]);
+  assert.equal(old("ili9xxx", "ILI9488").board.panel.invert, undefined);   // the versions disagree
+});
+
+test("Tasmota: :H is the size at rotation 0 whatever its byte turns, and only an odd :r swaps it", () => {
+  const size = (...lines) => { const p = importBoard([":H,ST7796,480,320,16,SPI,3,10,12,13,11,14,1,*,40", ...lines, "#"].join("\n"), { chip: "ESP32-S3" }).board.panel; return [p.width, p.height, !!p.rotation?.swap_xy]; };
+  const at = [":0,28,00,00,00", ":1,88,00,00,00", ":2,E8,00,00,00"];
+  assert.deepEqual(size(...at), [480, 320, true]);
+  assert.deepEqual(size(...at, ":r,1"), [320, 480, false]);
+  assert.deepEqual(size(...at, ":r,2"), [480, 320, true]);
+});
+
+test("ESPHome: mipi_spi turns in the controller, from the size and mirroring before the turn", () => {
+  const at = (rotation, more = "", model = "ST7789V") => preset(model, "cs_pin: 12", "dc_pin: 6", "invert_colors: true", "dimensions: {width: 135, height: 240}", `rotation: ${rotation}`, more);
+  const got = (r) => [r.board.panel.width, r.board.panel.height, r.board.panel.rotation];
+  assert.deepEqual(got(at(90)), [240, 135, { swap_xy: true, mirror_x: true }]);
+  assert.deepEqual(got(at("180\u00b0")), [135, 240, { mirror_x: true, mirror_y: true }]);
+  assert.deepEqual(got(at(270)), [240, 135, { swap_xy: true, mirror_y: true }]);
+  assert.deepEqual(got(at(0)), [135, 240, undefined]);
+  assert.deepEqual(got(at(90, "transform: {swap_xy: true, mirror_x: true, mirror_y: false}")), [240, 135, undefined]);
+  assert.ok(unsure(at(90), "panel.rotation"));
+  // Turned in software, or by a value that cannot be read: reported, and the orientation marked.
+  for (const r of [at(90, "transform: disabled"), at("${turn}"), at(90, "", "PICO-RESTOUCH-LCD-3.5")]) {
+    assert.deepEqual([r.board.panel.width, unsure(r, "panel.rotation"), r.unmapped.some((u) => /\.rotation$/.test(u.path))], [135, true, true]);
+  }
+});
+
+test("PlatformIO: the last inversion command of the file's own init list counts", () => {
+  const board = (cmds) => importBoard(JSON.stringify({ build: { mcu: "esp32", extra_flags: ["'-D DISPLAY_ILI9341_SPI'", "'-D DISPLAY_WIDTH=240'", "'-D DISPLAY_HEIGHT=320'", `'-D ILI9341_DEV_CONFIG_VENDOR_CONFIG={${cmds}}'`] } }), { format: "platformio" });
+  assert.equal(board("{.cmd=0xF7,.data={0x20}},{.cmd=0x21}").board.panel.invert, true);
+  assert.equal(board("{.cmd=0x21},{.cmd=0x20}").board.panel.invert, false);
+  assert.equal(board("{.cmd=0xF7,.data={0x21}}").board.panel.invert, false);
+});
+
+test("ESPHome: LVGL's rotation turns a mipi_spi screen in the controller like the display's own", () => {
+  const at = (model, lvgl, top = "", more = "") => importBoard(`${top}esp32: {variant: esp32s3}\nspi: {clk_pin: 4, mosi_pin: 5}\ndisplay: [{id: main, platform: mipi_spi, model: ${model}, bus_mode: single, cs_pin: 12, dc_pin: 6, invert_colors: true, dimensions: {width: 320, height: 480}, transform: {swap_xy: true, mirror_x: false, mirror_y: true}${more}}]\nlvgl: ${lvgl}`);
+  const got = (r) => [r.board.panel.width, r.board.panel.height, r.board.panel.rotation], turned = [480, 320, { mirror_x: true, mirror_y: true }], still = [320, 480, { swap_xy: true, mirror_y: true }];
+  const template = '{rotation: "${rotation | default(\\"90\\")}"}';
+  for (const r of [at("ST7796", "{rotation: 90}"), at("ST7796", template), at("ST7796", "[{displays: other, rotation: 0}, {displays: main, rotation: 90}]")]) {
+    assert.deepEqual(got(r), turned);
+    for (const key of ["width", "height", "rotation"]) assert.ok(unsure(r, `panel.${key}`), key);
+  }
+  assert.deepEqual(got(at("ST7796", template, "substitutions: {rotation: 0}\n")), still);
+  assert.deepEqual(got(at("ST7796", "{rotation: 90}", "", ", rotation: 0")), still);   // the display's own word goes first
+  // Turned in software: the AXS15231 cannot swap its axes, so the controller stays as it is.
+  assert.deepEqual(got(at("AXS15231", "{rotation: 90}")), still);
+  // A value nobody can read: nothing is turned, and size and orientation are both marked.
+  const open = at("ST7796", '{rotation: "${turn}"}');
+  assert.deepEqual(got(open), still);
+  for (const key of ["width", "height", "rotation"]) assert.ok(unsure(open, `panel.${key}`), key);
+});
+
+test("ESPHome: a size after a turn onto its side is marked, one after a half turn is not", () => {
+  const at = (rotation) => preset("ST7789V", "cs_pin: 12", "dc_pin: 6", "dimensions: {width: 280, height: 240}", `rotation: ${rotation}`);
+  assert.deepEqual([at(270).board.panel.width, unsure(at(270), "panel.width"), unsure(at(270), "panel.height")], [240, true, true]);
+  assert.deepEqual([at(180).board.panel.width, unsure(at(180), "panel.width")], [280, false]);
 });

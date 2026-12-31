@@ -47,13 +47,18 @@ const LOVYAN = {
   ILI9341: [240, 320], ILI9342: [320, 240], ILI9481: [320, 480], ILI9486: [320, 480], ILI9488: [320, 480], ILI9488IPS: [320, 480, 0, true],
   HX8357D: [320, 480], ST7789: [240, 320], ST7789P3: [240, 320], ST7796: [320, 480], GC9A01: [240, 240], GC9107: [128, 160], GC9D01: [160, 160, MX],
 };
-export function lovyanDefaults(panel) {
-  const p = LOVYAN[panel];
-  return p ? { size: [p[0], p[1]], mad: p[2] || 0, invert: !!p[3] } : null;
-}
-
 /** LovyanGFX Panel_LCD: MADCTL per rotation 0-7. */
 const LOVYAN_TURNS = [0, MX | MV, MX | MY, MV | MY, MY, MV, MX, MV | MX | MY];
+/** Panel classes that turn by bits of their own (getMadCtl): no turn is claimed for them. */
+const LOVYAN_OWN_TURNS = new Set(["GC9D01"]);
+/** Panel_ILI9481 flips the glass by HF and VF, which this firmware does not send: no claim either way. `offset`: cfg.offset_rotation, which the class adds to the sketch's rotation. */
+export function lovyanDefaults(panel, offset = 0) {
+  const p = LOVYAN[panel];
+  if (!p) return null;
+  const mad = panel === "ILI9481" ? undefined : !offset ? p[2] || 0 : LOVYAN_OWN_TURNS.has(panel) ? undefined : LOVYAN_TURNS[offset];
+  return { size: [p[0], p[1]], mad, invert: !!p[3] };
+}
+
 /** The controllers openHASP drives through LovyanGFX (_init_panel) that turn by that table. */
 const OPENHASP_LOVYAN = new Set(["ILI9341", "ILI9342", "ILI9486", "ILI9488", "ST7789", "ST7796", "HX8357D", "GC9A01"]);
 /**
@@ -77,6 +82,10 @@ export const ILI9XXX_MADCTL = {
   M5STACK: BGR, M5CORE: BGR, ILI9341: MX | BGR, ILI9342: MX | BGR, ILI9481: MV | BGR, ILI9486: MV | BGR, ILI9488: BGR, ILI9488_A: MV | BGR,
   ST7796: MX | BGR, S3BOX: MY | MX | BGR, S3BOX_LITE: MX, ST7789V: BGR, GC9A01A: MX | BGR, ST7735: 0, GC9D01N: BGR,
 };
+/** Whether ESPHome inverted a model by itself before 2024.7, when invert_colors became required. A model the versions disagree on is left out. */
+export const ILI9XXX_INVERTED = { M5STACK: 1, M5CORE: 1, S3BOX_LITE: 1, GC9A01A: 1, S3BOX: 0, ILI9341: 0, ILI9342: 0, ILI9486: 0, ST7796: 0, ST7789V: 0, ST7735: 0 };
+/** ESPHome's old ili9341 platform (ili9341_display.cpp, 2022.6): [MADCTL, inverted, width, height]. */
+export const ILI9341_OLD = { M5STACK: [BGR, 1, 320, 240], "TFT_2.4": [MX | BGR, 0, 240, 320] };
 
 /** ESPHome st7789v models (st7789v/display.py): size and pins the model gives. */
 export const ST7789V = {
@@ -91,6 +100,10 @@ export const MIPI_RGB = {
   },
 };
 
+/** mipi_spi models that cannot swap the axes in the controller: ESPHome turns their picture in software (`transforms` in mipi_spi/models). */
+export const MIPI_SPI_PARTIAL = new Set(["AXS15231", "JC3248W535", "WAVESHARE-ESP32-S3-TOUCH-LCD-3.49", "WAVESHARE-ESP32-S3-TOUCH-LCD-3.5B", "CO5300",
+  "WAVESHARE-ESP32-S3-TOUCH-AMOLED-1.64", "WAVESHARE-ESP32-S3-TOUCH-AMOLED-1.75", "WAVESHARE-ESP32-S3-TOUCH-AMOLED-2.16", "ES3C35P", "ES3C35P-NS",
+  "PICO-RESTOUCH-LCD-3.5", "SPD2010", "WAVESHARE-ESP32-S3-TOUCH-LCD-1.46", "SEEED-SENSECAP-WATCHER"]);
 /** ESPHome mipi_spi models (components/mipi_spi/models): [MADCTL, invert_colors, width, height]; 0 size: none stated. */
 export const MIPI_SPI = {
   "ADAFRUIT-FUNHOUSE": [0xc8, 1, 240, 240],
