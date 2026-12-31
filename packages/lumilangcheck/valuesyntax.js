@@ -44,7 +44,31 @@ export function readsOf(ast) {
       default:
     }
   })(ast, "any");
-  return { num, any, rules, units, at };
+  return { num, any, rules, units, at, numbers: numbersWanted(ast) };
+}
+
+const ARITHMETIC = new Set(["+", "-", "*", "/", "%"]), ORDER = new Set(["<", ">", "<=", ">="]);
+/** Whether an expression gives a number whatever the state holds. */
+const givesNumber = (n) => ["num", "i", "total", "tick"].includes(n?.t) || (n?.t === "group" && givesNumber(n.x)) || (n?.t === "un" && n.op === "-") || (n?.t === "bin" && ARITHMETIC.has(n.op));
+
+/** The names whose value has to be a number for the expression to say anything: in arithmetic (a branch under it too), as a function's argument, put in order, or compared with a number. */
+function numbersWanted(ast) {
+  const names = new Set();
+  (function walk(n, wanted) {
+    if (!n || typeof n !== "object") return;
+    if (n.t === "var") { if (wanted) names.add(n.name); }
+    else if (n.t === "group") walk(n.x, wanted);
+    else if (n.t === "un") walk(n.x, n.op === "-");
+    else if (n.t === "call") n.args.forEach((a, k) => walk(a, k > 0 || (n.name !== "fixed" && n.name !== "pad") || wanted));   // those two write a text as it is
+    else if (n.t === "tpl") n.parts.forEach((p) => walk(p.expr, false));
+    else if (n.t === "tern") { walk(n.cond, false); walk(n.yes, wanted); walk(n.no, wanted); }
+    else if (n.t === "bin") {
+      const number = ARITHMETIC.has(n.op) || ORDER.has(n.op), equal = n.op === "==" || n.op === "!=";
+      walk(n.a, number || (equal ? givesNumber(n.b) : wanted));
+      walk(n.b, number || (equal ? givesNumber(n.a) : wanted));
+    }
+  })(ast, false);
+  return names;
 }
 
 /** Whether the state holds `name` as text; `/name` is the document's own key, read from inside a component. */
@@ -63,13 +87,13 @@ function listTexts(node, state, outer) {
 }
 
 /** The name the other checks see for a text-or-number read: a list's text is said as the index it follows, so the read still counts and is no number read. */
-const readAs = (name, scope) => (scope.texts?.has(name) ? "i" : name);
+const readAs = (name, scope, reads) => (scope.texts?.has(name) && !reads.numbers.has(name) ? "i" : name);
 
 /** `expr` over the names `reads` hands the other checks: numbers, rules and units, and the text-or-number keys unless the state says they are text. */
 function synthetic(reads, state, scope = { params: new Set() }) {
   const names = [...reads.num];
   /* a key read as text or a number, unless the state says it is text; a parameter read so is the component's to say, not a number read */
-  for (const k of reads.any) if (!reads.num.has(k) && !scope.params.has(k) && (scope.texts?.has(k) || !stateText(state, k))) names.push(readAs(k, scope));
+  for (const k of reads.any) if (!reads.num.has(k) && !scope.params.has(k) && (scope.texts?.has(k) || !stateText(state, k))) names.push(readAs(k, scope, reads));
   return [...new Set([...names, ...reads.rules]), ...reads.units].join(" + ") || "0";
 }
 
@@ -133,7 +157,7 @@ function wireOf(c, key, owner, state, holder, scope) {
     if (lone) return { $: lone.name };
     if (c.collapsed && c.ast.t === "tern") { const p = pickWire(c.ast, state, 0, scope); if (twoWay(p)) return p; }   /* a whole text that is a pick of two stays one */
     /* A template is its size as the panel holds it (valueTextBytes): one expression part over every name it reads, which costs 20, and a literal to make up the rest. */
-    const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !reads.num.has(k) && (scope.texts?.has(k) || !stateText(state, k))).map((k) => readAs(k, scope)), ...reads.rules])];
+    const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !reads.num.has(k) && (scope.texts?.has(k) || !stateText(state, k))).map((k) => readAs(k, scope, reads)), ...reads.rules])];
     const bytes = textBytesOf(c.source);
     if (!names.length) return "x".repeat(bytes - 1);
     const part = { expr: names.join(" + ") }, filler = bytes - 21;
@@ -167,7 +191,7 @@ function whenWire(c, state, scope) {
   const names = [...c.names];
   const named = names.filter((n) => INTERACTION.has(n));
   const reads = readsOf(c.ast);
-  const keyReads = { num: new Set([...reads.num].filter((n) => !INTERACTION.has(n))), any: new Set([...reads.any].filter((n) => !INTERACTION.has(n))), rules: reads.rules, units: reads.units };
+  const keyReads = { num: new Set([...reads.num].filter((n) => !INTERACTION.has(n))), any: new Set([...reads.any].filter((n) => !INTERACTION.has(n))), rules: reads.rules, units: reads.units, numbers: reads.numbers };
   if (!keyReads.num.size && !keyReads.any.size && !keyReads.rules.size) return { state: named[0] ?? "pressed" };
   const lone = c.collapsed && c.ast.t === "var" && !INTERACTION.has(c.ast.name) ? c.ast : null;
   return lone && !scope.params.has(lone.name) ? { $: lone.name } : { expr: lone ? lone.name : synthetic(keyReads, state, scope) };

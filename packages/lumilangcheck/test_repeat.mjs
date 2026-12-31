@@ -23,11 +23,12 @@ assert.ok(findings(doc({ type: "box", id: "key", on: { tap: { set: { bin: "{i}" 
 // A list of texts: an item is shown and compared as it is on the panel, so only arithmetic with it, or a compare with a number, computes nothing.
 const listed = (prop, value, names = ["A", "B"], inner = null) => check({ lumilang: 1, id: "l", root: { type: "col", children: [{ type: "repeat", count: 2, binding: { s: { $: "names" } },
   children: [inner ?? { type: "label", text: "x", [prop]: value }] }] } }, { state: { names, nums: [1, 2] } }).filter((f) => f.message.includes("values that are not numbers")).length;
-for (const [prop, value] of [["text", "{i+1} {s}"], ["text", "{s=='A' ? 'x' : 'y'}"], ["text", "{s ? s : 'none'}"], ["text", "{s=='A' ? i + 1 : 0}"], ["hidden", "{s=='A'}"], ["hidden", "{!s}"], ["hidden", "{i >= 2 || (s=='B')}"]]) {
+for (const [prop, value] of [["text", "{i+1} {s}"], ["text", "{s=='A' ? 'x' : 'y'}"], ["text", "{s ? s : 'none'}"], ["text", "{s=='A' ? i + 1 : 0}"], ["hidden", "{s=='A'}"], ["hidden", "{s=='A' || i==1}"], ["text", "{s=='A' ? s : i}"], ["text", "{(s=='A') + 1}"], ["text", "{fixed(s, 1)}"], ["text", "{pad(s, 2)}"], ["hidden", "{!s}"], ["hidden", "{i >= 2 || (s=='B')}"]]) {
   assert.equal(listed(prop, value), 0, `${prop} ${value} reads a text as a text`);
   assert.equal(listed(prop, value, ["A", 2]), 0, `${prop} ${value} reads texts and numbers`);
 }
-for (const [prop, value] of [["text", "{s + 1}"], ["text", "{i+1} {s} {s * 2}"], ["text", "{max(s, 2)}"], ["text", "{s < 3 ? 'a' : 'b'}"], ["hidden", "{s == 1}"]]) {
+for (const [prop, value] of [["text", "{s + 1}"], ["text", "{i+1} {s} {s * 2}"], ["text", "{max(s, 2)}"], ["text", "{s < 3 ? 'a' : 'b'}"], ["hidden", "{s == 1}"],
+  ["text", "{s==1 ? 'a' : 'b'}"], ["hidden", "{1 == s}"], ["hidden", "{s==1 || i}"], ["hidden", "{(s==1) && !i}"], ["hidden", "{s != -1 || i}"], ["text", "{fixed(s, 1) + 1}"], ["text", "{fixed(2, s)}"], ["text", "{(s=='A' ? s : 0) + 1}"], ["text", "{(s || 0) * 2}"]]) {
   assert.equal(listed(prop, value), 1, `${prop} ${value} reads a text as a number`);
   assert.equal(listed(prop, value, [1, 2]), 0, `${prop} ${value} over numbers`);
 }
