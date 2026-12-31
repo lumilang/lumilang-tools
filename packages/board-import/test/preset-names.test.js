@@ -40,3 +40,11 @@ test("a custom screen is refused where the file holds start-up steps, and is a p
     assert.deepEqual(codes(importBoard(RGB(own))), []);
   }
 });
+
+test("qspi_dbi's JC4832W535 is a board with an AXS15231, which the firmware drives; other board names stay refused", () => {
+  const file = (model) => ["esp32:", "  variant: esp32s3", "spi:", "  type: quad", "  clk_pin: 47", "  data_pins: [21, 48, 40, 39]", "display:", "  - platform: qspi_dbi", `    model: ${model}`,
+    "    cs_pin: 45", "    dimensions: 320x480", "output:", "  - platform: ledc", "    id: backlight_pwm", "    pin: 1"].join("\n");
+  const r = importBoard(file("JC4832W535"));
+  assert.deepEqual([r.ok, r.board.panel.controller, r.board.panel.interface], [true, "AXS15231", "qspi"]);
+  assert.deepEqual(codes(importBoard(file("JC3636W518"))), ["controller-unsupported"]);
+});
