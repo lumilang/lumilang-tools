@@ -63,6 +63,11 @@ test("the header's own default choice, and a display only one name brings, are s
   const own = imp("#ifndef BOARD\n#define BOARD 1\n#endif\n" + boards("#if BOARD == 1", "#else"));
   assert.equal(own.board.panel.pins.cs, 5);
   assert.ok(own.warnings.some((w) => w.code === "header-default" && /BOARD/.test(w.message)));
+  const second = (inner) => imp(`#ifndef BOARD\n#define BOARD 1\n#endif\n#if BOARD == 1\n${inner}\n#else\n#define MODE 2\n#endif\n` + boards("#if MODE == 2", "#else"));
+  const through = second("#define MODE 1");
+  assert.equal(through.board.panel.pins.cs, 15);
+  assert.ok(through.warnings.some((w) => w.code === "header-default" && /BOARD/.test(w.message)));
+  assert.ok(codes(second("#if defined(A) && defined(B)\n#define MODE 2\n#else\n#define MODE 1\n#endif")).includes("several-boards"));
   const one = imp(`#ifdef WITH_TFT\n${PINS}#endif\n`);
   assert.equal(one.ok, true);
   assert.ok(one.warnings.some((w) => w.code === "header-assumed" && /WITH_TFT/.test(w.message)));
