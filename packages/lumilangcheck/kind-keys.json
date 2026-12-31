@@ -128,10 +128,6 @@
    "reason": "gives past an end and coasts only under a finger: a settled frame shows neither"
   },
   {
-   "cells": ["image.node.age", "image.node.pause"],
-   "reason": "when a linked picture is fetched and the key its age is written to: a settled frame shows neither"
-  },
-  {
    "cells": ["*.node.cache"],
    "reason": "draws the same pixels from a copy: it changes how often a surface is drawn, not what"
   },
