@@ -167,6 +167,7 @@ test("openHASP: the shared display sections a setup names are read, and its own 
   const p = r.board.panel;
   assert.deepEqual([p.controller, p.width, p.height, p.pins.sck, p.pins.mosi, p.pins.miso, p.timing.freq_write_hz], ["ILI9341", 240, 320, 18, 23, 19, 20e6]);
   assert.equal(r.board.touch.controller, "XPT2046");
+  assert.equal(own("arduino_esp32_v2", [...flags.slice(0, 2), "${touch.gt911}", "-D TFT_DC=2", "-D TFT_CS=5", "-D TOUCH_SDA=21", "-D TOUCH_SCL=22"]).board.touch.controller, "GT911");
   assert.equal(own("mybase", flags).ok, false, "another project's sections of the same name are not openHASP's");
   assert.ok(own("arduino_esp32_v2", ["${lcd.newer}", ...flags]).warnings.some((w) => w.code === "ini-include" && /lcd\.newer/.test(w.message)));
 });
