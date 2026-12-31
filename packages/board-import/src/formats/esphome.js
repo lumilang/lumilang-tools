@@ -2,6 +2,7 @@
 // touchscreen for touch, and the light whose output drives the backlight.
 import { parseDocument } from "yaml";
 import { Builder, controllerName, gpio, hz, touchByAddr } from "../board.js";
+import { PRESETS } from "../esphome-presets.js";
 import { BGR, ILI9XXX_MADCTL, MIPI_SPI } from "../library-defaults.js";
 
 export function detect(text) {
@@ -22,6 +23,10 @@ const RGB_DEFAULTS = {
 };
 /** ili9xxx models' native size, for a config that states no dimensions (ili9xxx/display.py MODELS). */
 const ILI_SIZE = { ILI9341: [240, 320], ILI9342: [320, 240], ILI9481: [320, 480], ILI9486: [320, 480], ILI9488: [320, 480], ILI9488_A: [320, 480], ST7796: [320, 480], ST7789V: [240, 320], GC9A01A: [240, 240], GC9D01N: [160, 160], M5STACK: [320, 240], M5CORE: [320, 240], S3BOX: [320, 240], S3BOX_LITE: [320, 240], ST7735: [128, 160], "TFT_2.4": [240, 320], "TFT_2.4R": [240, 320], WAVESHARE_RES_3_5: [320, 480] };
+/** ili9xxx models that name a board: the controller M5Stack and Espressif document for it. */
+const ILI_BOARD = { M5STACK: "ILI9342", M5CORE: "ILI9342", S3BOX: "ILI9342", S3BOX_LITE: "ST7789" };
+/** Presets of boards whose screen a power chip supplies, which this import cannot set up. */
+const POWER_CHIP = new Set(["M5CORE2"]);
 const SPI_PLATFORMS = new Set(["ili9xxx", "st7789v", "mipi_spi", "ili9341", "st7735", "gc9a01", "waveshare_epaper", "ssd1351_spi", "st7567_spi"]);
 const RGB_PLATFORMS = new Set(Object.keys(RGB_DEFAULTS));
 const QSPI_PLATFORMS = new Set(["qspi_dbi", "qspi_amoled"]);
@@ -82,9 +87,11 @@ function mapDisplay(B, d, dp, spis) {
   const p = d.platform;
   const at = (k) => `${dp}.${k}`;
   const model = d.model ? String(d.model) : null;
-  const ctrl = p === "ili9xxx" ? model : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? model : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
+  const preset = p === "mipi_spi" && model ? PRESETS[model.toUpperCase()] : null;
+  const ctrl = p === "ili9xxx" ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? model : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
   if (ctrl) B.set("panel.controller", controllerName(ctrl), at(p === "ili9xxx" || p === "mipi_rgb" ? "model" : "platform"));
-  if (model && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
+  if (model && POWER_CHIP.has(model.toUpperCase())) B.supply = model;
+  if (model && !preset?.chip && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
     B.unmapped(at("model"), model, "a board preset: its pins live in ESPHome's model table, not in this file");
     B.hint.model ??= model;
   }
@@ -170,7 +177,13 @@ function mapDisplay(B, d, dp, spis) {
   }
   if (SPI_PLATFORMS.has(p)) {
     B.set("panel.interface", "spi", at("platform"));
-    for (const [k, role] of [["cs_pin", "cs"], ["dc_pin", "dc"], ["reset_pin", "rst"], ["busy_pin", "busy"], ["backlight_pin", "backlight"]]) if (d[k] !== undefined) B.pin(`panel.pins.${role}`, d[k], at(k));
+    for (const [k, role] of [["cs_pin", "cs"], ["dc_pin", "dc"], ["reset_pin", "rst"], ["busy_pin", "busy"], ["backlight_pin", "backlight"]]) {
+      if (d[k] !== undefined) B.pin(`panel.pins.${role}`, d[k], at(k));
+      else if (preset?.bus === "spi" && preset.pins[role] !== undefined) {
+        B.pin(`panel.pins.${role}`, preset.pins[role], at("model"));
+        B.uncertain(`panel.pins.${role}`, `not stated; ESPHome's ${model.toUpperCase()} board preset`);
+      }
+    }
     const bus = findSpi(spis, d.spi_id);
     if (bus) {
       B.pin("panel.pins.sck", bus.clk_pin, `spi[${bus.__i}].clk_pin`);
