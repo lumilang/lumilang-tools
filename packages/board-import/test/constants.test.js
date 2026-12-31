@@ -28,3 +28,18 @@ test("TFT_eSPI and PlatformIO: a macro set to another macro is followed", () => 
   const ini = importBoard("[env:a]\nboard = esp32dev\nbuild_flags =\n  -D MY_DC=2\n  -D ILI9341_DRIVER\n  -D TFT_MOSI=13\n  -D TFT_SCLK=14\n  -D TFT_DC=MY_DC\n", { chip: "ESP32" });
   assert.equal(ini.board.panel.pins.dc, 2);
 });
+
+test("a pin behind a name is wiring: a branch no reading reaches is not left out silently", () => {
+  const codes = (r) => [...r.errors, ...r.warnings].map((x) => x.code);
+  const head = (cond, a, b) => `#define LCD_SCK 14\n#define LCD_MOSI 13\n${cond}\n${a}\n#else\n${b}\n#endif`;
+  const both = "#if defined(A) && defined(B)";
+  assert.ok(codes(lovyan(head(both, "#define LCD_DC 15", "#define LCD_DC 5"))).includes("several-boards"));
+  assert.ok(codes(lovyan(head("#if __has_include(<x.h>)", "constexpr int LCD_DC = 15;", "constexpr int LCD_DC = 5;"))).includes("several-boards"));
+  assert.ok(codes(lovyan("#define LCD_DC MY_DC\n" + head(both, "#define MY_DC 15", "#define MY_DC 5"))).includes("several-boards"), "through another name");
+  const own = lovyan("#ifndef BOARD\n#define BOARD 1\n#endif\n" + head("#if BOARD == 2", "#define LCD_DC 15", "#define LCD_DC 5"));
+  assert.equal(own.board.panel.pins.dc, 5);
+  assert.ok(codes(own).includes("header-default"));
+  const tft = (a, b) => importBoard("#define ILI9341_DRIVER\n#define TFT_MOSI 13\n#define TFT_SCLK 14\n#define TFT_DC MY_DC\n#define TFT_WIDTH MY_W\n" + head(both, a, b), { chip: "ESP32" });
+  assert.ok(codes(tft("#define MY_DC 15\n#define MY_W 240", "#define MY_DC 5\n#define MY_W 240")).includes("several-boards"));
+  assert.ok(!codes(tft("#define MY_W 320", "#define MY_DC 5\n#define MY_W 240")).includes("several-boards"), "a size is not wiring");
+});

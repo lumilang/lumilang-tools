@@ -1,6 +1,8 @@
 // @req HW-40. The #if branches of a C header. One header often holds several boards, chosen by a name the build
 // passes in: reading every branch would mix their pins, so each choice is read as the compiler would read it.
 
+import { definitions } from "./constants.js";
+
 /** Comments out, continued lines joined. */
 export function stripComments(text) {
   return text.replace(/\r\n?/g, "\n").replace(/\\\n/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/.*$/gm, "");
@@ -68,10 +70,26 @@ function evaluate(expr, look, unread) {
 const WIRING = /^\s*#\s*define\s+((TFT|TOUCH)_\w+|\w+_DRIVER)\b|lgfx::(Panel|Bus|Touch|Light)_|\.pin_\w+\s*=/;
 
 /**
+ * The lines that say a part or a pin, over all branches: those of WIRING, and each that defines a name such a line uses,
+ * directly or through another name. A name used only for a size or a clock does not count.
+ * @param {string[]} lines
+ */
+function wiringLines(lines) {
+  const text = lines.join("\n"), defs = definitions(text), out = new Set(), names = new Set();
+  lines.forEach((l, at) => { if (WIRING.test(l)) out.add(at); });
+  const use = (value) => { for (const [n] of value.matchAll(/\b[A-Za-z_]\w*/g)) if (!names.has(n)) { names.add(n); for (const d of defs) if (d.name === n) use(d.value); } };
+  for (const m of text.matchAll(/\.pin_\w+\s*=\s*([^;]+)/g)) use(m[1]);
+  for (const d of defs) if (/^(TFT|TOUCH)_/.test(d.name) && !/^TFT_(WIDTH|HEIGHT)$/.test(d.name)) use(d.value);
+  const lineOf = (i) => text.slice(0, i).split("\n").length - 1;
+  for (const d of defs) if (names.has(d.name)) for (let at = lineOf(d.at); at <= lineOf(d.end); at++) out.add(at);
+  return out;
+}
+
+/**
  * One reading: `given` holds the names the build is taken to pass in. `asked` collects the open names a condition tested,
  * `taken` the wiring lines read, `left` those a condition kept out that rests on an open name, an own default or a form not read.
  */
-function read(lines, known, given) {
+function read(lines, wired, known, given) {
   const own = new Map(), out = [], asked = new Map(), stack = [], defaults = new Set(), taken = new Set(), left = new Map();
   /** names set or unset in a branch that rests on an open name or an own default: a later condition on them rests on it too, on the open one first */
   const carried = new Map();
@@ -92,7 +110,7 @@ function read(lines, known, given) {
   const isDefault = (at, name) => new RegExp(`^\\s*#\\s*define\\s+${name}\\b`).test(lines.slice(at + 1).find((l) => l.trim()) ?? "");
   const live = () => stack.every((s) => s.on);
   for (const [at, line] of lines.entries()) {
-    if (WIRING.test(line)) {
+    if (wired.has(at)) {
       if (live()) taken.add(at);
       else { const by = stack.find((s) => !s.on)?.rests; if (by) left.set(at, by); }
     }
@@ -133,11 +151,11 @@ function read(lines, known, given) {
  *   unread: what keeps wiring out of every reading; assumed: the header's own defaults that keep wiring out
  */
 export function branches(text, chip) {
-  const lines = stripComments(text).split("\n"), known = buildNames(chip);
+  const lines = stripComments(text).split("\n"), known = buildNames(chip), wired = wiringLines(lines);
   const out = [], taken = new Set(), left = new Map(), seen = new Set(), queue = [{ given: new Map(), before: new Set() }];
   while (queue.length && out.length < 64) {
     const { given, before } = queue.shift();
-    const { text: got, asked, ...wires } = read(lines, known, given);
+    const { text: got, asked, ...wires } = read(lines, wired, known, given);
     for (const at of wires.taken) taken.add(at);
     for (const [at, by] of wires.left) if (!left.has(at) || !by.own) left.set(at, by);
     if (!seen.has(got)) { seen.add(got); out.push({ text: got, names: [...given.keys()] }); }

@@ -2,12 +2,18 @@
 
 const NAME = /^[A-Za-z_]\w*$/;
 
+/** Every place a source gives a name a value, `#define`s first. @param {string} src @returns {{name: string, value: string, at: number, end: number}[]} */
+export function definitions(src) {
+  return [
+    ...[...src.matchAll(/^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+(\S.*?)[ \t]*$/gm)].map((m) => ({ name: m[1], value: m[2], at: m.index, end: m.index + m[0].length })),
+    ...[...src.matchAll(/\b(?:const|constexpr)\s+(?:(?:static|const|constexpr|unsigned|inline)\s+)*[A-Za-z_][\w:]*\s+(\w+)\s*(?:=\s*([^;,{}]+)|\{\s*([^;,{}]+)\})\s*;/g)].map((m) => ({ name: m[1], value: (m[2] ?? m[3]).trim(), at: m.index, end: m.index + m[0].length })),
+  ];
+}
+
 /** Every constant a source states, name → text. A name given two different values is left out: which one holds is not known here. */
 export function constants(src) {
   const out = new Map(), twice = new Set();
-  const add = (name, value) => { if (out.has(name) && out.get(name) !== value) twice.add(name); out.set(name, value); };
-  for (const m of src.matchAll(/^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+(\S.*?)[ \t]*$/gm)) add(m[1], m[2]);
-  for (const m of src.matchAll(/\b(?:const|constexpr)\s+(?:(?:static|const|constexpr|unsigned|inline)\s+)*[A-Za-z_][\w:]*\s+(\w+)\s*(?:=\s*([^;,{}]+)|\{\s*([^;,{}]+)\})\s*;/g)) add(m[1], (m[2] ?? m[3]).trim());
+  for (const { name, value } of definitions(src)) { if (out.has(name) && out.get(name) !== value) twice.add(name); out.set(name, value); }
   for (const n of twice) out.delete(n);
   return out;
 }
