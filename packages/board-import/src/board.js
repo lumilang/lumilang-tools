@@ -173,7 +173,8 @@ export class Builder {
   /** The finished result. @param {string} input the source text, hashed and never kept */
   finish(input) {
     const b = this.b, p = b.panel, o = this.opts, errors = [];
-    const err = (code, message, fix) => errors.push({ code, message, fix });
+    /** `what`: the pin, chip or bus it is about, for a page that says it in its own language. */
+    const err = (code, message, fix, what) => errors.push({ code, message, fix, ...(what === undefined ? {} : { what: String(what) }) });
     // Chip: the caller's word (the page has read the silicon) over the source's over an inference.
     if (o.chip) {
       const c = chipName(o.chip);
@@ -190,11 +191,11 @@ export class Builder {
     this.judgePins(this.chip);
     this.finishShape();
     this.finishTouch();
-    if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.");
+    if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.", this.otherChip);
     if (!p.interface) err("no-bus", "The file names no display bus: there is no panel to configure.", "Import the config that drives the screen.");
-    else if (!BUS_ROLES[p.interface]) err("bus-unsupported", `The panel firmware cannot drive a ${p.interface} display.`, "Use a board with an SPI, parallel or RGB panel.");
+    else if (!BUS_ROLES[p.interface]) err("bus-unsupported", `The panel firmware cannot drive a ${p.interface} display.`, "Use a board with an SPI, parallel or RGB panel.", p.interface);
     else {
-      for (const r of REQUIRED[p.interface]) if (typeof p.pins[r] !== "number") err("pin-missing", `The ${r} pin is ${p.pins[r] ?? "not stated"}: a ${p.interface} display cannot run without it.`, `Add the ${r} pin from the board's documentation.`);
+      for (const r of REQUIRED[p.interface]) if (typeof p.pins[r] !== "number") err("pin-missing", `The ${r} pin is ${p.pins[r] ?? "not stated"}: a ${p.interface} display cannot run without it.`, `Add the ${r} pin from the board's documentation.`, r);
       if (p.interface === "rgb" && (!Array.isArray(p.pins.data) || p.pins.data.length !== 16 || p.pins.data.some((x) => typeof x !== "number"))) err("data-missing", "Some of the 16 data pins are unknown: an RGB display needs all of them.", "Add the missing data pins.");
       if (p.interface === "i80" && (!Array.isArray(p.pins.data) || ![8, 16].includes(p.pins.data.length) || p.pins.data.some((x) => typeof x !== "number"))) err("data-missing", "The parallel data pins are incomplete: the display needs 8 or 16.", "Add the missing data pins.");
       if (p.interface === "rgb" && typeof p.timing.pclk_hz !== "number") err("pclk-missing", "No pixel clock is stated: an RGB display cannot scan without one.", "Add the pixel clock from the panel's documentation.");
@@ -206,7 +207,7 @@ export class Builder {
         this.warn("controller-unsupported", `The panel firmware has no ${p.controller} driver: it would start an ILI9341 driver instead.`, "Check the controller name against the board.");
     }
     if (!(p.width > 0 && p.height > 0)) err("size-missing", "The file states no resolution: the screen cannot be laid out.", "Add the width and height in pixels.");
-    for (const r of this.refusedList) err("pin-refused", `${r.path}: ${r.why}.`, "Correct the pin, or say which chip the board has.");
+    for (const r of this.refusedList) err("pin-refused", `${r.path}: ${r.why}.`, "Correct the pin, or say which chip the board has.", r.gpio);
 
     const name = this.hint.name || this.hint.model;
     const id = slug(o.id || name || [p.controller, p.width && `${p.width}x${p.height}`].filter(Boolean).join("-") || "imported");
