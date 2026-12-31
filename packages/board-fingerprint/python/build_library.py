@@ -13,6 +13,7 @@ The package never reaches into another repository or the network: what it reads 
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -22,7 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import board_fingerprint as bf  # noqa: E402
-from bundle_boards import Bundle  # noqa: E402
+from bundle_boards import Bundle, normal  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 LIB = os.path.join(ROOT, "library")
@@ -107,6 +108,13 @@ def diagonal(bid, stated=None):
     return float(m.group(1)) if m else None
 
 
+def stated_tech(bundle, record, document):
+    """The screen kind the board's own file states, else the one its reference rows state (the row of its own id first); None when none does."""
+    rows = sorted(record["layers"]["reference"], key=lambda row: normal(row) != normal(record["id"]))
+    files = itertools.chain([document], (bundle.reference_document(row) for row in rows if os.path.exists(os.path.join(bundle.directory, "reference", "boards", f"{row}.yaml"))))
+    return next((tech for tech in ((file.get("panel") or {}).get("tech") for file in files) if tech), None)
+
+
 def attributes(bundle, record, document):
     """Shape, technology, touch, diagonal and resolution a person could answer about this board, or None each. A fact the bundle does not know is None, never a no."""
     controller = bundle.fact(record, "display_controller")
@@ -120,15 +128,19 @@ def attributes(bundle, record, document):
         shape = "round"
     elif shape is None and resolution:
         shape = "square" if width == height else "rect"
-    tech = None
-    if first_controller:
+    tech, stated = None, stated_tech(bundle, record, document)
+    if stated == "epaper":
+        tech = stated
+    elif stated == "tft":
+        tech = "colour"
+    elif first_controller:
         tech = "epaper" if EPD.match(first_controller) else "mono" if first_controller in MONO else "colour"
     elif bundle.fact(record, "display_bus") in ("rgb", "mipi_dsi", "qspi", "i80"):
         tech = "colour"
     part = bundle.fact(record, "touch_part")
     touch = None if part is None else False if part == "none" else None if "-or-" in part else True
-    stated = document.get("diagonal_inch")
-    diag = next((found for found in (diagonal(name, stated) for name in [record["id"], *record["aliases"]]) if found is not None), None)
+    inches = document.get("diagonal_inch")
+    diag = next((found for found in (diagonal(name, inches) for name in [record["id"], *record["aliases"]]) if found is not None), None)
     attrs = {"shape": shape, "tech": tech, "diag_in": diag, "touch": touch, "res": f"{max(resolution)}x{min(resolution)}" if resolution else None}
     if document.get("diagonal_source") in ("declared", "spec", "computed", "name"):
         attrs["diag_src"] = document["diagonal_source"]  # how the diagonal was found; shown in the explain output, never weighed

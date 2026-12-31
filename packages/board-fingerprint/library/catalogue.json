@@ -784,7 +784,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "416x240"
@@ -1120,7 +1120,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "epaper",
    "diag_in": null,
    "touch": null,
    "res": "1200x825"
@@ -3057,7 +3057,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": true,
    "res": "960x540"
@@ -3074,7 +3074,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": true,
    "res": "960x540"
@@ -3567,7 +3567,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "960x540"
@@ -3948,7 +3948,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "1600x1200"
@@ -3976,7 +3976,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "800x480"
@@ -4018,7 +4018,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "800x480"
@@ -4063,7 +4063,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "800x480"
@@ -4091,7 +4091,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "1600x1200"
@@ -4133,7 +4133,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "1200x825"
@@ -4161,7 +4161,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "600x448"
@@ -4869,7 +4869,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": true,
    "res": "1872x1404"
@@ -5106,7 +5106,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "epaper",
    "diag_in": null,
    "touch": null,
    "res": "800x480"
@@ -5120,7 +5120,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "colour",
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "800x480"
@@ -6272,7 +6272,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "epaper",
    "diag_in": null,
    "touch": false,
    "res": "800x480"
