@@ -29,7 +29,7 @@ function* inputs() {
   yield ["enable pin", "display:\n  - platform: mipi_spi\n    model: T4-S3\n", {}];
   yield ["no drivers", "esp32:\n  board: esp32dev\ndisplay:\n  - platform: ili9xxx\n    model: ILI9488\ntouchscreen:\n  - platform: ektf2232\n", {}];
   yield ["touch bus", "esp32:\n  variant: esp32c3\ntouchscreen:\n  - platform: xpt2046\n", {}];
-  yield ["dsi", "esp32:\n  variant: esp32p4\ndisplay:\n  - platform: mipi_dsi\n    model: JC1060P470\n", {}];
+  yield ["two lines", "esp32:\n  variant: esp32s3\ndisplay:\n  - platform: mipi_spi\n    model: ST7789V\n    bus_mode: dual\n", {}];
   yield ["power chip", "display:\n  - platform: mipi_spi\n    model: M5CORE2\n", {}];
   yield ["enable pin", "display:\n  - platform: mipi_spi\n    model: T4-S3\n", {}];
 }
