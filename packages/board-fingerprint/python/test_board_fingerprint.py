@@ -7,6 +7,7 @@ import importlib.util
 import json
 import math
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -375,6 +376,29 @@ class CatalogueFromBundle(unittest.TestCase):
         rows = self.rows(records, {"board-file": "id: board-file\nsku: SKU1\ndiagonal_inch: 3.5\n"})
         self.assertEqual([row["id"] for row in rows], ["board-file", "corpus:only_reference"])
         self.assertEqual((rows[0]["aliases"], rows[0]["sku"], rows[0]["attrs"]["diag_in"], "aliases" in rows[1]), (["board_file_v2"], "SKU1", 3.5, False))
+
+    @needs_yaml
+    def test_the_kind_a_file_states_wins_over_the_one_the_controller_suggests(self):
+        records = [spi_record("own_file", curated=True, display_controller="GD7965"), spi_record("by_reference", display_controller="GD7965"),
+                   spi_record("no_controller", display_controller=None), spi_record("says_tft", display_controller="SSD1681")]
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            os.makedirs(os.path.join(directory, "reference", "boards"))
+            for name, tech in (("by_reference", "epaper"), ("no_controller", "epaper"), ("says_tft", "tft")):
+                pathlib.Path(directory, "reference", "boards", f"{name}.yaml").write_text(f"panel: {{tech: {tech}}}\n")
+            rows = blib.catalogue_from(write_bundle(directory, records, {"own_file": "panel: {tech: epaper}\n"}))
+        self.assertEqual([row["attrs"]["tech"] for row in rows], ["epaper", "epaper", "epaper", "colour"])
+
+    @unittest.skipUnless(os.environ.get("LUMILANG_BOARD_DATA"), "LUMILANG_BOARD_DATA: the board-data.json the catalogue was built from")
+    def test_every_board_whose_file_says_epaper_is_epaper_in_the_catalogue(self):
+        bundle = bb.Bundle(os.environ["LUMILANG_BOARD_DATA"])
+        rows = {bb.normal(row["id"]): row for row in json.load(open(os.path.join(ROOT, "library", "catalogue.json")))}
+        wrong = []
+        for record in bundle.records:
+            files = [bundle.curated_document(record), *(bundle.reference_document(row) for row in record["layers"]["reference"])]
+            if any((file.get("panel") or {}).get("tech") == "epaper" for file in files) and rows[bb.normal(record["id"])]["attrs"]["tech"] != "epaper":
+                wrong.append(record["id"])
+        self.assertEqual(wrong, [])
 
     def test_every_sample_board_and_every_corpus_map_resolves_in_the_committed_catalogue(self):
         catalogue = json.load(open(os.path.join(ROOT, "library", "catalogue.json")))

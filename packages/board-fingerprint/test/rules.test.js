@@ -142,7 +142,7 @@ test("every question offers don't know", () => {
 
 test("suggestions come from the candidates' catalogue entries", () => {
   const s = bf.suggestLabels(["esp32-4848s040c", "nm-epd-420", "missing"], lib.library);
-  assert.deepEqual(s.brands, ["Sunton / Guition", "RockBase"]);
+  assert.deepEqual(s.brands, ["Guition", "RockBase"]);
   assert.equal(s.models[0].sku, "ESP32-4848S040C_I");
 });
 
