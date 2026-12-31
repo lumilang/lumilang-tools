@@ -393,14 +393,24 @@ function findSpi(spis, id) {
 
 /** `${name}`, `$name` and `${name | default("x")}`, as ESPHome puts them in before it reads the config; a value may name others in turn. */
 const NAMED = /\$\{\s*(\w+)\s*(?:\|\s*default\(\s*["']?([^"')]*)["']?\s*\)\s*)?\}|\$(\w+)/g;
-function substitute(v, subs, depth = 0) {
+/** What substitutions may add to one file, in characters and parts together: far more than a board needs, and too little to stall a browser. */
+const PUT_IN_MAX = 200000;
+/** @param {any} v @param {any} subs @param {number} [depth] @param {{left: number}} [room]  what may still be put in, over the whole file */
+function substitute(v, subs, depth = 0, room = { left: PUT_IN_MAX }) {
+  const spend = (n) => { if ((room.left -= n) < 0) throw new Error("The file's substitutions grow too large: they name each other too many times. Paste the part that describes the display."); };
+  const held = (name) => (Object.hasOwn(subs, name) ? subs[name] : undefined);
+  if (depth) spend(1);
   if (typeof v === "string") {
-    const whole = /^\$\{\s*(\w+)\s*\}$|^\$(\w+)$/.exec(v.trim()), held = whole && subs[whole[1] || whole[2]];
-    if (held && typeof held === "object" && depth < 8) return substitute(held, subs, depth + 1);
-    const put = v.replace(NAMED, (m, a, other, b) => (subs[a || b] !== undefined && typeof subs[a || b] !== "object" ? String(subs[a || b]) : other ?? m));
-    return put !== v && depth < 8 ? substitute(put, subs, depth + 1) : put;
+    const whole = /^\$\{\s*(\w+)\s*\}$|^\$(\w+)$/.exec(v.trim()), block = whole && held(whole[1] || whole[2]);
+    if (block && typeof block === "object" && depth < 8) return substitute(block, subs, depth + 1, room);
+    const put = v.replace(NAMED, (m, a, other, b) => {
+      const one = held(a || b), text = one !== undefined && typeof one !== "object" ? String(one) : other ?? m;
+      spend(text.length + 1);
+      return text;
+    });
+    return put !== v && depth < 8 ? substitute(put, subs, depth + 1, room) : put;
   }
-  if (Array.isArray(v)) return v.map((x) => substitute(x, subs, depth));
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [String(substitute(k, subs)), substitute(x, subs, depth)]));
+  if (Array.isArray(v)) return v.map((x) => substitute(x, subs, depth, room));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [String(substitute(k, subs, depth, room)), substitute(x, subs, depth, room)]));
   return v;
 }

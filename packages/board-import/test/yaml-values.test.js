@@ -54,3 +54,28 @@ test("`backlight_pin: no` means none of its own: the light named elsewhere is us
   const r = read(["backlight_pin: no"], {}, ["output:", "  - platform: ledc", "    id: panel_pwm", "    pin: 4", "light:", "  - platform: monochromatic", "    output: panel_pwm", "    id: backlight"].join("\n"));
   assert.equal(r.board.panel.pins.backlight, 4);
 });
+
+test("substitutions that grow without end stop the import with a message, as text and as blocks", () => {
+  const ten = (one) => Array.from({ length: 10 }, () => one);
+  const grow = (last, make) => ({ ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`n${i}`, make(`\${n${i + 1}}`)])), n8: last });
+  for (const subs of [grow("word", (n) => ten(n).join(" ")), grow("[1, 2]", (n) => `[${ten(`"${n}"`).join(", ")}]`), grow("word", (n) => `{${ten(n).map((x, i) => `k${i}: "${x}"`).join(", ")}}`)]) {
+    const from = Date.now();
+    assert.throws(() => read(["invert_colors: ${n0}"], subs), /substitutions grow too large/);
+    assert.ok(Date.now() - from < 2000, "stopped early");
+  }
+  const long = "x".repeat(50000);
+  assert.throws(() => read(Array.from({ length: 10 }, (_, i) => `note${i}: \${long}`), { long }), /substitutions grow too large/, "counted over the whole file");
+});
+
+test("blocks that hold each other, or themselves as a key, end", () => {
+  const holds = { a: '{x: "${b}", invert: "${no}"}', b: '{y: "${a}"}', no: '"false"' };
+  const r = read(["invert_colors: ${no}", "extra: ${a}"], holds);
+  assert.equal(r.board.panel.invert, false);
+  assert.equal(r.board.panel.controller, "ILI9341");
+  assert.doesNotThrow(() => read(["invert_colors: false", "extra: ${a}"], { a: '{"${a}": 1}' }));
+});
+
+test("only names the file itself gives are put in", () => {
+  for (const name of ["constructor", "toString", "__proto__"]) assert.equal(open(read([`invert_colors: \${${name}}`]), "panel.invert").length > 0, true, name);
+  assert.equal(read(["invert_colors: ${ constructor | default('true') }"]).board.panel.invert, true);
+});
