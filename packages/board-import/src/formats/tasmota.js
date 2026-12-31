@@ -2,6 +2,10 @@
 // then sections. Field order is uDisplay.cpp's parser; a `*` pin comes from the device's GPIO template instead.
 import { Builder, controllerName, touchByAddr } from "../board.js";
 
+// uDisplay reads an empty field like `*`: the pin comes from the device's GPIO template. Never a 0, which is a pin of its own.
+const open = (v) => v === "*" || (typeof v === "string" && v.trim() === "");
+const wire = (v) => (open(v) ? "unknown" : Number(v));
+
 export function detect(text) {
   return /^:H,\w[\w-]*,\d+,\d+,-?\d+,(SPI|PAR|RGB|I2C|DSI)/m.test(text);
 }
@@ -29,7 +33,7 @@ export function importTasmota(text, opts = {}) {
   B.mapped(path("bpp"));
   if (Number(bpp) === 1) B.set("panel.color_mode", "bw", path("bpp"));
   const pin = (where, v, k) => {
-    if (v === "*") { B.set(where, "unknown", path(k)); B.unmapped(path(k), "*", "taken from the Tasmota GPIO template, which this file does not carry"); }
+    if (open(v)) { B.set(where, "unknown", path(k)); B.unmapped(path(k), v, "taken from the Tasmota GPIO template, which this file does not carry"); }
     else B.pin(where, Number(v), path(k));
   };
   const lv = sec("B");
@@ -50,7 +54,7 @@ export function importTasmota(text, opts = {}) {
     pin("panel.pins.rst", rst, "rst"); pin("panel.pins.cs", cs, "cs"); pin("panel.pins.dc", dc, "dc");
     pin("panel.pins.wr", wr, "wr"); pin("panel.pins.rd", rd, "rd"); pin("panel.pins.backlight", bl, "bl");
     const n = Number(width) === 8 ? 8 : 16;
-    B.set("panel.pins.data", rest.slice(0, n).map(Number), path("data"));
+    B.set("panel.pins.data", rest.slice(0, n).map(wire), path("data"));
     if (rest[n]) B.set("panel.timing.freq_write_hz", Number(rest[n]) * 1e6, path("speed"));
   } else if (iface === "RGB") {
     B.set("panel.interface", "rgb", path("interface"));
@@ -59,7 +63,7 @@ export function importTasmota(text, opts = {}) {
     pin("panel.pins.backlight", bl, "bl");
     // uDisplay reads the first eight into D8..D15 and the next into D0..D7, then swaps them back when :B's
     // swap_color bit (2) is set.
-    const first = rest.slice(0, 8).map(Number), second = rest.slice(8, 16).map(Number);
+    const first = rest.slice(0, 8).map(wire), second = rest.slice(8, 16).map(wire);
     B.set("panel.pins.data", lvData & 2 ? [...first, ...second] : [...second, ...first], path("data"));
     if (rest[16]) B.set("panel.timing.pclk_hz", Number(rest[16]) * 1e6, path("speed"));
     const V = sec("V");
@@ -73,9 +77,9 @@ export function importTasmota(text, opts = {}) {
     }
     const IS = secs.find((x) => x.sec === "IS");
     if (IS) {
-      const [clk, mosi, cs, rst] = IS.args.map(Number);
+      const [clk, mosi, cs, rst] = IS.args.map(wire);
       B.pin("panel.pins.init_spi.sck", clk, ":IS.clk"); B.pin("panel.pins.init_spi.mosi", mosi, ":IS.mosi"); B.pin("panel.pins.init_spi.cs", cs, ":IS.cs");
-      if (rst >= 0) B.pin("panel.pins.rst", rst, ":IS.rst"); else B.mapped(":IS.rst");
+      if (Number(rst) >= 0) B.pin("panel.pins.rst", rst, ":IS.rst"); else B.mapped(":IS.rst");
     }
   } else {
     B.set("panel.interface", iface.toLowerCase(), path("interface"));
@@ -107,7 +111,7 @@ export function importTasmota(text, opts = {}) {
     if (/^I/.test(mode)) {
       B.set("touch.bus", "i2c", ":UTI.mode");
       B.set("touch.addr", "0x" + addr.toUpperCase(), ":UTI.addr");
-      B.pin("touch.pins.rst", Number(rst), ":UTI.rst"); B.pin("touch.pins.int", Number(irq), ":UTI.irq");
+      B.pin("touch.pins.rst", wire(rst), ":UTI.rst"); B.pin("touch.pins.int", wire(irq), ":UTI.irq");
       B.set("touch.pins.sda", "unknown", ":UTI.mode"); B.set("touch.pins.scl", "unknown", ":UTI.mode");
       B.unmapped(":UTI.mode", mode, "the I2C bus pins come from the Tasmota GPIO template");
     } else B.unmapped(":UTI.mode", mode, "an SPI touch script");
