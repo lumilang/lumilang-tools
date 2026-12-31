@@ -1157,6 +1157,9 @@ const SHADOWING = EXPR_CONTEXTS.point_repeat.names.filter((n) => !EXPR_BUILTINS.
 
 /** The rule names an expression reads that its context does not bind, each with its first token. */
 const unboundRuleNames = (src, names) => readNames(src, (n) => isRuleName(n) && !names.has(n));
+/* A rule name the state holds too: whoever wrote it means the state's value, so the way out is another name, not less of the expression. */
+const heldWord = (name, state, why, fix) => (state && Object.hasOwn(state, name)
+  ? [`'${name}' is a word of the language, so the state's '${name}' is not read here`, `Rename the state key, for example '${name}_value', and what reads and sets it`] : [why, fix]);
 const byName = (m) => [...m].sort(([a], [b]) => a.localeCompare(b));
 
 // --- bindings ---------------------------------------------------------------
@@ -1186,6 +1189,16 @@ function checkReservedNameCollisions(doc, state, problems) {
   for (const name of [...declared].filter((n) => shadowed.has(n)).sort()) {
     problems.push(warn("binding", { state: name }, `state '${name}' has the name a line's point expression gives its own value (${shadowed.get(name)})`,
       "that expression reads the line's value, never the state", "Rename the state key"));
+  }
+  const sized = new Map();
+  for (const site of docExprs(doc)) {
+    if (!site.scope.inShapes && !site.points) continue;
+    const names = exprNames(site.src);
+    for (const n of ["w", "h"]) if (names.has(n) && declared.has(n) && !(names.has(n === "w" ? "h" : "w") && !declared.has(n === "w" ? "h" : "w")) && !sized.has(n)) sized.set(n, `${site.path}${site.suffix}`);
+  }
+  for (const [name, place] of [...sized].sort()) {
+    problems.push(warn("binding", { state: name }, `state '${name}' has the name of the drawing's ${name === "w" ? "width" : "height"} (${place})`,
+      "that expression reads the size, never the state", `Rename the state key, for example '${name}_value', and what reads and sets it`));
   }
   for (const [, key] of ageKeys(doc)) declared.add(key);   // the panel writes it: the state need not hold it
   return declared;
@@ -2987,12 +3000,13 @@ function checkPointsSize(doc, problems) {
 // --- expressions, each where it sits (UI-41/UI-43/UI-44/UI-50/UI-51) --------
 
 /* A bound `height`/`rotate`/`hidden`/`disabled`/`checked`: no per-frame or resize trigger. */
-export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined, names = null) {
+export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined, names = null, state = null) {
   exprFindings(h.expr, here(path, where ? { where, property } : { property }), problems);
   const refused = unboundRuleNames(h.expr, names ?? new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
   for (const [name, token] of byName(refused)) {
+    const [why, fix] = heldWord(name, state, "the value would freeze until the next state change", `Remove '${name}', or move it where it is updated`);
     problems.push(err("schema", here(path, { property, token }), `the \`${prop}\` expression reads '${name}', which never changes here`,
-      "the value would freeze until the next state change", `Remove '${name}', or move it where it is updated`));
+      why, fix));
   }
 }
 
@@ -3029,13 +3043,14 @@ function checkNoUnits(site, problems) {
 }
 
 /* A points coordinate: desugared units; `progress` only in a `repeat` block, bound by its `period`. */
-function checkPointsExpr(site, problems) {
+function checkPointsExpr(site, problems, state) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems, true);
   if (scanExpr(site.src, true).error) return;
   for (const [name, token] of unboundRuleNames(site.src, site.names)) {
+    const [why, fix] = heldWord(name, state, "it is always 0 here", `Move it into a repeat block with a \`period\`, or remove '${name}'`);
     problems.push(err("schema", { ...loc, token }, `this point reads '${name}' outside a repeat block with a \`period\``,
-      "it is always 0 here", `Move it into a repeat block with a \`period\`, or remove '${name}'`));
+      why, fix));
   }
   const progress = readNames(site.src, (n) => n === "progress").get("progress");
   if (progress && site.names.has("progress") && !site.node.points[site.property[1]].repeat.period) {
@@ -3045,28 +3060,29 @@ function checkPointsExpr(site, problems) {
 }
 
 /* A `set` value, read once at the tap: state, and in a repeat its instance's `i`, `total` and `binding` names. */
-function checkSetExpr(site, problems) {
+function checkSetExpr(site, problems, state) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems);
   for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
+    const [why, fix] = heldWord(name, state, "it reads state, and a repeat's `i`, `total` and `binding` names", `Remove '${name}' from the expression`);
     problems.push(err("schema", { ...loc, token }, `this \`set\` reads '${name}', which has no value at the ${site.path === "on" ? "swipe" : "tap"}`,
-      "it reads state, and a repeat's `i`, `total` and `binding` names", `Remove '${name}' from the expression`));
+      why, fix));
   }
 }
 
-export function checkExprs(doc, problems) {
-  for (const site of swipeSetExprs(doc)) checkSetExpr(site, problems);
+export function checkExprs(doc, problems, state = null) {
+  for (const site of swipeSetExprs(doc)) checkSetExpr(site, problems, state);
   for (const site of docExprs(doc)) {
     if (site.kind === "set") {
-      checkSetExpr(site, problems);
+      checkSetExpr(site, problems, state);
       continue;
     }
     const prop = site.property[0];
     if (site.kind === "bound") {
-      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop, site.property, prop === "text" ? site.path + site.suffix : undefined, site.names);
+      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop, site.property, prop === "text" ? site.path + site.suffix : undefined, site.names, state);
     } else if (site.kind === "at") {
       checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.suffix.slice(1), site.property,
-        site.path + site.suffix, site.names);
+        site.path + site.suffix, site.names, state);
     }
     if (EXPR_CONTEXTS[site.kind].units === false) checkNoUnits(site, problems);
     if (site.kind === "bound" && (prop === "width" || prop === "height")) checkSizePct(site.path, prop, site.src, problems);
@@ -3075,13 +3091,13 @@ export function checkExprs(doc, problems) {
         "no ease slot is kept for a line's point, a group, a list row or a plain repeat's value",
         "Read it outside them, or in a component"));
     }
-    if (site.points) checkPointsExpr(site, problems);
+    if (site.points) checkPointsExpr(site, problems, state);
   }
   /* A class's `while` conditions read state as a node's do. @req UI-66 */
   for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
     (Array.isArray(st?.while) ? st.while : []).forEach((en, i) => {
       if (isObj(en) && typeof en.expr === "string") {
-        checkHExprOne(`classes/${name}`, { expr: en.expr }, problems, false, "while", ["while", i], `style '${name}'.while[${i}]`);
+        checkHExprOne(`classes/${name}`, { expr: en.expr }, problems, false, "while", ["while", i], `style '${name}'.while[${i}]`, null, state);
       }
     });
   }
@@ -5350,7 +5366,7 @@ function checkRaw(written, opts = {}) {
   checkAbsolute(doc, problems);
   checkArc(doc, problems);
   checkLine(doc, problems);
-  checkExprs(doc, problems);
+  checkExprs(doc, problems, opts.state ?? null);
   checkEase(doc, problems);
   checkHeldRepeat(doc, problems);
   checkRepeatRuns(written, problems);
