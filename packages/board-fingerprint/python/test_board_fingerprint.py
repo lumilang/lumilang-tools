@@ -292,6 +292,13 @@ class TouchPair(unittest.TestCase):
         self.assertEqual([entry["id"] for entry in ranked["ruled_out"] if entry["by"] == "i2c"], ["silent"])
 
 
+class RoundScreens(unittest.TestCase):
+    def test_every_listed_round_screen_is_round_in_the_committed_catalogue(self):
+        with open(os.path.join(blib.LIB, "catalogue.json")) as file:
+            shapes = {row["id"].removeprefix("corpus:"): row["attrs"]["shape"] for row in json.load(file)}
+        self.assertEqual({name: shapes[name] for name in blib.KNOWN["round"] if name in shapes and shapes[name] != "round"}, {})
+
+
 class BundleMaps(unittest.TestCase):
     @staticmethod
     def built(records, previous=None, files=None):
