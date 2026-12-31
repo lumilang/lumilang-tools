@@ -2,7 +2,7 @@
 // the same in the browser (the flashing page's import form) and in node (bin/board-import.js).
 import { stringify } from "yaml";
 import { importEsphome, detect as isEsphome } from "./formats/esphome.js";
-import { importOpenHasp, detect as isOpenHasp } from "./formats/openhasp.js";
+import { importOpenHasp, parseIni, detect as isOpenHasp } from "./formats/openhasp.js";
 import { importTftEspi, detect as isTftEspi } from "./formats/tftespi.js";
 import { importLovyanGfx, detect as isLovyanGfx } from "./formats/lovyangfx.js";
 import { importPlatformIo, detect as isPlatformIo } from "./formats/platformio.js";
@@ -33,7 +33,7 @@ export { sha256 } from "./sha256.js";
  * @property {{path: string, why: string}[]} uncertain  board fields that are a default or an inference, not a statement
  * @property {{code: string, message: string, fix: string, path?: string}[]} warnings  held to lumilang-tools/MESSAGES.md
  * @property {{path: string, board_path: string, role: string, gpio: number, why: string}[]} refused  pins the chip keeps; written as "unknown"
- * @property {{code: string, message: string, fix: string}[]} errors  why `ok` is false
+ * @property {{code: string, message: string, fix: string, what?: string}[]} errors  why `ok` is false; `what` is the pin, chip, bus or names it is about
  * @property {Record<string, string>} hint  the name/model/vendor the source states, for matching a known board
  * @property {{format: string|null, format_version: string|null, importer: string, input_sha256: string, mapped: string[], unmapped: string[], ignored: string[]}} provenance
  */
@@ -61,6 +61,29 @@ export function importBoard(text, opts = {}) {
     return { ok: false, format: null, board: null, unmapped: [], uncertain: [], warnings: [], refused: [], errors: [{ code: "format-unknown", message: format ? `There is no ${format} importer.` : "This text is not a board config this importer reads.", fix: "Paste an ESPHome, openHASP, TFT_eSPI, LovyanGFX, PlatformIO or Tasmota config." }], hint: {}, provenance: { format: null, format_version: null, importer: "", input_sha256: "", mapped: [], unmapped: [], ignored: [] } };
   }
   return FORMATS[format].import(text, opts);
+}
+
+/**
+ * The boards a PlatformIO or openHASP file holds, one entry per different display wiring, in the file's order; empty when
+ * there is nothing to choose. Environments without a display, or for a chip the firmware does not run on, are left out,
+ * and so are those that name another chip than `opts.chip` while others fit it.
+ * @param {string} text @param {ImportOptions} [opts]
+ * @returns {{env: string, names: string[], ok: boolean, controller: string|null, width: number|null, height: number|null}[]}
+ */
+export function boardChoices(text, opts = {}) {
+  if ((opts.format || detectFormat(text)) !== "openhasp") return [];
+  const names = Object.keys(parseIni(text)).filter((s) => s.startsWith("env:")).map((s) => s.slice(4));
+  if (names.length < 2) return [];
+  const read = names.map((env) => ({ env, result: importBoard(text, { ...opts, env }) }))
+    .filter(({ result }) => !result.errors.some((e) => e.code === "no-bus" || e.code === "not-esp32"));
+  const fits = read.filter(({ result }) => !result.warnings.some((w) => w.code === "chip-mismatch"));
+  const groups = new Map();
+  for (const { env, result } of fits.length ? fits : read) {
+    const { panel, touch } = /** @type {any} */ (result.board), key = JSON.stringify([panel, touch]);
+    if (!groups.has(key)) groups.set(key, { env, names: [], ok: result.ok, controller: panel.controller ?? null, width: panel.width ?? null, height: panel.height ?? null });
+    groups.get(key).names.push(env);
+  }
+  return groups.size > 1 ? [...groups.values()] : [];
 }
 
 /** A board as boards/*.yml text, YAML 1.1-safe for PyYAML (tools/boardgen.py), pin lists on one line. */

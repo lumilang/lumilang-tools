@@ -189,7 +189,7 @@ export function importBranches(text, chip, importOne) {
   if (other.length || unread.length) {
     const names = [...new Set([...other.map((b) => last(b) ?? shown[0].names[0]), ...unread])];
     first.ok = false;
-    first.errors.unshift({ code: "several-boards", message: `The file holds several boards with different pins, chosen by ${names.slice(0, 3).join(", ")}: it does not say which is yours.`, fix: "Paste only the part for your board." });
+    first.errors.unshift({ code: "several-boards", message: `The file holds several boards with different pins, chosen by ${names.slice(0, 3).join(", ")}: it does not say which is yours.`, fix: "Paste only the part for your board.", what: names.slice(0, 3).join(", ") });
     return first;
   }
   if (assumed.length) first.warnings.push({ code: "header-default", message: `The header holds several boards: the one its own ${assumed.slice(0, 3).join(", ")} selects was read.`, fix: "Check it, or paste only the part for your board." });
