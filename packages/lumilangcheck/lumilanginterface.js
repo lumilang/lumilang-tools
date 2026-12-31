@@ -53,7 +53,7 @@ function* writes(node, place) {
   }
   if (typeof node.bind?.$ === "string") yield [node.bind.$, { ...place, by: node.type, emit: dragVerb, range: rangeOf(node.bind) }];
   for (const flag of ["pressed", "past"]) if (typeof drag[flag] === "string") yield [drag[flag], { ...place, by: "drag", emit: NONE, type: "bool" }];
-  if (node.type === "image" && typeof node.age === "string") yield [node.age, { ...place, by: "image", emit: NONE }];
+  if (node.type === "image" && typeof node.age === "string") yield [node.age, { ...place, by: "image", emit: NONE, type: "number" }];
   if (typeof node.side?.set === "string") yield [node.side.set, { ...place, by: "side", emit: NONE }];
   for (const trigger of ["tap", "hold", "repeat", "change"]) {
     const action = actionOf(node.on?.[trigger]);
