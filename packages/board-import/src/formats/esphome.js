@@ -29,6 +29,8 @@ const ILI_BOARD = { M5STACK: "ILI9342", M5CORE: "ILI9342", S3BOX: "ILI9342", S3B
 const QUAD_CHIPS = /^(AXS15231|CO5300|SPD2010|ST77916)/i;
 /** Presets of boards whose screen a power chip supplies, which this import cannot set up. */
 const POWER_CHIP = new Set(["M5CORE2"]);
+/** A model that names a screen chip; any other names a board, or how the screen is wired. */
+const CHIP_NAME = /^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i;
 const SPI_PLATFORMS = new Set(["ili9xxx", "st7789v", "mipi_spi", "ili9341", "st7735", "gc9a01", "waveshare_epaper", "ssd1351_spi", "st7567_spi"]);
 const RGB_PLATFORMS = new Set(Object.keys(RGB_DEFAULTS));
 const QSPI_PLATFORMS = new Set(["qspi_dbi", "qspi_amoled"]);
@@ -127,10 +129,12 @@ function mapDisplay(B, written, dp, spis) {
     if (stated[k] === undefined) B.uncertain(where, `not stated; ESPHome's ${String(stated.model).toUpperCase()} board preset`);
   const model = d.model ? String(d.model) : null;
   const preset = p === "mipi_spi" && model ? PRESETS[model.toUpperCase()] : null;
-  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? wired?.chip || model : p === "st7735" ? "ST7735" : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
+  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? wired?.chip || (CHIP_NAME.test(model || "") ? model : null) : p === "st7735" ? "ST7735" : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
   if (ctrl) B.set("panel.controller", controllerName(ctrl), at(p === "ili9xxx" || p === "mipi_rgb" ? "model" : "platform"));
   if (model && POWER_CHIP.has(model.toUpperCase())) B.supply = model;
-  if (model && !preset?.chip && !wired && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
+  if (p === "mipi_rgb" && /^custom$/i.test(model || "") && list(d.init_sequence).length) B.ownSteps = true;
+  if (p === "mipi_rgb" && model && !wired && !CHIP_NAME.test(model) && !["RPI", "CUSTOM"].includes(model.toUpperCase())) B.preset = model;
+  if (model && !preset?.chip && !wired && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !CHIP_NAME.test(model)) {
     B.unmapped(at("model"), model, "a board preset: its pins live in ESPHome's model table, not in this file");
     B.hint.model ??= model;
   }
