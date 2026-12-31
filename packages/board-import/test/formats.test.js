@@ -189,6 +189,12 @@ test("boardChoices: one entry per different display, without other chips and env
   assert.deepEqual(got.map((c) => [c.names, c.ok, c.controller, c.width, c.height]), [[["cyd", "cyd-debug"], true, "ILI9341", 240, 320], [["cyd35"], true, "ST7796", 320, 480]]);
   assert.equal(importBoard(ini, { chip: "ESP32", env: got[1].env }).board.panel.controller, "ST7796");
   assert.deepEqual(boardChoices(env("cyd", "esp32dev", small) + env("cyd-debug", "esp32dev", small)), [], "one display: nothing to choose");
+  // A plain [panel] section beside [env:panel] is another section: the environment is the one read.
+  const twin = env("cyd", "esp32dev", small) + env("panel", "esp32dev", big) + env("panel", "esp32dev", [...small.slice(0, 5), "-D TFT_CS=5", "-D TFT_DC=27"]).replace("[env:panel]", "[panel]");
+  const two = boardChoices(twin, { chip: "ESP32" });
+  assert.deepEqual(two.map((c) => [c.env, c.controller]), [["cyd", "ILI9341"], ["panel", "ST7796"]]);
+  const picked = importBoard(twin, { chip: "ESP32", env: two[1].env }).board.panel;
+  assert.deepEqual([picked.controller, picked.pins.cs, picked.pins.dc], ["ST7796", 15, 2]);
   assert.deepEqual(boardChoices("#define ILI9341_DRIVER\n#define TFT_MOSI 13\n"), []);
 });
 
