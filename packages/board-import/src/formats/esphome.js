@@ -184,7 +184,7 @@ function mapDisplay(B, d, dp, spis) {
     return;
   }
   if (mode !== "single") {
-    B.set("panel.interface", mode === "octal" ? "i80" : "qspi", at(d.bus_mode ? "bus_mode" : "model"));
+    B.set("panel.interface", mode === "octal" ? "i80" : mode, at(d.bus_mode ? "bus_mode" : "model"));
     B.unmapped(at("platform"), p, `a display on ${mode} SPI, which this importer does not map`);
     return;
   }
