@@ -345,7 +345,8 @@ const statedPairAnswered = (scans, file) => {
   const touch = declaredTouch(file), pairs = [...(touch?.[0] >= 0 ? [[touch[0], touch[1]]] : []), ...(file?.i2c ?? []).map((device) => [device.sda, device.scl])];
   return (scans ?? []).some((scan) => scan.outcome === "ok" && scan.a.length && pairs.some(([sda, scl]) => scan.sda === sda && scan.scl === scl));
 };
-const unmeasuredTouchPin = (inventory, touch) => (touch ?? []).find((pin) => pin >= 0 && countsAgainst(inventory, pin, inventory.pins[String(pin)]?.state ?? null));
+// The classic ESP32's GPIO 34 up are input-only: no probe pulls them, so they read reserved on every board, and boards wire a touch interrupt there. Unmeasured, never a contradiction.
+const unmeasuredTouchPin = (inventory, touch) => (touch ?? []).find((pin) => pin >= 0 && !(inventory.chip === "ESP32" && pin >= 34) && countsAgainst(inventory, pin, inventory.pins[String(pin)]?.state ?? null));
 const MEASURED_ASPECTS = ["touch_pins", "i2c", "pins", "strap"];
 /** The evidence that tells a board from a sibling: one point per measured aspect agreeing but pins (a dense bus's agreement is dense_weight points), pair_alive_weight for a live dense pair that matched nothing, less seen_mismatch_penalty for it; chip, flash and PSRAM size do not rank, so a file that states none is never below one that does, and pins rank through score, never above an I2C answer. */
 const evidence = (verdict) => verdict.points;
