@@ -6,7 +6,7 @@ import { checkText, documentText, duplicateKeys, groupUnknownNames, label, line 
 import { fixDocument, writeLike } from "./lumilangfix.js";
 import { iconIndex } from "./icons.js";
 import { loadLibs } from "./libload.js";
-import { liftPaint, styleToNode } from "./paintonnode.js";
+import { isOldName, liftPaint, styleToNode } from "./paintonnode.js";
 import { contractProblems } from "./themecontract.js";
 import { UsageError, packageVersion, readJson, readText, runCli, syntaxMessage } from "./cliutil.js";
 
@@ -84,8 +84,9 @@ function emit(file, source) {
   if (read.findings.some((f) => f.severity === "error")) return 1;
   try { lift = liftPaint(JSON.parse(read.text)); } catch (e) { console.error(`lumilangcheck: ${e.message}`); return 2; }
   for (const f of lift.problems) console.error(`${f.path}: ${f.what}: ${f.why}. ${f.fix}.`);
-  if (lift.renames.length) console.error(`${lift.renames.length} word(s) in snake_case, such as \`${lift.renames[0].from}\`: run lumilangcheck --fix`);
-  if (lift.problems.length || lift.renames.length) return 1;
+  const misspelt = lift.renames.filter(({ from }) => !isOldName(from));   // a key under its old name is written under the new one
+  if (misspelt.length) console.error(`${misspelt.length} word(s) in snake_case, such as \`${misspelt[0].from}\`: run lumilangcheck --fix`);
+  if (lift.problems.length || misspelt.length) return 1;
   process.stdout.write(`${JSON.stringify(lift.doc, null, 2)}\n`);
   return 0;
 }
