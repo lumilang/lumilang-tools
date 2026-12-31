@@ -158,3 +158,21 @@ test("PlatformIO: the environment for the connected chip is read, and one for an
   const two = env("a", "espressif32", 2, "esp32dev") + env("b", "espressif32", 4, "esp32-s3-devkitc-1");
   for (const [chip, dc] of [["ESP32", 2], ["ESP32-S3", 4]]) assert.equal(importBoard(two, { format: "openhasp", chip }).board.panel.pins.dc, dc, chip);
 });
+
+test("openHASP: the shared display sections a setup names are read, and its own flags win", () => {
+  const own = (head, flags) => importBoard(`[env:a]\nextends = ${head}\nboard = esp32dev\nbuild_flags =\n  ${flags.join("\n  ")}\n`, { format: "openhasp", chip: "ESP32" });
+  const flags = ["${esp32.vspi}", "${lcd.ili9341}", "${touch.xpt2046}", "-D TFT_DC=2", "-D TFT_CS=5", "-D TOUCH_CS=21"];
+  const r = own("arduino_esp32_v2, flash_4mb", [...flags, "-D SPI_FREQUENCY=20000000"]);
+  assert.deepEqual(r.errors, []);
+  const p = r.board.panel;
+  assert.deepEqual([p.controller, p.width, p.height, p.pins.sck, p.pins.mosi, p.pins.miso, p.timing.freq_write_hz], ["ILI9341", 240, 320, 18, 23, 19, 20e6]);
+  assert.equal(r.board.touch.controller, "XPT2046");
+  assert.equal(own("mybase", flags).ok, false, "another project's sections of the same name are not openHASP's");
+  assert.ok(own("arduino_esp32_v2", ["${lcd.newer}", ...flags]).warnings.some((w) => w.code === "ini-include" && /lcd\.newer/.test(w.message)));
+});
+
+test("PlatformIO: a section whose keys are all indented is read, as PlatformIO reads it", () => {
+  const r = importBoard("[base]\n  build_flags =\n    -D ILI9341_DRIVER\n    -D TFT_MOSI=13\n    -D TFT_SCLK=14\n    -D TFT_DC=2\n  lib_deps =\n    x\n[env:a]\nboard = esp32dev\nbuild_flags = ${base.build_flags}\n", { format: "openhasp", chip: "ESP32" });
+  assert.equal(r.ok, true);
+  assert.equal(r.board.panel.pins.dc, 2);
+});
