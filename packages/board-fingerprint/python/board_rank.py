@@ -230,6 +230,12 @@ def _agrees(c, f):
     return True
 
 
+def _states_pair(board_file, bus):
+    """The board's facts put touch on this pair, so an answer there is no evidence against it."""
+    touch = _declared_touch(board_file)
+    return bool(touch) and touch[:2] == [bus["sda"], bus["scl"]]
+
+
 def _listed(lst, name):
     return bool(name) and name in [x.strip() for x in lst.split(",")]
 
@@ -521,7 +527,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     if matched:
         matched_ci = next((i for i, c in enumerate(C) if c["id"] == matched["id"]), -1)
         for i, c in enumerate(C):
-            if score[i] >= 0 and not _agrees(c, matched):
+            if score[i] >= 0 and not _agrees(c, matched) and not _states_pair(files.get(c["id"]) or c, tb):
                 ruled_out.append({"id": c["id"], "by": "i2c", "why": f"a touch part answered on {tb['sda']}/{tb['scl']}, the pair of {matched['id']}; this map differs in bus or size",
                                   "board_pair": None, "record_pair": [tb["sda"], tb["scl"]], "aspects": agreements[i]["aspects"], "source": "board file"})
                 score[i] = -1
@@ -595,7 +601,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     if not candidates:
         best = -1
         for c in C:
-            if probe_draws(c["bus"], inv["chip"], inv.get("draws")) or (matched and not _agrees(c, matched)):
+            if probe_draws(c["bus"], inv["chip"], inv.get("draws")) or (matched and not _agrees(c, matched) and not _states_pair(files.get(c["id"]) or c, tb)):
                 continue
             s = _score(c, inv, False)["score"]
             if s > best:

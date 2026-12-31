@@ -50,6 +50,16 @@ test("every map the touch bus removes is named in ruled_out, and none of them is
   assert.ok(!ranked.candidates.some((row) => removed.some((entry) => entry.id === row.id)));
 });
 
+test("a map that states the answered pair itself stays, whatever its size; one that states no touch is removed", () => {
+  const own = corpus.candidates.find((map) => map.id === TRUE_BOARD), twin = { ...own, id: "other_size_same_touch", w: own.w + 80, h: own.h + 80 };
+  const inventory = br.inventoryFromRecord(RECORD, {}, [GT911]), silent = { ...twin, id: "other_size_no_touch", touch: undefined };
+  const ranked = br.rankPinMaps(inventory, { ...corpus, candidates: [...corpus.candidates, twin, silent] });
+  assert.equal(ranked.candidates[0].id, TRUE_BOARD);
+  const removed = ranked.ruled_out.filter((entry) => entry.by === "i2c").map((entry) => entry.id);
+  assert.ok(!removed.includes(twin.id));
+  assert.ok(removed.includes(silent.id));
+});
+
 test("a later failed scan of a pair does not erase the earlier answer, whatever the order", () => {
   const kept = shown(rankOf([GT911]));
   assert.equal(shown(rankOf([GT911, GT911_FAILED])), kept);
