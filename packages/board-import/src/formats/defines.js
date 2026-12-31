@@ -4,7 +4,7 @@ import { hz, gpio, controllerName, touchByAddr } from "../board.js";
 import { tftEspiDefaults } from "../library-defaults.js";
 
 /** openHASP TOUCH_DRIVER codes (src/drv/touch/touch_driver.h). */
-const TOUCH_DRIVER = { "0x610": "STMPE610", "0x0610": "STMPE610", "0x911": "GT911", "0x6336": "FT6336", "0x6206": "FT6206", "0x5206": "FT5206", "0x2046": "XPT2046", "0x816": "CST816", "0x3240": "CST3240", "0x1680": "GSL1680", "0x2007": "TSC2007", "0x21100": "TT21100" };
+const TOUCH_DRIVER = { "0x610": "STMPE610", "0x911": "GT911", "0x6336": "FT6336", "0x6206": "FT6206", "0x5206": "FT5206", "0x2046": "XPT2046", "0x816": "CST816", "0x3240": "CST3240", "0x1680": "GSL1680", "0x2007": "TSC2007", "0x21100": "TT21100" };
 
 const SPI_PINS = { TFT_SCLK: "sck", TFT_MOSI: "mosi", TFT_MISO: "miso", TFT_CS: "cs", TFT_DC: "dc", TFT_RST: "rst", TFT_BUSY: "busy" };
 const I80_PINS = { TFT_WR: "wr", TFT_RD: "rd", TFT_DC: "dc", TFT_CS: "cs", TFT_RST: "rst" };
@@ -102,7 +102,7 @@ export function applyDefines(B, d, { openhasp = false } = {}) {
 
   // Touch.
   const td = take("TOUCH_DRIVER");
-  let tctrl = td ? TOUCH_DRIVER[td.value.toLowerCase()] : null;
+  let tctrl = td ? TOUCH_DRIVER[td.value.toLowerCase().replace(/^0x0+/, "0x")] : null;
   if (td && !tctrl) B.unmapped(td.path, td.value, "an openHASP touch driver code this importer does not know");
   const addr = take("I2C_TOUCH_ADDRESS");
   if (addr) { const a = Number(addr.value); B.set("touch.addr", "0x" + a.toString(16).toUpperCase(), addr.path); tctrl ??= touchByAddr(a); }
