@@ -151,7 +151,9 @@ function mapDisplay(B, stated, dp, spis) {
       B.rgbData(list(dpins.red), list(dpins.green), list(dpins.blue), { d0: "b", bgr: o === "BGR" }, at("data_pins"));
       if (!order) B.uncertain("panel.pins.data", `color_order not stated; ESPHome's ${p} default ${def.order} applied`);
     } else if (Array.isArray(dpins)) {
-      B.set("panel.pins.data", dpins.map((x) => gpio(x) ?? "unknown"), at("data_pins"));
+      // A plain list goes to the driver as it stands, in ESPHome's big-endian order: D8-D15 first.
+      const pins = dpins.map((x) => gpio(x) ?? "unknown");
+      B.set("panel.pins.data", pins.length === 16 ? [...pins.slice(8), ...pins.slice(0, 8)] : pins, at("data_pins"));
     }
     const num = (k, dflt, f) => {
       const v = d[k] ?? dflt;

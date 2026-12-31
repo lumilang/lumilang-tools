@@ -230,3 +230,10 @@ test("LovyanGFX: a panel class the file derives itself is the panel it extends",
   for (const own of ["class Panel_Own : public lgfx::Panel_ST7789 { void f() { } }; class L : public lgfx::LGFX_Device { Panel_Own _p;", "class L : public lgfx::LGFX_Device { class Panel_Own : public lgfx::Panel_ST7789 { void f() { } } _p;"])
     assert.equal(importBoard(own + blocks + "};", { chip: "ESP32" }).board.panel.controller, "ST7789", own);
 });
+
+test("ESPHome: a plain data_pins list is byte-swapped, so it names the same wires as the colour groups", () => {
+  const rgb = (pins) => importBoard(`esp32: {variant: esp32s3}\nspi: {clk_pin: 48, mosi_pin: 47}\ndisplay: [{platform: st7701s, dimensions: 480x480, cs_pin: 39, de_pin: 18, hsync_pin: 16, vsync_pin: 17, pclk_pin: 21, color_order: RGB, data_pins: ${pins}}]`).board.panel.pins.data;
+  const wires = [4, 5, 6, 7, 15, 8, 1, 3, 46, 9, 10, 11, 12, 13, 14, 0];
+  assert.deepEqual(rgb("{red: [11, 12, 13, 14, 0], green: [8, 1, 3, 46, 9, 10], blue: [4, 5, 6, 7, 15]}"), wires);
+  assert.deepEqual(rgb("[46, 9, 10, 11, 12, 13, 14, 0, 4, 5, 6, 7, 15, 8, 1, 3]"), wires);
+});
