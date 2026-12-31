@@ -86,6 +86,7 @@ export function importEsphome(text, opts = {}) {
   }
 
   mapBacklight(B, y, d, dp);
+  mapPower(B, y);
   mapTouch(B, y, i2cs, spis);
 
   // Every other top-level component is not display hardware; its name is kept, never its body.
@@ -311,10 +312,17 @@ function turnMipi(B, y, d, dp) {
   if (angle !== "180" && p.width && p.height) { const [w, h] = [p.width, p.height]; B.set("panel.width", h, B.from["panel.height"]); B.set("panel.height", w, B.from["panel.width"]); }
 }
 
+/** An output or switch named for the screen's own supply, beside its light: without it the screen stays dark. */
+const SCREEN_POWER = /(lcd|display|screen|tft|panel|back.?light)[ _-]*(power|pwr|enable|en|vcc|vdd)(?![a-z])/i;
+function mapPower(B, y) {
+  const pins = [...list(y.output), ...list(y.switch)].filter((o) => o?.pin !== undefined && SCREEN_POWER.test(`${o.id || ""} ${o.name || ""}`)).map((o) => gpio(o.pin));
+  if (pins.some((g) => g !== "none" && g !== B.b.panel.pins.backlight)) B.enable = true;   // on an expander, too
+}
+
 /** The backlight: a light whose output names a ledc/gpio output with a pin. */
 function mapBacklight(B, y, d, dp) {
   if (B.b.panel.pins.backlight !== undefined) return;
-  const outs = list(y.output).map((o, i) => ({ ...o, __i: i }));
+  const outs = list(y.output).map((o, i) => ({ ...o, __i: i })).sort((a, b) => SCREEN_POWER.test(a.id || "") - SCREEN_POWER.test(b.id || ""));   // a supply only where nothing else is the light
   const lights = list(y.light).map((l, i) => ({ ...l, __i: i }));
   const cand = lights.map((l) => ({ l, o: outs.find((o) => o.id && o.id === l.output && o.pin !== undefined) })).filter((x) => x.o);
   const named = (x) => /back.?light|display|lcd|tft|screen|\bbl\b/i.test(`${x.l.id || ""} ${x.l.name || ""} ${x.o.id || ""}`);

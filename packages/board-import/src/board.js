@@ -87,6 +87,12 @@ export function touchByAddr(addr) {
   return TOUCH_BY_ADDR[addr] || null;
 }
 
+/** Wirings no GPIO of which lights the screen: the maker put its supply or its light on a second chip. Known by their pins, so a file that never says it is caught too. */
+const FED = [
+  { bus: "spi", pins: { sck: 18, mosi: 23, cs: 5, dc: 15 }, sure: (p, text) => p.pins.miso === 38 || /core[-_ ]?2\b/i.test(text), supply: "M5Stack Core2 or Tough" },
+  { bus: "rgb", pins: { de: 5, vsync: 3, hsync: 46, pclk: 7 }, sure: () => true },   // Waveshare ESP32-S3-Touch-LCD 4.3, 5 and 7
+];
+
 export class Builder {
   /** @param {string} format @param {import("./index.js").ImportOptions} opts */
   constructor(format, opts = {}) {
@@ -209,6 +215,9 @@ export class Builder {
 
     if (Array.isArray(p.pins.data)) p.pins.data = Array.from(p.pins.data, (x) => x ?? "unknown");
     this.judgePins(this.chip);
+    const fed = typeof p.pins.backlight === "number" ? null : FED.find((f) => f.bus === p.interface && Object.entries(f.pins).every(([k, v]) => p.pins[k] === v) && f.sure(p, input));
+    if (fed?.supply) this.supply ??= fed.supply;
+    else if (fed && !this.behind.includes("backlight")) this.behind.push("backlight");
     this.finishShape();
     this.finishTouch();
     // What neither the file nor its library settles is said too, never left to look certain: the picture test decides it.
