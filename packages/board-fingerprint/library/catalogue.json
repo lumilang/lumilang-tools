@@ -35,7 +35,7 @@
   "sku": null,
   "attrs": {
    "shape": "square",
-   "tech": null,
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
    "res": "240x240"
@@ -158,7 +158,7 @@
  },
  {
   "id": "corpus:arduino_m5stack_atoms3",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "M5Stack",
   "name": null,
   "sku": null,
@@ -172,7 +172,7 @@
  },
  {
   "id": "corpus:arduino_m5stack_core_esp32_or_arduino_m5stack_fire",
-  "chip": null,
+  "chip": "ESP32",
   "vendor": "M5Stack",
   "name": null,
   "sku": null,
@@ -200,7 +200,7 @@
  },
  {
   "id": "corpus:arduino_odroid_esp32",
-  "chip": null,
+  "chip": "ESP32",
   "vendor": "Hardkernel",
   "name": null,
   "sku": null,
@@ -233,11 +233,11 @@
   "name": "ATD1.47-S3",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "320x172"
   }
  },
  {
@@ -247,11 +247,11 @@
   "name": "ATD3.5-S3",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -342,20 +342,6 @@
   ]
  },
  {
-  "id": "corpus:dfrobot_beetle_esp32c3",
-  "chip": "ESP32-C3",
-  "vendor": null,
-  "name": "DFRobot Beetle ESP32-C3",
-  "sku": null,
-  "attrs": {
-   "shape": null,
-   "tech": null,
-   "diag_in": null,
-   "touch": null,
-   "res": null
-  }
- },
- {
   "id": "corpus:dfrobot_firebeetle2_esp32c5",
   "chip": "ESP32-C5",
   "vendor": null,
@@ -384,45 +370,17 @@
   }
  },
  {
-  "id": "corpus:dfrobot_firebeetle2_esp32s3",
-  "chip": "ESP32-S3",
-  "vendor": null,
-  "name": "DFRobot Firebeetle 2 ESP32-S3",
-  "sku": null,
-  "attrs": {
-   "shape": null,
-   "tech": null,
-   "diag_in": null,
-   "touch": null,
-   "res": null
-  }
- },
- {
   "id": "corpus:dfrobot_lorawan_esp32s3",
   "chip": "ESP32-S3",
   "vendor": "DFRobot",
   "name": "DFRobot LoRaWAN ESP32-S3",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
-  }
- },
- {
-  "id": "corpus:dfrobot_romeo_esp32s3",
-  "chip": "ESP32-S3",
-  "vendor": null,
-  "name": "DFRobot Romeo ESP32-S3",
-  "sku": null,
-  "attrs": {
-   "shape": null,
-   "tech": null,
-   "diag_in": null,
-   "touch": null,
-   "res": null
+   "res": "160x80"
   }
  },
  {
@@ -502,11 +460,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -521,7 +479,10 @@
    "diag_in": null,
    "touch": true,
    "res": "1024x600"
-  }
+  },
+  "aliases": [
+   "CrowPanel-Advanced-10.1inch-ESP32-P4"
+  ]
  },
  {
   "id": "corpus:elecrow_crowpanel_128_rotary",
@@ -1131,7 +1092,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "colour",
    "diag_in": null,
    "touch": false,
    "res": "320x240"
@@ -1172,11 +1133,11 @@
   "name": "ES Developer ES32Lab",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "160x128"
   }
  },
  {
@@ -1229,7 +1190,7 @@
  {
   "id": "esp32-2424s012",
   "chip": "ESP32-C3",
-  "vendor": "Sunton / Guition",
+  "vendor": "Guition",
   "name": "Guition (Sunton) ESP32-2424S012 1.28\" round",
   "sku": "ESP32-2424S012C",
   "attrs": {
@@ -1243,8 +1204,8 @@
  {
   "id": "esp32-4848s040c",
   "chip": "ESP32-S3",
-  "vendor": "Sunton / Guition",
-  "name": "Guition ESP32-4848S040 4.0\" 480x480",
+  "vendor": "Guition",
+  "name": "Guition (Sunton) ESP32-4848S040 4.0\" 480x480",
   "sku": "ESP32-4848S040C_I",
   "attrs": {
    "shape": "square",
@@ -1564,7 +1525,7 @@
  },
  {
   "id": "corpus:esp32_3248s035",
-  "chip": null,
+  "chip": "ESP32",
   "vendor": "Sunton",
   "name": null,
   "sku": null,
@@ -1640,7 +1601,7 @@
  },
  {
   "id": "corpus:esp32_4827s043",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "Sunton",
   "name": null,
   "sku": null,
@@ -1753,7 +1714,7 @@
  },
  {
   "id": "corpus:esp32_8048s043",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "Sunton",
   "name": null,
   "sku": null,
@@ -2195,11 +2156,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 2.4,
    "touch": false,
-   "res": null
+   "res": "320x240"
   }
  },
  {
@@ -2352,11 +2313,11 @@
   "name": "4D Systems ESP32-P4 MIPI Displays",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "1280x800"
   }
  },
  {
@@ -2367,7 +2328,7 @@
   "sku": null,
   "attrs": {
    "shape": "round",
-   "tech": null,
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
    "res": null
@@ -2537,7 +2498,7 @@
  },
  {
   "id": "corpus:gs_t3e",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "Golden Security",
   "name": null,
   "sku": null,
@@ -2592,7 +2553,10 @@
    "diag_in": null,
    "touch": true,
    "res": "800x480"
-  }
+  },
+  "aliases": [
+   "JC4880P443C_I_W"
+  ]
  },
  {
   "id": "corpus:guition_jc8012p4a1_v2",
@@ -2623,18 +2587,21 @@
   }
  },
  {
-  "id": "corpus:heltec_ht_de01",
+  "id": "corpus:guition_jc8048w550c_i",
   "chip": "ESP32-S3",
-  "vendor": null,
-  "name": "Heltec E-Ink Driver",
+  "vendor": "Guition",
+  "name": "Guition JC8048W550C_I",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
-   "diag_in": null,
-   "touch": null,
-   "res": null
-  }
+   "shape": "rect",
+   "tech": "colour",
+   "diag_in": 5.0,
+   "touch": true,
+   "res": "800x480"
+  },
+  "aliases": [
+   "guition-jc8048w550c-i"
+  ]
  },
  {
   "id": "corpus:heltec_vision_master_e290",
@@ -2643,11 +2610,11 @@
   "name": "Heltec Vision Master E290",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "epaper",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "296x128"
   }
  },
  {
@@ -2657,11 +2624,11 @@
   "name": "Heltec Vision Master E213",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "epaper",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "250x122"
   }
  },
  {
@@ -2672,7 +2639,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "colour",
    "diag_in": 1.9,
    "touch": null,
    "res": "320x170"
@@ -2769,11 +2736,11 @@
   "name": "Heltec Wireless Paper",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "epaper",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "250x122"
   }
  },
  {
@@ -2856,11 +2823,11 @@
   "name": "Heltec Wireless Tracker",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "160x80"
   }
  },
  {
@@ -2983,7 +2950,7 @@
  },
  {
   "id": "corpus:jc4880p433",
-  "chip": null,
+  "chip": "ESP32-P4",
   "vendor": "Guition",
   "name": null,
   "sku": null,
@@ -3011,7 +2978,7 @@
  },
  {
   "id": "corpus:jc8048w550",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "Guition",
   "name": null,
   "sku": null,
@@ -3317,7 +3284,7 @@
  },
  {
   "id": "corpus:lilygo_t_track",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "LilyGO",
   "name": null,
   "sku": null,
@@ -3832,11 +3799,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": "colour",
    "diag_in": 1.3,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -3933,11 +3900,11 @@
   "name": "Pcbcupid Cypher",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "rect",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "160x80"
   }
  },
  {
@@ -3961,16 +3928,16 @@
  },
  {
   "id": "corpus:rootmaker",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": null,
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "square",
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -4069,7 +4036,10 @@
    "diag_in": null,
    "touch": true,
    "res": "1280x800"
-  }
+  },
+  "aliases": [
+   "reTerminal-D1001"
+  ]
  },
  {
   "id": "corpus:seeed_reterminal_e1001",
@@ -4233,7 +4203,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": null,
+   "tech": "colour",
    "diag_in": null,
    "touch": null,
    "res": "320x240"
@@ -4912,11 +4882,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": "colour",
    "diag_in": 1.3,
    "touch": null,
-   "res": null
+   "res": "240x240"
   }
  },
  {
@@ -5062,11 +5032,11 @@
   "name": "Watchy",
   "sku": null,
   "attrs": {
-   "shape": null,
-   "tech": null,
+   "shape": "square",
+   "tech": "epaper",
    "diag_in": null,
    "touch": null,
-   "res": null
+   "res": "200x200"
   },
   "aliases": [
    "Watchy"
@@ -5150,7 +5120,7 @@
   "sku": null,
   "attrs": {
    "shape": "rect",
-   "tech": "epaper",
+   "tech": "colour",
    "diag_in": null,
    "touch": false,
    "res": "800x480"
@@ -5816,18 +5786,18 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.43",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "square",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
-   "res": null
+   "res": "466x466"
   }
  },
  {
   "id": "corpus:waveshare_esp32_s3_touch_amoled_18",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
-  "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8",
+  "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8 V1",
   "sku": null,
   "attrs": {
    "shape": "rect",
@@ -5844,11 +5814,11 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.91",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
-   "res": null
+   "res": "536x240"
   }
  },
  {
@@ -5925,7 +5895,7 @@
   "id": "corpus:waveshare_esp32_s3_touch_amoled_1_8",
   "chip": "ESP32-S3",
   "vendor": "Waveshare",
-  "name": null,
+  "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8 V1",
   "sku": null,
   "attrs": {
    "shape": "rect",
@@ -6214,11 +6184,11 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-5B",
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 5.0,
    "touch": true,
-   "res": null
+   "res": "1024x600"
   }
  },
  {
@@ -6393,11 +6363,11 @@
   "name": null,
   "sku": null,
   "attrs": {
-   "shape": null,
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 3.5,
    "touch": null,
-   "res": null
+   "res": "480x320"
   }
  },
  {
@@ -6514,7 +6484,7 @@
  },
  {
   "id": "corpus:zx2d10ge10r_v4848",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "Guition",
   "name": null,
   "sku": null,
@@ -6528,7 +6498,7 @@
  },
  {
   "id": "corpus:zx3d50ce02s",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "Guition",
   "name": null,
   "sku": null,
@@ -6570,7 +6540,7 @@
  },
  {
   "id": "corpus:zx7d00ce01s",
-  "chip": null,
+  "chip": "ESP32-S3",
   "vendor": "Guition",
   "name": null,
   "sku": null,
