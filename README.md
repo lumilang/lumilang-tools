@@ -20,7 +20,8 @@
 
 <p align="center"><sub>Real renders by the LumiLang engine. Tap one to try it in your browser.</sub></p>
 
-> LumiLang is an early preview. The language and these tools may still change, and no package is published to npm yet.
+> LumiLang is growing fast, and your feedback shapes it: [tell us](https://github.com/lumilang/lumilang-tools/issues) what works and what you would like next.
+> The language and these tools may still change between versions. The packages run from this repository; they are not on npm yet.
 
 ## What it is
 
