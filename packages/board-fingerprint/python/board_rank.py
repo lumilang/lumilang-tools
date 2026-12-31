@@ -230,6 +230,11 @@ def _agrees(c, f):
     return True
 
 
+def _states_pair(c, bus):
+    """The map's own facts put touch on this pair, so an answer there is no evidence against it."""
+    return (c.get("touch") or [None])[:2] == [bus["sda"], bus["scl"]]
+
+
 def _listed(lst, name):
     return bool(name) and name in [x.strip() for x in lst.split(",")]
 
@@ -521,7 +526,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
     if matched:
         matched_ci = next((i for i, c in enumerate(C) if c["id"] == matched["id"]), -1)
         for i, c in enumerate(C):
-            if score[i] >= 0 and not _agrees(c, matched):
+            if score[i] >= 0 and not _agrees(c, matched) and not _states_pair(c, tb):
                 ruled_out.append({"id": c["id"], "by": "i2c", "why": f"a touch part answered on {tb['sda']}/{tb['scl']}, the pair of {matched['id']}; this map differs in bus or size",
                                   "board_pair": None, "record_pair": [tb["sda"], tb["scl"]], "aspects": agreements[i]["aspects"], "source": "board file"})
                 score[i] = -1
