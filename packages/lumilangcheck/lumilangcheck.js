@@ -3227,7 +3227,13 @@ function checkFillColor(doc, problems) {
     if (!UNFILLED.has(n.type)) continue;
     const target = fillKeyFor(n.type), own = isObj(n.style) ? n.style : {};
     const has = (key) => key in own || lineStyleHas(doc, n, key);
-    if (!has("fill-color") || has("fill-pattern") || has(target)) continue;
+    const part = n.type === "bar" || n.type === "slider";
+    if (!has("fill-color") || has("fill-pattern") || (!part && has(target))) continue;
+    if (part) {   // with a `background-color` beside it, it means the filled part, which no key colours
+      problems.push(warn("paint", here(path), `this ${n.type} gets a \`fill-color\``, "its filled part is always the theme's accent",
+        n.type === "bar" ? "Remove it, or draw the bar as a box in a box whose width follows the value" : "Remove it, or set the theme's `accent`"));
+      continue;
+    }
     problems.push(warn("paint", here(path), `this ${n.type} gets a \`fill-color\``, "only a polygon or fill-pattern marks read it", `Write \`${target}\` instead`));
   }
 }

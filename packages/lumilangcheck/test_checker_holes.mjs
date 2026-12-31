@@ -177,6 +177,7 @@ expect("the dimmer itself is accepted", errorsOf(DIMMER).length === 0, JSON.stri
   expect("a class's fill-color is said", said(classed).length === 1, JSON.stringify(said(classed)));
   expect("a polygon's fill-color is its own", said(painted("polygon", { "fill-color": "accent" }, { width: "5mm", height: "5mm", points: [[0, 0], [100, 0], [50, 100]] })).length === 0);
   expect("a class shared with polygons sets both", said(painted("box", { "fill-color": "accent", "background-color": "accent" }, { width: "5mm", height: "5mm" })).length === 0);
+  expect("a bar's fill-color is said beside a track's colour", said(painted("bar", { "fill-color": "accent", "background-color": "accent" }, { width: "5mm", height: "5mm", value: 40 })).length === 1);
   expect("fill-pattern marks read it", said(painted("box", { "fill-color": "accent", "fill-pattern": "dots" }, { width: "5mm", height: "5mm" })).length === 0);
 }
 
@@ -380,10 +381,11 @@ const SLIPS = [
   ["motion kinds are held", "if (near && !motionKinds.includes(kind)) {", "if (false) {"],
   ["drag flags are named like state keys", "!DRAG_FLAG_NAME.test(drag[flag])", "false"],
   ["a drag with no part reports nothing", "!DRAG_PARTS.some((part) => part in n.drag)", "false"],
-  ["a fill-color off a polygon is said", "if (!has(\"fill-color\") || has(\"fill-pattern\") || has(target)) continue;", "continue;"],
+  ["a fill-color off a polygon is said", "if (!has(\"fill-color\") || has(\"fill-pattern\") || (!part && has(target))) continue;", "continue;"],
+  ["a coloured bar is said beside a track's colour", "(!part && has(target))", "has(target)"],
   ["a class's fill-color is read", "key in own || lineStyleHas(doc, n, key)", "key in own"],
-  ["fill-pattern marks are left alone", "|| has(\"fill-pattern\") || has(target)) continue;", "|| has(target)) continue;"],
-  ["a class shared with polygons is left alone", "|| has(\"fill-pattern\") || has(target)) continue;", "|| has(\"fill-pattern\")) continue;"],
+  ["fill-pattern marks are left alone", "|| has(\"fill-pattern\") || (!part && has(target))) continue;", "|| has(target)) continue;"],
+  ["a class shared with polygons is left alone", "|| has(\"fill-pattern\") || (!part && has(target))) continue;", "|| has(\"fill-pattern\")) continue;"],
   ["a percent share keeps its decimals", "Math.round(parseFloat(v) * 100)", "parseInt(v, 10)"],
   ["the whole is 100.00%", "total > 10000 || (total === 10000 && gap)", "total > 100 || (total === 100 && gap)"],
   ["a shapes group with no size is refused", "if (empty.length) {", "if (false) {"],
