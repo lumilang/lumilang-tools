@@ -34,6 +34,7 @@ test("a choice that leaves the wiring alone does not refuse the file", () => {
   const r = imp(`${PINS}#ifdef FAST\n#define SPI_FREQUENCY 80000000\n#else\n#define SPI_FREQUENCY 40000000\n#endif\n`);
   assert.deepEqual(r.errors, []);
   assert.equal(r.board.panel.timing.freq_write_hz, 40e6);
+  assert.ok(r.warnings.some((w) => w.code === "header-choice" && /FAST/.test(w.message)));
 });
 
 test("LovyanGFX: classes chosen by a name the file does not set are not mixed", () => {

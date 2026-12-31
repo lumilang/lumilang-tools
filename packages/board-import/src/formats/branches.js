@@ -136,6 +136,10 @@ export function importBranches(text, chip, importOne) {
     const names = [...new Set(other.map((b) => b.names[b.names.length - 1]))];
     first.ok = false;
     first.errors.unshift({ code: "several-boards", message: `The file holds several boards with different pins, chosen by ${names.slice(0, 3).join(", ")}: it does not say which is yours.`, fix: "Paste only the part for your board." });
+    return first;
   }
+  const shape = ({ board: { panel: p } }) => JSON.stringify([p.width, p.height, p.timing, p.invert, p.rgb_order, p.rotation]);
+  const varies = shown.filter((b) => shape(b.result) !== shape(first));
+  if (varies.length) first.warnings.push({ code: "header-choice", message: `The header changes the size, timing or colours by ${[...new Set(varies.map((b) => b.names[b.names.length - 1]))].slice(0, 3).join(", ")}: its own default was read.`, fix: "Check the size, or paste only the part for your board." });
   return first;
 }

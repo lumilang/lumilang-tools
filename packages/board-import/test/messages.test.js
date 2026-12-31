@@ -21,6 +21,7 @@ function* inputs() {
   yield ["no env", "[env:x]\nbuild_flags = -D TFT_MOSI=1\n", { format: "openhasp", env: "y" }];
   yield ["esp8266", "#define TFT_CS PIN_D8\n#define TFT_MOSI 13\n#define ILI9341_DRIVER\n", {}];
   yield ["two boards", "#define ILI9341_DRIVER\n#define TFT_MOSI 13\n#ifdef A\n#define TFT_CS 5\n#else\n#define TFT_CS 15\n#endif\n", {}];
+  yield ["two speeds", "#define ILI9341_DRIVER\n#define TFT_MOSI 13\n#ifdef A\n#define TFT_WIDTH 5\n#endif\n", {}];
   yield ["qspi", "esp32:\n  variant: esp32s3\ndisplay:\n  - platform: qspi_dbi\n    model: RM67162\n", {}];
 }
 
@@ -38,6 +39,6 @@ test("every message meets MESSAGES.md", () => {
       codes.set(m.code, (codes.get(m.code) || 0) + 1);
     }
   }
-  for (const c of ["strap-pin", "chip-unknown", "pin-refused", "touch-unsupported", "env-choice", "ini-include", "parse", "no-header", "env-missing", "esp8266-pin", "several-boards", "bus-unsupported", "format-unknown"])
+  for (const c of ["strap-pin", "chip-unknown", "pin-refused", "touch-unsupported", "env-choice", "ini-include", "parse", "no-header", "env-missing", "esp8266-pin", "several-boards", "header-choice", "bus-unsupported", "format-unknown"])
     assert.ok(codes.has(c), `no input raises ${c}`);
 });
