@@ -26,6 +26,11 @@
       "license": "MIT",
       "changes": "unchanged"
     },
+    "openhasp/esp8266_st7735.ini": {
+      "source": "https://github.com/HASwitchPlate/openHASP/blob/ebf917a3e4ea5252cc4033d3fa8e0ef8d1382231/user_setups/esp8266/esp8266_st7735.ini",
+      "license": "MIT",
+      "changes": "an extract of its display and pin settings, without comments"
+    },
     "openhasp/esp32-terminal.ini": {
       "source": "https://github.com/HASwitchPlate/openHASP/blob/e896407c5ecc81299b90ab0e0e9ba0d41dddc1ba/user_setups/esp32s3/esp32-terminal.ini",
       "license": "MIT",

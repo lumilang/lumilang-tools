@@ -48,7 +48,7 @@ export function importEsphome(text, opts = {}) {
     const fs = /^(\d+)MB$/i.exec(esp.flash_size || "");
     if (fs) B.set("mcu.flash_mb", Number(fs[1]), "esp32.flash_size");
   } else if (y.esp8266 || y.rp2040 || y.libretiny || y.bk72xx || y.host) {
-    B.warn("not-esp32", "This config is not for an ESP32: the panel runs on ESP32 boards only.", "Import a config for an ESP32 board.");
+    B.otherChip = { esp8266: "ESP8266", rp2040: "RP2040", host: "host platform" }[["esp8266", "rp2040", "host"].find((k) => y[k])] || "LibreTiny chips";
   }
   if (y.psram) {
     const m = (y.psram || {}).mode;

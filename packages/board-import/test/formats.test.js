@@ -122,3 +122,24 @@ test("TFT_eSPI: commented-out alternatives are not read", () => {
   assert.equal(r.board.panel.controller, "ILI9341");
   assert.deepEqual(r.errors, []);
 });
+
+test("a file for another chip is refused: its GPIO numbers name other pads", () => {
+  const refusal = (r) => r.errors.filter((e) => e.code === "not-esp32").map((e) => e.message.split(",")[0]);
+  assert.deepEqual(refusal(imp("openhasp/esp8266_st7735.ini", { chip: "ESP32" })), ["This config is for the ESP8266"]);
+  const flags = "build_flags = -D ILI9341_DRIVER -D TFT_MOSI=13 -D TFT_SCLK=14 -D TFT_DC=2\n";
+  const pio = (head) => importBoard(`[env:a]\n${head}\n${flags}`, { format: "openhasp", chip: "ESP32" });
+  assert.deepEqual(refusal(pio("platform = espressif8266@4.2.1\nboard = huzzah")), ["This config is for the ESP8266"]);
+  assert.deepEqual(refusal(pio("platform = espressif32\nboard = esp32-c6-devkitc-1")), ["This config is for the ESP32-C6"]);
+  assert.equal(pio("platform = espressif32\nboard = lolin32").ok, true);
+  assert.deepEqual(refusal(importBoard("esp8266:\n  board: d1_mini\ndisplay:\n  - platform: ili9xxx\n    model: ILI9341\n")), ["This config is for the ESP8266"]);
+  assert.deepEqual(refusal(importBoard("esp32:\n  variant: esp32c6\ndisplay:\n  - platform: ili9xxx\n    model: ILI9341\n")), ["This config is for the ESP32-C6"]);
+});
+
+test("PlatformIO: the environment for the connected chip is read, and one for another family last", () => {
+  const env = (name, platform, dc, board = "x") => `[env:${name}]\nplatform = ${platform}\nboard = ${board}\nbuild_flags = -D ILI9341_DRIVER -D TFT_MOSI=13 -D TFT_SCLK=14 -D TFT_DC=${dc}\n`;
+  const r = importBoard(env("a", "espressif8266", 0) + env("b", "espressif32", 2), { format: "openhasp", chip: "ESP32" });
+  assert.equal(r.ok, true);
+  assert.equal(r.board.panel.pins.dc, 2);
+  const two = env("a", "espressif32", 2, "esp32dev") + env("b", "espressif32", 4, "esp32-s3-devkitc-1");
+  for (const [chip, dc] of [["ESP32", 2], ["ESP32-S3", 4]]) assert.equal(importBoard(two, { format: "openhasp", chip }).board.panel.pins.dc, dc, chip);
+});
