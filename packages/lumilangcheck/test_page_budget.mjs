@@ -45,6 +45,8 @@ const quoted = (value, hidden = "{page != 1}") => {
 want(quoted("1").length, 1, "a key sets the text \"1\" for a page number");
 want(JSON.stringify(quoted("1")[0]?.fix_ops), JSON.stringify([{ op: "replace", path: "/root/children/0/on/tap/set/page", value: 1 }]), "its fix writes the number");
 want(quoted(1).length, 0, "a number is what the page compares");
+want(quoted("007").length, 0, "a code with leading zeros is a text on purpose");
+want(quoted("1")[0]?.fix_safe ?? false, false, "its fix is offered, never made unasked");
 want(quoted("one").length, 0, "a word is a text on purpose");
 want(quoted("1", "{page != '1'}").length, 0, "a text compared with a text matches");
 want(quoted("-1", "{page == -1}").length, 1, "a negative number");
