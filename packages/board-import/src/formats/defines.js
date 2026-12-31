@@ -1,7 +1,7 @@
 // @req HW-40. The TFT_eSPI macro vocabulary (TFT_MOSI, TFT_DC, ILI9341_DRIVER...), which openHASP's build flags
 // and TFT_eSPI's User_Setup.h share. Input: name -> value, each with the source path it came from.
 import { hz, gpio, controllerName, touchByAddr } from "../board.js";
-import { tftEspiDefaults } from "../library-defaults.js";
+import { tftEspiDefaults, openhaspLovyanDefaults, OPENHASP_BOARDS, MV } from "../library-defaults.js";
 import { resolve } from "./constants.js";
 
 /** openHASP TOUCH_DRIVER codes (src/drv/touch/touch_driver.h). */
@@ -91,11 +91,16 @@ export function applyDefines(B, d, { openhasp = false } = {}) {
   const turn = openhasp && rot && /^[0-7]$/.test(rot.value) ? Number(rot.value) : 0;
   let turnApplied = false;
   if (bus === "spi" || bus === "i80" || !bus) {
-    const def = tftEspiDefaults(B.b.panel.controller, w, h, { rotation: turn, m5stack: d.has("M5STACK") });
+    // LGFX_USE_V1: openHASP drives the glass through LovyanGFX, whose tables are not TFT_eSPI's.
+    const lovyan = openhasp && get("LGFX_USE_V1") && get("LGFX_USE_V1").value !== "0";
+    const offset = lovyan ? take("TFT_OFFSET_ROTATION") : undefined;
+    const def = lovyan
+      ? openhaspLovyanDefaults(B.b.panel.controller, { rotation: turn, offset: offset && /^[0-7]$/.test(offset.value) ? Number(offset.value) : 0, board: OPENHASP_BOARDS.find((k) => get(k) && get(k).value !== "0") })
+      : tftEspiDefaults(B.b.panel.controller, w, h, { rotation: turn, m5stack: d.has("M5STACK") });
     if (def) {
       if (stated && def.order) B.set("panel.rgb_order", stated, order.path);
       else if (stated) B.unmapped(order.path, order.value, "this driver sends a fixed colour order");
-      const turned = !!(turn & 1) && def.mad !== undefined;
+      const turned = def.mad !== undefined && !!(lovyan ? def.mad & MV : turn & 1);
       if (turned && (w || h)) { B.set("panel.width", h || def.size[1], get("TFT_HEIGHT")?.path); B.set("panel.height", w || def.size[0], get("TFT_WIDTH")?.path); }
       // openHASP calls invertDisplay(INVERT_COLORS), 0 unless stated.
       // ILI9486_Init.h sends INVOFF on a parallel bus and for a Raspberry Pi type display, INVON on any other.

@@ -52,6 +52,26 @@ export function lovyanDefaults(panel) {
   return p ? { size: [p[0], p[1]], mad: p[2] || 0, invert: !!p[3] } : null;
 }
 
+/** LovyanGFX Panel_LCD: MADCTL per rotation 0-7. */
+const LOVYAN_TURNS = [0, MX | MV, MX | MY, MV | MY, MY, MV, MX, MV | MX | MY];
+/** The controllers openHASP drives through LovyanGFX (_init_panel) that turn by that table. */
+const OPENHASP_LOVYAN = new Set(["ILI9341", "ILI9342", "ILI9486", "ILI9488", "ST7789", "ST7796", "HX8357D", "GC9A01"]);
+/**
+ * openHASP with LGFX_USE_V1 (tft_driver_lovyangfx.cpp): LovyanGFX sets the glass up, not TFT_eSPI, and turns it the other way round.
+ * `offset`: TFT_OFFSET_ROTATION. A build for one board (`board`) turns by TFT_ROTATION twice, in the panel's settings and at the start.
+ * @returns {{size?: number[], mad?: number, bgr?: boolean, invert?: boolean, order?: boolean} | null}
+ */
+export function openhaspLovyanDefaults(controller, { rotation = 0, offset = 0, board = "" } = {}) {
+  const p = LOVYAN[controller];
+  if (!p) return null;
+  const base = board ? rotation : offset;
+  const turn = ((rotation + base) & 3) | ((rotation ^ base) & 4);
+  // The two boards after the first send a fixed colour order.
+  return { size: [p[0], p[1]], mad: OPENHASP_LOVYAN.has(controller) ? LOVYAN_TURNS[turn] : undefined, bgr: true, invert: false, order: !board || board === "ESP32_2432S028R" };
+}
+/** openHASP's boards with a LovyanGFX setup of their own that reads TFT_ROTATION. */
+export const OPENHASP_BOARDS = ["ESP32_2432S028R", "TTGO_T_HMI", "ESP32_2432S022C"];
+
 /** ESPHome ili9xxx models: the MADCTL their init table sets (ili9xxx_init.h). */
 export const ILI9XXX_MADCTL = {
   M5STACK: BGR, M5CORE: BGR, ILI9341: MX | BGR, ILI9342: MX | BGR, ILI9481: MV | BGR, ILI9486: MV | BGR, ILI9488: BGR, ILI9488_A: MV | BGR,

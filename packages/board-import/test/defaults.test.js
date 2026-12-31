@@ -86,6 +86,28 @@ test("openHASP: TFT_ROTATION 4-7 is the driver's mirrored table, with M5STACK's 
   assert.deepEqual(hasp("ILI9341_DRIVER", "M5STACK", "TFT_ROTATION=3").board.panel.rotation, { mirror_x: true, mirror_y: true });
 });
 
+test("openHASP with LGFX_USE_V1 takes LovyanGFX's orientation and colour order, not TFT_eSPI's", () => {
+  const v1 = (...more) => hasp("LGFX_USE_V1=1", ...more).board.panel;
+  assert.equal(v1("ILI9488_DRIVER").rotation, undefined);
+  assert.equal(v1("ILI9341_DRIVER").rotation, undefined);
+  assert.deepEqual(v1("ILI9341_DRIVER", "TFT_ROTATION=2").rotation, { mirror_x: true, mirror_y: true });
+  assert.deepEqual(v1("ILI9488_DRIVER", "TFT_ROTATION=6").rotation, { mirror_x: true });
+  const wide = v1("ILI9341_DRIVER", "TFT_WIDTH=240", "TFT_HEIGHT=320", "TFT_ROTATION=1");
+  assert.deepEqual([wide.width, wide.height, wide.rotation], [320, 240, { swap_xy: true, mirror_x: true }]);
+  assert.deepEqual(v1("ILI9341_DRIVER", "TFT_ROTATION=1", "TFT_OFFSET_ROTATION=1").rotation, { mirror_x: true, mirror_y: true });
+  assert.equal(v1("ST7789_DRIVER").rgb_order, "bgr");
+  assert.equal(v1("ILI9341_DRIVER", "TFT_RGB_ORDER=1").rgb_order, "rgb");
+  // ILI9481 flips by bits of its own: no default is claimed. LGFX_USE_V1=0 is TFT_eSPI again.
+  assert.equal(unmapped(hasp("LGFX_USE_V1=1", "ILI9481_DRIVER", "TFT_ROTATION=1")), true);
+  assert.deepEqual(hasp("LGFX_USE_V1=0", "ILI9488_DRIVER").board.panel.rotation, { mirror_x: true });
+});
+
+test("openHASP's own setup of the 2432S028R turns by TFT_ROTATION twice", () => {
+  const cyd = (...more) => hasp("LGFX_USE_V1=1", "ESP32_2432S028R=1", ...more).board.panel.rotation;
+  assert.equal(cyd("ILI9342_DRIVER", "TFT_ROTATION=4"), undefined);
+  assert.deepEqual(cyd("ILI9341_DRIVER", "TFT_ROTATION=1"), { mirror_x: true, mirror_y: true });
+});
+
 test("openHASP: a turn that is not applied is reported", () => {
   assert.equal(unmapped(hasp("ILI9481_DRIVER", "TFT_ROTATION=1")), true);
   assert.equal(unmapped(hasp("ILI9341_DRIVER", "TFT_ROTATION=9")), true);
