@@ -3,7 +3,7 @@ These fixtures are third-party copies under the MIT License; sources.json names 
 ESP32-Cheap-Yellow-Display (esphome/cyd-2432s028r.yaml, tft_espi/, lovyangfx/):
 Copyright (c) 2023 Brian Lough
 
-openHASP (openhasp/):
+openHASP (openhasp/, and the flags in src/openhasp-sections.js):
 Copyright (c) 2019-2024 Francis Van Roie
 Copyright (c) 2018-2019 Allen Derusha allen@derusha.org
 
