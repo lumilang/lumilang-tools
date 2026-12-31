@@ -100,6 +100,10 @@ export const MIPI_RGB = {
   },
 };
 
+/** mipi_spi models that cannot swap the axes in the controller: ESPHome turns their picture in software (`transforms` in mipi_spi/models). */
+export const MIPI_SPI_PARTIAL = new Set(["AXS15231", "JC3248W535", "WAVESHARE-ESP32-S3-TOUCH-LCD-3.49", "WAVESHARE-ESP32-S3-TOUCH-LCD-3.5B", "CO5300",
+  "WAVESHARE-ESP32-S3-TOUCH-AMOLED-1.64", "WAVESHARE-ESP32-S3-TOUCH-AMOLED-1.75", "WAVESHARE-ESP32-S3-TOUCH-AMOLED-2.16", "ES3C35P", "ES3C35P-NS",
+  "PICO-RESTOUCH-LCD-3.5", "SPD2010", "WAVESHARE-ESP32-S3-TOUCH-LCD-1.46", "SEEED-SENSECAP-WATCHER"]);
 /** ESPHome mipi_spi models (components/mipi_spi/models): [MADCTL, invert_colors, width, height]; 0 size: none stated. */
 export const MIPI_SPI = {
   "ADAFRUIT-FUNHOUSE": [0xc8, 1, 240, 240],

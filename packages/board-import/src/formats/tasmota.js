@@ -96,7 +96,7 @@ export function importTasmota(text, opts = {}) {
   const off = iface === "SPI" && Number(bpp) !== 1 && sec("i")?.args[0];
   if (off && /^2[01]$/.test(off)) { B.set("panel.invert", off === "21", ":i"); B.uncertain("panel.invert", "what Tasmota sends at the start while DisplayInvert is 0"); }
   else if ((iface === "SPI" || iface === "PAR") && Number(bpp) !== 1) B.libraryDefaults({ invert: false }, "Tasmota");
-  // :r is the rotation at the start; its section holds the MADCTL byte. An odd one draws across the glass.
+  // :r is the rotation at the start; its section holds the MADCTL byte. :H states the size at rotation 0, whatever its byte turns, so only an odd rotation swaps it.
   const r = sec("r"), turn = r && /^[0-3]$/.test(r.args[0]) ? r.args[0] : "0";
   const r0 = sec(turn);
   if (r0 && iface !== "RGB") {
@@ -105,7 +105,7 @@ export function importTasmota(text, opts = {}) {
     if (Object.keys(rot).length) B.set("panel.rotation", rot, `:${turn}`);
     B.set("panel.rgb_order", mad & 0x08 ? "bgr" : "rgb", `:${turn}`);
     B.uncertain("panel.rotation", `from rotation ${turn}'s MADCTL bits; controllers differ in what MX/MY mean`);
-    if (rot.swap_xy) { B.set("panel.width", Number(h), path("height")); B.set("panel.height", Number(w), path("width")); }
+    if (Number(turn) & 1) { B.set("panel.width", Number(h), path("height")); B.set("panel.height", Number(w), path("width")); }
   }
   if (r && r0 && iface !== "RGB" && r.args[0] === turn) B.mapped(":r");
   else if (r) B.unmapped(":r", r.args[0], "a start-up rotation; the orientation is chosen on the page");

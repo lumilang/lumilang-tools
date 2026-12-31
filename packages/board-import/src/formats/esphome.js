@@ -3,7 +3,7 @@
 import { parseDocument } from "yaml";
 import { Builder, controllerName, gpio, hz, touchByAddr } from "../board.js";
 import { PRESETS } from "../esphome-presets.js";
-import { BGR, ILI9341_OLD, ILI9XXX_INVERTED, ILI9XXX_MADCTL, MIPI_RGB, MIPI_SPI, MX, MY, ST7789V } from "../library-defaults.js";
+import { BGR, ILI9341_OLD, ILI9XXX_INVERTED, ILI9XXX_MADCTL, MIPI_RGB, MIPI_SPI, MIPI_SPI_PARTIAL, MX, MY, ST7789V } from "../library-defaults.js";
 
 export function detect(text) {
   return /^(esphome|esp32|display|touchscreen|substitutions):/m.test(text);
@@ -139,7 +139,8 @@ function mapDisplay(B, stated, dp, spis) {
     const rot = Object.fromEntries(["swap_xy", "mirror_x", "mirror_y"].filter((k) => tr[k]).map((k) => [k, true]));
     if (Object.keys(rot).length) B.set("panel.rotation", rot, at("transform")); else { B.from["panel.rotation"] = at("transform"); B.mapped(at("transform")); }
   }
-  if (d.rotation !== undefined) B.unmapped(at("rotation"), d.rotation, "a software rotation; the orientation is chosen on the page");
+  if (d.rotation !== undefined && p === "mipi_spi") { if (String(d.rotation) !== "0") B.uncertain("panel.rotation", "ESPHome turns this screen by `rotation`"); }   // turnMipi
+  else if (d.rotation !== undefined) B.unmapped(at("rotation"), d.rotation, "a software rotation; the orientation is chosen on the page");
   if (d.init_sequence) B.unmapped(at("init_sequence"), `${list(d.init_sequence).length} entries`, "an init sequence; board files carry none");
   for (const k of ["lambda", "pages", "update_interval", "auto_clear_enabled", "id", "show_test_card", "color_palette", "draw_rounding", "byte_order", "pixel_mode", "buffer_size"]) if (d[k] !== undefined) B.ignore(at(k));
 
@@ -198,6 +199,7 @@ function mapDisplay(B, stated, dp, spis) {
     if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
     if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
     modelDefaults(B, p, model, d);
+    if (p === "mipi_spi" && d.rotation !== undefined) turnMipi(B, d, model, at);
     if (d.spi_mode !== undefined) B.ignore(at("spi_mode"));
     return;
   }
@@ -225,6 +227,7 @@ function mapDisplay(B, stated, dp, spis) {
     if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
     if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
     modelDefaults(B, p, model, d);
+    if (p === "mipi_spi" && d.rotation !== undefined) turnMipi(B, d, model, at);
     if (p === "waveshare_epaper") {
       B.set("panel.model", model, at("model"));
       B.uncertain("panel.controller", `waveshare_epaper model ${model}: the controller IC is not named in the config`);
@@ -258,6 +261,24 @@ function modelDefaults(B, p, model, d) {
   const library = `ESPHome ${p === "st7789v" ? p : `${p} ${name}`}`;
   B.libraryDefaults({ mad: d.transform && typeof d.transform === "object" ? undefined : mad, bgr: !!(mad & BGR),
     invert: invert === undefined ? undefined : !!invert, size: w ? [w, h] : undefined }, library);
+}
+
+/**
+ * mipi_spi turns in the controller where the model has all three transforms (mipi_spi.h, reset_params_): 90 flips MX and MV, 180 MX and MY, 270 MY and MV.
+ * The dimensions are those before the turn.
+ */
+function turnMipi(B, d, model, at) {
+  const angle = /^(0|90|180|270)\s*(?:\u00b0|deg)?$/.exec(String(d.rotation).trim())?.[1], p = B.b.panel;
+  if (angle === "0") { B.mapped(at("rotation")); return; }
+  if (!angle || d.transform === "disabled" || MIPI_SPI_PARTIAL.has(modelKey(model)) || !(modelKey(model) in MIPI_SPI || modelKey(model) === "CUSTOM")) {
+    B.unmapped(at("rotation"), d.rotation, "a turn this importer does not apply; the orientation is chosen on the page");
+    return;
+  }
+  const r = p.rotation || {}, flip = { 90: ["swap_xy", "mirror_x"], 180: ["mirror_x", "mirror_y"], 270: ["swap_xy", "mirror_y"] }[angle];
+  const now = Object.fromEntries(["swap_xy", "mirror_x", "mirror_y"].filter((k) => !!r[k] !== flip.includes(k)).map((k) => [k, true]));
+  B.set("panel.rotation", now, at("rotation"));
+  if (!Object.keys(now).length) delete p.rotation;
+  if (angle !== "180" && p.width && p.height) { const [w, h] = [p.width, p.height]; B.set("panel.width", h, B.from["panel.height"]); B.set("panel.height", w, B.from["panel.width"]); }
 }
 
 /** The backlight: a light whose output names a ledc/gpio output with a pin. */

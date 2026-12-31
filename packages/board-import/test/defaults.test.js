@@ -282,3 +282,33 @@ test("ESPHome: a file from before invert_colors was required gets what its model
   assert.deepEqual(got(old("ili9xxx", "M5CORE")), ["bgr", true, true]);
   assert.equal(old("ili9xxx", "ILI9488").board.panel.invert, undefined);   // the versions disagree
 });
+
+test("Tasmota: :H is the size at rotation 0 whatever its byte turns, and only an odd :r swaps it", () => {
+  const size = (...lines) => { const p = importBoard([":H,ST7796,480,320,16,SPI,3,10,12,13,11,14,1,*,40", ...lines, "#"].join("\n"), { chip: "ESP32-S3" }).board.panel; return [p.width, p.height, !!p.rotation?.swap_xy]; };
+  const at = [":0,28,00,00,00", ":1,88,00,00,00", ":2,E8,00,00,00"];
+  assert.deepEqual(size(...at), [480, 320, true]);
+  assert.deepEqual(size(...at, ":r,1"), [320, 480, false]);
+  assert.deepEqual(size(...at, ":r,2"), [480, 320, true]);
+});
+
+test("ESPHome: mipi_spi turns in the controller, from the size and mirroring before the turn", () => {
+  const at = (rotation, more = "", model = "ST7789V") => preset(model, "cs_pin: 12", "dc_pin: 6", "invert_colors: true", "dimensions: {width: 135, height: 240}", `rotation: ${rotation}`, more);
+  const got = (r) => [r.board.panel.width, r.board.panel.height, r.board.panel.rotation];
+  assert.deepEqual(got(at(90)), [240, 135, { swap_xy: true, mirror_x: true }]);
+  assert.deepEqual(got(at("180\u00b0")), [135, 240, { mirror_x: true, mirror_y: true }]);
+  assert.deepEqual(got(at(270)), [240, 135, { swap_xy: true, mirror_y: true }]);
+  assert.deepEqual(got(at(0)), [135, 240, undefined]);
+  assert.deepEqual(got(at(90, "transform: {swap_xy: true, mirror_x: true, mirror_y: false}")), [240, 135, undefined]);
+  assert.ok(unsure(at(90), "panel.rotation"));
+  // Turned in software, or by a value that cannot be read: reported, and the orientation marked.
+  for (const r of [at(90, "transform: disabled"), at("${turn}"), at(90, "", "PICO-RESTOUCH-LCD-3.5")]) {
+    assert.deepEqual([r.board.panel.width, unsure(r, "panel.rotation"), r.unmapped.some((u) => /\.rotation$/.test(u.path))], [135, true, true]);
+  }
+});
+
+test("PlatformIO: the last inversion command of the file's own init list counts", () => {
+  const board = (cmds) => importBoard(JSON.stringify({ build: { mcu: "esp32", extra_flags: ["'-D DISPLAY_ILI9341_SPI'", "'-D DISPLAY_WIDTH=240'", "'-D DISPLAY_HEIGHT=320'", `'-D ILI9341_DEV_CONFIG_VENDOR_CONFIG={${cmds}}'`] } }), { format: "platformio" });
+  assert.equal(board("{.cmd=0xF7,.data={0x20}},{.cmd=0x21}").board.panel.invert, true);
+  assert.equal(board("{.cmd=0x21},{.cmd=0x20}").board.panel.invert, false);
+  assert.equal(board("{.cmd=0xF7,.data={0x21}}").board.panel.invert, false);
+});

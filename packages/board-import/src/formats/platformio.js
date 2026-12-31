@@ -15,6 +15,9 @@ export function extraFlags(flags) {
   return out;
 }
 
+/** Whether the init list a board file hands the driver leaves the screen inverted: the last of INVOFF (0x20) and INVON (0x21) counts. */
+const vendorInverts = (text) => /0x21/i.test([...text.matchAll(/\.cmd\s*=\s*(0x2[01])\b/gi)].at(-1)?.[1] || "");
+
 /** @param {string} text @param {import("../index.js").ImportOptions} [opts] */
 export function importPlatformIo(text, opts = {}) {
   const B = new Builder("platformio", opts);
@@ -53,6 +56,7 @@ export function importPlatformIo(text, opts = {}) {
   if (bl) B.pin("panel.pins.backlight", bl.value, bl.path);
   if (get("DISPLAY_BCKL_HIGH")) B.set("panel.pins.backlight_active", "high", "build.extra_flags.DISPLAY_BCKL_HIGH");
   if (get("DISPLAY_IPS")) B.set("panel.invert", true, "build.extra_flags.DISPLAY_IPS");
+  else if (vendorInverts(text)) { B.set("panel.invert", true, "build.extra_flags.VENDOR_CONFIG"); B.uncertain("panel.invert", "INVON (0x21) in the file's own init list"); }
   else if (["SPI", "I80", "QSPI"].includes(bus)) B.libraryDefaults({ invert: false }, "esp32-smartdisplay");   // it inverts on DISPLAY_IPS alone
   const rot = {};
   for (const [k, f] of [["DISPLAY_SWAP_XY", "swap_xy"], ["DISPLAY_MIRROR_X", "mirror_x"], ["DISPLAY_MIRROR_Y", "mirror_y"]]) {
