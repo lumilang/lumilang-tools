@@ -97,6 +97,8 @@ function mapDisplay(B, d, dp, spis) {
     B.unmapped(at("model"), model, "a board preset: its pins live in ESPHome's model table, not in this file");
     B.hint.model ??= model;
   }
+  if (model && (preset || ILI_BOARD[model.toUpperCase()] || POWER_CHIP.has(model.toUpperCase()))) B.hint.model ??= model;
+  if (d.enable_pin !== undefined || preset?.enable) B.enable = true;
 
   const dim = d.dimensions;
   if (dim && typeof dim === "object") {
@@ -178,12 +180,11 @@ function mapDisplay(B, d, dp, spis) {
     if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
     if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
     modelDefaults(B, p, model, d);
-    if (d.enable_pin !== undefined || preset?.enable) B.enable = true;
     if (d.spi_mode !== undefined) B.ignore(at("spi_mode"));
     return;
   }
   if (mode !== "single") {
-    B.set("panel.interface", mode, at("bus_mode"));
+    B.set("panel.interface", mode === "octal" ? "i80" : "qspi", at(d.bus_mode ? "bus_mode" : "model"));
     B.unmapped(at("platform"), p, `a display on ${mode} SPI, which this importer does not map`);
     return;
   }
