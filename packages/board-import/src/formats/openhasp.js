@@ -1,24 +1,26 @@
 // @req HW-40. openHASP's user_setups/*.ini: a PlatformIO environment whose build_flags carry TFT_eSPI-style macros.
 import { Builder, chipName, otherChip } from "../board.js";
 import { applyDefines } from "./defines.js";
+import { OPENHASP_SECTIONS } from "../openhasp-sections.js";
 
 export function detect(text) {
   return /^\s*\[(env:)?[^\]]+\]/m.test(text) && /^\s*-D\s*(TFT_|TOUCH_DRIVER|HASP_)/m.test(text);
 }
 
-/** PlatformIO INI → {section: {key: value}}; indented lines continue the previous key; ; starts a comment. */
+/** PlatformIO INI → {section: {key: value}}; a line indented deeper than the last key continues it; ; starts a comment. */
 export function parseIni(text) {
   /** @type {Record<string, Record<string, string>>} */
   const out = {};
-  let sec = null, key = null;
+  let sec = null, key = null, at = 0;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/(^|\s);.*$/, "").replace(/\s+$/, "");
     if (!line.trim()) continue;
     const s = /^\[([^\]]+)\]$/.exec(line.trim());
     if (s && !/^\s/.test(raw)) { sec = s[1]; out[sec] ??= {}; key = null; continue; }
     if (!sec) continue;
-    const kv = /^([\w.\-]+)\s*=\s*(.*)$/.exec(line);
-    if (kv && !/^\s/.test(line)) { key = kv[1]; out[sec][key] = kv[2]; continue; }
+    const indent = line.length - line.trimStart().length;
+    const kv = /^([\w.\-]+)\s*=\s*(.*)$/.exec(line.trimStart());
+    if (kv && (key === null || indent <= at)) { key = kv[1]; at = indent; out[sec][key] = kv[2]; continue; }
     if (key) out[sec][key] += "\n" + line.trim();
   }
   return out;
@@ -41,8 +43,10 @@ export function importOpenHasp(text, opts = {}) {
   // What an environment neither states nor extends comes from the shared [env] section.
   const lookup = (s, k) => { for (const c of [...chain(s), "env"]) if (ini[c]?.[k] !== undefined) return ini[c][k]; return undefined; };
   const missing = new Set();
+  // Only openHASP's own setups build on these sections; another project's ${lcd.x} is another text.
+  const isOpenHasp = /-D\s*HASP_|\barduino_esp32\w*_v\d|\$\{esp32\w*\.(no_)?ps_ram\}/.test(text);
   const expand = (v, depth = 0) => v.replace(/\$\{([\w\-:]+)\.([\w.\-]+)\}/g, (_, s, k) => {
-    const got = ini[s] ? lookup(s, k) : undefined;
+    const got = (ini[s] ? lookup(s, k) : undefined) ?? (isOpenHasp ? OPENHASP_SECTIONS[`${s}.${k}`] : undefined);
     if (got === undefined || depth > 8) { missing.add(`${s}.${k}`); return ""; }
     return expand(got, depth + 1);
   });
