@@ -116,7 +116,7 @@ function read(lines, known, given) {
       const off = stack.findIndex((s) => !s.on), around = (off < 0 ? stack : stack.slice(0, off + 1)).map((s) => s.rests).filter(Boolean);
       const by = off >= 0 && !stack[off].rests ? undefined : around.find((x) => !x.own) || around[0];
       if (by && (!by.own || !carried.has(name) || carried.get(name).own)) carried.set(name, by);
-      else if (!stack.some((s) => s.rests) && live()) carried.delete(name);
+      else if (!stack.some((s) => s.rests) && live() && !defaults.has(name)) carried.delete(name);
       if (!live()) continue;
       if (word === "define") own.set(name, /^\w+\(/.test(rest) ? "" : rest.slice(name.length).trim());
       else if (word === "undef") own.delete(name);
