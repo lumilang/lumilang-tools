@@ -21,6 +21,7 @@ export { sha256 } from "./sha256.js";
  * @property {boolean} [uartConsole]  the console runs over a UART bridge, so native-USB pins may be driven
  * @property {string} [id]  the board id to write; else one is made from the source's name
  * @property {string} [env]  openHASP: which [env:...] to import
+ * @property {boolean} [startUp]  the caller can send a screen's start-up table from the board service: the screen is accepted and `board.panel.start_up` names its table
  * @property {number} [display]  ESPHome: which display: entry to import
  */
 

@@ -27,6 +27,10 @@ const ILI_SIZE = { ILI9341: [240, 320], ILI9342: [320, 240], ILI9481: [320, 480]
 const ILI_BOARD = { M5STACK: "ILI9342", M5CORE: "ILI9342", S3BOX: "ILI9342", S3BOX_LITE: "ST7789" };
 /** qspi_dbi models that name a board: the controller whose setup commands ESPHome sends them. */
 const QSPI_BOARD = { JC4832W535: "AXS15231" };
+/** mipi_spi models whose start-up commands are, step for step, a table the board service holds (lumilang-boards, start-up/). ESPHome users set such a
+ * model for other boards with the same screen too: it names the screen's start, never the board, so every pin stays the file's own.
+ * @type {Record<string, { chip: string, table: string }>} */
+const START_UP = { JC3636W518V2: { chip: "ST77916", table: "st77916_rev2" } };
 /** Controllers ESPHome's mipi_spi drives over four data lines unless the config says otherwise. */
 const QUAD_CHIPS = /^(AXS15231|CO5300|SPD2010|ST77916)/i;
 /** Presets of boards whose screen a power chip supplies, which this import cannot set up. */
@@ -131,7 +135,9 @@ function mapDisplay(B, written, dp, spis) {
     if (stated[k] === undefined) B.uncertain(where, `not stated; ESPHome's ${String(stated.model).toUpperCase()} board preset`);
   const model = d.model ? String(d.model) : null;
   const preset = p === "mipi_spi" && model ? PRESETS[model.toUpperCase()] : null;
-  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "qspi_dbi" && QSPI_BOARD[model?.toUpperCase()] ? QSPI_BOARD[model.toUpperCase()] : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? wired?.chip || (CHIP_NAME.test(model || "") ? model : null) : p === "st7735" ? "ST7735" : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
+  const started = p === "mipi_spi" && B.opts.startUp && !d.init_sequence ? START_UP[model?.toUpperCase()] : null;
+  if (started) B.startUp = started.table;
+  const ctrl = started ? started.chip : p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "qspi_dbi" && QSPI_BOARD[model?.toUpperCase()] ? QSPI_BOARD[model.toUpperCase()] : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? wired?.chip || (CHIP_NAME.test(model || "") ? model : null) : p === "st7735" ? "ST7735" : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
   if (ctrl) B.set("panel.controller", controllerName(ctrl), at(p === "ili9xxx" || p === "mipi_rgb" ? "model" : "platform"));
   if (model && POWER_CHIP.has(model.toUpperCase())) B.supply = model;
   if (p === "mipi_rgb" && /^custom$/i.test(model || "") && list(d.init_sequence).length) B.ownSteps = true;

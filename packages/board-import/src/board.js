@@ -120,6 +120,8 @@ export class Builder {
     this.supply = null;
     /** ESPHome's name of a board whose screen its own table sets up, where this import does not know what that does. @type {string|null} */
     this.preset = null;
+    /** The start-up table the board service holds for this screen, by name. @type {string|null} */
+    this.startUp = null;
     /** Set when the file starts an RGB screen with steps of its own and names no chip. */
     this.ownSteps = false;
     /** Set when the screen has an enable pin, which board files do not carry. */
@@ -246,7 +248,8 @@ export class Builder {
         if (!["cs", "sck", "mosi"].every((k) => typeof s[k] === "number")) err("init-bus-missing", "The ST7701's setup bus pins are incomplete: it shows nothing until set up.", "Add its cs, sck and mosi pins.");
       }
       const driver = driverFor(p.controller, p.interface);
-      if (driver.how === "refused") err("controller-unsupported", driver.buses ? `The panel firmware drives the ${p.controller} on another bus than ${p.interface}: this screen would stay dark.`
+      if (this.startUp && this.chip === "ESP32-S3") p.start_up = this.startUp;   // only the ESP32-S3's experimental image takes a table (HW-288)
+      else if (driver.how === "refused") err("controller-unsupported", driver.buses ? `The panel firmware drives the ${p.controller} on another bus than ${p.interface}: this screen would stay dark.`
         : `The panel firmware has no ${p.controller} driver: this screen would stay dark.`, "Check the controller name against the board.", p.controller);
       else if (p.controller && driver.how === "ili9341")
         this.warn("controller-unsupported", `The panel firmware has no ${p.controller} driver: it would start an ILI9341 driver instead.`, "Check the controller name against the board.");
