@@ -24,4 +24,23 @@ assert.deepEqual(refused(fixed), [], "the fixed document passes");
 
 const taken = refused(dial({ w: "{turn}", width_value: "{turn}" }, "{w}"))[0];
 assert.equal(taken.data.to, "width_value_", "a name the group already binds is not taken");
+
+/* A state key named like a word of the language: the message says to rename the key, and a silent one is named. */
+const page = (...children) => ({ lumilang: 1, id: "s", root: { type: "box", width: "fill", height: "fill", children } });
+const label = (text) => ({ type: "label", at: [50, 50], font: "title", text });
+const said = (node, state) => check(page(node), { state }).filter((f) => f.severity !== "info" && /Rename the state key/.test(f.fix));
+
+for (const word of ["i", "total", "tick", "progress", "mm", "pct", "vw", "vh"]) {
+  const [finding] = said(label(`{${word} + 1}`), { [word]: 62 });
+  assert.equal(finding?.severity, "error", word);
+  assert.match(finding.message, new RegExp(`the state's '${word}' is not read here`));
+  assert.match(finding.fix, new RegExp(`'${word}_value'`));
+  assert.deepEqual(said(label(`{${word} + 1}`), {}), [], `${word}: without such a key the old advice stands`);
+}
+const drawing = (node) => ({ type: "shapes", at: [50, 50], width: 200, height: 200, children: [node] });
+const hand = (rotate) => drawing({ type: "line", points: [[50, 50], [50, 10]], rotate, "stroke-color": "#ffffff", "stroke-width": 4 });
+assert.match(said(hand("{h * 30}"), { h: 3 })[0].message, /state 'h' has the name of the drawing's height/);
+assert.deepEqual(said(hand("{hour * 30}"), { hour: 3 }), []);
+assert.deepEqual(said(hand("{min(w, h)}"), { h: 3 }), [], "with the width beside it, `h` is the size");
+assert.deepEqual(said(label("{h + 1}"), { h: 3 }), [], "outside a drawing `h` is the state's");
 console.log("test_shapes_size_names: ok");
