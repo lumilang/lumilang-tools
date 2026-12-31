@@ -33,7 +33,11 @@ export function applyDefines(B, d, { openhasp = false } = {}) {
   // The controller: <NAME>_DRIVER, the way both projects select it.
   for (const [k, e] of d) {
     const m = /^(\w+?)_DRIVER$/.exec(k);
-    if (m && k !== "TOUCH_DRIVER" && e.value !== "0") { used.add(k); B.set("panel.controller", controllerName(m[1]), e.path); }
+    if (m && k !== "TOUCH_DRIVER" && e.value !== "0") {
+      used.add(k);
+      // RPI_DRIVER says how the display is wired, not its controller; RPI_ILI9486_DRIVER says both.
+      if (k !== "RPI_DRIVER") B.set("panel.controller", controllerName(m[1].replace(/^RPI_/, "")), e.path);
+    }
   }
   const isRgb = get("TFT_DE") || get("TFT_PCLK") || get("TFT_HSYNC");
   const isI80 = !isRgb && (get("TFT_WR") || get("TFT_D0") || get("TFT_PARALLEL_8_BIT") || get("TFT_PARALLEL_16_BIT"));
@@ -93,8 +97,10 @@ export function applyDefines(B, d, { openhasp = false } = {}) {
       else if (stated) B.unmapped(order.path, order.value, "this driver sends a fixed colour order");
       const turned = !!(turn & 1) && def.mad !== undefined;
       if (turned && (w || h)) { B.set("panel.width", h || def.size[1], get("TFT_HEIGHT")?.path); B.set("panel.height", w || def.size[0], get("TFT_WIDTH")?.path); }
-      // openHASP calls invertDisplay(INVERT_COLORS), 0 unless stated; a parallel ILI9486 is sent INVOFF.
-      const invert = openhasp ? false : bus === "i80" && B.b.panel.controller === "ILI9486" ? false : def.invert;
+      // openHASP calls invertDisplay(INVERT_COLORS), 0 unless stated.
+      // ILI9486_Init.h sends INVOFF on a parallel bus and for a Raspberry Pi type display, INVON on any other.
+      const rpi = ["RPI_DISPLAY_TYPE", "RPI_DRIVER", "RPI_ILI9486_DRIVER"].some((k) => get(k));
+      const invert = openhasp ? false : B.b.panel.controller === "ILI9486" && (bus === "i80" || rpi) ? false : def.invert;
       B.libraryDefaults({ mad: def.mad, bgr: def.bgr, invert, size: def.size }, openhasp ? "openHASP" : "TFT_eSPI", { turned });
       turnApplied = !!rot && openhasp && def.mad !== undefined && /^[0-7]$/.test(rot.value);
       if (turnApplied) B.mapped(rot.path);

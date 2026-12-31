@@ -115,3 +115,12 @@ test("LovyanGFX: a touch's offset_rotation does not turn the panel", () => {
 { auto cfg = _t.config(); cfg.pin_cs = 33; cfg.offset_rotation = 2; _t.config(cfg); }`, { chip: "ESP32" });
   assert.deepEqual(r.board.panel.rotation, { mirror_x: true });
 });
+
+test("TFT_eSPI: a Raspberry Pi type ILI9486 is read as an ILI9486 and not inverted, another SPI one is", () => {
+  const got = (...lines) => { const p = tft(...lines); return [p.controller, p.invert]; };
+  assert.deepEqual(got("#define ILI9486_DRIVER"), ["ILI9486", true]);
+  assert.deepEqual(got("#define ILI9486_DRIVER", "#define RPI_DISPLAY_TYPE"), ["ILI9486", false]);
+  assert.deepEqual(got("#define RPI_DRIVER", "#define ILI9486_DRIVER"), ["ILI9486", false]);
+  assert.deepEqual(got("#define ILI9486_DRIVER", "#define RPI_DRIVER"), ["ILI9486", false]);
+  assert.deepEqual(got("#define RPI_ILI9486_DRIVER"), ["ILI9486", false]);
+});
