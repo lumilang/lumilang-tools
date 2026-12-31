@@ -478,3 +478,11 @@ test("every (bus, controller) of the corpus has an answer, and the corpus's own 
 test("blSlot is the schema's slot of the backlight in `sig`, one table for the ranker and the service (HW-154)", () => {
   assert.deepEqual(["spi", "rgb", "qspi", "dsi", "i80", "unknown"].map(br.blSlot), [6, 4, 7, 1, 5, 5]);
 });
+
+test("a classic ESP32's input-only pins are never measured, so a touch interrupt on one does not rule its board out", () => {
+  const id = "a_classic_board";
+  const file = { ...corpus.boards.find((b) => b.sig), id, chip: "ESP32", touch: [18, 19, 37, -1] };
+  const pins = Array.from({ length: 40 }, (_, gpio) => `${gpio}=${gpio >= 34 || (gpio >= 6 && gpio <= 11) ? "R--" : "F10"}`).join(" ");
+  const ranked = br.rankPinMaps(br.inventoryFromRecord({ chip: "ESP32", pins }), { ...corpus, boards: [file] });
+  assert.deepEqual(ranked.ruled_out.filter((r) => r.id === id && r.by === "touch_pins"), []);
+});

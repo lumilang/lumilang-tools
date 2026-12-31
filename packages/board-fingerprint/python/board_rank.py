@@ -383,7 +383,7 @@ def _stated_pair_answered(scans, board_file):
 
 
 def _unmeasured_touch_pin(inventory, touch):
-    return next((pin for pin in (touch or []) if pin >= 0 and _counts_against(inventory, pin, _state(inventory, pin))), None)
+    return next((pin for pin in (touch or []) if pin >= 0 and not (inventory.get("chip") == "ESP32" and pin >= 34) and _counts_against(inventory, pin, _state(inventory, pin))), None)
 
 
 MEASURED_ASPECTS = ("touch_pins", "i2c", "pins", "strap")
