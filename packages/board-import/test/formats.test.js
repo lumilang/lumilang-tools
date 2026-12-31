@@ -159,7 +159,7 @@ test("PlatformIO: the environment for the connected chip is read, and one for an
   for (const [chip, dc] of [["ESP32", 2], ["ESP32-S3", 4]]) assert.equal(importBoard(two, { format: "openhasp", chip }).board.panel.pins.dc, dc, chip);
 });
 
-test("openHASP: the shared display sections a setup names are read, and its own flags win", () => {
+test("openHASP: the shared display sections a setup names are read, and a later flag wins", () => {
   const own = (head, flags) => importBoard(`[env:a]\nextends = ${head}\nboard = esp32dev\nbuild_flags =\n  ${flags.join("\n  ")}\n`, { format: "openhasp", chip: "ESP32" });
   const flags = ["${esp32.vspi}", "${lcd.ili9341}", "${touch.xpt2046}", "-D TFT_DC=2", "-D TFT_CS=5", "-D TOUCH_CS=21"];
   const r = own("arduino_esp32_v2, flash_4mb", [...flags, "-D SPI_FREQUENCY=20000000"]);

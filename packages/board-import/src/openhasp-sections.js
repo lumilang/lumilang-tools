@@ -1,6 +1,7 @@
 // @req HW-40. The shared sections of openHASP's own project files that a user_setups/*.ini names but does not hold:
 // their display and touch flags, from user_setups/lcd_config.ini, esp32/_esp32.ini and esp32s2/_esp32s2.ini.
-// openHASP@ebf917a3e4 (MIT, Copyright (c) 2019-2024 Francis Van Roie).
+// openHASP@ebf917a3e4 (MIT, Copyright (c) 2019-2024 Francis Van Roie, Copyright (c) 2018-2019 Allen Derusha);
+// the licence text is in test/fixtures/NOTICE.
 
 /** @type {Record<string, string>} "section.key" → build flags */
 export const OPENHASP_SECTIONS = {
