@@ -110,7 +110,7 @@ export class Builder {
 
   setChip(name, path) {
     const c = chipName(name);
-    if (!c && otherChip(name)) this.otherChip = otherChip(name);
+    if (otherChip(name)) this.otherChip = otherChip(name);
     if (!c) { this.unmapped(path, name, "not a chip this importer knows"); return; }
     this.chip = c;
     this.chipFrom = path;
@@ -300,8 +300,9 @@ function sharedOk(a, b) {
 export function chipName(s) {
   if (!s) return null;
   const t = String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
-  for (const [k, v] of [["esp32s3", "ESP32-S3"], ["esp32s2", "ESP32-S2"], ["esp32c3", "ESP32-C3"], ["esp32p4", "ESP32-P4"]]) if (t.includes(k)) return v;
+  if (t.includes("esp32s2")) return "ESP32-S2";
   if (otherChip(s)) return null;
+  for (const [k, v] of [["esp32s3", "ESP32-S3"], ["esp32c3", "ESP32-C3"], ["esp32p4", "ESP32-P4"]]) if (t.includes(k)) return v;
   if (t.startsWith("esp32") || t === "esp32dev") return "ESP32";
   return null;
 }
@@ -309,7 +310,7 @@ export function chipName(s) {
 /** The chip a name says when the panel firmware has no build for it, else null: esp32-c6-devkitc-1 → "ESP32-C6". */
 export function otherChip(s) {
   const t = String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const c = /esp32(c2|c5|c61|c6|h2|h4)/.exec(t);
+  const c = /esp32(s2|s31|c2|c5|c61|c6|h2|h4)/.exec(t);
   if (c) return `ESP32-${c[1].toUpperCase()}`;
   return /esp8266|esp8285/.test(t) ? "ESP8266" : /rp2040/.test(t) ? "RP2040" : /rp2350/.test(t) ? "RP2350" : null;
 }

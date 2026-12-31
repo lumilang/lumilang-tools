@@ -22,7 +22,10 @@ export function importPlatformIo(text, opts = {}) {
   try { j = JSON.parse(text); } catch (e) { B.warn("parse", "The file is not valid JSON: nothing could be read.", "Paste the whole board JSON file."); return B.finish(text); }
   if (j.name) B.hint.name = String(j.name);
   if (j.vendor) B.hint.vendor = String(j.vendor);
-  if (j.build?.mcu) B.setChip(j.build.mcu, "build.mcu");
+  if (j.build?.mcu) {
+    B.setChip(j.build.mcu, "build.mcu");
+    if (!/^esp32/i.test(j.build.mcu)) B.otherChip ??= String(j.build.mcu).toUpperCase();
+  }
   const fs = /^(\d+)MB$/.exec(j.upload?.flash_size || "");
   if (fs) B.set("mcu.flash_mb", Number(fs[1]), "upload.flash_size");
   const mem = j.build?.arduino?.memory_type;

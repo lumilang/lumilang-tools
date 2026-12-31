@@ -135,6 +135,21 @@ test("a file for another chip is refused: its GPIO numbers name other pads", () 
   assert.deepEqual(refusal(importBoard("esp32:\n  variant: esp32c6\ndisplay:\n  - platform: ili9xxx\n    model: ILI9341\n")), ["This config is for the ESP32-C6"]);
 });
 
+test("a chip with no panel image is refused however the file names it", () => {
+  const code = (text, format) => importBoard(text, { format, chip: "ESP32-S3" }).errors.filter((e) => e.code === "not-esp32").map((e) => /the ([\w-]+)[, ]/.exec(e.message)[1]);
+  const flags = "build_flags = -D ILI9341_DRIVER -D TFT_MOSI=13 -D TFT_SCLK=14 -D TFT_DC=2\n";
+  const pio = (head) => code(`[env:a]\nplatform = espressif32\n${head}\n${flags}`, "openhasp");
+  assert.deepEqual(pio("board = esp32-s2-saola-1"), ["ESP32-S2"]);
+  assert.deepEqual(pio("board = esp32-s31-devkit"), ["ESP32-S31"]);
+  assert.deepEqual(pio("board = custom\nboard_build.mcu = esp32c6"), ["ESP32-C6"]);
+  assert.deepEqual(pio("board = custom\nboard_build.mcu = esp32s3"), []);
+  const display = "display:\n  - platform: ili9xxx\n    model: ILI9341\n";
+  assert.deepEqual(code(`nrf52:\n  board: x\n${display}`, "esphome"), ["nRF52"]);
+  assert.deepEqual(code(`rtl87xx:\n  board: x\n${display}`, "esphome"), ["LibreTiny"]);
+  assert.deepEqual(code('{"build": {"mcu": "rp2040"}, "upload": {}}', "platformio"), ["RP2040"]);
+  assert.deepEqual(code('{"build": {"mcu": "stm32f407vgt6"}, "upload": {}}', "platformio"), ["STM32F407VGT6"]);
+});
+
 test("PlatformIO: the environment for the connected chip is read, and one for another family last", () => {
   const env = (name, platform, dc, board = "x") => `[env:${name}]\nplatform = ${platform}\nboard = ${board}\nbuild_flags = -D ILI9341_DRIVER -D TFT_MOSI=13 -D TFT_SCLK=14 -D TFT_DC=${dc}\n`;
   const r = importBoard(env("a", "espressif8266", 0) + env("b", "espressif32", 2), { format: "openhasp", chip: "ESP32" });

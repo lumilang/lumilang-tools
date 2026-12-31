@@ -52,10 +52,12 @@ export function importOpenHasp(text, opts = {}) {
   const otherFamily = (s) => {
     const platform = expand(lookup(s, "platform") || "");
     const family = Object.keys(PLATFORMS).find((p) => new RegExp(`(^|[/-])${p}\\b`).test(platform));
-    return family ? PLATFORMS[family] : !platform && chain(s).includes("esp8266") ? "ESP8266" : otherChip(lookup(s, "board"));
+    return family ? PLATFORMS[family] : !platform && chain(s).includes("esp8266") ? "ESP8266" : otherChip(lookup(s, "board_build.mcu")) || otherChip(`${chain(s).join(" ")} ${lookup(s, "board")}`);
   };
   // The chip as the environment's name, sections or board say it.
   const chipOf = (s) => {
+    const mcu = lookup(s, "board_build.mcu");
+    if (chipName(mcu)) return mcu;
     const words = `${chain(s).join(" ")} ${lookup(s, "board")}`;
     return /esp32s3|esp32-s3/i.test(words) ? "esp32s3" : /esp32s2/i.test(words) ? "esp32s2" : lookup(s, "board");
   };
