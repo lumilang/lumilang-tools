@@ -137,11 +137,24 @@
   "zx7d00ce01s": 7.0
  },
  "round": [
+  "elecrow_crowpanel_146_rotary",
   "esp32s3_2_1_tp",
   "esp_vocat",
   "jc3636w518",
   "lilygo_t_watch_2021",
   "m5dial",
+  "waveshare_esp32_c6_touch_amoled_1_32",
+  "waveshare_esp32_c6_touch_amoled_1_43",
+  "waveshare_esp32_p4_wifi6_touch_lcd_3_4c",
+  "waveshare_esp32_p4_wifi6_touch_lcd_4c",
+  "waveshare_esp32_s3_touch_amoled_143",
+  "waveshare_esp32_s3_touch_amoled_1_32",
+  "waveshare_esp32_s3_touch_amoled_1_43c",
+  "waveshare_esp32_s3_touch_amoled_1_75",
+  "waveshare_esp32_s3_touch_amoled_1_75c",
+  "waveshare_esp32_s3_touch_lcd_1_85",
+  "waveshare_esp32_s3_touch_lcd_1_85b",
+  "waveshare_esp32_s3_touch_lcd_1_85c",
   "zx2d10ge10r_v4848"
  ]
 }
