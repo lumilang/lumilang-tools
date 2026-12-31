@@ -124,3 +124,42 @@ test("TFT_eSPI: a Raspberry Pi type ILI9486 is read as an ILI9486 and not invert
   assert.deepEqual(got("#define ILI9486_DRIVER", "#define RPI_DRIVER"), ["ILI9486", false]);
   assert.deepEqual(got("#define RPI_ILI9486_DRIVER"), ["ILI9486", false]);
 });
+
+const preset = (model, ...lines) => importBoard(["esp32: {board: esp32dev}", "spi: {clk_pin: 14, mosi_pin: 13}", "display:", "  - platform: mipi_spi", `    model: ${model}`, ...lines.map((l) => `    ${l}`)].join("\n"));
+
+test("ESPHome: a board preset gives the controller and the pins the file leaves out, marked uncertain; a stated pin wins", () => {
+  const r = preset("ESP32-2432S028-9342", "dc_pin: 4");
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.deepEqual([r.board.panel.controller, r.board.panel.pins.cs, r.board.panel.pins.dc, r.board.panel.width], ["ILI9342", 15, 4, 320]);
+  assert.ok(r.uncertain.some((u) => u.path === "panel.pins.cs") && !r.uncertain.some((u) => u.path === "panel.pins.dc"));
+  assert.deepEqual(preset("LANBON-L8").board.panel.pins.rst, 18);
+});
+
+test("ESPHome: a preset's pin passes the pin rule like a stated one", () => {
+  const text = (chip) => `esp32: {variant: ${chip}}\nspi: {clk_pin: 4, mosi_pin: 5}\ndisplay: [{platform: mipi_spi, model: M5CORE}]`;
+  assert.ok(importBoard(text("esp32s3")).errors.some((e) => e.code === "pin-refused"));   // GPIO 33 and 27
+});
+
+test("ESPHome: a board whose screen a power chip supplies is refused, whatever pins its preset states", () => {
+  assert.ok(preset("M5CORE2").errors.some((e) => e.code === "power-chip"));
+});
+
+test("ESPHome: a screen with an enable pin is refused, whether the file or the preset states the pin", () => {
+  const refused = (r) => r.ok === false && r.errors.some((e) => e.code === "enable-pin");
+  assert.ok(refused(preset("T-DISPLAY-S3-AMOLED-PLUS")));
+  assert.ok(refused(preset("ILI9341", "dimensions: 240x320", "cs_pin: 15", "dc_pin: 4", "enable_pin: 21")));
+  assert.ok(!preset("ILI9341", "dimensions: 240x320", "cs_pin: 15", "dc_pin: 4").errors.some((e) => e.code === "enable-pin"));
+});
+
+test("ESPHome: a preset's bus decides where the file states none, and the preset's name is kept", () => {
+  for (const [model, bus] of [["JC3248W535", "qspi"], ["T-DISPLAY-S3", "i80"]]) {
+    const r = preset(model);
+    assert.equal(r.board.panel.interface, bus);
+    assert.ok(!r.errors.some((e) => e.code === "pin-missing" && /spi display/.test(e.message)), JSON.stringify(r.errors));
+  }
+  for (const model of ["M5CORE2", "JC3248W535", "ESP32-2432S028-9342"]) assert.equal(preset(model).hint.model, model);
+});
+
+test("ESPHome: a preset without a controller stays named as the preset", () => {
+  assert.equal(preset("T-DISPLAY-S3-AMOLED-PLUS").board.panel.controller, "T-DISPLAY-S3-AMOLED-PLUS");
+});
