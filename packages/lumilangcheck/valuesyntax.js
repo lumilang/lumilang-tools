@@ -50,12 +50,27 @@ export function readsOf(ast) {
 /** Whether the state holds `name` as text; `/name` is the document's own key, read from inside a component. */
 const stateText = (state, name) => Boolean(state) && typeof state[name.replace(/^\//, "")] === "string";
 
+/** The names a `repeat` binds, `outer` its parent's, whose list in the state holds texts, or texts and numbers. The panel shows and compares such an item as it is; only arithmetic reads it as a number. */
+function listTexts(node, state, outer) {
+  if (node.type !== "repeat" || !isObj(node.binding)) return outer;
+  const texts = new Set(outer);
+  for (const [name, entry] of Object.entries(node.binding)) {
+    const list = isObj(entry) && typeof entry.$ === "string" ? state?.[entry.$] : null;
+    const text = Array.isArray(list) && list.some((v) => typeof v === "string") && list.every((v) => typeof v === "string" || typeof v === "number");
+    if (text) texts.add(name); else texts.delete(name);
+  }
+  return texts;
+}
+
+/** The name the other checks see for a text-or-number read: a list's text is said as the index it follows, so the read still counts and is no number read. */
+const readAs = (name, scope) => (scope.texts?.has(name) ? "i" : name);
+
 /** `expr` over the names `reads` hands the other checks: numbers, rules and units, and the text-or-number keys unless the state says they are text. */
 function synthetic(reads, state, scope = { params: new Set() }) {
   const names = [...reads.num];
   /* a key read as text or a number, unless the state says it is text; a parameter read so is the component's to say, not a number read */
-  for (const k of reads.any) if (!reads.num.has(k) && !scope.params.has(k) && !stateText(state, k)) names.push(k);
-  return [...names, ...reads.rules, ...reads.units].join(" + ") || "0";
+  for (const k of reads.any) if (!reads.num.has(k) && !scope.params.has(k) && (scope.texts?.has(k) || !stateText(state, k))) names.push(readAs(k, scope));
+  return [...new Set([...names, ...reads.rules]), ...reads.units].join(" + ") || "0";
 }
 
 const quoted = (n) => (n.t === "tpl" && n.quoted && n.parts.every((p) => p.lit !== undefined) ? n.parts.map((p) => p.lit).join("") : null);
@@ -118,7 +133,7 @@ function wireOf(c, key, owner, state, holder, scope) {
     if (lone) return { $: lone.name };
     if (c.collapsed && c.ast.t === "tern") { const p = pickWire(c.ast, state, 0, scope); if (twoWay(p)) return p; }   /* a whole text that is a pick of two stays one */
     /* A template is its size as the panel holds it (valueTextBytes): one expression part over every name it reads, which costs 20, and a literal to make up the rest. */
-    const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !stateText(state, k)), ...reads.rules])];
+    const names = [...new Set([...reads.num, ...[...reads.any].filter((k) => !scope.params.has(k) && !reads.num.has(k) && (scope.texts?.has(k) || !stateText(state, k))).map((k) => readAs(k, scope)), ...reads.rules])];
     const bytes = textBytesOf(c.source);
     if (!names.length) return "x".repeat(bytes - 1);
     const part = { expr: names.join(" + ") }, filler = bytes - 21;
@@ -170,7 +185,7 @@ function spansOf(c, wire, source) {
  * `state`, when given, tells a text key from a number so the key is read as the kind the string reads it. `doc` is the same object when nothing changed. */
 export function lowerValues(doc, state = null) {
   const problems = [], warnings = [], changed = [], spans = new Map(), alias = new Map(), textReads = new Set();
-  const scope = { params: new Set(), points: false };   // the parameters of the component walked, and whether a `points` is
+  const scope = { params: new Set(), points: false, texts: new Set() };   // the parameters of the component walked, whether a `points` is, and the names around it that a list of texts binds
   /* A text key may leave the wire form (it would read as a number there), so its read is kept here. A component's names are its instance's own. */
   function noteTextReads(names, pointer) {
     if (!pointer.startsWith("/components/")) for (const name of names) if (typeof state?.[name] === "string") textReads.add(name);
@@ -240,6 +255,7 @@ export function lowerValues(doc, state = null) {
     const saved = { ...scope };
     if (/^\/components\/[^/]+$/.test(pointer)) scope.params = new Set(Object.keys(isObj(x.params) ? x.params : {}));
     if (key === "points") scope.points = true;
+    scope.texts = listTexts(x, state, scope.texts);
     let touched = false;
     try {
       for (const [k, v] of Object.entries(x)) {
