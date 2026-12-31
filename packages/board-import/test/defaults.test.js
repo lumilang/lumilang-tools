@@ -163,3 +163,39 @@ test("ESPHome: a preset's bus decides where the file states none, and the preset
 test("ESPHome: a preset without a controller stays named as the preset", () => {
   assert.equal(preset("T-DISPLAY-S3-AMOLED-PLUS").board.panel.controller, "T-DISPLAY-S3-AMOLED-PLUS");
 });
+
+test("Tasmota: an empty field is the template's pin like *, never GPIO 0", () => {
+  const r = importBoard(":H,ILI9341,240,320,16,SPI,1,,,,,,,*,16\n:S,2,1,1,0,40,20\n#\n", { chip: "ESP32" }), pins = r.board.panel.pins;
+  for (const role of ["cs", "sck", "mosi", "dc", "backlight", "rst"]) assert.equal(pins[role], "unknown", role);
+  assert.equal(r.ok, false);
+  const rgb = importBoard(":H,ST7701,480,480,16,RGB,18,17,16,21,38,,,,,,,,,4,5,6,7,15,8,20,3,12\n#\n", { chip: "ESP32-S3" });
+  assert.ok(!rgb.board.panel.pins.data.includes(0) && rgb.errors.some((e) => e.code === "data-missing"));
+});
+
+test("ESPHome: a screen whose reset or backlight hangs on an expander is refused, a native one is not", () => {
+  const file = (reset, light) => importBoard(`esp32:
+  variant: esp32s3
+spi:
+  clk_pin: 10
+  mosi_pin: 11
+display:
+  - platform: ili9xxx
+    model: ST7789V
+    dimensions: 240x320
+    cs_pin: 46
+    dc_pin: 4
+    reset_pin: ${reset}
+output:
+  - platform: ledc
+    id: lamp
+    pin: ${light}
+light:
+  - platform: monochromatic
+    output: lamp
+`);
+  const said = (r) => r.errors.filter((e) => e.code === "expander-pin").map((e) => e.what);
+  assert.deepEqual(said(file(5, 38)), []);
+  assert.deepEqual(said(file("{ch422g: hub, number: 3}", 38)), ["rst"]);
+  assert.deepEqual(said(file(5, "{pcf8574: hub, number: 1}")), ["backlight"]);
+  assert.deepEqual(said(file("{number: 5, inverted: true}", 38)), []);
+});
