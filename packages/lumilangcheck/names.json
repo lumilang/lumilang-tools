@@ -19,7 +19,7 @@
     "transition-property", "transition-duration", "motion", "children",
     "each", "tap", "hold", "change", "limit", "overflow", "overscan", "text",
     "value", "scale-mode", "scale-labels", "scale-ticks", "scale-major-every",
-    "points", "rotate", "needle", "ticks", "route", "poc-trend", "length",
+    "points", "rotate", "needle", "ticks", "route", "trend", "length",
     "count", "inner", "outer", "shape", "binding", "then", "else", "kind",
     "x", "y", "radius", "angle", "period", "repeat", "drag", "bind", "drag-end",
     "drag-cancel", "mode", "step", "direction", "min-angle", "max-angle",

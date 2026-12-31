@@ -6,7 +6,7 @@ import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangname
 import { hitFaults } from "./hitshape.js";
 import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, WRITTEN_MAX, componentOf, expand, isParamRef, valueNames } from "./lumilangexpand.js";
-import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
+import { isOldName, liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, propertyOf, segmentsOf } from "./fixops.js";
@@ -376,9 +376,9 @@ function* bindingsOf(node) {
     }
   }
   yield* whenBindings(node);
-  const trend = node["poc-trend"];
+  const trend = node.trend;
   if (trend && typeof trend === "object" && trend.value && typeof trend.value === "object") {
-    yield { prop: "poc-trend.value", key: trend.value.$, property: ["poc-trend", "value"] };
+    yield { prop: "trend.value", key: trend.value.$, property: ["trend", "value"] };
   }
 }
 
@@ -2660,7 +2660,7 @@ export function checkKindKeys(doc, problems) {
 /* What each motion kind the panel draws reads; a kind no panel draws yet keeps its own keys. */
 const MOTION_KEYS = { flow: ["kind", "value", "count"], reveal: ["kind"], none: ["kind"] };
 /* A bound value's range on the panel: whole numbers, its fraction cut. */
-const BOUND_SITES = { arc: [["value"]], bar: [["value"]], slider: [["value"]], line: [["needle", "value"], ["motion", "value"], ["poc-trend"]] };
+const BOUND_SITES = { arc: [["value"]], bar: [["value"]], slider: [["value"]], line: [["needle", "value"], ["motion", "value"], ["trend"]] };
 
 /** A value the panel reads and does nothing with, where the key alone is one its kind reads. @req FMT-24 */
 export function checkDeadValues(doc, problems) {
@@ -3109,19 +3109,19 @@ function checkLineShapes(doc, problems) {
   }
 }
 
-/* `poc-trend` reads its own `min`/`max`, beside `value`, not the value binding's - unlike `needle` and
+/* `trend` reads its own `min`/`max`, beside `value`, not the value binding's - unlike `needle` and
  * `arc`, which read a bound range off the binding itself (resolve_bound_range(), lumilang_build.inc). A
  * document that puts them on the binding gets the trend's 0..100 default and a flat trace. */
 function checkTrendValueRange(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    if (n.type !== "line" || !isObj(n["poc-trend"]) || !isObj(n["poc-trend"].value)) continue;
-    const found = ["min", "max"].filter((k) => k in n["poc-trend"].value);
+    if (n.type !== "line" || !isObj(n.trend) || !isObj(n.trend.value)) continue;
+    const found = ["min", "max"].filter((k) => k in n.trend.value);
     if (!found.length) continue;
     const named = found.length === 2 ? "`min` and `max`" : `\`${found[0]}\``;
-    problems.push(warn("trend-range", here(path, { property: ["poc-trend", "value"] }),
+    problems.push(warn("trend-range", here(path, { property: ["trend", "value"] }),
       `this trend's value binding has ${named}`,
-      "`poc-trend` reads its own `min`/`max`, so the trace stays flat at its default range",
-      `Move ${named} onto \`poc-trend\` itself, beside \`value\``));
+      "`trend` reads its own `min`/`max`, so the trace stays flat at its default range",
+      `Move ${named} onto \`trend\` itself, beside \`value\``));
   }
 }
 
@@ -3796,7 +3796,7 @@ const FAST_PATCH_ENTRY_BYTES = 12;
 const FAST_PATCH_NOTE = 48;
 const SIZE_KEYS = new Set(["width", "height"]);
 const NOT_PATCHED = new Set(["type", "id", "children", "class", "when", "drag", "each", "on", "binding", "style", "at", "points"]);
-const NESTED_VALUES = ["needle", "motion", "poc-trend"];
+const NESTED_VALUES = ["needle", "motion", "trend"];
 
 /* Whether a value reads state: a `$` key, or an `expr` naming more than i and total. */
 function readsState(v) {
@@ -5146,19 +5146,29 @@ export function check(notes, opts = {}) {
   const { nodes, keys, first } = styleCount(written);
   if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
     "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
+  const renames = lift.renames.length ? liftPaint(written).renames : [];   // placed where the document as written has them
+  found.push(...oldNameFindings(renames));
   const snake = snakeCount(written);
   /* a warning, so an editor shows it: the panel ignores a snake_case key (its log: "not read here") until --fix renames it */
   if (snake.nodes) {
-    /* in liftPaint's order: a parent's rename first, since a child's path already uses the parent's new word */
-    const ops = liftPaint(written).renames.map(({ from, to, ptr, value }) => {
-      const parent = ptr.slice(0, ptr.lastIndexOf("/"));
-      return value ? { op: "replace", path: ptr, value: to } : { op: "move", from: `${parent}/${pointerOf([from]).slice(1)}`, path: `${parent}/${pointerOf([to]).slice(1)}` };
-    });
+    const ops = renames.filter(({ from }) => !isOldName(from)).map(renameOp);
     found.push({ ...warn("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
       "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Rename each in kebab-case: `lumilangcheck --fix` does all of them"), ...(ops.length ? { fix_ops: ops, fix_safe: true } : {}) });
   }
   return found;
 }
+
+/** liftPaint's rename as a patch operation. They apply in its order: a parent's first, since a child's path already uses the parent's new word. */
+const renameOp = ({ from, to, ptr, value }) => {
+  const parent = ptr.slice(0, ptr.lastIndexOf("/"));
+  return value ? { op: "replace", path: ptr, value: to } : { op: "move", from: `${parent}/${pointerOf([from]).slice(1)}`, path: `${parent}/${pointerOf([to]).slice(1)}` };
+};
+
+/** Each key written under the name it had before (old-form-exceptions.json `renamed`): it is drawn, and `--fix` writes the new name. @req FMT-4 */
+const oldNameFindings = (renames) => renames.filter(({ from }) => isOldName(from)).map((rename) => {
+  const pointer = `${rename.ptr.slice(0, rename.ptr.lastIndexOf("/"))}/${rename.from}`;
+  return warn("old-name", placeOf(pointer), `\`${rename.from}\` is now called \`${rename.to}\``, "the old name is read for now and will stop working", `Write \`${rename.to}\``, { fix_ops: [renameOp(rename)], fix_safe: true });
+});
 
 /** g.uptime is milliseconds modulo 15,120,000 (4 h 12 min): a value that repeats with a period that does not divide it jumps where the clock wraps. */
 const uptimeWarnings = (warnings) => warnings.map(({ pointer, at, end, period }) => warn("uptime-period", { ...placeOf(pointer), token: { at, end: Math.max(end, at + 1) } },

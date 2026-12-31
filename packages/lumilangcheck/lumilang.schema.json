@@ -4502,9 +4502,9 @@
             }
           }
         },
-        "poc-trend": {
+        "trend": {
           "type": "object",
-          "description": "POC (UI-38). SPEC 5. A line's points are the recent history of ONE bound number: the document names the newest reading and the renderer keeps the rest. `count` samples are held; a state change appends one and drops the oldest, so the trace steps rather than eases (SPEC 9's `history` role). Oldest at the left edge, newest at the right, `min`..`max` mapped onto the box's full height. No geometry is stated and none is cached: the points are recomputed from the live box on every paint, so the same trend fills a `grow` container on any panel.",
+          "description": "SPEC 5 (UI-38). A line's points are the recent history of ONE bound number: the document names the newest reading and the renderer keeps the rest. `count` samples are held; a state change appends one and drops the oldest, so the trace steps rather than eases (SPEC 9's `history` role). Oldest at the left edge, newest at the right, `min`..`max` mapped onto the box's full height. No geometry is stated and none is cached: the points are recomputed from the live box on every paint, so the same trend fills a `grow` container on any panel.",
           "required": [
             "value"
           ],

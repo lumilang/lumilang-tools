@@ -269,7 +269,7 @@ const WRITE_BACK = new Set(OLD_FORM_EXCEPTIONS.write_back);
 const KEPT_OPTIONS = OLD_FORM_EXCEPTIONS.kept_options;
 /** An old read form: an object with `$` or `expr` (not both) that is no node. */
 /** Members whose own `value` is no value in braces beside options: a needle, a motion, a record of parameters. */
-const RECORDS = new Set(["instance", "needle", "motion", "poc-trend", "poc_trend", "options", "params", "binding", "classes", "children", "root"]);
+const RECORDS = new Set(["instance", "needle", "motion", "trend", ...Object.keys(oldFormExceptions.renamed), "options", "params", "binding", "classes", "children", "root"]);
 const NEVER_KEPT = ["eq", "ne", "gt", "lt", "ge", "le", "then", "else"];
 const isOld = (v) => isObj(v) && ("$" in v) !== ("expr" in v) && !("type" in v);
 
