@@ -77,7 +77,8 @@ export function hz(v, unitIfBare = 1) {
 export function controllerName(s) {
   if (!s) return null;
   let c = String(s).trim().toUpperCase().replace(/^(PANEL_|LGFX::PANEL_)/, "");
-  c = c.replace(/_2$/, "").replace(/^ILI9341_.*$/, "ILI9341").replace(/^GC9A01A?$/, "GC9A01").replace(/^ST7789V\d?$/, "ST7789");
+  c = c.replace(/_2$/, "").replace(/^ILI9341_.*$/, "ILI9341").replace(/^GC9A01A?$/, "GC9A01").replace(/^ST7789V\d?$/, "ST7789")
+    .replace(/^ST7701_.*$/, "ST7701");   // LovyanGFX's class for one ST7701 board
   return c;
 }
 
@@ -207,6 +208,7 @@ export class Builder {
     this.judgePins(this.chip);
     this.finishShape();
     this.finishTouch();
+    if (p.interface === "rgb" && /^ST7701/i.test(p.controller || "")) this.uncertain("panel.start_up", "the ST7701 is started with the panel firmware's own values, not with the file's");
     if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.", this.otherChip);
     if (this.supply) err("power-chip", `The ${this.supply}'s screen gets its power from a chip this import cannot switch on: it would stay dark.`, "Choose the board on this page, if it is listed.", this.supply);
     if (this.enable) err("enable-pin", "This screen needs an enable pin switched on, which this import does not do: it would stay dark.", "Choose the board on this page, if it is listed.");

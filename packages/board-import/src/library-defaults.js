@@ -58,6 +58,19 @@ export const ILI9XXX_MADCTL = {
   ST7796: MX | BGR, S3BOX: MY | MX | BGR, S3BOX_LITE: MX, ST7789V: BGR, GC9A01A: MX | BGR, ST7735: 0, GC9D01N: BGR,
 };
 
+/** ESPHome st7789v models (st7789v/display.py): size and pins the model gives. */
+export const ST7789V = {
+  TTGO_TDISPLAY_135X240: { size: [135, 240], pins: { cs: 5, dc: 16, rst: 23 } },   // its backlight pin is left out: other boards borrow the model with a light of their own
+};
+/** ESPHome mipi_rgb board models with every pin on the chip (mipi_rgb/models), as the keys a config would state. */
+export const MIPI_RGB = {
+  "GUITION-4848S040": {
+    chip: "ST7701S", dimensions: { width: 480, height: 480 }, cs_pin: 39, de_pin: 18, hsync_pin: 16, vsync_pin: 17, pclk_pin: 21,
+    pclk_frequency: "12MHz", pclk_inverted: false,
+    data_pins: { red: [11, 12, 13, 14, 0], green: [8, 20, 3, 46, 9, 10], blue: [4, 5, 6, 7, 15] },
+  },
+};
+
 /** ESPHome mipi_spi models (components/mipi_spi/models): [MADCTL, invert_colors, width, height]; 0 size: none stated. */
 export const MIPI_SPI = {
   "ADAFRUIT-FUNHOUSE": [0xc8, 1, 240, 240],

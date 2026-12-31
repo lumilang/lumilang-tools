@@ -11,12 +11,27 @@ export function detect(text) {
 
 const BUS = { Bus_SPI: "spi", Bus_Parallel8: "i80", Bus_Parallel16: "i80", Bus_RGB: "rgb", Bus_QSPI: "qspi", Bus_I2C: "i2c" };
 
+/** The index after the class body that opens behind `at`. */
+function bodyEnd(src, at) {
+  let depth = 0;
+  for (let i = src.indexOf("{", at); i >= 0 && i < src.length; i++) {
+    if (src[i] === "{") depth++;
+    else if (src[i] === "}" && --depth === 0) return i + 1;
+  }
+  return src.length;
+}
+
 /** The member declarations and each config block's assignments. */
 export function parseLgfx(text) {
   const src = stripComments(text), known = constants(src);
   /** @type {Record<string, string>} member → lgfx type */
   const members = {};
   for (const m of src.matchAll(/lgfx::(\w+)\s+(\w+)\s*;/g)) members[m[2]] = m[1];
+  // A class of the file's own that extends one panel class is that panel; its member is declared by its name or behind the class body.
+  for (const m of src.matchAll(/\b(?:class|struct)\s+(\w+)\s*:\s*public\s+(?:lgfx::)?(Panel_\w+)/g)) {
+    const own = src.match(new RegExp(`(?<!class|struct)\\s${m[1]}\\s+(\\w+)\\s*;`)) || /^\s*(\w+)\s*;/.exec(src.slice(bodyEnd(src, m.index)));
+    if (own && !/^Panel_(Device|LCD)$/.test(m[2])) members[own[1]] ??= m[2];
+  }
   /** @type {{member: string, type: string, sets: Record<string, string>}[]} */
   const blocks = [];
   for (const m of src.matchAll(/auto\s+(\w+)\s*=\s*(\w+)\.config(?:_detail)?\(\)\s*;([\s\S]*?)\2\.config(?:_detail)?\(\s*\1\s*\)/g)) {
