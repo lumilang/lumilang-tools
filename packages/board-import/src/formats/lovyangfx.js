@@ -1,7 +1,8 @@
 // @req HW-40. A LovyanGFX LGFX_Device class: member types say the panel, bus, light and touch; each
 // `auto cfg = <member>.config(); cfg.x = v; ...` block says their settings. Code, read as a subset.
-import { Builder, controllerName, gpio, hz } from "../board.js";
+import { Builder, chipName, controllerName, gpio, hz } from "../board.js";
 import { lovyanDefaults } from "../library-defaults.js";
+import { importBranches, stripComments } from "./branches.js";
 
 export function detect(text) {
   return /lgfx::(Panel_|Bus_|LGFX_Device)/.test(text);
@@ -11,7 +12,7 @@ const BUS = { Bus_SPI: "spi", Bus_Parallel8: "i80", Bus_Parallel16: "i80", Bus_R
 
 /** The member declarations and each config block's assignments. */
 export function parseLgfx(text) {
-  const src = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  const src = stripComments(text);
   /** @type {Record<string, string>} member → lgfx type */
   const members = {};
   for (const m of src.matchAll(/lgfx::(\w+)\s+(\w+)\s*;/g)) members[m[2]] = m[1];
@@ -28,8 +29,12 @@ export function parseLgfx(text) {
 
 /** @param {string} text @param {import("../index.js").ImportOptions} [opts] */
 export function importLovyanGfx(text, opts = {}) {
+  return importBranches(text, chipName(opts.chip), (branch) => importOne(text, branch, opts));
+}
+
+function importOne(text, branch, opts) {
   const B = new Builder("lovyangfx", opts);
-  const { members, blocks } = parseLgfx(text);
+  const { members, blocks } = parseLgfx(branch);
   const types = Object.values(members);
   const panelType = types.find((t) => t.startsWith("Panel_"));
   const busType = types.find((t) => t.startsWith("Bus_"));
