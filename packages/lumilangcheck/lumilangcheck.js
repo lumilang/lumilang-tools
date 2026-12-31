@@ -3932,6 +3932,23 @@ function* actionsOf(doc) {
   for (const [direction, action] of Object.entries(isObj(doc.on?.swipe) ? doc.on.swipe : {})) yield [here("on", { property: ["swipe", direction] }), `swipe.${direction}`, action];
 }
 
+/** A number written as text ("page": "1") equals no number: the page or look a `set` should choose never comes, and
+ * nothing says so. The fix is offered, not made: the key may be read as a text elsewhere. Seen where a value is the plain compare `KEY != N`, as a page's `hidden` is; the state's own values are
+ * held to their kind by checkBindings. @req UI-142 */
+const NUMBER_MATCH = /^ *([A-Za-z_.][A-Za-z0-9_.]*) *[=!]= *-?\d+(\.\d+)? *$/;
+export function checkQuotedNumbers(doc, problems) {
+  const compared = new Set([...docExprs(doc)].map((site) => NUMBER_MATCH.exec(site.src)?.[1]));
+  for (const [at, , action] of actionsOf(doc)) {
+    for (const [key, v] of Object.entries(isObj(action?.set) ? action.set : {})) {
+      if (!compared.has(key) || typeof v !== "string" || !/^-?\d+(\.\d+)?$/.test(v) || String(Number(v)) !== v) continue;   // "007" is a text on purpose
+      const property = [...at.property, "set", key];
+      problems.push(warn("quoted-number", { ...at, property }, `'${key}' is set to the text "${v}" and compared with a number`,
+        "a text never equals a number, so the comparison never matches", `Write ${Number(v)} without quotes`,
+        { ref: "UI-142", fixLater: { op: "replace", property, value: Number(v) } }));
+    }
+  }
+}
+
 /** One action writes at most SET_KEYS_MAX keys; the panel logs and drops the rest. */
 export function checkSetLimits(doc, problems) {
   for (const [at, trigger, action] of actionsOf(doc)) {
@@ -5359,6 +5376,7 @@ function checkRaw(written, opts = {}) {
   checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
   checkSetLimits(doc, problems);
+  checkQuotedNumbers(doc, problems);
   checkSystemVerbs(doc, opts.manifest ?? null, problems);
   checkHit(doc, problems);
   checkTouch(doc, opts.manifest ?? null, problems);
