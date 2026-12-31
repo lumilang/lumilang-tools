@@ -115,3 +115,8 @@ test("LovyanGFX: a touch's offset_rotation does not turn the panel", () => {
 { auto cfg = _t.config(); cfg.pin_cs = 33; cfg.offset_rotation = 2; _t.config(cfg); }`, { chip: "ESP32" });
   assert.deepEqual(r.board.panel.rotation, { mirror_x: true });
 });
+
+test("TFT_eSPI: a Raspberry Pi type ILI9486 is not inverted, another SPI one is", () => {
+  const invert = (head) => importBoard(`${head}\n#define ILI9486_DRIVER\n#define TFT_MOSI 13\n#define TFT_SCLK 14\n#define TFT_CS 15\n#define TFT_DC 2\n`, { chip: "ESP32" }).board.panel.invert;
+  assert.deepEqual([invert(""), invert("#define RPI_DISPLAY_TYPE"), invert("#define RPI_DRIVER")], [true, false, false]);
+});
