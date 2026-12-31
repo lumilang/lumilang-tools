@@ -44,3 +44,24 @@ test("LovyanGFX: classes chosen by a name the file does not set are not mixed", 
   assert.equal(importBoard(cls(15), { chip: "ESP32" }).ok, true);
   assert.ok(codes(importBoard(`#ifdef SMALL\n${cls(15)}\n#else\n${cls(5)}\n#endif`, { chip: "ESP32" })).includes("several-boards"));
 });
+
+const boards = (first, second) => `${PINS}${first}\n#define TFT_CS 5\n${second}\n#define TFT_CS 15\n#endif\n`;
+
+test("a branch no reading reaches refuses the file, whatever the condition looks like", () => {
+  for (const text of [
+    "#define BOARD_X 1\n#define BOARD_Y 2\n" + boards("#if BOARD == BOARD_X", "#elif BOARD == BOARD_Y"),
+    boards("#if BOARD > 3", "#elif BOARD == 1"),
+    `${PINS}#define TFT_CS 5\n#if defined(A) && defined(B)\n#undef TFT_CS\n#define TFT_CS 15\n#endif\n`,
+    `${PINS}#define TFT_CS 5\n#if (BOARD % 2) == 1\n#undef TFT_CS\n#define TFT_CS 15\n#endif\n`,
+    PINS + Array.from({ length: 80 }, (_, i) => `#ifdef B${i}\n#define SPEED ${i}\n#endif\n`).join(""),
+  ]) assert.ok(codes(imp(text)).includes("several-boards"), text);
+});
+
+test("the header's own default choice, and a display only one name brings, are said", () => {
+  const own = imp("#ifndef BOARD\n#define BOARD 1\n#endif\n" + boards("#if BOARD == 1", "#else"));
+  assert.equal(own.board.panel.pins.cs, 5);
+  assert.ok(own.warnings.some((w) => w.code === "header-default" && /BOARD/.test(w.message)));
+  const one = imp(`#ifdef WITH_TFT\n${PINS}#endif\n`);
+  assert.equal(one.ok, true);
+  assert.ok(one.warnings.some((w) => w.code === "header-assumed" && /WITH_TFT/.test(w.message)));
+});
