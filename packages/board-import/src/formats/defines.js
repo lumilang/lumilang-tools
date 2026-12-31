@@ -2,6 +2,7 @@
 // and TFT_eSPI's User_Setup.h share. Input: name -> value, each with the source path it came from.
 import { hz, gpio, controllerName, touchByAddr } from "../board.js";
 import { tftEspiDefaults } from "../library-defaults.js";
+import { resolve } from "./constants.js";
 
 /** openHASP TOUCH_DRIVER codes (src/drv/touch/touch_driver.h). */
 const TOUCH_DRIVER = { "0x610": "STMPE610", "0x0610": "STMPE610", "0x911": "GT911", "0x6336": "FT6336", "0x6206": "FT6206", "0x5206": "FT5206", "0x2046": "XPT2046", "0x816": "CST816", "0x3240": "CST3240", "0x1680": "GSL1680", "0x2007": "TSC2007", "0x21100": "TT21100" };
@@ -21,6 +22,9 @@ const NOISE = /^(LOAD_|SMOOTH_FONT|USER_SETUP_|SUPPORT_TRANSACTIONS|USE_HSPI_POR
  * @param {{openhasp?: boolean}} [how]  openHASP turns by TFT_ROTATION and sets inversion itself
  */
 export function applyDefines(B, d, { openhasp = false } = {}) {
+  // A macro set to another macro of the same source: TFT_MOSI=LCD_MOSI.
+  const known = new Map([...d].map(([k, e]) => [k, e.value]));
+  d = new Map([...d].map(([k, e]) => [k, { ...e, value: resolve(e.value, known) }]));
   const get = (k) => d.get(k);
   const used = new Set();
   const take = (k) => { used.add(k); return d.get(k); };

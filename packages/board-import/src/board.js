@@ -53,8 +53,8 @@ export function hz(v, unitIfBare = 1) {
   if (typeof v === "number") return Math.round(v * unitIfBare);
   if (typeof v !== "string") return null;
   const s = v.replace(/\s+/g, "");
-  let m = /^\(?([\d.]+)\*(1000000|1e6|1000)\)?$/.exec(s);
-  if (m) return Math.round(Number(m[1]) * Number(m[2]));
+  let m = /^\(?([\d.]+(?:\*(?:\d+|1e6))+)\)?$/.exec(s);
+  if (m) return Math.round(m[1].split("*").reduce((a, x) => a * Number(x), 1));
   m = /^([\d.]+)(MHz|kHz|Hz)?L?$/i.exec(s);
   if (!m) return null;
   const mult = { mhz: 1e6, khz: 1e3, hz: 1 }[(m[2] || "").toLowerCase()] ?? unitIfBare;

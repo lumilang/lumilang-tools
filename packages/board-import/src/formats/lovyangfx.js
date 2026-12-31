@@ -3,6 +3,7 @@
 import { Builder, chipName, controllerName, gpio, hz } from "../board.js";
 import { lovyanDefaults } from "../library-defaults.js";
 import { importBranches, stripComments } from "./branches.js";
+import { constants, resolve } from "./constants.js";
 
 export function detect(text) {
   return /lgfx::(Panel_|Bus_|LGFX_Device)/.test(text);
@@ -12,7 +13,7 @@ const BUS = { Bus_SPI: "spi", Bus_Parallel8: "i80", Bus_Parallel16: "i80", Bus_R
 
 /** The member declarations and each config block's assignments. */
 export function parseLgfx(text) {
-  const src = stripComments(text);
+  const src = stripComments(text), known = constants(src);
   /** @type {Record<string, string>} member → lgfx type */
   const members = {};
   for (const m of src.matchAll(/lgfx::(\w+)\s+(\w+)\s*;/g)) members[m[2]] = m[1];
@@ -21,7 +22,7 @@ export function parseLgfx(text) {
   for (const m of src.matchAll(/auto\s+(\w+)\s*=\s*(\w+)\.config(?:_detail)?\(\)\s*;([\s\S]*?)\2\.config(?:_detail)?\(\s*\1\s*\)/g)) {
     /** @type {Record<string, string>} */
     const sets = {};
-    for (const a of m[3].matchAll(new RegExp(`\\b${m[1]}\\.(\\w+)\\s*=\\s*([^;]+);`, "g"))) sets[a[1]] = a[2].trim();
+    for (const a of m[3].matchAll(new RegExp(`\\b${m[1]}\\.(\\w+)\\s*=\\s*([^;]+);`, "g"))) sets[a[1]] = resolve(a[2], known);
     blocks.push({ member: m[2], type: members[m[2]] || "", sets });
   }
   return { members, blocks };
