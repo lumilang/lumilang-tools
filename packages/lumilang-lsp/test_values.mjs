@@ -45,6 +45,9 @@ same(bad[0].data.fixes.map((f) => [f.title, f.edits[0].newText]), [["Change to '
 same(JSON.parse(TextDocument.applyEdits(named.doc, [bad[2].data.fixes[0].edits[0]])).root.children[1].text, "{temp}", "which writes the string with the new key");
 ok(!bad.some((d) => /^nothing named '(v|i|level|temp|g\.time\.hour|pressed)'/.test(d.message)), "a repeat's binding and index, a state key, a declared global and an interaction state are not marked");
 same(diagnose(named.doc, {}).filter((d) => d.code === "binding"), [], "with no state known, nothing is judged");
+const aged = open({ lumilang: 1, id: "t", root: { type: "col", children: [{ type: "image", src: "{temp}", alt: "Door", width: 20, height: 20, age: "cam_age", hidden: "{cam_age > 30}" },
+  { type: "label", text: "{cam_age} s, {cam_agee} s" }] } });
+same(diagnose(aged.doc, { state }).filter((d) => d.code === "binding").map((d) => spot(aged, d.range)), ["cam_agee"], "the key an image writes its picture's age to needs no state (PLG-95)");
 const twice = open({ lumilang: 1, id: "t", root: { type: "label", text: "{temp}", hidden: "{has(temp) && lvl > 1}", class: "{lvl > 2 ? 'a' : 'b'}" } });
 same(diagnose(twice.doc, { state }).filter((d) => d.code === "binding").map((d) => spot(twice, d.range)), ["lvl", "lvl"], "in a hidden and in a class pick");
 const sized = open({ lumilang: 1, id: "t", root: { type: "shapes", width: 100, height: 100, binding: { r: "{floor(min(w, h) / 2)}", s: "{w / h}" },
@@ -199,6 +202,7 @@ const SLIPS = [
   ["refs.js", "for (const at of readsAt(str.value, name)) out.push(", "for (const at of readsAt(str.value, name).slice(0, 1)) out.push(", "only the first read of a key is marked"],
   ["refs.js", "...(c.state ? valueRefs(c) : []),", "...[],", "no key a value string reads is checked"],
   ["refs.js", "const entry = key === \"state\" ? segs.slice(0, -1) : segs;", "const entry = segs;", "a while entry's condition is read as its own string"],
+  ["refs.js", " || c.ages.has(name)", "", "a picture's age is a key nothing writes"],
   ["refs.js", "(sized && GROUP_SIZE.has(name)) || ", "", "a shapes group's binding may not read the group's size"],
   ["value.js", "(scope?.inShapes === true && property[0] === \"at\")", "false", "a shape's at may not read its group's size"],
   ["semantic.js", "if (GROUP_SIZE.has(name) && site?.node && readsGroupSize(", "if (false && readsGroupSize(", "a group's size is an unknown word in its binding"],
