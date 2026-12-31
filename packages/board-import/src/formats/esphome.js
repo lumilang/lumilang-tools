@@ -95,6 +95,8 @@ function mapDisplay(B, d, dp, spis) {
     B.unmapped(at("model"), model, "a board preset: its pins live in ESPHome's model table, not in this file");
     B.hint.model ??= model;
   }
+  if (model && (preset || ILI_BOARD[model.toUpperCase()] || POWER_CHIP.has(model.toUpperCase()))) B.hint.model ??= model;
+  if (d.enable_pin !== undefined || preset?.enable) B.enable = true;
 
   const dim = d.dimensions;
   if (dim && typeof dim === "object") {
@@ -164,9 +166,10 @@ function mapDisplay(B, d, dp, spis) {
     return;
   }
 
-  if (QSPI_PLATFORMS.has(p) || (p === "mipi_spi" && d.bus_mode && d.bus_mode !== "single")) {
-    B.set("panel.interface", "qspi", at(p === "mipi_spi" ? "bus_mode" : "platform"));
-    B.unmapped(at("platform"), p, "a quad-SPI panel; the panel firmware drives single-line SPI only");
+  const mode = QSPI_PLATFORMS.has(p) ? "quad" : p === "mipi_spi" ? String(d.bus_mode || { qspi: "quad", i80: "octal" }[preset?.bus] || "single") : "single";
+  if (mode !== "single") {
+    B.set("panel.interface", mode === "octal" ? "i80" : "qspi", at(p !== "mipi_spi" ? "platform" : d.bus_mode ? "bus_mode" : "model"));
+    B.unmapped(at("platform"), p, `a display on ${mode} SPI, which this importer does not map`);
     return;
   }
   if (p === "mipi_dsi") {

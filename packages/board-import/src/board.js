@@ -109,6 +109,8 @@ export class Builder {
     this.otherChip = null;
     /** The board named in the file whose screen a power chip supplies. @type {string|null} */
     this.supply = null;
+    /** Set when the screen has an enable pin, which board files do not carry. */
+    this.enable = false;
     /** source path per board path, for refusals and conflicts */
     this.from = {};
   }
@@ -205,6 +207,7 @@ export class Builder {
     this.finishTouch();
     if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.", this.otherChip);
     if (this.supply) err("power-chip", `The ${this.supply}'s screen gets its power from a chip this import cannot switch on: it would stay dark.`, "Choose the board on this page, if it is listed.", this.supply);
+    if (this.enable) err("enable-pin", "This screen needs an enable pin switched on, which this import does not do: it would stay dark.", "Choose the board on this page, if it is listed.");
     if (!p.interface) err("no-bus", "The file names no display bus: there is no panel to configure.", "Import the config that drives the screen.");
     else if (!BUS_ROLES[p.interface]) err("bus-unsupported", `The panel firmware cannot drive a ${p.interface} display.`, "Use a board with an SPI, parallel or RGB panel.", p.interface);
     else {
