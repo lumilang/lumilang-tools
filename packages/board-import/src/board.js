@@ -112,7 +112,7 @@ export class Builder {
     this.otherChip = null;
     /** The board named in the file whose screen a power chip supplies. @type {string|null} */
     this.supply = null;
-    /** True when the screen needs a pin of its own switched on. */
+    /** Set when the screen has an enable pin, which board files do not carry. */
     this.enable = false;
     /** source path per board path, for refusals and conflicts */
     this.from = {};

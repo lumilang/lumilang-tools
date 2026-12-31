@@ -144,6 +144,22 @@ test("ESPHome: a board whose screen a power chip supplies is refused, whatever p
   assert.ok(preset("M5CORE2").errors.some((e) => e.code === "power-chip"));
 });
 
+test("ESPHome: a screen with an enable pin is refused, whether the file or the preset states the pin", () => {
+  const refused = (r) => r.ok === false && r.errors.some((e) => e.code === "enable-pin");
+  assert.ok(refused(preset("T-DISPLAY-S3-AMOLED-PLUS")));
+  assert.ok(refused(preset("ILI9341", "dimensions: 240x320", "cs_pin: 15", "dc_pin: 4", "enable_pin: 21")));
+  assert.ok(!preset("ILI9341", "dimensions: 240x320", "cs_pin: 15", "dc_pin: 4").errors.some((e) => e.code === "enable-pin"));
+});
+
+test("ESPHome: a preset's bus decides where the file states none, and the preset's name is kept", () => {
+  for (const [model, bus] of [["JC3248W535", "qspi"], ["T-DISPLAY-S3", "i80"]]) {
+    const r = preset(model);
+    assert.equal(r.board.panel.interface, bus);
+    assert.ok(!r.errors.some((e) => e.code === "pin-missing" && /spi display/.test(e.message)), JSON.stringify(r.errors));
+  }
+  for (const model of ["M5CORE2", "JC3248W535", "ESP32-2432S028-9342"]) assert.equal(preset(model).hint.model, model);
+});
+
 test("ESPHome: a preset without a controller stays named as the preset", () => {
   assert.equal(preset("T-DISPLAY-S3-AMOLED-PLUS").board.panel.controller, "T-DISPLAY-S3-AMOLED-PLUS");
 });
