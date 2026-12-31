@@ -14,10 +14,11 @@ export const BUS_ROLES = {
   spi: ["sck", "mosi", "miso", "cs", "dc", "rst", "backlight", "busy"],
   i80: ["wr", "rd", "dc", "cs", "rst", "backlight"],
   rgb: ["de", "vsync", "hsync", "pclk", "backlight", "rst"],
+  qspi: ["sck", "d0", "d1", "d2", "d3", "cs", "rst", "backlight"],
   mipi_dsi: ["rst", "backlight"],
 };
 /** The roles a bus cannot work without. */
-const REQUIRED = { spi: ["sck", "mosi", "dc"], i80: ["wr", "dc"], rgb: ["de", "vsync", "hsync", "pclk"], mipi_dsi: [] };
+const REQUIRED = { spi: ["sck", "mosi", "dc"], i80: ["wr", "dc"], rgb: ["de", "vsync", "hsync", "pclk"], qspi: ["sck", "d0", "d1", "d2", "d3", "cs"], mipi_dsi: [] };
 /** Roles the chip only reads: an input-only pad may serve them. */
 const INPUT_ROLES = new Set(["miso", "busy", "int"]);
 
@@ -30,10 +31,11 @@ export function driverFor(controller, bus) {
   if (bus === "rgb" || bus === "mipi_dsi") return { how: "own" };
   const name = String(controller || "").toLowerCase();
   const kinds = [...new Set(CONTROLLERS.filter(([part]) => name.includes(part.toLowerCase())).map(([, kind]) => kind))];
-  if (kinds.length > 1 || !name) return { how: "ili9341" };
+  const lent = DRIVERS.ILI9341.includes(bus) ? "ili9341" : "refused";
+  if (kinds.length > 1 || !name) return { how: lent };
   const buses = DRIVERS[kinds[0]];
   if (buses) return { how: buses.includes(bus) || (bus === "spi" && buses.includes("epd")) ? "own" : "refused", buses };
-  return { how: AS_ILI9341.some((part) => name.includes(part.toLowerCase())) ? "ili9341" : "refused" };
+  return { how: AS_ILI9341.some((part) => name.includes(part.toLowerCase())) ? lent : "refused" };
 }
 const touchFamily = (controller) => TOUCH.find((t) => t.tokens.some((token) => String(controller).toLowerCase().includes(token)));
 
@@ -109,6 +111,8 @@ export class Builder {
     this.otherChip = null;
     /** The board named in the file whose screen a power chip supplies. @type {string|null} */
     this.supply = null;
+    /** True when the screen needs a pin of its own switched on. */
+    this.enable = false;
     /** source path per board path, for refusals and conflicts */
     this.from = {};
   }
@@ -205,6 +209,7 @@ export class Builder {
     this.finishTouch();
     if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.", this.otherChip);
     if (this.supply) err("power-chip", `The ${this.supply}'s screen gets its power from a chip this import cannot switch on: it would stay dark.`, "Choose the board on this page, if it is listed.", this.supply);
+    if (this.enable) err("enable-pin", "This screen needs an enable pin switched on, which this import does not do: it would stay dark.", "Choose the board on this page, if it is listed.");
     if (!p.interface) err("no-bus", "The file names no display bus: there is no panel to configure.", "Import the config that drives the screen.");
     else if (!BUS_ROLES[p.interface]) err("bus-unsupported", `The panel firmware cannot drive a ${p.interface} display.`, "Use a board with an SPI, parallel or RGB panel.", p.interface);
     else {

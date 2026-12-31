@@ -1,6 +1,6 @@
 // @req HW-40. A PlatformIO board JSON. Every one says the MCU, flash and PSRAM; the esp32-smartdisplay family
 // (platformio-espressif32-sunton) also carries the display as -D macros named after esp_lcd's own config fields.
-import { Builder, controllerName, hz } from "../board.js";
+import { Builder, controllerName, gpio, hz } from "../board.js";
 
 export function detect(text) {
   return /"build"\s*:/.test(text) && /"(mcu|upload|frameworks)"\s*:/.test(text);
@@ -90,6 +90,21 @@ export function importPlatformIo(text, opts = {}) {
       for (const [role, s] of [["sck", "SPI_BUS_SCLK"], ["mosi", "SPI_BUS_MOSI"], ["miso", "SPI_BUS_MISO"], ["cs", "SPI_CONFIG_CS"], ["dc", "SPI_CONFIG_DC"], ["rst", "DEV_CONFIG_RESET"]]) pin(`panel.pins.${role}`, s);
       const f = P("SPI_CONFIG_PCLK_HZ");
       if (f) B.set("panel.timing.freq_write_hz", hz(f.value), f.path);
+      if (space) B.set("panel.rgb_order", bgr ? "bgr" : "rgb", space.path);
+    } else if (bus === "QSPI") {
+      B.set("panel.interface", "qspi", `build.extra_flags.DISPLAY_${ctrl}_QSPI`);
+      for (const [role, s] of [["sck", "SPI_BUS_PCLK"], ["d0", "SPI_BUS_DATA0"], ["d1", "SPI_BUS_DATA1"], ["d2", "SPI_BUS_DATA2"], ["d3", "SPI_BUS_DATA3"], ["cs", "SPI_CONFIG_CS"], ["rst", "DEV_CONFIG_RESET"]]) pin(`panel.pins.${role}`, s);
+      const f = P("SPI_CONFIG_PCLK_HZ");
+      if (f) B.set("panel.timing.freq_write_hz", hz(f.value), f.path);
+      if (space) B.set("panel.rgb_order", bgr ? "bgr" : "rgb", space.path);
+    } else if (bus === "I80") {
+      B.set("panel.interface", "i80", `build.extra_flags.DISPLAY_${ctrl}_I80`);
+      for (const [role, s] of [["wr", "I80_BUS_CONFIG_WR"], ["dc", "I80_BUS_CONFIG_DC"], ["cs", "IO_I80_CONFIG_CS"], ["rd", "RD"], ["rst", "DEV_CONFIG_RESET"]]) pin(`panel.pins.${role}`, s);
+      const data = [];
+      let from;
+      // An 8-bit bus wired to the controller's D8-D15 is numbered from there.
+      for (let i = 0; i < 16; i++) { const e = P(`I80_BUS_CONFIG_DATA_GPIO_D${i}`); if (e) { from ??= i >= 8 ? 8 : 0; data[i - from] = gpio(e.value) ?? "unknown"; } }
+      if (data.length) B.set("panel.pins.data", Array.from(data, (x) => x ?? "unknown"), `build.extra_flags.${ctrl}_I80_BUS_CONFIG_DATA_GPIO_D${from}`);
       if (space) B.set("panel.rgb_order", bgr ? "bgr" : "rgb", space.path);
     } else {
       B.unmapped(`build.extra_flags.DISPLAY_${ctrl}_${bus}`, bus, `a ${bus} panel; this importer maps SPI and RGB from esp32-smartdisplay`);

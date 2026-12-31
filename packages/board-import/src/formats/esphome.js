@@ -25,6 +25,8 @@ const RGB_DEFAULTS = {
 const ILI_SIZE = { ILI9341: [240, 320], ILI9342: [320, 240], ILI9481: [320, 480], ILI9486: [320, 480], ILI9488: [320, 480], ILI9488_A: [320, 480], ST7796: [320, 480], ST7789V: [240, 320], GC9A01A: [240, 240], GC9D01N: [160, 160], M5STACK: [320, 240], M5CORE: [320, 240], S3BOX: [320, 240], S3BOX_LITE: [320, 240], ST7735: [128, 160], "TFT_2.4": [240, 320], "TFT_2.4R": [240, 320], WAVESHARE_RES_3_5: [320, 480] };
 /** ili9xxx models that name a board: the controller M5Stack and Espressif document for it. */
 const ILI_BOARD = { M5STACK: "ILI9342", M5CORE: "ILI9342", S3BOX: "ILI9342", S3BOX_LITE: "ST7789" };
+/** Controllers ESPHome's mipi_spi drives over four data lines unless the config says otherwise. */
+const QUAD_CHIPS = /^(AXS15231|CO5300|SPD2010|ST77916)/i;
 /** Presets of boards whose screen a power chip supplies, which this import cannot set up. */
 const POWER_CHIP = new Set(["M5CORE2"]);
 const SPI_PLATFORMS = new Set(["ili9xxx", "st7789v", "mipi_spi", "ili9341", "st7735", "gc9a01", "waveshare_epaper", "ssd1351_spi", "st7567_spi"]);
@@ -164,9 +166,25 @@ function mapDisplay(B, d, dp, spis) {
     return;
   }
 
-  if (QSPI_PLATFORMS.has(p) || (p === "mipi_spi" && d.bus_mode && d.bus_mode !== "single")) {
-    B.set("panel.interface", "qspi", at(p === "mipi_spi" ? "bus_mode" : "platform"));
-    B.unmapped(at("platform"), p, "a quad-SPI panel; the panel firmware drives single-line SPI only");
+  const mode = QSPI_PLATFORMS.has(p) ? "quad" : p === "mipi_spi" ? String(d.bus_mode || { qspi: "quad", i80: "octal" }[preset?.bus] || (QUAD_CHIPS.test(ctrl || "") ? "quad" : "single")) : "single";
+  if (mode === "quad") {
+    B.set("panel.interface", "qspi", at(d.bus_mode ? "bus_mode" : p === "mipi_spi" ? "model" : "platform"));
+    for (const [k, role] of [["cs_pin", "cs"], ["reset_pin", "rst"], ["backlight_pin", "backlight"]]) spiPin(B, d, k, role, preset?.bus === "qspi" ? preset : null, model, at);
+    const bus = findSpi(spis, d.spi_id);
+    if (bus) {
+      B.pin("panel.pins.sck", bus.clk_pin, `spi[${bus.__i}].clk_pin`);
+      list(bus.data_pins).slice(0, 4).forEach((x, i) => B.pin(`panel.pins.d${i}`, x, `spi[${bus.__i}].data_pins[${i}]`));
+    } else B.warn("no-spi", "The display's SPI bus is not in this file: its clock and data pins are unknown.", "Paste the spi section too.");
+    if (d.data_rate !== undefined) B.set("panel.timing.freq_write_hz", hz(d.data_rate), at("data_rate"));
+    if (order) B.set("panel.rgb_order", order === "BGR" ? "bgr" : "rgb", at("color_order"));
+    modelDefaults(B, p, model, d);
+    if (d.enable_pin !== undefined || preset?.enable) B.enable = true;
+    if (d.spi_mode !== undefined) B.ignore(at("spi_mode"));
+    return;
+  }
+  if (mode !== "single") {
+    B.set("panel.interface", mode, at("bus_mode"));
+    B.unmapped(at("platform"), p, `a display on ${mode} SPI, which this importer does not map`);
     return;
   }
   if (p === "mipi_dsi") {
@@ -177,13 +195,7 @@ function mapDisplay(B, d, dp, spis) {
   }
   if (SPI_PLATFORMS.has(p)) {
     B.set("panel.interface", "spi", at("platform"));
-    for (const [k, role] of [["cs_pin", "cs"], ["dc_pin", "dc"], ["reset_pin", "rst"], ["busy_pin", "busy"], ["backlight_pin", "backlight"]]) {
-      if (d[k] !== undefined) B.pin(`panel.pins.${role}`, d[k], at(k));
-      else if (preset?.bus === "spi" && preset.pins[role] !== undefined) {
-        B.pin(`panel.pins.${role}`, preset.pins[role], at("model"));
-        B.uncertain(`panel.pins.${role}`, `not stated; ESPHome's ${model.toUpperCase()} board preset`);
-      }
-    }
+    for (const [k, role] of [["cs_pin", "cs"], ["dc_pin", "dc"], ["reset_pin", "rst"], ["busy_pin", "busy"], ["backlight_pin", "backlight"]]) spiPin(B, d, k, role, preset?.bus === "spi" ? preset : null, model, at);
     const bus = findSpi(spis, d.spi_id);
     if (bus) {
       B.pin("panel.pins.sck", bus.clk_pin, `spi[${bus.__i}].clk_pin`);
@@ -204,10 +216,19 @@ function mapDisplay(B, d, dp, spis) {
   B.unmapped(at("platform"), p, "a display platform this importer does not map");
 }
 
+/** One control pin: the config's own, else the one of ESPHome's board preset, marked uncertain. */
+function spiPin(B, d, key, role, preset, model, at) {
+  if (d[key] !== undefined) B.pin(`panel.pins.${role}`, d[key], at(key));
+  else if (preset?.pins[role] !== undefined) {
+    B.pin(`panel.pins.${role}`, preset.pins[role], at("model"));
+    B.uncertain(`panel.pins.${role}`, `not stated; ESPHome's ${model.toUpperCase()} board preset`);
+  }
+}
+
 /** What the platform and model drive where the YAML says nothing; a stated transform replaces the model's. */
 function modelDefaults(B, p, model, d) {
   const name = String(model || "").toUpperCase().replace(/ /g, "_");
-  const found = p === "st7789v" ? [BGR, 1] : p === "ili9xxx" ? (name in ILI9XXX_MADCTL ? [ILI9XXX_MADCTL[name]] : null)
+  const found = p === "st7789v" ? [BGR, 1] : p === "qspi_dbi" ? [0, name === "JC3636W518" ? 1 : 0] : p === "ili9xxx" ? (name in ILI9XXX_MADCTL ? [ILI9XXX_MADCTL[name]] : null)
     : p === "mipi_spi" ? MIPI_SPI[name] || (name === "CUSTOM" ? [BGR, 0] : null) : null;
   if (!found) return;
   const [mad, invert, w, h] = found;

@@ -55,6 +55,8 @@ function importOne(text, branch, opts) {
       if (!mapOne(B, kind, k, v, path, isRgb)) B.unmapped(path, v, kind === "?" ? "a config block of a member whose type is not declared" : "a setting this importer does not map");
     }
   }
+  if (B.b.panel.pins.d0 !== undefined && B.b.panel.interface === "spi") B.b.panel.interface = "qspi";   // Bus_SPI with four data lines
+  if (B.b.panel.interface === "qspi" && B.b.panel.rgb_order) B.uncertain("panel.rgb_order", "the panel class of a four-line display decides what rgb_order sends");
   // VSPI exists on the classic ESP32 only; S2/S3 name their hosts SPI2/SPI3 (FSPI).
   if (/\bVSPI_HOST\b/.test(text) && !opts.chip) { B.setChip("ESP32", "spi_host"); B.uncertain("mcu.chip", "VSPI_HOST exists only on the classic ESP32"); }
   // Panel_LCD on an SPI or parallel bus: the class's size and MADCTL, BGR unless cfg.rgb_order.
@@ -86,6 +88,7 @@ function mapOne(B, kind, k, v, path, isRgb) {
     if (k === "hsync_polarity") return (B.set("panel.timing.hsync_active_low", v !== "0", path), true);
     if (k === "vsync_polarity") return (B.set("panel.timing.vsync_active_low", v !== "0", path), true);
     if (k === "pclk_active_neg") return (B.set("panel.timing.pclk_active_neg", bool(v), path), true);
+    if (/^pin_io[0-3]$/.test(k)) return pin(`panel.pins.d${k.slice(-1)}`);
     if (["spi_host", "spi_mode", "freq_read", "spi_3wire", "use_lock", "dma_channel", "panel"].includes(k)) return (B.ignore(path), true);
     return false;
   }
