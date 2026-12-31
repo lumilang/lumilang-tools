@@ -203,3 +203,30 @@ test("an error names the pin, chip or bus it is about", () => {
   assert.deepEqual(whats("#define ILI9341_DRIVER\n#define TFT_WIDTH 240\n#define TFT_HEIGHT 320\n#define TFT_MOSI 13\n#define TFT_SCLK 14\n#define TFT_CS 6\n", { chip: "ESP32" }), [["pin-missing", "dc"], ["pin-refused", "6"]]);
   assert.ok(whats("[env:a]\nplatform = espressif8266\nboard = d1_mini\nbuild_flags = -D TFT_MOSI=13\n", { format: "openhasp" }).some(([c, w]) => c === "not-esp32" && w === "ESP8266"));
 });
+
+test("ESPHome: a merge of another file is left out, an anchor's merge is read", () => {
+  const r = importBoard("<<: !include common/colors.yaml\nesp32: {variant: esp32s3}\nspi: {clk_pin: 6, mosi_pin: 5}\n.base: &base {cs_pin: 7, dc_pin: 4}\ndisplay:\n  - platform: ili9xxx\n    model: GC9A01A\n    <<: *base\n");
+  assert.ok(r.ok, JSON.stringify(r.errors));
+  assert.deepEqual([r.board.panel.pins.cs, r.board.panel.pins.dc], [7, 4]);
+});
+
+test("ESPHome: the st7789v and st7735 models give their size", () => {
+  const show = (platform, model) => importBoard(`esp32: {board: esp32dev}\nspi: {clk_pin: 18, mosi_pin: 19}\ndisplay: [{platform: ${platform}, model: ${model}, cs_pin: 5, dc_pin: 16}]`).board.panel;
+  const t = show("st7789v", "TTGO TDisplay 135x240"), d = show("st7735", "INITR_MINI160X80");
+  assert.deepEqual([t.width, t.height, t.controller, t.pins.rst], [135, 240, "ST7789", 23]);
+  assert.deepEqual([d.width, d.height, d.controller, d.rotation], [80, 160, "ST7735", { mirror_x: true, mirror_y: true }]);
+});
+
+test("ESPHome: the GUITION-4848S040 preset gives an RGB screen its pins, and the ST7701's own start-up is marked", () => {
+  const r = importBoard("esp32: {variant: esp32s3}\nspi: {clk_pin: 48, mosi_pin: 47}\ndisplay: [{platform: mipi_rgb, model: GUITION-4848S040, pclk_frequency: 6MHz}]");
+  assert.ok(r.board.panel.timing.pclk_hz === 6e6 && r.board.panel.controller === "ST7701S");
+  assert.deepEqual(r.board.panel.pins.init_spi, { cs: 39, sck: 48, mosi: 47 });
+  assert.deepEqual(r.board.panel.pins.data.slice(0, 5), [4, 5, 6, 7, 15]);
+  assert.ok(r.uncertain.some((u) => u.path === "panel.start_up") && r.uncertain.some((u) => u.path === "panel.pins.data"));
+});
+
+test("LovyanGFX: a panel class the file derives itself is the panel it extends", () => {
+  const blocks = "lgfx::Bus_SPI _b; { auto cfg = _b.config(); cfg.pin_sclk = 14; cfg.pin_mosi = 13; cfg.pin_dc = 2; _b.config(cfg); } { auto cfg = _p.config(); cfg.pin_cs = 15; cfg.panel_width = 240; cfg.panel_height = 320; _p.config(cfg); }";
+  for (const own of ["class Panel_Own : public lgfx::Panel_ST7789 { void f() { } }; class L : public lgfx::LGFX_Device { Panel_Own _p;", "class L : public lgfx::LGFX_Device { class Panel_Own : public lgfx::Panel_ST7789 { void f() { } } _p;"])
+    assert.equal(importBoard(own + blocks + "};", { chip: "ESP32" }).board.panel.controller, "ST7789", own);
+});

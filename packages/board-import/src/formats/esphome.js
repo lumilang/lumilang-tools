@@ -3,7 +3,7 @@
 import { parseDocument } from "yaml";
 import { Builder, controllerName, gpio, hz, touchByAddr } from "../board.js";
 import { PRESETS } from "../esphome-presets.js";
-import { BGR, ILI9XXX_MADCTL, MIPI_SPI } from "../library-defaults.js";
+import { BGR, ILI9XXX_MADCTL, MIPI_RGB, MIPI_SPI, MX, MY, ST7789V } from "../library-defaults.js";
 
 export function detect(text) {
   return /^(esphome|esp32|display|touchscreen|substitutions):/m.test(text);
@@ -33,11 +33,19 @@ const SPI_PLATFORMS = new Set(["ili9xxx", "st7789v", "mipi_spi", "ili9341", "st7
 const RGB_PLATFORMS = new Set(Object.keys(RGB_DEFAULTS));
 const QSPI_PLATFORMS = new Set(["qspi_dbi", "qspi_amoled"]);
 
+/** Takes out `<<: !include file`: what it would merge is not in this text, and an unread tag is no map to merge. */
+function dropIncludes(node) {
+  if (!Array.isArray(node?.items)) return;
+  node.items = node.items.filter((item) => !(item?.key?.source === "<<" && item.value?.tag?.startsWith("!")));
+  for (const item of node.items) dropIncludes(item && "value" in item && item.key ? item.value : item);
+}
+
 /** @param {string} text @param {import("../index.js").ImportOptions} [opts] */
 export function importEsphome(text, opts = {}) {
   const B = new Builder("esphome", opts);
   const doc = parseDocument(text, { customTags: TAGS, uniqueKeys: false, prettyErrors: false, version: "1.1" });
   if (doc.errors.length) B.warn("parse", `The YAML has an error near line ${doc.errors[0].linePos?.[0]?.line ?? "?"}: some of it was not read.`, "Paste the config as ESPHome accepts it.");
+  dropIncludes(doc.contents);
   const raw = doc.toJS({ maxAliasCount: 50 }) || {};
   const subs = raw.substitutions && typeof raw.substitutions === "object" ? raw.substitutions : {};
   const y = substitute(raw, subs);
@@ -85,15 +93,19 @@ export function importEsphome(text, opts = {}) {
   return B.finish(text);
 }
 
-function mapDisplay(B, d, dp, spis) {
-  const p = d.platform;
-  const at = (k) => `${dp}.${k}`;
+function mapDisplay(B, stated, dp, spis) {
+  const p = stated.platform;
+  const at = (k) => `${dp}.${stated[k] === undefined && d[k] !== undefined ? "model" : k}`;
+  const wired = p === "mipi_rgb" ? MIPI_RGB[String(stated.model || "").toUpperCase()] : null;
+  const d = wired ? { ...wired, ...stated } : stated;
+  if (wired) for (const [k, where] of [["dimensions", "panel.width"], ["data_pins", "panel.pins.data"], ["pclk_frequency", "panel.timing.pclk_hz"], ["pclk_inverted", "panel.timing.pclk_active_neg"]])
+    if (stated[k] === undefined) B.uncertain(where, `not stated; ESPHome's ${String(stated.model).toUpperCase()} board preset`);
   const model = d.model ? String(d.model) : null;
   const preset = p === "mipi_spi" && model ? PRESETS[model.toUpperCase()] : null;
-  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? model : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
+  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? wired?.chip || model : p === "st7735" ? "ST7735" : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
   if (ctrl) B.set("panel.controller", controllerName(ctrl), at(p === "ili9xxx" || p === "mipi_rgb" ? "model" : "platform"));
   if (model && POWER_CHIP.has(model.toUpperCase())) B.supply = model;
-  if (model && !preset?.chip && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
+  if (model && !preset?.chip && !wired && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
     B.unmapped(at("model"), model, "a board preset: its pins live in ESPHome's model table, not in this file");
     B.hint.model ??= model;
   }
@@ -108,6 +120,8 @@ function mapDisplay(B, d, dp, spis) {
     B.set("panel.width", w, at("dimensions")); B.set("panel.height", h, at("dimensions"));
   } else if (d.width && d.height) {
     B.set("panel.width", Number(d.width), at("width")); B.set("panel.height", Number(d.height), at("height"));
+  } else if (p === "st7735" && /^INITR_MINI_?160X80$/i.test(model || "")) {   // st7735.cpp: 80x160 unless device_width/height say otherwise
+    B.set("panel.width", Number(d.device_width) || 80, at("model")); B.set("panel.height", Number(d.device_height) || 160, at("model"));
   } else if (model && ILI_SIZE[model.toUpperCase()]) {
     const [w, h] = ILI_SIZE[model.toUpperCase()];
     B.set("panel.width", w, at("model")); B.set("panel.height", h, at("model"));
@@ -195,7 +209,7 @@ function mapDisplay(B, d, dp, spis) {
   }
   if (SPI_PLATFORMS.has(p)) {
     B.set("panel.interface", "spi", at("platform"));
-    for (const [k, role] of [["cs_pin", "cs"], ["dc_pin", "dc"], ["reset_pin", "rst"], ["busy_pin", "busy"], ["backlight_pin", "backlight"]]) spiPin(B, d, k, role, preset?.bus === "spi" ? preset : null, model, at);
+    for (const [k, role] of [["cs_pin", "cs"], ["dc_pin", "dc"], ["reset_pin", "rst"], ["busy_pin", "busy"], ["backlight_pin", "backlight"]]) spiPin(B, d, k, role, preset?.bus === "spi" ? preset : p === "st7789v" ? ST7789V[modelKey(model)] : null, model, at);
     const bus = findSpi(spis, d.spi_id);
     if (bus) {
       B.pin("panel.pins.sck", bus.clk_pin, `spi[${bus.__i}].clk_pin`);
@@ -216,6 +230,8 @@ function mapDisplay(B, d, dp, spis) {
   B.unmapped(at("platform"), p, "a display platform this importer does not map");
 }
 
+const modelKey = (model) => String(model || "").toUpperCase().replace(/ /g, "_");
+
 /** One control pin: the config's own, else the one of ESPHome's board preset, marked uncertain. */
 function spiPin(B, d, key, role, preset, model, at) {
   if (d[key] !== undefined) B.pin(`panel.pins.${role}`, d[key], at(key));
@@ -227,11 +243,12 @@ function spiPin(B, d, key, role, preset, model, at) {
 
 /** What the platform and model drive where the YAML says nothing; a stated transform replaces the model's. */
 function modelDefaults(B, p, model, d) {
-  const name = String(model || "").toUpperCase().replace(/ /g, "_");
-  const found = p === "st7789v" ? [BGR, 1] : p === "qspi_dbi" ? [0, name === "JC3636W518" ? 1 : 0] : p === "ili9xxx" ? (name in ILI9XXX_MADCTL ? [ILI9XXX_MADCTL[name]] : null)
+  const name = modelKey(model);
+  const found = p === "st7789v" ? [BGR, 1] : p === "st7735" ? [MX | MY | (d.use_bgr ? BGR : 0), d.invert_colors ? 1 : 0] : p === "qspi_dbi" ? [0, name === "JC3636W518" ? 1 : 0] : p === "ili9xxx" ? (name in ILI9XXX_MADCTL ? [ILI9XXX_MADCTL[name]] : null)
     : p === "mipi_spi" ? MIPI_SPI[name] || (name === "CUSTOM" ? [BGR, 0] : null) : null;
   if (!found) return;
-  const [mad, invert, w, h] = found;
+  const size = p === "st7789v" ? ST7789V[name]?.size : null;
+  const [mad, invert, w = size?.[0], h = size?.[1]] = found;
   const library = `ESPHome ${p === "st7789v" ? p : `${p} ${name}`}`;
   B.libraryDefaults({ mad: d.transform && typeof d.transform === "object" ? undefined : mad, bgr: !!(mad & BGR),
     invert: invert === undefined ? undefined : !!invert, size: w ? [w, h] : undefined }, library);
