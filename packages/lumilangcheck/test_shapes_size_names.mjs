@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
 import { applyOperations } from "./fixops.js";
+import { EXPR_RULE_NAMES } from "./lumiexpr.js";
+import OWN from "./own-names.json" with { type: "json" };
 
 const state = { turn: 10 };
 const refused = (doc) => check(doc, { state }).filter((f) => f.severity === "error");
@@ -43,4 +45,10 @@ assert.match(said(hand("{h * 30}"), { h: 3 })[0].message, /state 'h' has the nam
 assert.deepEqual(said(hand("{hour * 30}"), { hour: 3 }), []);
 assert.deepEqual(said(hand("{min(w, h)}"), { h: 3 }), [], "with the width beside it, `h` is the size");
 assert.deepEqual(said(label("{h + 1}"), { h: 3 }), [], "outside a drawing `h` is the state's");
+const { _: _what, ...own } = OWN, listed = Object.values(own).flat();
+assert.equal(new Set(listed).size, listed.length);
+for (const word of Object.keys(EXPR_RULE_NAMES)) if (!word.includes(".")) assert.ok(listed.includes(word), `own-names.json names ${word}`);
+const tap = (key) => check(page({ type: "box", id: "x", width: 80, height: 80, on: { tap: { set: { [key]: `{${key} + 1}` } } } }), { state: { [key]: 1 } }).some((f) => f.severity === "error");
+for (const word of own.unset) assert.ok(tap(word), `a touch can set '${word}': it need not be in own-names.json`);
+for (const word of ["value", "level", "name", "color", "w"]) assert.ok(!tap(word), word);
 console.log("test_shapes_size_names: ok");

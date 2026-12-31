@@ -1,0 +1,8 @@
+{
+  "_": "The words an expression keeps for itself, for whoever takes a state from an AI: a state key of that name is not read, reads as something else or cannot be set, so it gets another name. `units` stay units in a line's points (`40*pct`), `repeat` a repeat's own inside it (`progress` only in a points repeat), `drawing` a shapes group's size inside it; `clock` is the panel's time, and `unset` are read well but no touch can set them. test_shapes_size_names.mjs holds it to the language.",
+  "units": ["pct", "mm", "vw", "vh", "px"],
+  "repeat": ["i", "total", "progress"],
+  "drawing": ["w", "h"],
+  "clock": ["tick"],
+  "unset": ["as", "emit", "expr", "id", "nav", "param", "src", "text", "tint", "type", "use"]
+}
