@@ -162,7 +162,7 @@ export class Builder {
     put("rgb_order", bgr === undefined || bgr === null ? undefined : bgr ? "bgr" : "rgb", "default");
     if (mad !== undefined) {
       const rot = { ...(mad & MV ? { swap_xy: true } : {}), ...(mad & MX ? { mirror_x: true } : {}), ...(mad & MY ? { mirror_y: true } : {}) };
-      put("rotation", Object.keys(rot).length ? rot : undefined, "rotation 0");
+      if (Object.keys(rot).length) put("rotation", rot, "rotation 0");
     }
   }
 
@@ -211,6 +211,9 @@ export class Builder {
     this.judgePins(this.chip);
     this.finishShape();
     this.finishTouch();
+    // What neither the file nor its library settles is said too, never left to look certain: the picture test decides it.
+    if (["spi", "qspi", "i80"].includes(p.interface)) for (const key of ["invert", "rgb_order", "rotation"])
+      if (!this.from[`panel.${key}`] && !this.uncertainList.some((u) => u.path === `panel.${key}`)) this.uncertain(`panel.${key}`, "not stated; the picture test settles it");
     if (p.interface === "rgb" && /^ST7701/i.test(p.controller || "")) this.uncertain("panel.start_up", "the ST7701 is started with the panel firmware's own values, not with the file's");
     if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.", this.otherChip);
     if (this.supply) err("power-chip", `The ${this.supply}'s screen gets its power from a chip this import cannot switch on: it would stay dark.`, "Choose the board on this page, if it is listed.", this.supply);

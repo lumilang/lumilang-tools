@@ -69,7 +69,7 @@ test("openHASP: it inverts only on INVERT_COLORS, and turns by TFT_ROTATION", ()
 const esp = (display) => importBoard(`esp32:\n  board: esp32dev\nspi:\n  clk_pin: 14\n  mosi_pin: 13\ndisplay:\n  - ${display}\n    cs_pin: 15\n    dc_pin: 2\n`).board.panel;
 
 test("ESPHome: the model's colour order and mirroring unless the file states them", () => {
-  assert.deepEqual(look(esp("platform: ili9xxx\n    model: ILI9341")), { w: 240, h: 320, bgr: "bgr", invert: undefined, rot: { mirror_x: true } });
+  assert.deepEqual(look(esp("platform: ili9xxx\n    model: ILI9341")), { w: 240, h: 320, bgr: "bgr", invert: false, rot: { mirror_x: true } });
   assert.equal(esp("platform: ili9xxx\n    model: ILI9341\n    transform: {mirror_x: false}").rotation, undefined);
   assert.equal(esp("platform: ili9xxx\n    model: ILI9341\n    color_order: rgb").rgb_order, "rgb");
   assert.deepEqual(look(esp("platform: mipi_spi\n    model: M5CORE2")), { w: 320, h: 240, bgr: "bgr", invert: true, rot: undefined });
@@ -220,4 +220,65 @@ light:
   assert.deepEqual(said(file("{ch422g: hub, number: 3}", 38)), ["rst"]);
   assert.deepEqual(said(file(5, "{pcf8574: hub, number: 1}")), ["backlight"]);
   assert.deepEqual(said(file("{number: 5, inverted: true}", 38)), []);
+});
+
+const lgfx = (panel, offset, extra = "") => importBoard(`lgfx::Panel_${panel} _p; lgfx::Bus_SPI _b;
+{ auto cfg = _b.config(); cfg.pin_sclk = 14; cfg.pin_mosi = 13; cfg.pin_dc = 2; _b.config(cfg); }
+{ auto cfg = _p.config(); cfg.pin_cs = 15; cfg.offset_rotation = ${offset}; ${extra} _p.config(cfg); }`, { chip: "ESP32" });
+const unsure = (r, path) => r.uncertain.some((u) => u.path === path);
+
+test("LovyanGFX: the panel's offset_rotation turns it by Panel_LCD's table, and an odd one draws across the glass", () => {
+  const r = lgfx("ST7789", 1, "cfg.panel_width = 240; cfg.panel_height = 320;"), p = r.board.panel;
+  assert.deepEqual([p.rotation, p.width, p.height], [{ swap_xy: true, mirror_x: true }, 320, 240]);
+  assert.ok(unsure(r, "panel.rotation"));   // the sketch may turn it further
+  assert.deepEqual(lgfx("ST7789", 2).board.panel.rotation, { mirror_x: true, mirror_y: true });
+  assert.deepEqual([lgfx("ILI9341", 3).board.panel.width, lgfx("ILI9341", 3).board.panel.height], [320, 240]);
+  // Classes with turning bits of their own, and an offset that is no number: reported, never guessed.
+  for (const [panel, offset] of [["ILI9481", 1], ["GC9D01", 1], ["ST7789", "TURN"]]) {
+    const own = lgfx(panel, offset);
+    assert.equal(own.board.panel.rotation, undefined);
+    assert.ok(own.unmapped.some((u) => /offset_rotation$/.test(u.path)), panel);
+  }
+});
+
+test("a picture value nobody states is marked, whatever the format; a stated one is not", () => {
+  const r = lgfx("ILI9481", 0, "cfg.invert = false; cfg.rgb_order = false;");   // Panel_ILI9481 turns by bits of its own
+  assert.deepEqual([unsure(r, "panel.rotation"), unsure(r, "panel.invert"), unsure(r, "panel.rgb_order")], [true, false, false]);
+  const st = importBoard("#define ST7735_DRIVER\n#define TFT_MOSI 13\n#define TFT_SCLK 14\n#define TFT_CS 15\n#define TFT_DC 2\n#define TFT_WIDTH 128\n#define TFT_HEIGHT 160", { chip: "ESP32" });
+  assert.deepEqual([st.board.panel.rgb_order, unsure(st, "panel.rgb_order"), unsure(st, "panel.invert")], [undefined, true, true]);
+  const y = importBoard("esp32: {board: esp32dev}\nspi: {clk_pin: 18, mosi_pin: 23}\ndisplay: [{platform: ili9xxx, model: ILI9341, cs_pin: 14, dc_pin: 27, invert_colors: false, color_order: rgb, transform: {swap_xy: false, mirror_x: false, mirror_y: false}}]");
+  assert.deepEqual(y.uncertain.filter((u) => /invert|rgb_order|rotation/.test(u.path)), []);
+});
+
+test("a library's rotation 0 that turns nothing is marked like one that does", () => {
+  assert.ok(unsure(lgfx("ST7789", 0), "panel.rotation"));
+});
+
+const uni = (...lines) => importBoard([":H,ST7789,170,320,16,SPI,3,10,12,13,11,14,1,*,40", ...lines, "#"].join("\n"), { chip: "ESP32-S3" });
+test("Tasmota: :r picks the rotation the screen starts with, and the first command of :i is sent last", () => {
+  const at = [":0,C0,23,00,00", ":1,A0,00,23,01", ":2,08,23,00,02"], on = [":I", "01,A0", "21,80"];
+  const turned = uni(...on, ...at, ":i,20,21", ":r,1"), p = turned.board.panel;
+  assert.deepEqual([p.rotation, p.width, p.height, p.rgb_order, p.invert], [{ swap_xy: true, mirror_y: true }, 320, 170, "rgb", false]);
+  assert.ok(unsure(turned, "panel.invert") && unsure(turned, "panel.rotation"));
+  assert.equal(uni(...on, ...at, ":i,21,20").board.panel.invert, true);
+  assert.equal(uni(...on, ...at).board.panel.invert, true);
+  assert.equal(uni(":I", "01,A0", ...at).board.panel.invert, false);
+  assert.deepEqual(uni(...on, ...at, ":r,2").board.panel.rgb_order, "bgr");
+  assert.ok(uni(...on, ":r,1").unmapped.some((u) => u.path === ":r"));
+});
+
+test("ESPHome: rpi_dpi_rgb does nothing with invert_colors, so it is reported and not taken", () => {
+  const pins = (n, from) => `[${Array.from({ length: n }, (_, i) => from + i).join(", ")}]`;
+  const r = importBoard(`esp32: {variant: esp32s3}\ndisplay: [{platform: rpi_dpi_rgb, invert_colors: true, dimensions: {width: 800, height: 480}, de_pin: 40, hsync_pin: 39, vsync_pin: 41, pclk_pin: 42, data_pins: {red: ${pins(5, 1)}, green: ${pins(6, 6)}, blue: ${pins(5, 12)}}}]`);
+  assert.equal(r.board.panel.invert, undefined);
+  assert.ok(r.unmapped.some((u) => /invert_colors$/.test(u.path)));
+});
+
+test("ESPHome: a file from before invert_colors was required gets what its model did by itself, marked", () => {
+  const old = (platform, model) => importBoard(`esp32: {board: esp32dev}\nspi: {clk_pin: 18, mosi_pin: 23}\ndisplay: [{platform: ${platform}, model: ${model}, cs_pin: 14, dc_pin: 27}]`);
+  const got = (r) => [r.board.panel.rgb_order, r.board.panel.invert, unsure(r, "panel.invert")];
+  assert.deepEqual(got(old("ili9341", "M5Stack")), ["bgr", true, true]);
+  assert.deepEqual(got(old("ili9341", "TFT 2.4")), ["bgr", false, true]);
+  assert.deepEqual(got(old("ili9xxx", "M5CORE")), ["bgr", true, true]);
+  assert.equal(old("ili9xxx", "ILI9488").board.panel.invert, undefined);   // the versions disagree
 });

@@ -53,10 +53,11 @@ export function importPlatformIo(text, opts = {}) {
   if (bl) B.pin("panel.pins.backlight", bl.value, bl.path);
   if (get("DISPLAY_BCKL_HIGH")) B.set("panel.pins.backlight_active", "high", "build.extra_flags.DISPLAY_BCKL_HIGH");
   if (get("DISPLAY_IPS")) B.set("panel.invert", true, "build.extra_flags.DISPLAY_IPS");
+  else if (["SPI", "I80", "QSPI"].includes(bus)) B.libraryDefaults({ invert: false }, "esp32-smartdisplay");   // it inverts on DISPLAY_IPS alone
   const rot = {};
   for (const [k, f] of [["DISPLAY_SWAP_XY", "swap_xy"], ["DISPLAY_MIRROR_X", "mirror_x"], ["DISPLAY_MIRROR_Y", "mirror_y"]]) {
     const e = get(k);
-    if (e && e.value === "true") { rot[f] = true; B.mapped(e.path); } else if (e) B.mapped(e.path);
+    if (e && e.value === "true") { rot[f] = true; B.mapped(e.path); } else if (e) { B.from["panel.rotation"] = e.path; B.mapped(e.path); }
   }
   if (Object.keys(rot).length) B.set("panel.rotation", rot, "build.extra_flags.DISPLAY_SWAP_XY");
 

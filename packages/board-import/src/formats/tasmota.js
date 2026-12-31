@@ -92,16 +92,23 @@ export function importTasmota(text, opts = {}) {
     B.unmapped(`:${I.sec}`, `${I.rows.length} commands`, "an init sequence; board files carry none");
     if (iface !== "RGB" && I.rows.some((r) => /^21$/i.test(r[0]))) { B.set("panel.invert", true, `:${I.sec}`); B.uncertain("panel.invert", "INVON (0x21) in the init sequence"); }
   }
-  const r0 = sec("0");
+  // On SPI the start then sends the first command of :i, "not inverted" to Tasmota, over the init's (DisplayInvert is 0 unless the person set it).
+  const off = iface === "SPI" && Number(bpp) !== 1 && sec("i")?.args[0];
+  if (off && /^2[01]$/.test(off)) { B.set("panel.invert", off === "21", ":i"); B.uncertain("panel.invert", "what Tasmota sends at the start while DisplayInvert is 0"); }
+  else if ((iface === "SPI" || iface === "PAR") && Number(bpp) !== 1) B.libraryDefaults({ invert: false }, "Tasmota");
+  // :r is the rotation at the start; its section holds the MADCTL byte. An odd one draws across the glass.
+  const r = sec("r"), turn = r && /^[0-3]$/.test(r.args[0]) ? r.args[0] : "0";
+  const r0 = sec(turn);
   if (r0 && iface !== "RGB") {
     const mad = parseInt(r0.args[0], 16);
     const rot = { ...(mad & 0x20 ? { swap_xy: true } : {}), ...(mad & 0x40 ? { mirror_x: true } : {}), ...(mad & 0x80 ? { mirror_y: true } : {}) };
-    if (Object.keys(rot).length) B.set("panel.rotation", rot, ":0");
-    B.set("panel.rgb_order", mad & 0x08 ? "bgr" : "rgb", ":0");
-    B.uncertain("panel.rotation", "from rotation 0's MADCTL bits; controllers differ in what MX/MY mean");
+    if (Object.keys(rot).length) B.set("panel.rotation", rot, `:${turn}`);
+    B.set("panel.rgb_order", mad & 0x08 ? "bgr" : "rgb", `:${turn}`);
+    B.uncertain("panel.rotation", `from rotation ${turn}'s MADCTL bits; controllers differ in what MX/MY mean`);
+    if (rot.swap_xy) { B.set("panel.width", Number(h), path("height")); B.set("panel.height", Number(w), path("width")); }
   }
-  const r = sec("r");
-  if (r) B.unmapped(":r", r.args[0], "a start-up rotation; the orientation is chosen on the page");
+  if (r && r0 && iface !== "RGB" && r.args[0] === turn) B.mapped(":r");
+  else if (r) B.unmapped(":r", r.args[0], "a start-up rotation; the orientation is chosen on the page");
 
   // Touch: :UTI (universal touch script) or :TI<bus>,addr,scl,sda[,irq[,rst]] or :TS,cs (XPT2046).
   const uti = sec("UTI");
