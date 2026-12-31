@@ -277,6 +277,7 @@ class Expander {
     const out = {};
     for (const [k, m] of Object.entries(v)) {
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(sc, m);
+      else if (k === "age" && v.type === "image" && typeof m === "string") out[k] = this.name(sc, m, false);
       else if (k === "class") out[k] = this.classValue(sc, m);
       else out[k] = this.value(this.memberScope(sc, v, k, inner), m, k, key, k === "children" ? at : null);
       if (this.unstated(sc, m, out[k])) delete out[k];
@@ -308,6 +309,7 @@ class Expander {
     for (const [k, m] of Object.entries(root)) {
       if (k === "id" || (PLACEMENT.has(k) && Object.hasOwn(node, k))) continue;
       if (k === "set" && isObj(m) && !isParamRef(m)) out[k] = this.setAction(inner, m);
+      else if (k === "age" && root.type === "image" && typeof m === "string") out[k] = this.name(inner, m, false);
       else if (k === "class") out[k] = this.classValue(inner, m);
       else out[k] = this.value(this.memberScope(inner, root, k, kids), m, k, "root", k === "children" && at ? { ep: at.ep, sp: src } : null);
       if (this.unstated(inner, m, out[k])) delete out[k];

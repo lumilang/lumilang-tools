@@ -42,7 +42,7 @@ const isUnitLabel = (node) => literalText(node) !== null && classNames(node.clas
 const actionOf = (trigger) => (typeof trigger === "string" ? { emit: trigger } : isObj(trigger) ? trigger : {});
 const verbOf = (action) => (typeof action.emit === "string" ? action.emit : isObj(action.emit) ? UNKNOWN : NONE);
 
-/** What a node writes: `[key, writer]` for a drag part, a pressed/past flag, a side set, a trigger's set and a control's value. */
+/** What a node writes: `[key, writer]` for a drag part, a pressed/past flag, an image's age, a side set, a trigger's set and a control's value. */
 function* writes(node, place) {
   const drag = isObj(node.drag) ? node.drag : {};
   const dragVerb = verbOf(actionOf(node.on?.["drag-end"]));
@@ -53,6 +53,7 @@ function* writes(node, place) {
   }
   if (typeof node.bind?.$ === "string") yield [node.bind.$, { ...place, by: node.type, emit: dragVerb, range: rangeOf(node.bind) }];
   for (const flag of ["pressed", "past"]) if (typeof drag[flag] === "string") yield [drag[flag], { ...place, by: "drag", emit: NONE, type: "bool" }];
+  if (node.type === "image" && typeof node.age === "string") yield [node.age, { ...place, by: "image", emit: NONE, type: "number" }];
   if (typeof node.side?.set === "string") yield [node.side.set, { ...place, by: "side", emit: NONE }];
   for (const trigger of ["tap", "hold", "repeat", "change"]) {
     const action = actionOf(node.on?.[trigger]);

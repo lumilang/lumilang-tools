@@ -1187,8 +1187,30 @@ function checkReservedNameCollisions(doc, state, problems) {
     problems.push(warn("binding", { state: name }, `state '${name}' has the name a line's point expression gives its own value (${shadowed.get(name)})`,
       "that expression reads the line's value, never the state", "Rename the state key"));
   }
+  for (const [, key] of ageKeys(doc)) declared.add(key);   // the panel writes it: the state need not hold it
   return declared;
 }
+
+/** Every image's `age`, the state key the panel writes its picture's age to: [path, key, node, scope]. */
+function* ageKeys(doc) {
+  for (const [path, n, scope] of walkDoc(doc)) if (n.type === "image" && typeof n.age === "string") yield [path, n.age, n, scope];
+}
+
+/** An `age` is one image's own key, and an image that hides by its age goes on loading, or it never shows again (PLG-95). */
+export function checkImageAges(doc, problems) {
+  const writers = new Map();
+  for (const [path, key, n, scope] of ageKeys(doc)) {
+    const at = here(path, { property: ["age"] });
+    if (key.length > DRAG_KEY_MAX) problems.push(err("image", at, `\`age\` writes '${key}', longer than ${DRAG_KEY_MAX} characters`, "the panel cannot hold the value locally", `Shorten the key to ${DRAG_KEY_MAX} characters`, { ref: "PLG-95" }));
+    const other = writers.get(key) ?? (scope.inEach ? "every row of its list" : scope.inRepeat ? "every copy of its repeat" : null);
+    if (other) problems.push(warn("image", at, `\`age\` writes '${key}', which ${other} also writes`, "the key holds the age of the picture that loaded last, whichever it is", "Give each image its own key", { ref: "PLG-95" }));
+    writers.set(key, path);
+    if (n.pause === true && keysReadIn(n.hidden).has(key)) problems.push(warn("image", here(path, { property: ["pause"] }), `this image hides by its age '${key}' and never loads`,
+      "once hidden it never shows again", "Remove `pause`", { ref: "PLG-95" }));
+  }
+}
+
+const keysReadIn = (value) => { const keys = new Set(); keysRead(value, keys); return keys; };
 
 /** A repeat's `binding` names are in scope for its subtree, not state keys:
  * name -> its state array, or null (UI-51). */
@@ -1301,7 +1323,7 @@ function itemFields(state, listKey) {
 /* What a binding reads of a state value, by the property it sits on: a number (a flag is one: zero is off), or an image's name or picture; an `expr` reads numbers wherever it sits. */
 const NUMBER_KINDS = { kinds: ["number"], text: "a number" };
 const PICTURE_KINDS = { kinds: ["string", "object"], text: "a string or an object" };
-const NUMBER_PROPS = new Set(["width", "height", "value", "rotate", "at.x", "at.y", "at.radius", "at.angle", "hidden", "disabled", "checked"]);
+const NUMBER_PROPS = new Set(["pause", "width", "height", "value", "rotate", "at.x", "at.y", "at.radius", "at.angle", "hidden", "disabled", "checked"]);
 
 /* A state value of another kind than the place that reads it: the panel reads the place's default and draws that. @req UI-142 */
 function checkStateKind(at, node, binding, value, problems) {
@@ -1377,6 +1399,7 @@ export function checkBindings(doc, state, problems, textReads) {
   if (state != null) checkSetReads(doc, declared, problems);
   if (state != null) {
     const bound = boundKeys(doc, textReads);
+    for (const [, key] of ageKeys(doc)) bound.add(key);   // unread, it still keeps the hidden image loading
     for (const unused of [...declared].filter((k) => !bound.has(k)).sort()) {
       problems.push(info("binding", { state: unused }, `state '${unused}' is declared and nothing reads it`, "it is sent for nothing", `Remove '${unused}' from the state`));
     }
@@ -1391,7 +1414,7 @@ const didYouMean = (k) => {
   return near && near[0] <= 3 ? near[1] : null;
 };
 
-/* Every key a `set` action or a drag part writes, with where. */
+/* Every key a `set` action, a drag part or an image's `age` writes, with where. */
 function* writtenKeys(doc) {
   for (const [path, n] of walkDoc(doc)) {
     for (const [part, d] of Object.entries(isObj(n.drag) ? n.drag : {})) {
@@ -1404,6 +1427,7 @@ function* writtenKeys(doc) {
     for (const [trig, act] of Object.entries(isObj(n.on) ? n.on : {})) {
       for (const key of Object.keys(isObj(act?.set) ? act.set : {})) yield [here(path, { property: ["on", trig, "set", key] }), key];
     }
+    if (n.type === "image" && typeof n.age === "string") yield [here(path, { property: ["age"] }), n.age];
     if (isObj(n.side) && typeof n.side.set === "string") yield [here(path, { property: ["side", "set"] }), n.side.set];
   }
 }
@@ -5295,6 +5319,7 @@ function checkRaw(written, opts = {}) {
   if (!opts.expanded) checkWidgetDepth(doc, problems);
   checkIds(doc, problems);
   checkObjectPositions(doc, problems);
+  checkImageAges(doc, problems);
   checkAbsolute(doc, problems);
   checkArc(doc, problems);
   checkLine(doc, problems);
