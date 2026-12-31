@@ -1,5 +1,6 @@
 // @req HW-40. One board under construction: every value an importer sets names the source field it came from,
 // so what was mapped, what was not and what was refused are facts of the result rather than of a log.
+import { AS_ILI9341, CONTROLLERS, DRIVERS, SPI_TOUCH, TOUCH } from "./drivers.js";
 import { judgePin } from "./safety.js";
 import { redact } from "./redact.js";
 import { sha256 } from "./sha256.js";
@@ -20,12 +21,21 @@ const REQUIRED = { spi: ["sck", "mosi", "dc"], i80: ["wr", "dc"], rgb: ["de", "v
 /** Roles the chip only reads: an input-only pad may serve them. */
 const INPUT_ROLES = new Set(["miso", "busy", "int"]);
 
-/** What the panel firmware drives today (panel/main/panel_display.c): anything else falls back or does not start. */
-export const FIRMWARE = {
-  buses: ["spi", "i80", "rgb", "mipi_dsi"],
-  controllers: { spi: /ILI9341|ILI9488|GC9A01|ST7789|SSD1683|UC8179/i, i80: /ILI9341|ILI9488|ST7789/i, rgb: /.*/, mipi_dsi: /EK79007/i },
-  touch: /^(GT911|FT5x06|FT5206|FT6206|FT6236|FT6336|FT3267|CST816)/i,
-};
+/**
+ * What the panel firmware does with a controller's name on a bus, as board_io_lcd_choice decides it: "own" starts its driver,
+ * "ili9341" starts the ILI9341's instead, "refused" starts nothing. An RGB panel scans without a controller.
+ * @returns {{how: "own"|"ili9341"|"refused", buses?: string[]}}
+ */
+export function driverFor(controller, bus) {
+  if (bus === "rgb" || bus === "mipi_dsi") return { how: "own" };
+  const name = String(controller || "").toLowerCase();
+  const kinds = [...new Set(CONTROLLERS.filter(([part]) => name.includes(part.toLowerCase())).map(([, kind]) => kind))];
+  if (kinds.length > 1 || !name) return { how: "ili9341" };
+  const buses = DRIVERS[kinds[0]];
+  if (buses) return { how: buses.includes(bus) || (bus === "spi" && buses.includes("epd")) ? "own" : "refused", buses };
+  return { how: AS_ILI9341.some((part) => name.includes(part.toLowerCase())) ? "ili9341" : "refused" };
+}
+const touchFamily = (controller) => TOUCH.find((t) => t.tokens.some((token) => String(controller).toLowerCase().includes(token)));
 
 const ROUND = /^(GC9A01|GC9D01|ST77916|CO5300|SH8601R)/i;
 
@@ -206,7 +216,10 @@ export class Builder {
         const s = p.pins.init_spi || {};
         if (!["cs", "sck", "mosi"].every((k) => typeof s[k] === "number")) err("init-bus-missing", "The ST7701's setup bus pins are incomplete: it shows nothing until set up.", "Add its cs, sck and mosi pins.");
       }
-      if (p.controller && !FIRMWARE.controllers[p.interface].test(p.controller))
+      const driver = driverFor(p.controller, p.interface);
+      if (driver.how === "refused") err("controller-unsupported", driver.buses ? `The panel firmware drives the ${p.controller} on another bus than ${p.interface}: this screen would stay dark.`
+        : `The panel firmware has no ${p.controller} driver: this screen would stay dark.`, "Check the controller name against the board.", p.controller);
+      else if (p.controller && driver.how === "ili9341")
         this.warn("controller-unsupported", `The panel firmware has no ${p.controller} driver: it would start an ILI9341 driver instead.`, "Check the controller name against the board.");
     }
     if (!(p.width > 0 && p.height > 0)) err("size-missing", "The file states no resolution: the screen cannot be laid out.", "Add the width and height in pixels.");
@@ -289,8 +302,8 @@ export class Builder {
     if (!t.controller && !Object.keys(t.pins).length) return;
     t.type ??= /XPT2046|STMPE610|NS2009|TSC2007/i.test(t.controller || "") ? "resistive" : "capacitive";
     t.bus ??= t.pins.cs !== undefined ? "spi" : "i2c";
-    if (t.controller && !FIRMWARE.touch.test(t.controller)) this.warn("touch-unsupported", `The panel firmware has no ${t.controller} driver: touch will not respond.`, "Use the panel without touch.");
-    else if (t.bus !== "i2c") this.warn("touch-unsupported", "The panel firmware reads I2C touch only: this touch will not respond.", "Use the panel without touch.");
+    if (t.controller && !touchFamily(t.controller)) this.warn("touch-unsupported", `The panel firmware has no ${t.controller} driver: touch will not respond.`, "Use the panel without touch.");
+    else if (t.bus !== "i2c" && !SPI_TOUCH.includes(this.chip || "ESP32")) this.warn("touch-unsupported", `The panel firmware for the ${this.chip} reads I2C touch only: this touch will not respond.`, "Use the panel without touch.");
   }
 }
 

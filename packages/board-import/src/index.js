@@ -8,7 +8,7 @@ import { importLovyanGfx, detect as isLovyanGfx } from "./formats/lovyangfx.js";
 import { importPlatformIo, detect as isPlatformIo } from "./formats/platformio.js";
 import { importTasmota, detect as isTasmota } from "./formats/tasmota.js";
 
-export { VERSION, IMPORTER, FIRMWARE } from "./board.js";
+export { VERSION, IMPORTER, driverFor } from "./board.js";
 export { judgePin, pinReserved, reservedTable } from "./safety.js";
 export { redact, redactDeep } from "./redact.js";
 export { sha256 } from "./sha256.js";

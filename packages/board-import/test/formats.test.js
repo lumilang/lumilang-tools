@@ -59,7 +59,7 @@ test("ESPHome: substitutions resolve, a light's ledc output is the backlight, xp
   assert.equal(r.board.id, "yellowtft1");
   assert.equal(r.board.panel.pins.backlight, 21);
   assert.deepEqual(r.board.touch.pins, { int: 36, cs: 33, sck: 25, mosi: 32, miso: 39 });
-  assert.ok(r.warnings.some((w) => w.code === "touch-unsupported"));
+  assert.ok(!r.warnings.some((w) => w.code === "touch-unsupported"));
   assert.equal(r.board.mcu.chip, "ESP32");
   assert.ok(r.unmapped.some((u) => u.path === "display[0].rotation"));
   assert.deepEqual(r.errors, []);
