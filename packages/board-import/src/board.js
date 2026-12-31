@@ -95,6 +95,8 @@ export class Builder {
     /** @type {{path: string, board_path: string, role: string, gpio: number, why: string}[]} */
     this.refusedList = [];
     this.ignoredList = [];
+    /** @type {string|null} the chip the file is written for, when the panel firmware does not run on it: "ESP8266" */
+    this.otherChip = null;
     /** source path per board path, for refusals and conflicts */
     this.from = {};
   }
@@ -108,6 +110,7 @@ export class Builder {
 
   setChip(name, path) {
     const c = chipName(name);
+    if (otherChip(name)) this.otherChip = otherChip(name);
     if (!c) { this.unmapped(path, name, "not a chip this importer knows"); return; }
     this.chip = c;
     this.chipFrom = path;
@@ -187,6 +190,7 @@ export class Builder {
     this.judgePins(this.chip);
     this.finishShape();
     this.finishTouch();
+    if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.");
     if (!p.interface) err("no-bus", "The file names no display bus: there is no panel to configure.", "Import the config that drives the screen.");
     else if (!BUS_ROLES[p.interface]) err("bus-unsupported", `The panel firmware cannot drive a ${p.interface} display.`, "Use a board with an SPI, parallel or RGB panel.");
     else {
@@ -296,10 +300,19 @@ function sharedOk(a, b) {
 export function chipName(s) {
   if (!s) return null;
   const t = String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
-  for (const [k, v] of [["esp32s3", "ESP32-S3"], ["esp32s2", "ESP32-S2"], ["esp32c3", "ESP32-C3"], ["esp32p4", "ESP32-P4"]]) if (t.includes(k)) return v;
-  if (/esp32c[56]|esp32h2|esp8266/.test(t)) return null;
+  if (t.includes("esp32s2")) return "ESP32-S2";
+  if (otherChip(s)) return null;
+  for (const [k, v] of [["esp32s3", "ESP32-S3"], ["esp32c3", "ESP32-C3"], ["esp32p4", "ESP32-P4"]]) if (t.includes(k)) return v;
   if (t.startsWith("esp32") || t === "esp32dev") return "ESP32";
   return null;
+}
+
+/** The chip a name says when the panel firmware has no build for it, else null: esp32-c6-devkitc-1 → "ESP32-C6". */
+export function otherChip(s) {
+  const t = String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const c = /esp32(s2|s31|c2|c5|c61|c6|h2|h4)/.exec(t);
+  if (c) return `ESP32-${c[1].toUpperCase()}`;
+  return /esp8266|esp8285/.test(t) ? "ESP8266" : /rp2040/.test(t) ? "RP2040" : /rp2350/.test(t) ? "RP2350" : null;
 }
 
 /** The id a board file and the panel's 32-byte id field can hold. */
