@@ -232,6 +232,8 @@ export function scoreMap(c, inv, gateBus, driving = false) {
 
 const agrees = (c, f) => (c.bus === "unknown" || f.bus === "unknown" || c.bus === f.bus) &&
   (!(f.w > 0 && f.h > 0 && c.w > 0 && c.h > 0) || (c.w === f.w && c.h === f.h) || (c.w === f.h && c.h === f.w));
+/** The board's facts put touch on this pair, so an answer there is no evidence against it. */
+const statesPair = (file, bus) => declaredTouch(file)?.[0] === bus.sda && declaredTouch(file)?.[1] === bus.scl;
 const listed = (list, name) => !!name && list.split(",").map((x) => x.trim()).includes(name);
 const namedByRef = (c, ref) => !!ref && (ref.id === c.id || listed(ref.aliases, c.id) || listed(c.aliases, ref.id));
 /** An entry (board file, candidate or reference) is left out when its id, or an alias it lists, is among the ids to exclude. */
@@ -471,7 +473,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   if (matched) {
     matchedCi = C.findIndex((c) => c.id === matched.id);
     C.forEach((c, i) => {
-      if (score[i] < 0 || agrees(c, matched)) return;
+      if (score[i] < 0 || agrees(c, matched) || statesPair(files.get(c.id) ?? c, tb)) return;
       ruledOut.push({ id: c.id, by: "i2c", why: `a touch part answered on ${tb.sda}/${tb.scl}, the pair of ${matched.id}; this map differs in bus or size`,
         board_pair: null, record_pair: [tb.sda, tb.scl], aspects: agreements[i].aspects, source: "board file" });
       score[i] = -1;
@@ -538,7 +540,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
   if (!candidates.length) {
     let best = -1;
     for (const c of C) {
-      if (probeDraws(c.bus, inv.chip, inv.draws) || (matched && !agrees(c, matched))) continue;
+      if (probeDraws(c.bus, inv.chip, inv.draws) || (matched && !agrees(c, matched) && !statesPair(files.get(c.id) ?? c, tb))) continue;
       const s = scoreMap(c, inv, false).score;
       if (s > best) { best = s; outOfReach = { id: c.id, bus: c.bus, score: s }; }
     }

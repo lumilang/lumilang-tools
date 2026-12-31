@@ -279,6 +279,19 @@ def spi_record(identifier, pins=None, **change):
     return bundle_record(identifier, **{**SPI_MAP, "display_pins": wiring, **change})
 
 
+class TouchPair(unittest.TestCase):
+    def test_a_map_that_states_the_answered_pair_stays_whatever_its_size(self):
+        def row(identifier, width, **facts):
+            return {"id": identifier, "controller": "ST7789", "bus": "spi", "w": width, "h": width, "sig": [1, 2, -1, -1, 3, -1, -1, -1], "data": [-1] * 16, "data_width": 0, "aliases": "", **facts}
+        named, twin, silent = row("named", 240, touch=[19, 45, -1, -1]), row("twin", 320, touch=[19, 45, -1, -1]), row("silent", 320)
+        corpus = {"boards": [named], "candidates": [named, twin, silent], "refs": []}
+        record = {"chip": "ESP32-S3", "pins": " ".join(f"{gpio}=F10" for gpio in (1, 2, 3, 19, 45))}
+        scan = {"t": "i2cscan", "sda": 19, "scl": 45, "outcome": "ok", "confirmed": {}, "acked_only": ["5d"]}
+        ranked = br.rank_pin_maps(br.inventory_from_record(record, {}, [scan]), corpus)
+        self.assertEqual(ranked["matched"], "named")
+        self.assertEqual([entry["id"] for entry in ranked["ruled_out"] if entry["by"] == "i2c"], ["silent"])
+
+
 class BundleMaps(unittest.TestCase):
     @staticmethod
     def built(records, previous=None, files=None):
