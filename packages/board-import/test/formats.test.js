@@ -177,3 +177,29 @@ test("PlatformIO: a section whose keys are all indented is read, as PlatformIO r
   assert.equal(r.ok, true);
   assert.equal(r.board.panel.pins.dc, 2);
 });
+
+test("boardChoices: one entry per different display, without other chips and environments that show none", async () => {
+  const { boardChoices } = await import("../src/index.js");
+  const env = (name, board, flags) => `[env:${name}]\nboard = ${board}\nbuild_flags =\n  ${flags.join("\n  ")}\n`;
+  const small = ["-D ILI9341_DRIVER", "-D TFT_WIDTH=240", "-D TFT_HEIGHT=320", "-D TFT_MOSI=13", "-D TFT_SCLK=14", "-D TFT_CS=15", "-D TFT_DC=2"];
+  const big = ["-D ST7796_DRIVER", "-D TFT_WIDTH=320", "-D TFT_HEIGHT=480", ...small.slice(3)];
+  const ini = env("cyd", "esp32dev", small) + env("cyd-debug", "esp32dev", [...small, "-D DEBUG=1"]) + env("cyd35", "esp32dev", big) + env("s3", "esp32-s3-devkitc-1", big)
+    + env("mini", "d1_mini", small).replace("board = d1_mini", "platform = espressif8266\nboard = d1_mini") + "[env:tests]\nplatform = native\n";
+  const got = boardChoices(ini, { chip: "ESP32" });
+  assert.deepEqual(got.map((c) => [c.names, c.ok, c.controller, c.width, c.height]), [[["cyd", "cyd-debug"], true, "ILI9341", 240, 320], [["cyd35"], true, "ST7796", 320, 480]]);
+  assert.equal(importBoard(ini, { chip: "ESP32", env: got[1].env }).board.panel.controller, "ST7796");
+  assert.deepEqual(boardChoices(env("cyd", "esp32dev", small) + env("cyd-debug", "esp32dev", small)), [], "one display: nothing to choose");
+  // A plain [panel] section beside [env:panel] is another section: the environment is the one read.
+  const twin = env("cyd", "esp32dev", small) + env("panel", "esp32dev", big) + env("panel", "esp32dev", [...small.slice(0, 5), "-D TFT_CS=5", "-D TFT_DC=27"]).replace("[env:panel]", "[panel]");
+  const two = boardChoices(twin, { chip: "ESP32" });
+  assert.deepEqual(two.map((c) => [c.env, c.controller]), [["cyd", "ILI9341"], ["panel", "ST7796"]]);
+  const picked = importBoard(twin, { chip: "ESP32", env: two[1].env }).board.panel;
+  assert.deepEqual([picked.controller, picked.pins.cs, picked.pins.dc], ["ST7796", 15, 2]);
+  assert.deepEqual(boardChoices("#define ILI9341_DRIVER\n#define TFT_MOSI 13\n"), []);
+});
+
+test("an error names the pin, chip or bus it is about", () => {
+  const whats = (text, opts) => importBoard(text, opts).errors.map((e) => [e.code, e.what]);
+  assert.deepEqual(whats("#define ILI9341_DRIVER\n#define TFT_WIDTH 240\n#define TFT_HEIGHT 320\n#define TFT_MOSI 13\n#define TFT_SCLK 14\n#define TFT_CS 6\n", { chip: "ESP32" }), [["pin-missing", "dc"], ["pin-refused", "6"]]);
+  assert.ok(whats("[env:a]\nplatform = espressif8266\nboard = d1_mini\nbuild_flags = -D TFT_MOSI=13\n", { format: "openhasp" }).some(([c, w]) => c === "not-esp32" && w === "ESP8266"));
+});

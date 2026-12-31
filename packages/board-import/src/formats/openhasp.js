@@ -66,7 +66,7 @@ export function importOpenHasp(text, opts = {}) {
     return /esp32s3|esp32-s3/i.test(words) ? "esp32s3" : /esp32s2/i.test(words) ? "esp32s2" : lookup(s, "board");
   };
   const displays = envs.filter((s) => shows(s) && !otherFamily(s));
-  const env = opts.env ? (ini[opts.env] ? opts.env : `env:${opts.env}`) : displays.find((s) => !opts.chip || [null, chipName(opts.chip)].includes(chipName(chipOf(s)))) || displays[0] || envs.find(shows) || envs[0];
+  const env = opts.env ? (ini[`env:${opts.env}`] || !ini[opts.env] ? `env:${opts.env}` : opts.env) : displays.find((s) => !opts.chip || [null, chipName(opts.chip)].includes(chipName(chipOf(s)))) || displays[0] || envs.find(shows) || envs[0];
   const other = otherFamily(env);
   missing.clear();
   if (!ini[env]) { B.warn("env-missing", `This file has no [${opts.env || "env:..."}] section: there is nothing to import.`, "Paste the file that defines the environment."); return B.finish(text); }

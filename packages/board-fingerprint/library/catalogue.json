@@ -519,7 +519,7 @@
   "name": "CrowPanel 1.46 inch HMI ESP32 Rotary Display 360x360",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
@@ -5301,7 +5301,7 @@
   "name": "Waveshare ESP32-C6-Touch-AMOLED-1.32",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.32,
    "touch": true,
@@ -5315,7 +5315,7 @@
   "name": "Waveshare ESP32-C6-Touch-AMOLED-1.43",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.43,
    "touch": true,
@@ -5503,7 +5503,7 @@
   "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 3.4,
    "touch": true,
@@ -5559,7 +5559,7 @@
   "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4C",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 4.0,
    "touch": true,
@@ -5786,7 +5786,7 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.43",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": null,
    "touch": true,
@@ -5828,7 +5828,7 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.32",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.32,
    "touch": true,
@@ -5842,7 +5842,7 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.43C",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.43,
    "touch": true,
@@ -5870,7 +5870,7 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.75,
    "touch": true,
@@ -5884,7 +5884,7 @@
   "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.75,
    "touch": true,
@@ -5996,7 +5996,7 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-1.85",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.85,
    "touch": true,
@@ -6010,7 +6010,7 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-1.85B",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.85,
    "touch": true,
@@ -6024,7 +6024,7 @@
   "name": "Waveshare ESP32-S3-Touch-LCD-1.85C",
   "sku": null,
   "attrs": {
-   "shape": "square",
+   "shape": "round",
    "tech": "colour",
    "diag_in": 1.85,
    "touch": true,
