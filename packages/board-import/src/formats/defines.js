@@ -33,7 +33,11 @@ export function applyDefines(B, d, { openhasp = false } = {}) {
   // The controller: <NAME>_DRIVER, the way both projects select it.
   for (const [k, e] of d) {
     const m = /^(\w+?)_DRIVER$/.exec(k);
-    if (m && k !== "TOUCH_DRIVER" && e.value !== "0") { used.add(k); B.set("panel.controller", controllerName(m[1]), e.path); }
+    if (m && k !== "TOUCH_DRIVER" && e.value !== "0") {
+      used.add(k);
+      // RPI_DRIVER says how the display is wired, not its controller; RPI_ILI9486_DRIVER says both.
+      if (k !== "RPI_DRIVER") B.set("panel.controller", controllerName(m[1].replace(/^RPI_/, "")), e.path);
+    }
   }
   const isRgb = get("TFT_DE") || get("TFT_PCLK") || get("TFT_HSYNC");
   const isI80 = !isRgb && (get("TFT_WR") || get("TFT_D0") || get("TFT_PARALLEL_8_BIT") || get("TFT_PARALLEL_16_BIT"));
