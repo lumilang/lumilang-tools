@@ -29,6 +29,8 @@ const ILI_BOARD = { M5STACK: "ILI9342", M5CORE: "ILI9342", S3BOX: "ILI9342", S3B
 const QUAD_CHIPS = /^(AXS15231|CO5300|SPD2010|ST77916)/i;
 /** Presets of boards whose screen a power chip supplies, which this import cannot set up. */
 const POWER_CHIP = new Set(["M5CORE2"]);
+/** A model that names a screen chip; any other names a board, or how the screen is wired. */
+const CHIP_NAME = /^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i;
 const SPI_PLATFORMS = new Set(["ili9xxx", "st7789v", "mipi_spi", "ili9341", "st7735", "gc9a01", "waveshare_epaper", "ssd1351_spi", "st7567_spi"]);
 const RGB_PLATFORMS = new Set(Object.keys(RGB_DEFAULTS));
 const QSPI_PLATFORMS = new Set(["qspi_dbi", "qspi_amoled"]);
@@ -82,10 +84,11 @@ export function importEsphome(text, opts = {}) {
     B.warn("no-display", displays.length ? `No display platform here can be imported (${displays.map((x) => x.platform).join(", ")}).` : "The config has no display section: there is no panel to import.", "Import the config that drives the screen.");
   } else {
     mapDisplay(B, d, dp, spis);
-    if (d.platform === "mipi_spi") turnMipi(B, y, subs, d, dp);
+    if (d.platform === "mipi_spi") turnMipi(B, y, d, dp);
   }
 
   mapBacklight(B, y, d, dp);
+  mapPower(B, y);
   mapTouch(B, y, i2cs, spis);
 
   // Every other top-level component is not display hardware; its name is kept, never its body.
@@ -94,8 +97,31 @@ export function importEsphome(text, opts = {}) {
   return B.finish(text);
 }
 
-function mapDisplay(B, stated, dp, spis) {
-  const p = stated.platform;
+/** ESPHome's own words for true and false, as a YAML value or as text: a quoted or substituted "false" is false. */
+const TRUTH = { true: true, yes: true, on: true, enable: true, false: false, no: false, off: false, disable: false };
+
+/** `o` with each of `keys` as true or false. A value the file does not hold is left out and marked open: it is asked for, never assumed. */
+function truths(B, o, keys, path) {
+  if (!o || typeof o !== "object") return o;
+  const out = { ...o };
+  for (const [k, where] of Object.entries(keys)) if (out[k] !== undefined) {
+    const v = typeof out[k] === "boolean" ? out[k] : TRUTH[String(out[k]).trim().toLowerCase()];
+    if (v !== undefined) { out[k] = v; continue; }
+    B.unmapped(`${path}.${k}`, typeof out[k] === "string" ? out[k] : out[k]?.tag, "neither true nor false in this file");
+    B.uncertain(where, "the file takes it from a value that is not in it");
+    delete out[k];
+  }
+  return out;
+}
+const DISPLAY_TRUTHS = { invert_colors: "panel.invert", use_bgr: "panel.rgb_order", hsync_idle_low: "panel.timing.hsync_active_low", vsync_idle_low: "panel.timing.vsync_active_low", pclk_inverted: "panel.timing.pclk_active_neg" };
+const TURN_TRUTHS = { swap_xy: "panel.rotation", mirror_x: "panel.rotation", mirror_y: "panel.rotation" };
+const LIGHT_TRUTHS = { inverted: "panel.pins.backlight_active" };
+
+function mapDisplay(B, written, dp, spis) {
+  const p = written.platform;
+  const stated = truths(B, written, DISPLAY_TRUTHS, dp);
+  if (stated.transform) stated.transform = truths(B, stated.transform, TURN_TRUTHS, `${dp}.transform`);
+  if (stated.backlight_pin) stated.backlight_pin = truths(B, stated.backlight_pin, LIGHT_TRUTHS, `${dp}.backlight_pin`);
   const at = (k) => `${dp}.${stated[k] === undefined && d[k] !== undefined ? "model" : k}`;
   const wired = p === "mipi_rgb" ? MIPI_RGB[String(stated.model || "").toUpperCase()] : null;
   const d = wired ? { ...wired, ...stated } : stated;
@@ -103,10 +129,12 @@ function mapDisplay(B, stated, dp, spis) {
     if (stated[k] === undefined) B.uncertain(where, `not stated; ESPHome's ${String(stated.model).toUpperCase()} board preset`);
   const model = d.model ? String(d.model) : null;
   const preset = p === "mipi_spi" && model ? PRESETS[model.toUpperCase()] : null;
-  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? wired?.chip || model : p === "st7735" ? "ST7735" : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
+  const ctrl = p === "ili9xxx" || (p === "ili9341" && ILI_BOARD[model?.toUpperCase()]) ? ILI_BOARD[model?.toUpperCase()] || model : preset?.chip ? preset.chip : p === "st7789v" ? "ST7789" : p === "st7701s" ? "ST7701S" : p === "mipi_rgb" ? wired?.chip || (CHIP_NAME.test(model || "") ? model : null) : p === "st7735" ? "ST7735" : p === "rpi_dpi_rgb" ? null : model || p.toUpperCase();
   if (ctrl) B.set("panel.controller", controllerName(ctrl), at(p === "ili9xxx" || p === "mipi_rgb" ? "model" : "platform"));
   if (model && POWER_CHIP.has(model.toUpperCase())) B.supply = model;
-  if (model && !preset?.chip && !wired && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !/^(ST|ILI|GC|RM|AXS|CO|SH|NV|JD)\d/i.test(model)) {
+  if (p === "mipi_rgb" && /^custom$/i.test(model || "") && list(d.init_sequence).length) B.ownSteps = true;
+  if (p === "mipi_rgb" && model && !wired && !CHIP_NAME.test(model) && !["RPI", "CUSTOM"].includes(model.toUpperCase())) B.preset = model;
+  if (model && !preset?.chip && !wired && (p === "mipi_rgb" || p === "mipi_spi" || p === "qspi_dbi") && !CHIP_NAME.test(model)) {
     B.unmapped(at("model"), model, "a board preset: its pins live in ESPHome's model table, not in this file");
     B.hint.model ??= model;
   }
@@ -240,6 +268,7 @@ const modelKey = (model) => String(model || "").toUpperCase().replace(/ /g, "_")
 
 /** One control pin: the config's own, else the one of ESPHome's board preset, marked uncertain. */
 function spiPin(B, d, key, role, preset, model, at) {
+  if (d[key] === false) return;   // `backlight_pin: no`: the screen has none of its own, so another part of the file may name it
   if (d[key] !== undefined) B.pin(`panel.pins.${role}`, d[key], at(key));
   else if (preset?.pins[role] !== undefined) {
     B.pin(`panel.pins.${role}`, preset.pins[role], at("model"));
@@ -265,15 +294,13 @@ function modelDefaults(B, p, model, d) {
  * mipi_spi turns in the controller where the model has all three transforms (mipi_spi.h, reset_params_): 90 flips MX and MV, 180 MX and MY, 270 MY and MV.
  * The dimensions are those before the turn.
  */
-function turnMipi(B, y, subs, d, dp) {
+function turnMipi(B, y, d, dp) {
   const model = d.model;
   // LVGL hands its own rotation to such a screen; it refuses a display that states one too, so the display's word goes first.
   const lvgl = list(y.lvgl).filter((l) => l && typeof l === "object"), mine = lvgl.find((l) => list(l.displays).includes(d.id)) || (lvgl.length === 1 ? lvgl[0] : undefined);
   const own = d.rotation !== undefined, path = own ? `${dp}.rotation` : "lvgl.rotation", said = own ? d.rotation : mine?.rotation, p = B.b.panel;
   if (said === undefined) return;
-  // `${name | default("90")}`: the name's value, else the default.
-  const open = /^\$\{\s*(\w+)\s*\|\s*default\(\s*["']?([^"')]*)["']?\s*\)\s*\}$/.exec(String(said).trim());
-  const angle = /^(0|90|180|270)\s*(?:\u00b0|deg)?$/.exec(String(open ? subs[open[1]] ?? open[2] : said).trim())?.[1];
+  const angle = /^(0|90|180|270)\s*(?:\u00b0|deg)?$/.exec(String(said).trim())?.[1];
   if (angle === "0") { B.mapped(path); return; }
   const chip = d.transform !== "disabled" && !MIPI_SPI_PARTIAL.has(modelKey(model)) && (modelKey(model) in MIPI_SPI || modelKey(model) === "CUSTOM");
   B.uncertain("panel.rotation", "the file turns this screen by `rotation`");
@@ -289,10 +316,17 @@ function turnMipi(B, y, subs, d, dp) {
   if (angle !== "180" && p.width && p.height) { const [w, h] = [p.width, p.height]; B.set("panel.width", h, B.from["panel.height"]); B.set("panel.height", w, B.from["panel.width"]); }
 }
 
+/** An output or switch named for the screen's own supply, beside its light: without it the screen stays dark. */
+const SCREEN_POWER = /(lcd|display|screen|tft|panel|back.?light)[ _-]*(power|pwr|enable|en|vcc|vdd)(?![a-z])/i;
+function mapPower(B, y) {
+  const pins = [...list(y.output), ...list(y.switch)].filter((o) => o?.pin !== undefined && SCREEN_POWER.test(`${o.id || ""} ${o.name || ""}`)).map((o) => gpio(o.pin));
+  if (pins.some((g) => g !== "none" && g !== B.b.panel.pins.backlight)) B.enable = true;   // on an expander, too
+}
+
 /** The backlight: a light whose output names a ledc/gpio output with a pin. */
 function mapBacklight(B, y, d, dp) {
   if (B.b.panel.pins.backlight !== undefined) return;
-  const outs = list(y.output).map((o, i) => ({ ...o, __i: i }));
+  const outs = list(y.output).map((o, i) => ({ ...o, __i: i })).sort((a, b) => SCREEN_POWER.test(a.id || "") - SCREEN_POWER.test(b.id || ""));   // a supply only where nothing else is the light
   const lights = list(y.light).map((l, i) => ({ ...l, __i: i }));
   const cand = lights.map((l) => ({ l, o: outs.find((o) => o.id && o.id === l.output && o.pin !== undefined) })).filter((x) => x.o);
   const named = (x) => /back.?light|display|lcd|tft|screen|\bbl\b/i.test(`${x.l.id || ""} ${x.l.name || ""} ${x.o.id || ""}`);
@@ -304,7 +338,7 @@ function mapBacklight(B, y, d, dp) {
   }
   if (!hit) return;
   B.pin("panel.pins.backlight", hit.o.pin, `output[${hit.o.__i}].pin`);
-  const inv = hit.o.inverted || (hit.o.pin && typeof hit.o.pin === "object" && hit.o.pin.inverted);
+  const out = truths(B, hit.o, LIGHT_TRUTHS, `output[${hit.o.__i}]`), inv = out.inverted || truths(B, out.pin, LIGHT_TRUTHS, `output[${hit.o.__i}].pin`)?.inverted;
   B.set("panel.pins.backlight_active", inv ? "low" : "high", `output[${hit.o.__i}]${hit.o.inverted !== undefined ? ".inverted" : ".pin"}`);
   if (hit.l) B.mapped(`light[${hit.l.__i}].output`);
 }
@@ -357,10 +391,26 @@ function findSpi(spis, id) {
   return id ? all.find((s) => s.id === id) : all[0];
 }
 
-/** ${name} and $name substituted through every string, as ESPHome does before validation. */
-function substitute(v, subs) {
-  if (typeof v === "string") return v.replace(/\$\{(\w+)\}|\$(\w+)/g, (m, a, b) => (subs[a || b] !== undefined ? String(subs[a || b]) : m));
-  if (Array.isArray(v)) return v.map((x) => substitute(x, subs));
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, substitute(x, subs)]));
+/** `${name}`, `$name` and `${name | default("x")}`, as ESPHome puts them in before it reads the config; a value may name others in turn. */
+const NAMED = /\$\{\s*(\w+)\s*(?:\|\s*default\(\s*["']?([^"')]*)["']?\s*\)\s*)?\}|\$(\w+)/g;
+/** What substitutions may add to one file, in characters and parts together: far more than a board needs, and too little to stall a browser. */
+const PUT_IN_MAX = 200000;
+/** @param {any} v @param {any} subs @param {number} [depth] @param {{left: number}} [room]  what may still be put in, over the whole file */
+function substitute(v, subs, depth = 0, room = { left: PUT_IN_MAX }) {
+  const spend = (n) => { if ((room.left -= n) < 0) throw new Error("The file's substitutions grow too large: they name each other too many times. Paste the part that describes the display."); };
+  const held = (name) => (Object.hasOwn(subs, name) ? subs[name] : undefined);
+  if (depth) spend(1);
+  if (typeof v === "string") {
+    const whole = /^\$\{\s*(\w+)\s*\}$|^\$(\w+)$/.exec(v.trim()), block = whole && held(whole[1] || whole[2]);
+    if (block && typeof block === "object" && depth < 8) return substitute(block, subs, depth + 1, room);
+    const put = v.replace(NAMED, (m, a, other, b) => {
+      const one = held(a || b), text = one !== undefined && typeof one !== "object" ? String(one) : other ?? m;
+      spend(text.length + 1);
+      return text;
+    });
+    return put !== v && depth < 8 ? substitute(put, subs, depth + 1, room) : put;
+  }
+  if (Array.isArray(v)) return v.map((x) => substitute(x, subs, depth, room));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [String(substitute(k, subs, depth, room)), substitute(x, subs, depth, room)]));
   return v;
 }
