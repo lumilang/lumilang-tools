@@ -10,7 +10,7 @@ import { isOldName, liftPaint, snakeCount, styleCount, unlift, unrename } from "
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, propertyOf, segmentsOf } from "./fixops.js";
-import { FLAG_KEYS, editDistance, nearest } from "./lumilangwords.js";
+import { FLAG_KEYS, editDistance, entryFor, nearest } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
 import { ACTION_KEYS, LOOK_PROPS, TIMING_KEYS, collapsesInto, lookProps, looksOf, repeats, whileCondition } from "./looks.js";
@@ -4309,6 +4309,8 @@ export function checkReaction(doc, problems) {
   for (const [path, node] of walkDoc(doc)) {
     for (const [trigger, entry] of Object.entries(isObj(node.on) ? node.on : {})) {
       if (!isObj(entry)) continue;
+      /* A word authors reach for (`press`, `click`) that watches nothing is a misspelled trigger: the schema says which to write. */
+      if (entry.$ === undefined && entry.expr === undefined && entryFor("on", trigger)) continue;
       const watched = entry.$ ?? entry.expr ?? (TRIGGERS[trigger] === "input" ? undefined : trigger);
       const actions = actionNames(entry).map((name) => `\`${name}\``).join(" and ");
       if (watched === undefined || !actions) continue;
