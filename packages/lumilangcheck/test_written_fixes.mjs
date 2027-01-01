@@ -52,19 +52,11 @@ holds("a fractional pixel size is rounded, and the message names the property", 
   assert.match(result.changes[0].message, /^`width` is 13\.6, and pixels are whole numbers/);
 });
 
-holds("% after the braces goes inside the calculation", () => {
-  const result = fixed(doc(group({ type: "path", at: [5, 5], width: "6%", height: "{(v==1?28:21)+3}%", d: "M0 0L100 0L50 100Z" })));
-  assert.equal(kids(result)[0].height, "{((v==1?28:21)+3)*1%}", shown(result.rest));
-});
-
-holds("a calculation that picks percent texts gives the number, the unit inside", () => {
-  const result = fixed(doc(group({ type: "path", at: [5, 5], width: "6%", height: "{v==1?'13%':'9%'}", d: "M0 0L100 0L50 100Z" })));
-  assert.equal(kids(result)[0].height, "{(v==1?13:9)*1%}", shown(result.rest));
-});
-
-holds("a calculation that cannot go there names its property", () => {
-  const found = errors(check(doc(group({ type: "path", at: [5, 5], width: "6%", height: "{v==1?'a':'9%'}", d: "M0 0L100 0L50 100Z" })), { state }));
-  assert.ok(found.some((finding) => /^`height` cannot be calculated here/.test(finding.message)), shown(found));
+holds("a path's size takes every calculation a box's does, % after the braces and a pick of percent texts too: the panel draws both", () => {
+  for (const shape of [{ type: "path", d: "M0 0L100 0L50 100Z" }, { type: "box" }]) for (const height of ["{(v==1?28:21)+3}%", "{v==1?'13%':'9%'}"]) {
+    const found = errors(check(doc(group({ ...shape, at: [5, 5], width: "6%", height })), { state }));
+    assert.deepEqual(found, [], shown(found));
+  }
 });
 
 holds("a form none matches names its property, and a list says to write one value", () => {

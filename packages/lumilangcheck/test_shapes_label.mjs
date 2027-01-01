@@ -1,5 +1,5 @@
 /* A label in a shapes group (display-fleet UI-59): a text the group draws itself, literal or bound, placed by `at`,
- * painted by its class; a size, a pick, an action or a text layout key of its own refused.
+ * painted by its class; a size, an action or a text layout key of its own refused.
  * `node packages/lumilangcheck/test_shapes_label.mjs` */
 import assert from "node:assert/strict";
 import { check } from "./lumilangcheck.js";
@@ -15,9 +15,9 @@ assert.deepEqual(errors(doc([label({ text: "{word}", class: "tag", at: { radius:
   "a bound, classed label placed and hidden by expressions");
 assert.deepEqual(errors(doc([{ type: "repeat", count: 9, as: "k", children: [label({ at: { radius: 35, angle: "{k * 33.75 + 135}" } })] }])), [],
   "labels in a repeat");
-for (const [extra, why] of [[{ width: 40 }, "a size"], [{ text: "{v > 2 ? 'hi' : 'lo'}" }, "a pick"],
-  [{ "text-align": "center" }, "an alignment"], [{ on: { tap: { emit: "x" } } }, "an action"], [{ "max-lines": 2 }, "a line count"]]) {
+for (const [extra, why] of [[{ width: 40 }, "a size"], [{ "text-align": "center" }, "an alignment"], [{ on: { tap: { emit: "x" } } }, "an action"], [{ "max-lines": 2 }, "a line count"]]) {
   assert.ok(errors(doc([label(extra)])).length > 0, `a group label with ${why} is refused`);
 }
+for (const text of ["{v > 2 ? 'hi' : 'lo'}", "It is {v > 2 ? 'hi' : 'lo'}"]) assert.deepEqual(errors(doc([label({ text })])), [], `a text picked by state, which the group draws: ${text}`);
 assert.ok(errors(doc([{ type: "label" }])).length > 0, "a group label with no text is refused");
 console.log("test_shapes_label: ok");

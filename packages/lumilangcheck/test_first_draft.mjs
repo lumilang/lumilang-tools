@@ -19,6 +19,8 @@ assert.equal(rule(page(button({ text: undefined, children: [{ type: "image", src
 const hotspot = { type: "box", id: "hot", at: [50, 50], width: 60, height: 40, on: { tap: "hot.press" } };
 assert.equal(rule(page({ ...hotspot, children: [{ type: "label", text: "Open" }] }), "text-only").length, 1, "a tappable box with only a label");
 assert.equal(rule(page(hotspot), "text-only").length, 0, "an empty hotspot over a picture is meant to be invisible");
+assert.equal(rule(page({ ...hotspot, "hit-items": ["a"], children: [{ type: "label", text: "Open" }] }), "text-only").length, 0, "the solids `hit-items` names are the shape to tap");
+assert.match(rule(page({ ...hotspot, "hit-items": ["a"], children: [{ type: "label", text: "Open" }] }), "while").map((p) => p.fix).join(), /a label in it a pressed look/, "no background over the scene");
 assert.equal(rule({ ...page(button({ class: "btn" })), classes: { btn: { when: { compact: { "background-color": "accent" } } } } }, "text-only").length, 0, "a size class that paints it");
 assert.equal(rule(page({ type: "box", at: [50, 50], width: 60, height: 40, children: [{ type: "label", text: "Hi" }] }), "text-only").length, 0, "a box nobody taps");
 
