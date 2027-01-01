@@ -18,7 +18,7 @@ test("layouts: the CrowPanel is offered layouts, with no board named, though the
   const { layouts } = br.rankLayouts(inventory, corpus, { answers: { shape: "round", tech: "colour", diagonal: "1.28" }, attributes });
   assert.ok(layouts.length > 0 && layouts.length <= br.LAYOUT_LIMIT);
   assert.ok(layouts.every((layout) => layout.board === null && layout.source === "layout"));
-  for (const round of ["m5dial", "tft_espi_setup70h_esp32_s3_gc9a01", "tft_espi_setup302_waveshare_esp32s3_gc9a01", "xiao_esp32s3_round_display"]) {
+  for (const round of ["m5dial", "tft_espi_setup302_waveshare_esp32s3_gc9a01", "xiao_esp32s3_round_display"]) {
     assert.ok(ids({ layouts }).slice(0, 6).includes(round), round);
   }
 });

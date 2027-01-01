@@ -4826,7 +4826,7 @@
   "name": "1.47in Round Rectangle ST7789 172x320",
   "sku": null,
   "attrs": {
-   "shape": "round",
+   "shape": "rect",
    "tech": "colour",
    "diag_in": 1.47,
    "touch": null,

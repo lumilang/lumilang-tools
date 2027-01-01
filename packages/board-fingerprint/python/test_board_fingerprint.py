@@ -409,6 +409,20 @@ class CatalogueFromBundle(unittest.TestCase):
             rows = blib.catalogue_from(write_bundle(directory, records, {"own_file": "panel: {tech: epaper}\n"}))
         self.assertEqual([row["attrs"]["tech"] for row in rows], ["epaper", "epaper", "epaper", "colour"])
 
+    @needs_yaml
+    def test_the_shape_the_board_data_states_wins_over_the_controller_and_the_list(self):
+        listed = blib.KNOWN["round"][0]
+        cases = [("says_round", "ST7701", 480, "round", "round"), ("says_rect", "GC9A01", 128, "rect", "square"), ("wide", "GC9A01", 240, "rect", "rect"),
+                 ("silent", "GC9A01", 240, None, "round"), (listed, "ST7701", 480, None, "round"), ("plain", "ST7701", 480, None, "square")]
+        records = [spi_record(name, display_controller=controller, display_width=width, display_height=width + 80 * (name == "wide")) for name, controller, width, *_ in cases]
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            os.makedirs(os.path.join(directory, "reference", "boards"))
+            for name, _, _, shape, _ in cases:
+                pathlib.Path(directory, "reference", "boards", f"{name}.yaml").write_text(f"panel: {{{f'shape: {shape}' if shape else ''}}}\n")
+            rows = blib.catalogue_from(write_bundle(directory, records))
+        self.assertEqual({row["id"].removeprefix("corpus:"): row["attrs"]["shape"] for row in rows}, {name: shape for name, *_, shape in cases})
+
     @unittest.skipUnless(os.environ.get("LUMILANG_BOARD_DATA"), "LUMILANG_BOARD_DATA: the board-data.json the catalogue was built from")
     def test_every_board_whose_file_says_epaper_is_epaper_in_the_catalogue(self):
         bundle = bb.Bundle(os.environ["LUMILANG_BOARD_DATA"])

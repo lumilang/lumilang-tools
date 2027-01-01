@@ -1,5 +1,5 @@
 {
- "_note": "Hand-kept input of python/build_corpus.py: the board files that are `boards` rows, and the maps in the order they are written (a map not listed is appended when the bundle yields one). corpus.json itself is generated.",
+ "_note": "Hand-kept input of python/build_corpus.py: the board files that are `boards` rows, and the maps in the order they are written (a map not listed is appended when the bundle yields one; a wiring example, `example: true` in the board data, is never listed). corpus.json itself is generated.",
  "boards": [
   {
    "id": "dlc35010r"
@@ -109,12 +109,6 @@
    "id": "dstike_dduino32_xs"
   },
   {
-   "id": "tft_espi_dustin_gc9a01_esp32"
-  },
-  {
-   "id": "tft_espi_dustin_stt7789_esp32"
-  },
-  {
    "id": "esp32_1732s019"
   },
   {
@@ -199,9 +193,6 @@
    "id": "esp32_s3_rgb"
   },
   {
-   "id": "esp32_s3_rpi_dpi"
-  },
-  {
    "id": "esp32_s3_usb_otg"
   },
   {
@@ -212,9 +203,6 @@
   },
   {
    "id": "esp32s3camlcd"
-  },
-  {
-   "id": "esp_bsp_generic"
   },
   {
    "id": "esp_sensairshuttle"
@@ -328,19 +316,7 @@
    "id": "pcbcupid_cypher"
   },
   {
-   "id": "tft_espi_setup11_rpi_touch_ili9486"
-  },
-  {
    "id": "tft_espi_setup136_lilygo_ttv"
-  },
-  {
-   "id": "tft_espi_setup13_ili9481_parallel"
-  },
-  {
-   "id": "tft_espi_setup200_gc9a01"
-  },
-  {
-   "id": "tft_espi_setup202_ssd1351_128_esp32"
   },
   {
    "id": "tft_espi_setup205_esp32_touchdown_s3"
@@ -376,31 +352,7 @@
    "id": "tft_espi_setup44_ttgo_cameraplus"
   },
   {
-   "id": "tft_espi_setup47_st7735_animated_eyes"
-  },
-  {
    "id": "tft_espi_setup51_lilypi_ili9481"
-  },
-  {
-   "id": "tft_espi_setup70_esp32_s2_ili9341"
-  },
-  {
-   "id": "tft_espi_setup70b_esp32_s3_ili9341"
-  },
-  {
-   "id": "tft_espi_setup70c_esp32_c3_ili9341"
-  },
-  {
-   "id": "tft_espi_setup70d_ili9488_s3_parallel"
-  },
-  {
-   "id": "tft_espi_setup70f_esp32_s2_st7735"
-  },
-  {
-   "id": "tft_espi_setup70h_esp32_s3_gc9a01"
-  },
-  {
-   "id": "tft_espi_setup71_esp32_s2_st7789"
   },
   {
    "id": "tft_espi_setup72_esp32_st7789_172x320"

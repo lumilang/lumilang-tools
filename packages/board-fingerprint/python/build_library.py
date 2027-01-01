@@ -108,11 +108,11 @@ def diagonal(bid, stated=None):
     return float(m.group(1)) if m else None
 
 
-def stated_tech(bundle, record, document):
-    """The screen kind the board's own file states, else the one its reference rows state (the row of its own id first); None when none does."""
+def stated(bundle, record, document, fact):
+    """What the board's own file states of its panel (`tech`, `shape`), else what its reference rows state (the row of its own id first); None when none does."""
     rows = sorted(record["layers"]["reference"], key=lambda row: normal(row) != normal(record["id"]))
     files = itertools.chain([document], (bundle.reference_document(row) for row in rows if os.path.exists(os.path.join(bundle.directory, "reference", "boards", f"{row}.yaml"))))
-    return next((tech for tech in ((file.get("panel") or {}).get("tech") for file in files) if tech), None)
+    return next((value for value in ((file.get("panel") or {}).get(fact) for file in files) if value), None)
 
 
 def attributes(bundle, record, document):
@@ -122,16 +122,17 @@ def attributes(bundle, record, document):
     width, height = bundle.fact(record, "display_width"), bundle.fact(record, "display_height")
     resolution = (width, height) if width and height else None
     names = " ".join([record["id"], str(record["name"] or ""), *record["aliases"], *record["labels"]]).lower()
-    panel = document.get("panel") or {}
-    shape = "round" if panel.get("shape") == "round" else None
-    if shape is None and (first_controller in ROUND_CTL or "round" in names or record["id"] in KNOWN["round"]):
+    shape = stated(bundle, record, document, "shape")   # the board data first; the controller, the name and the list only where it is silent
+    if shape == "rect":   # said of every screen that is not round, a square one too
+        shape = "square" if width and width == height else "rect"
+    elif shape != "round" and (first_controller in ROUND_CTL or "round" in names or record["id"] in KNOWN["round"]):
         shape = "round"
-    elif shape is None and resolution:
-        shape = "square" if width == height else "rect"
-    tech, stated = None, stated_tech(bundle, record, document)
-    if stated == "epaper":
-        tech = stated
-    elif stated == "tft":
+    elif shape != "round":
+        shape = None if not resolution else "square" if width == height else "rect"
+    tech, said = None, stated(bundle, record, document, "tech")
+    if said == "epaper":
+        tech = said
+    elif said == "tft":
         tech = "colour"
     elif first_controller:
         tech = "epaper" if EPD.match(first_controller) else "mono" if first_controller in MONO else "colour"
