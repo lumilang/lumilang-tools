@@ -18,9 +18,11 @@ test("layouts: the CrowPanel is offered layouts, with no board named, though the
   const { layouts } = br.rankLayouts(inventory, corpus, { answers: { shape: "round", tech: "colour", diagonal: "1.28" }, attributes });
   assert.ok(layouts.length > 0 && layouts.length <= br.LAYOUT_LIMIT);
   assert.ok(layouts.every((layout) => layout.board === null && layout.source === "layout"));
-  for (const round of ["m5dial", "tft_espi_setup302_waveshare_esp32s3_gc9a01", "xiao_esp32s3_round_display"]) {
+  for (const round of ["m5dial", "tft_espi_setup302_waveshare_esp32s3_gc9a01", "elecrow_crowpanel_128_rotary"]) {
     assert.ok(ids({ layouts }).slice(0, 6).includes(round), round);
   }
+  // The XIAO round display lights its screen with GPIO 43, which this record reads reserved: a layout is tried on the board, so it is left out.
+  assert.ok(record.pins.includes("43=R") && !ids({ layouts }).includes("xiao_esp32s3_round_display"));
 });
 
 test("layouts: another chip's map, a bus the chip cannot drive and a reserved pin make a map ineligible; a flash size does not", () => {

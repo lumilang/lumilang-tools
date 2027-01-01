@@ -23,6 +23,8 @@ COMMON_PINS = {"ESP32-S3": (19, 20, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48)}
 MIN_CREDITED_PINS = 3
 # Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`.
 MEMORY_TOLERANCE_MB = 1
+# What a flash or PSRAM size that differs from the measured one costs a board that is weak even if its sizes matched in the score comparison: as much as one loaded signal pin (rank.js memory_penalty).
+MEMORY_PENALTY = 2
 WEAK_BELOW = 2
 ASPECTS = ("chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap", "aux")
 # Rule MR-51: the states in which a stated auxiliary pin (button, battery ADC, SD, LED, power enable) agrees; held low, as a ground or a panel line reads, and any other state say nothing. @req SRV-47
@@ -538,8 +540,14 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
         score = [-1 if i in off_lamp else s for i, s in enumerate(score)]
         filtered = "applied"
 
+    def net_score(index):
+        # Who pays is judged as if the sizes matched: else a wrong size would itself make a board weak and then cost it points.
+        found = agreements[index]
+        unverified = C[index].get("unverified") is True or files.get(C[index]["id"], {}).get("unverified") is True
+        return score[index] - (MEMORY_PENALTY * found["memory_off"] if unverified or found["agree"] + found["memory_off"] < WEAK_BELOW else 0)
+
     def keys_of(first, second, by_reference):
-        return ((evidences[first], evidences[second]), (confirmed[first], confirmed[second]), (score[first], score[second]),
+        return ((evidences[first], evidences[second]), (confirmed[first], confirmed[second]), (net_score(first), net_score(second)),
                 (agreements[first]["memory_off"], agreements[second]["memory_off"]), (agreements[first]["i2c_weight"], agreements[second]["i2c_weight"]),
                 (agreements[first]["aux"], agreements[second]["aux"]),
                 (int(_named_by_ref(C[first], ref)), int(_named_by_ref(C[second], ref))) if by_reference else (0, 0))

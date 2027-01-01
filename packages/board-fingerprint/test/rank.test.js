@@ -81,7 +81,35 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(reversed), ids(products));
   const bareNm = { ...products, boards: products.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
   assert.deepEqual(ids(bareNm), ids(products), "a file that states no flash or PSRAM is not ranked below one that does");
-  assert.deepEqual(ids(products), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "seeed_reterminal_e1004", "seeed_reterminal_e1001", "nm-epd-420", "esp32_1732s019"]);
+  assert.deepEqual(ids(products), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "nm-epd-420", "esp32_1732s019", "esp32_2424012", "lilygo_t_display_s3"]);
+});
+
+test("a size that differs costs a weak board one pin: one pin ahead it falls behind, two ahead it stays first; a board that is not weak pays nothing", () => {
+  const map = (id, pins, flash_mb, more) => ({ id, aliases: "", controller: "ST7789", bus: "spi", w: 240, h: 320, sig: [...pins, ...Array(8 - pins.length).fill(-1)], data: [], data_width: 0, chip: "ESP32-S3", flash_mb, ...more });
+  const inventory = { chip: "ESP32-S3", flash_mb: 16, pins: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((gpio) => [String(gpio), { state: "held_low" }])), taken: [], touch_bus: null, i2c: [] };
+  const order = (pins, more) => br.rankPinMaps(inventory, { boards: [], refs: [], candidates: [map("wrong_size", pins, 4, more), map("fits", [7, 8, 9, 10, 11], 16)] }).candidates.map((each) => each.id);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6], { unverified: true }), ["fits", "wrong_size"]);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6, 12], { unverified: true }), ["wrong_size", "fits"]);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6]), ["wrong_size", "fits"]);
+});
+
+test("a wrong size never makes a board pay by making it weak: a file without a chip, agreeing on pins only, keeps its place", () => {
+  const record = { ...read("../vectors/inputs/owner_dis08070h.json").record, i2c: undefined }, id = "zx3d95ce01s_ar", list = (maps, flash_mb) => maps.map((each) => (each.id === id ? { ...each, flash_mb } : each));
+  for (const flash_mb of [4, 8, 16]) {
+    const ranked = br.rankPinMaps(br.inventoryFromRecord(record), { ...corpus, boards: list(corpus.boards, flash_mb), candidates: list(corpus.candidates, flash_mb) }).candidates;
+    assert.ok(ranked.some((each) => each.id === id), `listed with ${flash_mb} MB`);
+  }
+});
+
+test("a wrongly listed flash size never pushes the right board of a recording out of the six", () => {
+  const sample = (name) => read(`../library/samples/${name}.json`).fp, input = (name) => read(`../vectors/inputs/${name}.json`);
+  const recordings = [["esp32-4848s040c", sample("esp32-4848s040c--2026-09-18a-inv")], ["esp32-4848s040c", sample("esp32-4848s040c--2026-09-20-decay")], ["dlc35010r", input("owner_dlc35010r").record],
+    ["dis08070h", input("owner_dis08070h").record], ["esp32_4827s043c", sample("corpus_esp32_4827s043c--2026-09-14-inv")], ["elecrow_crowpanel_hmi_70_v1_v2", input("seven_inch_gt911")]];
+  for (const [id, record] of recordings) for (const flash_mb of [4, 8, 16, 32]) {
+    const list = (maps) => maps.map((each) => (each.id === id ? { ...each, flash_mb } : each));
+    const offered = br.rankPinMaps(br.inventoryFromRecord(record), { ...corpus, boards: list(corpus.boards), candidates: list(corpus.candidates) }).candidates;
+    assert.ok(offered.some((each) => each.id === id), `${id} listed with ${flash_mb} MB`);
+  }
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
@@ -463,8 +491,8 @@ test("a P4 board is not offered unless its chip and its I2C answers both agree, 
 // SRV-95: whether a firmware here drives a board's display is its own question, answered by lumilang-firmware's hardware-support manifest (firmware-drives.json, generated).
 test("firmwareDrives follows the panel image's controllers, buses and chips, not the probe's reach", () => {
   const yes = [["dsi", "ESP32-P4", "ST7123"], ["dsi", "ESP32-P4", "EK79007"], ["qspi", "ESP32-S3", "CO5300"], ["spi", "ESP32", "ST7789V"], ["i80", "ESP32-S3", "ILI9488"],
-    ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["spi", "ESP32", "GC9107"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"], ["spi", "ESP32", "IT8951"]];
-  const no = [["dsi", "ESP32-S3", "ST7123"], ["dsi", "ESP32-P4", "LT8912B"], ["qspi", "ESP32-S3", "RM690B0"], ["spi", "ESP32", "ILI9488"], ["spi", "ESP32", "SSD1683x2"], ["rgb", "ESP32", "ST7701"],
+    ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["spi", "ESP32", "GC9107"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"], ["spi", "ESP32", "IT8951"], ["spi", "ESP32", "ILI9488"]];
+  const no = [["dsi", "ESP32-S3", "ST7123"], ["dsi", "ESP32-P4", "LT8912B"], ["qspi", "ESP32-S3", "RM690B0"], ["spi", "ESP32", "SSD1683x2"], ["rgb", "ESP32", "ST7701"],
     ["rgb", "ESP32-C3", "ST7701"], ["i80", "ESP32-C3", "ILI9341"], ["spi", "ESP32-S2", "ST7789"], ["spi", "ESP32-C6", "ST7789"], ["spi", undefined, "ST7789"], ["spi", "ESP32", ""], ["spi", "ESP32", undefined],
     ["spi", "ESP32", "ST7735S+ILI9341"], ["spi", "ESP32", "ST7789 / ILI9341 runtime auto-detected"], ["i2c", "ESP32", "SSD1306"]];
   for (const [bus, chip, controller] of yes) assert.equal(br.firmwareDrives(bus, chip, controller), true, `${bus} ${chip} ${controller}`);
