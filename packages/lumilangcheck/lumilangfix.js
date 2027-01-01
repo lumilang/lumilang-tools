@@ -3,7 +3,7 @@
  * other fix is offered as `fix_ops` and left to a person or a tool. Deterministic: the same document gives
  * the same result, and a fixed document gives itself back. A fix whose place an earlier one moved fails to apply and is found again on the next pass. */
 import { check } from "./lumilangcheck.js";
-import { applyOperations, segmentsOf } from "./fixops.js";
+import { applyInPlace, segmentsOf } from "./fixops.js";
 
 const MAX_PASSES = 20;
 
@@ -27,10 +27,10 @@ export function fixDocument(doc, opts = {}) {
     const findings = check(current, opts);
     let applied = 0;
     /* Last place first: a fix that takes an element out of a list then moves no pointer a later fix of the pass still needs. */
-    for (const finding of findings.filter((f) => f.fix_safe === true && f.fix_ops?.length).sort(lastPlaceFirst)) {
-      const next = applyOperations(current, finding.fix_ops);
-      if (next === null) continue;
-      current = next;
+    const safe = findings.filter((f) => f.fix_safe === true && f.fix_ops?.length).sort(lastPlaceFirst).map((f) => ({ ...f, fix_ops: structuredClone(f.fix_ops) }));   // a fix may hold a piece of `current`
+    if (safe.length && current === doc) current = structuredClone(doc);   // the one copy every fix works on; `doc` stays as it is
+    for (const finding of safe) {
+      if (applyInPlace(current, finding.fix_ops) === null) continue;
       applied++;
       changes.push({ rule: finding.rule, ...(finding.data?.code ? { code: finding.data.code } : {}), where: finding.where, message: finding.message, fix_ops: finding.fix_ops });
     }

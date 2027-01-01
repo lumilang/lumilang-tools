@@ -219,34 +219,58 @@ export function liftPaint(doc) {
 /** A node path as a JSON pointer: `root/0` is `root/children/0`. */
 const pointerOf = (path) => nodeSegs(path).join("/");
 
-/** A path or `where` string on the lifted document, as the node wrote it: `<node>/style/<key>` is `<node>/<key>`. */
-function unliftPath(s, lifted) {
-  if (typeof s !== "string") return s;
-  for (const { path, pointer, key, size } of lifted) {
-    for (const base of [path, pointer]) {
+/** `s` and every shorter path above it, the longest first. */
+function* upwards(s) {
+  for (let end = s.length; end > 0; end = s.lastIndexOf("/", end - 1)) yield s.slice(0, end);
+}
+
+/* What is asked of `lifted` for each finding, by path, so that a finding is not held against every key of the document. `moved`: a path on the lifted
+ * document to the written one, with its place in the list; `at`: a node to its lifted keys; `written`: the operations' pointers of the keys. */
+const indexes = new WeakMap();
+function indexOf(lifted) {
+  if (indexes.has(lifted)) return indexes.get(lifted);
+  const index = { moved: new Map(), at: new Map(), written: new Set(), nodes: new Set() };
+  lifted.forEach((l, order) => {
+    const { path, pointer, key, size } = l;
+    for (const base of new Set([path, pointer])) {
       const from = size === null ? `${base}/style/${key}` : `${base}/style/when/${size}/${key}`;
-      const to = size === null ? `${base}/${key}` : `${base}/when/${size}/${key}`;
-      if (s === from || s.startsWith(`${from}/`)) return to + s.slice(from.length);
+      if (!index.moved.has(from)) index.moved.set(from, { to: size === null ? `${base}/${key}` : `${base}/when/${size}/${key}`, order });
+      if (!index.at.has(base)) index.at.set(base, []);
+      index.at.get(base).push(l);
     }
+    index.nodes.add(`/${pointer}`);
+    index.written.add(`/${pointer}/${key}`);
+  });
+  indexes.set(lifted, index);
+  return index;
+}
+
+/** A path or `where` string on the lifted document, as the node wrote it: `<node>/style/<key>` is `<node>/<key>`. */
+function unliftPath(s, { moved }) {
+  if (typeof s !== "string") return s;
+  let first = null;
+  for (const from of upwards(s)) {
+    const found = moved.get(from);
+    if (found && (!first || found.order < first.order)) first = { ...found, from };
   }
-  return s;
+  return first ? first.to + s.slice(first.from.length) : s;
 }
 
 /** A finding on the lifted document, placed where the node wrote the key. */
 export function unlift(f, lifted) {
   if (!lifted.length) return f;
+  const index = indexOf(lifted), here = index.at.get(f.path) ?? [];
   const out = { ...f };
   if (Array.isArray(f.property)) {
-    for (const { path, pointer, key, size } of lifted) {
-      if (f.path !== path && f.path !== pointer) continue;
+    for (const { key, size } of here) {
       const at = size === null ? ["style", key] : ["style", "when", size, key];
       if (at.every((s, i) => f.property[i] === s)) { out.property = [...(size === null ? [key] : ["when", size, key]), ...f.property.slice(at.length)]; break; }
     }
   }
-  out.path = unliftPath(f.path, lifted);
-  out.where = unliftPath(f.where, lifted);
+  out.path = unliftPath(f.path, index);
+  out.where = unliftPath(f.where, index);
   const kindKey = f.rule === "kind-key" && f.severity === "warning" ? /^this style sets `([\w-]+)`, which no (.+?) naming it reads/.exec(f.message) : null;
-  const read = kindKey && lifted.find((l) => l.size === null && l.key === kindKey[1] && (f.path === l.path || f.path === l.pointer));
+  const read = kindKey && here.find((l) => l.size === null && l.key === kindKey[1]);
   if (read) {   // a key the author wrote on the node: refused where it lives, as a node's own key is
     out.severity = "error";
     out.property = [read.key];
@@ -254,9 +278,9 @@ export function unlift(f, lifted) {
     out.message = `${/^[aeiou]/.test(kindKey[2]) ? "an" : "a"} ${kindKey[2]} never reads \`${read.key}\`: it changes nothing on the panel, so the document is refused`;
   }
   // A fix on the document as lifted addresses `style`, not the key the author wrote.
-  const moves = (path) => typeof path === "string" && lifted.some((l) => path.startsWith(`/${l.pointer}/style`) || path === `/${l.pointer}/${l.key}`);
+  const moves = (path) => typeof path === "string" && (index.written.has(path) || [...path.matchAll(/\/style/g)].some((found) => index.nodes.has(path.slice(0, found.index))));
   if (out.fix_ops?.some((op) => moves(op.path) || moves(op.from))) { delete out.fix_ops; delete out.fix_safe; }
-  const whole = lifted.find((l) => l.fresh && (f.path === l.path || f.path === l.pointer) && Array.isArray(f.property) && f.property.length === 1 && f.property[0] === "style");
+  const whole = here.find((l) => l.fresh && Array.isArray(f.property) && f.property.length === 1 && f.property[0] === "style");
   if (whole && !read) {
     delete out.property;
     out.where = whole.path;
@@ -265,18 +289,33 @@ export function unlift(f, lifted) {
   return out;
 }
 
+/* The renames of keys by the word they became, each list in order, and the places of all. There are as many words as the language has, however long the document. */
+const renamed = new WeakMap();
+function renamesOf(renames) {
+  if (renamed.has(renames)) return renamed.get(renames);
+  const index = { words: new Map(), places: new Set(renames.map(({ ptr }) => ptr)) };
+  for (const { from, to, value } of renames) {
+    if (value) continue;
+    if (!index.words.has(to)) index.words.set(to, { segment: new RegExp(`/${to}(?=/|$)`), froms: [] });
+    index.words.get(to).froms.push(from);
+  }
+  renamed.set(renames, index);
+  return index;
+}
+
 /** A finding on the document as read (snake_case words as kebab-case), said with the key the author wrote. */
 export function unrename(f, renames) {
   if (!renames.length) return f;
-  const out = { ...f };
-  const segment = (to) => new RegExp(`/${to}(?=/|$)`);
-  for (const { from, to, value } of renames) {
-    if (value) continue;
-    if (Array.isArray(out.property)) out.property = out.property.map((seg) => (seg === to ? from : seg));
-    for (const field of ["path", "where"]) if (typeof out[field] === "string") out[field] = out[field].replace(segment(to), `/${from}`);
-    for (const field of ["message", "fix"]) if (typeof out[field] === "string") out[field] = out[field].replaceAll(`\`${to}\``, `\`${from}\``);
+  const out = { ...f }, { words, places } = renamesOf(renames);
+  for (const [to, { segment, froms }] of words) {
+    if (Array.isArray(out.property)) out.property = out.property.map((seg) => (seg === to ? froms[0] : seg));
+    for (const field of ["message", "fix"]) if (typeof out[field] === "string") out[field] = out[field].replaceAll(`\`${to}\``, `\`${froms[0]}\``);
+    for (const field of ["path", "where"]) {   // one place a rename, in order, until none is left
+      if (typeof out[field] !== "string") continue;
+      for (const from of froms) { if (!segment.test(out[field])) break; out[field] = out[field].replace(segment, `/${from}`); }
+    }
   }
-  const touches = (p) => typeof p === "string" && renames.some(({ ptr }) => p === ptr || p.startsWith(`${ptr}/`));
+  const touches = (p) => typeof p === "string" && [...upwards(p)].some((above) => places.has(above));
   if (out.fix_ops?.some((op) => touches(op.path) || touches(op.from))) { delete out.fix_ops; delete out.fix_safe; }
   return out;
 }
