@@ -1,6 +1,7 @@
 /* Where the language server puts a refusal of a value string and a class written as one (FMT-29): the refusal in lumilangcheck's own words on the token it stopped at, with a
  * did-you-mean for a function; the class names a class value string picks are styles, each marked where it stands inside the string. `node packages/lumilang-lsp/test_locate.mjs` */
 import assert from "node:assert/strict";
+import jsonSchemaLibrary from "json-schema-library";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { diagnose, fixesOf } from "./lsp.js";
 import { diagnostic } from "./locate.js";
@@ -139,6 +140,20 @@ same(JSON.parse(apply(careless.text, colourFixes[0].edits)).root.children[1].col
   same(xmlComplete(typing, typing.positionAt(typed.indexOf("<slider ") + 8)).slice(0, 2).map((i) => i.label), ["bind", "value"], "a slider's keys offer bind first");
   ok(!xmlDiagnose(xml('<lumilang version="1" id="t"><col><label text="a"/></col>\n</lumilang>'), {}, diagnose).some((d) => d.source === "xml"), "an unfenced document has no fence finding");
 }
+
+// --- the work of placing findings, in steps of the schema library: not with the depth of each ------------------------------
+const library = Object.getPrototypeOf(jsonSchemaLibrary.Draft07.prototype);
+const stepsAt = (levels) => {
+  const nested = open({ lumilang: 1, id: "t", root: Array.from({ length: levels }).reduce((inner) => ({ type: "box", bogus: 1, children: [inner] }), { type: "label", text: "a" }) });
+  const { step } = library;
+  let steps = 0;
+  library.step = function counted(...given) { steps++; return step.apply(this, given); };
+  try { ok(diagnose(nested.doc, {}).length >= levels, "each is placed"); } finally { library.step = step; }
+  return steps;
+};
+stepsAt(12);   // what is kept between checks is kept now
+const [six, twelve] = [6, 12].map(stepsAt);
+ok(twelve <= 2.5 * six + 10, `twice the depth: ${six} steps, then ${twelve}`);
 
 console.log(`test_locate: ok, ${n} checks`);
 

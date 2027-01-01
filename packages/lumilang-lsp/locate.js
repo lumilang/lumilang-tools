@@ -6,7 +6,7 @@ import { applyEdits, modify, parseTree, printParseErrorCode } from "jsonc-parser
 import { checkText, line } from "@lumilang/check";
 import { EXPR_FUNCS } from "@lumilang/check/lumiexpr";
 import { VALUE_FUNCTIONS } from "@lumilang/check/fvalue";
-import { propertiesAt } from "@lumilang/check/schemacheck";
+import { propertiesIn } from "@lumilang/check/schemacheck";
 import { pointerSegs } from "./value.js";
 import { before, closest, inner, plain, prop, range, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
@@ -46,6 +46,10 @@ const said = (message, fix) => (fix ? `${message}. ${fix}${/[.?!]$/.test(fix) ? 
 const REFUSED = "the document is refused";
 const rename = (c, node, best) => (best ? [{ title: `Change to "${best}"`, edits: [{ range: span(c.doc, node), newText: JSON.stringify(best) }] }] : []);
 
+/* One walk of a checked document for all its findings. */
+const asked = new WeakMap();
+const namesIn = (data) => asked.get(data) ?? asked.set(data, propertiesIn(data)).get(data);
+
 /* A finding a fix can name, by its `data.code`: range, editor words and fixes. */
 const FIXABLE = {
   "unknown-property": (c, f, at) => {
@@ -55,7 +59,7 @@ const FIXABLE = {
     const checkerSpoke = f.fix !== "Remove it, or correct its spelling";
     const [move] = f.fix_ops ?? [];
     const renamed = f.fix_ops?.length === 1 && move.op === "move" && move.from.slice(0, move.from.lastIndexOf("/")) === move.path.slice(0, move.path.lastIndexOf("/")) ? move.path.slice(move.path.lastIndexOf("/") + 1) : null;
-    const best = renamed ?? (checkerSpoke ? null : closest(f.data.name, propertiesAt(c.data, `#/${parent}`).map((p) => p.name)));
+    const best = renamed ?? (checkerSpoke ? null : closest(f.data.name, namesIn(c.data)(`#/${parent}`).map((p) => p.name)));
     return { range: span(c.doc, key), message: said(`\`${f.data.name}\` is not a property of this node: ${REFUSED}`, checkerSpoke ? f.fix : best ? `Did you mean "${best}"?` : f.fix), fixes: rename(c, key, best) };
   },
   enum: (c, f, at) => {

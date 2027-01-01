@@ -458,6 +458,14 @@ function walkNodes(data) {
   return out;
 }
 
+const byPointer = (nodes) => new Map(nodes.flatMap((found) => (found.standIn ? [] : [[found.pointer, found]])));
+
+/** propertiesAt() for many places of one document that does not change meanwhile: its nodes are walked once, at the first question. */
+export function propertiesIn(data) {
+  let known = null;
+  return (pointer) => propertiesOf(at(data, pointer, known ??= byPointer(walkNodes(data))));
+}
+
 const standingIn = (error) => ({ ...error, data: { ...error.data, standIn: true } });
 
 let libDraft = null;
@@ -476,7 +484,7 @@ export function libraryErrors(lib, libSchema) {
 export function schemaErrors(data, manifest = null) {
   const out = [];
   try {
-    const nodes = walkNodes(data), known = new Map(nodes.flatMap((found) => (found.standIn ? [] : [[found.pointer, found]])));
+    const nodes = walkNodes(data), known = byPointer(nodes);
     const validAt = new Map();   // a node refused for several keys is asked once
     const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesOf(at(data, pointer, known)).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey, box: (pointer) => parentBox(pointer, (at) => valueAt(data, at), manifest) };
     for (const { pointer, node, schema: s, standIn: stood } of nodes) {
