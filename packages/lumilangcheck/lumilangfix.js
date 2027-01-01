@@ -23,6 +23,7 @@ export function fixDocument(doc, opts = {}) {
   let current = doc;
   const changes = [];
   const seen = new Set();
+  const own = () => (current === doc ? doc : structuredClone(current));   // a changed document shares nothing with `doc`
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     const findings = check(current, opts);
     let applied = 0;
@@ -35,10 +36,10 @@ export function fixDocument(doc, opts = {}) {
       changes.push({ rule: finding.rule, ...(finding.data?.code ? { code: finding.data.code } : {}), where: finding.where, message: finding.message, fix_ops: finding.fix_ops });
     }
     const state = JSON.stringify(current);
-    if (!applied || seen.has(state)) return { doc: current, changes, rest: findings };
+    if (!applied || seen.has(state)) return { doc: own(), changes, rest: findings };
     seen.add(state);
   }
-  return { doc: current, changes, rest: check(current, opts) };
+  return { doc: own(), changes, rest: check(current, opts) };
 }
 
 /** `text` re-serialised with its indent, its line ending and its final newline; other layout (a short object written on one line) is not kept. */

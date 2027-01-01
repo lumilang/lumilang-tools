@@ -56,6 +56,7 @@ if (!isMainThread) {
     else if (!messages.some((m) => m.startsWith(expected))) bad.push(`${what}: want '${expected}', got ${JSON.stringify(messages.slice(0, 3))}`);
     else console.log(`ok   ${what} (${took} ms)`);
   }
+  if (!(await import("./test_steady_work.mjs")).steady) bad.push("test_steady_work");   // the same subject, counted in place of timed
   for (const b of bad) console.log(`FAIL ${b}`);
   console.log(`test_hangs: ${bad.length ? "FAIL" : "ok"}`);
   process.exit(bad.length ? 1 : 0);

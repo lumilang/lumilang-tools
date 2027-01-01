@@ -67,12 +67,21 @@ function placesOf(doc, operation) {
 /** Whether `operation` applies to `doc` as it stands, without copying it. */
 const canApply = (doc, operation) => placesOf(doc, operation) !== null;
 
-/** `doc` with one operation applied, or null when it does not apply (nothing is changed in `doc` itself). */
+/** `doc` with the objects and lists on the way to the last of `segments` copied, each one level deep; the rest is shared with `doc`. */
+function copyDownTo(doc, segments) {
+  const shallow = (value) => (Array.isArray(value) ? value.slice() : { ...value });
+  const copy = shallow(doc);
+  let holder = copy;
+  for (const segment of segments.slice(0, -1)) holder = holder[segment] = shallow(holder[segment]);
+  return copy;
+}
+
+/** `doc` with one operation applied, or null when it does not apply. Nothing is changed in `doc` itself; what the operation does not touch is shared with it. */
 export function applyOperation(doc, operation) {
-  const copy = structuredClone(doc);
-  const places = placesOf(copy, operation);
-  if (!places) return null;
-  const { target: { holder, last }, from } = places;
+  if (!canApply(doc, operation)) return null;
+  let copy = copyDownTo(doc, segmentsOf(operation.path));
+  if (operation.op === "move") copy = copyDownTo(copy, segmentsOf(operation.from));
+  const { target: { holder, last }, from } = placesOf(copy, operation);
   if (operation.op === "remove") { if (Array.isArray(holder)) holder.splice(Number(last), 1); else delete holder[last]; }
   else if (operation.op === "move") {
     const moved = from.holder[from.last];
@@ -82,7 +91,7 @@ export function applyOperation(doc, operation) {
   return copy;
 }
 
-/** `doc` with every operation applied in order, or null if one does not apply. */
+/** `doc` with every operation applied in order, or null if one does not apply; it shares with `doc` what no operation touches. */
 export function applyOperations(doc, operations) {
   let current = doc;
   for (const operation of operations) {

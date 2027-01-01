@@ -116,34 +116,46 @@ function alternativeOf(own, v) {
 /* The schema a pointer's parent writes for it: a property, an additionalProperties map's value or
  * an array's item, $ref resolved. An array whose own schema came back from its data is read the
  * same way off its own parent in turn. */
-function ownSchema(data, pointer) {
+function ownSchema(data, pointer, known) {
   const segs = (pointer.startsWith("#") ? pointer.slice(1) : pointer).split("/").filter(Boolean);
   if (!segs.length) return null;
   const up = `#/${segs.slice(0, -1).join("/")}`;
-  let parent = at(data, up);
-  if (parent?.type === "array" && Array.isArray(valueAt(data, up))) parent = ownSchema(data, up) || parent;
+  let parent = at(data, up, known);
+  if (parent?.type === "array" && Array.isArray(valueAt(data, up))) parent = ownSchema(data, up, known) || parent;
   let own = parent?.properties?.[segs[segs.length - 1]];
   if (!own && typeof parent?.additionalProperties === "object") own = parent.additionalProperties;
   if (!own && parent?.items && typeof parent.items === "object") own = parent.items;
   return own?.$ref ? draft.resolveRef(own) : own || null;
 }
 
-function fromParent(data, pointer) {
-  let own = ownSchema(data, pointer);
+function fromParent(data, pointer, known) {
+  let own = ownSchema(data, pointer, known);
   if (own?.oneOf || own?.anyOf) own = alternativeOf(own, valueAt(data, pointer));
   return own?.properties ? own : null;
 }
 
-function at(data, pointer) {
+/* `known` (walkNodes()) holds the nodes whose schema is resolved already, by pointer: the way down starts at the nearest one above `pointer`, not at
+ * the root, as each level passed costs its whole if/then chain. A finding asks at its own place, so a deep tree would pay for its depth at each. */
+function resolvedAt(data, pointer, known) {
+  const own = known?.get(pointer)?.schema;
+  if (own) return own;
+  for (let cut = pointer.lastIndexOf("/"); known && cut > 0; cut = pointer.lastIndexOf("/", cut - 1)) {
+    const above = known.get(pointer.slice(0, cut));
+    if (above?.schema) return draft.getSchema({ schema: above.schema, data: above.node, pointer: `#${pointer.slice(cut)}` }) || null;
+  }
+  return draft.getSchema({ pointer, data }) || null;
+}
+
+function at(data, pointer, known) {
   try {
-    let s = draft.getSchema({ pointer, data }) || null;
+    let s = resolvedAt(data, pointer, known);
     if (s && s.allOf) s = draft.resolveAllOf(valueAt(data, pointer), s) || s;
     if (s && !s.properties && (s.oneOf || s.anyOf)) return alternativeOf(s, valueAt(data, pointer));
     /* An empty object has picked no alternative yet: its parent's schema offers them all. */
     const v = valueAt(data, pointer);
-    if (v && typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length) return fromParent(data, pointer) || s;
-    if (!s?.properties && !s?.items && pointer.split("/").length > 2) return fromParent(data, pointer) || s;
-    return fromData(s, valueAt(data, pointer)) ? fromParent(data, pointer) || s : s;
+    if (v && typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length) return fromParent(data, pointer, known) || s;
+    if (!s?.properties && !s?.items && pointer.split("/").length > 2) return fromParent(data, pointer, known) || s;
+    return fromData(s, valueAt(data, pointer)) ? fromParent(data, pointer, known) || s : s;
   } catch {
     // A pointer into a half-typed document does not resolve, which is the
     // normal state of a document being edited rather than an error.
@@ -154,8 +166,9 @@ function at(data, pointer) {
 /** The schema of every property that may appear at `pointer`, as
  * {name, description, type, enum} - what completion offers and what hover
  * reads. Empty when the schema does not constrain this position. */
-export function propertiesAt(data, pointer) {
-  const s = at(data, pointer);
+export const propertiesAt = (data, pointer) => propertiesOf(at(data, pointer));
+
+function propertiesOf(s) {
   const props = s && s.properties;
   if (!props) return [];
   return Object.entries(props).map(([name, own]) => {
@@ -463,9 +476,10 @@ export function libraryErrors(lib, libSchema) {
 export function schemaErrors(data, manifest = null) {
   const out = [];
   try {
+    const nodes = walkNodes(data), known = new Map(nodes.flatMap((found) => (found.standIn ? [] : [[found.pointer, found]])));
     const validAt = new Map();   // a node refused for several keys is asked once
-    const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesAt(data, pointer).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey, box: (pointer) => parentBox(pointer, (at) => valueAt(data, at), manifest) };
-    for (const { pointer, node, schema: s, standIn: stood } of walkNodes(data)) {
+    const context = { doc: data, valueAt: (pointer) => valueAt(data, pointer), valid: (pointer) => validAt.get(pointer) ?? validAt.set(pointer, propertiesOf(at(data, pointer, known)).map((property) => property.name)).get(pointer), styleKeys, kinds: kindsByKey, box: (pointer) => parentBox(pointer, (at) => valueAt(data, at), manifest) };
+    for (const { pointer, node, schema: s, standIn: stood } of nodes) {
       if (stood) validAt.set(pointer, Object.keys(s.properties));   /* an unknown type's keys are the stand-in kind's */
       /* A stand-in's keys wait for its own `type` fix: moved now, a key the real kind takes (a label's `font`) would land in `style`. */
       out.push(...nodeErrors(pointer, node, s).map((error) => (stood ? standingIn(error) : explainError(error, context))));
