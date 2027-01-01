@@ -119,15 +119,25 @@ function componentsOf(document) {
       else if (passed.has(places)) passed.get(places).add(to);
       else passed.set(places, new Set([to]));
     };
-    const read = (text) => { for (const word of text.match(/[A-Za-z_][\w.]*/g) ?? []) use(word, PLAIN); };
+    /* What an expression names: alone it is the value of the place, beside others it is read in the expression and may be the value too. */
+    const read = (text, place, places) => {
+      const names = text.match(/[A-Za-z_][\w.]*/g) ?? [];
+      for (const name of names) {
+        if (place || places) use(name, place, places);
+        if (!(place || places) || names.length > 1) use(name, PLAIN);
+      }
+    };
     const find = (v, place, places) => {
-      if (typeof v === "string") for (const [braces] of v.matchAll(/\{[^{}]*\}/g)) read(braces);
+      if (typeof v === "string") for (const [braces] of v.matchAll(/\{[^{}]*\}/g)) read(braces, place && wordsAt(place) ? place : null, places);
       if (Array.isArray(v)) for (const item of v) find(item, place, places);
       else if (isParameter(v)) use(v.param, place, places);
       else if (isOld(v)) {
-        if (typeof v.expr === "string") read(v.expr);
-        const branch = place ? { ...place, picked: true } : PLAIN;
-        for (const [k, m] of Object.entries(v)) if (!isNote(k) && k !== "$" && k !== "expr") find(m, k === "then" || k === "else" ? branch : PLAIN);
+        const isValue = !isPick(v) && !keysOf(v).some((k) => COMPARE.has(k));
+        if (typeof v.expr === "string") read(v.expr, isValue && place && wordsAt(place) ? place : null, isValue ? places : undefined);
+        for (const [k, m] of Object.entries(v)) {
+          if (k === "then" || k === "else") find(m, place && { ...place, picked: true }, places);
+          else if (!isNote(k) && k !== "$" && k !== "expr") find(m, PLAIN);
+        }
       } else if (isObject(v)) for (const [k, , inner, of] of membersOf(v, place ?? PLAIN, all)) if (!isNote(k)) find(v[k], inner, of);
     };
     find(body, { key: null, parent: "components" });
@@ -241,11 +251,12 @@ export function convert(document, left, unsure) {
     }
   };
 
-  /** `v` in `place`. */
+  /** `v` in `place`; the same object where nothing in it changes. */
   function walk(v, place, path, parameters) {
     if (Array.isArray(v)) {
       if (place.key === "text") return attempt(v, path, () => template(v, parameters));
-      return v.map((item, n) => walk(item, place, [...path, n], parameters));
+      const items = v.map((item, n) => walk(item, place, [...path, n], parameters));
+      return items.every((item, n) => item === v[n]) ? v : items;
     }
     if (!isObject(v)) return single(v, place, parameters);
     if (place.key === "while" && isOld(v) && !has(v, "state")) {   // a look's condition moves into `state`
@@ -257,10 +268,17 @@ export function convert(document, left, unsure) {
     return members(v, place, path, parameters);
   }
 
-  const members = (v, place, path, parameters) => Object.fromEntries(membersOf(v, place, components).map(([k, to, inner, places]) => {
-    const m = v[k], at = [...path, k];
-    return isNote(k) ? [k, m] : [to, places ? handed(m, places, at, parameters) : walk(m, inner, at, parameters)];
-  }));
+  const members = (v, place, path, parameters) => {
+    let changed = false;
+    const all = membersOf(v, place, components).map(([k, to, inner, places]) => {
+      const m = v[k], at = [...path, k];
+      if (isNote(k)) return [k, m];
+      const now = places ? handed(m, places, at, parameters) : walk(m, inner, at, parameters);
+      if (to !== k || now !== m) changed = true;
+      return [to, now];
+    });
+    return changed ? Object.fromEntries(all) : v;
+  };
 
   /** `v` as the value of a parameter that ends up in `places`. */
   function handed(v, places, path, parameters) {
@@ -269,7 +287,7 @@ export function convert(document, left, unsure) {
     const differ = "this parameter is used in places that need different forms, or in a library";
     if (!isSingle(v)) {   // an object of its own: sure where there is nothing to convert
       const [lefts, unsures] = [left.length, unsure.length];
-      if (JSON.stringify(walk(v, PLAIN, path, parameters)) !== JSON.stringify(v) || left.length > lefts || unsure.length > unsures) {
+      if (walk(v, PLAIN, path, parameters) !== v || left.length > lefts || unsure.length > unsures) {
         left.length = lefts;
         unsure.length = unsures;
         unsure.push({ path, why: differ });

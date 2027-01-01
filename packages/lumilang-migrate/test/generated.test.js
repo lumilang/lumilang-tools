@@ -43,6 +43,7 @@ function maker(seed) {
     const kind = one(["label", "toggle", "arc", "box", "shapes"]);
     made.push(M("type", same(kind)), M("id", same(one(NAMES))));
     if (chance(0.5)) made.push(M("style", style(own)));
+    if (chance(0.2)) made.push(M("when", members([M(one(["small", "min_width"]), members([M("max_lines", same(1), "max-lines"), M("min_width", same(20), "min-width")]))])));
     if (chance(0.3)) made.push(M("class", same(one(NAMES))));
     if (chance(0.3)) made.push(M("on", members([M("tap", action(own)), M("change", watched(own))])));
     if (chance(0.2)) { const k = key(own); made.push(M("while", both([{ $: k, gt: 1, color: "surface_1" }], [{ state: `{${k} > 1}`, color: "surface-1" }]))); }
@@ -50,6 +51,7 @@ function maker(seed) {
     if (kind === "toggle") made.push(M("value", written(own)));
     if (kind === "arc") made.push(M("bind", same({ $: key(own), step: 5 })));
     if (kind === "shapes") made.push(M("binding", members([M(one(NAMES), calculated(own))])));
+    if (kind === "box" && chance(0.3)) made.push(M("each", same({ $: key(own), limit: 3 })));
     if (kind === "box" && depth) { const made2 = Array.from({ length: below(4) }, () => node(depth - 1, own, parts)); made.push(M("children", both(made2.map(([o]) => o), made2.map(([, n]) => n)))); }
     return members(made);
   }
@@ -60,10 +62,19 @@ function maker(seed) {
     const components = members(parts.map(({ name, params }, n) => {
       const own = params.map((p) => p.name), users = params.map((p) => members([M("type", same("box")), user[p.kind]({ param: p.name })]));
       const inner = node(2, own, parts.slice(0, n));
+      for (const other of parts.slice(0, n)) {   // a component that passes its parameters on, as they are or in a condition
+        users.push(members([M("type", same(other.name)), M("id", same("passed")), ...other.params.map((q) => {
+          const mine = params.filter((p) => p.kind === q.kind);
+          if (!mine.length) return M(q.name, KINDS[q.kind](own));
+          const given = { param: one(mine).name }, k = one(["k1", "k2"]);
+          return M(q.name, q.kind === "colour" && chance(0.5) ? both({ $: k, then: given, else: "on_accent" }, `{${k} ? ${given.param} : 'on-accent'}`) : same(given));
+        })]));
+      }
       return M(name, members([M("params", members(params.map((p) => M(p.name, chance(0.5) ? same(null) : KINDS[p.kind](own))))),
         M("root", members([M("type", same("box")), M("children", both([...users.map(([o]) => o), inner[0]], [...users.map(([, now]) => now), inner[1]]))]))]));
     }));
-    const body = [M("id", same("d")), M("state", same({ surface_1: 1, text_align: { $: "a" } })), M("classes", members([M(one(NAMES), style([]))])), M("components", components), M("root", node(4, [], parts))];
+    const body = [M("id", same("d")), M("state", same({ surface_1: 1, text_align: { $: "a" } })), M("classes", members([M(one(NAMES), style([]))])), M("components", components), M("root", node(4, [], parts)),
+      M("layers", both(...[0, 1].map((n) => [{ id: "surface_1", dismiss: n ? "tap-outside" : "tap_outside" }])))];
     return [members([["facet", "facet", same(1)], ...body])[0], members([["lumilang", "lumilang", same(1)], ...body])[1]];
   }
   return design;

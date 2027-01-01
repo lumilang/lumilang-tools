@@ -124,6 +124,16 @@ test("a parameter passed on takes the form of where it arrives, its default too"
   assert.deepEqual(migrate(document).document.components.outer.params, { c: "surface-1", key: "{lamp}" });
 });
 
+test("a parameter passed on in a condition, or read in an expression, is followed too", () => {
+  const inner = { params: { c: "fg" }, root: { type: "label", text: "x", style: { color: { param: "c" } } } };
+  const passing = (c, x = "surface_2") => migrate({ facet: 1, root: { type: "chip", id: "a", x }, components: { inner, chip: { params: { x: "surface_1" }, root: { type: "box", children: [{ type: "inner", id: "i", c }] } } } });
+  for (const c of [{ param: "x" }, { $: "k", then: { param: "x" }, else: "on_accent" }, { $: "k", then: "fg", else: [{ $: "k", eq: 2, then: { param: "x" } }] }, { expr: "x" }, "{x}"]) {
+    const { document, unsure } = passing(c);
+    assert.deepEqual([document.components.chip.params.x, document.root.x, unsure], ["surface-1", "surface-2", []], JSON.stringify(c));
+  }
+  assert.equal(passing("{k ? x : 'fg'}").unsure.length, 2);
+});
+
 test("what could mean two things stays and is named", () => {
   const part = { params: { p: null, q: 1 }, root: { type: "box", children: [{ type: "box", style: { color: { param: "p" } } }, { type: "label", text: { param: "p" } }, { type: "label", text: { $: "q" } }] } };
   const { document, unsure } = migrate(old(part, { type: "part", id: "one", p: "surface_1" }, { type: "ha.tile", id: "two", entity: { $: "b" }, tint: "surface_1", name: { expr: "b > 1", then: "x" } }));

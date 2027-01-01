@@ -54,5 +54,5 @@
   "pairs/0-to-1/store-energy-flow.before.json": "e8fbbf2eaa4428cc4b72dabfe3e845e7af951549f387b83fed1903137abbf400",
   "pairs/0-to-1/store-thermostat.after.json": "1b0528dbcb7eb6a2572f0330f8d65d8f7ded0be5503f52848b1b0d578ccf7b4b",
   "pairs/0-to-1/store-thermostat.before.json": "b1ace7a3cd7a9742292015fffae534b57fceb3c607b1306a0b26b887b93c9392",
-  "steps/0-to-1.js": "35af80bfebca1633f231f27da197e03b0b8f67800c8c485497c5c5eb71e23c0a"
+  "steps/0-to-1.js": "ba819f7d7140904194da3116737b11957c3fa435d7a8b9e996936b2ab78d52eb"
 }
