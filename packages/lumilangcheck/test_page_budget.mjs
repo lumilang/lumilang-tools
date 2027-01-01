@@ -1,7 +1,7 @@
 /* A document's widgets against the records' limit: pages one KEY shows one at a time count their page with the most
  * widgets, what is not provably exclusive keeps the sum; and every load needs one pool figure whatever the document,
  * LUMILANG_RECORDS_POOL_BYTES, EASE_SLOTS sweeps of LUMILANG_EASE_POOL_BYTES and LUMILANG_POOL_RESERVE, which display-fleet's
- * lumilang/test_lumilangcheck.mjs holds to the engine (CAP-1). `node packages/lumilangcheck/test_page_budget.mjs [--mutants]` */
+ * lumilang/test_lumilangcheck.mjs holds to the engine (CAP-1). A page number in quotes is named. `node packages/lumilangcheck/test_page_budget.mjs [--mutants]` */
 import { lowerValues } from "./valuesyntax.js";
 import { check, EASE_POOL_BYTES, EASE_SLOTS, loadPoolBytes, pageOf, POOL_RESERVE, RECORDS_POOL_BYTES } from "./lumilangcheck.js";
 
@@ -37,6 +37,21 @@ for (const [pointer, need] of [[4, 4704], [8, 6112], [undefined, 4704]]) {
 }
 want(RECORDS_POOL_BYTES[8], 1504, "the host's figure");
 want(EASE_POOL_BYTES[8], 160, "the host's sweep: sunburst's 16 hold 2,560 B [host, measured]");
+// A page number in quotes is a text, equal to no number: the page never shows, so the check names it and rewrites it.
+const quoted = (value, hidden = "{page != 1}") => {
+  const d = doc([{ type: "button", id: "k", text: "x", on: { tap: { set: { page: value } } } }, { type: "col", hidden, children: [] }]);
+  return check(d).filter((f) => f.rule === "quoted-number");
+};
+want(quoted("1").length, 1, "a key sets the text \"1\" for a page number");
+want(JSON.stringify(quoted("1")[0]?.fix_ops), JSON.stringify([{ op: "replace", path: "/root/children/0/on/tap/set/page", value: 1 }]), "its fix writes the number");
+want(quoted(1).length, 0, "a number is what the page compares");
+want(quoted("007").length, 0, "a code with leading zeros is a text on purpose");
+want(quoted("1")[0]?.fix_safe ?? false, false, "its fix is offered, never made unasked");
+want(quoted("one").length, 0, "a word is a text on purpose");
+want(quoted("1", "{page != '1'}").length, 0, "a text compared with a text matches");
+want(quoted("-1", "{page == -1}").length, 1, "a negative number");
+want(quoted("1", "{page < 2}").length, 0, "only a compare for equality");
+want(check({ ...doc([page(0, 1), page(1, 1)]), on: { swipe: { left: { set: { page: "1" } } } } }).filter((f) => f.rule === "quoted-number").length, 1, "a swipe sets a text");
 for (const b of bad) console.log(`FAIL ${b}`);
 console.log(`page budget: ${bad.length ? "FAIL" : "ok"}`);
 if (bad.length) process.exit(1);
@@ -50,6 +65,8 @@ const SLIPS = [
   ["lumilangcheck.js", "if (pool && bytes > pool)", "if (pool && bytes > pool + 1)", "one byte short passes"],
   ["lumilangcheck.js", "nodes += new Set(ns).size === ns.length ? Math.max(...each)", "nodes += true ? Math.max(...each)", "two pages on one N count as one"],
   ["lumilangcheck.js", "\"text\" in node ? 2 : 1", "\"text\" in node ? 1 : 1", "a button's text is no widget"],
+  ["lumilangcheck.js", "!compared.has(key) || typeof v !== \"string\"", "typeof v !== \"string\"", "a text compared with a text is named"],
+  ["lumilangcheck.js", "*[=!]= *-?", "*[=!<>]=? *-?", "a compare for more or less is named"],
 ];
 if (process.argv.includes("--mutants")) {
   const { runSlips } = await import("./plantedslips.mjs");

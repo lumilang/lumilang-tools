@@ -6,7 +6,7 @@ import { ARC_KEYS, DEVICE_CLASSES, LAYOUT_KEYS, LINE_KEYS } from "./lumilangname
 import { hitFaults } from "./hitshape.js";
 import { classConditions, componentTrees, docExprs, dropNotes, indexNames, nodeExprs, ownClasses, positionCoords, roots, swipeSetExprs, walk, walkDoc } from "./lumilangwalk.js";
 import { MAX_DEPTH, PLACEMENT, WRITTEN_MAX, componentOf, expand, isParamRef, valueNames } from "./lumilangexpand.js";
-import { liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
+import { isOldName, liftPaint, snakeCount, styleCount, unlift, unrename } from "./paintonnode.js";
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, propertyOf, segmentsOf } from "./fixops.js";
@@ -376,9 +376,9 @@ function* bindingsOf(node) {
     }
   }
   yield* whenBindings(node);
-  const trend = node["poc-trend"];
+  const trend = node.trend;
   if (trend && typeof trend === "object" && trend.value && typeof trend.value === "object") {
-    yield { prop: "poc-trend.value", key: trend.value.$, property: ["poc-trend", "value"] };
+    yield { prop: "trend.value", key: trend.value.$, property: ["trend", "value"] };
   }
 }
 
@@ -1157,6 +1157,9 @@ const SHADOWING = EXPR_CONTEXTS.point_repeat.names.filter((n) => !EXPR_BUILTINS.
 
 /** The rule names an expression reads that its context does not bind, each with its first token. */
 const unboundRuleNames = (src, names) => readNames(src, (n) => isRuleName(n) && !names.has(n));
+/* A rule name the state holds too: whoever wrote it means the state's value, so the way out is another name, not less of the expression. */
+const heldWord = (name, state, why, fix) => (state && Object.hasOwn(state, name)
+  ? [`'${name}' is a word of the language, so the state's '${name}' is not read here`, `Rename the state key, for example '${name}_value', and what reads and sets it`] : [why, fix]);
 const byName = (m) => [...m].sort(([a], [b]) => a.localeCompare(b));
 
 // --- bindings ---------------------------------------------------------------
@@ -1186,6 +1189,16 @@ function checkReservedNameCollisions(doc, state, problems) {
   for (const name of [...declared].filter((n) => shadowed.has(n)).sort()) {
     problems.push(warn("binding", { state: name }, `state '${name}' has the name a line's point expression gives its own value (${shadowed.get(name)})`,
       "that expression reads the line's value, never the state", "Rename the state key"));
+  }
+  const sized = new Map();
+  for (const site of docExprs(doc)) {
+    if (!site.scope.inShapes && !site.points) continue;
+    const names = exprNames(site.src);
+    for (const n of ["w", "h"]) if (names.has(n) && declared.has(n) && !(names.has(n === "w" ? "h" : "w") && !declared.has(n === "w" ? "h" : "w")) && !sized.has(n)) sized.set(n, `${site.path}${site.suffix}`);
+  }
+  for (const [name, place] of [...sized].sort()) {
+    problems.push(warn("binding", { state: name }, `state '${name}' has the name of the drawing's ${name === "w" ? "width" : "height"} (${place})`,
+      "that expression reads the size, never the state", `Rename the state key, for example '${name}_value', and what reads and sets it`));
   }
   for (const [, key] of ageKeys(doc)) declared.add(key);   // the panel writes it: the state need not hold it
   return declared;
@@ -2660,7 +2673,7 @@ export function checkKindKeys(doc, problems) {
 /* What each motion kind the panel draws reads; a kind no panel draws yet keeps its own keys. */
 const MOTION_KEYS = { flow: ["kind", "value", "count"], reveal: ["kind"], none: ["kind"] };
 /* A bound value's range on the panel: whole numbers, its fraction cut. */
-const BOUND_SITES = { arc: [["value"]], bar: [["value"]], slider: [["value"]], line: [["needle", "value"], ["motion", "value"], ["poc-trend"]] };
+const BOUND_SITES = { arc: [["value"]], bar: [["value"]], slider: [["value"]], line: [["needle", "value"], ["motion", "value"], ["trend"]] };
 
 /** A value the panel reads and does nothing with, where the key alone is one its kind reads. @req FMT-24 */
 export function checkDeadValues(doc, problems) {
@@ -2987,12 +3000,13 @@ function checkPointsSize(doc, problems) {
 // --- expressions, each where it sits (UI-41/UI-43/UI-44/UI-50/UI-51) --------
 
 /* A bound `height`/`rotate`/`hidden`/`disabled`/`checked`: no per-frame or resize trigger. */
-export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined, names = null) {
+export function checkHExprOne(path, h, problems, inRepeat = false, prop = "height", property = [prop], where = undefined, names = null, state = null) {
   exprFindings(h.expr, here(path, where ? { where, property } : { property }), problems);
   const refused = unboundRuleNames(h.expr, names ?? new Set(inRepeat ? EXPR_CONTEXTS.bound.repeat : []));
   for (const [name, token] of byName(refused)) {
+    const [why, fix] = heldWord(name, state, "the value would freeze until the next state change", `Remove '${name}', or move it where it is updated`);
     problems.push(err("schema", here(path, { property, token }), `the \`${prop}\` expression reads '${name}', which never changes here`,
-      "the value would freeze until the next state change", `Remove '${name}', or move it where it is updated`));
+      why, fix));
   }
 }
 
@@ -3029,13 +3043,14 @@ function checkNoUnits(site, problems) {
 }
 
 /* A points coordinate: desugared units; `progress` only in a `repeat` block, bound by its `period`. */
-function checkPointsExpr(site, problems) {
+function checkPointsExpr(site, problems, state) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems, true);
   if (scanExpr(site.src, true).error) return;
   for (const [name, token] of unboundRuleNames(site.src, site.names)) {
+    const [why, fix] = heldWord(name, state, "it is always 0 here", `Move it into a repeat block with a \`period\`, or remove '${name}'`);
     problems.push(err("schema", { ...loc, token }, `this point reads '${name}' outside a repeat block with a \`period\``,
-      "it is always 0 here", `Move it into a repeat block with a \`period\`, or remove '${name}'`));
+      why, fix));
   }
   const progress = readNames(site.src, (n) => n === "progress").get("progress");
   if (progress && site.names.has("progress") && !site.node.points[site.property[1]].repeat.period) {
@@ -3045,28 +3060,29 @@ function checkPointsExpr(site, problems) {
 }
 
 /* A `set` value, read once at the tap: state, and in a repeat its instance's `i`, `total` and `binding` names. */
-function checkSetExpr(site, problems) {
+function checkSetExpr(site, problems, state) {
   const loc = here(site.path, { where: site.path + site.suffix, property: site.property });
   exprFindings(site.src, loc, problems);
   for (const [name, token] of byName(unboundRuleNames(site.src, site.names))) {
+    const [why, fix] = heldWord(name, state, "it reads state, and a repeat's `i`, `total` and `binding` names", `Remove '${name}' from the expression`);
     problems.push(err("schema", { ...loc, token }, `this \`set\` reads '${name}', which has no value at the ${site.path === "on" ? "swipe" : "tap"}`,
-      "it reads state, and a repeat's `i`, `total` and `binding` names", `Remove '${name}' from the expression`));
+      why, fix));
   }
 }
 
-export function checkExprs(doc, problems) {
-  for (const site of swipeSetExprs(doc)) checkSetExpr(site, problems);
+export function checkExprs(doc, problems, state = null) {
+  for (const site of swipeSetExprs(doc)) checkSetExpr(site, problems, state);
   for (const site of docExprs(doc)) {
     if (site.kind === "set") {
-      checkSetExpr(site, problems);
+      checkSetExpr(site, problems, state);
       continue;
     }
     const prop = site.property[0];
     if (site.kind === "bound") {
-      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop, site.property, prop === "text" ? site.path + site.suffix : undefined, site.names);
+      checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, prop, site.property, prop === "text" ? site.path + site.suffix : undefined, site.names, state);
     } else if (site.kind === "at") {
       checkHExprOne(site.path, { expr: site.src }, problems, site.scope.inRepeat, site.suffix.slice(1), site.property,
-        site.path + site.suffix, site.names);
+        site.path + site.suffix, site.names, state);
     }
     if (EXPR_CONTEXTS[site.kind].units === false) checkNoUnits(site, problems);
     if (site.kind === "bound" && (prop === "width" || prop === "height")) checkSizePct(site.path, prop, site.src, problems);
@@ -3075,13 +3091,13 @@ export function checkExprs(doc, problems) {
         "no ease slot is kept for a line's point, a group, a list row or a plain repeat's value",
         "Read it outside them, or in a component"));
     }
-    if (site.points) checkPointsExpr(site, problems);
+    if (site.points) checkPointsExpr(site, problems, state);
   }
   /* A class's `while` conditions read state as a node's do. @req UI-66 */
   for (const [name, st] of Object.entries(isObj(doc.classes) ? doc.classes : {})) {
     (Array.isArray(st?.while) ? st.while : []).forEach((en, i) => {
       if (isObj(en) && typeof en.expr === "string") {
-        checkHExprOne(`classes/${name}`, { expr: en.expr }, problems, false, "while", ["while", i], `style '${name}'.while[${i}]`);
+        checkHExprOne(`classes/${name}`, { expr: en.expr }, problems, false, "while", ["while", i], `style '${name}'.while[${i}]`, null, state);
       }
     });
   }
@@ -3109,19 +3125,19 @@ function checkLineShapes(doc, problems) {
   }
 }
 
-/* `poc-trend` reads its own `min`/`max`, beside `value`, not the value binding's - unlike `needle` and
+/* `trend` reads its own `min`/`max`, beside `value`, not the value binding's - unlike `needle` and
  * `arc`, which read a bound range off the binding itself (resolve_bound_range(), lumilang_build.inc). A
  * document that puts them on the binding gets the trend's 0..100 default and a flat trace. */
 function checkTrendValueRange(doc, problems) {
   for (const [path, n] of walkDoc(doc)) {
-    if (n.type !== "line" || !isObj(n["poc-trend"]) || !isObj(n["poc-trend"].value)) continue;
-    const found = ["min", "max"].filter((k) => k in n["poc-trend"].value);
+    if (n.type !== "line" || !isObj(n.trend) || !isObj(n.trend.value)) continue;
+    const found = ["min", "max"].filter((k) => k in n.trend.value);
     if (!found.length) continue;
     const named = found.length === 2 ? "`min` and `max`" : `\`${found[0]}\``;
-    problems.push(warn("trend-range", here(path, { property: ["poc-trend", "value"] }),
+    problems.push(warn("trend-range", here(path, { property: ["trend", "value"] }),
       `this trend's value binding has ${named}`,
-      "`poc-trend` reads its own `min`/`max`, so the trace stays flat at its default range",
-      `Move ${named} onto \`poc-trend\` itself, beside \`value\``));
+      "`trend` reads its own `min`/`max`, so the trace stays flat at its default range",
+      `Move ${named} onto \`trend\` itself, beside \`value\``));
   }
 }
 
@@ -3211,7 +3227,13 @@ function checkFillColor(doc, problems) {
     if (!UNFILLED.has(n.type)) continue;
     const target = fillKeyFor(n.type), own = isObj(n.style) ? n.style : {};
     const has = (key) => key in own || lineStyleHas(doc, n, key);
-    if (!has("fill-color") || has("fill-pattern") || has(target)) continue;
+    const part = n.type === "bar" || n.type === "slider";
+    if (!has("fill-color") || has("fill-pattern") || (!part && has(target))) continue;
+    if (part) {   // with a `background-color` beside it, it means the filled part, which no key colours
+      problems.push(warn("paint", here(path), `this ${n.type} gets a \`fill-color\``, "its filled part is always the theme's accent",
+        n.type === "bar" ? "Remove it, or draw the bar as a box in a box whose width follows the value" : "Remove it, or set the theme's `accent`"));
+      continue;
+    }
     problems.push(warn("paint", here(path), `this ${n.type} gets a \`fill-color\``, "only a polygon or fill-pattern marks read it", `Write \`${target}\` instead`));
   }
 }
@@ -3796,7 +3818,7 @@ const FAST_PATCH_ENTRY_BYTES = 12;
 const FAST_PATCH_NOTE = 48;
 const SIZE_KEYS = new Set(["width", "height"]);
 const NOT_PATCHED = new Set(["type", "id", "children", "class", "when", "drag", "each", "on", "binding", "style", "at", "points"]);
-const NESTED_VALUES = ["needle", "motion", "poc-trend"];
+const NESTED_VALUES = ["needle", "motion", "trend"];
 
 /* Whether a value reads state: a `$` key, or an `expr` naming more than i and total. */
 function readsState(v) {
@@ -3930,6 +3952,23 @@ function* actionsOf(doc) {
     for (const [trigger, action] of Object.entries(isObj(node.on) ? node.on : {})) yield [here(path, { property: ["on", trigger] }), trigger, action];
   }
   for (const [direction, action] of Object.entries(isObj(doc.on?.swipe) ? doc.on.swipe : {})) yield [here("on", { property: ["swipe", direction] }), `swipe.${direction}`, action];
+}
+
+/** A number written as text ("page": "1") equals no number: the page or look a `set` should choose never comes, and
+ * nothing says so. The fix is offered, not made: the key may be read as a text elsewhere. Seen where a value is the plain compare `KEY != N`, as a page's `hidden` is; the state's own values are
+ * held to their kind by checkBindings. @req UI-142 */
+const NUMBER_MATCH = /^ *([A-Za-z_.][A-Za-z0-9_.]*) *[=!]= *-?\d+(\.\d+)? *$/;
+export function checkQuotedNumbers(doc, problems) {
+  const compared = new Set([...docExprs(doc)].map((site) => NUMBER_MATCH.exec(site.src)?.[1]));
+  for (const [at, , action] of actionsOf(doc)) {
+    for (const [key, v] of Object.entries(isObj(action?.set) ? action.set : {})) {
+      if (!compared.has(key) || typeof v !== "string" || !/^-?\d+(\.\d+)?$/.test(v) || String(Number(v)) !== v) continue;   // "007" is a text on purpose
+      const property = [...at.property, "set", key];
+      problems.push(warn("quoted-number", { ...at, property }, `'${key}' is set to the text "${v}" and compared with a number`,
+        "a text never equals a number, so the comparison never matches", `Write ${Number(v)} without quotes`,
+        { ref: "UI-142", fixLater: { op: "replace", property, value: Number(v) } }));
+    }
+  }
 }
 
 /** One action writes at most SET_KEYS_MAX keys; the panel logs and drops the rest. */
@@ -5146,19 +5185,29 @@ export function check(notes, opts = {}) {
   const { nodes, keys, first } = styleCount(written);
   if (nodes) found.push(info("style-object", here(first, { property: ["style"] }), `${nodes} node${nodes === 1 ? "" : "s"} write${nodes === 1 ? "s" : ""} paint in a \`style\` object (${keys} key${keys === 1 ? "" : "s"})`,
     "paint keys go straight on the node, and `style` is read for now", "Run `lumilangcheck --fix`, or write the keys on the node"));
+  const renames = lift.renames.length ? liftPaint(written).renames : [];   // placed where the document as written has them
+  found.push(...oldNameFindings(renames));
   const snake = snakeCount(written);
   /* a warning, so an editor shows it: the panel ignores a snake_case key (its log: "not read here") until --fix renames it */
   if (snake.nodes) {
-    /* in liftPaint's order: a parent's rename first, since a child's path already uses the parent's new word */
-    const ops = liftPaint(written).renames.map(({ from, to, ptr, value }) => {
-      const parent = ptr.slice(0, ptr.lastIndexOf("/"));
-      return value ? { op: "replace", path: ptr, value: to } : { op: "move", from: `${parent}/${pointerOf([from]).slice(1)}`, path: `${parent}/${pointerOf([to]).slice(1)}` };
-    });
+    const ops = renames.filter(({ from }) => !isOldName(from)).map(renameOp);
     found.push({ ...warn("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
       "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Rename each in kebab-case: `lumilangcheck --fix` does all of them"), ...(ops.length ? { fix_ops: ops, fix_safe: true } : {}) });
   }
   return found;
 }
+
+/** liftPaint's rename as a patch operation. They apply in its order: a parent's first, since a child's path already uses the parent's new word. */
+const renameOp = ({ from, to, ptr, value }) => {
+  const parent = ptr.slice(0, ptr.lastIndexOf("/"));
+  return value ? { op: "replace", path: ptr, value: to } : { op: "move", from: `${parent}/${pointerOf([from]).slice(1)}`, path: `${parent}/${pointerOf([to]).slice(1)}` };
+};
+
+/** Each key written under the name it had before (old-form-exceptions.json `renamed`): it is drawn, and `--fix` writes the new name. @req FMT-4 */
+const oldNameFindings = (renames) => renames.filter(({ from }) => isOldName(from)).map((rename) => {
+  const pointer = `${rename.ptr.slice(0, rename.ptr.lastIndexOf("/"))}/${rename.from}`;
+  return warn("old-name", placeOf(pointer), `\`${rename.from}\` is now called \`${rename.to}\``, "the old name is read for now and will stop working", `Write \`${rename.to}\``, { fix_ops: [renameOp(rename)], fix_safe: true });
+});
 
 /** g.uptime is milliseconds modulo 15,120,000 (4 h 12 min): a value that repeats with a period that does not divide it jumps where the clock wraps. */
 const uptimeWarnings = (warnings) => warnings.map(({ pointer, at, end, period }) => warn("uptime-period", { ...placeOf(pointer), token: { at, end: Math.max(end, at + 1) } },
@@ -5323,7 +5372,7 @@ function checkRaw(written, opts = {}) {
   checkAbsolute(doc, problems);
   checkArc(doc, problems);
   checkLine(doc, problems);
-  checkExprs(doc, problems);
+  checkExprs(doc, problems, opts.state ?? null);
   checkEase(doc, problems);
   checkHeldRepeat(doc, problems);
   checkRepeatRuns(written, problems);
@@ -5349,6 +5398,7 @@ function checkRaw(written, opts = {}) {
   checkPercentOfHug(doc, problems);
   checkDrag(doc, opts.manifest ?? null, problems);
   checkSetLimits(doc, problems);
+  checkQuotedNumbers(doc, problems);
   checkSystemVerbs(doc, opts.manifest ?? null, problems);
   checkHit(doc, problems);
   checkTouch(doc, opts.manifest ?? null, problems);

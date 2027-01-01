@@ -87,6 +87,12 @@ export function touchByAddr(addr) {
   return TOUCH_BY_ADDR[addr] || null;
 }
 
+/** Wirings no GPIO of which lights the screen: the maker put its supply or its light on a second chip. Known by their pins, so a file that never says it is caught too. */
+const FED = [
+  { bus: "spi", pins: { sck: 18, mosi: 23, cs: 5, dc: 15 }, sure: (p, text) => p.pins.miso === 38 || /core[-_ ]?2\b/i.test(text), supply: "M5Stack Core2 or Tough" },
+  { bus: "rgb", pins: { de: 5, vsync: 3, hsync: 46, pclk: 7 }, sure: () => true },   // Waveshare ESP32-S3-Touch-LCD 4.3, 5 and 7
+];
+
 export class Builder {
   /** @param {string} format @param {import("./index.js").ImportOptions} opts */
   constructor(format, opts = {}) {
@@ -112,6 +118,10 @@ export class Builder {
     this.otherChip = null;
     /** The board named in the file whose screen a power chip supplies. @type {string|null} */
     this.supply = null;
+    /** ESPHome's name of a board whose screen its own table sets up, where this import does not know what that does. @type {string|null} */
+    this.preset = null;
+    /** Set when the file starts an RGB screen with steps of its own and names no chip. */
+    this.ownSteps = false;
     /** Set when the screen has an enable pin, which board files do not carry. */
     this.enable = false;
     /** @type {string[]} the panel pins the file puts on an IO expander */
@@ -209,6 +219,9 @@ export class Builder {
 
     if (Array.isArray(p.pins.data)) p.pins.data = Array.from(p.pins.data, (x) => x ?? "unknown");
     this.judgePins(this.chip);
+    const fed = typeof p.pins.backlight === "number" ? null : FED.find((f) => f.bus === p.interface && Object.entries(f.pins).every(([k, v]) => p.pins[k] === v) && f.sure(p, input));
+    if (fed?.supply) this.supply ??= fed.supply;
+    else if (fed && !this.behind.includes("backlight")) this.behind.push("backlight");
     this.finishShape();
     this.finishTouch();
     // What neither the file nor its library settles is said too, never left to look certain: the picture test decides it.
@@ -217,6 +230,8 @@ export class Builder {
     if (p.interface === "rgb" && /^ST7701/i.test(p.controller || "")) this.uncertain("panel.start_up", "the ST7701 is started with the panel firmware's own values, not with the file's");
     if (this.otherChip) err("not-esp32", `This config is for the ${this.otherChip}, which the panel firmware does not run on: its pins are another chip's.`, "Import a config for an ESP32 board.", this.otherChip);
     if (this.supply) err("power-chip", `The ${this.supply}'s screen gets its power from a chip this import cannot switch on: it would stay dark.`, "Choose the board on this page, if it is listed.", this.supply);
+    if (this.preset) err("preset-unknown", `ESPHome sets up the ${this.preset} from a table of its own, and this file does not hold those steps: the screen could stay dark.`, "Choose the board on this page, if it is listed.", this.preset);
+    if (this.ownSteps) err("own-start-up", "The file starts this screen with steps of its own, which this import does not carry: it would stay dark.", "Choose the board on this page, if it is listed.");
     if (this.enable) err("enable-pin", "This screen needs an enable pin switched on, which this import does not do: it would stay dark.", "Choose the board on this page, if it is listed.");
     for (const role of this.behind) err("expander-pin", `The screen's ${role === "rst" ? "reset" : "backlight"} hangs on an extra chip this import cannot switch: it could stay dark.`, "Choose the board on this page, if it is listed.", role);
     if (!p.interface) err("no-bus", "The file names no display bus: there is no panel to configure.", "Import the config that drives the screen.");

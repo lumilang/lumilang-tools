@@ -37,6 +37,16 @@ assert.deepEqual(warned({ ...ground, "fill-blur": 30 }), ["warning fill"], "blur
 assert.deepEqual(warned({ ...ground, "fill-pattern": "rings", "fill-blur": 30 }), [], "blur on rings");
 assert.deepEqual(found(doc({ ...ground, "fill-pattern": "lines", when: { round: { "fill-pattern": "dots", "fill-angle": 45 } } })), ["warning fill"], "a size class's patch is read with its class");
 
+/* no key colours the filled part of a bar or slider: said also with a `background-color` beside it, which paints the track */
+const colour = (type, body) => check(doc(body, { type, class: "f", width: 40, height: 10, value: 40 })).filter((f) => f.rule === "paint").map((f) => f.message);
+for (const type of ["bar", "slider"]) {
+  assert.match(colour(type, { ...ground, "fill-color": "heat" })[0] ?? "", /always the theme's accent/, `a coloured ${type} on a track`);
+  assert.match(colour(type, { "fill-color": "heat" })[0] ?? "", /always the theme's accent/, `a coloured ${type}`);
+  assert.deepEqual(colour(type, { ...ground, "fill-pattern": "dots", "fill-color": "heat" }), [], `the marks on a ${type}`);
+  assert.deepEqual(colour(type, ground), [], `a plain ${type}`);
+}
+assert.deepEqual(colour("box", { ...ground, "fill-color": "heat" }), [], "a class that polygons share");
+
 /* none of the keys, none of the findings */
 assert.deepEqual(found(doc({ ...ground, "gradient-to": "accent" })), [], "an old gradient is as it was");
 console.log("test_paint: ok");

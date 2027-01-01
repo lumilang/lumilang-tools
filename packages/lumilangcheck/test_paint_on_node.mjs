@@ -9,6 +9,7 @@ import { resolve } from "./lumilanglib.js";
 import { loadLibs } from "./libload.js";
 import { liftPaint, styleToNode } from "./paintonnode.js";
 import { applyOperations } from "./fixops.js";
+import { fixDocument } from "./lumilangfix.js";
 
 const doc = (root, extra = {}) => ({ lumilang: 1, id: "p", root, ...extra });
 const col = (...children) => ({ type: "col", width: "fill", height: "fill", children });
@@ -217,5 +218,18 @@ assert.equal(lifted(doc(col({ type: "label", text: "a", background_color: "accen
   assert.ok(found.fix_safe && mended, "the renames are one safe fix that applies");
   assert.deepEqual(Object.keys(mended.root.children[0]).sort(), ["background-color", "transition-duration", "transition-property", "type"], "every key is renamed");
   assert.deepEqual(mended.root.children[0]["transition-property"], ["background-color"], "and the word under a renamed key");
+}
+{
+  /* a key that got a new name is read under the old one, with a warning that names the new one and a safe fix (FMT-4) */
+  const graph = (key, trend = { value: { $: "v" }, count: 4 }) => doc(col({ type: "line", id: "t", width: 50, height: 20, [key]: trend }));
+  const old = graph("poc-trend"), told = check(old).filter((f) => f.rule === "old-name");
+  assert.deepEqual(check(graph("trend")).filter((f) => f.severity !== "info"), [], "`trend` is a key of a line");
+  assert.deepEqual(check(old).filter((f) => f.severity !== "info").map((f) => f.rule), ["old-name"], "the old name costs one warning, and no refusal");
+  assert.deepEqual([told[0].severity, told[0].property], ["warning", ["poc-trend"]]);
+  assert.match(`${told[0].message}. ${told[0].fix}`, /`poc-trend` is now called `trend`.*Write `trend`/);
+  assert.deepEqual(fixDocument(old).doc, graph("trend"), "--fix writes the new name");
+  assert.deepEqual(liftPaint(old).doc, graph("trend"), "and so does what a panel is sent");
+  assert.ok(first(graph("poc-trend", { value: { $: "v" }, count: 33 }), "schema"), "what the old name holds is still held to the schema");
+  assert.ok(first(doc(col({ type: "line", width: 50, height: 20, trend: { value: { $: "v" } }, "poc-trend": { value: { $: "v" } } })), "key-twice"), "both names at once are refused");
 }
 console.log("test_paint_on_node: ok");
