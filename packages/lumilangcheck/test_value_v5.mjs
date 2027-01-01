@@ -382,6 +382,11 @@ for (const colour of [picked, "{on == 1 ? 'light' : 'muted'}", "{mix('bg', 'ligh
     for (const child of [{ ...stroke, style: { [key]: colour } }, { ...stroke, [key]: colour }]) ok(errorsIn(inGroup(child)).some((m) => m.startsWith(`\`${key}\` is given`)), `${key} refuses ${colour}`);
   }
 }
+const course = { type: "path", d: "M0 0 L50 50 Z", width: 20, height: 20, at: [50, 50] };
+for (const key of ["opacity", "width", "height"]) {
+  for (const colour of [picked, "{on == 1 ? 'light' : 'muted'}"]) ok(errorsIn(inGroup({ ...course, [key]: colour })).some((m) => m.startsWith(`\`${key}\` is given`)), `a path's ${key} refuses ${colour}`);
+}
+same(errorsIn(inGroup({ ...course, opacity: "{on == 1 ? 40 : 80}", width: "{on == 1 ? '50%' : '20%'}" })), [], "a path takes a picked number and size");
 same(errorsIn(inGroup({ ...solid, cast: "{on == 1}" }, { camera })), [], "cast takes a condition");
 same(errorsIn(inGroup({ ...stroke, "stroke-width": "{on == 1 ? 4 : 2}" })), [], "a stroke takes a picked number");
 

@@ -101,15 +101,19 @@ function synthetic(reads, state, scope = { params: new Set() }) {
 
 /** Keys that hold a number or a yes or no, and what to write where a value gives one a colour or a word: the panel draws its default there. */
 const NUMBER_FIX = "Write a number for each case, such as {x == 1 ? 4 : 2}";
-const NO_TEXT_KEYS = new Map([["cast", "Write a condition, such as {x == 1}"], ["stroke-width", `${NUMBER_FIX}; its colour is \`stroke-color\``], ["arc-width", `${NUMBER_FIX}; its colour is \`arc-color\``], ["route-gap", "Write a length, such as \"2mm\""]]);
+const SIZE_FIX = "Write a size for each case, such as {x == 1 ? '40%' : '60%'}";
+const NO_TEXT_KEYS = new Map([["cast", "Write a condition, such as {x == 1}"], ["opacity", NUMBER_FIX], ["width", SIZE_FIX], ["height", SIZE_FIX], ["stroke-width", `${NUMBER_FIX}; its colour is \`stroke-color\``], ["arc-width", `${NUMBER_FIX}; its colour is \`arc-color\``], ["route-gap", "Write a length, such as \"2mm\""]]);
 
-/** The first result of an expression that is a colour or a word, as its node, or null; a size such as '2mm' is neither. */
-function wordResult(n) {
-  if (n.t === "group") return wordResult(n.x);
-  if (n.t === "tern") return wordResult(n.yes) ?? wordResult(n.no);
+/** The texts those keys take all the same: a length such as '2mm', and for a size a share, 'fill' or 'hug'. */
+const LENGTH = /^[\d.]*(mm|px)?$/, SIZE = /^([\d.]*(mm|px|%)?|fill|hug)$/;
+
+/** The first result of an expression that is a colour or a word, as its node, or null. */
+function wordResult(n, takes) {
+  if (n.t === "group") return wordResult(n.x, takes);
+  if (n.t === "tern") return wordResult(n.yes, takes) ?? wordResult(n.no, takes);
   if (n.t === "color" || (n.t === "call" && (n.name === "mix" || n.name === "ramp"))) return n;
   const text = quoted(n);
-  return text !== null && !/^[\d.]*(mm|px)?$/.test(text) ? n : null;
+  return text !== null && !takes.test(text) ? n : null;
 }
 
 const quoted = (n) => (n.t === "tpl" && n.quoted && n.parts.every((p) => p.lit !== undefined) ? n.parts.map((p) => p.lit).join("") : null);
@@ -255,7 +259,7 @@ export function lowerValues(doc, state = null) {
     if (key === "state" && owner === "while") return s;
     const drawn = NODE_TYPES.has(owner) || (SHAPE_TYPES.has(owner) && !Object.hasOwn(doc.components ?? {}, owner));   // a component may have a shape's name
     const instance = typeof owner === "string" && !drawn && !["class", "id", "type"].includes(key);
-    const word = !instance && holder !== "params" && NO_TEXT_KEYS.has(key) && (key !== "cast" || (SOLIDS.has(owner) && holder !== "style")) ? wordResult(c.ast) : null;
+    const word = !instance && holder !== "params" && NO_TEXT_KEYS.has(key) && (key !== "cast" || (SOLIDS.has(owner) && holder !== "style")) ? wordResult(c.ast, key === "width" || key === "height" ? SIZE : LENGTH) : null;
     if (word) {
       problems.push({ rule: "value-color", pointer, what: `\`${key}\` is given ${s.slice(word.at, word.end)}, a colour or a word`, why: `\`${key}\` takes ${key === "cast" ? "a yes or no" : "a number"}, and the panel draws its default`, fix: NO_TEXT_KEYS.get(key), at: word.at, end: word.end });
       return s;
