@@ -124,7 +124,7 @@ test("every schema row is whole: a kind, a default of its length, its NVS keys, 
 
 test("the schema holds the keys twins once refused: dsicopy, batt, sdio, rotby=ppa, out, wake and part", () => {
   for (const line of ["id=a dsicopy=ppa", "id=a batt=1,200,6,0", "id=a rotby=ppa", "id=a sdio=1,2,3,4,5,6,7", "id=a out=relay:40:1:restore", "id=a wake=act.g.5.l.u.od.c", "id=a part=ina226:touch:0x41:-:5000:1:2"]) assert.equal(bs.parseLine(line).ok, true, line);
-  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "tsck", "tmosi", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense", "colink"]);
+  assert.deepEqual(bs.PIN_FIELDS, ["sig", "data", "tsda", "tscl", "trst", "tirq", "tcs", "tmiso", "tsck", "tmosi", "ispi", "keys", "expbus", "pwr", "sdio", "out", "wake", "part", "bsense", "colink", "knob"]);
 });
 
 test("tsck and tmosi are a touch chip's own SPI bus, whole or refused, on pins the chip has (HW-40)", () => {
@@ -145,6 +145,19 @@ test("colink is a coprocessor's UART, tx then rx, whose own pins may be reserved
   assert.deepEqual(bs.parseLine("id=a tsda=19 colink=21,20", record).errors, ["line.tsda:pin_reserved"]);
   assert.deepEqual(bs.parseLine("id=a colink=19,20,21").errors, ["line.colink:value"]);
   assert.deepEqual(bs.lineRoles({ colink: "19,20" }), [{ field: "colink", role: "colink_tx", gpio: 19, out: true }, { field: "colink", role: "colink_rx", gpio: 20, out: false }]);
+});
+
+test("knob= is a rotary encoder: two GPIOs and the changes a click, asked about on the panel as keys= is, announced by setup_knob (HW-42)", () => {
+  assert.equal(bs.parseLine("id=a knob=45,42,4 keys=41").ok, true);
+  assert.equal(bs.parseLine("id=a knob=45,42").ok, true, "the changes a click may be left out");
+  const record = { 41: { c: "" }, 42: { c: "" }, 45: { c: "" }, 30: { c: "R" } };
+  assert.equal(bs.parseLine("id=a knob=45,42,4", record).ok, true, "the third number is no GPIO");
+  assert.deepEqual(bs.parseLine("id=a knob=45,30,4", record).errors, ["line.knob:pin_reserved"]);
+  assert.deepEqual(bs.parseLine("id=a knob=45,60", record).errors, ["line.knob:pin_absent"]);
+  assert.deepEqual(bs.lineRoles({ knob: "45,42,4" }), [{ field: "knob", role: "knob_a", gpio: 45, out: false }, { field: "knob", role: "knob_b", gpio: 42, out: false }]);
+  assert.deepEqual(bs.parseLine("id=a knob=45,42,4,1").errors, ["line.knob:value"]);
+  assert.equal(bs.SETUP_FIELDS.knob.cap, "setup_knob");
+  assert.equal(bs.SETUP_FIELDS.knob.confirm, "confirm");
 });
 
 test("light= is a light sensor on an ADC pin: six whole numbers, stored free, announced by setup_light (DEV-69)", () => {
