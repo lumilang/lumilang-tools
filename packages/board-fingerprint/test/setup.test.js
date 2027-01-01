@@ -147,6 +147,14 @@ test("colink is a coprocessor's UART, tx then rx, whose own pins may be reserved
   assert.deepEqual(bs.lineRoles({ colink: "19,20" }), [{ field: "colink", role: "colink_tx", gpio: 19, out: true }, { field: "colink", role: "colink_rx", gpio: 20, out: false }]);
 });
 
+test("knob= is a rotary encoder: two GPIOs and the changes a click, stored free, announced by setup_knob (HW-42)", () => {
+  assert.equal(bs.parseLine("id=a knob=45,42,4 keys=41").ok, true);
+  assert.equal(bs.parseLine("knob=45,42").ok, false, "a line for a panel already set up names no board");
+  assert.deepEqual(bs.parseLine("id=a knob=45,42,4,1").errors, ["line.knob:value"]);
+  assert.equal(bs.SETUP_FIELDS.knob.cap, "setup_knob");
+  assert.equal(bs.SETUP_FIELDS.knob.confirm, "free");
+});
+
 test("light= is a light sensor on an ADC pin: six whole numbers, stored free, announced by setup_light (DEV-69)", () => {
   const row = bs.SETUP_FIELDS.light;
   assert.deepEqual([row.kind, row.count, row.confirm, row.cap, row.default], ["list", 6, "free", "setup_light", "-1,-1,-1,-1,-1,-1"]);
