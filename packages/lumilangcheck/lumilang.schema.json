@@ -7347,7 +7347,7 @@
           }
         },
         "position": {
-          "description": "Reserved for an upright text at a world point (x, y, z) in a `camera` group (UI-130), which the panel does not draw yet: put the label after the group, over the scene, or lay it on a face with `lie`.",
+          "description": "An upright text at a world point (x, y, z) of a `camera` group, which the panel does not draw: put the label after the group, over the scene, or lay it on a face with `lie`.",
           "type": "array",
           "minItems": 3,
           "maxItems": 3,
