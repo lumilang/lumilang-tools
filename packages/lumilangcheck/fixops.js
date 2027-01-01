@@ -67,38 +67,71 @@ function placesOf(doc, operation) {
 /** Whether `operation` applies to `doc` as it stands, without copying it. */
 const canApply = (doc, operation) => placesOf(doc, operation) !== null;
 
-/** `doc` with the objects and lists on the way to the last of `segments` copied, each one level deep; the rest is shared with `doc`. */
-function copyDownTo(doc, segments) {
-  const shallow = (value) => (Array.isArray(value) ? value.slice() : { ...value });
-  const copy = shallow(doc);
-  let holder = copy;
-  for (const segment of segments.slice(0, -1)) holder = holder[segment] = shallow(holder[segment]);
-  return copy;
-}
-
-/** `doc` with one operation applied, or null when it does not apply. Nothing is changed in `doc` itself; what the operation does not touch is shared with it. */
-export function applyOperation(doc, operation) {
-  if (!canApply(doc, operation)) return null;
-  let copy = copyDownTo(doc, segmentsOf(operation.path));
-  if (operation.op === "move") copy = copyDownTo(copy, segmentsOf(operation.from));
-  const { target: { holder, last }, from } = placesOf(copy, operation);
+/** Does `operation` at its `places`. */
+function perform(operation, { target: { holder, last }, from }) {
   if (operation.op === "remove") { if (Array.isArray(holder)) holder.splice(Number(last), 1); else delete holder[last]; }
   else if (operation.op === "move") {
     const moved = from.holder[from.last];
     delete from.holder[from.last];
     holder[last] = moved;
   } else holder[last] = structuredClone(operation.value);
+}
+
+/** `doc` with the objects and lists on the way to the last of `segments` copied, each one level deep and each once: `own` holds the copies. The rest is shared with `doc`. */
+function copyDownTo(doc, segments, own) {
+  const mine = (value) => {
+    if (own.has(value)) return value;
+    const copy = Array.isArray(value) ? value.slice() : { ...value };
+    own.add(copy);
+    return copy;
+  };
+  const copy = mine(doc);
+  let holder = copy;
+  for (const segment of segments.slice(0, -1)) holder = holder[segment] = mine(holder[segment]);
   return copy;
 }
 
-/** `doc` with every operation applied in order, or null if one does not apply; it shares with `doc` what no operation touches. */
+/** `doc` with every operation applied in order, or null if one does not apply. Nothing is changed in `doc` itself; it shares with the result what no operation touches. */
 export function applyOperations(doc, operations) {
+  const own = new Set();
   let current = doc;
   for (const operation of operations) {
-    current = applyOperation(current, operation);
-    if (current === null) return null;
+    if (!canApply(current, operation)) return null;
+    current = copyDownTo(current, segmentsOf(operation.path), own);
+    if (operation.op === "move") current = copyDownTo(current, segmentsOf(operation.from), own);
+    perform(operation, placesOf(current, operation));
   }
   return current;
+}
+
+/** `doc` with one operation applied, or null when it does not apply (nothing is changed in `doc` itself). */
+export const applyOperation = (doc, operation) => applyOperations(doc, [operation]);
+
+/** What takes `operation` back once it is done. Only a key taken out of an object needs a copy, of that one object: put back alone it would come last. */
+function undoOf(operation, { target: { holder, last }, from }) {
+  const value = holder[last];
+  const putBack = (object) => {
+    const entries = Object.entries(object);
+    return () => { for (const key of Object.keys(object)) delete object[key]; for (const [key, each] of entries) object[key] = each; };
+  };
+  if (operation.op === "add") return () => { delete holder[last]; };
+  if (operation.op === "replace") return () => { holder[last] = value; };
+  if (operation.op === "remove") return Array.isArray(holder) ? () => { holder.splice(Number(last), 0, value); } : putBack(holder);
+  const back = putBack(from.holder);
+  return () => { delete holder[last]; back(); };
+}
+
+/** Applies every operation to `doc` itself, all or none. Answers what takes several back, or null where one does not apply. */
+export function applyInPlace(doc, operations) {
+  const undo = [];
+  const takeBack = () => { while (undo.length) undo.pop()(); };
+  for (const operation of operations) {
+    const places = placesOf(doc, operation);
+    if (!places) { takeBack(); return null; }
+    if (operations.length > 1) undo.push(undoOf(operation, places));   // one alone applies or does not
+    perform(operation, places);
+  }
+  return takeBack;
 }
 
 /**
@@ -106,9 +139,16 @@ export function applyOperations(doc, operations) {
  * document (a component expanded, a library inlined) must not reach a tool as if it were for this one.
  */
 export function keepApplicable(doc, findings) {
+  let trial = null;   // one copy, on which a fix of several operations is tried and taken back
+  const canDo = (operations) => {
+    if (operations.length === 1) return canApply(doc, operations[0]);
+    const takeBack = applyInPlace(trial ??= structuredClone(doc), operations);
+    takeBack?.();
+    return takeBack !== null;
+  };
   return findings.map((finding) => {
     if (!finding.fix_ops) return finding;
-    const applies = finding.fix_ops.length === 1 ? canApply(doc, finding.fix_ops[0]) : applyOperations(doc, finding.fix_ops) !== null;
+    const applies = canDo(finding.fix_ops);
     if (applies) return finding;
     const rest = { ...finding };
     delete rest.fix_ops;
