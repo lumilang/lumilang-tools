@@ -35,6 +35,25 @@ function resolve(from, segs) {
   return at;
 }
 
+/* The steps of a finding's path. A name in it stands as it is written, so one with a slash looks like several steps: a whole step that is there is taken
+ * first, then a name with a slash the rest begins with, and where no way leads to the end, the plain split. A node is looked at once at most. */
+function stepsOf(tree, path) {
+  const walk = (value, rest) => {
+    const cut = rest.indexOf("/"), names = [cut < 0 ? rest : rest.slice(0, cut)];
+    if (cut >= 0 && value?.type === "object") for (const { children: [key] } of value.children) if (key.value.includes("/") && (rest === key.value || rest.startsWith(`${key.value}/`))) names.push(key.value);
+    for (const name of names) {
+      const next = stepInto(value, name);
+      if (!next) continue;
+      if (name.length === rest.length) return [name];
+      const more = walk(next.value, rest.slice(name.length + 1));
+      if (more) return [name, ...more];
+    }
+    return null;
+  };
+  return walk(tree, path) ?? path.split("/");
+}
+const pointerTo = (steps) => `#${steps.map((step) => `/${step.replaceAll("~", "~0").replaceAll("/", "~1")}`).join("")}`;
+
 function home(doc, at) {
   const t = at.value?.type === "object" && prop(at.value, "type");
   if (t) return span(doc, t);
@@ -52,14 +71,14 @@ const namesIn = (data) => asked.get(data) ?? asked.set(data, propertiesIn(data))
 
 /* A finding a fix can name, by its `data.code`: range, editor words and fixes. */
 const FIXABLE = {
-  "unknown-property": (c, f, at) => {
+  "unknown-property": (c, f, at, steps) => {
+    if (!at.prop) return { range: home(c.doc, at) };   // its place is not in the document: the nearest node that is
     const key = at.prop.children[0];
-    const parent = f.path.split("/").slice(0, -1).join("/");
     /* A fix the checker words itself (a table word, a move, a near word) stands; only the bare refusal is guessed at here. */
     const checkerSpoke = f.fix !== "Remove it, or correct its spelling";
     const [move] = f.fix_ops ?? [];
     const renamed = f.fix_ops?.length === 1 && move.op === "move" && move.from.slice(0, move.from.lastIndexOf("/")) === move.path.slice(0, move.path.lastIndexOf("/")) ? move.path.slice(move.path.lastIndexOf("/") + 1) : null;
-    const best = renamed ?? (checkerSpoke ? null : closest(f.data.name, namesIn(c.data)(`#/${parent}`).map((p) => p.name)));
+    const best = renamed ?? (checkerSpoke ? null : closest(f.data.name, namesIn(c.data)(pointerTo(steps.slice(0, -1))).map((p) => p.name)));
     return { range: span(c.doc, key), message: said(`\`${f.data.name}\` is not a property of this node: ${REFUSED}`, checkerSpoke ? f.fix : best ? `Did you mean "${best}"?` : f.fix), fixes: rename(c, key, best) };
   },
   enum: (c, f, at) => {
@@ -73,7 +92,7 @@ const FIXABLE = {
       edits: moveStyle(c, f.data.name, ["components", f.data.owner, "classes"], ["classes"]) }] : [],
   }),
   "duplicate-id": (c, f, at) => {
-    const first = resolve(c.tree, [...f.related.path.split("/"), ...f.related.property]);
+    const first = resolve(c.tree, [...stepsOf(c.tree, f.related.path), ...f.related.property]);
     return {
       range: inner(c.doc, at.value), message: said(`the id '${f.data.id}' is already used: events and routes cannot tell the two apart`, "Give each node its own id"),
       related: first ? [{ location: { uri: c.doc.uri, range: inner(c.doc, first.value) }, message: "first used here" }] : undefined,
@@ -145,11 +164,11 @@ function located(c, f) {
     const fix = STYLE_MOVES[f.data?.code]?.(c, f);
     return { range: span(c.doc, def.children[0]), fixes: fix ? [fix] : undefined };
   }
-  const segs = f.path ? f.path.split("/") : [];
+  const segs = f.path ? stepsOf(c.tree, f.path) : [];
   const at = segs.length && prop(c.tree, segs[0]) ? resolve(c.tree, segs) : null;
   if (!at) return {};
   const target = f.property?.length ? resolve(at.value, f.property) || at : at;
-  if (FIXABLE[f.data?.code]) return FIXABLE[f.data.code](c, f, target);
+  if (FIXABLE[f.data?.code]) return FIXABLE[f.data.code](c, f, target, segs);
   return f.property?.length ? inProperty(c, f, target) : { range: home(c.doc, target) };
 }
 
