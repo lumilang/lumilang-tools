@@ -34,6 +34,12 @@ for (const watch of [{ change: { $: "k" } }, { change: { expr: "k > 2" } }]) {
 assert.match(errors(box({ change: { $: "k", set: { k: 1 }, emit: "x" } }))[0].message, /has `set` and `emit`/, "every action is named, in the document's order");
 assert.deepEqual(errors(box({ unclassed: { set: { k: 1 } } })).map((finding) => finding.rule), ["reaction"], "a trigger missing from TRIGGERS is a watcher");
 
+/* A word for a tap is not a watcher: the one refusal says to write `tap`. */
+for (const word of ["press", "click"]) for (const action of [{ set: { k: 1 } }, { emit: "x" }, { set: { k: 1 }, emit: "x" }]) {
+  const found = errors(box({ [word]: action }));
+  assert.deepEqual(found.map((finding) => [finding.rule, finding.fix]), [["schema", "Write `tap`"]], `on.${word} ${JSON.stringify(action)}`);
+}
+
 /* Inputs keep their actions: a control's own change, a tap, and a watched change that only moves. */
 const slider = { lumilang: 1, id: "s", root: { type: "slider", id: "v", value: { $: "v" }, on: { change: { set: { v: "{v}" } } } } };
 assert.deepEqual(errors(slider), [], "a slider's own on.change set is an input");
