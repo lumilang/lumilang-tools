@@ -11,7 +11,7 @@ afterEach(() => br.setRankParams(null));
 
 test("SRV-92: the defaults are the constants production reads, and the set in force is frozen", () => {
   const spec = br.RANK_PARAM_SPEC;
-  assert.equal(Object.keys(spec).length, 34);
+  assert.equal(Object.keys(spec).length, 35);
   assert.deepEqual(br.rankParams(), br.RANK_PARAMS_DEFAULT);
   assert.ok(Object.isFrozen(br.rankParams()));
   assert.deepEqual([br.TRY_LIMIT, br.MIN_CREDITED_PINS, br.MEMORY_TOLERANCE_MB, br.WEAK_BELOW], [6, 3, 1, 2]);

@@ -84,6 +84,14 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(products), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "nm-epd-420", "esp32_1732s019", "esp32_2424012", "lilygo_t_display_s3"]);
 });
 
+test("a size that differs costs one pin: a board one pin ahead ties and falls behind, one two pins ahead stays first", () => {
+  const map = (id, pins, flash_mb) => ({ id, aliases: "", controller: "ST7789", bus: "spi", w: 240, h: 320, sig: [...pins, ...Array(8 - pins.length).fill(-1)], data: [], data_width: 0, chip: "ESP32-S3", flash_mb });
+  const inventory = { chip: "ESP32-S3", flash_mb: 16, pins: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((gpio) => [String(gpio), { state: "held_low" }])), taken: [], touch_bus: null, i2c: [] };
+  const order = (pins) => br.rankPinMaps(inventory, { boards: [], refs: [], candidates: [map("wrong_size", pins, 4), map("fits", [7, 8, 9, 10, 11], 16)] }).candidates.map((each) => each.id);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6]), ["fits", "wrong_size"]);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6, 12]), ["wrong_size", "fits"]);
+});
+
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
   const lib = read("../library.json");
   const runs = Object.entries(lib.boards).flatMap(([b, x]) => x.samples.filter((s) => s.fp.decay).map((s) => ({ b, fp: s.fp })));

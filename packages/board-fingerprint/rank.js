@@ -33,6 +33,7 @@ export const RANK_PARAM_SPEC = Object.freeze({
   data_points: { kind: "int", min: 0, max: 4, default: 1, doc: "score of a loaded data pin" },
   data_low_scores: { kind: "bool", default: false, doc: "true: a data line held low credits a map" },
   memory_tolerance_mb: { kind: "int", min: 0, max: 8, default: 1, doc: "rounding allowed between flash or PSRAM sizes" },
+  memory_penalty: { kind: "int", min: 0, max: 8, default: 2, doc: "points the score comparison takes off per flash or PSRAM size that differs from the measured one: as much as one loaded signal pin (the score shown stays the pins')" },
   weak_below: { kind: "int", min: 0, max: 5, default: 2, doc: "agreeing aspects under which a board is weak" },
   rule_out_chip: { kind: "bool", default: true, doc: "a chip contradiction rules a board out" },
   rule_out_memory: { kind: "bool", default: true, doc: "a flash/PSRAM contradiction of a fixed module rules a board out" },
@@ -45,7 +46,7 @@ export const RANK_PARAM_SPEC = Object.freeze({
   seen_mismatch_penalty: { kind: "float", min: 0, max: 1, default: 0, doc: "evidence points taken when a dense scan on the file's pair answered and matched none of its addresses; never rules out" },
   rarity_high_divisor: { kind: "int", min: 2, max: 8, default: 4, doc: "addressRarity: weight 3 when divisor*count <= boards declaring any I2C" },
   rarity_mid_divisor: { kind: "int", min: 1, max: 4, default: 2, doc: "addressRarity: weight 2 when divisor*count <= boards declaring any I2C" },
-  tail_order: { kind: "order", default: ["memory_off", "score", "i2c_weight", "aux", "touch_bus_reference"], doc: "order of the comparisons after evidence and touch_confirmed" },
+  tail_order: { kind: "order", default: ["score", "memory_off", "i2c_weight", "aux", "touch_bus_reference"], doc: "order of the comparisons after evidence and touch_confirmed" },
   use_aux: { kind: "bool", default: true, doc: "false: auxiliary pins agreeing never decide an order" },
   pin_promotion: { kind: "bool", default: true, doc: "false: no board file is promoted on the pin inventory" },
   board_file_first: { kind: "bool", default: true, doc: "false: the one file the touch bus named is not put first" },
@@ -367,9 +368,9 @@ const auxiliaryAgreeing = (inventory, file) => { const own = ownPins(file); retu
  * so it never outweighs a pin; failing those, an `implausible` scan's unconfirmed `seen` list (device.js) holding three or more addresses the file declares on that pair agrees at weight 1 (`i2c_seen`, SRV-90) and contradicts nothing; a declared part whose class an identity read there contradicts, or, only when the file says `i2c_complete: true`, an answered address it
  * does not declare on that pair, contradicts. An answer is a touch part by device.js classifyAnswer():
  * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved or taken; `agree` when MIN_CREDITED_PINS loaded pins that are not common credit it, which is what scores, MR-52);
- * strap (the corpus declares none: always `unknown`); aux (MR-51: `agree` when a stated auxiliary pin reads held high or analog, counted in `aux`, a tie-break after memory_off, score and i2c_weight and never in `agree`; never `contradict`,
+ * strap (the corpus declares none: always `unknown`); aux (MR-51: `agree` when a stated auxiliary pin reads held high or analog, counted in `aux`, a tie-break after score, memory_off and i2c_weight and never in `agree`; never `contradict`,
  * since a button without an external pull reads free). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out, except a flash or
- * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, compared before score, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
+ * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, which costs `memory_penalty` points in the score comparison and breaks a tie after it, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
  */
 export function agreement(inv, file, fit = null, rarity = null, counts = null) {
   const aspects = Object.fromEntries(ASPECTS.map((name) => [name, "unknown"])), contradictions = [];
@@ -490,10 +491,10 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
 
   /** The comparisons that order two boards, first to decide first: evidence, touch_confirmed (0 to 2), then params.tail_order; each higher wins except memory_off (fewer wins); then the id. */
   const stepsOf = (byReference) => ["evidence", "touch_confirmed", ...params.tail_order].filter((step) => byReference || step !== "touch_bus_reference");
-  const memoryOffs = agreements.map((a) => a.memory_off), i2cWeights = agreements.map((a) => a.i2c_weight), auxiliaries = agreements.map((a) => (params.use_aux ? a.aux : 0));
+  const memoryOffs = agreements.map((a) => a.memory_off), netScores = score.map((points, i) => points - params.memory_penalty * memoryOffs[i]), i2cWeights = agreements.map((a) => a.i2c_weight), auxiliaries = agreements.map((a) => (params.use_aux ? a.aux : 0));
   const keysOf = (first, second, byReference) => stepsOf(byReference).map((step) => {
     const both = (list) => [list[first], list[second]];
-    return step === "evidence" ? both(evidences) : step === "touch_confirmed" ? both(confirmed) : step === "score" ? both(score) : step === "memory_off" ? both(memoryOffs)
+    return step === "evidence" ? both(evidences) : step === "touch_confirmed" ? both(confirmed) : step === "score" ? both(netScores) : step === "memory_off" ? both(memoryOffs)
       : step === "i2c_weight" ? both(i2cWeights) : step === "aux" ? both(auxiliaries) : [+namedByRef(C[first], ref), +namedByRef(C[second], ref)];
   });
   const outranks = (first, second, byReference) => {

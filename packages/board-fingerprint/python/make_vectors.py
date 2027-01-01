@@ -693,7 +693,7 @@ def i2c_class_inputs():
 
 
 def memory_rank_inputs():
-    """A record of 4 MB flash and 8 MB PSRAM against two maps whose files declare 16 MB: a size disagreement demotes before pin score, and rules out only a fixed module with a cited source."""
+    """A record of 4 MB flash and 8 MB PSRAM against two maps whose files declare 16 MB: a size disagreement demotes after pin score, and rules out only a fixed module with a cited source."""
     def candidate(name, signals, **file):
         return {"id": name, "aliases": "", "controller": "ST7701", "bus": "spi", "w": 480, "h": 480, "sig": signals, "data": [], "data_width": 0, **file}
     loaded, spare = [1, 2, -1, -1, 3, -1, -1, -1], [10, 11, -1, -1, 12, -1, -1, -1]
@@ -703,7 +703,7 @@ def memory_rank_inputs():
     corpus = lambda truth, sig=loaded, other=loaded: {"boards": [], "candidates": [candidate("a_truth", sig, chip="ESP32-S3", **truth), rival(other)], "refs": []}  # noqa: E731
     fixed = lambda source: {"module": {"fixed": True, **({"source": source} if source else {})}}  # noqa: E731
     stated = {"boards": [], "candidates": [candidate("a_truth", loaded, chip="ESP32-S3"), candidate("b_rival", spare, chip="ESP32-S3", flash_mb=4, psram_mb=8)], "refs": []}
-    return [("4 MB measured against a 16 MB declaration keeps the board and ranks it behind one that states no size, whatever the pin score", inv, corpus({"flash_mb": 16}, loaded, spare)),
+    return [("4 MB measured against a 16 MB declaration keeps the board and ranks it first on higher pin score", inv, corpus({"flash_mb": 16}, loaded, spare)),
             ("the same disagreement on equal pin score ranks the board behind one that states no size", inv, corpus({"flash_mb": 16})),
             ("a PSRAM size disagreement demotes the same way", inv, corpus({"psram_mb": 16})),
             ("a map that states no size keeps its higher pin score over one that states the measured sizes", inv, stated),
@@ -775,7 +775,7 @@ def p4_inputs():
 
 
 def auxiliary_inputs():
-    """Two maps on the same pins, a button or battery pin stated for one or both (MR-51): agreement only, a tie-break after memory_off and score."""
+    """Two maps on the same pins, a button or battery pin stated for one or both (MR-51): agreement only, a tie-break after score."""
     candidate = lambda name, signals, aux=None: {"id": name, "aliases": "", "controller": "ST7789", "bus": "spi", "w": 240, "h": 320, "sig": signals, "data": [], "data_width": 0,  # noqa: E731
                                                  **({"aux": aux} if aux else {})}
     twin = [1, 2, -1, -1, 3, -1, -1, -1]
