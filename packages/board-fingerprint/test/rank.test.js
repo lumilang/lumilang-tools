@@ -81,7 +81,7 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(reversed), ids(products));
   const bareNm = { ...products, boards: products.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
   assert.deepEqual(ids(bareNm), ids(products), "a file that states no flash or PSRAM is not ranked below one that does");
-  assert.deepEqual(ids(products), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "seeed_reterminal_e1004", "seeed_reterminal_e1001", "nm-epd-420", "esp32_1732s019"]);
+  assert.deepEqual(ids(products), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "nm-epd-420", "esp32_1732s019", "esp32_2424012", "lilygo_t_display_s3"]);
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
@@ -463,8 +463,8 @@ test("a P4 board is not offered unless its chip and its I2C answers both agree, 
 // SRV-95: whether a firmware here drives a board's display is its own question, answered by lumilang-firmware's hardware-support manifest (firmware-drives.json, generated).
 test("firmwareDrives follows the panel image's controllers, buses and chips, not the probe's reach", () => {
   const yes = [["dsi", "ESP32-P4", "ST7123"], ["dsi", "ESP32-P4", "EK79007"], ["qspi", "ESP32-S3", "CO5300"], ["spi", "ESP32", "ST7789V"], ["i80", "ESP32-S3", "ILI9488"],
-    ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["spi", "ESP32", "GC9107"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"], ["spi", "ESP32", "IT8951"]];
-  const no = [["dsi", "ESP32-S3", "ST7123"], ["dsi", "ESP32-P4", "LT8912B"], ["qspi", "ESP32-S3", "RM690B0"], ["spi", "ESP32", "ILI9488"], ["spi", "ESP32", "SSD1683x2"], ["rgb", "ESP32", "ST7701"],
+    ["rgb", "ESP32-S3", "ST7701S"], ["rgb", "ESP32-P4", "ST7262"], ["spi", "ESP32-C3", "GC9A01A"], ["spi", "ESP32", "ILI9341+ILI9342"], ["spi", "ESP32", "GC9107"], ["rgb", "ESP32-S3", "EK9716BD3+EK73002ACGB"], ["spi", "ESP32", "IT8951"], ["spi", "ESP32", "ILI9488"]];
+  const no = [["dsi", "ESP32-S3", "ST7123"], ["dsi", "ESP32-P4", "LT8912B"], ["qspi", "ESP32-S3", "RM690B0"], ["spi", "ESP32", "SSD1683x2"], ["rgb", "ESP32", "ST7701"],
     ["rgb", "ESP32-C3", "ST7701"], ["i80", "ESP32-C3", "ILI9341"], ["spi", "ESP32-S2", "ST7789"], ["spi", "ESP32-C6", "ST7789"], ["spi", undefined, "ST7789"], ["spi", "ESP32", ""], ["spi", "ESP32", undefined],
     ["spi", "ESP32", "ST7735S+ILI9341"], ["spi", "ESP32", "ST7789 / ILI9341 runtime auto-detected"], ["i2c", "ESP32", "SSD1306"]];
   for (const [bus, chip, controller] of yes) assert.equal(br.firmwareDrives(bus, chip, controller), true, `${bus} ${chip} ${controller}`);

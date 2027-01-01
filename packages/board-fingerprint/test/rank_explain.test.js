@@ -24,7 +24,7 @@ test("a weak board with the higher score sits above on score, and the explain na
   const ranked = br.rankPinMaps({ chip: "ESP32-S3", pins, taken: [], touch_bus: null, i2c: [] }, { boards: [], refs: [], candidates: [map("a_four", [1, 2, 3, 4]), map("b_three", [5, 6, 7], "ESP32-S3")] }, { explain: true });
   const [first, second] = ranked.candidates;
   assert.deepEqual([first.id, first.weak, second.weak, first.score > second.score], ["a_four", true, false, true]);
-  assert.deepEqual(first.explain.above, { id: second.id, step: "score", mine: 8, theirs: 6, equal_before: ["evidence", "touch_confirmed"], rule: "higher first" });
+  assert.deepEqual(first.explain.above, { id: second.id, step: "score", mine: 8, theirs: 6, equal_before: ["evidence", "touch_confirmed", "memory_off"], rule: "higher first" });
   assert.match(first.explain.summary, /score 8, agrees on pins \(weak\); above b_three on score \(8 against 6\)/);
 });
 

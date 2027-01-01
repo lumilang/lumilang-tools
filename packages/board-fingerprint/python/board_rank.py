@@ -539,8 +539,8 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
         filtered = "applied"
 
     def keys_of(first, second, by_reference):
-        return ((evidences[first], evidences[second]), (confirmed[first], confirmed[second]), (score[first], score[second]),
-                (agreements[first]["memory_off"], agreements[second]["memory_off"]), (agreements[first]["i2c_weight"], agreements[second]["i2c_weight"]),
+        return ((evidences[first], evidences[second]), (confirmed[first], confirmed[second]),
+                (agreements[first]["memory_off"], agreements[second]["memory_off"]), (score[first], score[second]), (agreements[first]["i2c_weight"], agreements[second]["i2c_weight"]),
                 (agreements[first]["aux"], agreements[second]["aux"]),
                 (int(_named_by_ref(C[first], ref)), int(_named_by_ref(C[second], ref))) if by_reference else (0, 0))
 
@@ -639,7 +639,7 @@ def rank_layouts(inv, corpus, exclude=(), answers=None, attributes=None, limit=L
 # ---------------------------------------------------------------------------------------------- explain
 
 # The comparisons that order two boards of the shortlist, first to decide first (evidence: the measured aspects agreeing; aux: auxiliary pins agreeing); each higher wins except memory_off (fewer wins); then the id.
-ORDER_STEPS = ("evidence", "touch_confirmed", "score", "memory_off", "i2c_weight", "aux", "touch_bus_reference")
+ORDER_STEPS = ("evidence", "touch_confirmed", "memory_off", "score", "i2c_weight", "aux", "touch_bus_reference")
 STEP_RULES = {"memory_off": "fewer first", "source": "board file, then pin inventory, then corpus", "id": "earlier id first"}
 # What would measure an aspect the record leaves unknown: choose.js's fact keys for the steps, `record.*` for a size the record lacks.
 NEEDS = {"i2c": "touch_sig", "chip": "record.chip", "flash": "record.flash_mb", "psram": "record.psram_mb"}
