@@ -74,13 +74,14 @@ test("a board file without chip, flash or PSRAM is not penalised", () => {
 });
 
 test("the shortlist order does not depend on the order of the corpus: evidence, score, reference, then id", () => {
-  const reversed = { ...corpus, boards: [...corpus.boards].reverse(), candidates: [...corpus.candidates].reverse() };
+  const products = { ...corpus, candidates: corpus.candidates.filter((c) => c.id !== "tft_espi_setup70h_esp32_s3_gc9a01") };   // a wiring example: newer board data leaves it out
+  const reversed = { ...products, boards: [...products.boards].reverse(), candidates: [...products.candidates].reverse() };
   const inventory = br.inventoryFromRecord(ownerRecord());
   const ids = (c) => br.rankPinMaps(inventory, c).candidates.map((x) => x.id);
-  assert.deepEqual(ids(reversed), ids(corpus));
-  const bareNm = { ...corpus, boards: corpus.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
-  assert.deepEqual(ids(bareNm), ids(corpus), "a file that states no flash or PSRAM is not ranked below one that does");
-  assert.deepEqual(ids(corpus), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "tft_espi_setup70h_esp32_s3_gc9a01", "seeed_reterminal_e1004", "seeed_reterminal_e1001", "nm-epd-420"]);
+  assert.deepEqual(ids(reversed), ids(products));
+  const bareNm = { ...products, boards: products.boards.map((b) => (b.id === "nm-epd-420" ? noMemory(b) : b)) };
+  assert.deepEqual(ids(bareNm), ids(products), "a file that states no flash or PSRAM is not ranked below one that does");
+  assert.deepEqual(ids(products), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "seeed_reterminal_e1004", "seeed_reterminal_e1001", "nm-epd-420", "esp32_1732s019"]);
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {
