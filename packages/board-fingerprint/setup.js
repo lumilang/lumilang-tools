@@ -77,9 +77,11 @@ const SENSE = new RegExp(`^(?:${PIN}:[01]|current_sign|-)(?:,(?:${PIN}:[01]|curr
 const SENSE_ROLES = Object.freeze(["charging", "external", "present"]);
 const senseOk = (/** @type {string} */ v) => SENSE.test(v) && v.split(",").some((item) => item !== "-");
 const sensePins = (/** @type {string} */ value) => value.split(",").filter((item) => item.includes(":")).map((item) => item.split(":")[0]);
+/** knob= ends in the changes a click, which are no GPIO. */
+const knobPins = (/** @type {string} */ value) => value.split(",").slice(0, 2);
 const firstPins = (/** @type {string} */ value) => value.split(",").map((item) => item.split(":")[0]);
 /** A pin field's GPIO texts, by key; every other pin field names its pin first in each item. */
-const PIN_TEXTS = new Map([["out", outputPins], ["part", partPins], ["wake", wakePins], ["bsense", sensePins]]);
+const PIN_TEXTS = new Map([["out", outputPins], ["part", partPins], ["wake", wakePins], ["bsense", sensePins], ["knob", knobPins]]);
 /** panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once. */
 const HOLD = `${ADDRESS}:(?:[0-9]|1[0-5]):[01]`;
 const HOLDS = new RegExp(`^${HOLD}(?:,${HOLD}){0,3}$`);
@@ -170,7 +172,7 @@ const SIG_ROLES = Object.freeze({ spi: ["sck", "mosi", "miso", "cs", "dc", "rst"
   rgb: ["de", "vsync", "hsync", "pclk", "bl"], dsi: ["rst", "bl"] });
 const ONE_ROLE = Object.freeze({ tsda: "touch_sda", tscl: "touch_scl", trst: "touch_rst", tirq: "touch_int", tcs: "touch_cs", tmiso: "touch_miso", tsck: "touch_sck", tmosi: "touch_mosi" });
 const LIST_ROLES = Object.freeze({ ispi: ["ispi_cs", "ispi_sck", "ispi_sda"], expbus: ["exp_sda", "exp_scl"],
-  sdio: ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], colink: ["colink_tx", "colink_rx"] });
+  sdio: ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], colink: ["colink_tx", "colink_rx"], knob: ["knob_a", "knob_b"] });
 const range = (/** @type {string} */ p, /** @type {number} */ n) => Array.from({ length: n }, (_, i) => `${p}${i}`);
 /** The roles of the four `out` entries: a relay has one pin, an RGB LED three. */
 const OUTPUT_ROLES = range("output", 4).flatMap((name) => [name, `${name}_red`, `${name}_green`, `${name}_blue`]);
@@ -180,7 +182,7 @@ const WAKE_ROLES = range("wake", 8);
 const PART_ROLES = range("part", 4);
 const PART_BUS_ROLES = range("part", 4).flatMap((name) => [`${name}_sda`, `${name}_scl`]);
 /** Roles the panel only reads; every other role is driven by the chip. */
-const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", "colink_rx", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES]);
+const READ_ROLES = new Set(["miso", "busy", "touch_int", "touch_miso", "colink_rx", "knob_a", "knob_b", ...range("key", 6), ...WAKE_ROLES, ...PART_ROLES, ...SENSE_ROLES]);
 /** Every role `lineRoles` can answer. */
 export const PIN_ROLES = Object.freeze([...new Set([...Object.values(SIG_ROLES).flat(), ...range("sig", 8), ...range("d", 16), ...Object.values(ONE_ROLE),
   ...Object.values(LIST_ROLES).flat(), ...range("key", 6), ...range("power", 4), ...OUTPUT_ROLES, ...WAKE_ROLES, ...PART_ROLES, ...PART_BUS_ROLES, ...SENSE_ROLES])]);
@@ -203,7 +205,7 @@ export function lineRoles(fields) {
   list("sig").forEach((v, i) => add("sig", slots[i] ?? `sig${i}`, v));
   list("data").slice(0, Math.max(0, Object.hasOwn(fields, "dw") ? toInt(fields.dw) : 0)).forEach((v, i) => add("data", `d${i}`, v));
   for (const [key, role] of Object.entries(ONE_ROLE)) if (Object.hasOwn(fields, key)) add(key, role, fields[key]);
-  for (const [key, roles] of Object.entries(LIST_ROLES)) list(key).forEach((v, i) => add(key, roles[i], v));
+  for (const [key, roles] of Object.entries(LIST_ROLES)) list(key).slice(0, roles.length).forEach((v, i) => add(key, roles[i], v));
   list("keys").forEach((v, i) => add("keys", `key${i}`, v));
   list("pwr").forEach((v, i) => add("pwr", `power${i}`, v.split(":")[0]));
   if (Object.hasOwn(fields, "wake")) wakeParts(fields.wake, 2).forEach((pin, i) => { if (pin !== "-") add("wake", `wake${i}`, pin); });

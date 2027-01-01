@@ -82,8 +82,13 @@ def _first_pins(v):
     return [item.split(":")[0] for item in v.split(",")]
 
 
+def _knob_pins(v):
+    """knob= ends in the changes a click, which are no GPIO."""
+    return v.split(",")[:2]
+
+
 # A pin field's GPIO texts, by key; every other pin field names its pin first in each item.
-PIN_TEXTS = {"out": _output_pins, "part": _part_pins, "wake": _wake_pins, "bsense": _sense_pins}
+PIN_TEXTS = {"out": _output_pins, "part": _part_pins, "wake": _wake_pins, "bsense": _sense_pins, "knob": _knob_pins}
 
 
 # panel_setup.c's exhold= (board_io_expander_holds_parse): 1-4 0xAA:P:L, address 0x08-0x77, pin 0-15, each address and pin once.
@@ -205,9 +210,9 @@ SIG_ROLES = {"spi": ["sck", "mosi", "miso", "cs", "dc", "rst", "bl", "busy"], "i
              "rgb": ["de", "vsync", "hsync", "pclk", "bl"], "dsi": ["rst", "bl"]}
 ONE_ROLE = {"tsda": "touch_sda", "tscl": "touch_scl", "trst": "touch_rst", "tirq": "touch_int", "tcs": "touch_cs", "tmiso": "touch_miso", "tsck": "touch_sck", "tmosi": "touch_mosi"}
 LIST_ROLES = {"ispi": ["ispi_cs", "ispi_sck", "ispi_sda"], "expbus": ["exp_sda", "exp_scl"],
-              "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], "colink": ["colink_tx", "colink_rx"]}
+              "sdio": ["sdio_clk", "sdio_cmd", "sdio_d0", "sdio_d1", "sdio_d2", "sdio_d3", "sdio_reset"], "colink": ["colink_tx", "colink_rx"], "knob": ["knob_a", "knob_b"]}
 COPROCESSOR_FIELDS = ("sdio", "colink")   # a coprocessor's declared lines are never pin_reserved
-READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", "colink_rx", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4)), *SENSE_ROLES}
+READ_ROLES = {"miso", "busy", "touch_int", "touch_miso", "colink_rx", "knob_a", "knob_b", *(f"key{i}" for i in range(6)), *(f"wake{i}" for i in range(8)), *(f"part{i}" for i in range(4)), *SENSE_ROLES}
 OUTPUT_ROLES = [role for i in range(4) for role in (f"output{i}", f"output{i}_red", f"output{i}_green", f"output{i}_blue")]
 WAKE_ROLES = [f"wake{i}" for i in range(8)]
 PART_ROLES = [f"part{i}" for i in range(4)]
@@ -237,8 +242,8 @@ def line_roles(fields):
         if key in fields:
             add(key, role, fields[key])
     for key, roles in LIST_ROLES.items():
-        for i, v in enumerate(items(key)):
-            add(key, roles[i], v)
+        for role, v in zip(roles, items(key)):
+            add(key, role, v)
     for i, v in enumerate(items("keys")):
         add("keys", f"key{i}", v)
     for i, v in enumerate(items("pwr")):
