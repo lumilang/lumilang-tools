@@ -2768,7 +2768,7 @@ export function checkScene3d(doc, problems) {
       problems.push(err("scene3d", here(path), `a ${n.type} is drawn only in a shapes group with a \`camera\``, "the document is refused", "Move it into a 3D scene's group", { ref: "UI-104" }));
     }
     if (n.type === "label" && ("position" in n || "on-face" in n) && !scenes.some((s) => path.startsWith(s))) {
-      problems.push(err("scene3d", here(path, { property: ["position" in n ? "position" : "on-face"] }), "a label is placed by `position` or `on-face` only in a shapes group with a `camera`", "the panel centres it on `at`", "Place it with `at`, or move it into a 3D scene", { ref: "UI-130" }));
+      problems.push(err("scene3d", here(path, { property: ["position" in n ? "position" : "on-face"] }), "a label is placed by `position` or `on-face` only in a shapes group with a `camera`", "the panel centres it on `at`", "Place it with `at`", { ref: "UI-130" }));
     }
     if (n.type !== "shapes" || !isObj(n.camera)) continue;
     const sum = { items: 0, vertices: 0, faces: 0 }, ramps = new Set();
@@ -2798,10 +2798,12 @@ export function checkScene3d(doc, problems) {
         problems.push(err("scene3d", here(at, { property: ["points"] }), "this polyline has one point and no `lead`", "nothing is drawn", "Give it a second point, or a `lead`", { ref: "UI-104" }));
       }
       if (k.type === "label" && "at" in k) {
-        problems.push(err("scene3d", here(at, { property: ["at"] }), "a label in a 3D scene is placed by `position`, not `at`", "the panel ignores `at`", "Give it a `position`, or `on-face` on a solid", { ref: "UI-130" }));
+        problems.push(err("scene3d", here(at, { property: ["at"] }), "a label in a 3D scene is not placed by `at`", "the panel ignores `at`", "Put it after the group, over the scene", { ref: "UI-130" }));
+      } else if (k.type === "label" && !k.lie) {
+        problems.push(warn("scene3d", here(at), "an upright label inside a 3D scene is not drawn", "the panel draws a scene's text only flat on a solid's side", "Put it after the group, over the scene, or give it `on-face` and `lie`", { ref: "UI-130" }));
       }
       if (k.type === "label" && k.lie && !("on-face" in k)) {
-        problems.push(err("scene3d", here(at, { property: ["lie"] }), "this label has no face to lie on", "the panel draws it upright at the origin instead", "Give it `on-face` on a solid, or remove `lie`", { ref: "UI-136" }));
+        problems.push(err("scene3d", here(at, { property: ["lie"] }), "this label has no face to lie on", "the panel leaves the text undrawn", "Give it `on-face` on a solid, or put it after the group, over the scene", { ref: "UI-136" }));
       }
       if (k.type === "label" && k.lie && "position" in k) {
         problems.push(err("scene3d", here(at, { property: ["position"] }), "a label that lies on a face takes its quad from that face, not `position`", "the panel ignores `position`", "Remove `position`, or remove `lie`", { ref: "UI-136" }));

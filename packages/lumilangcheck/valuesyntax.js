@@ -16,8 +16,9 @@ const pointerSeg = (k) => (/[~/]/.test(k) ? String(k).replaceAll("~", "~0").repl
 const VALUE_ROOTS = new Set(["root", "classes", "layers", "components", "on"]);
 /** A name, never a value: a brace in one is refused. */
 const NAME_KEYS = new Set(["id", "type", "nav", "use", "as", "param", "emit"]);
-/** The types a node may have; any other `type` names a component, and what it holds is a parameter. */
+/** The types a node may have, and those only a `shapes` group draws; any other `type` names a component, and what it holds is a parameter. */
 const NODE_TYPES = new Set(lumilangSchema.$defs.node.properties.type.enum);
+const SHAPE_TYPES = new Set(lumilangSchema.$defs.shape.properties.type.enum);
 const PICK_KEYS = new Set(["class", "tint", "src"]);
 const FREE_TEXT_KEYS = new Set(["alt", "placeholder", "title", "label", "description", "object-position"]);
 const INTERACTION = new Set(["pressed", "checked", "disabled", "focused", "dragging", "edited"]);
@@ -238,7 +239,8 @@ export function lowerValues(doc, state = null) {
     if (c.tick) for (const w of uptimePeriods(c.ast, key)) warnings.push({ rule: "uptime-period", pointer, ...w });
     if (FREE_TEXT_KEYS.has(key)) { changed.push(pointer); spans.set(pointer, spansOf(c, null, s)); return "…"; }
     if (key === "state" && owner === "while") return s;
-    const instance = typeof owner === "string" && !NODE_TYPES.has(owner) && !["class", "id", "type"].includes(key);
+    const drawn = NODE_TYPES.has(owner) || (SHAPE_TYPES.has(owner) && !Object.hasOwn(doc.components ?? {}, owner));   // a component may have a shape's name
+    const instance = typeof owner === "string" && !drawn && !["class", "id", "type"].includes(key);
     const wire = holder === "params" || instance ? paramWire(c, state, scope) : wireOf(c, key, owner, state, holder, scope);
     changed.push(pointer);
     spans.set(pointer, { ...spansOf(c, wire, s), key });

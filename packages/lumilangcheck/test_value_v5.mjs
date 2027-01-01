@@ -347,6 +347,23 @@ same(compileValue("{ramp(hour, 6, #000000, 6, #ffffff, hour, #102030, 0, #ffffff
 const errorsIn = (doc, more = {}) => check(doc, { state: { ...state, ...more } }).filter((f) => f.severity === "error").map((f) => f.message);
 same(errorsIn({ ...wrap({ type: "box", id: "a", class: "sky", width: 10, height: 10 }), classes: { sky: { "background-color": "{ramp(level, 0, #081021, 12, #6fb4e8)}", "gradient-to": "{mix('accent', #ffffff, level)}" } } }), [], "a class's colours follow the state");
 
+// --- what only a `shapes` group draws takes a colour picked by state, and a refusal names no form the author did not write ---------
+const picked = "{on == 1 ? '#fff6cf' : '#5b667d'}", inGroup = (child, more = {}) => wrap({ type: "shapes", width: 100, height: 100, ...more, children: [child] });
+const camera = { angle: 0, pitch: 45, scale: [6, 6], at: [50, 50] }, corners = [[0, 0, 0], [1, 0, 0], [0, 1, 0]];
+for (const kind of [{ type: "cuboid", position: [0, 0, 0], size: [2, 2, 2] }, { type: "prism", position: [0, 0, 0], size: [2, 2, 1, 1] }, { type: "extrusion", position: [0, 0, 0], size: [2], points: [[0, 0], [1, 0], [0, 1]] }, { type: "face", points: corners }]) {
+  for (const colour of [picked, "{on == 1 ? 'light' : 'muted'}", "{on == 1 ? '#fff6cf' : level == 2 ? '#aabbcc' : '#5b667d'}"]) same(errorsIn(inGroup({ ...kind, style: { "fill-color": colour } }, { camera })), [], `a ${kind.type} takes ${colour} in its own style`);
+}
+same(errorsIn(inGroup({ type: "polyline", points: corners, style: { "stroke-color": picked, "stroke-width": 2 } }, { camera })), [], "so does a polyline");
+const drawn = { type: "path", at: [50, 50], width: "90%", height: "90%", d: "M 10 10 L 90 10 L 50 90 Z" };
+same(errorsIn(inGroup({ ...drawn, "fill-color": picked })), [], "and a path");
+same(errorsIn({ ...wrap({ type: "path", id: "a", tone: picked }), components: { path: { params: { tone: "accent" }, root: { type: "box", width: 10, height: 10, "background-color": "{tone}" } } } }),
+  errorsIn({ ...wrap({ type: "chip", id: "a", tone: picked }), components: { chip: { params: { tone: "accent" }, root: { type: "box", width: 10, height: 10, "background-color": "{tone}" } } } }), "a component with a shape's name takes parameters as any other");
+same(errorsIn(wrap({ type: "image", src: "home", alt: "home", width: 20, height: 20, style: { tint: picked } })), [], "an image's tint in its own style too");
+for (const [property, value] of [["align", "{on == 1 ? 'start' : 'end'}"], ["font", "{on == 1 ? 'body' : 'title'}"], ["fill-pattern", "{mode}"], ["min-width", "{level}"], ["while", "{on}"], ["zone", "{on}"], ["note", "{on}"], ["tint", picked]]) {
+  const findings = check(wrap({ type: "box", id: "a", width: 20, height: 20, [property]: value }), { state }).filter((f) => f.severity === "error");
+  ok(findings.every((f) => !/then|else|expr|\{"|`\$`|an object/.test(`${f.message} ${f.fix}`)) && (property === "tint" || findings.length > 0), `${property}: ${findings.map((f) => `${f.message}. ${f.fix}`).join(" | ")}`);
+}
+
 // --- a parameter is a value of its own, and a size class's ease stands in place of the node's ------------------------
 const many = Array.from({ length: 6 }, (_, index) => `/k${index}`).join("+"), more = many.replaceAll("k", "j");
 const passed = { meter: { params: { v: 0 }, root: { type: "shapes", width: 20, height: 20, binding: { level: "{v}" }, children: [{ type: "box", width: 2, height: 2, hidden: "{level}" }] } },

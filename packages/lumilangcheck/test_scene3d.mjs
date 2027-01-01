@@ -66,7 +66,10 @@ assert.deepEqual(errors(edge), [], "1000 and -1000 are the edges, allowed");
 const tag = (extra) => ({ type: "label", text: "{kw_txt}", ...extra });
 assert.deepEqual(errors(doc([{ ...house[0], children: [tag({ "on-face": 1 }), tag({ "on-face": 4, position: [0, 0, 4.2] })] },
   tag({ position: [0, 0, "{lift}"] }), tag({})])), [], "labels on a solid's face, at a bound world point and at the origin (UI-130)");
-assert.ok(errors(doc([tag({ at: [50, 50] })])).some((m) => m.includes("placed by `position`, not `at`")), "a scene label's `at`");
+const undrawn = (d) => check(d).filter((f) => f.severity === "warning" && f.message.includes("is not drawn")).length;
+assert.equal(undrawn(doc([{ ...house[0], children: [tag({ "on-face": 1 })] }, tag({ position: [0, 0, 1] })])), 2, "an upright label in a scene, which the panel leaves out, is said");
+assert.equal(undrawn(doc([{ ...house[0], children: [tag({ "on-face": 1, lie: true })] }], [tag({ at: [50, 50] })])), 0, "one lying on a side and one over the scene are drawn");
+assert.ok(errors(doc([tag({ at: [50, 50] })])).some((m) => m.includes("not placed by `at`")), "a scene label's `at`");
 assert.ok(errors({ lumilang: 1, id: "s", root: { type: "shapes", width: "fill", height: "fill", children: [tag({ position: [0, 0, 0] })] } })
   .some((m) => m.includes("only in a shapes group with a `camera`")), "a 2D label's `position`");
 assert.ok(errors(doc([{ ...house[0], children: [tag({ "on-face": 18 })] }])).length, "a face index past any solid's");
