@@ -1,0 +1,45 @@
+{
+  "lumilang": 1,
+  "id": "scene3d_text",
+  "classes": { "wall0": { "fill-color": "#d8cdb8" }, "wall1": { "fill-color": "#efe6d4" } },
+  "root": {
+    "type": "box",
+    "width": "fill",
+    "height": "fill",
+    "style": { "background-color": "bg" },
+    "children": [
+      {
+        "type": "shapes",
+        "id": "scene",
+        "width": "100%",
+        "height": "100%",
+        "camera": {
+          "angle": 35,
+          "pitch": 25,
+          "scale": [7.2, 9.6],
+          "at": [50, 62],
+          "light": [-0.4, 0.5, 0.75],
+          "levels": [0.45]
+        },
+        "children": [
+          {
+            "type": "cuboid",
+            "id": "walls",
+            "class": "wall",
+            "position": [0, 0, 0],
+            "size": [8, 6, 4],
+            "children": [
+              {
+                "type": "label",
+                "on-face": 1,
+                "lie": true,
+                "text": "HOUSE",
+                "style": { "color": "#2a2420" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

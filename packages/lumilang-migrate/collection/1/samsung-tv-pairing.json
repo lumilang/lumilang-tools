@@ -1,0 +1,228 @@
+{
+ "lumilang": 1,
+ "id": "samsung_tv_pairing",
+ "classes": {
+  "app": {
+   "background-color": "accent",
+   "color": "on-accent",
+   "border-radius": 8,
+   "font": "body",
+   "width": "24mm",
+   "height": "7mm",
+   "min-width": "7mm",
+   "min-height": "7mm",
+   "when": {
+    "regular": {
+     "width": "26mm",
+     "height": "9mm",
+     "min-height": "9mm"
+    },
+    "wide": {
+     "width": "30mm",
+     "height": "12mm",
+     "min-height": "12mm"
+    }
+   }
+  },
+  "wake": {
+   "background-color": "accent",
+   "color": "on-accent",
+   "border-radius": 8,
+   "font": "title"
+  },
+  "status": {
+   "color": "fg",
+   "font": "body"
+  },
+  "note": {
+   "color": "muted",
+   "font": "label"
+  }
+ },
+ "root": {
+  "type": "col",
+  "width": "fill",
+  "height": "fill",
+  "padding": "0.4mm",
+  "gap": "2mm",
+  "children": [
+   {
+    "type": "row",
+    "width": "fill",
+    "height": "7mm",
+    "gap": "2mm",
+    "align": "center",
+    "when": {
+     "regular": {
+      "height": "9mm"
+     },
+     "wide": {
+      "height": "12mm"
+     }
+    },
+    "children": [
+     {
+      "type": "label",
+      "id": "status",
+      "class": "status",
+      "grow": 1,
+      "text": "{status}"
+     }
+    ]
+   },
+   {
+    "type": "row",
+    "id": "apps",
+    "width": "fill",
+    "height": "fill",
+    "wrap": true,
+    "gap": "2mm",
+    "scroll": "y",
+    "align": "start",
+    "children": [
+     {
+      "type": "button",
+      "id": "pair",
+      "class": "wake",
+      "text": "Pair with the TV",
+      "on": {
+       "tap": {
+        "emit": "pair"
+       }
+      },
+      "min-width": "7mm",
+      "min-height": "9mm",
+      "width": "fill",
+      "height": "9mm",
+      "when": {
+       "regular": {
+        "height": "10mm",
+        "min-height": "10mm"
+       },
+       "wide": {
+        "height": "10mm",
+        "min-height": "10mm"
+       }
+      },
+      "hidden": "{pairing == 1}"
+     },
+     {
+      "type": "label",
+      "id": "pairwhy",
+      "class": "note",
+      "width": "fill",
+      "text": "{pairwhy}"
+     },
+     {
+      "type": "button",
+      "id": "app1",
+      "class": "app",
+      "text": "{app1}",
+      "on": {
+       "tap": {
+        "emit": "launch.1"
+       }
+      },
+      "hidden": "{a1 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app2",
+      "class": "app",
+      "text": "{app2}",
+      "on": {
+       "tap": {
+        "emit": "launch.2"
+       }
+      },
+      "hidden": "{a2 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app3",
+      "class": "app",
+      "text": "{app3}",
+      "on": {
+       "tap": {
+        "emit": "launch.3"
+       }
+      },
+      "hidden": "{a3 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app4",
+      "class": "app",
+      "text": "{app4}",
+      "on": {
+       "tap": {
+        "emit": "launch.4"
+       }
+      },
+      "hidden": "{a4 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app5",
+      "class": "app",
+      "text": "{app5}",
+      "on": {
+       "tap": {
+        "emit": "launch.5"
+       }
+      },
+      "hidden": "{a5 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app6",
+      "class": "app",
+      "text": "{app6}",
+      "on": {
+       "tap": {
+        "emit": "launch.6"
+       }
+      },
+      "hidden": "{a6 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app7",
+      "class": "app",
+      "text": "{app7}",
+      "on": {
+       "tap": {
+        "emit": "launch.7"
+       }
+      },
+      "hidden": "{a7 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app8",
+      "class": "app",
+      "text": "{app8}",
+      "on": {
+       "tap": {
+        "emit": "launch.8"
+       }
+      },
+      "hidden": "{a8 == 0}"
+     },
+     {
+      "type": "button",
+      "id": "app9",
+      "class": "app",
+      "text": "{app9}",
+      "on": {
+       "tap": {
+        "emit": "launch.9"
+       }
+      },
+      "hidden": "{a9 == 0}"
+     }
+    ]
+   }
+  ]
+ }
+}

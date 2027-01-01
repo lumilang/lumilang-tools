@@ -1,0 +1,8 @@
+{"lumilang": 1, "id": "x1scroll",
+ "on": {"swipe": {"left": {"set": {"page": "{page >= 2 ? 0 : page + 1}"}}, "right": {"set": {"page": 0}}}},
+ "root": {"type": "col", "width": "fill", "height": "fill", "children": [
+  {"type": "label", "id": "now", "text": "{page}"},
+  {"type": "row", "id": "strip", "width": "fill", "height": 120, "scroll": "x", "children": [
+   {"type": "box", "id": "c1", "width": 200, "height": 100, "background-color": "accent"},
+   {"type": "box", "id": "c2", "width": 200, "height": 100, "background-color": "surface-2"},
+   {"type": "box", "id": "c3", "width": 200, "height": 100, "background-color": "accent"}]}]}}

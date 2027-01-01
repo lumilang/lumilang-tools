@@ -1,0 +1,93 @@
+{
+  "lumilang": 1,
+  "id": "button_events",
+  "classes": {
+    "face": {
+      "width": "fill",
+      "height": "9mm",
+      "background-color": "surface-2",
+      "border-radius": "2mm"
+    }
+  },
+  "root": {
+    "type": "col",
+    "id": "controls",
+    "width": "fill",
+    "height": "fill",
+    "padding": "3mm",
+    "gap": "2.5mm",
+    "scroll": "y",
+    "overscroll": "bounce",
+    "when": { "compact": { "overscroll": "clamp" } },
+    "on": { "pull": { "set": { "pulls": "{pulls + 1}", "refreshing": 1 }, "emit": "button.pull" } },
+    "refreshing": "{refreshing == 1}",
+    "children": [
+      { "type": "label", "id": "pulled", "width": "fill", "text": "Pulled: {pulls}" },
+      {
+        "type": "label",
+        "id": "refreshing",
+        "text": "Refreshing until the server answers",
+        "hidden": "{refreshing == 0}"
+      },
+      {
+        "type": "button",
+        "id": "tap",
+        "class": "face",
+        "text": "Tap: {taps}",
+        "while": [
+          { "state": "pressed", "background-color": "accent", "color": "on-accent", "duration": 0 }
+        ],
+        "on": { "tap": { "set": { "taps": "{taps + 1}" }, "emit": "button.tap" } }
+      },
+      {
+        "type": "button",
+        "id": "hold",
+        "class": "face",
+        "text": "Hold: {holds}, tap: {short_taps}",
+        "while": [
+          { "state": "pressed", "background-color": "accent", "color": "on-accent", "duration": 0 }
+        ],
+        "on": {
+          "tap": { "set": { "short_taps": "{short_taps + 1}" }, "emit": "button.short" },
+          "hold": { "set": { "holds": "{holds + 1}" }, "emit": "button.hold" }
+        }
+      },
+      {
+        "type": "button",
+        "id": "step",
+        "class": "face",
+        "text": "Step: {steps}",
+        "while": [
+          { "state": "pressed", "background-color": "accent", "color": "on-accent", "duration": 0 }
+        ],
+        "on": {
+          "tap": { "set": { "steps": "{steps + 1}" }, "emit": "button.step" },
+          "repeat": { "set": { "steps": "{steps + 1}" }, "emit": "button.step" }
+        }
+      },
+      {
+        "type": "col",
+        "id": "talk",
+        "class": "face",
+        "align": "center",
+        "justify": "center",
+        "while": [
+          {
+            "state": "{talking == 1}",
+            "background-color": "accent",
+            "color": "on-accent",
+            "duration": 0
+          }
+        ],
+        "drag": { "pressed": "talking" },
+        "children": [
+          {
+            "type": "label",
+            "id": "talk_heard",
+            "text": "{talking == 1 ? 'Talking' : 'Hold to talk'}"
+          }
+        ]
+      }
+    ]
+  }
+}

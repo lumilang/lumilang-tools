@@ -1,0 +1,45 @@
+{
+  "facet": 1,
+  "id": "every_form",
+  "_why": "each old value form once; {\"$\": \"note\"} in a note stays as written",
+  "classes": {
+    "lit": { "color": "fg", "while": [{ "$": "on", "eq": 1, "color": "accent" }, { "expr": "a + b", "gt": 3, "opacity": 50 }, { "state": "pressed", "opacity": 80 }] },
+    "dry": { "color": "on_accent_container", "background_color": "surface_2", "gradient_direction": "to_right" },
+    "on_accent": { "stroke_color": "fg", "border_radius": 4 },
+    "filled": { "fill_color": "accent_container", "stroke_color": "surface_3", "stroke_width": 2, "gradient_to": "surface_1", "gradient_direction": "to_bottom" },
+    "card": { "background_opacity": 50, "border_width": 1, "border_color": "outline", "max_lines": 2, "text_align": "center" }
+  },
+  "components": {
+    "mark": { "params": { "tint": "surface_1", "my_word": "surface_1" }, "root": { "type": "box", "min_width": 20, "style": { "background_color": { "param": "tint" } }, "children": [{ "type": "label", "text": { "param": "my_word" } }] } },
+    "chip": { "params": { "shown": 0, "low": "cold" }, "root": { "type": "label", "text": { "expr": "shown", "lt": 5, "then": { "param": "low" }, "else": "warm" } } }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "children": [
+      { "type": "label", "text": { "$": "name" } },
+      { "type": "label", "text": ["Temp ", { "$": "temp", "step": 0.5 }, " °C {in} \\ out"] },
+      { "type": "label", "text": [{ "$": "hour", "digits": 2 }, ":", { "$": "minute", "digits": 2, "ease": "out 200ms" }] },
+      { "type": "label", "text": { "expr": "watts / 1000", "step": 0.25 } },
+      { "type": "label", "text": { "$": "mode", "eq": "it's {on}", "then": "yes", "else": { "$": "mode", "eq": 2, "then": "two" } } },
+      { "type": "label", "text": { "expr": "a == 1 ? b : c", "then": "x", "else": "y" }, "hidden": { "$": "a_key_of_more_than_15_bytes" } },
+      { "type": "label", "text": "x", "class": ["lit", { "$": "wet", "ne": true, "then": "dry" }] },
+      { "type": "chip", "id": "one", "shown": { "$": "temp" } },
+      { "type": "mark", "id": "two", "min_height": 20, "tint": "on_accent", "my_word": "on_accent" },
+      { "type": "row", "justify": "space_between", "children": [{ "type": "label", "text": "on_accent", "class": { "$": "on", "then": "on_accent", "else": "dry" } }] },
+      { "type": "image", "src": "house", "alt": "on_accent", "tint": { "$": "on", "then": "on_accent", "else": "surface_3" } },
+      { "type": "bar", "value": { "$": "level" } },
+      { "type": "arc", "value": { "expr": "abs(grid)", "min": 0, "max": 2000 } },
+      { "type": "slider", "id": "dim", "value": { "$": "dim", "min": 0, "max": 255 } },
+      { "type": "toggle", "id": "sw", "value": { "$": "sw" } },
+      { "type": "col", "each": { "$": "rows" }, "children": [{ "type": "label", "text": { "$": ".name" } }] },
+      { "type": "repeat", "count": 3, "binding": { "room": { "$": "rooms" } }, "children": [{ "type": "label", "text": { "$": "room" } }] },
+      { "type": "box", "class": ["card", { "expr": "a > b", "then": "lit", "else": "dry" }, { "$": "mode", "eq": 3, "then": "lit", "else": "dry" }], "hidden": { "$": "mode", "eq": 4 } },
+      { "type": "box", "hidden": { "$": "mode", "ne": 5 } },
+      { "type": "box", "id": "watch", "class": [{ "$": "mode", "eq": 1, "then": "lit", "else": [{ "$": "mode", "eq": 2, "then": "dry" }] }], "on": { "change": { "expr": "a + b", "opacity": 0, "duration": 200 } } },
+      { "type": "arc", "bind": { "$": "level", "step": 5 } }, { "type": "arc", "bind": { "$": "level", "gesture": "vertical" } },
+      { "type": "shapes", "width": 200, "height": 200, "binding": { "twice": { "expr": "a * 2" }, "late": { "expr": "a + b", "ease": {} } }, "children": [{ "type": "polygon", "class": "filled", "points": [[0, 0], [100, { "expr": "late" }], [50, 100]], "rotate": { "expr": "twice" } }, { "type": "line", "points": [[0, { "expr": "tick % 5000 / 50" }], [100, 50]], "opacity": { "_why": "a note inside a value is dropped", "expr": "v * 3" }, "rotate": { "$": "turn" } }] }
+    ]
+  }
+}

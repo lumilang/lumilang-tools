@@ -34,6 +34,7 @@ what the panel would refuse or draw wrong, and say what to fix.
 | [`lumilang-format`](packages/lumilang-format) | The formatter: layout only, never meaning. |
 | [`lumilang-lsp`](packages/lumilang-lsp) | Editor support: problems, fixes, completion, hover and colours. |
 | [`lumilang-xml`](packages/lumilang-xml) | The XML form of a document, to and from JSON. |
+| [`lumilang-migrate`](packages/lumilang-migrate) | Opens a design made for an older format. |
 | [`lumilang-theme`](packages/lumilang-theme) | A theme's colours from one seed colour. |
 | [`lumilang-scenes`](packages/lumilang-scenes) | Generators for example documents. |
 | [`lumilang-icons`](packages/lumilang-icons) | Icons at the exact pixel size a box needs. |

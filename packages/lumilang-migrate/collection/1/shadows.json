@@ -1,0 +1,224 @@
+{
+  "lumilang": 1,
+  "id": "shadows",
+  "classes": {
+    "stroke": {
+      "stroke-color": "#f6f8fc",
+      "stroke-width": 5,
+      "shadow-x": 3,
+      "shadow-y": 4,
+      "shadow-blur": 4,
+      "shadow-opacity": 60,
+      "shadow-color": "#1c2433"
+    }
+  },
+  "root": {
+    "type": "row",
+    "width": "fill",
+    "height": "fill",
+    "columns": 3,
+    "gap": 4,
+    "padding": 4,
+    "style": { "background-color": "#cfd3dc" },
+    "children": [
+      {
+        "type": "box",
+        "id": "tile_card",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "box",
+            "style": {
+              "background-color": "#f6f8fc",
+              "border-radius": 5,
+              "shadow-y": 4,
+              "shadow-blur": 8,
+              "shadow-opacity": 40,
+              "shadow-color": "#1c2433"
+            },
+            "width": 34,
+            "height": 34,
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_disc",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "box",
+            "style": {
+              "background-color": "#f6f8fc",
+              "border-radius": 17,
+              "shadow-x": 3,
+              "shadow-y": 3,
+              "shadow-blur": 5,
+              "shadow-opacity": 45,
+              "shadow-color": "#1c2433"
+            },
+            "width": 34,
+            "height": 34,
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_pill",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "box",
+            "style": {
+              "background-color": "#f6f8fc",
+              "border-radius": 9,
+              "shadow-y": 2,
+              "shadow-blur": 3,
+              "shadow-opacity": 55,
+              "shadow-color": "#1c2433"
+            },
+            "width": 46,
+            "height": 18,
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_glow",
+        "width": "fill",
+        "height": "fill",
+        "style": { "background-color": "#151822", "border-radius": 6 },
+        "children": [
+          {
+            "type": "box",
+            "style": {
+              "background-color": "#ffb84a",
+              "border-radius": 12,
+              "shadow-blur": 12,
+              "shadow-spread": 2,
+              "shadow-opacity": 90,
+              "shadow-color": "#ffb84a"
+            },
+            "width": 24,
+            "height": 24,
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_hard",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "box",
+            "style": {
+              "background-color": "#f6f8fc",
+              "border-radius": 3,
+              "shadow-x": 4,
+              "shadow-y": 4,
+              "shadow-opacity": 100,
+              "shadow-color": "#1c2433"
+            },
+            "width": 34,
+            "height": 34,
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_button",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "button",
+            "style": {
+              "background-color": "#3a5fcd",
+              "border-radius": 7,
+              "shadow-y": 3,
+              "shadow-blur": 6,
+              "shadow-opacity": 50,
+              "shadow-color": "#1c2433"
+            },
+            "text": "OK",
+            "width": 44,
+            "height": 24,
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_line",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "line",
+            "class": "stroke",
+            "width": 48,
+            "height": 48,
+            "points": [[8, 78], [92, 22]],
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_needle",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "line",
+            "class": "stroke",
+            "width": 56,
+            "height": 56,
+            "needle": { "length": 44, "value": 60 },
+            "at": [50, 50]
+          }
+        ]
+      },
+      {
+        "type": "box",
+        "id": "tile_hand",
+        "width": "fill",
+        "height": "fill",
+        "children": [
+          {
+            "type": "shapes",
+            "width": 64,
+            "height": 64,
+            "at": [50, 50],
+            "children": [
+              {
+                "type": "polygon",
+                "style": {
+                  "fill-color": "#f6f8fc",
+                  "shadow-x": 4,
+                  "shadow-y": 5,
+                  "shadow-blur": 5,
+                  "shadow-opacity": 60,
+                  "shadow-color": "#1c2433"
+                },
+                "width": "100%",
+                "height": "100%",
+                "rotate": 40,
+                "points": [[56, 72], [57, 46], [50, 8], [43, 46], [44, 72]]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

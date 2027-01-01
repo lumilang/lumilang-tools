@@ -1,0 +1,261 @@
+{
+  "lumilang": 1,
+  "id": "components_scope",
+  "classes": {
+    "strip": {
+      "background-color": "surface-1"
+    },
+    "loud": {
+      "background-color": "surface-2"
+    },
+    "lit": {
+      "background-color": "accent"
+    },
+    "key": {
+      "background-color": "surface-2",
+      "while": [
+        {
+          "state": "pressed",
+          "background-color": "surface-3"
+        }
+      ]
+    }
+  },
+  "components": {
+    "channel_strip": {
+      "params": {
+        "label": null,
+        "range": 100,
+        "tint": "strip",
+        "lvl": "{level}"
+      },
+      "root": {
+        "type": "col",
+        "class": {
+          "param": "tint"
+        },
+        "width": "fill",
+        "height": "fill",
+        "gap": "1mm",
+        "hidden": "{gone == 1}",
+        "children": [
+          {
+            "type": "label",
+            "id": "name",
+            "text": {
+              "param": "label"
+            }
+          },
+          {
+            "type": "bar",
+            "id": "meter",
+            "value": {
+              "param": "lvl"
+            }
+          },
+          {
+            "type": "box",
+            "id": "fader",
+            "width": "fill",
+            "height": "fill",
+            "drag": {
+              "y": {
+                "set": "gain",
+                "min": 0,
+                "max": {
+                  "param": "range"
+                },
+                "direction": "to-top"
+              }
+            },
+            "on": {
+              "drag-end": "gain.set"
+            },
+            "children": [
+              {
+                "type": "box",
+                "id": "fill",
+                "width": "fill",
+                "class": "lit",
+                "height": "{max(gain, 1) / range * 100% * /master}"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "id": "mute",
+            "class": "key",
+            "height": "7mm",
+            "checked": {
+              "$": "muted"
+            },
+            "on": {
+              "tap": {
+                "set": {
+                  "muted": 1
+                }
+              },
+              "hold": "/mixer.save"
+            },
+            "children": [
+              {
+                "type": "label",
+                "text": "M"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "height": "7mm",
+            "children": [
+              {
+                "type": "repeat",
+                "count": 3,
+                "binding": {
+                  "lv": {
+                    "$": "leds"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "id": "led",
+                    "width": "2mm",
+                    "height": "{lv * 2 + i}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "shapes",
+            "width": "3mm",
+            "height": "10mm",
+            "binding": {
+              "level": {
+                "expr": "clamp(gain / 10, 0, 4)",
+                "ease": "follow"
+              }
+            },
+            "children": [
+              {
+                "type": "repeat",
+                "count": 4,
+                "children": [
+                  {
+                    "type": "box",
+                    "class": [
+                      "lit",
+                      "{level > i ? '' : 'strip'}"
+                    ],
+                    "at": {
+                      "x": 50,
+                      "y": "{100 - (i + 0.5) * 25}"
+                    },
+                    "height": "20%"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "meter",
+            "id": "m"
+          }
+        ]
+      }
+    },
+    "tag": {
+      "params": {
+        "text": ""
+      },
+      "root": {
+        "type": "label",
+        "text": {
+          "param": "text"
+        },
+        "hidden": "{quiet == 1}"
+      }
+    },
+    "meter": {
+      "root": {
+        "type": "shapes",
+        "width": "3mm",
+        "height": "10mm",
+        "binding": {
+          "lv": "{clamp(v, 0, 4)}"
+        },
+        "children": [
+          {
+            "type": "repeat",
+            "count": 4,
+            "children": [
+              {
+                "type": "box",
+                "class": [
+                  "lit",
+                  "{lv > i ? '' : 'strip'}"
+                ],
+                "height": "20%",
+                "at": {
+                  "x": 50,
+                  "y": "{100 - (i + 0.5) * 25}"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "row",
+    "width": "fill",
+    "height": "fill",
+    "gap": "2mm",
+    "children": [
+      {
+        "type": "channel_strip",
+        "id": "ch1",
+        "label": "CH 1",
+        "grow": 1
+      },
+      {
+        "type": "channel_strip",
+        "id": "ch2",
+        "label": "CH 2",
+        "range": 50,
+        "tint": "loud",
+        "lvl": "{bus}",
+        "grow": 2
+      }
+    ]
+  },
+  "layers": [
+    {
+      "id": "sheet",
+      "anchor": "bottom",
+      "dismiss": "tap-outside",
+      "hidden": "{sheet_open == 0}",
+      "on": {
+        "dismiss": {
+          "emit": "sheet.close"
+        }
+      },
+      "root": {
+        "type": "box",
+        "style": {
+          "background-color": "surface-1"
+        },
+        "children": [
+          {
+            "type": "tag",
+            "id": "note",
+            "text": "Solo",
+            "height": "10mm"
+          }
+        ]
+      }
+    }
+  ]
+}

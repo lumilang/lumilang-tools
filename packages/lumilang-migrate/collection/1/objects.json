@@ -1,0 +1,16 @@
+{
+  "lumilang": 1,
+  "id": "objects",
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "children": [
+      { "type": "arc", "width": "30mm", "height": "30mm", "bind": { "$": "level" } },
+      { "type": "arc", "width": "30mm", "height": "30mm", "bind": { "$": "level", "gesture": "vertical" } },
+      { "type": "slider", "width": "40mm", "height": "10mm", "bind": { "$": "level", "step": 5 } },
+      { "type": "label", "id": "sum", "text": "{level}", "on": { "change": { "expr": "level + 1", "opacity": 0, "duration": 200 } } },
+      { "type": "label", "id": "one", "text": "{level}", "on": { "change": { "$": "level", "opacity": 0, "duration": 200 } } }
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "lumilang": 1,
+  "id": "every_form",
+  "_why": "each old value form once; {\"$\": \"note\"} in a note stays as written",
+  "classes": {
+    "lit": {
+      "color": "fg",
+      "while": [
+        { "state": "{on == 1}", "color": "accent" },
+        { "state": "{(a + b) > 3}", "opacity": 50 },
+        { "state": "pressed", "opacity": 80 }
+      ]
+    },
+    "dry": {
+      "color": "on-accent-container",
+      "background-color": "surface-2",
+      "gradient-direction": "to-right"
+    },
+    "on_accent": { "stroke-color": "fg", "border-radius": 4 },
+    "filled": {
+      "fill-color": "accent-container",
+      "stroke-color": "surface-3",
+      "stroke-width": 2,
+      "gradient-to": "surface-1",
+      "gradient-direction": "to-bottom"
+    },
+    "card": {
+      "background-opacity": 50,
+      "border-width": 1,
+      "border-color": "outline",
+      "max-lines": 2,
+      "text-align": "center"
+    }
+  },
+  "components": {
+    "mark": {
+      "params": { "tint": "surface-1", "my_word": "surface_1" },
+      "root": {
+        "type": "box",
+        "min-width": 20,
+        "style": { "background-color": { "param": "tint" } },
+        "children": [{ "type": "label", "text": { "param": "my_word" } }]
+      }
+    },
+    "chip": {
+      "params": { "shown": 0, "low": "cold" },
+      "root": { "type": "label", "text": "{(shown) < 5 ? low : 'warm'}" }
+    }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "children": [
+      { "type": "label", "text": "{name}" },
+      { "type": "label", "text": "Temp {fixed(temp, 1)} °C \\{in} \\\\ out" },
+      { "type": "label", "text": "{pad(hour, 2)}:{pad(minute, 2)}" },
+      { "type": "label", "text": "{fixed(watts / 1000, 2)}" },
+      { "type": "label", "text": "{mode == 'it\\'s \\{on}' ? 'yes' : (mode == 2 ? 'two' : '')}" },
+      {
+        "type": "label",
+        "text": "{(a == 1 ? b : c) ? 'x' : 'y'}",
+        "hidden": "{a_key_of_more_than_15_bytes}"
+      },
+      { "type": "label", "text": "x", "class": ["lit", "{wet != 1 ? 'dry' : ''}"] },
+      { "type": "chip", "id": "one", "shown": "{temp}" },
+      {
+        "type": "mark",
+        "id": "two",
+        "min-height": 20,
+        "tint": "on-accent",
+        "my_word": "on_accent"
+      },
+      {
+        "type": "row",
+        "justify": "space-between",
+        "children": [
+          { "type": "label", "text": "on_accent", "class": "{on ? 'on_accent' : 'dry'}" }
+        ]
+      },
+      {
+        "type": "image",
+        "src": "house",
+        "alt": "on_accent",
+        "tint": "{on ? 'on-accent' : 'surface-3'}"
+      },
+      { "type": "bar", "value": { "$": "level" } },
+      { "type": "arc", "value": { "expr": "abs(grid)", "min": 0, "max": 2000 } },
+      { "type": "slider", "id": "dim", "value": { "$": "dim", "min": 0, "max": 255 } },
+      { "type": "toggle", "id": "sw", "value": { "$": "sw" } },
+      {
+        "type": "col",
+        "each": { "$": "rows" },
+        "children": [{ "type": "label", "text": "{.name}" }]
+      },
+      {
+        "type": "repeat",
+        "count": 3,
+        "binding": { "room": { "$": "rooms" } },
+        "children": [{ "type": "label", "text": "{room}" }]
+      },
+      {
+        "type": "box",
+        "class": ["card", "{a > b ? 'lit' : 'dry'}", "{mode == 3 ? 'lit' : 'dry'}"],
+        "hidden": "{mode == 4}"
+      },
+      { "type": "box", "hidden": "{mode != 5}" },
+      {
+        "type": "box",
+        "id": "watch",
+        "class": ["{mode == 1 ? 'lit' : (mode == 2 ? 'dry' : '')}"],
+        "on": { "change": { "expr": "a + b", "opacity": 0, "duration": 200 } }
+      },
+      { "type": "arc", "bind": { "$": "level", "step": 5 } },
+      { "type": "arc", "bind": { "$": "level", "gesture": "vertical" } },
+      {
+        "type": "shapes",
+        "width": 200,
+        "height": 200,
+        "binding": { "twice": "{a * 2}", "late": { "expr": "a + b", "ease": {} } },
+        "children": [
+          {
+            "type": "polygon",
+            "class": "filled",
+            "points": [[0, 0], [100, "{late}"], [50, 100]],
+            "rotate": "{twice}"
+          },
+          {
+            "type": "line",
+            "points": [[0, "{g.uptime % 5000 / 50}"], [100, 50]],
+            "opacity": "{v * 3}",
+            "rotate": "{turn}"
+          }
+        ]
+      }
+    ]
+  }
+}

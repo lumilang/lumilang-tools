@@ -1,0 +1,123 @@
+{
+  "lumilang": 1,
+  "id": "button_compare",
+  "classes": {
+    "face": { "background-color": "surface-2", "color": "fg", "height": "7mm", "grow": 1 },
+    "key": {
+      "align": "center",
+      "justify": "center",
+      "while": [
+        { "state": "pressed", "background-color": "surface-3" },
+        { "state": "checked", "background-color": "accent", "color": "on-accent" },
+        { "state": "disabled", "background-opacity": 40, "color": "muted" }
+      ]
+    },
+    "caption": { "font": "label", "color": "muted", "width": "14mm" }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": "1.5mm",
+    "gap": "1.5mm",
+    "justify": "center",
+    "children": [
+      {
+        "type": "row",
+        "width": "fill",
+        "gap": "2mm",
+        "align": "center",
+        "children": [
+          { "type": "label", "class": "caption", "text": "Rest" },
+          {
+            "type": "button",
+            "id": "n_rest",
+            "class": "face",
+            "text": "Native",
+            "on": { "tap": "compare.rest" }
+          },
+          {
+            "type": "row",
+            "id": "c_rest",
+            "class": ["face", "key"],
+            "on": { "tap": "compare.rest" },
+            "children": [{ "type": "label", "text": "Composed" }]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "width": "fill",
+        "gap": "2mm",
+        "align": "center",
+        "children": [
+          { "type": "label", "class": "caption", "text": "Pressed" },
+          {
+            "type": "button",
+            "id": "n_press",
+            "class": "face",
+            "text": "Native",
+            "on": { "tap": "compare.press" }
+          },
+          {
+            "type": "row",
+            "id": "c_press",
+            "class": ["face", "key"],
+            "on": { "tap": "compare.press" },
+            "children": [{ "type": "label", "text": "Composed" }]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "width": "fill",
+        "gap": "2mm",
+        "align": "center",
+        "children": [
+          { "type": "label", "class": "caption", "text": "Checked" },
+          {
+            "type": "button",
+            "id": "n_checked",
+            "class": "face",
+            "text": "Native",
+            "on": { "tap": "compare.checked" },
+            "checked": "{on == 1}"
+          },
+          {
+            "type": "row",
+            "id": "c_checked",
+            "class": ["face", "key"],
+            "on": { "tap": "compare.checked" },
+            "checked": "{on == 1}",
+            "children": [{ "type": "label", "text": "Composed" }]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "width": "fill",
+        "gap": "2mm",
+        "align": "center",
+        "children": [
+          { "type": "label", "class": "caption", "text": "Disabled" },
+          {
+            "type": "button",
+            "id": "n_off",
+            "class": "face",
+            "text": "Native",
+            "on": { "tap": "compare.off" },
+            "disabled": true
+          },
+          {
+            "type": "row",
+            "id": "c_off",
+            "class": ["face", "key"],
+            "on": { "tap": "compare.off" },
+            "disabled": true,
+            "children": [{ "type": "label", "text": "Composed" }]
+          }
+        ]
+      }
+    ]
+  }
+}

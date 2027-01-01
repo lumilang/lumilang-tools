@@ -1,0 +1,63 @@
+{
+  "lumilang": 1,
+  "id": "cover_lines_moving",
+  "classes": {
+    "ground": {
+      "background-color": "surface-2",
+      "gradient-to": "accent",
+      "fill-dither": true,
+      "gradient-direction": "to-bottom",
+      "fill-pattern": "lines",
+      "fill-color": "fg",
+      "fill-pitch": 8,
+      "fill-level": 25,
+      "fill-angle": 45
+    },
+    "ground_warm": {
+      "background-color": "accent-container",
+      "gradient-to": "cool",
+      "fill-dither": true,
+      "gradient-direction": "to-bottom",
+      "fill-pattern": "lines",
+      "fill-color": "fg",
+      "fill-pitch": 8,
+      "fill-level": 25,
+      "fill-angle": 45
+    },
+    "slab": { "background-color": "surface-1" },
+    "card": { "background-color": "surface-1", "border-radius": "6mm" }
+  },
+  "root": {
+    "type": "box",
+    "width": "fill",
+    "height": "fill",
+    "padding": 0,
+    "style": { "background-color": "bg" },
+    "children": [
+      {
+        "type": "box",
+        "width": "100%",
+        "height": "100%",
+        "at": [50, 50],
+        "class": "{tone == 1 ? 'ground_warm' : 'ground'}",
+        "padding": 0
+      },
+      {
+        "type": "box",
+        "width": "30%",
+        "height": "30%",
+        "at": { "x": { "$": "px", "ease": { "duration": 300 } }, "y": 30 },
+        "class": "slab",
+        "id": "mover"
+      },
+      {
+        "type": "box",
+        "width": "34%",
+        "height": "26%",
+        "at": { "x": { "$": "px", "ease": { "duration": 300 } }, "y": 72 },
+        "class": "card",
+        "id": "rounded_mover"
+      }
+    ]
+  }
+}

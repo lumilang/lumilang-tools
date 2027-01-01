@@ -1,0 +1,322 @@
+{
+  "lumilang": 1,
+  "id": "animations",
+  "classes": {
+    "card": {
+      "background-color": "surface-1",
+      "border-radius": "1.5mm",
+      "padding": "1.2mm",
+      "gap": "0.8mm",
+      "align": "center"
+    },
+    "cap": { "color": "muted", "font": "caption" },
+    "key": {
+      "background-color": "surface-2",
+      "border-radius": "1.2mm",
+      "width": "fill",
+      "height": "8mm",
+      "align": "center",
+      "justify": "center",
+      "gap": "1mm",
+      "while": [{ "background-color": "surface-3", "state": "pressed" }],
+      "when": { "wide": { "height": "18mm" } }
+    }
+  },
+  "root": {
+    "type": "row",
+    "id": "cards",
+    "columns": 2,
+    "scroll": "y",
+    "width": "fill",
+    "height": "fill",
+    "gap": "1.5mm",
+    "padding": "1.5mm",
+    "children": [
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Press" },
+          {
+            "type": "row",
+            "class": "key",
+            "id": "press",
+            "on": { "tap": { "emit": "anim.press" } },
+            "children": [
+              {
+                "type": "image",
+                "src": "mdi:gesture-tap-button",
+                "alt": "tap",
+                "tint": "fg",
+                "while": [{ "state": "pressed", "scale": { "duration": 0, "to": 85 } }]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Switch" },
+          {
+            "type": "row",
+            "class": "key",
+            "id": "switch",
+            "on": { "tap": { "emit": "anim.sw", "set": { "sw": "{1 - sw}" } } },
+            "children": [
+              {
+                "type": "box",
+                "width": "9mm",
+                "height": "5mm",
+                "checked": "{sw}",
+                "style": { "border-radius": "2.5mm", "background-color": "surface-3" },
+                "while": [{ "state": "checked", "background-color": "accent", "duration": 200 }],
+                "children": [
+                  {
+                    "type": "box",
+                    "width": "3.8mm",
+                    "height": "3.8mm",
+                    "at": { "x": { "expr": "sw * 50 + 25", "ease": { "duration": 200 } }, "y": 50 },
+                    "style": { "background-color": "fg", "border-radius": "1.9mm" }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Layers" },
+          {
+            "type": "row",
+            "id": "layers",
+            "class": "key",
+            "style": { "border-color": "surface-2", "border-width": "0.5mm" },
+            "on": { "tap": { "set": { "n": "{(n + 1) % 5}" }, "emit": "anim.n" } },
+            "while": [
+              { "state": "{n % 2 == 1}", "background-color": "accent-container" },
+              { "state": "{n >= 3}", "border-color": "warn" },
+              { "background-color": "surface-3", "state": "pressed" }
+            ],
+            "children": [{ "type": "label", "text": "{n}" }]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Pulse" },
+          {
+            "type": "row",
+            "class": "key",
+            "id": "pulse",
+            "on": { "tap": { "emit": "anim.alarm", "set": { "alarm": "{1 - alarm}" } } },
+            "while": [
+              {
+                "state": "{alarm}",
+                "repeat": -1,
+                "duration": 600,
+                "background-color": "danger",
+                "background-opacity": 40
+              },
+              { "background-color": "surface-3", "state": "pressed" }
+            ],
+            "children": [{ "type": "image", "src": "mdi:bell-ring", "alt": "alarm", "tint": "fg" }]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Spin" },
+          {
+            "type": "row",
+            "class": "key",
+            "id": "spin",
+            "on": { "tap": { "emit": "anim.fan", "set": { "fan": "{1 - fan}" } } },
+            "children": [
+              {
+                "type": "image",
+                "src": "mdi:fan",
+                "alt": "fan",
+                "tint": "fg",
+                "while": [
+                  {
+                    "state": "{fan}",
+                    "rotate": { "from": 0, "to": 90 },
+                    "duration": 250,
+                    "timing-function": "linear",
+                    "repeat": -1,
+                    "alternate": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Hold" },
+          {
+            "type": "row",
+            "class": "key",
+            "id": "held",
+            "on": { "tap": { "emit": "anim.held", "set": { "held": "{1 - held}" } } },
+            "while": [
+              { "state": "{held}", "background-color": "ok", "repeat": 3, "duration": 300 },
+              { "background-color": "surface-3", "state": "pressed" }
+            ],
+            "children": [
+              { "type": "label", "reserve": "Held", "text": "{held ? 'Held' : 'Rest'}" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          {
+            "type": "row",
+            "align": "center",
+            "width": "fill",
+            "children": [
+              { "type": "label", "text": "Change", "class": "cap", "width": "fill" },
+              {
+                "type": "row",
+                "id": "cnt_rise",
+                "height": "hug",
+                "style": { "border-radius": "1mm" },
+                "on": {
+                  "change": {
+                    "$": "cnt",
+                    "direction": "up",
+                    "background-color": "ok",
+                    "duration": 250
+                  }
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "id": "cnt_fall",
+                    "height": "hug",
+                    "padding": "0.5mm",
+                    "style": { "border-radius": "1mm" },
+                    "on": {
+                      "change": {
+                        "$": "cnt",
+                        "direction": "down",
+                        "background-color": "danger",
+                        "duration": 250
+                      }
+                    },
+                    "children": [
+                      { "text": { "$": "cnt", "min": -99, "max": 99 }, "type": "label" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "width": "fill",
+            "height": "hug",
+            "gap": "1mm",
+            "when": { "round": { "type": "col", "height": "17.5mm" } },
+            "children": [
+              {
+                "type": "row",
+                "class": "key",
+                "id": "cnt_down",
+                "on": {
+                  "tap": {
+                    "emit": "anim.down",
+                    "scale": 92,
+                    "background-color": "accent",
+                    "duration": 150
+                  }
+                },
+                "children": [{ "type": "image", "src": "mdi:minus", "alt": "down", "tint": "fg" }]
+              },
+              {
+                "type": "row",
+                "class": "key",
+                "id": "cnt_up",
+                "on": {
+                  "tap": {
+                    "emit": "anim.up",
+                    "scale": 92,
+                    "background-color": "accent",
+                    "duration": 150
+                  }
+                },
+                "children": [{ "type": "image", "src": "mdi:plus", "alt": "up", "tint": "fg" }]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Timing" },
+          {
+            "type": "row",
+            "class": "key",
+            "id": "timing",
+            "on": { "tap": { "emit": "anim.big", "set": { "big": "{1 - big}" } } },
+            "children": [
+              {
+                "type": "image",
+                "src": "mdi:lightbulb",
+                "alt": "bulb",
+                "tint": "muted",
+                "while": [
+                  {
+                    "state": "{big}",
+                    "scale": { "to": 120, "duration": 0 },
+                    "tint": { "to": "light", "duration": 600 }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "class": "card",
+        "children": [
+          { "type": "label", "class": "cap", "text": "Pick" },
+          {
+            "type": "row",
+            "class": "key",
+            "id": "pick",
+            "on": { "tap": { "emit": "anim.lock", "set": { "lock": "{1 - lock}" } } },
+            "children": [
+              {
+                "type": "image",
+                "src": "{lock ? 'mdi:lock' : 'mdi:lock-open-variant'}",
+                "alt": "lock",
+                "tint": "fg"
+              },
+              { "type": "label", "text": "{lock ? 'Locked' : 'Open'}", "reserve": "Locked" }
+            ]
+          }
+        ]
+      }
+    ],
+    "when": { "round": { "columns": 1, "padding": "3.5mm" }, "regular": { "columns": 3 } }
+  }
+}

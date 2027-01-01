@@ -1,0 +1,21 @@
+{
+  "lumilang": 1,
+  "id": "h_expr_fixture",
+  "root": {
+    "type": "col",
+    "width": 240,
+    "height": 200,
+    "children": [
+      {
+        "type": "box",
+        "id": "slat",
+        "width": 40,
+        "height": {
+          "expr": "rail - tilt",
+          "min": 10,
+          "max": 180
+        }
+      }
+    ]
+  }
+}

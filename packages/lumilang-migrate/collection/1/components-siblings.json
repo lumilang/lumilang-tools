@@ -1,0 +1,66 @@
+{
+  "lumilang": 1,
+  "id": "components_siblings",
+  "components": {
+    "tile": {
+      "params": {
+        "tint": "accent"
+      },
+      "root": {
+        "type": "col",
+        "gap": "1mm",
+        "children": [
+          {
+            "type": "box",
+            "id": "swatch",
+            "width": "8mm",
+            "height": "{/level}",
+            "style": {
+              "background-color": {
+                "param": "tint"
+              },
+              "border-width": 1,
+              "border-color": "outline"
+            }
+          },
+          {
+            "type": "line",
+            "width": "12mm",
+            "height": "6mm",
+            "points": [[0, 100], [25, 20], [50, 80], [75, 0], [100, 60]],
+            "style": {
+              "stroke-color": "muted",
+              "stroke-width": 2
+            }
+          },
+          {
+            "type": "box",
+            "id": "base",
+            "width": "8mm",
+            "height": "2mm",
+            "style": {
+              "background-color": "surface-2",
+              "border-width": 1,
+              "border-color": "outline"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "row",
+    "gap": "2mm",
+    "children": [
+      {
+        "type": "tile",
+        "id": "a"
+      },
+      {
+        "type": "tile",
+        "id": "b",
+        "tint": "surface-3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+{"lumilang": 1, "id": "pages", "shared": ["page"],
+ "on": {"swipe": {"left": {"set": {"page": 2}, "emit": "page.next"}, "right": {"set": {"page": 0}}}},
+ "root": {"type": "col", "width": "fill", "height": "fill", "children": [
+  {"type": "label", "id": "now", "text": "{page}"}]}}

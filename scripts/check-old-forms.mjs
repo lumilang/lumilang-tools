@@ -21,6 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP_DIR = new Set(["node_modules", ".git", "types", "dist"]);
 const SKIP_JSON = /(^|\/)(package(-lock)?\.json|tsconfig[^/]*\.json|[^/]*\.schema\.json|upstream\.json)$/;
 const REFUSAL_TESTS = new Set(["packages/lumilangcheck/test_value_v5.mjs", "packages/lumilangcheck/test_expand_values.mjs", "packages/lumilang-xml/test_lumilangxml.mjs", "scripts/check-old-forms.mjs"]);   // name the old forms on purpose: a refusal, and the `$` a passed key stays
+const OLD_DESIGNS = /^packages\/lumilang-migrate\/(pairs|test)\//;   // designs in an old format, kept to prove that they still open
 const WRITE_BACK = new Set(OLD_FORM_EXCEPTIONS.write_back);
 const KEPT = new Set(OLD_FORM_EXCEPTIONS.kept_options);
 const found = [];
@@ -143,6 +144,7 @@ function scanXml(file, text) {
 /* 1. every JSON file */
 for (const path of files(ROOT)) {
   const file = relative(ROOT, path);
+  if (OLD_DESIGNS.test(file)) continue;
   if (path.endsWith(".json") && !SKIP_JSON.test(file)) {
     const text = readFileSync(path, "utf8");
     let json;

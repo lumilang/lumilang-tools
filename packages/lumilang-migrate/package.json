@@ -1,0 +1,33 @@
+{
+  "name": "@lumilang/migrate",
+  "version": "0.1.0",
+  "description": "Opens a LumiLang design of any older format: one frozen step for each format, run one after the other.",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./migrate.js",
+  "types": "./types/migrate.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/migrate.d.ts",
+      "default": "./migrate.js"
+    }
+  },
+  "files": [
+    "migrate.js",
+    "steps/",
+    "types/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lumilang/lumilang-tools.git",
+    "directory": "packages/lumilang-migrate"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepack": "tsc -p ."
+  }
+}

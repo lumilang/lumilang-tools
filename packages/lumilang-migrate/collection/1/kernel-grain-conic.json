@@ -1,0 +1,47 @@
+{
+  "lumilang": 1,
+  "id": "kernel_grain_conic",
+  "classes": {
+    "grain_conic": {
+      "gradient-shape": "conic",
+      "fill-dither": true,
+      "fill-grain": 8,
+      "fill-seed": 3,
+      "background-color": "#1b2a6b",
+      "gradient-via": "#d0384a",
+      "gradient-via-at": 40,
+      "gradient-to": "#f5b942"
+    },
+    "grain_conic_warm": {
+      "background-color": "#f5b942",
+      "gradient-via": "#d0384a",
+      "gradient-via-at": 40,
+      "gradient-to": "#1b2a6b"
+    }
+  },
+  "root": {
+    "type": "box",
+    "width": "fill",
+    "height": "fill",
+    "padding": 0,
+    "style": { "background-color": "#101820" },
+    "children": [
+      {
+        "type": "box",
+        "width": "100%",
+        "height": "100%",
+        "at": [50, 50],
+        "padding": 0,
+        "class": ["grain_conic", "{tone == 1 ? 'grain_conic_warm' : ''}"]
+      },
+      {
+        "type": "box",
+        "id": "marker",
+        "width": "14%",
+        "height": "14%",
+        "at": { "x": "{px}", "y": 80 },
+        "style": { "background-color": "#f2f2f2" }
+      }
+    ]
+  }
+}

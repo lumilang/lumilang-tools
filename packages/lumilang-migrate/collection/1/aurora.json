@@ -1,0 +1,73 @@
+{
+  "lumilang": 1,
+  "id": "aurora",
+  "classes": {
+    "ray_far": { "background-color": "ok", "fill-glow": 100, "fill-glow-at": 82, "opacity": 35 },
+    "ray_near": { "background-color": "ok", "fill-glow": 100, "fill-glow-at": 82, "opacity": 60 }
+  },
+  "root": {
+    "type": "box",
+    "width": "fill",
+    "height": "fill",
+    "padding": 0,
+    "style": { "background-color": "bg" },
+    "children": [
+      {
+        "type": "shapes",
+        "width": "100%",
+        "height": "100%",
+        "children": [
+          {
+            "type": "repeat",
+            "count": 48,
+            "children": [
+              {
+                "type": "box",
+                "class": "{rand(i + 7) < 0.45 ? 'ray_far' : 'ray_near'}",
+                "width": "{6 + 8 * rand(i + 3)}",
+                "height": "{60 + 70 * rand(i + 5)}",
+                "at": {
+                  "x": "{3 + (i + 0.5) * 1.9583}",
+                  "y": "{62 + 5 * sin(i * 17) + 3 * sin(i * 41) - (60 + 70 * rand(i + 5)) / 4.8}"
+                }
+              }
+            ]
+          },
+          {
+            "type": "polygon",
+            "style": { "fill-color": "surface-2" },
+            "points": [
+              [0, 76],
+              [18, 71],
+              [34, 77],
+              [52, 72],
+              [70, 78],
+              [86, 73],
+              [100, 76],
+              [100, 100],
+              [0, 100]
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "at": [30, 88],
+        "gap": "0.3mm",
+        "align": "start",
+        "children": [
+          {
+            "type": "label",
+            "style": { "font": "title", "color": "fg" },
+            "text": "Aurora tonight"
+          },
+          {
+            "type": "label",
+            "style": { "font": "caption", "color": "muted" },
+            "text": "Kp 6, best after 22:00"
+          }
+        ]
+      }
+    ]
+  }
+}

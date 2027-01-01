@@ -1,0 +1,26 @@
+{
+  "lumilang": 1,
+  "id": "expr_pool_dedup_partial_fixture",
+  "classes": {
+    "ln": { "stroke-color": "fg", "stroke-width": 2 }
+  },
+  "root": {
+    "type": "col",
+    "width": 240,
+    "height": 240,
+    "children": [
+      {
+        "type": "line", "id": "w1", "class": "ln", "width": 60, "height": 60,
+        "points": [ { "repeat": { "count": 3,
+          "x": "{i/(total-1)*100}",
+          "y": "{50 + 10*sin((g.uptime%1000)/1000*360 + i*30)}" } } ]
+      },
+      {
+        "type": "line", "id": "w2", "class": "ln", "width": 60, "height": 60,
+        "points": [ { "repeat": { "count": 3,
+          "x": "{i/(total-1)*100}",
+          "y": "{50 + 10*sin((g.uptime%1000)/1000*360 + i*30)}" } } ]
+      }
+    ]
+  }
+}

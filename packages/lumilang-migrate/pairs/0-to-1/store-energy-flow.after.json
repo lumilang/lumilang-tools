@@ -1,0 +1,104 @@
+{
+  "lumilang": 1,
+  "id": "energy_flow",
+  "classes": {
+    "node": { "background-color": "surface-2", "border-radius": "3mm", "padding": "2mm" },
+    "cap": { "color": "muted", "font": "caption" },
+    "num": { "color": "fg", "font": "title" }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "style": { "route-gap": "2.5mm", "padding": "3mm", "gap": "3mm" },
+    "justify": "space-between",
+    "align": "center",
+    "children": [
+      {
+        "type": "line",
+        "id": "solar_link",
+        "style": { "stroke-color": "warn", "stroke-width": "0.5mm" },
+        "route": { "from": "solar.s", "to": "house.n" },
+        "motion": {
+          "kind": "flow",
+          "count": 3,
+          "value": { "$": "solar_w", "min": 0, "max": 4000 }
+        }
+      },
+      {
+        "type": "line",
+        "id": "mains_link",
+        "style": { "stroke-color": "cool", "stroke-width": "0.7mm" },
+        "route": { "from": "mains.s", "to": "house.n" },
+        "motion": {
+          "kind": "flow",
+          "count": 3,
+          "value": { "$": "mains_w", "min": 0, "max": 7000 }
+        }
+      },
+      {
+        "type": "line",
+        "id": "batt_link",
+        "style": { "stroke-color": "ok", "stroke-width": "0.4mm" },
+        "route": { "from": "batt.s", "to": "house.n" },
+        "motion": { "kind": "flow", "count": 3, "value": { "$": "batt_w", "min": 0, "max": 2000 } }
+      },
+      {
+        "type": "row",
+        "width": "fill",
+        "height": "14mm",
+        "gap": "2mm",
+        "children": [
+          {
+            "type": "col",
+            "id": "solar",
+            "class": "node",
+            "grow": 1,
+            "gap": "1mm",
+            "align": "center",
+            "children": [
+              { "type": "label", "class": "cap", "text": "Solar" },
+              { "type": "label", "class": "num", "text": "{solar_txt}" }
+            ]
+          },
+          {
+            "type": "col",
+            "id": "mains",
+            "class": "node",
+            "grow": 1,
+            "gap": "1mm",
+            "align": "center",
+            "children": [
+              { "type": "label", "class": "cap", "text": "Grid" },
+              { "type": "label", "class": "num", "text": "{mains_txt}" }
+            ]
+          },
+          {
+            "type": "col",
+            "id": "batt",
+            "class": "node",
+            "grow": 1,
+            "gap": "1mm",
+            "align": "center",
+            "children": [
+              { "type": "label", "class": "cap", "text": "Battery" },
+              { "type": "label", "class": "num", "text": "{batt_txt}" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "id": "house",
+        "width": "40mm",
+        "style": { "background-color": "surface-3", "border-radius": "3mm", "padding": "2mm" },
+        "align": "center",
+        "gap": "1mm",
+        "children": [
+          { "type": "label", "class": "cap", "text": "House" },
+          { "type": "label", "class": "num", "text": "{house_txt}" }
+        ]
+      }
+    ]
+  }
+}
