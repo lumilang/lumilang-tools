@@ -318,6 +318,7 @@ const VALUE_PARTS = new Set(["$", "expr", "then", "else"]);
 /** The patch for a value string where nothing reads state. */
 function fixedPatch(key) {
   if (COLOUR_KEY.test(key)) return { what: "a colour cannot follow state here", fix: "Pick a class by state: \"class\": [\"dot\", \"{on ? 'lit' : ''}\"]" };
+  if (key === "at") return { what: "`at` takes a list of two, not one value", fix: "Write [across, down]; each may read state, such as [\"{10 + i * 8}\", 50]" };
   return { what: `\`${key}\` takes a fixed value, not state`, fix: "Write the value itself: this key does not read state" };
 }
 

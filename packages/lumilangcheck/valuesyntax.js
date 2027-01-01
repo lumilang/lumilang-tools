@@ -19,6 +19,7 @@ const NAME_KEYS = new Set(["id", "type", "nav", "use", "as", "param", "emit"]);
 /** The types a node may have, and those only a `shapes` group draws; any other `type` names a component, and what it holds is a parameter. */
 const NODE_TYPES = new Set(lumilangSchema.$defs.node.properties.type.enum);
 const SHAPE_TYPES = new Set(lumilangSchema.$defs.shape.properties.type.enum);
+const SOLIDS = new Set(["cuboid", "prism", "extrusion"]);
 const PICK_KEYS = new Set(["class", "tint", "src"]);
 const FREE_TEXT_KEYS = new Set(["alt", "placeholder", "title", "label", "description", "object-position"]);
 const INTERACTION = new Set(["pressed", "checked", "disabled", "focused", "dragging", "edited"]);
@@ -96,6 +97,19 @@ function synthetic(reads, state, scope = { params: new Set() }) {
   /* a key read as text or a number, unless the state says it is text; a parameter read so is the component's to say, not a number read */
   for (const k of reads.any) if (!reads.num.has(k) && !scope.params.has(k) && (scope.texts?.has(k) || !stateText(state, k))) names.push(readAs(k, scope, reads));
   return [...new Set([...names, ...reads.rules]), ...reads.units].join(" + ") || "0";
+}
+
+/** Keys that hold a number or a yes or no, and what to write where a value gives one a colour or a word: the panel draws its default there. */
+const NUMBER_FIX = "Write a number for each case, such as {x == 1 ? 4 : 2}";
+const NO_TEXT_KEYS = new Map([["cast", "Write a condition, such as {x == 1}"], ["stroke-width", `${NUMBER_FIX}; its colour is \`stroke-color\``], ["arc-width", `${NUMBER_FIX}; its colour is \`arc-color\``], ["route-gap", "Write a length, such as \"2mm\""]]);
+
+/** The first result of an expression that is a colour or a word, as its node, or null; a size such as '2mm' is neither. */
+function wordResult(n) {
+  if (n.t === "group") return wordResult(n.x);
+  if (n.t === "tern") return wordResult(n.yes) ?? wordResult(n.no);
+  if (n.t === "color" || (n.t === "call" && (n.name === "mix" || n.name === "ramp"))) return n;
+  const text = quoted(n);
+  return text !== null && !/^[\d.]*(mm|px)?$/.test(text) ? n : null;
 }
 
 const quoted = (n) => (n.t === "tpl" && n.quoted && n.parts.every((p) => p.lit !== undefined) ? n.parts.map((p) => p.lit).join("") : null);
@@ -241,6 +255,11 @@ export function lowerValues(doc, state = null) {
     if (key === "state" && owner === "while") return s;
     const drawn = NODE_TYPES.has(owner) || (SHAPE_TYPES.has(owner) && !Object.hasOwn(doc.components ?? {}, owner));   // a component may have a shape's name
     const instance = typeof owner === "string" && !drawn && !["class", "id", "type"].includes(key);
+    const word = !instance && holder !== "params" && NO_TEXT_KEYS.has(key) && (key !== "cast" || (SOLIDS.has(owner) && holder !== "style")) ? wordResult(c.ast) : null;
+    if (word) {
+      problems.push({ rule: "value-color", pointer, what: `\`${key}\` is given ${s.slice(word.at, word.end)}, a colour or a word`, why: `\`${key}\` takes ${key === "cast" ? "a yes or no" : "a number"}, and the panel draws its default`, fix: NO_TEXT_KEYS.get(key), at: word.at, end: word.end });
+      return s;
+    }
     const wire = holder === "params" || instance ? paramWire(c, state, scope) : wireOf(c, key, owner, state, holder, scope);
     changed.push(pointer);
     spans.set(pointer, { ...spansOf(c, wire, s), key });

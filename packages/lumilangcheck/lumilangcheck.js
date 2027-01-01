@@ -5362,7 +5362,7 @@ function checkRaw(written, opts = {}) {
   /* A specific word on a `while` entry or an `on` motion stands for the schema's generic ones under it. */
   for (let i = problems.length - 1; i >= 0; i--) {
     const f = problems[i];
-    if (f.rule === "schema" && f.data && [...shaped].some((p) => f.path === p || f.path?.startsWith(`${p}/`))) problems.splice(i, 1);
+    if (f.rule === "schema" && f.data && [...shaped].some((p) => [f.path, f.where].some((at) => at === p || at?.startsWith(`${p}/`)))) problems.splice(i, 1);
   }
   if (problems.some((f) => f.rule === "schema")) {
     if (isObj(written)) replacePortWordRefusals(written, problems);

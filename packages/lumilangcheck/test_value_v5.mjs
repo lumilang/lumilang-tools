@@ -364,6 +364,27 @@ for (const [property, value] of [["align", "{on == 1 ? 'start' : 'end'}"], ["fon
   ok(findings.every((f) => !/then|else|expr|\{"|`\$`|an object/.test(`${f.message} ${f.fix}`)) && (property === "tint" || findings.length > 0), `${property}: ${findings.map((f) => `${f.message}. ${f.fix}`).join(" | ")}`);
 }
 
+const said = (property, value, more = {}) => check(wrap({ type: "box", width: 100, height: 100, children: [{ type: "box", id: "a", width: 20, height: 20, [property]: value, ...more }] }), { state }).filter((f) => f.severity === "error").map((f) => `${f.message}. ${f.fix}`);
+ok(said("at", "{level}").length === 1 && /list of two.*each may read state/.test(said("at", "{level}")[0]), "a place as one value is told the list it takes, whose parts read state");
+same(said("at", ["{10 + level * 8}", 50]), [], "and the list it is told passes");
+for (const [look, word] of [[{ "shadow-opacity": 60 }, "changes nothing"], [{ "border-width": 2, color: "#ffffff" }, "border-width"]]) {
+  const told = said("while", [{ state: "{on == 1}", ...look }]);
+  ok(told.length === 1 && told[0].includes(word) && !/fixed value|`state` is missing/.test(told[0]), `a while look with a right condition is told its wrong key, never to drop the condition: ${told.join(" | ")}`);
+}
+ok(said("while", [{ state: "{on == 1}" }]).length === 1, "a while entry with a condition and no look is told that alone");
+same(said("while", [{ state: "{on == 1}", "background-color": "#ffffff" }]), [], "the same condition with a look passes");
+
+// --- a colour where a number or a yes or no goes -------------------------------------------------------------
+const solid = { type: "cuboid", position: [0, 0, 0], size: [2, 2, 2] }, stroke = { type: "line", points: [[0, 0], [50, 50]] };
+for (const colour of [picked, "{on == 1 ? 'light' : 'muted'}", "{mix('bg', 'light', on)}"]) {
+  ok(/a colour or a word.*yes or no.*a condition/.test(check(inGroup({ ...solid, cast: colour }, { camera }), { state }).map((f) => `${f.message}. ${f.fix}`).join()), `cast refuses ${colour}`);
+  for (const key of ["stroke-width", "arc-width", "route-gap"]) {
+    for (const child of [{ ...stroke, style: { [key]: colour } }, { ...stroke, [key]: colour }]) ok(errorsIn(inGroup(child)).some((m) => m.startsWith(`\`${key}\` is given`)), `${key} refuses ${colour}`);
+  }
+}
+same(errorsIn(inGroup({ ...solid, cast: "{on == 1}" }, { camera })), [], "cast takes a condition");
+same(errorsIn(inGroup({ ...stroke, "stroke-width": "{on == 1 ? 4 : 2}" })), [], "a stroke takes a picked number");
+
 // --- a parameter is a value of its own, and a size class's ease stands in place of the node's ------------------------
 const many = Array.from({ length: 6 }, (_, index) => `/k${index}`).join("+"), more = many.replaceAll("k", "j");
 const passed = { meter: { params: { v: 0 }, root: { type: "shapes", width: 20, height: 20, binding: { level: "{v}" }, children: [{ type: "box", width: 2, height: 2, hidden: "{level}" }] } },
