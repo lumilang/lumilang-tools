@@ -11,7 +11,7 @@
   },
   "components": {
     "mark": { "params": { "tint": "surface_1", "my_word": "surface_1" }, "root": { "type": "box", "min_width": 20, "style": { "background_color": { "param": "tint" } }, "children": [{ "type": "label", "text": { "param": "my_word" } }] } },
-    "chip": { "params": { "shown": 0, "low": "cold" }, "root": { "type": "label", "text": { "$": "shown", "lt": 5, "then": { "param": "low" }, "else": "warm" } } }
+    "chip": { "params": { "shown": 0, "low": "cold" }, "root": { "type": "label", "text": { "expr": "shown", "lt": 5, "then": { "param": "low" }, "else": "warm" } } }
   },
   "root": {
     "type": "col",

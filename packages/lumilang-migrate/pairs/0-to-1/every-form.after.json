@@ -44,7 +44,7 @@
     },
     "chip": {
       "params": { "shown": 0, "low": "cold" },
-      "root": { "type": "label", "text": "{shown < 5 ? low : 'warm'}" }
+      "root": { "type": "label", "text": "{(shown) < 5 ? low : 'warm'}" }
     }
   },
   "root": {

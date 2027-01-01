@@ -3,15 +3,17 @@
  * Format 0 is what was written before LumiLang went public: the first key is `facet`, and a value is an object: `{"$": "temp"}` reads a
  * key, `{"expr": "a + b"}` calculates, `eq` to `le` compare, `then`/`else` pick, `step` and `digits` format, a text is a list of parts.
  * Format 1 writes all of these as a string with the expression in braces. What format 1 still reads as an object stays as it is: a `$`
- * that a control writes back or a list reads, and a `$` or `expr` with a range (`min`, `max`) or an `ease`.
- * Format 0 also writes the words of the language with `_` (`fill_color`, `surface_2`), format 1 with `-`. Names an author chose keep theirs.
- * What a control is bound to (`bind`) and what a watched `change` names are objects in both formats.
+ * that a control writes back or a list reads, `bind`, a watched `change`, and a `$` or `expr` with a range (`min`, `max`) or an `ease`.
+ * Format 0 also writes the words of the language with `_` (`fill_color`, `surface_2`), format 1 with `-`.
+ *
+ * A value is converted by the place it ends up in, never by a name alone: names an author chose (state keys, bindings, classes,
+ * components, parameters) keep their spelling, and what is handed to a component's parameter is converted as the places where the
+ * component uses that parameter ask for. Where they ask for different forms, or nobody can tell, the value stays and is named in `unsure`.
  *
  * It imports nothing, so a change elsewhere cannot change what it does. @req FMT-29 */
 const COMPARE = new Map([["eq", "=="], ["ne", "!="], ["gt", ">"], ["lt", "<"], ["ge", ">="], ["le", "<="]]);
 const KEPT = new Set(["min", "max", "ease"]);
-const REFERENCES = new Set(["value", "checked", "src", "binding", "each", "emit", "selected"]);
-const OBJECTS = new Set(["bind", "change"]);   // objects in format 1 too, whatever they hold
+const REFERENCES = new Set(["value", "checked", "src", "each", "emit", "selected"]);   // where a control writes back or a list reads
 const VALUE_ROOTS = new Set(["root", "components", "layers", "classes", "on"]);   // where a document holds values; the rest is names and data
 const NAME = /^[A-Za-z_./][A-Za-z0-9_.]*$/, NAME_MAX = 63, TEXT_PARTS = 8;
 
@@ -27,7 +29,8 @@ const KEYS = new Map((
   "stroke-width text-align text-overflow timing-function touch-action track-color transition-duration transition-property"
 ).split(" ").map((word) => [word.replaceAll("-", "_"), word]));
 const WORDS = new Map([
-  ["arc-color background-color border-color color fill-color from gradient-to gradient-via scale-color shadow-color stroke-color tint to track-color", "accent-container on-accent on-accent-container surface-1 surface-2 surface-3"],
+  ["arc-color background-color border-color color fill-color gradient-to gradient-via scale-color shadow-color stroke-color tint track-color " +
+    "arc-color>from background-color>from border-color>from color>from tint>from track-color>from arc-color>to background-color>to border-color>to color>to tint>to track-color>to", "accent-container on-accent on-accent-container surface-1 surface-2 surface-3"],
   ["direction", "counter-clockwise to-bottom to-left to-right to-top"],
   ["fill-rule", "even-odd non-zero"],
   ["font", "icon-fill"],
@@ -39,69 +42,150 @@ const WORDS = new Map([
   ["transition-property", "background-color background-opacity border-color border-radius stroke-color stroke-width"]
 ].flatMap(([keys, words]) => keys.split(" ").map((key) => [key, new Map(words.split(" ").map((word) => [word.replaceAll("-", "_"), word]))])));
 /** Objects whose members an author named. */
-const NAMED = new Set(["classes", "components", "globals", "binding", "set", "ramps", "pushed", "params", "state", "store"]);
-const PLACED = new Set(["min_width", "min_height", "max_width", "max_height"]);   // the keys of the language an instance of a component takes
+const NAMED = new Set(["when", "classes", "components", "globals", "binding", "set", "ramps", "pushed", "params", "state", "store"]);
+/** What places an instance of a component; its other keys are parameters. */
+const PLACED = new Set(["type", "id", "at", "width", "height", "min-width", "min-height", "max-width", "max-height", "grow", "span", "hidden", "when", "children"]);
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (v, key) => Object.hasOwn(v, key);
 const isOld = (v) => isObject(v) && !has(v, "type") && has(v, "$") !== has(v, "expr");
+const isParameter = (v) => isObject(v) && Object.keys(v).length === 1 && typeof v.param === "string";
+const isPick = (v) => has(v, "then") || has(v, "else");
 /** A list of picks of which one holds at most: one key, each with a value of its own. */
 const isChain = (v) => Array.isArray(v) && v.length > 0 && v.every((old) => isOld(old) && Object.keys(old).sort().join() === "$,eq,then" && old.$ === v[0].$) &&
   new Set(v.map((old) => old.eq)).size === v.length;
-const isPick = (v) => has(v, "then") || has(v, "else");
 const isNote = (key) => key.startsWith("_");
 const keysOf = (v) => Object.keys(v).filter((key) => !isNote(key));
 
 /** Thrown inside for a form that has no value string; the place is reported. */
 class NoForm extends Error {}
+/** Thrown inside for a value that could mean two things; it stays, and the place is named. */
+class Unsure extends Error {}
 
-/** Whether format 1 still reads this object under `key` (in an object under `parent`). */
-function stays(old, key, parent) {
-  if (OBJECTS.has(key)) return true;
-  const keys = keysOf(old);
-  if (keys.some((k) => COMPARE.has(k)) || isPick(old)) return false;
-  return keys.some((k) => KEPT.has(k)) || (has(old, "$") && (REFERENCES.has(key) || parent === "binding"));
+/* ---- Places. A place is {key, parent}: the key of the language a value stands under, in the object under the key `parent`. `key` is
+ * null where an author chose the name. `picked`: in the branch of a pick. `passed`: through a component's parameter, where format 1 writes
+ * a key as "{lamp}" also for a control that writes it back: the reader makes it a key again where the component uses it. ---- */
+const wordsAt = ({ key, parent }) => (key === null ? undefined : WORDS.get(`${parent}>${key}`) ?? WORDS.get(key));
+const isWatched = ({ key, parent }) => key === "bind" || (key === "change" && parent === "on");
+
+/** The kind of a place: places of one kind ask for the same form. */
+function kindOf(place) {
+  const { key, parent, picked, passed } = place;
+  if (wordsAt(place)) return `words ${WORDS.has(`${parent}>${key}`) ? `${parent}>${key}` : key}`;
+  if (picked || (passed && REFERENCES.has(key))) return "plain";
+  if (key === null) return !passed && parent === "binding" ? "binding entry" : "plain";
+  if (isWatched(place)) return "watched";
+  if (REFERENCES.has(key)) return "reference";
+  return key === "text" || key === "while" || key === "on" || NAMED.has(key) ? key : "plain";
 }
 
+/** Whether format 1 still reads the old form `old` as an object in this place. */
+function stays(old, place) {
+  const keys = keysOf(old);
+  if (!place.picked && isWatched(place)) return !place.passed || keys.length > 1;
+  if (keys.some((k) => COMPARE.has(k)) || isPick(old)) return false;
+  const reference = !place.picked && !place.passed && (place.key === null ? place.parent === "binding" : REFERENCES.has(place.key));
+  return keys.some((k) => KEPT.has(k)) || (has(old, "$") && reference);
+}
+
+/** The members of `v` in `place`: [key, its format 1 spelling, its place] and, for a parameter of a component, its places instead. */
+function membersOf(v, place, components) {
+  if (place.key !== null && NAMED.has(place.key)) return Object.keys(v).map((k) => [k, k, { key: null, parent: place.key }]);
+  const component = typeof v.type === "string" ? components.get(v.type) : undefined;
+  const isLibrarys = !component && typeof v.type === "string" && v.type.includes(".");   // `ha.tile`: what it does with a parameter is not here
+  return Object.keys(v).map((k) => {
+    const word = KEYS.get(k) ?? k;
+    if (component?.has(k)) return [k, k, null, component.get(k)];
+    if (isLibrarys && !PLACED.has(word)) return [k, k, null, ANYWHERE];
+    const to = (word !== k && has(v, word)) || (component && !PLACED.has(word)) ? k : word;
+    return [k, to, { key: word, parent: place.key }];
+  });
+}
+
+const PLAIN = { key: null, parent: null };
+const ANYWHERE = new Map([PLAIN, { key: "text", parent: null }, { key: "color", parent: null }].map((place) => [kindOf(place), place]));
+
+/** For each component its parameters, and for each of those the places its value ends up in, one for each kind: name -> parameter -> kind -> place. */
+function componentsOf(document) {
+  const all = new Map(), bodies = Object.entries(isObject(document.components) ? document.components : {}).filter(([name, c]) => !isNote(name) && isObject(c));
+  for (const [name, { params }] of bodies) all.set(name, new Map(Object.keys(isObject(params) ? params : {}).map((p) => [p, new Map()])));
+  const passed = new Map();   // places of a parameter -> the places of those whose value it also is
+  for (const [name, { params, ...body }] of bodies) {
+    const own = all.get(name);
+    const use = (parameter, place, places) => {
+      const to = own.get(parameter);
+      if (!to) return;
+      if (place) to.set(kindOf({ ...place, passed: true }), { ...place, passed: true });
+      else if (passed.has(places)) passed.get(places).add(to);
+      else passed.set(places, new Set([to]));
+    };
+    const read = (text) => { for (const word of text.match(/[A-Za-z_][\w.]*/g) ?? []) use(word, PLAIN); };
+    const find = (v, place, places) => {
+      if (typeof v === "string") for (const [braces] of v.matchAll(/\{[^{}]*\}/g)) read(braces);
+      if (Array.isArray(v)) for (const item of v) find(item, place, places);
+      else if (isParameter(v)) use(v.param, place, places);
+      else if (isOld(v)) {
+        if (typeof v.expr === "string") read(v.expr);
+        const branch = place ? { ...place, picked: true } : PLAIN;
+        for (const [k, m] of Object.entries(v)) if (!isNote(k) && k !== "$" && k !== "expr") find(m, k === "then" || k === "else" ? branch : PLAIN);
+      } else if (isObject(v)) for (const [k, , inner, of] of membersOf(v, place ?? PLAIN, all)) if (!isNote(k)) find(v[k], inner, of);
+    };
+    find(body, { key: null, parent: "components" });
+    for (const [p, value] of Object.entries(isObject(params) ? params : {})) find(value, null, own.get(p));
+  }
+  const open = [...passed.keys()];
+  while (open.length) {   // what a passed on value ends up in, until nothing new is found; a parameter has a few kinds at most
+    const from = open.pop();
+    for (const to of passed.get(from) ?? []) {
+      const before = to.size;
+      for (const [kind, place] of from) if (!to.has(kind)) to.set(kind, place);
+      if (to.size > before) open.push(to);
+    }
+  }
+  return all;
+}
+
+/* ---- Values ---- */
 const quoted = (text) => `'${text.replaceAll("\\", "\\\\").replaceAll("'", "\\'").replaceAll("{", "\\{")}'`;
 
-/** What stands right of a compare or in a branch. */
-function operand(v) {
+/** What stands right of a compare or in a branch; `words`: what a word in this place becomes. */
+function operand(v, parameters, words) {
   if (typeof v === "boolean") return v ? "1" : "0";
   if (typeof v === "number") {
     const text = String(v);
     if (text.includes("e")) throw new NoForm(`the number ${text} cannot be written out`);
     return text;
   }
-  if (typeof v === "string") return quoted(v);
-  if (isOld(v)) return `(${isPick(v) ? pick(v) : condition(v).text})`;
-  if (isChain(v)) return v.reduceRight((rest, old) => `(${condition(old).text} ? ${operand(old.then)} : ${rest})`, "''");
-  if (isObject(v) && Object.keys(v).length === 1 && typeof v.param === "string") return v.param;
+  if (typeof v === "string") return quoted(words?.get(v) ?? v);
+  if (isOld(v)) return `(${isPick(v) ? pick(v, parameters, words) : condition(v, parameters).text})`;
+  if (isChain(v)) return v.reduceRight((rest, old) => `(${condition(old, parameters).text} ? ${operand(old.then, parameters, words)} : ${rest})`, "''");
+  if (isParameter(v)) return v.param;
   throw new NoForm("a branch or a compared value is no number, text or value");
 }
 
-/** The expression an old form reads; `simple` when it is one key. */
-function source(old) {
+/** The expression an old form reads; `simple` when it is one key. `parameters`: those of the component it stands in. */
+function source(old, parameters) {
   const simple = has(old, "$"), text = simple ? old.$ : old.expr;
   if (typeof text !== "string" || !text.trim()) throw new NoForm("it names no key and no expression");
   if (simple) {
     if (!NAME.test(text) || text.length > NAME_MAX || text === "i" || text === "total") throw new NoForm(`an expression cannot name the key \`${text}\``);
+    if (parameters?.has(text)) throw new Unsure(`the key \`${text}\` has the name of a parameter, which an expression would read instead`);
     return { text, simple };
   }
   if (/[{']/.test(text)) throw new NoForm("its expression holds a brace or a quote");
   return { text: text.replace(/(?<![\w.])tick(?![\w.(])/g, "g.uptime"), simple };
 }
 
-function condition(old) {
-  const { text, simple } = source(old), compares = [...COMPARE.keys()].filter((k) => has(old, k));
+function condition(old, parameters) {
+  const { text, simple } = source(old, parameters), compares = [...COMPARE.keys()].filter((k) => has(old, k));
   if (compares.length > 1) throw new NoForm("it holds two compares");
   if (!compares.length) return { text, simple };
-  return { text: `${simple ? text : `(${text})`} ${COMPARE.get(compares[0])} ${operand(old[compares[0]])}`, simple: false };
+  return { text: `${simple ? text : `(${text})`} ${COMPARE.get(compares[0])} ${operand(old[compares[0]], parameters)}`, simple: false };
 }
 
-function pick(old) {
-  const { text } = condition(old);
-  return `${text.includes("?") ? `(${text})` : text} ? ${operand(old.then ?? "")} : ${operand(old.else ?? "")}`;
+function pick(old, parameters, words) {
+  const { text } = condition(old, parameters);
+  return `${text.includes("?") ? `(${text})` : text} ? ${operand(old.then ?? "", parameters, words)} : ${operand(old.else ?? "", parameters, words)}`;
 }
 
 /** The decimals a `step` shows: the first of up to six that leaves it whole. */
@@ -115,11 +199,11 @@ function decimals(step) {
 }
 
 /** One old form as the expression between the braces. */
-function expression(old) {
+function expression(old, parameters, words) {
   const unknown = keysOf(old).filter((k) => !["$", "expr", "step", "digits", "then", "else"].includes(k) && !COMPARE.has(k));
   if (unknown.length) throw new NoForm(`a value has no form for ${unknown.map((k) => `\`${k}\``).join(", ")}`);
-  if (isPick(old)) return pick(old);
-  let { text } = condition(old);
+  if (isPick(old)) return pick(old, parameters, words);
+  let { text } = condition(old, parameters);
   const places = decimals(old.step);
   if (places !== null) text = `fixed(${text}, ${places})`;
   if (Number.isInteger(old.digits) && old.digits > 0) text = `pad(${text}, ${old.digits})`;
@@ -127,105 +211,94 @@ function expression(old) {
 }
 
 /** A text list as one text with values in braces. */
-function template(parts) {
+function template(parts, parameters) {
   if (parts.length > TEXT_PARTS) throw new NoForm(`a text of ${parts.length} parts; ${TEXT_PARTS} is the most`);
   return parts.map((part) => {
     if (typeof part === "string") return part.replaceAll("\\", "\\\\").replaceAll("{", "\\{");
+    if (isParameter(part)) return `{${part.param}}`;
     if (!isOld(part)) throw new NoForm("a part of the text is no text and no value");
-    return `{${expression(Object.fromEntries(Object.entries(part).filter(([k]) => !KEPT.has(k))))}}`;
+    return `{${expression(Object.fromEntries(Object.entries(part).filter(([k]) => !KEPT.has(k))), parameters)}}`;
   }).join("");
 }
 
-/** `v` under `key` with every old form rewritten; `left` takes each place that has no form in format 1. */
-function walk(v, key, parent, path, left) {
-  const attempt = (write) => {
+/** A text, an old form or a list of them in format 1, as `place` asks for it. */
+function single(v, place, parameters) {
+  const words = wordsAt(place);
+  if (typeof v === "string") return words?.get(v) ?? v;
+  if (Array.isArray(v)) return place.key === "text" && !place.picked ? template(v, parameters) : v.map((item) => single(item, place, parameters));
+  return isOld(v) && !stays(v, place) ? `{${expression(v, parameters, words)}}` : v;
+}
+const isSingle = (v) => typeof v === "string" || isOld(v) || (Array.isArray(v) && v.every((item) => !isObject(item) && !Array.isArray(item) || isOld(item) || isParameter(item)));
+
+/** The document in format 1. What cannot be written in it is added to `left`, what could mean two things and stays to `unsure`, as {path, why}. */
+export function convert(document, left, unsure) {
+  const components = componentsOf(document);
+  const attempt = (v, path, write) => {
     try { return write(); } catch (why) {
-      if (!(why instanceof NoForm)) throw why;
-      left.push({ path, why: why.message });
+      if (!(why instanceof NoForm) && !(why instanceof Unsure)) throw why;
+      (why instanceof NoForm ? left : unsure).push({ path, why: why.message });
       return v;
     }
   };
-  if (Array.isArray(v)) {
-    if (key === "text" && v.some(isOld)) return attempt(() => template(v));
-    return v.map((item, n) => walk(item, key, null, [...path, n], left));
-  }
-  if (!isObject(v)) return v;
-  const members = (entries, holder) => Object.fromEntries(entries.map(([k, m]) => [k, isNote(k) ? m : walk(m, k, holder, [...path, k], left)]));
-  if (key === "while" && isOld(v) && !has(v, "state")) {   // a look's condition moves into `state`
-    return attempt(() => {
+
+  /** `v` in `place`. */
+  function walk(v, place, path, parameters) {
+    if (Array.isArray(v)) {
+      if (place.key === "text") return attempt(v, path, () => template(v, parameters));
+      return v.map((item, n) => walk(item, place, [...path, n], parameters));
+    }
+    if (!isObject(v)) return single(v, place, parameters);
+    if (place.key === "while" && isOld(v) && !has(v, "state")) {   // a look's condition moves into `state`
       const isCondition = (k) => k === "$" || k === "expr" || COMPARE.has(k);
-      const old = Object.fromEntries(Object.entries(v).filter(([k]) => isCondition(k)));
-      return { state: `{${condition(old).text}}`, ...members(Object.entries(v).filter(([k]) => !isCondition(k)), "while") };
+      const split = (wanted) => Object.fromEntries(Object.entries(v).filter(([k]) => isCondition(k) === wanted));
+      return attempt(v, path, () => ({ state: `{${condition(split(true), parameters).text}}`, ...members(split(false), place, path, parameters) }));
+    }
+    if (isOld(v) && !stays(v, place)) return attempt(v, path, () => single(v, place, parameters));
+    return members(v, place, path, parameters);
+  }
+
+  const members = (v, place, path, parameters) => Object.fromEntries(membersOf(v, place, components).map(([k, to, inner, places]) => {
+    const m = v[k], at = [...path, k];
+    return isNote(k) ? [k, m] : [to, places ? handed(m, places, at, parameters) : walk(m, inner, at, parameters)];
+  }));
+
+  /** `v` as the value of a parameter that ends up in `places`. */
+  function handed(v, places, path, parameters) {
+    if (v === null || (typeof v !== "object" && typeof v !== "string") || isParameter(v)) return v;
+    if (places.size < 2) return walk(v, [...places.values()][0] ?? PLAIN, path, parameters);   // one that nothing uses takes any form
+    const differ = "this parameter is used in places that need different forms, or in a library";
+    if (!isSingle(v)) {   // an object of its own: sure where there is nothing to convert
+      const [lefts, unsures] = [left.length, unsure.length];
+      if (JSON.stringify(walk(v, PLAIN, path, parameters)) !== JSON.stringify(v) || left.length > lefts || unsure.length > unsures) {
+        left.length = lefts;
+        unsure.length = unsures;
+        unsure.push({ path, why: differ });
+      }
+      return v;
+    }
+    return attempt(v, path, () => {
+      const forms = [...places.values()].map((place) => {
+        try { return single(v, place, parameters); } catch (why) { if (why instanceof NoForm) return why; throw why; }
+      });
+      if (forms.every((form) => form instanceof NoForm)) throw forms[0];
+      if (new Set(forms.map((form) => JSON.stringify(form instanceof NoForm ? null : form))).size > 1) throw new Unsure(differ);
+      return forms[0];
     });
   }
-  if (isOld(v) && !stays(v, key, parent)) return attempt(() => `{${expression(v)}}`);
-  return members(Object.entries(v), key);
-}
 
-/** The words an author may write under `key` (in an object under `parent`), or none. */
-const wordsUnder = (key, parent) => WORDS.get(`${parent}>${key}`) ?? WORDS.get(key);
-
-/** For each component the words its parameters stand for: a parameter used as a colour takes a colour. */
-function parameterWords(components) {
-  const all = new Map();
-  for (const [name, component] of Object.entries(isObject(components) ? components : {})) {
-    const words = new Map();
-    const find = (v, key) => {
-      if (Array.isArray(v)) v.forEach((item) => find(item, key));
-      else if (isObject(v) && typeof v.param === "string") { if (wordsUnder(key)) words.set(v.param, wordsUnder(key)); }
-      else if (isObject(v)) for (const [k, m] of Object.entries(v)) find(m, k === "then" || k === "else" ? key : KEYS.get(k) ?? k);
-    };
-    find(component, null);
-    all.set(name, words);
-  }
-  return all;
-}
-
-/** `v` under `key` with every word of the language in its format 1 spelling. `names`: what parameterWords() found. */
-function respell(v, key, parent, names, words = wordsUnder(key, parent)) {
-  if (typeof v === "string") return words?.get(v) ?? v;
-  if (Array.isArray(v)) return v.map((item) => respell(item, key, parent, names, words));
-  if (!isObject(v)) return v;
-  const named = NAMED.has(key), parameters = typeof v.type !== "string" ? undefined : names.get(v.type) ?? (v.type.includes(".") ? new Map() : undefined);   // `ha.tile` is a library's
-  return Object.fromEntries(Object.entries(v).map(([k, m]) => {
-    if (isNote(k)) return [k, m];
-    if (k === "then" || k === "else") return [k, respell(m, key, parent, names, words)];   // a branch stands where the pick stands
-    const spelled = named || (parameters && !PLACED.has(k)) ? k : KEYS.get(k) ?? k;
-    const to = spelled !== k && has(v, spelled) ? k : spelled;
-    return [to, parameters?.has(k) ? respell(m, null, null, names, parameters.get(k)) : respell(m, named || (parameters && to === k && k !== "children") ? null : to, key, names)];
-  }));
-}
-
-/** The document's `components`: a parameter's default is a word where the parameter stands for one. */
-function respellComponents(components, names) {
-  if (!isObject(components)) return components;
-  return Object.fromEntries(Object.entries(components).map(([name, component]) => {
-    if (isNote(name) || !isObject(component) || !isObject(component.params)) return [name, isNote(name) ? component : respell(component, null, "components", names)];
-    const own = names.get(name), params = Object.fromEntries(Object.entries(component.params).map(([p, value]) => [p, respell(value, null, null, names, own.get(p))]));
-    return [name, { ...respell({ ...component, params: null }, null, "components", names), params }];
-  }));
-}
-
-/** The member `k` of the document with its words respelled. */
-const respelled = (k, m, names) => (k === "components" ? respellComponents(m, names) : respell(m, k, null, names));
-
-/** Whether `document` is in format 0: its first key, or a value or a word format 1 does not read (people and AIs wrote those under `"lumilang": 1` too). */
-export function reads(document) {
-  if (has(document, "facet") && !has(document, "lumilang")) return document.facet === 1;
-  if (document.lumilang !== 1) return false;
-  const old = (v, key, parent) => {
-    if (Array.isArray(v)) return (key === "text" && v.some(isOld)) || v.some((item) => old(item, key, null));
-    if (!isObject(v)) return false;
-    if (isOld(v) && !stays(v, key, parent)) return true;
-    return Object.entries(v).some(([k, m]) => !isNote(k) && old(m, k, key));
+  const component = (name, c) => {
+    if (isNote(name) || !isObject(c)) return c;
+    const own = components.get(name), path = ["components", name], { params } = c;
+    if (!isObject(params)) return members(c, { key: null, parent: "components" }, path, own);
+    return { ...members({ ...c, params: null }, { key: null, parent: "components" }, path, own),
+      params: Object.fromEntries(Object.entries(params).map(([p, value]) => [p, isNote(p) ? value : handed(value, own.get(p), [...path, "params", p], own)])) };
   };
-  const names = parameterWords(document.components);
-  return Object.entries(document).some(([k, m]) => VALUE_ROOTS.has(k) && (old(m, k, null) || JSON.stringify(respelled(k, m, names)) !== JSON.stringify(m)));
+  return Object.fromEntries(Object.entries(document).map(([k, m]) => {
+    if (k === "facet") return ["lumilang", 1];
+    if (k === "components" && isObject(m)) return [k, Object.fromEntries(Object.entries(m).map(([name, c]) => [name, component(name, c)]))];
+    return [k, VALUE_ROOTS.has(k) ? walk(m, { key: k, parent: null }, [k], undefined) : m];
+  }));
 }
 
-/** The document in format 1. What cannot be written in it is added to `left` as {path, why}. */
-export function convert(document, left) {
-  const named = has(document, "facet") && !has(document, "lumilang"), names = parameterWords(document.components);
-  return Object.fromEntries(Object.entries(document).map(([k, m]) =>
-    named && k === "facet" ? ["lumilang", 1] : [k, VALUE_ROOTS.has(k) ? walk(respelled(k, m, names), k, null, [k], left) : m]));
-}
+/** Whether `document` is in format 0. One that says `"lumilang"` never is, whatever it holds: the checker names what a panel does not read. */
+export const reads = (document) => document.facet === 1 && !has(document, "lumilang");

@@ -25,7 +25,7 @@ function deeperThan(value, limit) {
   return false;
 }
 
-/** The format a design is written in: the number it says, or an older one when it holds what its number no longer reads. */
+/** The format a design is written in. */
 export function formatOf(document, steps = STEPS) {
   const isDocument = document !== null && typeof document === "object" && !Array.isArray(document);
   const said = isDocument ? Object.hasOwn(document, "lumilang") ? document.lumilang : document.facet : undefined;
@@ -40,18 +40,22 @@ export function formatOf(document, steps = STEPS) {
 
 const pointerOf = (path) => path.map((part) => `/${String(part).replaceAll("~", "~0").replaceAll("/", "~1")}`).join("");
 
-/** `document` in the newest format (or format `to`), as {document, from, to}. Throws a MigrationError whose message is meant for people. */
+/** `document` in the newest format (or format `to`), as {document, from, to, unsure}: `unsure` [{pointer, why}] names
+ * each value that could mean two things and was left as it is. Throws a MigrationError whose message is meant for people. */
 export function migrate(document, { steps = STEPS, to = steps.length } = {}) {
   const from = formatOf(document, steps);
   if (from > to) throw new MigrationError("newer", `This design needs a newer LumiLang: it is written in format ${from}, and this one reads up to format ${to}. Update LumiLang, then open it again.`);
   let now = document;
+  const unsure = [];
   for (let n = from; n < to; n++) {
     const left = [];
-    now = steps[n].convert(now, left);
+    const open = [];
+    now = steps[n].convert(now, left, open);
+    unsure.push(...open.map(({ path, why }) => ({ pointer: pointerOf(path), why })));
     if (left.length) {
       const places = left.map(({ path, why }) => ({ pointer: pointerOf(path), why }));
       throw new MigrationError("no-form", `This design is in the old format ${n}, and ${places.length === 1 ? "one value" : `${places.length} values`} cannot be taken over. The first is at ${places[0].pointer}: ${places[0].why}.`, places);
     }
   }
-  return { document: now, from, to: Math.max(from, to) };
+  return { document: now, from, to: Math.max(from, to), unsure };
 }

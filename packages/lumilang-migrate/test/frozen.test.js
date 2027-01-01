@@ -13,16 +13,15 @@ test("each step, pair and collected design has the hash recorded for it", () => 
 
 test("nothing recorded before this change is gone or different", (t) => {
   const git = (...args) => execFileSync("git", args, { cwd: HERE, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  let before;
   try { git("rev-parse", "origin/main"); } catch {
     assert.ok(!process.env.CI, "origin/main is not here, so nothing says what was released: check out the whole history");
     return t.skip("no origin/main to compare with");
   }
-  try {
-    let base = git("merge-base", "HEAD", "origin/main");
-    if (base === git("rev-parse", "HEAD")) base = git("rev-parse", "HEAD^");
-    before = JSON.parse(git("show", `${base}:packages/lumilang-migrate/frozen.json`));
-  } catch { return t.skip("no earlier frozen.json to compare with"); }
+  let base = git("merge-base", "HEAD", "origin/main");   // throws where the history is cut off
+  if (base === git("rev-parse", "HEAD")) base = git("rev-parse", "HEAD^");
+  const file = "packages/lumilang-migrate/frozen.json";
+  if (!git("ls-tree", "--full-tree", "--name-only", base, file)) return t.skip("no earlier frozen.json to compare with");
+  const before = JSON.parse(git("show", `${base}:${file}`));
   const now = read("frozen.json");
   for (const [file, hash] of Object.entries(before)) assert.equal(now[file], hash, `${file}: ${HELP}`);
 });

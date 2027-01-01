@@ -48,11 +48,11 @@
   "collection/1/transition.json": "ac69d6caffd19085997ad6a887223095c0ad94f967f17b8241bd724eab599a73",
   "collection/1/turning-path.json": "dc280ff4d318d2402494cb06c62d76d0285e92df3e8e77e3b54c48ee7fb34872",
   "collection/1/watch-launcher.json": "d1d290e75a208763eaa2200ab03c3ac61dae7e6bed2192934872ee2c535d8cc2",
-  "pairs/0-to-1/every-form.after.json": "b6896a01d802cbb714f6577216dfb03e39a7473e5b076eb845ba729282f125bb",
-  "pairs/0-to-1/every-form.before.json": "80d66cac429e4b0013fd87ea883092823d9fa5cfcd518a5755fb4e1040eaf4c9",
+  "pairs/0-to-1/every-form.after.json": "1c1dd68acf27a70901fd98fb2e47313cc2a066d577551157d3dce54c28b9c749",
+  "pairs/0-to-1/every-form.before.json": "f4d89ebe821e44f5c8412ffac21e16a1e462a107fb6878919105b78588e02eff",
   "pairs/0-to-1/store-energy-flow.after.json": "a1c01156f1f17316667c83229f5a74d18e62fc1d21d8244e3e811d0f39fb350b",
   "pairs/0-to-1/store-energy-flow.before.json": "e8fbbf2eaa4428cc4b72dabfe3e845e7af951549f387b83fed1903137abbf400",
   "pairs/0-to-1/store-thermostat.after.json": "1b0528dbcb7eb6a2572f0330f8d65d8f7ded0be5503f52848b1b0d578ccf7b4b",
   "pairs/0-to-1/store-thermostat.before.json": "b1ace7a3cd7a9742292015fffae534b57fceb3c607b1306a0b26b887b93c9392",
-  "steps/0-to-1.js": "507b9594d0aa6f9f0dca99cfab8fded949800c86cc8ddc61ee32f3eaddf995dc"
+  "steps/0-to-1.js": "35af80bfebca1633f231f27da197e03b0b8f67800c8c485497c5c5eb71e23c0a"
 }

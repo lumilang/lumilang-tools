@@ -18,8 +18,12 @@ It throws a `MigrationError` whose `message` is meant for the person who opened 
 
 | Format | How to know it | What the step does |
 |---|---|---|
-| 0 | starts with `"facet": 1`, or holds values as objects (`{"$": "temp"}`) | writes `"lumilang": 1`, each value as a text in braces (`"{temp}"`) and the words of the language with `-` (`fill_color` becomes `fill-color`) |
+| 0 | starts with `"facet": 1`; holds values as objects (`{"$": "temp"}`) | writes `"lumilang": 1`, each value as a text in braces (`"{temp}"`) and the words of the language with `-` (`fill_color` becomes `fill-color`) |
 | 1 | `"lumilang": 1` | the newest |
+
+A design that says `"lumilang": 1` is format 1 and comes back as it is, whatever it holds; the checker names what a panel does not
+read. A value is converted by the place it ends up in: what a component's parameter is given takes the form its uses ask for. A value
+that could mean two things stays as it was and is named in `unsure`.
 
 State keys, ids, event names, state and notes are never touched, so scripts and bindings keep working. One exception: a note
 *inside* an old value has no place in a text and is dropped. Keep the original file when you save the new one.
