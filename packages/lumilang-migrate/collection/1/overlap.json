@@ -1,0 +1,30 @@
+{
+  "lumilang": 1,
+  "id": "oracle_overlap",
+  "classes": {
+    "key": { "background-color": "surface-1", "color": "fg", "font": "body", "border-radius": "1mm", "padding": "1mm" }
+  },
+  "root": {
+    "type": "col", "width": "fill", "height": "fill", "padding": "2mm", "gap": "2mm",
+    "children": [
+      { "type": "row", "gap": "2mm", "width": "fill", "children": [
+        { "type": "button", "id": "b_a", "height": "8mm", "class": "key", "text": "a",
+          "while": [ { "state": "pressed", "background-color": "accent", "color": "bg", "duration": [60, 240], "timing-function": "ease-out" } ],
+          "on": { "tap": { "emit": "a" } } },
+        { "type": "button", "id": "b_b", "height": "8mm", "class": "key", "text": "b",
+          "while": [ { "state": "pressed", "opacity": 60, "duration": [100, 300] } ],
+          "on": { "tap": { "emit": "b" } } },
+        { "type": "button", "id": "b_lock", "height": "8mm", "class": "key", "text": "lock", "disabled": "{level < 50}",
+          "while": [ { "state": "pressed", "background-color": "accent", "duration": 200 } ],
+          "on": { "tap": { "emit": "lock" } } }
+      ] },
+      { "type": "row", "gap": "4mm", "width": "fill", "children": [
+        { "type": "toggle", "id": "t_a", "value": { "$": "one" }, "on": { "change": "one" } },
+        { "type": "toggle", "id": "t_b", "value": { "$": "two" }, "on": { "change": "two" },
+          "while": [ { "state": "checked", "background-color": "ok", "duration": 200 } ] }
+      ] },
+      { "type": "slider", "id": "s_a", "width": "fill", "value": { "$": "level", "min": 0, "max": 100 },
+        "while": [ { "state": "pressed", "opacity": 70, "duration": 150 } ] }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "lumilang": 1,
+  "id": "image",
+  "root": {
+    "type": "col",
+    "gap": "2mm",
+    "children": [
+      {
+        "type": "row",
+        "gap": "2mm",
+        "children": [
+          { "type": "image", "src": "play", "alt": "Play", "tint": "accent" },
+          {
+            "type": "image",
+            "src": "pause",
+            "alt": "Pause",
+            "tint": "fg",
+            "width": 48,
+            "height": 48,
+            "fit": "contain"
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "src": { "data": "GQ4AAAQABAAEAAAAAP8A/wD/AP8A/wD/AP8A/w==" },
+        "alt": "Inline mask",
+        "tint": "ok",
+        "radius": "1mm"
+      },
+      {
+        "type": "image",
+        "src": { "$": "art" },
+        "alt": "Album art",
+        "width": 96,
+        "height": 96,
+        "fit": "cover"
+      },
+      {
+        "type": "image",
+        "src": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "alt": "Snapshot",
+        "width": 96,
+        "height": 64,
+        "fit": "none"
+      }
+    ]
+  }
+}

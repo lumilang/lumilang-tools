@@ -1,0 +1,151 @@
+{
+  "lumilang": 1,
+  "id": "components_depths",
+  "components": {
+    "knob": {
+      "params": {
+        "label": "",
+        "top": 100,
+        "key": "v"
+      },
+      "root": {
+        "type": "box",
+        "width": "12mm",
+        "height": "12mm",
+        "drag": {
+          "angle": {
+            "set": {
+              "param": "key"
+            },
+            "min": 0,
+            "max": {
+              "param": "top"
+            }
+          }
+        },
+        "children": [
+          {
+            "type": "arc",
+            "id": "ring",
+            "width": "fill",
+            "height": "fill",
+            "value": {
+              "$": "v",
+              "min": 0,
+              "max": {
+                "param": "top"
+              }
+            }
+          },
+          {
+            "type": "label",
+            "id": "cap",
+            "text": {
+              "param": "label"
+            },
+            "at": [
+              50,
+              50
+            ]
+          }
+        ]
+      }
+    },
+    "pair": {
+      "params": {
+        "tag": "P",
+        "hi": 60
+      },
+      "root": {
+        "type": "col",
+        "gap": "1mm",
+        "children": [
+          {
+            "type": "label",
+            "id": "tag",
+            "text": {
+              "param": "tag"
+            }
+          },
+          {
+            "type": "knob",
+            "id": "l",
+            "label": {
+              "param": "tag"
+            },
+            "top": {
+              "param": "hi"
+            }
+          },
+          {
+            "type": "knob",
+            "id": "r",
+            "label": "R"
+          },
+          {
+            "type": "box",
+            "id": "sum",
+            "width": "{l.v + r.v}",
+            "height": "2mm"
+          }
+        ]
+      }
+    },
+    "wrap": {
+      "params": {
+        "tag": "W"
+      },
+      "root": {
+        "type": "row",
+        "children": [
+          {
+            "type": "pair",
+            "id": "in",
+            "tag": {
+              "param": "tag"
+            },
+            "hi": 80
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "row",
+    "gap": "2mm",
+    "children": [
+      {
+        "type": "knob",
+        "id": "solo",
+        "label": "S"
+      },
+      {
+        "type": "pair",
+        "id": "p1",
+        "tag": "A"
+      },
+      {
+        "type": "pair",
+        "id": "p2",
+        "tag": "B",
+        "hi": 30
+      },
+      {
+        "type": "wrap",
+        "id": "w",
+        "tag": "C"
+      },
+      {
+        "type": "repeat",
+        "count": 2,
+        "children": [
+          {
+            "type": "pair",
+            "id": "q",
+            "tag": "Q"
+          }
+        ]
+      }
+    ]
+  }
+}

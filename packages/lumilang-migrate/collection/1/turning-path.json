@@ -1,0 +1,61 @@
+{
+  "lumilang": 1,
+  "id": "turning_path",
+  "root": {
+    "type": "row",
+    "width": "fill",
+    "height": "fill",
+    "align": "center",
+    "justify": "space-between",
+    "padding": "6mm",
+    "children": [
+      {
+        "type": "shapes",
+        "id": "dial",
+        "width": "40mm",
+        "height": "40mm",
+        "children": [
+          {
+            "type": "repeat",
+            "count": 11,
+            "children": [
+              {
+                "type": "line",
+                "style": { "stroke-color": "muted", "stroke-width": "0.5mm" },
+                "width": "100%",
+                "height": "100%",
+                "points": [[50, 4], [50, 10]],
+                "rotate": "{i * 24 - 120}"
+              }
+            ]
+          },
+          {
+            "type": "path",
+            "style": { "fill-color": "accent" },
+            "width": "100%",
+            "height": "100%",
+            "d": "M48 50 L49.4 10 C49.6 8 50.4 8 50.6 10 L52 50 C52 60 48 60 48 50 Z",
+            "rotate": { "expr": "speed * 2.4 - 120", "ease": { "duration": 400 } }
+          }
+        ]
+      },
+      {
+        "type": "shapes",
+        "id": "gearbox",
+        "width": "30mm",
+        "height": "30mm",
+        "children": [
+          {
+            "type": "path",
+            "style": { "fill-color": "warn" },
+            "width": "100%",
+            "height": "100%",
+            "fill-rule": "even-odd",
+            "d": "M50.000 12.000 L52.888 4.091 L61.440 5.445 L61.743 13.860 L72.336 19.257 L79.322 14.556 L85.444 20.678 L80.743 27.664 L86.140 38.257 L94.555 38.560 L95.909 47.112 L88.000 50.000 L86.140 61.743 L92.770 66.934 L88.839 74.648 L80.743 72.336 L72.336 80.743 L74.648 88.839 L66.934 92.770 L61.743 86.140 L50.000 88.000 L47.112 95.909 L38.560 94.555 L38.257 86.140 L27.664 80.743 L20.678 85.444 L14.556 79.322 L19.257 72.336 L13.860 61.743 L5.445 61.440 L4.091 52.888 L12.000 50.000 L13.860 38.257 L7.230 33.066 L11.161 25.352 L19.257 27.664 L27.664 19.257 L25.352 11.161 L33.066 7.230 L38.257 13.860 Z M50 36 C57.732 36 64 42.268 64 50 C64 57.732 57.732 64 50 64 C42.268 64 36 57.732 36 50 C36 42.268 42.268 36 50 36 Z",
+            "rotate": { "$": "spin", "ease": { "duration": 400 } }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "lumilang": 1,
+  "id": "press_track_release",
+  "classes": {
+    "card": { "background-color": "surface-1", "border-radius": "2mm", "padding": "2mm" },
+    "cap": { "font": "caption", "color": "fg" }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": "2mm",
+    "gap": "2mm",
+    "when": { "compact": { "scroll": "y" }, "portrait": { "scroll": "y" } },
+    "children": [
+      {
+        "type": "row",
+        "width": "fill",
+        "height": "fill",
+        "gap": "2mm",
+        "when": {
+          "compact": { "type": "col", "height": "hug" },
+          "portrait": { "type": "col", "height": "hug" }
+        },
+        "children": [
+          {
+            "type": "col",
+            "id": "joy",
+            "class": "card",
+            "width": "fill",
+            "height": "fill",
+            "gap": "1mm",
+            "children": [
+              {
+                "type": "row",
+                "width": "fill",
+                "children": [
+                  { "type": "label", "class": "cap", "text": "Camera", "width": "fill" },
+                  {
+                    "type": "label",
+                    "class": "cap",
+                    "text": { "$": "jx", "min": -50, "max": 50, "step": 1 }
+                  },
+                  { "type": "label", "class": "cap", "text": " / " },
+                  {
+                    "type": "label",
+                    "class": "cap",
+                    "text": { "$": "jy", "min": -50, "max": 50, "step": 1 }
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "id": "stick",
+                "width": "15mm",
+                "height": "15mm",
+                "padding": 0,
+                "drag": {
+                  "x": {
+                    "set": "jx",
+                    "min": -50,
+                    "max": 50,
+                    "step": 1,
+                    "rest": 0,
+                    "ease": { "duration": 250 }
+                  },
+                  "y": {
+                    "set": "jy",
+                    "min": -50,
+                    "max": 50,
+                    "step": 1,
+                    "rest": 0,
+                    "ease": { "duration": 250 }
+                  },
+                  "start": "press",
+                  "release": "spring"
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "width": "fill",
+                    "height": "fill",
+                    "style": { "background-color": "surface-3", "border-radius": "7.5mm" }
+                  },
+                  {
+                    "type": "box",
+                    "width": "6mm",
+                    "height": "6mm",
+                    "at": { "x": "{50 + jx}", "y": "{50 + jy}" },
+                    "style": {
+                      "background-color": "fg",
+                      "border-radius": "3mm",
+                      "while": [{ "state": "dragging", "background-color": "accent" }]
+                    }
+                  }
+                ]
+              }
+            ],
+            "align": "center",
+            "justify": "space-between",
+            "when": { "compact": { "height": "26mm" }, "portrait": { "height": "26mm" } }
+          },
+          {
+            "type": "col",
+            "id": "nudge",
+            "class": "card",
+            "width": "fill",
+            "height": "fill",
+            "gap": "1mm",
+            "children": [
+              {
+                "type": "row",
+                "width": "fill",
+                "children": [
+                  { "type": "label", "class": "cap", "text": "Nudge", "width": "fill" },
+                  {
+                    "type": "label",
+                    "class": "cap",
+                    "text": { "$": "nudge", "min": -100, "max": 100, "step": 1 }
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "id": "nudge_track",
+                "width": "fill",
+                "height": "fill",
+                "padding": "2.5mm",
+                "drag": {
+                  "x": { "set": "nudge", "min": -100, "max": 100, "step": 1, "rest": 0 },
+                  "release": "spring"
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "width": "fill",
+                    "height": "1.5mm",
+                    "at": { "x": 50, "y": 50 },
+                    "style": { "background-color": "surface-3", "border-radius": "0.75mm" }
+                  },
+                  {
+                    "type": "box",
+                    "height": "1.5mm",
+                    "width": "{abs(nudge) * 0.5%}",
+                    "at": { "x": "{50 + nudge / 4}", "y": 50 },
+                    "style": { "background-color": "accent" }
+                  },
+                  {
+                    "type": "box",
+                    "width": "0.6mm",
+                    "height": "4mm",
+                    "at": { "x": 50, "y": 50 },
+                    "style": { "background-color": "muted" }
+                  },
+                  {
+                    "type": "box",
+                    "width": "4mm",
+                    "height": "4mm",
+                    "at": { "x": "{50 + nudge / 2}", "y": 50 },
+                    "style": {
+                      "background-color": "fg",
+                      "border-radius": "2mm",
+                      "while": [{ "state": "dragging", "background-color": "accent" }]
+                    }
+                  }
+                ]
+              }
+            ],
+            "when": { "compact": { "height": "26mm" }, "portrait": { "height": "26mm" } }
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "width": "fill",
+        "height": "fill",
+        "gap": "2mm",
+        "when": {
+          "compact": { "type": "col", "height": "hug" },
+          "portrait": { "type": "col", "height": "hug" }
+        },
+        "children": [
+          {
+            "type": "col",
+            "id": "door",
+            "class": "card",
+            "width": "fill",
+            "height": "fill",
+            "gap": "1mm",
+            "children": [
+              {
+                "type": "label",
+                "text": "{unlocked == 1 ? 'Unlocked' : 'Slide to unlock'}",
+                "style": { "font": "title" }
+              },
+              {
+                "type": "box",
+                "id": "door_slide",
+                "width": "fill",
+                "height": "fill",
+                "min-height": "8mm",
+                "max-height": "12mm",
+                "padding": "4mm",
+                "style": {
+                  "background-color": "surface-2",
+                  "border-radius": "4mm",
+                  "while": [{ "state": "{armed == 1}", "background-color": "accent-container" }]
+                },
+                "drag": {
+                  "x": { "set": "door_x", "min": 0, "max": 100, "rest": 0, "threshold": 90 },
+                  "mode": "relative",
+                  "past": "armed",
+                  "release": "spring"
+                },
+                "on": {
+                  "threshold": { "set": { "unlocked": "{1 - unlocked}" }, "emit": "door.lock" }
+                },
+                "children": [
+                  {
+                    "type": "box",
+                    "width": "7mm",
+                    "height": "7mm",
+                    "at": { "x": "{door_x}", "y": 50 },
+                    "style": {
+                      "background-color": "fg",
+                      "border-radius": "3.5mm",
+                      "while": [{ "state": "{armed == 1}", "background-color": "accent" }]
+                    }
+                  }
+                ]
+              }
+            ],
+            "when": { "compact": { "height": "26mm" }, "portrait": { "height": "26mm" } }
+          },
+          {
+            "type": "col",
+            "id": "tune",
+            "class": "card",
+            "width": "fill",
+            "height": "fill",
+            "gap": "1mm",
+            "children": [
+              {
+                "type": "row",
+                "width": "fill",
+                "children": [
+                  { "type": "label", "class": "cap", "text": "Station", "width": "fill" },
+                  {
+                    "type": "label",
+                    "class": "cap",
+                    "text": { "$": "dial", "min": 0, "max": 360, "step": 30 }
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "id": "dial_knob",
+                "width": "15mm",
+                "height": "15mm",
+                "padding": 0,
+                "drag": {
+                  "angle": { "set": "dial", "min": 0, "max": 360, "step": 30, "cyclic": true },
+                  "release": "fling"
+                },
+                "on": { "drag-end": "radio.tune" },
+                "children": [
+                  {
+                    "type": "box",
+                    "width": "fill",
+                    "height": "fill",
+                    "style": {
+                      "background-color": "surface-2",
+                      "border-radius": "7.5mm",
+                      "border-width": 2,
+                      "border-color": "outline"
+                    }
+                  },
+                  {
+                    "type": "box",
+                    "width": "3mm",
+                    "height": "3mm",
+                    "at": { "x": "{50 + 36 * sin(dial)}", "y": "{50 - 36 * cos(dial)}" },
+                    "style": { "background-color": "accent", "border-radius": "1.5mm" }
+                  }
+                ]
+              }
+            ],
+            "align": "center",
+            "justify": "space-between",
+            "when": { "compact": { "height": "26mm" }, "portrait": { "height": "26mm" } }
+          }
+        ]
+      }
+    ]
+  }
+}

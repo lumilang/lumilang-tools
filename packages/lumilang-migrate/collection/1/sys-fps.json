@@ -1,0 +1,52 @@
+{
+  "lumilang": 1,
+  "id": "sys_fps",
+  "classes": {
+    "card": {
+      "background-color": "bg",
+      "background-opacity": 50,
+      "border-color": "fg",
+      "border-width": 2,
+      "border-radius": "1mm",
+      "padding": 1
+    },
+    "trace": {
+      "stroke-color": "fg",
+      "stroke-width": 2
+    },
+    "quiet": {
+      "stroke-color": "muted",
+      "stroke-width": 2
+    }
+  },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": 2,
+    "align": "end",
+    "children": [
+      {
+        "type": "box",
+        "class": "card",
+        "width": 80,
+        "height": 30,
+        "children": [
+          {
+            "type": "line",
+            "id": "sys_trend",
+            "class": "{idle ? 'quiet' : 'trace'}",
+            "width": "fill",
+            "height": "fill",
+            "poc-trend": {
+              "value": "{fps}",
+              "count": 30,
+              "min": 0,
+              "max": 60
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "lumilang": 1,
+  "id": "cover_rings_scene3d",
+  "classes": {
+    "ground": {
+      "background-color": "surface-2",
+      "gradient-to": "accent",
+      "fill-dither": true,
+      "gradient-shape": "radial",
+      "fill-pattern": "rings",
+      "fill-color": "fg",
+      "fill-pitch": 12,
+      "fill-level": 25,
+      "fill-blur": 50
+    },
+    "ground_warm": {
+      "background-color": "accent-container",
+      "gradient-to": "cool",
+      "fill-dither": true,
+      "gradient-shape": "radial",
+      "fill-pattern": "rings",
+      "fill-color": "fg",
+      "fill-pitch": 12,
+      "fill-level": 25,
+      "fill-blur": 50
+    },
+    "wall": { "fill-color": "surface-3" },
+    "wall0": { "fill-color": "surface-1" },
+    "wall1": { "fill-color": "outline" },
+    "wall2": { "fill-color": "muted" },
+    "roof": { "fill-color": "danger" }
+  },
+  "root": {
+    "type": "box",
+    "width": "fill",
+    "height": "fill",
+    "padding": 0,
+    "style": { "background-color": "bg" },
+    "children": [
+      {
+        "type": "box",
+        "width": "100%",
+        "height": "100%",
+        "at": [50, 50],
+        "class": "{tone == 1 ? 'ground_warm' : 'ground'}",
+        "padding": 0
+      },
+      {
+        "type": "shapes",
+        "width": "100%",
+        "height": "100%",
+        "at": [50, 50],
+        "camera": {
+          "angle": 30,
+          "pitch": 30,
+          "scale": [5, 7],
+          "at": [50, 70],
+          "light": [-0.3, 0.55, 0.78],
+          "levels": [0.3, 0.6],
+          "shadow": 0.5
+        },
+        "children": [
+          { "type": "cuboid", "class": "wall", "position": [0, 0, 0], "size": [8, 6, 4] },
+          { "type": "prism", "class": "roof", "position": [0, 0, 4], "size": [8, 6, 4, 6, 0.5] }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "lumilang": 1,
+  "id": "oracle_transition",
+  "classes": {
+    "dim": { "background-color": "surface-3", "color": "fg", "font": "body", "border-radius": "1mm", "padding": "1mm" },
+    "lit": { "background-color": "accent", "color": "bg" },
+    "half": { "opacity": 40 }
+  },
+  "root": {
+    "type": "col", "width": "fill", "height": "fill", "padding": "2mm", "gap": "2mm",
+    "children": [
+      { "type": "label", "id": "t_fill", "text": "fill", "width": "fill", "class": ["dim", "{on > 0 ? 'lit' : ''}"],
+        "transition-property": "background-color", "transition-duration": 150 },
+      { "type": "label", "id": "t_fade", "text": "opacity", "width": "fill", "class": ["dim", "{on > 0 ? '' : 'half'}"],
+        "transition-property": "opacity" },
+      { "type": "label", "id": "t_ink", "text": "colour", "width": "fill", "class": ["dim", "{on > 0 ? 'lit' : ''}"],
+        "transition-property": "color", "transition-duration": 200 },
+      { "type": "label", "id": "t_plain", "text": "none", "width": "fill", "class": ["dim", "{on > 0 ? 'lit' : ''}"] },
+      { "type": "button", "id": "t_button", "text": "button", "height": "8mm", "class": ["dim", "{on > 0 ? 'lit' : ''}"],
+        "transition-property": "background-color", "transition-duration": 180, "on": { "tap": { "emit": "button" } } }
+    ]
+  }
+}

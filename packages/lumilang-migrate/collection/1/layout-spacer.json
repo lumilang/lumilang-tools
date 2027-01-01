@@ -1,0 +1,28 @@
+{
+  "lumilang": 1, "id": "fx_layout_spacer",
+  "classes": {"cell": {"background-color": "accent", "border-radius": 0, "padding": 0}, "pane": {"scroll": "y"}},
+  "root": { "type": "col", "width": "fill", "height": "fill", "padding": 4, "gap": 4, "children": [
+      { "type": "row", "id": "sp_push", "width": 200, "height": 20, "children": [
+          {"type": "box", "id": "sp_push_1", "width": 24, "height": 20, "class": "cell"},
+          {"type": "spacer", "id": "sp_push_gap"},
+          {"type": "box", "id": "sp_push_2", "width": 24, "height": 20, "class": "cell"}
+        ] },
+      { "type": "row", "id": "sp_cap", "width": 200, "height": 20, "children": [
+          {"type": "box", "id": "sp_cap_1", "width": 24, "height": 20, "class": "cell"},
+          {"type": "spacer", "id": "sp_cap_gap", "max-width": 30},
+          {"type": "box", "id": "sp_cap_2", "width": 24, "height": 20, "class": "cell"}
+        ] },
+      { "type": "row", "id": "sp_gap", "width": 200, "height": 20, "children": [
+          {"type": "box", "id": "sp_gap_1", "width": 24, "height": 20, "class": "cell"},
+          {"type": "spacer", "id": "sp_gap_gap", "width": 16},
+          {"type": "box", "id": "sp_gap_2", "width": 24, "height": 20, "class": "cell"}
+        ] },
+      { "type": "col", "id": "sp_stack", "width": 40, "height": 100, "children": [
+          {"type": "box", "id": "sp_stack_1", "width": 40, "height": 10, "class": "cell"},
+          {"type": "spacer", "id": "sp_stack_gap", "height": 12},
+          {"type": "box", "id": "sp_stack_2", "width": 40, "height": 10, "class": "cell"},
+          {"type": "spacer", "id": "sp_stack_fill", "class": "pane"},
+          {"type": "box", "id": "sp_stack_3", "width": 40, "height": 10, "class": "cell"}
+        ] }
+    ] }
+}

@@ -1,0 +1,4 @@
+{"lumilang": 1, "id": "x1claim",
+ "root": {"type": "col", "width": "fill", "height": "fill", "children": [
+  {"type": "label", "id": "val", "text": "{v}"},
+  {"type": "slider", "id": "edge", "width": "fill", "touch-action": "none", "bind": {"$": "v", "min": 0, "max": 100, "step": 1}}]}}

@@ -1,0 +1,78 @@
+{
+  "lumilang": 1,
+  "id": "components_longnames",
+  "components": {
+    "panel": {
+      "params": {
+        "label": "a_long_default_identifier"
+      },
+      "root": {
+        "type": "col",
+        "children": [
+          {
+            "type": "button",
+            "id": "the_button_with_a_long_name",
+            "text": "go",
+            "on": {
+              "tap": "a_long_verb_the_button_emits"
+            }
+          },
+          {
+            "type": "button",
+            "id": "button_number_1_with_long_id",
+            "text": "go",
+            "on": {
+              "tap": "verb_number_1_the_button_emits"
+            }
+          },
+          {
+            "type": "button",
+            "id": "button_number_2_with_long_id",
+            "text": "go",
+            "on": {
+              "tap": "verb_number_2_the_button_emits"
+            }
+          },
+          {
+            "type": "button",
+            "id": "button_number_3_with_long_id",
+            "text": "go",
+            "on": {
+              "tap": "verb_number_3_the_button_emits"
+            }
+          },
+          {
+            "type": "button",
+            "id": "button_number_4_with_long_id",
+            "text": "go",
+            "on": {
+              "tap": "verb_number_4_the_button_emits"
+            }
+          },
+          {
+            "type": "box",
+            "id": {
+              "param": "label"
+            },
+            "width": 10,
+            "height": 10
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "type": "row",
+    "children": [
+      {
+        "type": "panel",
+        "id": "p"
+      },
+      {
+        "type": "panel",
+        "id": "q",
+        "label": "another_long_ident_given"
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "lumilang": 1,
+  "id": "margin",
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "gap": 0,
+    "align": "start",
+    "justify": "center",
+    "children": [
+      {
+        "type": "col",
+        "width": "50mm",
+        "padding": "3mm",
+        "gap": 0,
+        "align": "start",
+        "margin": "2mm",
+        "style": { "background-color": "surface-1", "border-radius": "3mm" },
+        "children": [
+          {
+            "type": "label",
+            "text": "Hall light",
+            "style": { "font": "title" },
+            "margin-bottom": "1mm"
+          },
+          {
+            "type": "row",
+            "align": "center",
+            "gap": 0,
+            "children": [
+              {
+                "type": "box",
+                "width": "2mm",
+                "height": "2mm",
+                "margin-right": "1mm",
+                "style": { "background-color": "accent", "border-radius": "1mm" }
+              },
+              { "type": "label", "text": "On since 18:40" }
+            ]
+          },
+          {
+            "type": "row",
+            "width": "fill",
+            "gap": 0,
+            "margin-top": "3mm",
+            "children": [
+              {
+                "type": "row",
+                "id": "on",
+                "height": "10mm",
+                "justify": "center",
+                "align": "center",
+                "style": {
+                  "background-color": "accent",
+                  "border-radius": "2mm",
+                  "while": [{ "state": "pressed", "background-color": "outline", "duration": 0 }]
+                },
+                "on": { "tap": { "emit": "on" } },
+                "children": [{ "type": "label", "text": "On", "style": { "color": "on-accent" } }],
+                "width": "fill"
+              },
+              {
+                "type": "row",
+                "id": "off",
+                "height": "10mm",
+                "justify": "center",
+                "align": "center",
+                "style": {
+                  "background-color": "surface-3",
+                  "border-radius": "2mm",
+                  "while": [{ "state": "pressed", "background-color": "outline", "duration": 0 }]
+                },
+                "on": { "tap": { "emit": "off" } },
+                "children": [{ "type": "label", "text": "Off", "style": { "color": "fg" } }],
+                "width": "21mm",
+                "margin-left": "2mm"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "text": "Turns off by itself at midnight",
+            "style": { "font": "caption" },
+            "margin-top": "2mm"
+          }
+        ]
+      }
+    ]
+  }
+}

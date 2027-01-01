@@ -1,0 +1,87 @@
+{
+  "lumilang": 1,
+  "id": "number_entry",
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": "3mm",
+    "gap": "2.5mm",
+    "children": [
+      { "type": "label", "style": { "font": "title" }, "text": "Kitchen" },
+      {
+        "type": "col",
+        "width": "fill",
+        "gap": "1mm",
+        "align": "start",
+        "children": [
+          {
+            "type": "label",
+            "style": { "font": "caption", "color": "muted" },
+            "text": "Heating to (°C)"
+          },
+          {
+            "type": "input",
+            "id": "setpoint",
+            "width": "fill",
+            "height": "10mm",
+            "kind": "number",
+            "value": { "$": "setpoint" },
+            "min": 5,
+            "max": 30,
+            "decimals": 1,
+            "on": { "submit": "climate.setpoint" }
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "width": "fill",
+        "gap": "1mm",
+        "align": "start",
+        "children": [
+          {
+            "type": "label",
+            "style": { "font": "caption", "color": "muted" },
+            "text": "Oven timer (minutes)"
+          },
+          {
+            "type": "input",
+            "id": "timer",
+            "width": "fill",
+            "height": "10mm",
+            "kind": "number",
+            "placeholder": "0 to 240",
+            "min": 0,
+            "max": 240,
+            "on": { "submit": "oven.timer" }
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "width": "fill",
+        "gap": "1mm",
+        "align": "start",
+        "children": [
+          {
+            "type": "label",
+            "style": { "font": "caption", "color": "muted" },
+            "text": "Freezer offset (K)"
+          },
+          {
+            "type": "input",
+            "id": "offset",
+            "width": "fill",
+            "height": "10mm",
+            "kind": "number",
+            "value": 0,
+            "min": -10,
+            "max": 10,
+            "on": { "submit": "freezer.offset" }
+          }
+        ]
+      }
+    ]
+  }
+}

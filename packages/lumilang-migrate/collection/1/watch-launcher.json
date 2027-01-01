@@ -1,0 +1,55 @@
+{
+  "lumilang": 1,
+  "id": "watch_launcher",
+  "root": {
+    "type": "box",
+    "id": "ring",
+    "width": "fill",
+    "height": "fill",
+    "padding": 0,
+    "drag": {
+      "mode": "relative",
+      "angle": {
+        "set": "spin",
+        "min": 0,
+        "max": 360,
+        "max-angle": 360,
+        "step": 45,
+        "cyclic": true,
+        "ease": { "duration": 200 }
+      }
+    },
+    "children": [
+      {
+        "type": "repeat",
+        "count": 8,
+        "binding": { "icon": { "$": "icons" }, "verb": { "$": "verbs" } },
+        "children": [
+          {
+            "type": "button",
+            "id": "app",
+            "style": {
+              "font": "icon",
+              "border-radius": 256,
+              "background-color": "surface-2",
+              "color": "fg"
+            },
+            "width": "17%",
+            "height": "17%",
+            "text": "{icon}",
+            "at": { "radius": 37, "angle": "{i * 360 / total + spin}" },
+            "on": { "tap": { "emit": { "$": "verb" } } },
+            "note": "under the 7 mm floor on purpose: eight targets round a 1.28-1.43 in watch face fit about 4 mm each - a demo of the watch-style ring, not a launcher to ship"
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "id": "time",
+        "style": { "font": "title" },
+        "text": "{time}",
+        "at": [50, 50]
+      }
+    ]
+  }
+}

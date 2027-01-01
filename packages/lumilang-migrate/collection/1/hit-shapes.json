@@ -1,0 +1,97 @@
+{
+  "lumilang": 1,
+  "id": "hit_shapes",
+  "classes": { "lit": { "fill-color": "accent" }, "dim": { "fill-color": "surface-3" } },
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": "3mm",
+    "gap": "3mm",
+    "justify": "center",
+    "children": [
+      { "type": "label", "id": "title", "style": { "font": "title" }, "text": "Touch the shape" },
+      {
+        "type": "row",
+        "width": "fill",
+        "gap": "4mm",
+        "justify": "center",
+        "children": [
+          {
+            "type": "box",
+            "id": "star",
+            "width": "20mm",
+            "height": "20mm",
+            "hit": [
+              { "shape": "poly", "points": [[64, 31], [73, 57], [50, 74], [27, 57], [36, 31]] },
+              { "shape": "poly", "points": [[50, 2], [36, 31], [64, 31]] },
+              { "shape": "poly", "points": [[96, 35], [64, 31], [73, 57]] },
+              { "shape": "poly", "points": [[78, 89], [73, 57], [50, 74]] },
+              { "shape": "poly", "points": [[22, 89], [50, 74], [27, 57]] },
+              { "shape": "poly", "points": [[4, 35], [27, 57], [36, 31]] }
+            ],
+            "on": { "tap": { "set": { "star": "{1 - star}" } } },
+            "children": [
+              {
+                "type": "polygon",
+                "class": "{star == 1 ? 'lit' : 'dim'}",
+                "width": "100%",
+                "height": "100%",
+                "points": [
+                  [50, 2],
+                  [64, 31],
+                  [96, 35],
+                  [73, 57],
+                  [78, 89],
+                  [50, 74],
+                  [22, 89],
+                  [27, 57],
+                  [4, 35],
+                  [36, 31]
+                ],
+                "while": [{ "state": "pressed", "opacity": 70 }]
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "id": "u",
+            "width": "20mm",
+            "height": "20mm",
+            "hit": [
+              { "shape": "poly", "points": [[0, 0], [25, 0], [25, 50], [0, 50]] },
+              { "shape": "poly", "points": [[0, 50], [100, 50], [100, 100], [0, 100]] },
+              { "shape": "poly", "points": [[75, 0], [100, 0], [100, 50], [75, 50]] }
+            ],
+            "on": { "tap": { "set": { "u": "{1 - u}" } } },
+            "children": [
+              {
+                "type": "polygon",
+                "class": "{u == 1 ? 'lit' : 'dim'}",
+                "width": "100%",
+                "height": "100%",
+                "points": [
+                  [0, 0],
+                  [25, 0],
+                  [25, 50],
+                  [75, 50],
+                  [75, 0],
+                  [100, 0],
+                  [100, 100],
+                  [0, 100]
+                ],
+                "while": [{ "state": "pressed", "opacity": 70 }]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "id": "hint",
+        "style": { "color": "muted" },
+        "text": "The notch of the U is not a button"
+      }
+    ]
+  }
+}

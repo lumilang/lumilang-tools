@@ -1,0 +1,93 @@
+{
+  "lumilang": 1,
+  "id": "choice_fields",
+  "root": {
+    "type": "col",
+    "width": "fill",
+    "height": "fill",
+    "padding": "3mm",
+    "gap": "2.5mm",
+    "children": [
+      { "type": "label", "style": { "font": "title" }, "text": "Bedroom climate" },
+      {
+        "type": "col",
+        "width": "fill",
+        "gap": "1mm",
+        "align": "start",
+        "children": [
+          { "type": "label", "style": { "font": "caption", "color": "muted" }, "text": "Mode" },
+          {
+            "type": "input",
+            "id": "mode",
+            "width": "fill",
+            "height": "10mm",
+            "kind": "select",
+            "options": [
+              { "value": "off", "label": "Off" },
+              { "value": "heat", "label": "Heat" },
+              { "value": "cool", "label": "Cool" },
+              { "value": "heat_cool", "label": "Auto" },
+              { "value": "dry", "label": "Dry" },
+              { "value": "fan_only", "label": "Fan" }
+            ],
+            "value": { "$": "mode" },
+            "placeholder": "Choose a mode",
+            "on": { "submit": "climate.hvac_mode" }
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "width": "fill",
+        "gap": "1mm",
+        "align": "start",
+        "children": [
+          { "type": "label", "style": { "font": "caption", "color": "muted" }, "text": "Fan" },
+          {
+            "type": "input",
+            "id": "fan",
+            "width": "fill",
+            "height": "10mm",
+            "kind": "segmented",
+            "options": [
+              { "value": "low", "label": "Low" },
+              { "value": "medium", "label": "Mid" },
+              { "value": "high", "label": "High" },
+              { "value": "auto", "label": "Auto" }
+            ],
+            "value": { "$": "fan" },
+            "on": { "submit": "climate.fan_mode" }
+          }
+        ]
+      },
+      {
+        "type": "col",
+        "width": "fill",
+        "gap": "1mm",
+        "align": "start",
+        "children": [
+          { "type": "label", "style": { "font": "caption", "color": "muted" }, "text": "Heats on" },
+          {
+            "type": "input",
+            "id": "days",
+            "width": "fill",
+            "height": "10mm",
+            "kind": "multiselect",
+            "options": [
+              { "value": "mon", "label": "Mon" },
+              { "value": "tue", "label": "Tue" },
+              { "value": "wed", "label": "Wed" },
+              { "value": "thu", "label": "Thu" },
+              { "value": "fri", "label": "Fri" },
+              { "value": "sat", "label": "Sat" },
+              { "value": "sun", "label": "Sun" }
+            ],
+            "value": { "$": "days" },
+            "placeholder": "No days",
+            "on": { "submit": "schedule.days" }
+          }
+        ]
+      }
+    ]
+  }
+}
