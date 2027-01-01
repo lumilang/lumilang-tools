@@ -27,8 +27,9 @@ function deeperThan(value, limit) {
 
 /** The format a design is written in: the number it says, or an older one when it holds what its number no longer reads. */
 export function formatOf(document, steps = STEPS) {
-  const said = document?.lumilang ?? document?.facet;
-  if (document === null || typeof document !== "object" || Array.isArray(document) || !Number.isInteger(said) || said < 1) {
+  const isDocument = document !== null && typeof document === "object" && !Array.isArray(document);
+  const said = isDocument ? Object.hasOwn(document, "lumilang") ? document.lumilang : document.facet : undefined;
+  if (!Number.isInteger(said) || said < 1) {
     throw new MigrationError("no-format", "This is no LumiLang design: it does not start with \"lumilang\" and a format number.");
   }
   if (deeperThan(document, DEEPEST)) throw new MigrationError("too-deep", `This design is nested more than ${DEEPEST} levels deep, so it cannot be opened.`);

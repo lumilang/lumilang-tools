@@ -37,6 +37,8 @@
       { "type": "repeat", "count": 3, "binding": { "room": { "$": "rooms" } }, "children": [{ "type": "label", "text": { "$": "room" } }] },
       { "type": "box", "class": ["card", { "expr": "a > b", "then": "lit", "else": "dry" }, { "$": "mode", "eq": 3, "then": "lit", "else": "dry" }], "hidden": { "$": "mode", "eq": 4 } },
       { "type": "box", "hidden": { "$": "mode", "ne": 5 } },
+      { "type": "box", "id": "watch", "class": [{ "$": "mode", "eq": 1, "then": "lit", "else": [{ "$": "mode", "eq": 2, "then": "dry" }] }], "on": { "change": { "expr": "a + b", "opacity": 0, "duration": 200 } } },
+      { "type": "arc", "bind": { "$": "level", "step": 5 } }, { "type": "arc", "bind": { "$": "level", "gesture": "vertical" } },
       { "type": "shapes", "width": 200, "height": 200, "binding": { "twice": { "expr": "a * 2" }, "late": { "expr": "a + b", "ease": {} } }, "children": [{ "type": "polygon", "class": "filled", "points": [[0, 0], [100, { "expr": "late" }], [50, 100]], "rotate": { "expr": "twice" } }, { "type": "line", "points": [[0, { "expr": "tick % 5000 / 50" }], [100, 50]], "opacity": { "_why": "a note inside a value is dropped", "expr": "v * 3" }, "rotate": { "$": "turn" } }] }
     ]
   }

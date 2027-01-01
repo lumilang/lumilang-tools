@@ -27,6 +27,7 @@
   "collection/1/margin.json": "dcd4c312bf16f6522c5495ffd88a4ec833274e064b4535aeea0d263eb3f28392",
   "collection/1/motion.json": "3fcd324762bfda8fee7346001151ce41e5383810975c768ff0fe51e4d090d7cc",
   "collection/1/number-entry.json": "f89a63db15bcfac2e8e0de4e27f1aa8acb75d1858fa688e3f337692b8eafd69f",
+  "collection/1/objects.json": "18c16233df841f29d5091c371798b74ee92461ffe41b7284eb336769219c9a42",
   "collection/1/order-scene.json": "44d6f65bc6e756e59f766ffd4ef56f2ba667257f020bf1587641edd2891cdf78",
   "collection/1/overlap.json": "23b25a0967f4a8ab0ce2792ee9f2bc5e0d84cf98eeeac99f5263e2601cfb03d3",
   "collection/1/press-track-release.json": "e7e64dc15bfbb58437d5df03c799ada96b6bb840dd01236137820d659ea9f306",
@@ -47,11 +48,11 @@
   "collection/1/transition.json": "ac69d6caffd19085997ad6a887223095c0ad94f967f17b8241bd724eab599a73",
   "collection/1/turning-path.json": "dc280ff4d318d2402494cb06c62d76d0285e92df3e8e77e3b54c48ee7fb34872",
   "collection/1/watch-launcher.json": "d1d290e75a208763eaa2200ab03c3ac61dae7e6bed2192934872ee2c535d8cc2",
-  "pairs/0-to-1/every-form.after.json": "ed0110b5fb81d6807c218d73b83a0b88cddea3ff3f10e10950d5f84c3d768899",
-  "pairs/0-to-1/every-form.before.json": "2707dd9cce59e389511dad3ffa45c8c885bb42d534436fe7dff4ee59630e6da6",
+  "pairs/0-to-1/every-form.after.json": "b6896a01d802cbb714f6577216dfb03e39a7473e5b076eb845ba729282f125bb",
+  "pairs/0-to-1/every-form.before.json": "80d66cac429e4b0013fd87ea883092823d9fa5cfcd518a5755fb4e1040eaf4c9",
   "pairs/0-to-1/store-energy-flow.after.json": "a1c01156f1f17316667c83229f5a74d18e62fc1d21d8244e3e811d0f39fb350b",
   "pairs/0-to-1/store-energy-flow.before.json": "e8fbbf2eaa4428cc4b72dabfe3e845e7af951549f387b83fed1903137abbf400",
   "pairs/0-to-1/store-thermostat.after.json": "1b0528dbcb7eb6a2572f0330f8d65d8f7ded0be5503f52848b1b0d578ccf7b4b",
   "pairs/0-to-1/store-thermostat.before.json": "b1ace7a3cd7a9742292015fffae534b57fceb3c607b1306a0b26b887b93c9392",
-  "steps/0-to-1.js": "a786a8a7a6706ea1d8e83ea81be10cd5c82114019d31708a12c01c10acd45177"
+  "steps/0-to-1.js": "507b9594d0aa6f9f0dca99cfab8fded949800c86cc8ddc61ee32f3eaddf995dc"
 }

@@ -46,6 +46,7 @@ something none of these does, and add its source here.
 | `margin` | [lumilang/examples/margin/margin.lumi.json](https://github.com/lumilang/lumilang-engine/blob/231b38f5b659a4a3008991b360d135a91b2e963b/lumilang/examples/margin/margin.lumi.json) in lumilang-engine |
 | `motion` | [lumilang/fixtures/motion.lumi.json](https://github.com/lumilang/lumilang-engine/blob/231b38f5b659a4a3008991b360d135a91b2e963b/lumilang/fixtures/motion.lumi.json) in lumilang-engine |
 | `number-entry` | [lumilang/examples/number-entry/number-entry.lumi.json](https://github.com/lumilang/lumilang-engine/blob/a7d8ed53dcc50d487067c6dbebe927ff332e75aa/lumilang/examples/number-entry/number-entry.lumi.json) in lumilang-engine |
+| `objects` | written for this test: what stays an object |
 | `order-scene` | [lumilang/frame_list/test/documents/order_scene.lumi.json](https://github.com/lumilang/lumilang-engine/blob/50ca5509075b0c49cf8b7ab23fbc5bf8b2e3dbd3/lumilang/frame_list/test/documents/order_scene.lumi.json) in lumilang-engine |
 | `overlap` | [lumilang/fixtures/motion_oracle/overlap.probe.json](https://github.com/lumilang/lumilang-engine/blob/813826e0ff1b94672f8d27192ba49da1e9dd15fe/lumilang/fixtures/motion_oracle/overlap.probe.json) in lumilang-engine |
 | `press-track-release` | [lumilang/examples/press_track/press_track-release.lumi.json](https://github.com/lumilang/lumilang-engine/blob/07e89ad233d75e1cdbc50d0fdb333d9175d94b94/lumilang/examples/press_track/press_track-release.lumi.json) in lumilang-engine |

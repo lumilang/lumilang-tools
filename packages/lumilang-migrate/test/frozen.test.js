@@ -14,6 +14,10 @@ test("each step, pair and collected design has the hash recorded for it", () => 
 test("nothing recorded before this change is gone or different", (t) => {
   const git = (...args) => execFileSync("git", args, { cwd: HERE, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   let before;
+  try { git("rev-parse", "origin/main"); } catch {
+    assert.ok(!process.env.CI, "origin/main is not here, so nothing says what was released: check out the whole history");
+    return t.skip("no origin/main to compare with");
+  }
   try {
     let base = git("merge-base", "HEAD", "origin/main");
     if (base === git("rev-parse", "HEAD")) base = git("rev-parse", "HEAD^");

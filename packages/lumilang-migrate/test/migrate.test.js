@@ -73,3 +73,31 @@ test("what is no design is refused, and hostile input ends in a sentence", () =>
   assert.deepEqual(Object.keys(proto.root), ["__proto__"]);
   assert.equal({}.text, undefined);
 });
+
+test("what is an object in format 1 too stays one", () => {
+  const document = design({ children: [
+    { type: "arc", bind: { $: "a" } }, { type: "slider", bind: { $: "a", step: 5 } }, { type: "arc", bind: { $: "a", gesture: "vertical" } },
+    { type: "box", on: { change: { expr: "a + b", opacity: 0, duration: 200 } } }, { type: "box", on: { change: { $: "a", opacity: 0, duration: 200 } } }] });
+  assert.equal(formatOf(document), 1);
+  assert.deepEqual(migrate({ facet: 1, id: document.id, root: document.root }).document, document);
+});
+
+test("old words under the number 1 are taken over too, and a name beside its new spelling is left", () => {
+  const style = { text_align: "center", color: "surface_2" };
+  assert.deepEqual(migrate(design({ style })).document, design({ style: { "text-align": "center", color: "surface-2" } }));
+  assert.equal(formatOf(design({ style: { text_align: "left", "text-align": "center" } })), 1);
+});
+
+test("a class picked from a chain is one pick", () => {
+  const pick = { $: "m", eq: 1, then: "a", else: [{ $: "m", eq: 2, then: "b" }, { $: "m", eq: 3, then: "c" }] };
+  assert.equal(migrate(design({ class: [pick] })).document.root.class[0], "{m == 1 ? 'a' : (m == 2 ? 'b' : (m == 3 ? 'c' : ''))}");
+});
+
+test("components are read at the top of a design alone, in time that grows with its size", { timeout: 5000 }, () => {
+  let nested = 1;
+  for (let n = 0; n < 38; n++) nested = { components: { a: { params: { p: { x: nested } } } } };
+  assert.deepEqual(migrate({ facet: 1, root: {}, ...nested }).document, { lumilang: 1, root: {}, ...nested });
+  const inner = { type: "box", components: { x: { params: { a: 1 } } } };
+  assert.deepEqual(migrate({ facet: 1, root: inner }).document.root, inner);
+  assert.throws(() => migrate({ lumilang: null, facet: 1, root: {} }), refused("no-format", /no LumiLang design/));
+});

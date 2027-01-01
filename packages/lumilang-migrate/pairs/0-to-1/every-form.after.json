@@ -106,6 +106,14 @@
       },
       { "type": "box", "hidden": "{mode != 5}" },
       {
+        "type": "box",
+        "id": "watch",
+        "class": ["{mode == 1 ? 'lit' : (mode == 2 ? 'dry' : '')}"],
+        "on": { "change": { "expr": "a + b", "opacity": 0, "duration": 200 } }
+      },
+      { "type": "arc", "bind": { "$": "level", "step": 5 } },
+      { "type": "arc", "bind": { "$": "level", "gesture": "vertical" } },
+      {
         "type": "shapes",
         "width": 200,
         "height": 200,

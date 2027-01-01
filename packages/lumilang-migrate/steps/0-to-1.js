@@ -5,11 +5,13 @@
  * Format 1 writes all of these as a string with the expression in braces. What format 1 still reads as an object stays as it is: a `$`
  * that a control writes back or a list reads, and a `$` or `expr` with a range (`min`, `max`) or an `ease`.
  * Format 0 also writes the words of the language with `_` (`fill_color`, `surface_2`), format 1 with `-`. Names an author chose keep theirs.
+ * What a control is bound to (`bind`) and what a watched `change` names are objects in both formats.
  *
  * It imports nothing, so a change elsewhere cannot change what it does. @req FMT-29 */
 const COMPARE = new Map([["eq", "=="], ["ne", "!="], ["gt", ">"], ["lt", "<"], ["ge", ">="], ["le", "<="]]);
 const KEPT = new Set(["min", "max", "ease"]);
-const REFERENCES = new Set(["value", "checked", "src", "binding", "each", "emit", "change"]);
+const REFERENCES = new Set(["value", "checked", "src", "binding", "each", "emit", "selected"]);
+const OBJECTS = new Set(["bind", "change"]);   // objects in format 1 too, whatever they hold
 const VALUE_ROOTS = new Set(["root", "components", "layers", "classes", "on"]);   // where a document holds values; the rest is names and data
 const NAME = /^[A-Za-z_./][A-Za-z0-9_.]*$/, NAME_MAX = 63, TEXT_PARTS = 8;
 
@@ -43,6 +45,9 @@ const PLACED = new Set(["min_width", "min_height", "max_width", "max_height"]); 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const has = (v, key) => Object.hasOwn(v, key);
 const isOld = (v) => isObject(v) && !has(v, "type") && has(v, "$") !== has(v, "expr");
+/** A list of picks of which one holds at most: one key, each with a value of its own. */
+const isChain = (v) => Array.isArray(v) && v.length > 0 && v.every((old) => isOld(old) && Object.keys(old).sort().join() === "$,eq,then" && old.$ === v[0].$) &&
+  new Set(v.map((old) => old.eq)).size === v.length;
 const isPick = (v) => has(v, "then") || has(v, "else");
 const isNote = (key) => key.startsWith("_");
 const keysOf = (v) => Object.keys(v).filter((key) => !isNote(key));
@@ -52,6 +57,7 @@ class NoForm extends Error {}
 
 /** Whether format 1 still reads this object under `key` (in an object under `parent`). */
 function stays(old, key, parent) {
+  if (OBJECTS.has(key)) return true;
   const keys = keysOf(old);
   if (keys.some((k) => COMPARE.has(k)) || isPick(old)) return false;
   return keys.some((k) => KEPT.has(k)) || (has(old, "$") && (REFERENCES.has(key) || parent === "binding"));
@@ -69,6 +75,7 @@ function operand(v) {
   }
   if (typeof v === "string") return quoted(v);
   if (isOld(v)) return `(${isPick(v) ? pick(v) : condition(v).text})`;
+  if (isChain(v)) return v.reduceRight((rest, old) => `(${condition(old).text} ? ${operand(old.then)} : ${rest})`, "''");
   if (isObject(v) && Object.keys(v).length === 1 && typeof v.param === "string") return v.param;
   throw new NoForm("a branch or a compared value is no number, text or value");
 }
@@ -183,17 +190,26 @@ function respell(v, key, parent, names, words = wordsUnder(key, parent)) {
   return Object.fromEntries(Object.entries(v).map(([k, m]) => {
     if (isNote(k)) return [k, m];
     if (k === "then" || k === "else") return [k, respell(m, key, parent, names, words)];   // a branch stands where the pick stands
-    if (key === "components" && isObject(m) && isObject(m.params)) {
-      const own = names.get(k), params = Object.fromEntries(Object.entries(m.params).map(([p, value]) => [p, respell(value, null, null, names, own.get(p))]));
-      return [k, { ...respell(m, null, key, names), params }];
-    }
     const spelled = named || (parameters && !PLACED.has(k)) ? k : KEYS.get(k) ?? k;
     const to = spelled !== k && has(v, spelled) ? k : spelled;
     return [to, parameters?.has(k) ? respell(m, null, null, names, parameters.get(k)) : respell(m, named || (parameters && to === k && k !== "children") ? null : to, key, names)];
   }));
 }
 
-/** Whether `document` is in format 0: its first key, or a value format 1 refuses (people and AIs wrote those under `"lumilang": 1` too). */
+/** The document's `components`: a parameter's default is a word where the parameter stands for one. */
+function respellComponents(components, names) {
+  if (!isObject(components)) return components;
+  return Object.fromEntries(Object.entries(components).map(([name, component]) => {
+    if (isNote(name) || !isObject(component) || !isObject(component.params)) return [name, isNote(name) ? component : respell(component, null, "components", names)];
+    const own = names.get(name), params = Object.fromEntries(Object.entries(component.params).map(([p, value]) => [p, respell(value, null, null, names, own.get(p))]));
+    return [name, { ...respell({ ...component, params: null }, null, "components", names), params }];
+  }));
+}
+
+/** The member `k` of the document with its words respelled. */
+const respelled = (k, m, names) => (k === "components" ? respellComponents(m, names) : respell(m, k, null, names));
+
+/** Whether `document` is in format 0: its first key, or a value or a word format 1 does not read (people and AIs wrote those under `"lumilang": 1` too). */
 export function reads(document) {
   if (has(document, "facet") && !has(document, "lumilang")) return document.facet === 1;
   if (document.lumilang !== 1) return false;
@@ -203,12 +219,13 @@ export function reads(document) {
     if (isOld(v) && !stays(v, key, parent)) return true;
     return Object.entries(v).some(([k, m]) => !isNote(k) && old(m, k, key));
   };
-  return Object.entries(document).some(([k, m]) => VALUE_ROOTS.has(k) && old(m, k, null));
+  const names = parameterWords(document.components);
+  return Object.entries(document).some(([k, m]) => VALUE_ROOTS.has(k) && (old(m, k, null) || JSON.stringify(respelled(k, m, names)) !== JSON.stringify(m)));
 }
 
 /** The document in format 1. What cannot be written in it is added to `left` as {path, why}. */
 export function convert(document, left) {
   const named = has(document, "facet") && !has(document, "lumilang"), names = parameterWords(document.components);
   return Object.fromEntries(Object.entries(document).map(([k, m]) =>
-    named && k === "facet" ? ["lumilang", 1] : [k, VALUE_ROOTS.has(k) ? walk(respell(m, k, null, names), k, null, [k], left) : m]));
+    named && k === "facet" ? ["lumilang", 1] : [k, VALUE_ROOTS.has(k) ? walk(respelled(k, m, names), k, null, [k], left) : m]));
 }
