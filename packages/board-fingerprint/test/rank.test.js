@@ -84,12 +84,24 @@ test("the shortlist order does not depend on the order of the corpus: evidence, 
   assert.deepEqual(ids(products), ["elecrow_crowpanel_201_watch", "lilygo_t_qt_pro", "nm-epd-420", "esp32_1732s019", "esp32_2424012", "lilygo_t_display_s3"]);
 });
 
-test("a size that differs costs one pin: a board one pin ahead ties and falls behind, one two pins ahead stays first", () => {
-  const map = (id, pins, flash_mb) => ({ id, aliases: "", controller: "ST7789", bus: "spi", w: 240, h: 320, sig: [...pins, ...Array(8 - pins.length).fill(-1)], data: [], data_width: 0, chip: "ESP32-S3", flash_mb });
+test("a size that differs costs a weak board one pin: one pin ahead it falls behind, two ahead it stays first; a board that is not weak pays nothing", () => {
+  const map = (id, pins, flash_mb, more) => ({ id, aliases: "", controller: "ST7789", bus: "spi", w: 240, h: 320, sig: [...pins, ...Array(8 - pins.length).fill(-1)], data: [], data_width: 0, chip: "ESP32-S3", flash_mb, ...more });
   const inventory = { chip: "ESP32-S3", flash_mb: 16, pins: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((gpio) => [String(gpio), { state: "held_low" }])), taken: [], touch_bus: null, i2c: [] };
-  const order = (pins) => br.rankPinMaps(inventory, { boards: [], refs: [], candidates: [map("wrong_size", pins, 4), map("fits", [7, 8, 9, 10, 11], 16)] }).candidates.map((each) => each.id);
-  assert.deepEqual(order([1, 2, 3, 4, 5, 6]), ["fits", "wrong_size"]);
-  assert.deepEqual(order([1, 2, 3, 4, 5, 6, 12]), ["wrong_size", "fits"]);
+  const order = (pins, more) => br.rankPinMaps(inventory, { boards: [], refs: [], candidates: [map("wrong_size", pins, 4, more), map("fits", [7, 8, 9, 10, 11], 16)] }).candidates.map((each) => each.id);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6], { unverified: true }), ["fits", "wrong_size"]);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6, 12], { unverified: true }), ["wrong_size", "fits"]);
+  assert.deepEqual(order([1, 2, 3, 4, 5, 6]), ["wrong_size", "fits"]);
+});
+
+test("a wrongly listed flash size never pushes the right board of a recording out of the six", () => {
+  const sample = (name) => read(`../library/samples/${name}.json`).fp, input = (name) => read(`../vectors/inputs/${name}.json`);
+  const recordings = [["esp32-4848s040c", sample("esp32-4848s040c--2026-09-18a-inv")], ["esp32-4848s040c", sample("esp32-4848s040c--2026-09-20-decay")], ["dlc35010r", input("owner_dlc35010r").record],
+    ["dis08070h", input("owner_dis08070h").record], ["esp32_4827s043c", sample("corpus_esp32_4827s043c--2026-09-14-inv")], ["elecrow_crowpanel_hmi_70_v1_v2", input("seven_inch_gt911")]];
+  for (const [id, record] of recordings) for (const flash_mb of [4, 8, 16, 32]) {
+    const list = (maps) => maps.map((each) => (each.id === id ? { ...each, flash_mb } : each));
+    const offered = br.rankPinMaps(br.inventoryFromRecord(record), { ...corpus, boards: list(corpus.boards), candidates: list(corpus.candidates) }).candidates;
+    assert.ok(offered.some((each) => each.id === id), `${id} listed with ${flash_mb} MB`);
+  }
 });
 
 test("by decay alone the bench's repeats of one unit are the same unit and every two designs differ", () => {

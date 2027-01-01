@@ -23,7 +23,7 @@ COMMON_PINS = {"ESP32-S3": (19, 20, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48)}
 MIN_CREDITED_PINS = 3
 # Rule agreement/1: a board is offered only when no aspect of its file contradicts what was detected; MEMORY_TOLERANCE_MB is the rounding allowed between sizes both state (MB, PSRAM 0 = none); WEAK_BELOW the agreeing aspects under which a board is `weak`.
 MEMORY_TOLERANCE_MB = 1
-# What a flash or PSRAM size that differs from the measured one costs in the score comparison: as much as one loaded signal pin (rank.js memory_penalty).
+# What a flash or PSRAM size that differs from the measured one costs a weak board in the score comparison: as much as one loaded signal pin (rank.js memory_penalty).
 MEMORY_PENALTY = 2
 WEAK_BELOW = 2
 ASPECTS = ("chip", "flash", "psram", "touch_pins", "i2c", "pins", "strap", "aux")
@@ -541,7 +541,7 @@ def rank_pin_maps(inv, corpus, exclude=(), explain=False):
         filtered = "applied"
 
     def net_score(index):
-        return score[index] - MEMORY_PENALTY * agreements[index]["memory_off"]
+        return score[index] - (MEMORY_PENALTY * agreements[index]["memory_off"] if agreements[index]["weak"] else 0)
 
     def keys_of(first, second, by_reference):
         return ((evidences[first], evidences[second]), (confirmed[first], confirmed[second]), (net_score(first), net_score(second)),

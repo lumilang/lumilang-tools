@@ -33,7 +33,7 @@ export const RANK_PARAM_SPEC = Object.freeze({
   data_points: { kind: "int", min: 0, max: 4, default: 1, doc: "score of a loaded data pin" },
   data_low_scores: { kind: "bool", default: false, doc: "true: a data line held low credits a map" },
   memory_tolerance_mb: { kind: "int", min: 0, max: 8, default: 1, doc: "rounding allowed between flash or PSRAM sizes" },
-  memory_penalty: { kind: "int", min: 0, max: 8, default: 2, doc: "points the score comparison takes off per flash or PSRAM size that differs from the measured one: as much as one loaded signal pin (the score shown stays the pins')" },
+  memory_penalty: { kind: "int", min: 0, max: 8, default: 2, doc: "points the score comparison takes off a weak board per flash or PSRAM size that differs from the measured one: as much as one loaded signal pin (the score shown stays the pins')" },
   weak_below: { kind: "int", min: 0, max: 5, default: 2, doc: "agreeing aspects under which a board is weak" },
   rule_out_chip: { kind: "bool", default: true, doc: "a chip contradiction rules a board out" },
   rule_out_memory: { kind: "bool", default: true, doc: "a flash/PSRAM contradiction of a fixed module rules a board out" },
@@ -370,7 +370,7 @@ const auxiliaryAgreeing = (inventory, file) => { const own = ownPins(file); retu
  * a codec, expander, RTC or sensor, or an address touch shares with them (0x38) without an identity, never counts as touch); pins (the map's rule failed: reserved or taken; `agree` when MIN_CREDITED_PINS loaded pins that are not common credit it, which is what scores, MR-52);
  * strap (the corpus declares none: always `unknown`); aux (MR-51: `agree` when a stated auxiliary pin reads held high or analog, counted in `aux`, a tie-break after score, memory_off and i2c_weight and never in `agree`; never `contradict`,
  * since a button without an external pull reads free). `fit` is scoreMap()'s result for the map. Any contradiction rules the board out, except a flash or
- * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, which costs `memory_penalty` points in the score comparison and breaks a tie after it, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
+ * PSRAM size: that is `contradict` in aspects and counted in `memory_off`, which costs a weak board `memory_penalty` points in the score comparison (another board never loses its place to a listed size alone) and breaks a tie after it, and rules out only a file with `module: {fixed: true, source: datasheet|shop}`.
  */
 export function agreement(inv, file, fit = null, rarity = null, counts = null) {
   const aspects = Object.fromEntries(ASPECTS.map((name) => [name, "unknown"])), contradictions = [];
@@ -491,7 +491,7 @@ export function rankPinMaps(inv, corpus, { exclude = [], explain = false } = {})
 
   /** The comparisons that order two boards, first to decide first: evidence, touch_confirmed (0 to 2), then params.tail_order; each higher wins except memory_off (fewer wins); then the id. */
   const stepsOf = (byReference) => ["evidence", "touch_confirmed", ...params.tail_order].filter((step) => byReference || step !== "touch_bus_reference");
-  const memoryOffs = agreements.map((a) => a.memory_off), netScores = score.map((points, i) => points - params.memory_penalty * memoryOffs[i]), i2cWeights = agreements.map((a) => a.i2c_weight), auxiliaries = agreements.map((a) => (params.use_aux ? a.aux : 0));
+  const memoryOffs = agreements.map((a) => a.memory_off), netScores = score.map((points, i) => points - (agreements[i].weak ? params.memory_penalty * memoryOffs[i] : 0)), i2cWeights = agreements.map((a) => a.i2c_weight), auxiliaries = agreements.map((a) => (params.use_aux ? a.aux : 0));
   const keysOf = (first, second, byReference) => stepsOf(byReference).map((step) => {
     const both = (list) => [list[first], list[second]];
     return step === "evidence" ? both(evidences) : step === "touch_confirmed" ? both(confirmed) : step === "score" ? both(netScores) : step === "memory_off" ? both(memoryOffs)
