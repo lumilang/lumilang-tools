@@ -93,6 +93,14 @@ test("a size that differs costs a weak board one pin: one pin ahead it falls beh
   assert.deepEqual(order([1, 2, 3, 4, 5, 6]), ["wrong_size", "fits"]);
 });
 
+test("a wrong size never makes a board pay by making it weak: a file without a chip, agreeing on pins only, keeps its place", () => {
+  const record = { ...read("../vectors/inputs/owner_dis08070h.json").record, i2c: undefined }, id = "zx3d95ce01s_ar", list = (maps, flash_mb) => maps.map((each) => (each.id === id ? { ...each, flash_mb } : each));
+  for (const flash_mb of [4, 8, 16]) {
+    const ranked = br.rankPinMaps(br.inventoryFromRecord(record), { ...corpus, boards: list(corpus.boards, flash_mb), candidates: list(corpus.candidates, flash_mb) }).candidates;
+    assert.ok(ranked.some((each) => each.id === id), `listed with ${flash_mb} MB`);
+  }
+});
+
 test("a wrongly listed flash size never pushes the right board of a recording out of the six", () => {
   const sample = (name) => read(`../library/samples/${name}.json`).fp, input = (name) => read(`../vectors/inputs/${name}.json`);
   const recordings = [["esp32-4848s040c", sample("esp32-4848s040c--2026-09-18a-inv")], ["esp32-4848s040c", sample("esp32-4848s040c--2026-09-20-decay")], ["dlc35010r", input("owner_dlc35010r").record],
