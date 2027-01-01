@@ -6700,7 +6700,7 @@
           }
         },
         "size": {
-          "description": "cuboid [width, depth, height, top width, top depth] (the top tapers when given); prism (a gable roof along x) [length, depth, eave, ridge, overhang]; extrusion [length].",
+          "description": "cuboid [width, depth, height, top width, top depth] (the top tapers when given); prism (a gable roof along x) [length, depth, eave, ridge, overhang], eave and ridge as heights above `position`; extrusion [length].",
           "type": "array",
           "minItems": 1,
           "maxItems": 5,

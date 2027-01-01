@@ -2899,7 +2899,8 @@ const drawsBody = (paint) => Object.keys(paint).some((key) => key === "backgroun
 export function checkTextOnly(doc, problems) {
   for (const [path, node] of walkDoc(doc)) {
     const tappable = node.type === "button" || (node.type === "box" && isObj(node.on) && Object.keys(node.on).some((event) => ["tap", "hold", "press"].includes(event)));
-    if (!tappable || (node.type === "box" && !Array.isArray(node.children))) continue;
+    /* `hit-items`: the solids it names are the shape to tap */
+    if (!tappable || node["hit-items"] !== undefined || (node.type === "box" && !Array.isArray(node.children))) continue;
     const kids = Array.isArray(node.children) ? node.children : [];
     const text = typeof node.text === "string" || kids.some((kid) => isObj(kid) && kid.type === "label");
     if (!text || kids.some((kid) => !isObj(kid) || kid.type !== "label" || drawsBody(paintOf(doc, kid)))) continue;
@@ -4545,7 +4546,9 @@ function checkPressLook(node, at, classes, problems) {
   }
   if (!tappable(node) || OWN_PRESS_LOOK.has(node.type) || pressLookWithin(node, classes)) return;
   problems.push(warn("while", here(at), "this tap target has no `pressed` look", "nothing shows the press, and on e-paper that is the only feedback",
-    "Give it or a child a pressed look: \"while\": [{\"state\": \"pressed\", \"background-color\": \"surface-3\"}]", { ref: "TOUCH.md 6" }));
+    node["hit-items"] !== undefined
+      ? "Give a label in it a pressed look: \"while\": [{\"state\": \"pressed\", \"color\": \"accent\"}]; a background would cover the scene"
+      : "Give it or a child a pressed look: \"while\": [{\"state\": \"pressed\", \"background-color\": \"surface-3\"}]", { ref: "TOUCH.md 6" }));
 }
 
 /** `states` and `animate` are gone: say where their looks went. */
