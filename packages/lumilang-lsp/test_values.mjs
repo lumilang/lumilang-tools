@@ -86,6 +86,12 @@ same(labels(complete(typed.doc, cursor(typed, "{25}", 2), { state })), [], "none
 same(labels(complete(typed.doc, cursor(typed, '"{w + }"', 0), { state })), [], "none outside the braces");
 const textQuote = open({ lumilang: 1, id: "t", root: { type: "label", text: "{x ? 'ab' : ''}" } });
 same(labels(complete(textQuote.doc, cursor(textQuote, "'ab'", 3), { state })), [], "the quotes of a text name no style");
+{
+  const text = '{"lumilang":1,"id":"a","root":{"type":"col","children":[{ "hi"\n "type":"label","text":"x"}]}}', doc = TextDocument.create("file:///key.lumi.json", "lumilang", 1, text);
+  const hidden = complete(doc, doc.positionAt(text.indexOf('"hi"') + 3), {}).find(({ label }) => label === "hidden");
+  ok(hidden, "a key typed before the others, with no comma yet");
+  ok(hidden?.filterText === '"hidden"', "filtered with the quote that stands in the text");
+}
 
 // --- signature help --------------------------------------------------------------------------------------------------------
 const sig = exprSignature(jsonExprAt(typed.doc, cursor(typed, "{clamp(level, 2}", 14)));

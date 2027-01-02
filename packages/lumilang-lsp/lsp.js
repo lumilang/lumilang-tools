@@ -91,19 +91,24 @@ function documentNames(path, tree, data, c) {
 export function complete(doc, position, c = {}) {
   const inExpr = jsonExprAt(doc, position);
   if (inExpr) return exprComplete(inExpr, c);
-  const { loc, tree, data } = context(doc, position);
+  const { loc, text, tree, data: read } = context(doc, position);
   const at = doc.offsetAt(position);
   const typed = loc.previousNode;
+  /* A key being typed before the others has no value and no comma yet, which hides the rest of its part from the parser: the part is read without it. */
+  const alone = loc.isAtPropertyKey && typed && !/^\s*:/.test(text.slice(typed.offset + typed.length));
+  const data = alone ? parse(text.slice(0, typed.offset) + text.slice(typed.offset + typed.length), [], { allowTrailingComma: true }) ?? {} : read;
   const edit = (newText) => ({ range: typed ? span(doc, typed) : range(doc, at, at), newText });
   const parent = pointer(loc.path.slice(0, -1));
-  const item = (label, kind, extra = {}) => ({ label, kind, textEdit: edit(label.startsWith('"') ? label : JSON.stringify(label)), ...extra });
+  /* An editor filters by what stands in the range, the opening quote with it, so a name shown without quotes is filtered with them. */
+  const quoted = (name) => ({ filterText: JSON.stringify(name), textEdit: edit(JSON.stringify(name)) });
+  const item = (label, kind, extra = {}) => ({ label, kind, ...(label.startsWith('"') ? { textEdit: edit(label) } : quoted(label)), ...extra });
   const inst = instanceAt(data, loc.path.slice(0, -1), c.libs);
   if (loc.isAtPropertyKey && inst) return instanceKeys(inst[1], Object.keys(inst[2]), item);
   if (loc.isAtPropertyKey) {
     const type = loc.path.slice(0, -1).reduce((v, seg) => v?.[seg], data)?.type;
     return hintedFirst(propertiesAt(data, parent).map((p) => ({
       label: p.name, kind: CompletionItemKind.Property, detail: p.type || undefined,
-      documentation: p.description || undefined, textEdit: edit(JSON.stringify(p.name)), ...controlKeyHint(type, p.name),
+      documentation: p.description || undefined, ...quoted(p.name), ...controlKeyHint(type, p.name),
     })));
   }
   const key = loc.path[loc.path.length - 1];
