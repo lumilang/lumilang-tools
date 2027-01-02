@@ -141,6 +141,27 @@ same(JSON.parse(apply(careless.text, colourFixes[0].edits)).root.children[1].col
   ok(!xmlDiagnose(xml('<lumilang version="1" id="t"><col><label text="a"/></col>\n</lumilang>'), {}, diagnose).some((d) => d.source === "xml"), "an unfenced document has no fence finding");
 }
 
+// --- a name with a character a JSON pointer escapes is marked where it stands, and stops nothing -----------------------------
+for (const name of ["a/b", "/a", "a/", "/", "//", "~", "a~b", "~0", "~1", "~01", "a~1b", "a/~b", "children/0"]) {
+  const label = (more) => ({ type: "label", text: "x", ...more }), box = (child, more) => ({ lumilang: 1, id: "t", ...more, root: { type: "box", children: [child] } });
+  const places = {
+    "the root node": { lumilang: 1, id: "t", root: label({ [name]: 1 }) },
+    "a node in a list": box(label({ [name]: 1 })),
+    "a style": box(label({ style: { [name]: 1 } })),
+    "a class": box(label({ class: "c" }), { classes: { c: { [name]: 1 } } }),
+    "the document": box(label({}), { [name]: 1 }),
+  };
+  for (const [place, document] of Object.entries(places)) {
+    const opened = open(document);
+    const marks = diagnose(opened.doc, {}).filter((d) => d.range).map((d) => opened.doc.getText(d.range));
+    ok(marks.includes(JSON.stringify(name)), `${JSON.stringify(name)} on ${place} is marked: ${marks}`);
+  }
+  const named = open(box(label({}), { classes: { [name]: { color: "fg" } } }));
+  ok(diagnose(named.doc, {}).some((d) => d.range && JSON.parse(named.doc.getText(d.range)).color === "fg"), `a class that cannot be named ${JSON.stringify(name)} is marked`);
+}
+const either = open({ lumilang: 1, id: "t", root: { type: "label", text: "x", style: { color: "fg" }, "style/colour": 1 } });
+same(diagnose(either.doc, {}).filter((d) => d.range).map((d) => either.doc.getText(d.range)), ['"style/colour"'], "a name that begins like a key beside it is its own");
+
 // --- the work of placing findings, in steps of the schema library: not with the depth of each ------------------------------
 const library = Object.getPrototypeOf(jsonSchemaLibrary.Draft07.prototype);
 const stepsAt = (levels) => {
@@ -158,6 +179,7 @@ ok(twelve <= 2.5 * six + 10, `twice the depth: ${six} steps, then ${twelve}`);
 console.log(`test_locate: ok, ${n} checks`);
 
 const SLIPS = [
+  ["locate.js", "return walk(tree, path) ?? path.split(\"/\");", "return path.split(\"/\");", "a name with a slash is taken for several steps"],
   ["locate.js", "if (f.data.detail === undefined) return valueToken(c, f, str, at);", "if (false) return valueToken(c, f, str, at);", "a value refusal is worded from the scanner's detail"],
   ["locate.js", "const best = f.data.code === \"value-function\" && closest(name, Object.keys(VALUE_FUNCTIONS));", "const best = false;", "an unknown function is offered no fix"],
   ["locate.js", "found.fixes = f.fix_ops?.length ? [", "found.fixes = false ? [", "the checker's operations are no quick fix"],
