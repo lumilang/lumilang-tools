@@ -235,7 +235,8 @@ const agrees = (c, f) => (c.bus === "unknown" || f.bus === "unknown" || c.bus ==
   (!(f.w > 0 && f.h > 0 && c.w > 0 && c.h > 0) || (c.w === f.w && c.h === f.h) || (c.w === f.h && c.h === f.w));
 /** The board's facts put touch on this pair, so an answer there is no evidence against it. */
 const statesPair = (file, bus) => declaredTouch(file)?.[0] === bus.sda && declaredTouch(file)?.[1] === bus.scl;
-const listed = (list, name) => !!name && list.split(",").map((x) => x.trim()).includes(name);
+/** Whether the comma list names it. Asked for every map and reference: most lists do not hold the text at all, so that is looked at before the list is taken apart. */
+const listed = (list, name) => !!name && list.includes(name) && list.split(",").map((x) => x.trim()).includes(name);
 const namedByRef = (c, ref) => !!ref && (ref.id === c.id || listed(ref.aliases, c.id) || listed(c.aliases, ref.id));
 /** An entry (board file, candidate or reference) is left out when its id, or an alias it lists, is among the ids to exclude. */
 const excluded = (entry, ids) => ids.includes(entry.id) || String(entry.aliases ?? "").split(",").some((alias) => ids.includes(alias.trim()));
