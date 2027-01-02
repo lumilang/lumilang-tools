@@ -25,6 +25,6 @@
     "release:pack": "node scripts/release-set.mjs pack"
   },
   "devDependencies": {
-    "typescript": "5.9.2"
+    "typescript": "5.9.3"
   }
 }
