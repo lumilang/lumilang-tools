@@ -1,6 +1,8 @@
 /* A finding's fix as doc_patch operations (RFC 6902: add, replace, remove, move), and the same operations
  * applied to a document, so a tool sends the fix unchanged and `lumilangcheck --fix` makes it. Browser-safe. */
 
+import { spend } from "./work.js";
+
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const escapeSegment = (segment) => String(segment).replace(/~/g, "~0").replace(/\//g, "~1");
 const unescapeSegment = (segment) => segment.replace(/~1/g, "/").replace(/~0/g, "~");
@@ -8,6 +10,7 @@ const unescapeSegment = (segment) => segment.replace(/~1/g, "/").replace(/~0/g, 
 /** The JSON pointer of a finding's node path (`root/1/0`, `classes/btn`) plus `property` segments in `doc`, or null where the document has no such place. */
 export function pointerOfPath(doc, path, property = []) {
   let value = doc, pointer = "";
+  spend();
   const steps = [...String(path ?? "").split("/").filter(Boolean), ...property];
   for (const [index, step] of steps.entries()) {
     const inPath = index < steps.length - property.length;
@@ -29,7 +32,7 @@ export function pointerOfPath(doc, path, property = []) {
 }
 
 /** The decoded segments of a JSON pointer, with or without the leading `#` a schema error's pointer has. */
-export const segmentsOf = (pointer) => pointer.replace(/^#/, "").split("/").slice(1).map(unescapeSegment);
+export const segmentsOf = (pointer) => (spend(), pointer.replace(/^#/, "").split("/").slice(1).map(unescapeSegment));
 
 /** The value at a JSON pointer in `doc`, or undefined. */
 export const valueAtPointer = (doc, pointer) => segmentsOf(pointer).reduce((value, segment) => (value == null ? undefined : value[segment]), doc);

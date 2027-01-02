@@ -4,6 +4,7 @@
  * guessed at from spelling. */
 import { writtenWords } from "#data";
 import { pointerOf, segmentsOf } from "./fixops.js";
+import { spend } from "./work.js";
 
 const has = (object, key) => Object.hasOwn(object, key);
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -13,6 +14,7 @@ export const kebabCase = (word) => word.replace(/([a-z0-9])([A-Z])/g, "$1-$2").r
 
 /** The fewest single-character edits from `a` to `b`, a swap of two neighbours counting one. */
 export function editDistance(a, b) {
+  spend(1 + Math.floor(a.length * b.length / 50));
   const rows = [Array.from({ length: b.length + 1 }, (_, column) => column)];
   for (let row = 1; row <= a.length; row++) {
     rows[row] = [row];

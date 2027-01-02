@@ -10,6 +10,7 @@ import { isOldName, liftPaint, snakeCount, styleCount, unlift, unrename } from "
 import { init, schemaErrors } from "./schemacheck.js";
 import { inlineLibraries } from "./lumilanglib.js";
 import { keepApplicable, pointerOfPath, pointerOf, propertyOf, segmentsOf } from "./fixops.js";
+import { TooInvolved, finishUp, isOver, spend, withWork } from "./work.js";
 import { FLAG_KEYS, editDistance, entryFor, nearest } from "./lumilangwords.js";
 import { TOUCH, touchFaults } from "./touch.js";
 import { iconIndex, iconVerdicts, isLink } from "./icons.js";
@@ -51,6 +52,7 @@ export const REPEAT_COUNT_MAX = 255;
  * segments below it) and `token` ({at, end} inside that property's `expr`), or the `style` or `state`
  * key it names; `related` a second place, `data` what a fix needs. */
 function finding(severity, rule, loc, what, why, fix, extra = {}) {
+  spend();
   const f = { severity, rule, where: loc.where ?? null, message: `${what}: ${why}`, fix };
   for (const k of ["path", "property", "token", "style", "state"]) if (loc[k] !== undefined) f[k] = loc[k];
   return Object.assign(f, extra);
@@ -5145,14 +5147,27 @@ export function checkText(text, opts = {}) {
  * `libs` (the libraries a `use` resolves against, each with its sha256; libload.js reads them),
  * `icons` (a provider's icon list, `[{name, w, h}]`, so the names an `icons.provider` serves are checked). */
 export function check(notes, opts = {}) {
+  return withWork((work) => {
+    const found = [];
+    try { checkInto(found, notes, opts); } catch (stopped) { if (!(stopped instanceof TooInvolved)) throw stopped; }
+    if (work.over) found.push(tooInvolved());
+    return found;
+  });
+}
+
+/** The finding of a check that reached the limit of work (work.js): what it found until then stands beside it. */
+export const tooInvolved = () => ({ severity: "error", rule: "too-involved", where: "root", path: "root",
+  message: "the document is too involved to check whole: the check stopped early, and only what it found until then is listed", fix: "Mend what is listed, or make the document smaller" });
+
+function checkInto(found, notes, opts) {
   if (notes === null || typeof notes !== "object") {   // a list is for the schema to name
-    return [err("schema", here("root"), `the document is ${notes === null ? "null" : `the ${typeof notes} ${JSON.stringify(notes)}`}`,
-      "a document is one JSON object, so nothing was checked", "Write the document as one object, `{ \"lumilang\": 1, ... }`")];
+    found.push(err("schema", here("root"), `the document is ${notes === null ? "null" : `the ${typeof notes} ${JSON.stringify(notes)}`}`,
+      "a document is one JSON object, so nothing was checked", "Write the document as one object, `{ \"lumilang\": 1, ... }`"));
+    return;
   }
   /* A document nested past the panel's limit is refused first and alone: every check below walks the tree. */
-  const tooDeep = [];
-  checkDepth(notes, tooDeep);
-  if (tooDeep.length) return tooDeep;
+  checkDepth(notes, found);
+  if (found.length) return;
   const written = dropNotes(notes);
   const state = opts.state ? { ...opts, state: dropNotes(opts.state) } : opts;
   const low = lowerValues(written, state.state ?? null);
@@ -5161,16 +5176,17 @@ export function check(notes, opts = {}) {
   /* What the panel would show as written, and what it no longer reads as a value, are all there is to say until they are mended. */
   const used = usedLibraries(written);
   const stop = [...valueRefusals(low.problems), ...(libLow ?? []).flatMap((l, k) => (used.has(dropNotes(libs[k]).lib) ? valueRefusals(l.problems, `${dropNotes(libs[k]).lib}@${dropNotes(libs[k]).version}`) : [])), ...oldFormFindings(written, state.libs)];
-  if (stop.length) return [...stop, ...scriptFinding(written)];
+  if (stop.length) { found.push(...stop, ...scriptFinding(written)); return; }
   const read = libLow ? { ...state, libs: libLow.map((l) => l.doc) } : state;
   const lift = liftPaint(low.doc);
-  const found = [...keepApplicable(written, lift.problems.map(({ rule, path, property, what, why, fix, to }) => {
+  const placed = [...keepApplicable(written, lift.problems.map(({ rule, path, property, what, why, fix, to }) => {
     const finding = err(rule, here(path, { property }), what, why, fix);
     const from = to ? pointerOfPath(written, path, property) : null;   // a misspelt paint key is its kebab-case word: moved in place, nothing else changes
     return from ? { ...finding, fix_ops: [{ op: "move", from, path: `${from.slice(0, from.lastIndexOf("/"))}/${to}` }], fix_safe: true } : finding;
   })),
     ...intoWritten(onlyWrittenOps(withFixOps(lift.doc, checkRaw(lift.doc, { ...read, textReads: low.textReads })).map((f) => unrename(unlift(f, lift.lifted), lift.renames)), low), low)
       .filter((f) => !(isObj(written) && "script" in written && f.rule === "schema" && f.where === "script"))];
+  for (const finding of placed) found.push(finding);
   const taken = new Set([...Object.keys(isObj(state.state) ? state.state : {}), ...exprNamesOf(written)]);
   for (const finding of found.filter((each) => each.data?.code === "group-size-name" || each.data?.code === "rule-name-binding")) {   /* renamed in the forms the document is written in */
     while (taken.has(finding.data.to)) finding.data.to += "_";   // the new name takes no state key and nothing an expression reads
@@ -5201,7 +5217,6 @@ export function check(notes, opts = {}) {
     found.push({ ...warn("style-key-snake", here(snake.first, {}), `${snake.nodes} node${snake.nodes === 1 ? "" : "s"} write${snake.nodes === 1 ? "s" : ""} ${snake.keys} word${snake.keys === 1 ? "" : "s"} in snake_case`,
       "LumiLang words are kebab-case, such as `background-color`, and the panel reads only that", "Rename each in kebab-case: `lumilangcheck --fix` does all of them"), ...(ops.length ? { fix_ops: ops, fix_safe: true } : {}) });
   }
-  return found;
 }
 
 /** liftPaint's rename as a patch operation. They apply in its order: a parent's first, since a child's path already uses the parent's new word. */
@@ -5347,9 +5362,18 @@ function withFixOps(doc, findings) {
 
 /* `written` has no notes and `opts.state` none: check() strips them once. */
 function checkRaw(written, opts = {}) {
+  const problems = [];
+  try { return runChecks(written, opts, problems); } catch (stopped) {
+    if (!(stopped instanceof TooInvolved)) throw stopped;
+    finishUp();
+    return problems;
+  }
+}
+
+/* Every check in turn, into `problems`; past the limit of work it throws, and `problems` holds what was found so far. */
+function runChecks(written, opts, problems) {
   if (isObj(written) && "use" in written) return checkWithLibraries(written, opts);
   if (isObj(written) && "components" in written) return checkWithComponents(written, opts);
-  const problems = [];
   const shaped = new Set();
   if (isObj(written)) {
     checkRetiredMotion(written, problems);
@@ -5360,10 +5384,12 @@ function checkRaw(written, opts = {}) {
   const contract = opts.themeContract ?? themeContract, schema = schemaFor(lumilangSchema, contract);
   if (schema !== lumilangSchema) init(schema);
   try { checkSchema(written, problems, opts.manifest ?? null); } finally { if (schema !== lumilangSchema) init(lumilangSchema); }
+  if (isOver()) return problems;
   explainTokens(schema, contract, written, problems);
   /* A specific word on a `while` entry or an `on` motion stands for the schema's generic ones under it. */
   for (let i = problems.length - 1; i >= 0; i--) {
     const f = problems[i];
+    spend(shaped.size);
     if (f.rule === "schema" && f.data && [...shaped].some((p) => [f.path, f.where].some((at) => at === p || at?.startsWith(`${p}/`)))) problems.splice(i, 1);
   }
   if (problems.some((f) => f.rule === "schema")) {

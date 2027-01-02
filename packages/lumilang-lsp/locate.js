@@ -3,10 +3,11 @@
  * checks a JSON document, which lumilang-mcp's `verify` shares. @req WEB-12 */
 import { DiagnosticSeverity } from "vscode-languageserver";
 import { applyEdits, modify, parseTree, printParseErrorCode } from "jsonc-parser";
-import { checkText, line } from "@lumilang/check";
+import { checkText, line, tooInvolved } from "@lumilang/check";
 import { EXPR_FUNCS } from "@lumilang/check/lumiexpr";
 import { VALUE_FUNCTIONS } from "@lumilang/check/fvalue";
 import { propertiesIn } from "@lumilang/check/schemacheck";
+import { TooInvolved, finishUp, spend, withWork } from "@lumilang/check/work";
 import { pointerSegs } from "./value.js";
 import { before, closest, inner, plain, prop, range, removeStyle, setAt, span, strRange, val } from "./tree.js";
 
@@ -15,6 +16,7 @@ const STRICT = { disallowComments: true, allowTrailingComma: false };
 function stepInto(value, seg) {
   const key = String(seg);
   if (value?.type === "object") {
+    spend(1 + Math.floor((value.children?.length ?? 0) / 20));   // its keys are looked through
     const p = prop(value, key);
     if (p) return { prop: p, value: p.children[1] };
     const kid = /^\d+$/.test(key) && val(value, "children")?.children?.[Number(key)];
@@ -244,6 +246,21 @@ export function diagnostic(doc, tree, data, f) {
 /** A JSON document checked: `{tree, data, diagnostics}`, lumilangcheck's findings other than info
  * (`opts` is check()'s), or only its JSON syntax errors - lumilangcheck is not run on those. */
 export function checkDiagnostics(doc, opts = {}) {
+  return withWork(() => checkPlaced(doc, opts));
+}
+
+/** Each of `findings` as a diagnostic by `place`. Where the limit of work ends this, those placed so far and one that says so. */
+export function placeAll(findings, place) {
+  const placed = [];
+  try { for (const finding of findings) placed.push(place(finding)); } catch (stopped) {
+    if (!(stopped instanceof TooInvolved)) throw stopped;
+    finishUp();
+    if (!findings.slice(0, placed.length).some((finding) => finding.rule === "too-involved")) placed.push(place(tooInvolved()));
+  }
+  return placed;
+}
+
+function checkPlaced(doc, opts) {
   const text = doc.getText();
   const errors = [];
   const tree = parseTree(text, errors, STRICT);
@@ -262,5 +279,5 @@ export function checkDiagnostics(doc, opts = {}) {
   } catch (e) {
     findings = [{ severity: "error", rule: "lumilangcheck", where: null, message: `the checker stopped (${e.message}): nothing here was checked`, fix: "Report this document to the lumilang-tools maintainers" }];
   }
-  return { tree, data, diagnostics: findings.filter((f) => f.severity !== "info").map((f) => diagnostic(doc, tree, data, f)) };
+  return { tree, data, diagnostics: placeAll(findings.filter((f) => f.severity !== "info"), (f) => diagnostic(doc, tree, data, f)) };
 }

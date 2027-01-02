@@ -1,4 +1,5 @@
 /* The document's JSON tree, read the way LumiLang nests it. @req WEB-12 */
+import { spend } from "@lumilang/check/work";
 import { findNodeAtLocation, getNodeValue, modify } from "jsonc-parser";
 import { nodeSegs, walkBodies, walkDoc } from "@lumilang/check/lumilangwalk";
 import { classResults, compileValue, templatePattern } from "@lumilang/check/fvalue";
@@ -104,6 +105,7 @@ export function removeStyle(doc, tree, at, name) {
 export function closest(word, names) {
   let best = null, bestD = Math.max(1, Math.floor(word.length / 3)) + 1;
   for (const n of new Set(names)) {
+    if (Math.abs(n.length - word.length) >= bestD) continue;   // no fewer edits than that
     const d = n.toLowerCase() === word.toLowerCase() ? 0 : distance(word, n);
     if (n !== word && d < bestD) { best = n; bestD = d; }
   }
@@ -112,6 +114,7 @@ export function closest(word, names) {
 
 /* Edits between two words, a swap of neighbours counting one: "txet" is one from "text". */
 function distance(a, b) {
+  spend(1 + Math.floor(a.length * b.length / 50));
   const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i ? (j ? 0 : i) : j)));
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {

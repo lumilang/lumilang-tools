@@ -5,6 +5,7 @@ import { applyInPlace, applyOperations, keepApplicable } from "./fixops.js";
 import { check } from "./lumilangcheck.js";
 import { fixDocument } from "./lumilangfix.js";
 import { unlift, unrename } from "./paintonnode.js";
+import { MAX_WORK, withWork } from "./work.js";
 
 const label = (at, more) => ({ type: "label", text: `a${at}`, ...more });
 const wide = (count, more) => ({ lumilang: 1, id: "probe", root: { type: "box", children: Array.from({ length: count }, (_, at) => label(at, more)) } });
@@ -71,6 +72,30 @@ for (const [name, run] of [["tried", (document, fixes) => keepApplicable(documen
 }
 const { doc } = fixDocument(sent, { state: null, manifest: null, values: "v5" });
 say(JSON.stringify(sent) === before && doc.root !== sent.root && doc.root.children.every((node, at) => node !== sent.root.children[at]), "a mended document shares nothing with the one sent");
+
+/* The limit of a whole check. */
+const workOf = (run) => withWork((work) => { run(); return work.steps; }, Infinity);
+const keys = (count) => ({ lumilang: 1, id: "probe", root: { type: "label", text: "a", ...Object.fromEntries(Array.from({ length: count }, (_, at) => [`k${at}`, 1])) } });
+for (const [what, make] of [["nodes", (count) => wide(count, { max_lines: 2, bogus: 1 })], ["keys of one node", keys]]) {
+  workOf(() => check(make(10)));
+  const [some, twice] = [200, 400].map((count) => workOf(() => fixDocument(make(count))));
+  say(some > 0 && twice <= 2.2 * some + 10, `twice the ${what}: ${some} of work, then ${twice}`);
+}
+const sound = wide(1500, { "max-lines": 2 });
+say(!check(sound).some((finding) => finding.severity === "error") && workOf(() => check(sound)) < MAX_WORK / 10, "a sound design of 1,500 nodes is far below the limit");
+const faulty = wide(60, { bogus: 1 }), whole = check(faulty), full = workOf(() => check(faulty));
+say(whole.length === 60 && !whole.some((finding) => finding.rule === "too-involved"), "within the limit every finding is there");
+const cut = [0, 1].map(() => withWork(() => check(faulty), Math.floor(full / 2)));
+say(JSON.stringify(cut[0]) === JSON.stringify(cut[1]), "the same document stops at the same place each time");
+say(cut[0].at(-1).rule === "too-involved" && cut[0].at(-1).severity === "error" && cut[0].length > 5 && cut[0].length < 60, `past it, what was found so far and one finding that says so: ${cut[0].length}`);
+say(cut[0].slice(0, -1).every((finding, at) => JSON.stringify(finding) === JSON.stringify(whole[at])), "each as the whole check says it");
+for (const share of [0, 0.01, 0.2, 0.9, 0.99]) {
+  const found = withWork(() => check(sound), Math.floor(workOf(() => check(sound)) * share));
+  say(found.some((finding) => finding.rule === "too-involved"), `a sound design stopped at ${share} of its work is not called sound`);
+}
+const stopped = withWork(() => fixDocument(sent, { state: null, manifest: null, values: "v5" }), 200);
+say(JSON.stringify(sent) === before && stopped.rest.some((finding) => finding.rule === "too-involved"), "a mend past the limit says so and leaves the document given as it was");
+say(check(faulty).length === 60, "and the next check has its own limit");
 
 console.log(`test_steady_work: ${failed ? "FAIL" : "ok"}`);
 export const steady = !failed;
