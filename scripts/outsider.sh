@@ -26,7 +26,7 @@ echo "--- commands"; node bins.mjs
 echo "--- every export imports"; node imports.mjs
 echo "--- language server over stdio"; node lspsession.mjs
 echo "--- strict TypeScript, skipLibCheck false"
-npm install --no-audit --no-fund --silent typescript@5.9.2 >/dev/null
+npm install --no-audit --no-fund --silent typescript@5.9.3 >/dev/null
 node types.mjs && npx --no-install tsc -p tsconfig.json && echo "ok    tsc --strict: no error in the shipped types"
 if [ "$skip_vite" != --skip-vite ]; then
   echo "--- the browser worker through Vite"

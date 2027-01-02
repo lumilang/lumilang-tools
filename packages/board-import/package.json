@@ -24,7 +24,7 @@
     "test/fixtures/"
   ],
   "dependencies": {
-    "yaml": "2.9.0"
+    "yaml": "2.9.1"
   },
   "repository": {
     "type": "git",

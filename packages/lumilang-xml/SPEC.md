@@ -188,7 +188,7 @@ element tree recovery kept and every error.
 
 ## Parser
 
-`@xml-tools/parser` (SAP's, pinned 1.0.11, the last release, June 2021):
+`@xml-tools/parser` (SAP's, pinned 1.0.12):
 its CST gives every element, attribute name and attribute value token's
 offsets and recovers from half-typed input, which an editor needs. The
 five XML entities and character references are decoded here, one offset per
