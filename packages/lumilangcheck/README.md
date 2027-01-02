@@ -123,6 +123,10 @@ for (const f of findings) console.log(f.severity, f.rule, line(f));
 TypeScript declarations; the other entry points (`@lumilang/check/lumilangfix`, `/lumilanglib`, `/lumilanginterface` ...) are listed in its `package.json`.
 Other commands it installs: `lumilanglib` (resolve a design's `use`, build a component library) and `lumilanginterface` (the state keys of a design, for binding them).
 
+### How much work a check may be
+
+A check counts its steps, not its time, so a document gets the same answer on every machine. The limit is 1,000,000 steps (`work.js`); the most involved real design takes 66,000. Past it the check answers with what it found so far and an error of the rule `too-involved`. `withWork(run, limit)` from `@lumilang/check/work` sets another limit for everything checked inside `run`.
+
 ## Release
 
 The language server (`@lumilang/lsp`), `@lumilang/format` and `@lumilang/xml` are released at the same version as this package; their versions are pinned to each other.

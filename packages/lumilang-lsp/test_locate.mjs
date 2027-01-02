@@ -5,6 +5,7 @@ import jsonSchemaLibrary from "json-schema-library";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { diagnose, fixesOf } from "./lsp.js";
 import { diagnostic } from "./locate.js";
+import { withWork } from "@lumilang/check/work";
 
 let n = 0;
 const ok = (cond, what) => { assert.ok(cond, what); n++; };
@@ -175,6 +176,11 @@ const stepsAt = (levels) => {
 stepsAt(12);   // what is kept between checks is kept now
 const [six, twelve] = [6, 12].map(stepsAt);
 ok(twelve <= 2.5 * six + 10, `twice the depth: ${six} steps, then ${twelve}`);
+
+const many = open({ lumilang: 1, id: "t", root: { type: "label", text: "x", ...Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`k${i}`, 1])) } });
+const work = withWork((counted) => { same(diagnose(many.doc, {}).length, 40, "every key is placed"); return counted.steps; }, Infinity);
+const early = withWork(() => diagnose(many.doc, {}), Math.floor(work * 0.7));
+ok(early.length > 1 && early.length < 41 && early.some((d) => d.code === "too-involved" && d.range), `placing past the limit of work keeps what is placed and says so: ${early.length}`);
 
 console.log(`test_locate: ok, ${n} checks`);
 

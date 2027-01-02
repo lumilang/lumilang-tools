@@ -3,6 +3,7 @@
  * Shared by lumilangcheck.js and tools/lumilang-lsp, over a parsed document; a
  * half-typed one is walked as far as it goes. @req WEB-12 */
 import { EXPR_CONTEXTS, ruleNames } from "./lumiexpr.js";
+import { spend } from "./work.js";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
@@ -52,6 +53,7 @@ export function bindingsIn(scope, node, property) {
  * `inShapes` inside a `shapes` group, whose `binding` names are in scope too and in `shapes`. */
 export function* walk(node, path = "root", scope = TOP) {
   if (!isObj(node)) return;
+  spend();
   yield [path, node, scope];
   const b = ["repeat", "shapes"].includes(node.type) && isObj(node.binding) ? node.binding : null, idx = indexNames(node);
   const within = {

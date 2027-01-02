@@ -10,6 +10,7 @@
  */
 // Draft07 comes from draft07.js, the one place json-schema-library is imported.
 import { Draft07 } from "./draft07.js";
+import { TooInvolved, finishUp } from "./work.js";
 import { entryFor, explainError, nearest, parentBox } from "./lumilangwords.js";
 
 
@@ -463,7 +464,8 @@ const byPointer = (nodes) => new Map(nodes.flatMap((found) => (found.standIn ? [
 /** propertiesAt() for many places of one document that does not change meanwhile: its nodes are walked once, at the first question. */
 export function propertiesIn(data) {
   let known = null;
-  return (pointer) => propertiesOf(at(data, pointer, known ??= byPointer(walkNodes(data))));
+  const answers = new Map();   // one node refused for many keys is asked once
+  return (pointer) => answers.get(pointer) ?? answers.set(pointer, propertiesOf(at(data, pointer, known ??= byPointer(walkNodes(data))))).get(pointer);
 }
 
 const standingIn = (error) => ({ ...error, data: { ...error.data, standIn: true } });
@@ -493,7 +495,8 @@ export function schemaErrors(data, manifest = null) {
       out.push(...nodeErrors(pointer, node, s).map((error) => (stood ? standingIn(error) : explainError(error, context))));
     }
   } catch (e) {
-    out.push(schemaError("#", ["", `the schema check stopped: ${String((e && e.message) || e)}`, "Report this document to the lumilang-tools maintainers"]));
+    if (e instanceof TooInvolved) finishUp();   // what was found so far is told
+    else out.push(schemaError("#", ["", `the schema check stopped: ${String((e && e.message) || e)}`, "Report this document to the lumilang-tools maintainers"]));
   }
   return out;
 }

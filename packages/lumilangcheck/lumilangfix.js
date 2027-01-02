@@ -4,6 +4,7 @@
  * the same result, and a fixed document gives itself back. A fix whose place an earlier one moved fails to apply and is found again on the next pass. */
 import { check } from "./lumilangcheck.js";
 import { applyInPlace, segmentsOf } from "./fixops.js";
+import { withWork } from "./work.js";
 
 const MAX_PASSES = 20;
 
@@ -20,11 +21,16 @@ function lastPlaceFirst(one, other) {
 
 /** `{ doc, changes, rest }`: `doc` with every safe fix applied; `changes` each `{ rule, code?, where, message, fix_ops }`; `rest` the findings left. */
 export function fixDocument(doc, opts = {}) {
+  return withWork((work) => mend(doc, opts, work));
+}
+
+function mend(doc, opts, work) {
   let current = doc;
   const changes = [];
   const seen = new Set();
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     const findings = check(current, opts);
+    if (work.over) return { doc: current, changes, rest: findings };   // no pass after one that did not get through
     let applied = 0;
     /* Last place first: a fix that takes an element out of a list then moves no pointer a later fix of the pass still needs. */
     const safe = findings.filter((f) => f.fix_safe === true && f.fix_ops?.length).sort(lastPlaceFirst).map((f) => ({ ...f, fix_ops: structuredClone(f.fix_ops) }));   // a fix may hold a piece of `current`

@@ -53,6 +53,10 @@
       "types": "./types/lumilangnames.d.ts",
       "default": "./lumilangnames.js"
     },
+    "./work": {
+      "types": "./types/work.d.ts",
+      "default": "./work.js"
+    },
     "./schemacheck": {
       "types": "./types/schemacheck.d.ts",
       "default": "./schemacheck.js"
